@@ -1,17 +1,16 @@
-from __future__ import annotations
 """Registry and catalog for classical time series model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .base import ClassicalTSBase
-from .var import VAR
 from .arima import ARIMA
-from .kalman import KalmanFilter
+from .base import ClassicalTSBase
 from .ekf import ExtendedKalmanFilter
-from .ukf import UnscentedKalmanFilter
 from .enkf import EnsembleKalmanFilter
+from .kalman import KalmanFilter
 from .tcn import TCN
-
+from .ukf import UnscentedKalmanFilter
+from .var import VAR
 
 _REGISTRY: dict[str, type[ClassicalTSBase]] = {
     "var": VAR,

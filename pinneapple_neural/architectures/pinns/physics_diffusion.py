@@ -1,4 +1,3 @@
-from __future__ import annotations
 """Physics-Informed Diffusion Model (PIDiff).
 
 Composable generative model for physics-AI inspired by the PhysicsNeMo
@@ -59,16 +58,16 @@ Quick start
         guidance=dps,
     )
 """
+from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 
 import torch
 import torch.nn as nn
 
 from .base import PINNBase, PINNOutput
-
 
 # ===========================================================================
 # 1.  Noise schedulers
@@ -281,7 +280,7 @@ class MLPDenoiser(nn.Module):
         acts = {"tanh": nn.Tanh, "relu": nn.ReLU, "gelu": nn.GELU, "silu": nn.SiLU}
         act_cls = acts.get(activation.lower(), nn.GELU)
 
-        dims = [x_dim, *hidden]
+        _dims = [x_dim, *hidden]
         self.in_proj  = nn.Linear(x_dim, hidden[0])
         self.blocks   = nn.ModuleList()
         self.films    = nn.ModuleList()
@@ -312,7 +311,7 @@ class MLPDenoiser(nn.Module):
         """
         t_emb = self.t_proj(self.t_emb(t))
         h = self.in_proj(xt)
-        for blk, film in zip(self.blocks, self.films):
+        for blk, film in zip(self.blocks, self.films, strict=False):
             h = film(blk(h), t_emb)
         return self.out_proj(h)
 

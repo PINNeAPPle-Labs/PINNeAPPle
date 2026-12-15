@@ -5,9 +5,8 @@ Falls back gracefully when JAX is not installed.
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Callable
-
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # JAX availability check
@@ -101,7 +100,8 @@ class JAXBackend:
 
         @jax.jit
         def _compiled(params: Any, x: Any) -> Any:
-            u_fn = lambda x: model_fn(params, x)
+            def u_fn(x):
+                return model_fn(params, x)
             return residual_fn(u_fn, x)
 
         return _compiled

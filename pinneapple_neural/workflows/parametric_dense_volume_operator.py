@@ -76,8 +76,9 @@ Design decisions worth stating explicitly:
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import torch
@@ -131,7 +132,7 @@ class ParametricDenseVolumeOperatorConfig:
         return self.state_channels + self.theta_dim
 
 
-def _theta_stats(cases: Sequence[ParametricCase], log_scale: bool) -> Tuple[np.ndarray, np.ndarray]:
+def _theta_stats(cases: Sequence[ParametricCase], log_scale: bool) -> tuple[np.ndarray, np.ndarray]:
     theta_mat = np.asarray([c.theta for c in cases], dtype=np.float64)  # (n_cases, theta_dim)
     if log_scale:
         if (theta_mat <= 0).any():
@@ -160,7 +161,7 @@ def train_parametric_dense_volume_operator(
     cases: Sequence[ParametricCase],
     cfg: ParametricDenseVolumeOperatorConfig,
     *, seed: int = 0,
-) -> Tuple[Checkpoint, List[Dict[str, Any]]]:
+) -> tuple[Checkpoint, list[dict[str, Any]]]:
     """Jointly train one theta-conditioned :class:`FNO3d` across ``cases``.
 
     Mirrors :func:`dense_volume_operator.train_dense_volume_operator`'s
@@ -244,7 +245,7 @@ def train_parametric_dense_volume_operator(
     # gradient steps either.
     weights = np.full(len(case_data), 1.0 / len(case_data))
 
-    history: List[Dict[str, Any]] = []
+    history: list[dict[str, Any]] = []
     t_start = time.time()
     bs = max(1, cfg.batch_size)
     steps_per_epoch = max(1, int(round(sum(cd["n_train"] for cd in case_data) / bs)))

@@ -70,7 +70,7 @@ def sample_parameters(
         raise ValueError(f"Unknown sampling method: {method}")
 
     scaled = qmc.scale(unit, lows, highs)
-    return [dict(zip(names, row)) for row in scaled]
+    return [dict(zip(names, row, strict=False)) for row in scaled]
 
 
 def saltelli_perturbation_sweep(
@@ -105,13 +105,13 @@ def saltelli_perturbation_sweep(
     samples = []
     for row in np.vstack([a, b]):
         scaled = qmc.scale(row.reshape(1, -1), lows, highs)[0]
-        samples.append(dict(zip(names, scaled)))
+        samples.append(dict(zip(names, scaled, strict=False)))
 
     for i in range(d):
         ab_i = a.copy()
         ab_i[:, i] = b[:, i]
         for row in ab_i:
             scaled = qmc.scale(row.reshape(1, -1), lows, highs)[0]
-            samples.append(dict(zip(names, scaled)))
+            samples.append(dict(zip(names, scaled, strict=False)))
 
     return samples

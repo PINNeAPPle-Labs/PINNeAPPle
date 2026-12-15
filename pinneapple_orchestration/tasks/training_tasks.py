@@ -11,7 +11,7 @@ import tempfile
 from typing import Any
 
 from pinneapple_registry import ExperimentStore
-from pinneapple_systems.component_library import ComponentRegistry, ComponentModel
+from pinneapple_systems.component_library import ComponentModel, ComponentRegistry
 
 from .._prefect_compat import task
 

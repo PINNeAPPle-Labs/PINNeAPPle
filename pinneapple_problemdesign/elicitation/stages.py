@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-
 StageName = Literal[
     "intake",
     "io_and_time",

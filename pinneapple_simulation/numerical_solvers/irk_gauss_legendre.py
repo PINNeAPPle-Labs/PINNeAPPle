@@ -45,8 +45,9 @@ checked against the direct Gauss-Legendre quadrature weights.
 """
 from __future__ import annotations
 
-import numpy as np
 from pathlib import Path
+
+import numpy as np
 from scipy.special import eval_legendre
 
 
@@ -224,8 +225,10 @@ def step_irk(
             eps = 1e-6
             Jfull = np.eye(q * n)
             for k in range(q * n):
-                Kp = K.copy(); Kp[k] += eps
-                Km = K.copy(); Km[k] -= eps
+                Kp = K.copy()
+                Kp[k] += eps
+                Km = K.copy()
+                Km[k] -= eps
                 Jfull[:, k] = (stage_residual(Kp) - stage_residual(Km)) / (2 * eps)
         delta = np.linalg.solve(Jfull, -F)
         K = K + delta

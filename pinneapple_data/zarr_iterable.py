@@ -1,8 +1,8 @@
 """IterableDataset for streaming PhysicalSamples from a UPDZarrStore with worker-aware sharding."""
 from __future__ import annotations
 
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from typing import Iterator, Optional, Sequence
 
 import numpy as np
 from torch.utils.data import IterableDataset, get_worker_info
@@ -25,7 +25,7 @@ class ZarrUPDIterable(IterableDataset):
     fields: Sequence[str]
     coords: Sequence[str] = ()
     start: int = 0
-    stop: Optional[int] = None
+    stop: int | None = None
     step: int = 1
     shuffle: bool = False
     seed: int = 123

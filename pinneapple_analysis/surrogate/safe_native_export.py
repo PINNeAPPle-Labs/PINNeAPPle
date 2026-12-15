@@ -7,7 +7,6 @@ fail closed; serialized data contains no executable Python objects.
 from __future__ import annotations
 
 import json
-import math
 from pathlib import Path
 
 import numpy as np
@@ -98,7 +97,7 @@ def predict_native_scalar(payload: dict, rows: list[dict]) -> dict:
                 if member["activation"]!="tanh" or member["out_activation"]!="identity":
                     raise ValueError("unsupported native MLP activation")
                 z=u
-                for index,(w,b) in enumerate(zip(member["coefs"],member["intercepts"])):
+                for index,(w,b) in enumerate(zip(member["coefs"],member["intercepts"], strict=False)):
                     z=z@np.asarray(w)+np.asarray(b)
                     if index<len(member["coefs"])-1:
                         z=np.tanh(z)

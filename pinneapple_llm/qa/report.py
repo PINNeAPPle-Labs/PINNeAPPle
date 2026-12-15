@@ -21,9 +21,10 @@ import platform
 import sys
 import time
 import uuid
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any
 
 SCHEMA = "pinneapple-llm-quality/1"
 
@@ -51,9 +52,9 @@ class Finding:
     status: Status
     message: str
     severity: str = "error"
-    evidence: Dict[str, Any] = field(default_factory=dict)
+    evidence: dict[str, Any] = field(default_factory=dict)
     justification: str = ""
-    limitations: List[str] = field(default_factory=list)
+    limitations: list[str] = field(default_factory=list)
 
     def __post_init__(self):
         if self.severity not in SEVERITIES:
@@ -63,7 +64,7 @@ class Finding:
     def blocks(self) -> bool:
         return self.severity == "error" and self.status is not Status.PASS
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id, "status": self.status.value, "severity": self.severity,
             "message": self.message, "evidence": _jsonable(self.evidence),
@@ -71,7 +72,7 @@ class Finding:
         }
 
     @classmethod
-    def from_dict(cls, d: Dict[str, Any]) -> "Finding":
+    def from_dict(cls, d: dict[str, Any]) -> Finding:
         return cls(
             id=d["id"], status=Status(d["status"]), message=d["message"],
             severity=d.get("severity", "error"), evidence=dict(d.get("evidence", {})),
@@ -85,9 +86,9 @@ class StepOutcome:
 
     step: str
     status: Status
-    findings: List[Finding] = field(default_factory=list)
+    findings: list[Finding] = field(default_factory=list)
     duration_s: float = 0.0
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     @property
     def failure_count(self) -> int:
@@ -97,7 +98,7 @@ class StepOutcome:
     def warning_count(self) -> int:
         return sum(1 for f in self.findings if f.severity == "warning" and f.status is not Status.PASS)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "step": self.step, "status": self.status.value,
             "findings": [f.to_dict() for f in self.findings],
@@ -106,7 +107,7 @@ class StepOutcome:
         }
 
     @classmethod
-    def from_dict(cls, d: Dict[str, Any]) -> "StepOutcome":
+    def from_dict(cls, d: dict[str, Any]) -> StepOutcome:
         return cls(
             step=d["step"], status=Status(d["status"]),
             findings=[Finding.from_dict(f) for f in d.get("findings", [])],
@@ -118,13 +119,13 @@ class StepOutcome:
 class ArtifactRecord:
     name: str
     kind: str
-    path: Optional[str] = None
+    path: str | None = None
     sha256: str = ""
     size_bytes: int = 0
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_file(cls, name: str, path: str, kind: str = "", **metadata: Any) -> "ArtifactRecord":
+    def from_file(cls, name: str, path: str, kind: str = "", **metadata: Any) -> ArtifactRecord:
         with open(path, "rb") as fh:
             blob = fh.read()
         return cls(name=name, kind=kind or os.path.splitext(path)[1].lstrip("."),
@@ -132,19 +133,19 @@ class ArtifactRecord:
                    metadata=metadata)
 
     @classmethod
-    def from_value(cls, name: str, value: Any, kind: str = "value", **metadata: Any) -> "ArtifactRecord":
+    def from_value(cls, name: str, value: Any, kind: str = "value", **metadata: Any) -> ArtifactRecord:
         blob = json.dumps(_jsonable(value), sort_keys=True, separators=(",", ":")).encode("utf-8")
         return cls(name=name, kind=kind, path=None, sha256=hashlib.sha256(blob).hexdigest(),
                    size_bytes=len(blob), metadata=metadata)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "name": self.name, "kind": self.kind, "path": self.path, "sha256": self.sha256,
             "size_bytes": self.size_bytes, "metadata": _jsonable(self.metadata),
         }
 
     @classmethod
-    def from_dict(cls, d: Dict[str, Any]) -> "ArtifactRecord":
+    def from_dict(cls, d: dict[str, Any]) -> ArtifactRecord:
         return cls(name=d["name"], kind=d.get("kind", ""), path=d.get("path"),
                    sha256=d.get("sha256", ""), size_bytes=int(d.get("size_bytes", 0)),
                    metadata=dict(d.get("metadata", {})))
@@ -161,15 +162,15 @@ class QualityReport:
     criteria_hash: str = ""
     provider: str = ""
     model: str = ""
-    steps: List[StepOutcome] = field(default_factory=list)
-    artifacts: List[ArtifactRecord] = field(default_factory=list)
+    steps: list[StepOutcome] = field(default_factory=list)
+    artifacts: list[ArtifactRecord] = field(default_factory=list)
     quality_level: str = "Q0"
-    level_reasons: List[str] = field(default_factory=list)
-    limitations: List[str] = field(default_factory=list)
-    assumptions: List[str] = field(default_factory=list)
-    missing_information: List[str] = field(default_factory=list)
-    environment: Dict[str, Any] = field(default_factory=dict)
-    operational_evidence: Optional[Dict[str, Any]] = None
+    level_reasons: list[str] = field(default_factory=list)
+    limitations: list[str] = field(default_factory=list)
+    assumptions: list[str] = field(default_factory=list)
+    missing_information: list[str] = field(default_factory=list)
+    environment: dict[str, Any] = field(default_factory=dict)
+    operational_evidence: dict[str, Any] | None = None
     reproduce: str = ""
 
     # -- construction -----------------------------------------------------
@@ -177,7 +178,7 @@ class QualityReport:
         self.steps.append(outcome)
         return outcome
 
-    def record(self, step: str, status: Status, findings: Optional[Iterable[Finding]] = None,
+    def record(self, step: str, status: Status, findings: Iterable[Finding] | None = None,
                duration_s: float = 0.0, **metadata: Any) -> StepOutcome:
         return self.add_step(StepOutcome(step=step, status=status,
                                          findings=list(findings or []),
@@ -188,7 +189,7 @@ class QualityReport:
         return record
 
     # -- queries ----------------------------------------------------------
-    def step(self, name: str) -> Optional[StepOutcome]:
+    def step(self, name: str) -> StepOutcome | None:
         for s in self.steps:
             if s.step == name:
                 return s
@@ -198,12 +199,12 @@ class QualityReport:
         s = self.step(name)
         return Status.NOT_RUN if s is None else s.status
 
-    def findings(self, *, status: Optional[Status] = None) -> List[Finding]:
+    def findings(self, *, status: Status | None = None) -> list[Finding]:
         out = [f for s in self.steps for f in s.findings]
         return out if status is None else [f for f in out if f.status is status]
 
     @property
-    def blocking_findings(self) -> List[Finding]:
+    def blocking_findings(self) -> list[Finding]:
         return [f for f in self.findings() if f.blocks]
 
     @property
@@ -237,7 +238,7 @@ class QualityReport:
         return "\n".join(lines)
 
     # -- serialization ----------------------------------------------------
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "schema": SCHEMA,
             "run_id": self.run_id,
@@ -261,7 +262,7 @@ class QualityReport:
         }
 
     @classmethod
-    def from_dict(cls, d: Dict[str, Any]) -> "QualityReport":
+    def from_dict(cls, d: dict[str, Any]) -> QualityReport:
         return cls(
             run_id=d.get("run_id", ""), created_at=d.get("created_at", ""),
             spec_id=d.get("spec_id", ""), spec_hash=d.get("spec_hash", ""),
@@ -289,14 +290,14 @@ class QualityReport:
         return path
 
     @classmethod
-    def read(cls, path: str) -> "QualityReport":
+    def read(cls, path: str) -> QualityReport:
         with open(path, encoding="utf-8") as fh:
             return cls.from_dict(json.load(fh))
 
 
-def environment_snapshot() -> Dict[str, Any]:
+def environment_snapshot() -> dict[str, Any]:
     """Versions and platform, so a report can be traced to an environment."""
-    versions: Dict[str, str] = {}
+    versions: dict[str, str] = {}
     for package in ("pinneapple", "numpy", "torch", "pinneapple_twin3d"):
         try:
             from importlib.metadata import version

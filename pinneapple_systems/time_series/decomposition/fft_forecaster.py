@@ -67,7 +67,7 @@ class FFTForecaster:
             start = self._n
         t = np.arange(start, start + horizon, dtype=float)
         signal = np.zeros(horizon)
-        for freq, amp, phase in zip(self._freqs, self._amps, self._phases):
+        for freq, amp, phase in zip(self._freqs, self._amps, self._phases, strict=False):
             signal += amp * np.cos(2 * np.pi * freq * t + phase)
         if self.detrend:
             signal += self._trend_slope * t + self._trend_intercept

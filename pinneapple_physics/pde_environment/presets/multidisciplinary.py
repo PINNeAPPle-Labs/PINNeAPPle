@@ -35,12 +35,11 @@ import math
 
 import numpy as np
 
-from ..spec import PDETermSpec, ProblemSpec
-from ..conditions import DirichletBC, NeumannBC, InitialCondition
-from ..scales import ScaleSpec
+from ..conditions import DirichletBC, InitialCondition, NeumannBC
 from ..environment_typing import CoordNames
+from ..scales import ScaleSpec
+from ..spec import PDETermSpec, ProblemSpec
 from .registry import register_preset
-
 
 # ===========================================================================
 # CLIMATE MODELING

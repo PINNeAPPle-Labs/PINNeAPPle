@@ -1,6 +1,7 @@
 """Evidence for individual equation checks, not physical validation."""
-from .equation_tools import compile_residual
 from .dimensional_checks import check_dimensions
+from .equation_tools import compile_residual
+
 
 def verify_equation(entity, ledger=None):
     from pinneapple_veriphysics.ledger import EvidenceLedger

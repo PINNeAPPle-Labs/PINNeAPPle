@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from . import io, bundle, tasks, backends, runner
-from .api import Arena, ArenaResult, ArenaCompareResult
-from .runner.run_arena_yaml import run_arena_experiment
+from . import backends, bundle, io, runner, tasks
+from .api import Arena, ArenaCompareResult, ArenaResult
 from .report import BenchmarkReport, ModelRunResult
+from .runner.run_arena_yaml import run_arena_experiment
 
 try:
-    from .physics_pipeline import PhysicsPipeline, PhysicsBenchmarkSpec
+    from .physics_pipeline import PhysicsBenchmarkSpec, PhysicsPipeline
 except Exception:
     pass
 
@@ -19,32 +19,31 @@ try:
     from .runner.run_pipeline import run_full_pipeline
 except Exception:
     pass
-from .registry import (
-    TASK_REGISTRY,
-    BACKEND_REGISTRY,
-    register_task,
-    register_backend,
-    get_task,
-    get_backend,
-    list_tasks,
-    list_backends,
-)
-
 # Benchmark suite
 from .benchmark import (
-    PINNArenaBenchmark,
+    DEFAULT_MODELS,
     BenchmarkConfig,
     BenchmarkResult,
     BenchmarkTaskBase,
     ModelSpec,
-    DEFAULT_MODELS,
+    PINNArenaBenchmark,
+)
+from .registry import (
+    BACKEND_REGISTRY,
+    TASK_REGISTRY,
+    get_backend,
+    get_task,
+    list_backends,
+    list_tasks,
+    register_backend,
+    register_task,
 )
 
 # Transfer learning benchmark
 try:
     from .transfer_benchmark import (
-        TransferBenchmarkPipeline,
         TransferBenchmarkConfig,
+        TransferBenchmarkPipeline,
         TransferBenchmarkResult,
         TransferScenario,
     )
@@ -54,10 +53,10 @@ except Exception:
 # Meta-learning benchmark
 try:
     from .meta_benchmark import (
-        MetaBenchmarkPipeline,
         MetaBenchmarkConfig,
-        MetaBenchmarkResult,
         MetaBenchmarkFamily,
+        MetaBenchmarkPipeline,
+        MetaBenchmarkResult,
     )
 except Exception:
     pass

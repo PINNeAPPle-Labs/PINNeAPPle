@@ -226,6 +226,7 @@ class ModelStore:
         already does, purely for the duration of tracing.
         """
         import torch.nn as nn
+
         from pinneapple_tools.model_export import export_onnx as _export_onnx
 
         v = self._resolve_version(problem_id, version)

@@ -10,8 +10,6 @@ It is designed for 1D signals.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple
-
 import numpy as np
 import torch
 
@@ -29,7 +27,7 @@ def vmd_1d(
     init: str = "uniform",  # uniform|random
     tol: float = 1e-7,
     max_iter: int = 500,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Returns (modes[K,T], center_freqs[K])."""
     x = np.asarray(x, dtype=float)
     T = x.shape[0]

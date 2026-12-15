@@ -1,7 +1,8 @@
 """Host-attested evidence metadata. Never infer independence from a hash."""
-from dataclasses import dataclass, asdict
 import math
 import re
+from dataclasses import asdict, dataclass
+
 
 @dataclass(frozen=True)
 class PhysicalSource:

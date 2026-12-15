@@ -4,7 +4,7 @@ Catalog status is historical evidence metadata, not a fresh validation.
 No solver compatibility is inferred from a shared equation name.
 """
 from dataclasses import dataclass
-from typing import Optional
+
 
 @dataclass(frozen=True)
 class Entry:
@@ -15,7 +15,7 @@ class Entry:
     equations: tuple[str, ...] = ()
     status: str = "unknown"
 
-def inventory(kind: Optional[str] = None) -> list[Entry]:
+def inventory(kind: str | None = None) -> list[Entry]:
     from pinneapple_catalog.methods import list_methods, method_status
     from pinneapple_physics.pde_environment import list_presets
     from pinneapple_presets import names
@@ -31,7 +31,7 @@ def inventory(kind: Optional[str] = None) -> list[Entry]:
                       ("pinneapple_presets",)) for n in names())
     return [r for r in rows if kind is None or r.kind == kind]
 
-def search(query: str, kind: Optional[str] = None) -> list[Entry]:
+def search(query: str, kind: str | None = None) -> list[Entry]:
     q = query.casefold()
     return [r for r in inventory(kind) if q in (r.id+" "+r.name).casefold()]
 

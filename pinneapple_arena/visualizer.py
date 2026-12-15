@@ -101,8 +101,8 @@ def plot_field_comparison(
     else:
         _setup_light()
 
-    import matplotlib.pyplot as plt
     import matplotlib.gridspec as gridspec
+    import matplotlib.pyplot as plt
 
     is_1d = xy_eval.ndim == 1 or xy_eval.shape[1] == 1
     x_vals = xy_eval.ravel() if is_1d else xy_eval[:, 0]
@@ -237,8 +237,11 @@ def plot_loss_curves(
         losses = res.train_losses
         epochs = range(1, len(losses) + 1)
         ax.semilogy(epochs, losses, color=color, linewidth=1.5, label=res.name)
-    ax.set_xlabel("Epoch"); ax.set_ylabel("Loss (log)")
-    ax.set_title("Training Loss"); ax.legend(); ax.grid(True, alpha=0.3)
+    ax.set_xlabel("Epoch")
+    ax.set_ylabel("Loss (log)")
+    ax.set_title("Training Loss")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
 
     if save_path:
         os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
@@ -269,7 +272,7 @@ def plot_metrics_table(
 
     model_names = [r["name"] for r in eval_results]
     n_m = len(model_names)
-    n_f = len(field_names)
+    _n_f = len(field_names)
 
     show_residual = any(getattr(r, "physics_residual", None) is not None for r in train_results)
 
@@ -298,7 +301,7 @@ def plot_metrics_table(
     t.auto_set_font_size(False)
     t.set_fontsize(9)
     t.scale(1.0, 1.8)
-    for (r, c), cell in t.get_celld().items():
+    for (r, _c), cell in t.get_celld().items():
         cell.set_facecolor("#161b22" if dark_theme else "white")
         cell.set_edgecolor("#30363d" if dark_theme else "#cccccc")
         cell.set_text_props(color="#c9d1d9" if dark_theme else "black")
@@ -363,7 +366,9 @@ def plot_streamlines(
         ax.contourf(GX, GY, sp, levels=30, cmap="magma")
         ax.streamplot(xg, yg, u2d, v2d, color="white", density=1.5,
                       linewidth=0.8, arrowsize=1.0)
-        ax.set_title(title); ax.set_xlabel("x"); ax.set_ylabel("y")
+        ax.set_title(title)
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
 
     ref = eval_results[0]["ref"]
     _stream(axes[0],
@@ -430,8 +435,10 @@ def plot_uq(
     for fi, fname in enumerate(field_names):
         m_f = mean[:, fi] if mean.ndim > 1 else mean.ravel()
         s_f = std[:, fi]  if std.ndim  > 1 else std.ravel()
-        m2d = _to_2d(m_f, gn); s2d = _to_2d(s_f, gn)
-        ax_m = axes[0, fi]; ax_s = axes[1, fi]
+        m2d = _to_2d(m_f, gn)
+        s2d = _to_2d(s_f, gn)
+        ax_m = axes[0, fi]
+        ax_s = axes[1, fi]
         if m2d is not None:
             im_m = ax_m.imshow(m2d, origin="lower", extent=extent, cmap="RdBu_r", aspect="auto")
             im_s = ax_s.imshow(s2d, origin="lower", extent=extent, cmap="hot",    aspect="auto")

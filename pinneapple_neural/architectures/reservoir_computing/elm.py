@@ -1,5 +1,6 @@
-from __future__ import annotations
 """Extreme learning machine with random hidden features and ridge output."""
+from __future__ import annotations
+
 from typing import Literal
 
 import torch

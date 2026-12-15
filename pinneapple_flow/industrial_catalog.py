@@ -1,7 +1,8 @@
 """Discover actual bundled workflows without inventing execution evidence."""
 import json
 import unicodedata
-from .gallery import GROUPS, BUNDLED
+
+from .gallery import BUNDLED, GROUPS
 
 ALIASES={
  "surrogate_modeling":("surrogate","modelo substituto","treinar modelo"),

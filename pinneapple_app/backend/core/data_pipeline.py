@@ -1,7 +1,9 @@
 """Data generation pipeline — runs a solver to produce synthetic training data."""
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 from typing import Any
+
 import numpy as np
 
 
@@ -89,10 +91,10 @@ def _run_solver(
     try:
         dim = solver_info.get("dim", problem.dim)
         bounds = problem.domain_bounds
-        coord_names = list(bounds.keys())
+        _coord_names = list(bounds.keys())
 
         if cls_name == "HeatConduction3D":
-            from pinneapple_simulation.numerical_solvers import HeatConfig3D, HeatConduction3D
+            from pinneapple_simulation.numerical_solvers import HeatConduction3D, HeatConfig3D
             nx = cfg.grid_resolution
             b = list(bounds.values())
             solver = HeatConduction3D(HeatConfig3D(
@@ -107,7 +109,7 @@ def _run_solver(
             return [out], u_ref
 
         elif cls_name == "NavierStokes3D":
-            from pinneapple_simulation.numerical_solvers import NavierStokesConfig3D, NavierStokes3D
+            from pinneapple_simulation.numerical_solvers import NavierStokes3D, NavierStokesConfig3D
             nx = cfg.grid_resolution
             b = list(bounds.values())
             solver = NavierStokes3D(NavierStokesConfig3D(
@@ -122,7 +124,10 @@ def _run_solver(
             return [out], u_ref
 
         elif cls_name == "LidDrivenCavitySolver3D":
-            from pinneapple_simulation.numerical_solvers import LidDrivenCavityConfig3D, LidDrivenCavitySolver3D
+            from pinneapple_simulation.numerical_solvers import (
+                LidDrivenCavityConfig3D,
+                LidDrivenCavitySolver3D,
+            )
             solver = LidDrivenCavitySolver3D(LidDrivenCavityConfig3D(
                 nx=cfg.grid_resolution, ny=cfg.grid_resolution,
                 t_end=cfg.t_end, n_steps=cfg.n_snapshots,

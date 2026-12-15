@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from pathlib import Path
-from collections.abc import Sequence
 import subprocess
+from collections.abc import Sequence
+from pathlib import Path
+
 import pandas as pd
 
 

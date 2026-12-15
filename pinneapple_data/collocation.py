@@ -17,11 +17,11 @@ compatible with the PINN training pipeline.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Callable
-import numpy as np
 
+import numpy as np
 
 # ---------------------------------------------------------------------------
 # Strategy implementations
@@ -219,7 +219,9 @@ class CollocationSampler:
 
             if sel_type == "tag" and isinstance(sel, dict):
                 tag = sel.get("tag", "boundary")
-                from pinneapple_simulation.numerical_solvers.problem_runner import _sample_boundary_tag
+                from pinneapple_simulation.numerical_solvers.problem_runner import (
+                    _sample_boundary_tag,
+                )
 
                 def _make_sampler(t, b, cn):
                     def _s(n, rng):
@@ -229,8 +231,11 @@ class CollocationSampler:
                 boundary_samplers[name] = _make_sampler(tag, bounds, coord_names)
 
             elif sel_type == "callable" and callable(sel):
-                from pinneapple_simulation.numerical_solvers.problem_runner import _sample_callable_condition, _make_ctx
-                ctx = _make_ctx(bounds)
+                from pinneapple_simulation.numerical_solvers.problem_runner import (
+                    _make_ctx,
+                    _sample_callable_condition,
+                )
+                _ctx = _make_ctx(bounds)
 
                 def _make_callable_sampler(sfn, b, cn, c):
                     def _s(n, rng):
@@ -340,10 +345,10 @@ class CollocationSampler:
     ) -> CollocationSampler:
         """Create from an STL file using pinneapple_geom.sample surface samplers."""
         try:
-            from pinneapple_design.geometry.sample import sample_surface_points
             from pinneapple_data.stl_import import load_stl
+            from pinneapple_design.geometry.sample import sample_surface_points
         except ImportError as e:
-            raise ImportError(f"from_stl requires pinneapple_geom and pinneapple_data.stl_import: {e}")
+            raise ImportError(f"from_stl requires pinneapple_geom and pinneapple_data.stl_import: {e}") from e
 
         mesh = load_stl(stl_path)
         verts = mesh.vertices

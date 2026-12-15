@@ -22,12 +22,11 @@ References
 from __future__ import annotations
 
 import warnings
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 import torch
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Local sensitivity analysis (Jacobian + Fisher information)
@@ -321,7 +320,7 @@ class SobolResult:
         lines = ["Global Sensitivity (Sobol indices)", "=" * 40]
         lines.append(f"  {'Parameter':<20}  S1 (main)   ST (total)")
         lines.append("  " + "-" * 38)
-        for name, s1, st in zip(self.param_names, self.S1, self.ST):
+        for name, s1, st in zip(self.param_names, self.S1, self.ST, strict=False):
             lines.append(f"  {name:<20}  {s1:.4f}      {st:.4f}")
         return "\n".join(lines)
 
@@ -385,7 +384,7 @@ class GlobalSensitivity:
 
         total_var = np.var(np.concatenate([yA, yB]))
         if total_var < 1e-30:
-            warnings.warn("GlobalSensitivity: near-zero variance — model may be constant.")
+            warnings.warn("GlobalSensitivity: near-zero variance — model may be constant.", stacklevel=2)
             total_var = 1.0
 
         S1 = np.zeros(p)

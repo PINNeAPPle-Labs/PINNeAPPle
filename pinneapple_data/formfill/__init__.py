@@ -11,13 +11,22 @@ PDF works through ``FormSpec.from_pdf`` (or a JSON spec), and a local Ollama mod
 >>> comp.gaps(), comp.conflicts(), comp.record()            # record(): the data for other forms and calculations
 >>> pdf = ff.fill_pdf(open("blank.pdf", "rb").read(), comp)
 """
-from .extract import (Candidate, Compilation, Decision, Document, check_answer, compile, extract_rules, parse_value,
-                      read_document)
+from .extract import (
+                      Candidate,
+                      Compilation,
+                      Decision,
+                      Document,
+                      check_answer,
+                      compile,
+                      extract_rules,
+                      parse_value,
+                      read_document,
+)
 from .fill import fill_pdf, form_values, pdf_widgets, read_filled
-from .ocr import ocr_available
-from .report import render_datasheet
 from .llm import OllamaClient, OllamaError, extract_with_llm, verify_quote
+from .ocr import ocr_available
 from .pipeline import check_overrides, compile_documents, output_filename
+from .report import render_datasheet
 from .spec import Field, FormSpec, TableSpec
 from .specs import get_spec, list_specs
 

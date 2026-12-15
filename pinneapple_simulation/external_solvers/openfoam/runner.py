@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Sequence
-import subprocess
 
 
 @dataclass(frozen=True)
@@ -32,7 +32,7 @@ def run_openfoam_case(case_dir: str | Path, cfg: OpenFOAMRunConfig) -> None:
 
     # Solve
     if cfg.n_procs > 1:
-        _bash(cfg.foam_bashrc, f"decomposePar -force", case_dir)
+        _bash(cfg.foam_bashrc, "decomposePar -force", case_dir)
         _bash(cfg.foam_bashrc, f"mpirun -np {cfg.n_procs} {cfg.solver} -parallel", case_dir)
         _bash(cfg.foam_bashrc, "reconstructPar -latestTime", case_dir)
     else:

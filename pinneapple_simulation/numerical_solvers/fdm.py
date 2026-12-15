@@ -212,10 +212,14 @@ def _apply_neumann_2d(
             for k, idx in enumerate(idxs[:len(fluxes)]):
                 i, j = divmod(int(idx), ny)
                 flux  = float(fluxes[k])
-                if i == 0:          u[0, j]   = u[1, j]   - dx * flux
-                elif i == nx - 1:   u[-1, j]  = u[-2, j]  + dx * flux
-                elif j == 0:        u[i, 0]   = u[i, 1]   - dy * flux
-                elif j == ny - 1:   u[i, -1]  = u[i, -2]  + dy * flux
+                if i == 0:
+                    u[0, j]   = u[1, j]   - dx * flux
+                elif i == nx - 1:
+                    u[-1, j]  = u[-2, j]  + dx * flux
+                elif j == 0:
+                    u[i, 0]   = u[i, 1]   - dy * flux
+                elif j == ny - 1:
+                    u[i, -1]  = u[i, -2]  + dy * flux
         except Exception:
             continue
     return u
@@ -542,14 +546,24 @@ def _adi_heat_2d(
             c    = np.full(nx, -theta * rx)
             if robin_x0 is not None:
                 diag, off, r = _robin_tridiag_terms(u[0, j], robin_x0, j, dx)
-                a[0] = 0.0; b[0] = diag; c[0] = off; col[0] = r
+                a[0] = 0.0
+                b[0] = diag
+                c[0] = off
+                col[0] = r
             else:
-                a[0] = 0.0; b[0] = 1.0; c[0] = 0.0   # Dirichlet hold
+                a[0] = 0.0
+                b[0] = 1.0
+                c[0] = 0.0   # Dirichlet hold
             if robin_x1 is not None:
                 diag, off, r = _robin_tridiag_terms(u[-1, j], robin_x1, j, dx)
-                a[-1] = off; b[-1] = diag; c[-1] = 0.0; col[-1] = r
+                a[-1] = off
+                b[-1] = diag
+                c[-1] = 0.0
+                col[-1] = r
             else:
-                a[-1]= 0.0; b[-1]= 1.0; c[-1]= 0.0
+                a[-1]= 0.0
+                b[-1]= 1.0
+                c[-1]= 0.0
             u_half[:, j] = _tridiag_solve(a, b, c, col)
 
         # ── Y-sweep (implicit in y, explicit in x) ───────────────────────────
@@ -565,14 +579,24 @@ def _adi_heat_2d(
             c    = np.full(ny, -theta * ry)
             if robin_y0 is not None:
                 diag, off, r = _robin_tridiag_terms(u_half[i, 0], robin_y0, i, dy)
-                a[0] = 0.0; b[0] = diag; c[0] = off; row[0] = r
+                a[0] = 0.0
+                b[0] = diag
+                c[0] = off
+                row[0] = r
             else:
-                a[0] = 0.0; b[0] = 1.0; c[0] = 0.0
+                a[0] = 0.0
+                b[0] = 1.0
+                c[0] = 0.0
             if robin_y1 is not None:
                 diag, off, r = _robin_tridiag_terms(u_half[i, -1], robin_y1, i, dy)
-                a[-1] = off; b[-1] = diag; c[-1] = 0.0; row[-1] = r
+                a[-1] = off
+                b[-1] = diag
+                c[-1] = 0.0
+                row[-1] = r
             else:
-                a[-1]= 0.0; b[-1]= 1.0; c[-1]= 0.0
+                a[-1]= 0.0
+                b[-1]= 1.0
+                c[-1]= 0.0
             u_new[i, :] = _tridiag_solve(a, b, c, row)
 
         u = u_new

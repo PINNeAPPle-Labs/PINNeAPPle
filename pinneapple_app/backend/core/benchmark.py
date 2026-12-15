@@ -1,5 +1,6 @@
 """Benchmark report generator — produces plots and tables from ExperimentResult."""
 from __future__ import annotations
+
 import base64
 import io
 import math
@@ -72,7 +73,7 @@ def _build_charts(result) -> dict[str, str]:
         fig, axes = plt.subplots(1, 3, figsize=(15, 4))
         labels = ("Total", "Physics", "BC")
         attr_keys = ("loss_history", "physics_loss_history", "bc_loss_history")
-        for ax, label, key in zip(axes, labels, attr_keys):
+        for ax, label, key in zip(axes, labels, attr_keys, strict=False):
             for name, r in result.model_results.items():
                 if r.error:
                     continue
@@ -112,7 +113,7 @@ def _build_charts(result) -> dict[str, str]:
                 ax.set_title(f"Model Comparison — {metric_key}")
                 ax.set_xticklabels(names, rotation=30, ha="right", fontsize=8)
                 ax.grid(True, axis="y", alpha=0.3)
-                for bar, val in zip(bars, vals):
+                for bar, val in zip(bars, vals, strict=False):
                     if val == val:  # not nan
                         ax.text(bar.get_x() + bar.get_width() / 2,
                                 bar.get_height() * 1.02,

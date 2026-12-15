@@ -1,11 +1,12 @@
-from __future__ import annotations
 """Message passing graph neural network."""
+from __future__ import annotations
+
 from typing import Any
 
 import torch
 import torch.nn as nn
 
-from .base import GraphModelBase, GraphBatch, GraphOutput
+from .base import GraphBatch, GraphModelBase, GraphOutput
 from .utils import scatter_add
 
 
@@ -75,7 +76,7 @@ class GraphNeuralNetwork(GraphModelBase):
         h = self.in_proj(x)  # (B,N,H)
 
         eattr = g.edge_attr
-        for phi_m, phi_u in zip(self.phi_m, self.phi_u):
+        for phi_m, phi_u in zip(self.phi_m, self.phi_u, strict=False):
             h_src = h[:, src, :]  # (B,E,H)
             h_dst = h[:, dst, :]  # (B,E,H)
 

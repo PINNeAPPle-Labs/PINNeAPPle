@@ -49,9 +49,9 @@ from __future__ import annotations
 
 import os
 import time
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable, Iterable, Sequence
 
 import numpy as np
 
@@ -59,12 +59,12 @@ from . import levels as _levels
 from .generation import GeneratedArtifact, check_claims
 from .references import ReferenceData, compare
 from .repair import RepairAttempt, RepairLoop, RepairOutcome
-from .report import (ArtifactRecord, Finding, QualityReport, Status, environment_snapshot)
+from .report import ArtifactRecord, Finding, QualityReport, Status, environment_snapshot
 from .sandbox import SandboxExecutor
 from .spec import PhysicalSpecification
 from .static import StaticPolicy, validate_json_artifact, validate_python_artifact
-from .validators import (ValidationContext, SensorReading, ValidatorResult, available,
-                         run as run_validator)
+from .validators import SensorReading, ValidationContext, ValidatorResult, available
+from .validators import run as run_validator
 
 #: Validators that need a trained model are opt-in; everything else runs when
 #: its data is present.

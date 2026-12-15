@@ -19,8 +19,8 @@ import numpy as np
 import torch
 
 from pinneapple_design.geometry.core.mesh import MeshData
+from pinneapple_design.geometry.io.sdf_meshing import SDF2D, SDFGrid2D, sample_boundary_points_sdf2d
 from pinneapple_design.geometry.sample.points import sample_surface_points
-from pinneapple_design.geometry.io.sdf_meshing import sample_boundary_points_sdf2d, SDF2D, SDFGrid2D
 
 
 @dataclass

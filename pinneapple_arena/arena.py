@@ -22,25 +22,24 @@ from __future__ import annotations
 
 import os
 import warnings
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from .config import ArenaConfig, ModelConfig, DatasetConfig
+from .config import ArenaConfig, DatasetConfig, ModelConfig
 from .model_factory import build_model, is_graph_model, is_pinn_model
-from .problems import get_problem, ArenaProblem
+from .problems import ArenaProblem, get_problem
 from .trainer import (
     TrainResult,
+    evaluate_model,
+    load_pinneapple_dataset,
+    run_inverse,
+    run_uq,
+    train_graph,
+    train_grid_operator,
     train_pinn,
     train_supervised,
-    train_grid_operator,
-    train_graph,
-    evaluate_model,
-    run_uq,
-    run_inverse,
-    load_pinneapple_dataset,
 )
-
 
 # ── mesh builder for MeshGraphNet ─────────────────────────────────────────────
 
@@ -166,6 +165,9 @@ def physics_aware_rank(
 
 # ── Arena ─────────────────────────────────────────────────────────────────────
 
+if TYPE_CHECKING:  # the return annotation: imported for the reader and for get_type_hints, not for the run
+    from .decision_mode import ArenaDecisionReport
+
 class Arena:
     """Multi-model physics benchmark runner.
 
@@ -289,7 +291,8 @@ class Arena:
         # denser PINN collocation
         rng = np.random.default_rng(42)
         in_dim = p.input_dim
-        lo = xy_int.min(axis=0); hi = xy_int.max(axis=0)
+        lo = xy_int.min(axis=0)
+        hi = xy_int.max(axis=0)
         xy_col = rng.uniform(lo, hi, (pc.n_col, in_dim))
 
         # mesh for GNN
@@ -303,7 +306,7 @@ class Arena:
         else:
             from scipy.interpolate import NearestNDInterpolator
             node_targets = np.zeros((n_nodes, len(field_names)))
-            for i, f in enumerate(field_names):
+            for i, _f in enumerate(field_names):
                 ref_i = Y_eval[:, i] if Y_eval.ndim > 1 else Y_eval.ravel()
                 node_targets[:, i] = NearestNDInterpolator(xy_eval, ref_i)(*node_args)
 
@@ -319,13 +322,13 @@ class Arena:
             edge_attr  = np.zeros((0, 2),  dtype=np.float32)
 
         # try to get compiled physics losses from pinneapple_physics
-        physics_preset = pc.physics_preset or p.physics_preset
+        _physics_preset = pc.physics_preset or p.physics_preset
         compiled = p.compiled_losses(physics_preset_override=pc.physics_preset, **pc.params)
         if compiled:
             print(f"        [OK] pinneapple_physics compiled losses loaded "
                   f"({len(compiled)} terms)")
         else:
-            print(f"        [--] Using built-in autograd PINN residuals")
+            print("        [--] Using built-in autograd PINN residuals")
 
         # grid operators (FNO) learn whole fields: a training grid at half the evaluation resolution from the same
         # analytical source as the scattered supervised points, so the evaluation also tests super-resolution
@@ -487,8 +490,10 @@ class Arena:
 
     def _visualize(self):
         from .visualizer import (
-            plot_field_comparison, plot_loss_curves,
-            plot_metrics_table, plot_streamlines,
+            plot_field_comparison,
+            plot_loss_curves,
+            plot_metrics_table,
+            plot_streamlines,
         )
         out = self.cfg.output
         os.makedirs(out.dir, exist_ok=True)
@@ -530,7 +535,7 @@ class Arena:
                             title=f"UQ — {tres.name}",
                             save_path=f"{prefix}_uq_{tres.name}.png", **kwargs)
         except Exception as e:
-            warnings.warn(f"[Arena] UQ visualization failed: {e}")
+            warnings.warn(f"[Arena] UQ visualization failed: {e}", stacklevel=2)
 
     # ── summary ───────────────────────────────────────────────────────────────
 
@@ -549,7 +554,7 @@ class Arena:
             header += "  Physics-Res"
         print(header)
         print("-" * 70)
-        for tres, eres in zip(self._train_results, self._eval_results):
+        for tres, eres in zip(self._train_results, self._eval_results, strict=False):
             m = eres["metrics"]
             row = f"  {tres.name:<22}"
             for f in field_names:

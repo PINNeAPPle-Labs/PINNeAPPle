@@ -207,6 +207,7 @@ class ModelGateway(ModelStore):
                 sm = model
             else:
                 from pathlib import Path
+
                 from pinneapple_security import scan_checkpoint
                 report = scan_checkpoint(str(Path(model) / "model.pkl"))
                 if not report.safe:
@@ -267,6 +268,7 @@ class ModelGateway(ModelStore):
         """Extract a bounded archive; only explicitly trusted checkpoints may be loaded."""
         from pathlib import Path
         from tempfile import TemporaryDirectory
+
         from .archive_security import extract_surrogate
 
         validate_name(name)
@@ -508,7 +510,8 @@ class ModelGateway(ModelStore):
         """Return the shared typed contract without inventing held-out metrics."""
         from math import isfinite
         from urllib.parse import quote
-        from pinneapple_data.contracts import ModelRef, Variable, Provenance
+
+        from pinneapple_data.contracts import ModelRef, Provenance, Variable
 
         v = self.resolve(name, version)
         meta = self.metadata(name, v)

@@ -1,16 +1,16 @@
-from .classical  import (
-    ForecastModel,
-    XGBoostForecaster,
-    LightGBMForecaster,
-    RandomForestForecaster,
+from .classical import (
     CatBoostForecaster,
+    ForecastModel,
     GPRForecaster,
+    LightGBMForecaster,
     MLPForecaster,
+    RandomForestForecaster,
+    XGBoostForecaster,
 )
-from .recurrent  import RecurrentConfig, LSTMForecaster, GRUForecaster
-from .nbeats     import NBeatsConfig, NBeats
-from .tcn        import TCNConfig, TCNForecaster
-from .tft        import TFTConfig, TFTForecaster
+from .nbeats import NBeats, NBeatsConfig
+from .recurrent import GRUForecaster, LSTMForecaster, RecurrentConfig
+from .tcn import TCNConfig, TCNForecaster
+from .tft import TFTConfig, TFTForecaster
 
 try:
     from .fno_forecaster import FNOForecaster  # optional — needs neuralop

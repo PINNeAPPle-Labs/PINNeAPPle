@@ -1,13 +1,15 @@
 """Time-evolution animations for PDE solutions — CFD style."""
 from __future__ import annotations
+
 from collections.abc import Sequence
 from pathlib import Path
 
-import numpy as np
-import matplotlib.pyplot as plt
 import matplotlib.animation as mplanim
+import matplotlib.pyplot as plt
+import numpy as np
+from numpy.typing import ArrayLike
 
-from .style import get_cmap, make_figure, DEFAULT_CMAP
+from .style import DEFAULT_CMAP, get_cmap, make_figure
 
 
 def _to_np(t):
@@ -54,7 +56,8 @@ def animate_scalar_field(
     if is_2d:
         _, nx, ny = traj.shape
     else:
-        nx = traj.shape[1]; ny = 1
+        nx = traj.shape[1]
+        ny = 1
 
     if x is None:
         x_ = np.linspace(0, 1, nx)
@@ -75,7 +78,8 @@ def animate_scalar_field(
     fig, ax = make_figure(figsize=(7, 5))
     ax.set_aspect("equal")
     ax.set_title(title)
-    ax.set_xlabel("x"); ax.set_ylabel("y")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
 
     # Initial frame
     if is_2d:
@@ -83,15 +87,16 @@ def animate_scalar_field(
     else:
         cf = ax.plot(x_, traj[0], lw=1.5)[0]
 
-    cbar = fig.colorbar(cf if is_2d else plt.cm.ScalarMappable(cmap=cm), ax=ax, label=field_label)
-    time_text = ax.text(0.02, 0.96, "", transform=ax.transAxes, fontsize=9, va="top", color="white")
+    _cbar = fig.colorbar(cf if is_2d else plt.cm.ScalarMappable(cmap=cm), ax=ax, label=field_label)
+    _time_text = ax.text(0.02, 0.96, "", transform=ax.transAxes, fontsize=9, va="top", color="white")
     fig.tight_layout()
 
     def _update(frame):
         ax.clear()
         ax.set_aspect("equal")
         ax.set_title(title)
-        ax.set_xlabel("x"); ax.set_ylabel("y")
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
         if is_2d:
             ax.contourf(X, Y, traj[frame], levels=64, cmap=cm, vmin=v_min, vmax=v_max)
         else:
@@ -168,12 +173,13 @@ def animate_streamlines(
         Ui = si.griddata(pts_src, ut[frame].ravel(), (Xi, Yi), method="linear", fill_value=0.0)
         Vi = si.griddata(pts_src, vt[frame].ravel(), (Xi, Yi), method="linear", fill_value=0.0)
         mag = np.sqrt(Ui ** 2 + Vi ** 2)
-        strm = ax.streamplot(xi, yi, Ui.T, Vi.T, color=mag.T, cmap=cm, density=density,
+        _strm = ax.streamplot(xi, yi, Ui.T, Vi.T, color=mag.T, cmap=cm, density=density,
                              linewidth=0.8, arrowsize=1.0)
         t_label = t_vals[frame] if t_vals is not None else frame
         lbl = f"t = {t_label:.4g}" if isinstance(t_label, float) else f"frame {t_label}"
         ax.set_title(f"{title}  |  {lbl}")
-        ax.set_xlabel("x"); ax.set_ylabel("y")
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
         return []
 
     anim = mplanim.FuncAnimation(fig, _update, frames=nt, interval=interval_ms, repeat=True, blit=False)
@@ -195,7 +201,7 @@ def make_gif(
 ) -> None:
     """Convenience wrapper: save a list of 2-D field frames as a GIF."""
     traj = np.stack([_to_np(f) for f in frames], axis=0)
-    anim = animate_scalar_field(
+    _anim = animate_scalar_field(
         traj, x, y, t_vals=t_vals, cmap=cmap,
         interval_ms=int(1000 / fps),
         save_path=save_path, dpi=dpi, writer="pillow",

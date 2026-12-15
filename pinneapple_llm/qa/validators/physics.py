@@ -11,8 +11,6 @@ exactly the state that must not look like success.
 """
 from __future__ import annotations
 
-from typing import List, Optional
-
 import numpy as np
 
 from ..report import Finding, Status
@@ -30,7 +28,7 @@ def check_physics(ctx: ValidationContext) -> ValidatorResult:
         return not_applicable(
             _NAME, "the specification declares no physical invariants, so none were checked")
 
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     evidence = {"evaluated": [], "not_evaluated": []}
     any_fail = False
     any_blocked = False

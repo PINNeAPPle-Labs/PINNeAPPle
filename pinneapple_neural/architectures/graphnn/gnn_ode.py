@@ -1,11 +1,12 @@
-from __future__ import annotations
 """GNN-ODE hybrid for continuous-time graph dynamics (fixed-step + optional torchdiffeq)."""
+from __future__ import annotations
+
 from typing import Any, Literal
 
 import torch
 import torch.nn as nn
 
-from .base import GraphModelBase, GraphBatch, GraphOutput
+from .base import GraphBatch, GraphModelBase, GraphOutput
 from .gnn import GraphNeuralNetwork
 
 

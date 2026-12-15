@@ -30,13 +30,14 @@ nothing is derived from them.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any
 
 UNKNOWN = "unknown"
 
 #: Canonical facts the decision layer reads, and what each one is used for.
-FACTS: Dict[str, str] = {
+FACTS: dict[str, str] = {
     "representation": "geometry representation (constraint must_support_geometry)",
     "geometry_complexity": "simple (box/channel/interval) or complex (body-fitted: airfoil, vehicle, CAD)",
     "dimension": "spatial dimension (1, 2 or 3)",
@@ -62,7 +63,7 @@ PASSTHROUGH = (
     "governing_equations", "domain_context", "task_type", "geometry",
 )
 
-_SYNONYMS: Dict[str, Tuple[str, ...]] = {
+_SYNONYMS: dict[str, tuple[str, ...]] = {
     "reynolds": ("reynolds", "re", "reynolds_number", "reynoldsnumber"),
     "representation": ("representation", "mesh_type", "mesh", "grid", "grid_type", "discretization"),
     "dimension": ("dimension", "dim", "ndim", "spatial_dim", "spatial_dimension", "dims"),
@@ -117,14 +118,14 @@ _KPI_WORDS = re.compile(r"drag|lift|\bcd\b|\bcl\b|coefficient|\bkpi\b|scalar|pre
 class AdaptedProblem:
     """Result of :func:`adapt_problem`."""
 
-    problem: Dict[str, Any]
-    given: Dict[str, Any] = field(default_factory=dict)
-    inferred: Dict[str, Dict[str, Any]] = field(default_factory=dict)
-    unknown: Dict[str, str] = field(default_factory=dict)
-    unrecognized: List[str] = field(default_factory=list)
+    problem: dict[str, Any]
+    given: dict[str, Any] = field(default_factory=dict)
+    inferred: dict[str, dict[str, Any]] = field(default_factory=dict)
+    unknown: dict[str, str] = field(default_factory=dict)
+    unrecognized: list[str] = field(default_factory=list)
     source: str = "dict"
 
-    def report(self) -> Dict[str, Any]:
+    def report(self) -> dict[str, Any]:
         """JSON-able provenance report, attached to ``Decision.diagnostics["problem_facts"]``."""
         return {
             "source": self.source,
@@ -148,7 +149,7 @@ def _norm_key(k: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", str(k).strip().lower()).strip("_")
 
 
-def _as_bool(v: Any) -> Optional[bool]:
+def _as_bool(v: Any) -> bool | None:
     if isinstance(v, bool):
         return v
     if v is None:
@@ -167,7 +168,7 @@ def _as_bool(v: Any) -> Optional[bool]:
     return None
 
 
-def _presence_bool(v: Any) -> Optional[bool]:
+def _presence_bool(v: Any) -> bool | None:
     """For fields like ``analytical_solution`` / ``solver`` / ``reference_simulation``:
     a bool is itself; a non-empty value (a callable, a path, a name) means "exists"."""
     b = _as_bool(v)
@@ -176,7 +177,7 @@ def _presence_bool(v: Any) -> Optional[bool]:
     return True if v is not None else None
 
 
-def _as_float(v: Any) -> Optional[float]:
+def _as_float(v: Any) -> float | None:
     if isinstance(v, bool):
         return None
     try:
@@ -185,14 +186,14 @@ def _as_float(v: Any) -> Optional[float]:
         return None
 
 
-def _match(patterns, text: str) -> Optional[str]:
+def _match(patterns, text: str) -> str | None:
     for pat, label in patterns:
         if re.search(pat, text):
             return label
     return None
 
 
-def _normalize_representation(v: Any) -> Optional[str]:
+def _normalize_representation(v: Any) -> str | None:
     s = str(v).strip().lower().replace("-", "_")
     for canon, words in _REPRESENTATIONS.items():
         if s == canon or s in words or s.replace(" ", "_") in words:
@@ -200,12 +201,12 @@ def _normalize_representation(v: Any) -> Optional[str]:
     return None
 
 
-def _dimension_from_text(text: str) -> Optional[int]:
+def _dimension_from_text(text: str) -> int | None:
     m = re.search(r"\b([123])\s*-?\s*d\b", text.lower())
     return int(m.group(1)) if m else None
 
 
-def _classify_target(v: Any) -> Optional[str]:
+def _classify_target(v: Any) -> str | None:
     items = v if isinstance(v, (list, tuple, set)) else [v]
     kinds = set()
     for it in items:
@@ -254,12 +255,12 @@ class _Builder:
 
 
 def _adapt_mapping(raw: Mapping[str, Any], b: _Builder) -> None:
-    by_norm: Dict[str, Tuple[str, Any]] = {}
+    by_norm: dict[str, tuple[str, Any]] = {}
     for k, v in raw.items():
         by_norm.setdefault(_norm_key(k), (k, v))
     used: set = set()
 
-    def lookup(canon: str) -> Optional[Tuple[str, Any]]:
+    def lookup(canon: str) -> tuple[str, Any] | None:
         for syn in _SYNONYMS.get(canon, (canon,)):
             if syn in by_norm and by_norm[syn][1] is not None:
                 used.add(syn)

@@ -1,14 +1,13 @@
-from __future__ import annotations
 """Autoformer (minimal faithful) with Auto-Correlation mechanism for time series forecasting."""
-
+from __future__ import annotations
 
 import math
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from .base import TimeSeriesModelBase, TSOutput
-
 
 # ============================================================
 # 1) Series Decomposition (Moving Average) with correct padding

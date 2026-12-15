@@ -21,17 +21,16 @@ trajectories.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable
 
 import torch
 from torch.utils.data import Dataset
 
-from .scenario import PhysicsScenario, BUILTIN_SCENARIOS
+from .scenario import BUILTIN_SCENARIOS, PhysicsScenario
 from .simulator import PhysicsSimulator, TrajectoryData
-
 
 # ---------------------------------------------------------------------------
 # WorldModelDataset

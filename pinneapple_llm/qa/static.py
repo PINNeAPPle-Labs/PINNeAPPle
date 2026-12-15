@@ -41,14 +41,15 @@ import importlib
 import inspect
 import json
 import os
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any, Dict, FrozenSet, Iterable, List, Optional, Tuple
+from typing import Any
 
 from .report import Finding, Status
 
 #: Modules an artifact may import. Anything else is reported; the list is a
 #: policy, not an impossibility proof.
-DEFAULT_ALLOWED_ROOTS: FrozenSet[str] = frozenset({
+DEFAULT_ALLOWED_ROOTS: frozenset[str] = frozenset({
     "pinneapple_adaptation", "pinneapple_analysis", "pinneapple_app", "pinneapple_arena",
     "pinneapple_blender", "pinneapple_catalog", "pinneapple_core", "pinneapple_data",
     "pinneapple_decision", "pinneapple_design", "pinneapple_hub", "pinneapple_lab",
@@ -66,7 +67,7 @@ DEFAULT_ALLOWED_ROOTS: FrozenSet[str] = frozenset({
 })
 
 #: Modules refused outright, even though some are stdlib.
-FORBIDDEN_ROOTS: FrozenSet[str] = frozenset({
+FORBIDDEN_ROOTS: frozenset[str] = frozenset({
     "subprocess", "socket", "ssl", "ctypes", "cffi", "multiprocessing", "threading",
     "http", "urllib", "urllib3", "requests", "ftplib", "smtplib", "telnetlib",
     "pickle", "marshal", "shelve", "dbm", "sqlite3", "pty", "tty", "resource",
@@ -75,7 +76,7 @@ FORBIDDEN_ROOTS: FrozenSet[str] = frozenset({
 })
 
 #: Dotted call targets refused regardless of how they were reached.
-FORBIDDEN_CALLS: FrozenSet[str] = frozenset({
+FORBIDDEN_CALLS: frozenset[str] = frozenset({
     "eval", "exec", "compile", "globals", "locals", "vars", "getattr", "setattr",
     "delattr", "__import__", "input", "breakpoint", "memoryview",
     "open",  # replaced by the narrower path check below for literal paths
@@ -86,7 +87,7 @@ FORBIDDEN_CALLS: FrozenSet[str] = frozenset({
 #: here, because flagging them would train users to ignore this check.
 #: ``os.remove``-class calls are already unreachable -- ``os`` is a forbidden
 #: import -- so only names with no benign common meaning are listed.
-FORBIDDEN_ATTR_CALLS: FrozenSet[str] = frozenset({
+FORBIDDEN_ATTR_CALLS: frozenset[str] = frozenset({
     "system", "popen", "spawn", "spawnl", "spawnv", "execv", "execve", "fork",
     "urlopen", "rmtree", "chmod", "chown", "kill", "killpg",
 })
@@ -94,21 +95,21 @@ FORBIDDEN_ATTR_CALLS: FrozenSet[str] = frozenset({
 
 @dataclass
 class StaticPolicy:
-    allowed_roots: FrozenSet[str] = DEFAULT_ALLOWED_ROOTS
-    forbidden_roots: FrozenSet[str] = FORBIDDEN_ROOTS
-    forbidden_calls: FrozenSet[str] = FORBIDDEN_CALLS
-    forbidden_attr_calls: FrozenSet[str] = FORBIDDEN_ATTR_CALLS
+    allowed_roots: frozenset[str] = DEFAULT_ALLOWED_ROOTS
+    forbidden_roots: frozenset[str] = FORBIDDEN_ROOTS
+    forbidden_calls: frozenset[str] = FORBIDDEN_CALLS
+    forbidden_attr_calls: frozenset[str] = FORBIDDEN_ATTR_CALLS
     #: Root directories an artifact may write under. Empty means "the
     #: directory the artifact itself lives in", supplied by the caller.
-    allowed_write_roots: Tuple[str, ...] = ()
+    allowed_write_roots: tuple[str, ...] = ()
     max_source_bytes: int = 400_000
     resolve_api: bool = True
 
 
 @dataclass
 class StaticResult:
-    findings: List[Finding] = field(default_factory=list)
-    resolved_imports: Dict[str, Any] = field(default_factory=dict)
+    findings: list[Finding] = field(default_factory=list)
+    resolved_imports: dict[str, Any] = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
@@ -118,14 +119,14 @@ class StaticResult:
     def status(self) -> Status:
         return Status.PASS if self.ok else Status.FAIL
 
-    def step_findings(self, prefix: str) -> List[Finding]:
+    def step_findings(self, prefix: str) -> list[Finding]:
         return [f for f in self.findings if f.id.startswith(prefix)]
 
 
 # ---------------------------------------------------------------------------
 # Individual checks
 # ---------------------------------------------------------------------------
-def check_syntax(source: str, filename: str = "<artifact>") -> List[Finding]:
+def check_syntax(source: str, filename: str = "<artifact>") -> list[Finding]:
     """Compile-only check. A ``SyntaxError`` is reported, never raised."""
     try:
         compile(source, filename, "exec")
@@ -139,9 +140,9 @@ def check_syntax(source: str, filename: str = "<artifact>") -> List[Finding]:
     return [Finding(id="static.syntax", status=Status.PASS, message="source compiles")]
 
 
-def _import_roots(node: ast.AST) -> List[Tuple[str, str, int]]:
+def _import_roots(node: ast.AST) -> list[tuple[str, str, int]]:
     """``(root, full_module, lineno)`` for every import in the tree."""
-    out: List[Tuple[str, str, int]] = []
+    out: list[tuple[str, str, int]] = []
     for n in ast.walk(node):
         if isinstance(n, ast.Import):
             for alias in n.names:
@@ -155,10 +156,10 @@ def _import_roots(node: ast.AST) -> List[Tuple[str, str, int]]:
     return out
 
 
-def check_imports(source: str, policy: StaticPolicy) -> Tuple[List[Finding], Dict[str, Any]]:
+def check_imports(source: str, policy: StaticPolicy) -> tuple[list[Finding], dict[str, Any]]:
     """Refuse forbidden imports; report unknown/unresolvable ones with evidence."""
-    findings: List[Finding] = []
-    resolved: Dict[str, Any] = {}
+    findings: list[Finding] = []
+    resolved: dict[str, Any] = {}
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -229,9 +230,9 @@ class _Binding:
     lineno: int
 
 
-def _collect_bindings(tree: ast.AST, resolved: Dict[str, Any]) -> Dict[str, _Binding]:
+def _collect_bindings(tree: ast.AST, resolved: dict[str, Any]) -> dict[str, _Binding]:
     """Map local names to the objects they imported, for API resolution."""
-    bindings: Dict[str, _Binding] = {}
+    bindings: dict[str, _Binding] = {}
     for n in ast.walk(tree):
         if isinstance(n, ast.Import):
             for alias in n.names:
@@ -255,9 +256,9 @@ def _collect_bindings(tree: ast.AST, resolved: Dict[str, Any]) -> Dict[str, _Bin
 _MISSING = object()
 
 
-def _resolve_chain(node: ast.AST, bindings: Dict[str, _Binding]) -> Tuple[Any, str]:
+def _resolve_chain(node: ast.AST, bindings: dict[str, _Binding]) -> tuple[Any, str]:
     """Resolve ``a.b.c`` against the import bindings. Returns ``(obj, label)``."""
-    parts: List[str] = []
+    parts: list[str] = []
     cur = node
     while isinstance(cur, ast.Attribute):
         parts.append(cur.attr)
@@ -285,14 +286,14 @@ def _resolve_chain(node: ast.AST, bindings: Dict[str, _Binding]) -> Tuple[Any, s
     return obj, label
 
 
-def check_api_contracts(source: str, resolved: Dict[str, Any]) -> List[Finding]:
+def check_api_contracts(source: str, resolved: dict[str, Any]) -> list[Finding]:
     """Resolve every ``pinneapple_*`` attribute the artifact touches, for real.
 
     Uses the installed modules (``importlib`` + ``getattr``), not a regex
     or a hard-coded name list, so an invented API is caught even when it
     is syntactically valid Python.
     """
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -341,9 +342,9 @@ def check_api_contracts(source: str, resolved: Dict[str, Any]) -> List[Finding]:
     return findings
 
 
-def check_signatures(source: str, resolved: Dict[str, Any]) -> List[Finding]:
+def check_signatures(source: str, resolved: dict[str, Any]) -> list[Finding]:
     """Compare literal call sites against the real ``inspect.signature``."""
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     try:
         tree = ast.parse(source)
     except SyntaxError:
@@ -378,16 +379,16 @@ def check_signatures(source: str, resolved: Dict[str, Any]) -> List[Finding]:
     return findings
 
 
-def check_security(source: str, policy: StaticPolicy, write_roots: Iterable[str] = ()) -> List[Finding]:
+def check_security(source: str, policy: StaticPolicy, write_roots: Iterable[str] = ()) -> list[Finding]:
     """Refuse process spawning, code execution, network and out-of-scope writes."""
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     try:
         tree = ast.parse(source)
     except SyntaxError:
         return findings
     roots = [os.path.abspath(r) for r in (write_roots or policy.allowed_write_roots)]
 
-    def _literal_targets(node: ast.Call) -> List[str]:
+    def _literal_targets(node: ast.Call) -> list[str]:
         out = []
         for arg in node.args:
             if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
@@ -441,7 +442,7 @@ def check_security(source: str, policy: StaticPolicy, write_roots: Iterable[str]
     return findings
 
 
-def _escapes(path: str, roots: List[str]) -> bool:
+def _escapes(path: str, roots: list[str]) -> bool:
     """True if a literal path is absolute or climbs out of every allowed root."""
     if not path:
         return False
@@ -460,7 +461,7 @@ def _escapes(path: str, roots: List[str]) -> bool:
 
 
 def _dotted(node: ast.AST) -> str:
-    parts: List[str] = []
+    parts: list[str] = []
     while isinstance(node, ast.Attribute):
         parts.append(node.attr)
         node = node.value
@@ -472,8 +473,8 @@ def _dotted(node: ast.AST) -> str:
 # ---------------------------------------------------------------------------
 # JSON / schema artifacts
 # ---------------------------------------------------------------------------
-def check_json_artifact(data: Any, schema: Optional[Dict[str, Any]] = None,
-                        name: str = "artifact") -> List[Finding]:
+def check_json_artifact(data: Any, schema: dict[str, Any] | None = None,
+                        name: str = "artifact") -> list[Finding]:
     """Validate a JSON artifact against a small, explicit schema subset.
 
     Supported keywords: ``type`` (``object``/``array``/``number``/``integer``/
@@ -482,7 +483,7 @@ def check_json_artifact(data: Any, schema: Optional[Dict[str, Any]] = None,
     else in the schema is ignored *and reported* -- a schema keyword this
     validator does not implement must not quietly become a no-op.
     """
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     unknown = sorted(set(schema or {}) - {"type", "properties", "required", "items", "enum",
                                           "minimum", "maximum", "minItems", "maxItems",
                                           "title", "description"})
@@ -494,9 +495,9 @@ def check_json_artifact(data: Any, schema: Optional[Dict[str, Any]] = None,
             justification="reporting the gap rather than pretending the schema was fully applied",
         ))
 
-    errors: List[str] = []
+    errors: list[str] = []
 
-    def walk(value: Any, sch: Dict[str, Any], path: str) -> None:
+    def walk(value: Any, sch: dict[str, Any], path: str) -> None:
         if not sch:
             return
         expected = sch.get("type")
@@ -556,10 +557,10 @@ def _type_ok(value: Any, expected: str) -> bool:
 # ---------------------------------------------------------------------------
 # Aggregate
 # ---------------------------------------------------------------------------
-def validate_python_artifact(source: str, *, policy: Optional[StaticPolicy] = None,
+def validate_python_artifact(source: str, *, policy: StaticPolicy | None = None,
                              filename: str = "<artifact>",
                              write_roots: Iterable[str] = (),
-                             json_schema: Optional[Dict[str, Any]] = None,
+                             json_schema: dict[str, Any] | None = None,
                              ) -> StaticResult:
     """Run every static check and return one :class:`StaticResult`.
 
@@ -583,7 +584,7 @@ def validate_python_artifact(source: str, *, policy: Optional[StaticPolicy] = No
     return result
 
 
-def validate_json_artifact(payload: Any, schema: Optional[Dict[str, Any]] = None,
+def validate_json_artifact(payload: Any, schema: dict[str, Any] | None = None,
                            name: str = "artifact") -> StaticResult:
     result = StaticResult()
     result.findings.extend(check_json_artifact(payload, schema, name))

@@ -24,12 +24,10 @@ Hou et al. (1994) — Smagorinsky LES-LBM
 
 from __future__ import annotations
 
-
 import torch
 
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
-
 
 # ===========================================================================
 # D2Q9 constants (module-level singletons, moved to device lazily)
@@ -289,12 +287,12 @@ class LBMSolver(SolverBase):
         Ma = u_in * (3.0 ** 0.5)
         if Ma > 0.3:
             import warnings
-            warnings.warn(f"Ma={Ma:.3f} > 0.3 — LBM compressibility errors will be significant. Reduce u_in.")
+            warnings.warn(f"Ma={Ma:.3f} > 0.3 — LBM compressibility errors will be significant. Reduce u_in.", stacklevel=2)
         # Warn if omega close to 2 (near stability limit)
         if tau < 0.6:
             import warnings
             warnings.warn(f"tau={tau:.4f} (omega={1/tau:.3f}) is close to the stability limit. "
-                          f"Consider using Smagorinsky LES (Cs>0) or increasing Re/ny.")
+                          f"Consider using Smagorinsky LES (Cs>0) or increasing Re/ny.", stacklevel=2)
         self.omega = float(1.0 / tau)
 
         if obstacle_mask is not None:
@@ -307,8 +305,9 @@ class LBMSolver(SolverBase):
     def from_problem_spec(cls, spec) -> LBMSolver:
         """Build from a ProblemSpec (pde.kind ∈ {'lbm','navier_stokes','channel_flow'})."""
         p  = spec.pde.params if hasattr(spec.pde, "params") else {}
-        db = spec.domain_bounds if hasattr(spec, "domain_bounds") else {}
-        nx = int(p.get("nx", 128));  ny = int(p.get("ny", 64))
+        _db = spec.domain_bounds if hasattr(spec, "domain_bounds") else {}
+        nx = int(p.get("nx", 128))
+        ny = int(p.get("ny", 64))
         return cls(
             nx=nx, ny=ny,
             Re=float(p.get("Re", 100.0)),
@@ -436,12 +435,14 @@ def airfoil_naca_mask(nx: int, ny: int, chord: int, aoa_deg: float = 0.0,
     """
     import math
     t   = int(naca[-2:]) / 100.0  # max thickness as fraction of chord
-    cx0 = nx // 4;  cy0 = ny // 2
+    cx0 = nx // 4
+    cy0 = ny // 2
     alpha = math.radians(aoa_deg)
     X = torch.arange(nx).float().view(-1, 1).expand(nx, ny)
     Y = torch.arange(ny).float().view(1, -1).expand(nx, ny)
     # Rotate about leading edge
-    dX = X - cx0;  dY = Y - cy0
+    dX = X - cx0
+    dY = Y - cy0
     xr =  dX*math.cos(alpha) + dY*math.sin(alpha)
     yr = -dX*math.sin(alpha) + dY*math.cos(alpha)
     xn = xr / chord  # normalised [0, 1]
@@ -462,6 +463,7 @@ def naca4_mask(nx: int, ny: int, naca: str = "4412", chord: float = 80.0, aoa_de
     rotated about the leading edge at (``x_le``, ``y_le``), default (nx/4, ny/2).
     """
     import math
+
     import numpy as np
     from matplotlib.path import Path
 
@@ -652,7 +654,9 @@ class LBMSolver3D(SolverBase):
         Cs:            float = 0.0,
     ):
         super().__init__()
-        self.nx = nx; self.ny = ny; self.nz = nz
+        self.nx = nx
+        self.ny = ny
+        self.nz = nz
         self.Re = Re
         self.Cs = Cs
         L    = float(nx)
@@ -662,12 +666,12 @@ class LBMSolver3D(SolverBase):
         Ma = u_in * (3.0 ** 0.5)
         if Ma > 0.3:
             import warnings
-            warnings.warn(f"Ma={Ma:.3f} > 0.3 — LBM compressibility errors will be significant. Reduce u_in.")
+            warnings.warn(f"Ma={Ma:.3f} > 0.3 — LBM compressibility errors will be significant. Reduce u_in.", stacklevel=2)
         # Warn if omega close to 2 (near stability limit)
         if tau < 0.6:
             import warnings
             warnings.warn(f"tau={tau:.4f} (omega={1/tau:.3f}) is close to the stability limit. "
-                          f"Consider using Smagorinsky LES (Cs>0) or increasing Re/nx.")
+                          f"Consider using Smagorinsky LES (Cs>0) or increasing Re/nx.", stacklevel=2)
         self.omega = float(1.0 / max(tau, 0.5001))
         self.u_in  = u_in
 

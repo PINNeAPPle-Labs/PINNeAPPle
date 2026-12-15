@@ -26,7 +26,8 @@ convention — it runs its own minimal Adam training loop against a supplied
 """
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, Optional, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn.functional as F
@@ -35,25 +36,26 @@ import torch.nn.functional as F
 class SWAGApproximation:
     def __init__(self, model: Any):
         self.model = model
-        self.mean: Optional[Dict[str, torch.Tensor]] = None
-        self.variance: Optional[Dict[str, torch.Tensor]] = None
+        self.mean: dict[str, torch.Tensor] | None = None
+        self.variance: dict[str, torch.Tensor] | None = None
 
     def fit(
         self,
         coords: torch.Tensor,
-        targets: Optional[torch.Tensor] = None,
+        targets: torch.Tensor | None = None,
         *,
-        loss_fn: Optional[Callable[[Any, torch.Tensor], torch.Tensor]] = None,
+        loss_fn: Callable[[Any, torch.Tensor], torch.Tensor] | None = None,
         epochs: int = 100,
         lr: float = 1e-3,
         n_snapshots: int = 10,
         snapshot_epochs: int = 20,
-        snapshot_lr: Optional[float] = None,
-    ) -> "SWAGApproximation":
+        snapshot_lr: float | None = None,
+    ) -> SWAGApproximation:
         if loss_fn is None:
             if targets is None:
                 raise ValueError("SWAGApproximation.fit() needs `targets` or a custom `loss_fn`.")
-            loss_fn = lambda m, c: F.mse_loss(_unwrap(m(c)), targets)
+            def loss_fn(m, c):
+                return F.mse_loss(_unwrap(m(c)), targets)
 
         # Phase 1: reach a normal point estimate (MAP-ish).
         self._train_loop(coords, loss_fn, epochs, lr)
@@ -101,7 +103,7 @@ class SWAGApproximation:
             torch.nn.utils.clip_grad_norm_(self.model.parameters(), 1.0)
             optimizer.step()
 
-    def predict_with_uncertainty(self, coords: torch.Tensor, n_samples: int = 20) -> Tuple[torch.Tensor, torch.Tensor]:
+    def predict_with_uncertainty(self, coords: torch.Tensor, n_samples: int = 20) -> tuple[torch.Tensor, torch.Tensor]:
         if self.mean is None or self.variance is None:
             raise RuntimeError("SWAGApproximation.fit() must run before predict_with_uncertainty().")
 

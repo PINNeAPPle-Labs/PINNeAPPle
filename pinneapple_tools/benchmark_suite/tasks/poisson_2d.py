@@ -7,8 +7,6 @@ Exact: u(x,y) = sin(pi*x) * sin(pi*y)
 """
 from __future__ import annotations
 
-from typing import Dict, Tuple
-
 import numpy as np
 import torch
 import torch.nn as nn
@@ -40,7 +38,7 @@ class Poisson2DTask(BenchmarkTaskBase):
         pts = rng.uniform(0.0, 1.0, (n, 2))
         return pts.astype(np.float32)
 
-    def sample_boundary(self, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    def sample_boundary(self, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
         rng = np.random.default_rng(seed)
         n_side = n // 4
         r = n - 3 * n_side  # last side gets remainder
@@ -63,7 +61,7 @@ class Poisson2DTask(BenchmarkTaskBase):
         Y_bc = np.zeros((X_bc.shape[0], 1), dtype=np.float32)
         return X_bc, Y_bc
 
-    def sample_ic(self, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    def sample_ic(self, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
         return np.empty((0, self.in_dim), np.float32), np.empty((0, self.out_dim), np.float32)
 
     # ── PDE residual ──────────────────────────────────────────────────────────
@@ -87,7 +85,7 @@ class Poisson2DTask(BenchmarkTaskBase):
 
     # ── Evaluation ────────────────────────────────────────────────────────────
 
-    def eval_grid(self, n: int) -> Tuple[np.ndarray, np.ndarray]:
+    def eval_grid(self, n: int) -> tuple[np.ndarray, np.ndarray]:
         side = int(n ** 0.5)
         x = np.linspace(0, 1, side)
         y = np.linspace(0, 1, side)

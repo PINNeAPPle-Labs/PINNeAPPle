@@ -11,7 +11,6 @@ from pathlib import Path
 from ..kb.chunking import chunk_text
 from ..models import KBArtifact, KBIndex, RankedItem
 
-
 _SAFE = re.compile(r"[^a-zA-Z0-9._-]+")
 
 
@@ -100,7 +99,7 @@ class KBStore:
             for a in artifacts:
                 content_path = os.path.join(a.path, "content.md")
                 try:
-                    with open(content_path, "r", encoding="utf-8") as rf:
+                    with open(content_path, encoding="utf-8") as rf:
                         text = rf.read()
                 except Exception:
                     text = ""

@@ -184,7 +184,7 @@ class ConservationCheck:
 
         # Compute divergence: sum_k ∂u[velocity_indices[k]] / ∂x[spatial_coord_idx[k]]
         div = torch.zeros(n_points, device=self.device)
-        for out_col, coord_col in zip(velocity_indices, spatial_coord_idx):
+        for out_col, coord_col in zip(velocity_indices, spatial_coord_idx, strict=False):
             grad_i = torch.autograd.grad(
                 u[:, out_col].sum(), x, create_graph=False, retain_graph=True
             )[0]  # (n, n_dims)

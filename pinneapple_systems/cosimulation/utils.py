@@ -7,8 +7,6 @@ Provides:
 """
 from __future__ import annotations
 
-
-
 # ---------------------------------------------------------------------------
 # Tarjan's SCC (iterative — avoids Python recursion limit)
 # ---------------------------------------------------------------------------
@@ -122,7 +120,7 @@ def condensation_order(
 
     # Kahn's topological sort on condensation
     in_degree = {i: 0 for i in range(n)}
-    for s, dsts in scc_adj.items():
+    for _s, dsts in scc_adj.items():
         for d in dsts:
             in_degree[d] += 1
 

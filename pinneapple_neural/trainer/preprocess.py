@@ -5,8 +5,9 @@ It is re-exported here for backwards compatibility.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Protocol, Sequence, Tuple
+from typing import Any, Protocol
 
 import torch
 
@@ -14,15 +15,15 @@ from pinneapple_data.transforms import StandardScaler  # noqa: F401  (re-export)
 
 
 class PreprocessStep(Protocol):
-    def fit(self, batch_list: Sequence[Dict[str, Any]]) -> "PreprocessStep": ...
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]: ...
+    def fit(self, batch_list: Sequence[dict[str, Any]]) -> PreprocessStep: ...
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]: ...
 
 
 @dataclass
 class PreprocessPipeline:
-    steps: List[PreprocessStep]
+    steps: list[PreprocessStep]
 
-    def fit(self, train_batches: Sequence[Dict[str, Any]]) -> "PreprocessPipeline":
+    def fit(self, train_batches: Sequence[dict[str, Any]]) -> PreprocessPipeline:
         """Fit each step on the output of the steps before it (a normalizer after a NaN filler sees filled data)."""
         batches = list(train_batches)
         for s in self.steps:
@@ -30,13 +31,13 @@ class PreprocessPipeline:
             batches = [s.apply(b) for b in batches]
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         out = batch
         for s in self.steps:
             out = s.apply(out)
         return out
 
-    def state_dict(self) -> Dict[str, Any]:
+    def state_dict(self) -> dict[str, Any]:
         packed = []
         for step in self.steps:
             st = {}
@@ -45,9 +46,9 @@ class PreprocessPipeline:
             packed.append({"cls": step.__class__.__name__, "state": st})
         return {"steps": packed}
 
-    def load_state_dict(self, state: Dict[str, Any]) -> "PreprocessPipeline":
+    def load_state_dict(self, state: dict[str, Any]) -> PreprocessPipeline:
         packed = (state or {}).get("steps", [])
-        for step, item in zip(self.steps, packed):
+        for step, item in zip(self.steps, packed, strict=False):
             if hasattr(step, "load_state_dict"):
                 step.load_state_dict(item.get("state", {}))  # type: ignore
         return self
@@ -64,9 +65,9 @@ class NormalizeStep:
     store_key: str = "normalizer"
     enabled: bool = True
 
-    scaler: Optional[StandardScaler] = None
+    scaler: StandardScaler | None = None
 
-    def fit(self, batch_list: Sequence[Dict[str, Any]]) -> "NormalizeStep":
+    def fit(self, batch_list: Sequence[dict[str, Any]]) -> NormalizeStep:
         if not self.enabled:
             return self
         xs = []
@@ -79,7 +80,7 @@ class NormalizeStep:
         self.scaler = StandardScaler().fit(x_all, dim=self.dim)
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         if (not self.enabled) or (self.scaler is None):
             return batch
         out = dict(batch)
@@ -90,7 +91,7 @@ class NormalizeStep:
         out[self.store_key] = self.scaler
         return out
 
-    def state_dict(self) -> Dict[str, Any]:
+    def state_dict(self) -> dict[str, Any]:
         return {
             "key": self.key,
             "dim": self.dim,
@@ -99,7 +100,7 @@ class NormalizeStep:
             "scaler": None if self.scaler is None else self.scaler.to_dict(),
         }
 
-    def load_state_dict(self, state: Dict[str, Any]) -> "NormalizeStep":
+    def load_state_dict(self, state: dict[str, Any]) -> NormalizeStep:
         self.key = state.get("key", self.key)
         self.dim = state.get("dim", self.dim)
         self.store_key = state.get("store_key", self.store_key)
@@ -113,14 +114,14 @@ class NormalizeStep:
 class SolverFeatureStep:
     solver: Any
     mode: str = "append"
-    select_var_dim: Optional[int] = None
+    select_var_dim: int | None = None
     reduce_fft_to: str = "magnitude"
     fit_noop: bool = True
 
     def fit(self, batch_list):
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         batch2 = dict(batch)
         x = batch2["x"]
 
@@ -204,10 +205,10 @@ class MissingValueStep:
     strategy: str = "ffill"
     enabled: bool = True
 
-    def fit(self, batch_list: Sequence[Dict[str, Any]]) -> "MissingValueStep":
+    def fit(self, batch_list: Sequence[dict[str, Any]]) -> MissingValueStep:
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         if not self.enabled:
             return batch
         out = dict(batch)
@@ -252,10 +253,10 @@ class MissingValueStep:
         out[self.key] = xt
         return out
 
-    def state_dict(self) -> Dict[str, Any]:
+    def state_dict(self) -> dict[str, Any]:
         return {"key": self.key, "strategy": self.strategy, "enabled": bool(self.enabled)}
 
-    def load_state_dict(self, state: Dict[str, Any]) -> "MissingValueStep":
+    def load_state_dict(self, state: dict[str, Any]) -> MissingValueStep:
         self.key = state.get("key", self.key)
         self.strategy = state.get("strategy", self.strategy)
         self.enabled = bool(state.get("enabled", self.enabled))
@@ -271,13 +272,13 @@ class WinsorizeStep:
     q_high: float = 0.99
     enabled: bool = True
 
-    low_: Optional[torch.Tensor] = None
-    high_: Optional[torch.Tensor] = None
+    low_: torch.Tensor | None = None
+    high_: torch.Tensor | None = None
 
-    def fit(self, batch_list: Sequence[Dict[str, Any]]) -> "WinsorizeStep":
+    def fit(self, batch_list: Sequence[dict[str, Any]]) -> WinsorizeStep:
         if not self.enabled:
             return self
-        flat: List[torch.Tensor] = []
+        flat: list[torch.Tensor] = []
         for b in batch_list:
             x = b[self.key]
             xt = x if isinstance(x, torch.Tensor) else torch.as_tensor(x)
@@ -287,7 +288,7 @@ class WinsorizeStep:
         self.high_ = torch.quantile(all_x, float(self.q_high))
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         if (not self.enabled) or (self.low_ is None) or (self.high_ is None):
             return batch
         out = dict(batch)
@@ -296,7 +297,7 @@ class WinsorizeStep:
         out[self.key] = torch.clamp(xt, min=self.low_.to(xt.device), max=self.high_.to(xt.device))
         return out
 
-    def state_dict(self) -> Dict[str, Any]:
+    def state_dict(self) -> dict[str, Any]:
         return {
             "key": self.key,
             "q_low": float(self.q_low),
@@ -306,7 +307,7 @@ class WinsorizeStep:
             "high": None if self.high_ is None else self.high_.detach().cpu(),
         }
 
-    def load_state_dict(self, state: Dict[str, Any]) -> "WinsorizeStep":
+    def load_state_dict(self, state: dict[str, Any]) -> WinsorizeStep:
         self.key = state.get("key", self.key)
         self.q_low = float(state.get("q_low", self.q_low))
         self.q_high = float(state.get("q_high", self.q_high))
@@ -324,13 +325,13 @@ class RobustScaleStep:
     eps: float = 1e-8
     enabled: bool = True
 
-    median_: Optional[torch.Tensor] = None
-    iqr_: Optional[torch.Tensor] = None
+    median_: torch.Tensor | None = None
+    iqr_: torch.Tensor | None = None
 
-    def fit(self, batch_list: Sequence[Dict[str, Any]]) -> "RobustScaleStep":
+    def fit(self, batch_list: Sequence[dict[str, Any]]) -> RobustScaleStep:
         if not self.enabled:
             return self
-        flat: List[torch.Tensor] = []
+        flat: list[torch.Tensor] = []
         for b in batch_list:
             x = b[self.key]
             xt = x if isinstance(x, torch.Tensor) else torch.as_tensor(x)
@@ -343,7 +344,7 @@ class RobustScaleStep:
         self.iqr_ = (q75 - q25).clamp_min(self.eps)
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         if (not self.enabled) or (self.median_ is None) or (self.iqr_ is None):
             return batch
         out = dict(batch)
@@ -352,7 +353,7 @@ class RobustScaleStep:
         out[self.key] = (xt - self.median_.to(xt.device)) / self.iqr_.to(xt.device)
         return out
 
-    def state_dict(self) -> Dict[str, Any]:
+    def state_dict(self) -> dict[str, Any]:
         return {
             "key": self.key,
             "eps": float(self.eps),
@@ -361,7 +362,7 @@ class RobustScaleStep:
             "iqr": None if self.iqr_ is None else self.iqr_.detach().cpu(),
         }
 
-    def load_state_dict(self, state: Dict[str, Any]) -> "RobustScaleStep":
+    def load_state_dict(self, state: dict[str, Any]) -> RobustScaleStep:
         self.key = state.get("key", self.key)
         self.eps = float(state.get("eps", self.eps))
         self.enabled = bool(state.get("enabled", self.enabled))
@@ -378,10 +379,10 @@ class LogStep:
     enabled: bool = False
     clamp_min: float = -1e6
 
-    def fit(self, batch_list: Sequence[Dict[str, Any]]) -> "LogStep":
+    def fit(self, batch_list: Sequence[dict[str, Any]]) -> LogStep:
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         if not self.enabled:
             return batch
         out = dict(batch)
@@ -391,10 +392,10 @@ class LogStep:
         out[self.key] = torch.log1p(torch.relu(xt))
         return out
 
-    def state_dict(self) -> Dict[str, Any]:
+    def state_dict(self) -> dict[str, Any]:
         return {"key": self.key, "enabled": bool(self.enabled), "clamp_min": float(self.clamp_min)}
 
-    def load_state_dict(self, state: Dict[str, Any]) -> "LogStep":
+    def load_state_dict(self, state: dict[str, Any]) -> LogStep:
         self.key = state.get("key", self.key)
         self.enabled = bool(state.get("enabled", self.enabled))
         self.clamp_min = float(state.get("clamp_min", self.clamp_min))
@@ -414,10 +415,10 @@ class DifferencingStep:
     enabled: bool = False
     anchor_key: str = "diff_anchor"
 
-    def fit(self, batch_list: Sequence[Dict[str, Any]]) -> "DifferencingStep":
+    def fit(self, batch_list: Sequence[dict[str, Any]]) -> DifferencingStep:
         return self
 
-    def apply(self, batch: Dict[str, Any]) -> Dict[str, Any]:
+    def apply(self, batch: dict[str, Any]) -> dict[str, Any]:
         if not self.enabled:
             return batch
         out = dict(batch)
@@ -434,7 +435,7 @@ class DifferencingStep:
         out[self.key] = z
         return out
 
-    def state_dict(self) -> Dict[str, Any]:
+    def state_dict(self) -> dict[str, Any]:
         return {
             "key": self.key,
             "time_dim": int(self.time_dim),
@@ -443,7 +444,7 @@ class DifferencingStep:
             "anchor_key": self.anchor_key,
         }
 
-    def load_state_dict(self, state: Dict[str, Any]) -> "DifferencingStep":
+    def load_state_dict(self, state: dict[str, Any]) -> DifferencingStep:
         self.key = state.get("key", self.key)
         self.time_dim = int(state.get("time_dim", self.time_dim))
         self.order = int(state.get("order", self.order))

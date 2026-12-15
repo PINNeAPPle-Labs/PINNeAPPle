@@ -53,7 +53,7 @@ def log_softmax(xs: Sequence[float]) -> list[float]:
 def softmax_dict(logits: Mapping[str, float]) -> dict[str, float]:
     keys = list(logits)
     lp = log_softmax([logits[k] for k in keys])
-    return {k: math.exp(v) for k, v in zip(keys, lp)}
+    return {k: math.exp(v) for k, v in zip(keys, lp, strict=False)}
 
 
 def normalize(p: Mapping[str, float]) -> dict[str, float]:
@@ -73,7 +73,7 @@ def rotations(options: Sequence[str], max_permutations: int | None = None) -> li
 def raw_distribution(score_fn: ScoreFn, options: Sequence[str]) -> dict[str, float]:
     scores = list(score_fn(list(options)))
     _check_scores(scores, options)
-    return softmax_dict(dict(zip(options, scores)))
+    return softmax_dict(dict(zip(options, scores, strict=False)))
 
 
 def permutation_marginalized(
@@ -91,7 +91,7 @@ def permutation_marginalized(
     for order in rots:
         scores = list(score_fn(order))
         _check_scores(scores, order)
-        per_rot.append(dict(zip(order, log_softmax(scores))))
+        per_rot.append(dict(zip(order, log_softmax(scores), strict=False)))
     if combine == "geometric":
         avg = {o: sum(r[o] for r in per_rot) / len(per_rot) for o in options}
         dist = softmax_dict(avg)

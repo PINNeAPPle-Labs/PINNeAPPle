@@ -1,6 +1,7 @@
 """Derived variable computation (e.g. vorticity, divergence) for physical datasets."""
 
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 
 import numpy as np

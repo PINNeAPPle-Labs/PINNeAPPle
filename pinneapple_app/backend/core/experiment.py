@@ -1,10 +1,12 @@
 """Experiment runner: trains multiple models on the same problem and collects results."""
 from __future__ import annotations
+
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
+
 import numpy as np
 
 
@@ -76,7 +78,8 @@ class ExperimentResult:
         def key(row):
             l2 = row.get("l2_relative", float("nan"))
             res = row.get("pde_residual", float("nan"))
-            finite = lambda v: isinstance(v, float) and v == v and v != float("inf")
+            def finite(v):
+                return isinstance(v, float) and v == v and v != float("inf")
             return (0 if finite(l2) else 1, l2 if finite(l2) else 0.0,
                     res if finite(res) else float("inf"))
         return sorted(rows, key=key)
@@ -250,6 +253,7 @@ class ExperimentRunner:
         measured on the test split.
         """
         import torch
+
         from .physics_adapter import build_physics, sample_interior
         from .surrogate_report import build_report
 
@@ -306,7 +310,8 @@ class ExperimentRunner:
             else:
                 raw_initial = None
 
-            to_t = lambda a: None if a is None else torch.as_tensor(a, dtype=torch.float32, device=dev)
+            def to_t(a):
+                return None if a is None else torch.as_tensor(a, dtype=torch.float32, device=dev)
             X_tr, Y_tr = to_t(split.get("X_train")), to_t(split.get("Y_train"))
             w_data = 1.0
 

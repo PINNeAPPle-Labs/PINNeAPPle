@@ -27,18 +27,17 @@ Quick start
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 import torch
 import torch.nn as nn
 
 from .noise_models import DataMisfitBase, GaussianMisfit
-from .regularization import RegularizerBase
 from .obs_operator import ObsOperatorBase
-
+from .regularization import RegularizerBase
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Config and result
@@ -309,7 +308,7 @@ class InverseProblemSolver:
 
         cfg = self.cfg
         y_np = y_obs.detach().cpu().numpy().ravel()
-        k = len(y_np)
+        _k = len(y_np)
 
         # Wrap the PINN forward model for numpy-based EKI
         def _forward_fn(theta_batch: np.ndarray) -> np.ndarray:

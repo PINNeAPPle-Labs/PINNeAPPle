@@ -62,7 +62,6 @@ import shutil
 from dataclasses import dataclass, field
 from typing import Any
 
-
 # ═══════════════════════════════════════════════════════════════════════
 # 1. Live availability introspection
 # ═══════════════════════════════════════════════════════════════════════
@@ -122,7 +121,7 @@ def list_available_solver_families() -> dict[str, dict]:
 
     # -- numerical_solvers: real, live registry introspection -------------
     try:
-        from pinneapple_simulation.numerical_solvers.registry import register_all, SolverRegistry
+        from pinneapple_simulation.numerical_solvers.registry import SolverRegistry, register_all
 
         import_failures = register_all()  # {module_name: error_str}, real and current
         registered_names = SolverRegistry.list()  # real, current -- SolverRegistry's own machinery

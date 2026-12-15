@@ -5,8 +5,8 @@ Backwards-compatible alias: BundleDataLike == PINNBatch.
 from pinneapple_data.adapters.pinn_batch_builders import (  # noqa: F401
     PINNBatch,
     build_from_bundle,
-    build_from_solver,
     build_from_real_data,
+    build_from_solver,
 )
 
 # Legacy alias kept for existing callers

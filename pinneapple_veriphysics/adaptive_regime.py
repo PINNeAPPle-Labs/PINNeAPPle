@@ -1,6 +1,7 @@
 """Fail-closed runtime gate and explicit candidate validation lifecycle."""
 from threading import RLock
-from .surrogate_gates import SurrogateGateResult, SurrogateGateReport
+
+from .surrogate_gates import SurrogateGateReport, SurrogateGateResult
 
 
 class RegimeBlocked(RuntimeError):

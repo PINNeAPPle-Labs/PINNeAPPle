@@ -48,7 +48,7 @@ def sample_ranges(ranges, n, seed=42):
             raise ValueError("invalid range: " + name)
         bins = list(range(n))
         rng.shuffle(bins)
-        for row, b in zip(rows, bins):
+        for row, b in zip(rows, bins, strict=False):
             row[name] = lo + (hi-lo)*(b+rng.random())/n
     return rows
 
@@ -108,12 +108,15 @@ def build_dxf(obj):
         for e in doc.modelspace():
             t = e.dxftype()
             if t == "LINE":
-                if e.dxf.start.z or e.dxf.end.z: raise ValueError("nonplanar line")
+                if e.dxf.start.z or e.dxf.end.z:
+                    raise ValueError("nonplanar line")
                 entities.append(dict(type=t,start=list(e.dxf.start)[:2],end=list(e.dxf.end)[:2]))
             elif t in ("CIRCLE","ARC"):
-                if e.dxf.center.z or tuple(e.dxf.extrusion)!=(0,0,1): raise ValueError("nonplanar curve")
+                if e.dxf.center.z or tuple(e.dxf.extrusion)!=(0,0,1):
+                    raise ValueError("nonplanar curve")
                 d = dict(type=t,center=list(e.dxf.center)[:2],radius=e.dxf.radius)
-                if t=="ARC": d.update(start_angle=e.dxf.start_angle,end_angle=e.dxf.end_angle)
+                if t=="ARC":
+                    d.update(start_angle=e.dxf.start_angle,end_angle=e.dxf.end_angle)
                 entities.append(d)
             else:
                 if e.dxf.elevation or tuple(e.dxf.extrusion)!=(0,0,1) or any(p[2] for p in e.get_points("xyb")):
@@ -131,32 +134,38 @@ def build_dxf(obj):
         t = e["type"]
         if t == "LINE":
             a,b = _point(e["start"]),_point(e["end"])
-            if a==b: raise ValueError("zero length line")
+            if a==b:
+                raise ValueError("zero length line")
             m.add_line(a,b)
         elif t in ("CIRCLE","ARC"):
             r = _number(e["radius"])
-            if r<=0: raise ValueError("nonpositive radius")
+            if r<=0:
+                raise ValueError("nonpositive radius")
             c = _point(e["center"])
-            if t=="CIRCLE": m.add_circle(c,r)
+            if t=="CIRCLE":
+                m.add_circle(c,r)
             else:
                 a,b = _number(e["start_angle"]),_number(e["end_angle"])
-                if (b-a)%360==0: raise ValueError("degenerate arc")
+                if (b-a)%360==0:
+                    raise ValueError("degenerate arc")
                 m.add_arc(c,r,a,b)
         elif t=="LWPOLYLINE":
             pts = [_point(p) for p in e["points"]]
             closed = e["closed"]
             if not isinstance(closed,bool) or not (3 if closed else 2)<=len(pts)<=10000:
                 raise ValueError("invalid polyline")
-            if any(a==b for a,b in zip(pts,pts[1:])) or (closed and pts[0]==pts[-1]):
+            if any(a==b for a,b in zip(pts,pts[1:], strict=False)) or (closed and pts[0]==pts[-1]):
                 raise ValueError("zero length polyline segment")
             m.add_lwpolyline(pts,close=closed)
-        else: raise ValueError("unsupported entity: "+str(t))
+        else:
+            raise ValueError("unsupported entity: "+str(t))
     return doc
 
 def evaluate(path, expected_bbox_mm=None, tolerance_mm=0.1, reference=None, constraints=None, photo=None, photo_bounds_mm=None):
     import ezdxf
     from ezdxf import bbox
-    from pinneapple_veriphysics.check_record import CheckResult, CheckReport
+
+    from pinneapple_veriphysics.check_record import CheckReport, CheckResult
     doc = ezdxf.readfile(path)
     audit = doc.audit()
     box = bbox.extents(doc.modelspace())
@@ -195,8 +204,10 @@ def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic"
     transport: injectable callable for offline tests, same signature as request_model.
     """
     from uuid import uuid4
-    if mode not in ("dxf","brep","python","python_sandbox"): raise ValueError("invalid mode")
-    if mode=="python_sandbox" and not sandbox_image: raise ValueError("sandbox_image required")
+    if mode not in ("dxf","brep","python","python_sandbox"):
+        raise ValueError("invalid mode")
+    if mode=="python_sandbox" and not sandbox_image:
+        raise ValueError("sandbox_image required")
     rows = sample_ranges(ranges or {},n_geometries,seed)
     root = Path(output_dir)/uuid4().hex
     root.mkdir(parents=True,exist_ok=False)
@@ -221,7 +232,7 @@ def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic"
                                                model=model,provider=provider,image=image, **({} if mode=="dxf" else {"system": ("Return a complete Python CadQuery script only. Export the solid to /tmp/result.step. Use mm." if mode=="python_sandbox" else SOLID_PROMPT + (" Return Python source as one literal assignment recipe = {...}, no imports or calls." if mode=="python" else " Return the recipe as JSON."))}))
             stem.with_suffix(".raw.txt").write_text(raw,encoding="utf-8")
             if mode != "dxf":
-                from .cad_solid import parse_python, build_step
+                from .cad_solid import build_step, parse_python
                 source = re.sub(r"^```(?:python)?\\s*|\\s*```$", "", raw.strip()) if mode=="python" else raw
                 path = stem.with_suffix(".step")
                 if mode=="python_sandbox":
@@ -240,7 +251,8 @@ def generate_dxf(*, requirements, api_key, base_url, model, provider="anthropic"
                     mesh = stem.with_suffix(".msh")
                     if mesh.exists() and row["quality"]["decision"] != "REJECT":
                         row["pde_quality"] = conduction_gate(mesh, **pde)
-                        if row["pde_quality"]["decision"] == "REJECT": row["quality"]["decision"] = "REJECT"
+                        if row["pde_quality"]["decision"] == "REJECT":
+                            row["quality"]["decision"] = "REJECT"
                 row["step"] = str(path)
                 row["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
             else:

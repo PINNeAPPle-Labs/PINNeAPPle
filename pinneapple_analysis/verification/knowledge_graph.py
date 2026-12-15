@@ -77,7 +77,6 @@ import networkx as nx
 
 from pinneapple_physics.pde_environment.presets import registry as _registry
 
-
 # ---------------------------------------------------------------------------
 # Citation filtering
 # ---------------------------------------------------------------------------

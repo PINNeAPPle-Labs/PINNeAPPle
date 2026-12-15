@@ -7,12 +7,12 @@ from __future__ import annotations
 
 import math
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping
 from typing import Any
 
-from .telemetry import TelemetryEmitter
 from .inference_monitor import InferenceMonitor
 from .scientific_artifacts import from_meshio, publish_surface
+from .telemetry import TelemetryEmitter
 
 
 def _scalar(value: Any) -> float:

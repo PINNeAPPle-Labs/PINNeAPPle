@@ -50,12 +50,14 @@ Usage
 from __future__ import annotations
 
 # ── sub-modules (new descriptive names) ───────────────────────────────────────
-from . import visualization
-from . import model_export
-from . import hpo_experiments
-from . import benchmark_suite
-from . import compute_backends
-from . import dataset_quality
+from . import (
+    benchmark_suite,
+    compute_backends,
+    dataset_quality,
+    hpo_experiments,
+    model_export,
+    visualization,
+)
 
 # backward-compat aliases
 viz        = visualization
@@ -65,64 +67,106 @@ arena      = benchmark_suite
 backend    = compute_backends
 
 # ── visualization re-exports ──────────────────────────────────────────────────
-from .visualization import (
-    use_cfd_style, get_cmap, make_figure, CMAPS, DEFAULT_CMAP,
-    plot_scalar, plot_scalar_3d, plot_vectors, plot_streamlines,
-    compare_fields, plot_error,
-    plot_loss_history, plot_multi_loss, plot_collocation,
-    plot_pinn_prediction, plot_pde_residual, plot_gradient_magnitude,
-    predict_and_plot,
-    plot_solver_output, plot_fem_result, plot_fvm_result, plot_residuals,
-    plot_mesh, plot_boundary, plot_point_cloud,
-    plot_voxel_slice, plot_voxel_3d, plot_voxel_histogram,
-    animate_scalar_field, animate_streamlines, make_gif,
-    compute_vorticity_2d, compute_q_criterion_2d,
-    compute_q_criterion_3d, compute_lambda2_3d,
-    plot_vorticity, plot_q_criterion_2d, plot_q_criterion_3d,
-    plot_vortex_identification, plot_lbm_flow, plot_flow_panel,
-)
-
-# ── model_export re-exports ───────────────────────────────────────────────────
-from .model_export import (
-    export_torchscript,
-    export_onnx,
-    export_csv,
-    export_npz,
+# ── benchmark_suite re-exports ────────────────────────────────────────────────
+from .benchmark_suite import (
+    BACKEND_REGISTRY,
+    DEFAULT_MODELS,
+    TASK_REGISTRY,
+    Arena,
+    ArenaCompareResult,
+    ArenaResult,
+    BenchmarkConfig,
+    BenchmarkReport,
+    BenchmarkResult,
+    BenchmarkTaskBase,
+    ModelRunResult,
+    ModelSpec,
+    PINNArenaBenchmark,
+    get_backend,
+    get_task,
+    list_backends,
+    list_tasks,
+    register_backend,
+    register_task,
+    run_arena_experiment,
 )
 
 # ── hpo_experiments re-exports ────────────────────────────────────────────────
 from .hpo_experiments import (
     ResearcherConfig,
-    discover,
     build_kb,
+    discover,
     extract_problem_solutions,
     reproduce,
 )
 
-# ── benchmark_suite re-exports ────────────────────────────────────────────────
-from .benchmark_suite import (
-    Arena, ArenaResult, ArenaCompareResult,
-    run_arena_experiment,
-    BenchmarkReport, ModelRunResult,
-    TASK_REGISTRY, BACKEND_REGISTRY,
-    register_task, register_backend,
-    get_task, get_backend, list_tasks, list_backends,
-    PINNArenaBenchmark, BenchmarkConfig, BenchmarkResult,
-    BenchmarkTaskBase, ModelSpec, DEFAULT_MODELS,
+# ── model_export re-exports ───────────────────────────────────────────────────
+from .model_export import (
+    export_csv,
+    export_npz,
+    export_onnx,
+    export_torchscript,
+)
+from .visualization import (
+    CMAPS,
+    DEFAULT_CMAP,
+    animate_scalar_field,
+    animate_streamlines,
+    compare_fields,
+    compute_lambda2_3d,
+    compute_q_criterion_2d,
+    compute_q_criterion_3d,
+    compute_vorticity_2d,
+    get_cmap,
+    make_figure,
+    make_gif,
+    plot_boundary,
+    plot_collocation,
+    plot_error,
+    plot_fem_result,
+    plot_flow_panel,
+    plot_fvm_result,
+    plot_gradient_magnitude,
+    plot_lbm_flow,
+    plot_loss_history,
+    plot_mesh,
+    plot_multi_loss,
+    plot_pde_residual,
+    plot_pinn_prediction,
+    plot_point_cloud,
+    plot_q_criterion_2d,
+    plot_q_criterion_3d,
+    plot_residuals,
+    plot_scalar,
+    plot_scalar_3d,
+    plot_solver_output,
+    plot_streamlines,
+    plot_vectors,
+    plot_vortex_identification,
+    plot_vorticity,
+    plot_voxel_3d,
+    plot_voxel_histogram,
+    plot_voxel_slice,
+    predict_and_plot,
+    use_cfd_style,
 )
 
 try:
     from .benchmark_suite import (
-        TransferBenchmarkPipeline, TransferBenchmarkConfig,
-        TransferBenchmarkResult, TransferScenario,
+        TransferBenchmarkConfig,
+        TransferBenchmarkPipeline,
+        TransferBenchmarkResult,
+        TransferScenario,
     )
 except Exception:
     pass
 
 try:
     from .benchmark_suite import (
-        MetaBenchmarkPipeline, MetaBenchmarkConfig,
-        MetaBenchmarkResult, MetaBenchmarkFamily,
+        MetaBenchmarkConfig,
+        MetaBenchmarkFamily,
+        MetaBenchmarkPipeline,
+        MetaBenchmarkResult,
     )
 except Exception:
     pass
@@ -134,20 +178,42 @@ except Exception:
 
 # ── compute_backends re-exports ───────────────────────────────────────────────
 from .compute_backends import (
-    Backend, get_backend as get_compute_backend, set_backend,
-    JAXBackend, jax_available, jax_pinn, jit_pinn, vmap_residual,
+    Backend,
+    JAXBackend,
+    jax_available,
+    jax_pinn,
+    jit_pinn,
+    set_backend,
+    vmap_residual,
+)
+from .compute_backends import (
+    get_backend as get_compute_backend,
 )
 
 # ── dataset_quality re-exports ────────────────────────────────────────────────
 from .dataset_quality import (
-    analyze_completeness, validate_consistency, analyze_distribution,
-    detect_outliers, field_range_issues, build_1d_linear_interpolant,
-    DEFAULT_LABELS, CurationRecord, build_consistency_prompt,
-    extract_json as extract_curation_json, normalize_label as normalize_curation_label,
-    clamp_confidence, parse_curation_response, load_vlm,
-    curate_sequence, curate_dataset, filter_curated,
+    DEFAULT_LABELS,
+    CurationRecord,
+    analyze_completeness,
+    analyze_distribution,
+    build_1d_linear_interpolant,
+    build_consistency_prompt,
+    clamp_confidence,
+    curate_dataset,
+    curate_sequence,
+    detect_outliers,
+    field_range_issues,
+    filter_curated,
+    load_vlm,
+    parse_curation_response,
+    validate_consistency,
 )
-
+from .dataset_quality import (
+    extract_json as extract_curation_json,
+)
+from .dataset_quality import (
+    normalize_label as normalize_curation_label,
+)
 
 # ── Integration helpers ────────────────────────────────────────────────────────
 
@@ -179,7 +245,7 @@ def export_model(model, path: str, fmt: str = "torchscript", **kwargs) -> str:
     return fn(model, path, **kwargs)
 
 
-def run_benchmark(models: dict, tasks: list | None = None, **bench_kwargs) -> "BenchmarkResult":
+def run_benchmark(models: dict, tasks: list | None = None, **bench_kwargs) -> BenchmarkResult:
     """Run a quick benchmark comparison across models."""
     cfg = BenchmarkConfig(tasks=tasks, **bench_kwargs)
     bench = PINNArenaBenchmark(cfg)

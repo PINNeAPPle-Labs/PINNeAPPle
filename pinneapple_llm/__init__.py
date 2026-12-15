@@ -14,33 +14,54 @@ producing it.
 (Ollama + a SQLite conversation log, no hosted API, no data leaving your
 machine); ``finetune.py`` fine-tunes a local model on that logged data.
 """
-from .draft import draft_problem, DraftResult, DraftRejected, check_kwargs_in_bounds, draft_preset_kwargs
-from .catalog_match import resolve_problem, ResolveResult
-from .geometry_draft import draft_geometry, GeometryDraftResult
-from .cad_draft import (
-    draft_mesh_recipe, draft_cadquery_template, build_recipe, export_recipe, CadRecipeResult, draft_part, measure_part,
-)
-from .twin_draft import draft_digital_twin, build_3d_live_twin, TwinDraftResult
-from .research import search_literature, ResearchReport
-from .org_knowledge import answer_with_context, OrgAnswer
-from .guardrail import PhysicsGuardrail, GuardrailReport, CheckResult
-from .coherence import CoherenceVerdict, check_preset_coherence
-from .conversation_store import ConversationStore, ConversationRecord
-from .assist import (
-    LLMAssist, as_assist, Proposal, ProposalSchema, SchemaField, propose_and_check, parse_json_object,
-)
-from .solver_setup import (
-    SolverSetup, setup_from_brief, setup_calculix, setup_openfoam, known_materials,
-)
-from ._dispatch import call_llm
-from .report_summary import Summary, summarise
-from .agent_loop import AgentStep, AgentLoopResult, run_agent_loop
-from .code_training import CodeDatasetConfig, generate_code_dataset, finetune_code_dataset
-
 # Quality-assurance pipeline (spec -> static/sandbox/scientific validation ->
 # reference comparison -> bounded repair -> Q0-Q4). Additive: nothing above
 # changed, and importing it costs numpy, which is a core dependency.
 from . import qa
+from ._dispatch import call_llm
+from .agent_loop import AgentLoopResult, AgentStep, run_agent_loop
+from .assist import (
+    LLMAssist,
+    Proposal,
+    ProposalSchema,
+    SchemaField,
+    as_assist,
+    parse_json_object,
+    propose_and_check,
+)
+from .cad_draft import (
+    CadRecipeResult,
+    build_recipe,
+    draft_cadquery_template,
+    draft_mesh_recipe,
+    draft_part,
+    export_recipe,
+    measure_part,
+)
+from .catalog_match import ResolveResult, resolve_problem
+from .code_training import CodeDatasetConfig, finetune_code_dataset, generate_code_dataset
+from .coherence import CoherenceVerdict, check_preset_coherence
+from .conversation_store import ConversationRecord, ConversationStore
+from .draft import (
+    DraftRejected,
+    DraftResult,
+    check_kwargs_in_bounds,
+    draft_preset_kwargs,
+    draft_problem,
+)
+from .geometry_draft import GeometryDraftResult, draft_geometry
+from .guardrail import CheckResult, GuardrailReport, PhysicsGuardrail
+from .org_knowledge import OrgAnswer, answer_with_context
+from .report_summary import Summary, summarise
+from .research import ResearchReport, search_literature
+from .solver_setup import (
+    SolverSetup,
+    known_materials,
+    setup_calculix,
+    setup_from_brief,
+    setup_openfoam,
+)
+from .twin_draft import TwinDraftResult, build_3d_live_twin, draft_digital_twin
 
 try:
     from . import local_llm
@@ -48,7 +69,7 @@ except Exception:
     local_llm = None  # type: ignore
 
 try:
-    from .finetune import FinetuneConfig, prepare_dataset, finetune_lora
+    from .finetune import FinetuneConfig, finetune_lora, prepare_dataset
 except Exception:
     FinetuneConfig = prepare_dataset = finetune_lora = None  # type: ignore
 

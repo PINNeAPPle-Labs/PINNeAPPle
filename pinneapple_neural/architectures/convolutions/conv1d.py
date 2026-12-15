@@ -1,5 +1,5 @@
-from __future__ import annotations
 """1D convolutional model for sequence data (forecasting, denoising, operator learning, PDE surrogate)."""
+from __future__ import annotations
 
 from typing import Literal
 

@@ -2,7 +2,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from .schema import ProblemSpec, Gap, Plan, DesignReport
+
+from .schema import DesignReport, Gap, Plan, ProblemSpec
 
 
 @dataclass

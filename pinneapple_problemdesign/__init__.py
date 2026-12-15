@@ -1,15 +1,15 @@
 from .agent import DesignAgent
-from .schema import ProblemSpec, Gap, Plan, PlanStep, DesignReport, PinneappleSpec
-from .state import DesignState
-from .protocol import LLMProvider, LLMMessage, LLMResponse, GeminiProvider
-from .codegen import build_pinneapple_spec
 from .autonomy import (
-    AutonomyLevel,
-    ConsequentialActionClassifier,
-    ApprovalRequest,
     ApprovalDecision,
     ApprovalGate,
+    ApprovalRequest,
+    AutonomyLevel,
+    ConsequentialActionClassifier,
 )
+from .codegen import build_pinneapple_spec
+from .protocol import GeminiProvider, LLMMessage, LLMProvider, LLMResponse
+from .schema import DesignReport, Gap, PinneappleSpec, Plan, PlanStep, ProblemSpec
+from .state import DesignState
 
 __all__ = [
     # Agent
@@ -45,7 +45,7 @@ __all__ = [
 # pinneapple_problemdesign -- so importing this package must not hard-fail
 # for anyone missing it or its (heavier) transitive deps.
 try:
-    from .unified_agent import UnifiedPhysicsAgent, UnifiedAgentResult
+    from .unified_agent import UnifiedAgentResult, UnifiedPhysicsAgent
     __all__ += ["UnifiedPhysicsAgent", "UnifiedAgentResult"]
 except ImportError:
     pass

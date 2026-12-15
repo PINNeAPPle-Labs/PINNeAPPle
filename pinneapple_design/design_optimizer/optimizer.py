@@ -9,7 +9,6 @@ import numpy as np
 from .pareto import crowding_distance, fast_non_dominated_sort
 from .survivors import TRUST_LEVELS, TrustVerdict, constrained_select, trust_aware_survivors
 
-
 # ---------------------------------------------------------------------------
 # Parameter space (canonical location — pinneapple_geom.optimize.loop re-exports)
 # ---------------------------------------------------------------------------
@@ -383,7 +382,7 @@ class BayesianDesignOptimizer:
             self.y_obs = list(normed @ w + np.asarray(self._penalties))
         else:
             self.y_obs = [
-                float(y[0]) + p for y, p in zip(self.Y_obs, self._penalties)
+                float(y[0]) + p for y, p in zip(self.Y_obs, self._penalties, strict=False)
             ]
 
         self._fit_gp()

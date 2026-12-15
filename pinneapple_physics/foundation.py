@@ -1,6 +1,8 @@
 """Initial declarative physics foundation; no implicit symbolic execution."""
 import json
+
 from .entities import PhysicsEntity
+
 
 def _entity(id, version, kind, name, definition, dependencies=(), source=()):
     return PhysicsEntity(id, version, kind, name, json.dumps(definition, allow_nan=False),

@@ -37,7 +37,6 @@ from typing import Any
 
 import numpy as np
 
-
 # ---------------------------------------------------------------------------
 # Configuration dataclass — mirrors TurboDesigner JSON "definition" block
 # ---------------------------------------------------------------------------
@@ -211,7 +210,7 @@ def run_turbodesigner(
             raise ImportError(
                 "turbodesigner is not installed. "
                 "Run: pip install turbodesigner"
-            )
+            ) from None
         return _analytical_meanline(cfg)
 
     design = cfg.to_turbodesigner_dict()
@@ -288,6 +287,7 @@ def turbodesigner_to_upd(cfg: TurboDesignerConfig, **run_kwargs):
                   "u": tensor, "c_theta": tensor}
     """
     import torch
+
     from pinneapple_data.physical_sample import PhysicalSample
 
     data = run_turbodesigner(cfg, **run_kwargs)
@@ -390,7 +390,7 @@ class TurboDesignerWorkflow:
         values = list(param_grid.values())
         results: list[Any] = []
         for combo in _product(*values):
-            overrides = dict(zip(keys, combo))
+            overrides = dict(zip(keys, combo, strict=False))
             if as_upd:
                 results.append(self.solve_upd(overrides))
             else:

@@ -23,11 +23,12 @@ from __future__ import annotations
 
 import dataclasses
 import math
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 import numpy as np
 
-Table = Dict[str, Any]
+Table = dict[str, Any]
 
 __all__ = ["Transform", "Compose", "Scale", "Nondimensionalize", "Coordinate", "Symmetry", "Periodic", "FourierFeatures",
            "NotInvertible", "list_pde_rules"]
@@ -68,17 +69,17 @@ class Transform:
     def inverse(self, table: Table) -> Table:
         raise NotInvertible(f"{self.name} has no inverse")
 
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return {}
 
-    def record(self) -> Dict[str, Any]:
+    def record(self) -> dict[str, Any]:
         """JSON-friendly description of this transform."""
         return {"name": self.name, "params": self.params(), "invertible": self.invertible}
 
-    def steps(self) -> List["Transform"]:
+    def steps(self) -> list[Transform]:
         return [self]
 
-    def __rshift__(self, other: "Transform") -> "Compose":
+    def __rshift__(self, other: Transform) -> Compose:
         return Compose(self.steps() + other.steps())
 
     def __call__(self, obj):
@@ -103,8 +104,9 @@ class Transform:
                                   f"apply it to a table or a dataset (problem-level: Scale, Nondimensionalize)")
 
     def _apply_dataset(self, ds):
-        from .data import PhysicsDataset
         import torch
+
+        from .data import PhysicsDataset
 
         if not ds.coords:
             raise ValueError("the dataset needs coords= (and fields= for targets) so columns can be named")
@@ -135,7 +137,7 @@ class Compose(Transform):
     name = "compose"
 
     def __init__(self, steps: Sequence[Transform]) -> None:
-        flat: List[Transform] = []
+        flat: list[Transform] = []
         for s in steps:
             flat.extend(s.steps())
         if not flat:
@@ -146,7 +148,7 @@ class Compose(Transform):
     def invertible(self) -> bool:  # type: ignore[override]
         return all(s.invertible for s in self._steps)
 
-    def steps(self) -> List[Transform]:
+    def steps(self) -> list[Transform]:
         return list(self._steps)
 
     def forward(self, table: Table) -> Table:
@@ -162,10 +164,10 @@ class Compose(Transform):
             table = s.inverse(table)
         return table
 
-    def record(self) -> Dict[str, Any]:
+    def record(self) -> dict[str, Any]:
         return {"name": "compose", "steps": [s.record() for s in self._steps], "invertible": self.invertible}
 
-    def provenance(self) -> List[Dict[str, Any]]:
+    def provenance(self) -> list[dict[str, Any]]:
         return [s.record() for s in self._steps]
 
     def _apply_problem(self, problem):
@@ -178,7 +180,7 @@ class Compose(Transform):
             ds = s._apply_dataset(ds)
         return ds
 
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return {"steps": [s.name for s in self._steps]}
 
 
@@ -186,8 +188,8 @@ class Compose(Transform):
 @dataclasses.dataclass(frozen=True)
 class _PDERule:
     """How a PDE's parameters change when coordinates and fields are scaled, and how its source term scales."""
-    adjust: Callable[[Dict[str, float], Dict[str, float], Dict[str, float], Sequence[str], Sequence[str]], Dict[str, float]]
-    source: Callable[[Dict[str, float], Dict[str, float], Sequence[str], Sequence[str]], float]
+    adjust: Callable[[dict[str, float], dict[str, float], dict[str, float], Sequence[str], Sequence[str]], dict[str, float]]
+    source: Callable[[dict[str, float], dict[str, float], Sequence[str], Sequence[str]], float]
     allow_field_shift: bool = True
 
 
@@ -225,7 +227,7 @@ def _wave(params, scale, shift, coords, fields):
     return {"c": params["c"] * T / L}
 
 
-_RULES: Dict[str, _PDERule] = {
+_RULES: dict[str, _PDERule] = {
     "laplace": _PDERule(lambda p, s, h, c, f: (_spatial(s, c, "laplace"), {})[1], lambda s, h, c, f: 1.0),
     "poisson": _PDERule(lambda p, s, h, c, f: (_spatial(s, c, "poisson"), {})[1],
                         lambda s, h, c, f: _spatial(s, c, "poisson") ** 2 / _field_scale(s, f)),     # f' = f L^2 / U
@@ -235,7 +237,7 @@ _RULES: Dict[str, _PDERule] = {
 }
 
 
-def list_pde_rules() -> List[str]:
+def list_pde_rules() -> list[str]:
     """PDE kinds whose parameters ``Scale`` / ``Nondimensionalize`` know how to rescale."""
     return sorted(_RULES)
 
@@ -247,7 +249,7 @@ class Scale(Transform):
 
     name = "scale"
 
-    def __init__(self, scale: Mapping[str, float], shift: Optional[Mapping[str, float]] = None) -> None:
+    def __init__(self, scale: Mapping[str, float], shift: Mapping[str, float] | None = None) -> None:
         self.scale = {k: float(v) for k, v in scale.items()}
         self.shift = {k: float(v) for k, v in (shift or {}).items()}
         bad = [k for k, v in self.scale.items() if not (v > 0 and math.isfinite(v))]
@@ -256,7 +258,7 @@ class Scale(Transform):
         for k in self.shift:
             self.scale.setdefault(k, 1.0)
 
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return {"scale": dict(self.scale), "shift": dict(self.shift)}
 
     def forward(self, table: Table) -> Table:
@@ -360,13 +362,16 @@ class Scale(Transform):
         sel = c.selector
         if c.selector_type == "callable":
             old_sel = c.selector
-            sel = lambda X, ctx=None, _o=old_sel: _o(np.asarray(X) * sc + sh, ctx)
+            def sel(X, ctx=None, _o=old_sel):
+                return _o(np.asarray(X) * sc + sh, ctx)
         old_val = c.value_fn
         if c.kind == "neumann":                         # normal derivative: (dU/dL) times the field scale over the length scale
-            L = _spatial(dict(zip(coords, sc)), coords, "neumann")
-            val = lambda X, ctx=None, _o=old_val: np.asarray(_o(np.asarray(X) * sc + sh, ctx)) * L / fsc
+            L = _spatial(dict(zip(coords, sc, strict=False)), coords, "neumann")
+            def val(X, ctx=None, _o=old_val):
+                return np.asarray(_o(np.asarray(X) * sc + sh, ctx)) * L / fsc
         else:
-            val = lambda X, ctx=None, _o=old_val: (np.asarray(_o(np.asarray(X) * sc + sh, ctx)) - fsh) / fsc
+            def val(X, ctx=None, _o=old_val):
+                return (np.asarray(_o(np.asarray(X) * sc + sh, ctx)) - fsh) / fsc
         return replace(c, selector=sel, value_fn=val)
 
 
@@ -377,16 +382,16 @@ class Nondimensionalize(Scale):
 
     name = "nondimensionalize"
 
-    def __init__(self, problem=None, *, length: Optional[float] = None, time: Optional[float] = None,
-                 field: Optional[Union[float, Mapping[str, float]]] = None, scale: Optional[Mapping[str, float]] = None,
-                 shift: Optional[Mapping[str, float]] = None) -> None:
+    def __init__(self, problem=None, *, length: float | None = None, time: float | None = None,
+                 field: float | Mapping[str, float] | None = None, scale: Mapping[str, float] | None = None,
+                 shift: Mapping[str, float] | None = None) -> None:
         if problem is None:
             if scale is None:
                 raise ValueError("pass a problem to derive the scales from, or scale= explicitly")
             super().__init__(scale, shift)
             return
-        sc: Dict[str, float] = {}
-        sh: Dict[str, float] = {}
+        sc: dict[str, float] = {}
+        sh: dict[str, float] = {}
         for c in problem.coords:
             lo, hi = problem.domain_bounds[c]
             ext = float(hi - lo)
@@ -422,7 +427,7 @@ class Coordinate(Transform):
     name = "coordinate"
     _ARITY = {"polar": 2, "cylindrical": 3, "spherical": 3, "log": 1}
 
-    def __init__(self, kind: str, inputs: Sequence[str], outputs: Sequence[str], center: Optional[Sequence[float]] = None) -> None:
+    def __init__(self, kind: str, inputs: Sequence[str], outputs: Sequence[str], center: Sequence[float] | None = None) -> None:
         if kind not in self._ARITY:
             raise ValueError(f"kind must be one of {sorted(self._ARITY)}")
         if len(inputs) != self._ARITY[kind] or len(outputs) != self._ARITY[kind]:
@@ -432,7 +437,7 @@ class Coordinate(Transform):
         if self.center is not None and len(self.center) != len(self.inputs):
             raise ValueError("center must have one value per input column")
 
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return {"kind": self.kind, "inputs": list(self.inputs), "outputs": list(self.outputs), "center": self.center}
 
     def _c(self, i: int) -> float:
@@ -454,7 +459,7 @@ class Coordinate(Transform):
             if bool((a[0] <= 0).any()):
                 raise ValueError("log needs positive values")
             vals = [lib.log(a[0])]
-        out.update(dict(zip(self.outputs, vals)))
+        out.update(dict(zip(self.outputs, vals, strict=False)))
         return out
 
     def inverse(self, table: Table) -> Table:
@@ -469,7 +474,7 @@ class Coordinate(Transform):
         else:
             vals = [lib.exp(b[0])]
         vals = [v + self._c(i) for i, v in enumerate(vals)]
-        out.update(dict(zip(self.inputs, vals)))
+        out.update(dict(zip(self.inputs, vals, strict=False)))
         return out
 
 
@@ -483,8 +488,8 @@ class Symmetry(Transform):
 
     name = "symmetry"
 
-    def __init__(self, kind: str, coords: Sequence[str], vectors: Sequence[Sequence[str]] = (), *, axis: Optional[str] = None,
-                 angle: float = 0.0, center: Optional[Sequence[float]] = None) -> None:
+    def __init__(self, kind: str, coords: Sequence[str], vectors: Sequence[Sequence[str]] = (), *, axis: str | None = None,
+                 angle: float = 0.0, center: Sequence[float] | None = None) -> None:
         if kind not in ("reflect", "rotate"):
             raise ValueError("kind must be 'reflect' or 'rotate'")
         self.kind, self.coords, self.vectors = kind, tuple(coords), tuple(tuple(v) for v in vectors)
@@ -501,14 +506,14 @@ class Symmetry(Transform):
                 raise ValueError(f"each vector needs {len(self.coords)} components, got {v}")
 
     @classmethod
-    def reflect(cls, axis: str, coords: Sequence[str], vectors: Sequence[Sequence[str]] = (), center: Optional[Sequence[float]] = None):
+    def reflect(cls, axis: str, coords: Sequence[str], vectors: Sequence[Sequence[str]] = (), center: Sequence[float] | None = None):
         return cls("reflect", coords, vectors, axis=axis, center=center)
 
     @classmethod
-    def rotate(cls, angle: float, coords: Sequence[str], vectors: Sequence[Sequence[str]] = (), center: Optional[Sequence[float]] = None):
+    def rotate(cls, angle: float, coords: Sequence[str], vectors: Sequence[Sequence[str]] = (), center: Sequence[float] | None = None):
         return cls("rotate", coords, vectors, angle=angle, center=center)
 
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return {"kind": self.kind, "coords": list(self.coords), "vectors": [list(v) for v in self.vectors], "axis": self.axis,
                 "angle": self.angle, "center": list(self.center)}
 
@@ -551,10 +556,10 @@ class Periodic(Transform):
             raise ValueError("period must be positive and harmonics >= 1")
         self.coord, self.period, self.harmonics, self.lo = coord, float(period), int(harmonics), float(lo)
 
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return {"coord": self.coord, "period": self.period, "harmonics": self.harmonics, "lo": self.lo}
 
-    def _names(self, k: int) -> Tuple[str, str]:
+    def _names(self, k: int) -> tuple[str, str]:
         return f"{self.coord}_cos{k}", f"{self.coord}_sin{k}"
 
     def forward(self, table: Table) -> Table:
@@ -591,10 +596,10 @@ class FourierFeatures(Transform):
         self.coords, self.n_features, self.scale, self.seed, self.prefix = tuple(coords), int(n_features), float(scale), int(seed), prefix
         self.B = np.random.default_rng(seed).normal(0.0, scale, size=(len(self.coords), self.n_features))
 
-    def params(self) -> Dict[str, Any]:
+    def params(self) -> dict[str, Any]:
         return {"coords": list(self.coords), "n_features": self.n_features, "scale": self.scale, "seed": self.seed, "prefix": self.prefix}
 
-    def _cols(self) -> List[str]:
+    def _cols(self) -> list[str]:
         return [f"{self.prefix}_{k}_{i}" for k in ("cos", "sin") for i in range(self.n_features)]
 
     def embed(self, x):

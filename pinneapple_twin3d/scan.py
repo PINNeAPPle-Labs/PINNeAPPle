@@ -73,7 +73,7 @@ def clean_scan(path_or_mesh, *, unit: str = "m", min_component_fraction: float =
     parts = m.split(only_watertight=False)
     if len(parts) > 1:
         areas = np.array([p.area for p in parts])
-        keep = [p for p, a in zip(parts, areas) if a >= min_component_fraction * areas.sum()]
+        keep = [p for p, a in zip(parts, areas, strict=False) if a >= min_component_fraction * areas.sum()]
         rep.components_dropped = len(parts) - len(keep)
         m = trimesh.util.concatenate(keep)
     if fill_holes:

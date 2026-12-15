@@ -1,13 +1,15 @@
 """FastAPI application entry point for PINNeAPPle App."""
 from __future__ import annotations
+
 import os
 import time
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, PlainTextResponse
+from fastapi.staticfiles import StaticFiles
 
-from .routers import problems, models, experiments, admin
+from .routers import admin, experiments, models, problems
 
 # ── App ───────────────────────────────────────────────────────────────────
 app = FastAPI(

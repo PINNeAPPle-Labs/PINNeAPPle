@@ -24,8 +24,6 @@ Q4   operational evidence supplied by a human reviewer (cannot be automated)
 """
 from __future__ import annotations
 
-from typing import Dict, List, Tuple
-
 from .report import QualityReport, Status
 
 LEVELS = ("Q0", "Q1", "Q2", "Q3", "Q4")
@@ -56,9 +54,9 @@ Q2_PREFIX = "validator:"
 Q4_REQUIRED_EVIDENCE = ("environment", "reviewer", "reviewed_at", "monitoring")
 
 
-def evaluate_level(report: QualityReport, spec=None) -> Tuple[str, List[str]]:
+def evaluate_level(report: QualityReport, spec=None) -> tuple[str, list[str]]:
     """Return ``(level, reasons)`` -- the reasons explain why it stopped there."""
-    reasons: List[str] = []
+    reasons: list[str] = []
 
     if not report.artifacts:
         return "Q0", ["no artifact recorded in the report"]
@@ -91,8 +89,8 @@ def evaluate_level(report: QualityReport, spec=None) -> Tuple[str, List[str]]:
     return "Q4", reasons
 
 
-def _check_q1(report: QualityReport) -> Tuple[bool, List[str]]:
-    reasons: List[str] = []
+def _check_q1(report: QualityReport) -> tuple[bool, list[str]]:
+    reasons: list[str] = []
     has_source = any(a.kind == "python_source" for a in report.artifacts)
 
     if has_source:
@@ -118,8 +116,8 @@ def _check_q1(report: QualityReport) -> Tuple[bool, List[str]]:
     return not reasons, reasons
 
 
-def _check_q2(report: QualityReport, required: List[str]) -> Tuple[bool, List[str]]:
-    reasons: List[str] = []
+def _check_q2(report: QualityReport, required: list[str]) -> tuple[bool, list[str]]:
+    reasons: list[str] = []
     if not required:
         reasons.append(
             "Q2 blocked: the specification named no required_validations, so no scientific "
@@ -138,7 +136,7 @@ def _check_q2(report: QualityReport, required: List[str]) -> Tuple[bool, List[st
     return not reasons, reasons
 
 
-def _check_q3(report: QualityReport) -> Tuple[bool, List[str]]:
+def _check_q3(report: QualityReport) -> tuple[bool, list[str]]:
     step = report.step("reference_comparison")
     if step is None or step.status is Status.NOT_RUN:
         return False, ["Q3 blocked: no independent reference comparison was run "
@@ -153,7 +151,7 @@ def _check_q3(report: QualityReport) -> Tuple[bool, List[str]]:
     return True, []
 
 
-def _check_q4(report: QualityReport) -> Tuple[bool, List[str]]:
+def _check_q4(report: QualityReport) -> tuple[bool, list[str]]:
     ev = report.operational_evidence
     if not ev:
         return False, ["Q4 blocked: operational evidence absent -- synthetic tests and simulations "
@@ -164,9 +162,9 @@ def _check_q4(report: QualityReport) -> Tuple[bool, List[str]]:
     return True, []
 
 
-def blocking_reasons(report: QualityReport) -> List[str]:
+def blocking_reasons(report: QualityReport) -> list[str]:
     """Human-readable reasons the report cannot be treated as approved."""
-    out: List[str] = []
+    out: list[str] = []
     for step in report.steps:
         if step.status is Status.FAIL:
             out.append(f"step '{step.step}' failed")

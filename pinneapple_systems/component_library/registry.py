@@ -14,8 +14,9 @@ family.
 """
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Type
+from typing import Any
 
 from .physics import Physics
 
@@ -24,16 +25,16 @@ from .physics import Physics
 class ComponentSpec:
     component_type: str
     name: str
-    cls: Type[Any]
-    physics: Optional[Physics] = None
+    cls: type[Any]
+    physics: Physics | None = None
     description: str = ""
-    tags: List[str] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
 
 
 class ComponentRegistry:
     """Central registry for named plant components."""
 
-    _REGISTRY: Dict[str, ComponentSpec] = {}
+    _REGISTRY: dict[str, ComponentSpec] = {}
 
     @classmethod
     def register(
@@ -41,12 +42,12 @@ class ComponentRegistry:
         *,
         component_type: str,
         name: str,
-        physics: Optional[Physics] = None,
+        physics: Physics | None = None,
         description: str = "",
-        tags: Optional[List[str]] = None,
+        tags: builtins.list[str] | None = None,
     ):
         """Decorator: ``@ComponentRegistry.register(component_type="pipe", name="PipeVanillaPINN")``."""
-        def decorator(component_cls: Type[Any]) -> Type[Any]:
+        def decorator(component_cls: type[Any]) -> type[Any]:
             key = name.lower()
             if key in cls._REGISTRY:
                 raise KeyError(f"Component '{name}' already registered")
@@ -62,12 +63,12 @@ class ComponentRegistry:
         return decorator
 
     @classmethod
-    def by_type(cls, component_type: str) -> List[ComponentSpec]:
+    def by_type(cls, component_type: str) -> builtins.list[ComponentSpec]:
         key = component_type.lower()
         return [s for s in cls._REGISTRY.values() if s.component_type == key]
 
     @classmethod
-    def component_types(cls) -> List[str]:
+    def component_types(cls) -> builtins.list[str]:
         return sorted({s.component_type for s in cls._REGISTRY.values()})
 
     @classmethod
@@ -78,7 +79,7 @@ class ComponentRegistry:
         return cls._REGISTRY[key]
 
     @classmethod
-    def list(cls) -> List[str]:
+    def list(cls) -> builtins.list[str]:
         return sorted(cls._REGISTRY.keys())
 
     @classmethod
@@ -99,7 +100,7 @@ class ComponentRegistry:
                 f"Registered component class '{spec.cls.__name__}' must subclass ComponentModel"
             )
         model._component_spec = spec
-        model._component_name = key = name.lower()
+        model._component_name = _key = name.lower()
         model._init_kwargs = dict(kwargs)
         if model.physics is None and spec.physics is not None:
             model.physics = spec.physics
@@ -110,9 +111,9 @@ def register_component(
     *,
     component_type: str,
     name: str,
-    physics: Optional[Physics] = None,
+    physics: Physics | None = None,
     description: str = "",
-    tags: Optional[List[str]] = None,
+    tags: list[str] | None = None,
 ):
     """Module-level alias for ``ComponentRegistry.register`` — reads better
     as a bare decorator: ``@register_component(component_type=..., name=...)``."""

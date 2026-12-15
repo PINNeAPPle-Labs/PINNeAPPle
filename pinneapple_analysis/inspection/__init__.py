@@ -82,6 +82,11 @@ is out of this package's scope.
 """
 from __future__ import annotations
 
+from pinneapple_analysis.inspection.acoustic import (
+    generate_acoustic_synthetic,
+    make_acoustic_physics_loss,
+    train_acoustic,
+)
 from pinneapple_analysis.inspection.base import (
     InspectionPINN,
     train_generic_inspection_pinn,
@@ -90,17 +95,6 @@ from pinneapple_analysis.inspection.eddy_current import (
     generate_eddy_current_synthetic,
     make_eddy_current_physics_loss,
     train_eddy_current,
-)
-from pinneapple_analysis.inspection.magnetic_flux_leakage import (
-    generate_magnetic_flux_leakage_synthetic,
-    make_mfl_physics_loss,
-    solve_mfl_nonlinear,
-    train_magnetic_flux_leakage,
-)
-from pinneapple_analysis.inspection.acoustic import (
-    generate_acoustic_synthetic,
-    make_acoustic_physics_loss,
-    train_acoustic,
 )
 from pinneapple_analysis.inspection.emat import (
     generate_emat_synthetic,
@@ -111,6 +105,12 @@ from pinneapple_analysis.inspection.guided_wave_ultrasonic import (
     generate_guided_wave_synthetic,
     make_guided_wave_physics_loss,
     train_guided_wave_ultrasonic,
+)
+from pinneapple_analysis.inspection.magnetic_flux_leakage import (
+    generate_magnetic_flux_leakage_synthetic,
+    make_mfl_physics_loss,
+    solve_mfl_nonlinear,
+    train_magnetic_flux_leakage,
 )
 from pinneapple_analysis.inspection.phased_array_ultrasonic import (
     generate_phased_array_synthetic,

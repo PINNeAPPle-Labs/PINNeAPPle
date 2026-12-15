@@ -5,9 +5,9 @@ import os
 
 from ..config import ResearcherConfig
 from ..kb.store import KBStore
-from ..models import KBArtifact, KBIndex, DiscoveryResult, RankedItem
-from ..sources.github_fetcher import GithubFetcher
+from ..models import DiscoveryResult, KBArtifact, KBIndex, RankedItem
 from ..sources.arxiv_pdf import arxiv_pdf_url, download_pdf, extract_pdf_text, split_sections
+from ..sources.github_fetcher import GithubFetcher
 
 
 def _paper_to_markdown_with_sections(it: RankedItem, run_dir: str) -> str:
@@ -70,7 +70,7 @@ def _repo_to_markdown_fetched(it: RankedItem, *, token: str | None, ref: str | N
     files = []
     try:
         files = fetcher.get_tree_recursive(owner, repo, ref=ref)
-    except Exception as e:
+    except Exception as _e:
         files = []
 
     key_paths = fetcher.pick_key_files(files, max_files=30, max_file_size=200_000)

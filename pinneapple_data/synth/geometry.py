@@ -1,8 +1,9 @@
 """Geometry synthesis and mesh augmentation from trimesh-like inputs."""
 from __future__ import annotations
 
-from typing import Any
 import math
+from typing import Any
+
 import numpy as np
 import torch
 
@@ -178,7 +179,7 @@ class GeometrySynthGenerator:
 
         samples: list[SimplePhysicalSample] = []
 
-        for i in range(int(n_variants)):
+        for _i in range(int(n_variants)):
             V = Vc.copy()
 
             # scale

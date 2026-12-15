@@ -5,16 +5,16 @@ Collects check specifications, executes them in order, and produces a
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 import torch
 
-from .core import CheckResult, ValidationReport
 from .boundary import BoundaryCheck
 from .conservation import ConservationCheck
+from .core import CheckResult, ValidationReport
 from .symmetry import SymmetryCheck
 
 # ---------------------------------------------------------------------------

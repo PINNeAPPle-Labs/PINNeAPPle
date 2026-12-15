@@ -33,7 +33,6 @@ import torch.nn as nn
 from ..base import TSModelBase, TSOutput
 from .fft_forecaster import FFTForecaster
 
-
 # ---------------------------------------------------------------------------
 # 1. Multivariate FFT decomposer (numpy / sklearn-style API)
 # ---------------------------------------------------------------------------

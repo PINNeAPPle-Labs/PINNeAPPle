@@ -1,4 +1,3 @@
-from __future__ import annotations
 """Echo State Network (ESN) with leaky reservoir dynamics + ridge readout.
 
 Supports:
@@ -9,6 +8,8 @@ Supports:
   * partial feedback into selected input dims when in_dim != out_dim
   * optional future exogenous inputs during rollout
 """
+from __future__ import annotations
+
 from collections.abc import Sequence
 
 import torch

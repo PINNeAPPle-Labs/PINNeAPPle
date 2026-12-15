@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from .run_benchmark import run_benchmark
-from .leaderboard import update_leaderboard, load_leaderboard
+from .leaderboard import load_leaderboard, update_leaderboard
 from .report import write_run_artifacts
+from .run_benchmark import run_benchmark
 
 try:
     from .run_arena_yaml import run_arena_experiment

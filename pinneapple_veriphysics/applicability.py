@@ -25,9 +25,9 @@ never a neutral pass. It deliberately imports nothing from
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
-from typing import Any
 from collections.abc import Sequence
+from dataclasses import asdict, dataclass, field
+from typing import Any
 
 # Status of one checklist item.
 PASS, FAIL, NOT_RUN, INFO = "PASS", "FAIL", "NOT_RUN", "INFO"

@@ -23,12 +23,12 @@ does not re-implement them:
 """
 from __future__ import annotations
 
-from .physics import Physics
-from .registry import ComponentSpec, ComponentRegistry, register_component
-from .base import ComponentModel
-from .toolbox import Toolbox, ToolboxRegistry
-from .benchmark import ComponentBenchmarkResult, benchmark_component_type
 from . import components  # noqa: F401  side effect: registers the 6 reference components
+from .base import ComponentModel
+from .benchmark import ComponentBenchmarkResult, benchmark_component_type
+from .physics import Physics
+from .registry import ComponentRegistry, ComponentSpec, register_component
+from .toolbox import Toolbox, ToolboxRegistry
 
 __all__ = [
     "Physics",

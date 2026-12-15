@@ -31,7 +31,6 @@ import torch.utils.data
 
 from pinneapple_tools.benchmark_suite.io.yamlx import load_yaml
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -137,8 +136,8 @@ def _build_model(model_cfg: dict[str, Any]):
 
     if model_name:
         try:
-            from pinneapple_neural.architectures.registry import ModelRegistry
             from pinneapple_neural.architectures.register_all import register_all
+            from pinneapple_neural.architectures.registry import ModelRegistry
             register_all()
             model = ModelRegistry.build(model_name, **model_kwargs)
             spec = ModelRegistry.spec(model_name)
@@ -272,7 +271,7 @@ def _train_model(
     metrics_obj=None,
 ) -> dict[str, Any]:
     """Train a single model with the Trainer, return metrics + history."""
-    from pinneapple_neural.trainer.trainer import Trainer, TrainConfig
+    from pinneapple_neural.trainer.trainer import TrainConfig, Trainer
 
     epochs = int(train_cfg.get("epochs", 1000))
     lr = float(train_cfg.get("lr", 1e-3))

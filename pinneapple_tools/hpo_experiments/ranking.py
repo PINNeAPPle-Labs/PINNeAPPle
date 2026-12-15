@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 
 from .models import RankedItem
 
-
 _WORD_RE = re.compile(r"[A-Za-z0-9_]+")
 
 

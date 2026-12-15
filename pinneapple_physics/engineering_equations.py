@@ -1,7 +1,8 @@
 """Explicit engineering variants, not replacements for full catalog PDE families."""
-from .foundation import equation, physical_model
-from .equation_tools import compile_residual
 from .dimensional_checks import check_dimensions
+from .equation_tools import compile_residual
+from .foundation import equation
+
 
 def register_engineering(registry):
     specs=[

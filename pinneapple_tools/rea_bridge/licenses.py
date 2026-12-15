@@ -28,9 +28,9 @@ restrictive one decides, and anything not positively recognised is
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, List, Optional, Tuple
 
 __all__ = ["LicensePolicy", "policy_for", "detect_licenses", "policy_for_path", "POLICIES"]
 
@@ -47,7 +47,7 @@ _COPYLEFT = {
 
 # (SPDX id, regex over the normalised license text). Order matters: the more
 # specific texts (LGPL, AGPL) must be tested before their substrings (GPL).
-_TEXT_RULES: List[Tuple[str, str]] = [
+_TEXT_RULES: list[tuple[str, str]] = [
     # Short "notice" form used at the top of many LICENSE files ("... under the
     # terms of the GNU Lesser General Public License as published by the Free
     # Software Foundation, either version 3 ...").
@@ -80,10 +80,10 @@ _LICENSE_FILES = re.compile(r"^((licen[sc]e|copying|copyright)([._-].*)?|[al]?gp
 @dataclass(frozen=True)
 class LicensePolicy:
     policy: str
-    licenses: Tuple[str, ...]
+    licenses: tuple[str, ...]
     attribution_required: bool
     reason: str
-    notes: Tuple[str, ...] = field(default_factory=tuple)
+    notes: tuple[str, ...] = field(default_factory=tuple)
 
     @property
     def may_copy_code(self) -> bool:
@@ -136,11 +136,11 @@ def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text.lower())
 
 
-def detect_licenses(root: str | Path, *, max_bytes: int = 200_000) -> List[str]:
+def detect_licenses(root: str | Path, *, max_bytes: int = 200_000) -> list[str]:
     """SPDX ids recognised in the license files at the top of ``root``
     (plus ``package.json``/``pyproject.toml``/``setup.py`` declarations)."""
     root = Path(root)
-    found: List[str] = []
+    found: list[str] = []
     _seen_in: dict = {}
     for p in sorted(root.iterdir()) if root.is_dir() else []:
         if p.is_file() and _LICENSE_FILES.match(p.name):

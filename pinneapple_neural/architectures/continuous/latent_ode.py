@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Latent ODE with GRU-ODE encoder for irregular time series."""
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

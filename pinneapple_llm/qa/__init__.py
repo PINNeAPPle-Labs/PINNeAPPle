@@ -19,17 +19,44 @@ distinct all the way into the JSON report and into the quality level.
 """
 from __future__ import annotations
 
-from .generation import (GENERATION_SCHEMA, GeneratedArtifact, build_prompt, check_claims,
-                         generate_artifact, parse_generation_response, validate_generated)
+from .generation import (
+                         GENERATION_SCHEMA,
+                         GeneratedArtifact,
+                         build_prompt,
+                         check_claims,
+                         generate_artifact,
+                         parse_generation_response,
+                         validate_generated,
+)
 from .levels import LEVELS, blocking_reasons, evaluate_level, level_description
 from .pipeline import PipelineConfig, QualityPipeline
 from .references import ReferenceData, compare, split_mask
 from .repair import Diagnosis, RepairAttempt, RepairLoop, RepairOutcome, diagnose
-from .report import (ArtifactRecord, Finding, QualityReport, Status, StepOutcome,
-                     environment_snapshot)
-from .sandbox import ISOLATION_LIMITATIONS, IsolationLevel, SandboxExecutor, SandboxLimits, SandboxResult
-from .spec import (GeometrySpec, Invariant, Observation, PhysicalSpecification, Provenance,
-                   Quantity, SpecError, quantity_map)
+from .report import (
+                         ArtifactRecord,
+                         Finding,
+                         QualityReport,
+                         Status,
+                         StepOutcome,
+                         environment_snapshot,
+)
+from .sandbox import (
+                         ISOLATION_LIMITATIONS,
+                         IsolationLevel,
+                         SandboxExecutor,
+                         SandboxLimits,
+                         SandboxResult,
+)
+from .spec import (
+                         GeometrySpec,
+                         Invariant,
+                         Observation,
+                         PhysicalSpecification,
+                         Provenance,
+                         Quantity,
+                         SpecError,
+                         quantity_map,
+)
 from .static import StaticPolicy, validate_json_artifact, validate_python_artifact
 from .validators import SensorReading, ValidationContext, ValidatorResult, available
 

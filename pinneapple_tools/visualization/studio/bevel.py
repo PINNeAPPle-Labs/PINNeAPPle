@@ -102,7 +102,7 @@ def _bevel_with_bpy(scene, *, angle, width, segments, weld, clamp):
 
     from .blender import _build_objects
     objs = _build_objects(bpy, bpy.context.scene, scene.surfaces, scene.axes, scene.materials)
-    before = _apply(objs, angle, width, segments, weld, clamp)
+    _before = _apply(objs, angle, width, segments, weld, clamp)
     from .scene import Scene
     work = tempfile.mkdtemp(prefix="pinneapple-bevel-")
     dst = os.path.join(work, "out.glb")

@@ -17,9 +17,10 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 
 def _available_gpus() -> int:
@@ -40,7 +41,7 @@ def _ensure_dir(p: str | Path) -> Path:
 @dataclass
 class SweepJob:
     model_name: str
-    run_cfg: Dict[str, Any]
+    run_cfg: dict[str, Any]
 
 
 def _write_json(path: Path, obj: Any) -> None:
@@ -49,8 +50,8 @@ def _write_json(path: Path, obj: Any) -> None:
 
 def run_sweep(
     *,
-    models: Sequence[Dict[str, Any]],
-    base_run_cfg: Dict[str, Any],
+    models: Sequence[dict[str, Any]],
+    base_run_cfg: dict[str, Any],
     bundle_root: str,
     out_dir: str = "runs/arena_sweep",
     parallelism: str = "process",  # process | sequential
@@ -58,7 +59,7 @@ def run_sweep(
     ddp_per_model: bool = False,
     ddp_world_size: int = 2,
     python_exe: str = "python",
-) -> List[Path]:
+) -> list[Path]:
     """Run a sweep.
 
     Parameters
@@ -84,7 +85,7 @@ def run_sweep(
     if n_gpu_total < 0:
         n_gpu_total = 0
 
-    jobs: List[SweepJob] = []
+    jobs: list[SweepJob] = []
     for m in models:
         name = str(m.get("name") or m.get("model_name") or "").strip()
         if not name:
@@ -114,7 +115,7 @@ def run_sweep(
         jobs.append(SweepJob(model_name=name, run_cfg=cfg))
 
     # --- Execution
-    run_dirs: List[Path] = []
+    run_dirs: list[Path] = []
 
     if parallelism == "sequential" or n_gpu_total == 0:
         for job in jobs:
@@ -138,10 +139,10 @@ def run_sweep(
         group = 1
         max_parallel = min(len(jobs), max(1, n_gpu_total))
 
-    active: List[subprocess.Popen] = []
+    active: list[subprocess.Popen] = []
     queue = list(jobs)
 
-    def launch(job: SweepJob, gpu_ids: List[int]):
+    def launch(job: SweepJob, gpu_ids: list[int]):
         run_dir = _ensure_dir(out_root / job.model_name)
         _write_json(run_dir / "run_cfg.json", job.run_cfg)
 
@@ -169,7 +170,7 @@ def run_sweep(
         return p, run_dir
 
     # Allocate GPU groups round-robin.
-    slots: List[List[int]] = []
+    slots: list[list[int]] = []
     if n_gpu_total > 0:
         ids = list(range(n_gpu_total))
         for i in range(max_parallel):

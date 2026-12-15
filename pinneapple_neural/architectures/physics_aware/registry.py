@@ -1,12 +1,11 @@
-from __future__ import annotations
 """Registry and catalog for physics-aware model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .base import PhysicsAwareBase
 from .pann import PhysicsAwareNeuralNetwork
 from .spn import StructurePreservingNetwork
-
 
 _REGISTRY: dict[str, type[PhysicsAwareBase]] = {
     "physics_aware_neural_network": PhysicsAwareNeuralNetwork,

@@ -1,21 +1,20 @@
-from __future__ import annotations
 """Registry and catalog for continuous-time model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .base import ContinuousModelBase
-from .neural_ode import NeuralODE
-from .ode_rnn import ODERNN
-from .latent_ode import LatentODE
-from .neural_cde import NeuralCDE
-from .neural_sde import NeuralSDE
-from .hamiltonian import HamiltonianNeuralNetwork
-from .symplectic_ode import SymplecticODENet
-from .symplectic_rnn import SymplecticRNN
 from .bayesian_rnn import BayesianRNN
 from .deep_state_space import DeepStateSpaceModel
+from .hamiltonian import HamiltonianNeuralNetwork
+from .latent_ode import LatentODE
+from .neural_cde import NeuralCDE
 from .neural_gp import NeuralGaussianProcess
-
+from .neural_ode import NeuralODE
+from .neural_sde import NeuralSDE
+from .ode_rnn import ODERNN
+from .symplectic_ode import SymplecticODENet
+from .symplectic_rnn import SymplecticRNN
 
 _REGISTRY: dict[str, type[ContinuousModelBase]] = {
     "neural_ode": NeuralODE,

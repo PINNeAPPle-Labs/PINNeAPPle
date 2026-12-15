@@ -454,7 +454,7 @@ class NTKWeightBalancer:
                 )
                 # Hutchinson: v^T H v ≈ tr(H) where v ~ Rademacher
                 acc = 0.0
-                for g, p in zip(grads, params):
+                for g, p in zip(grads, params, strict=False):
                     if g is None:
                         continue
                     v = torch.randint_like(p, 0, 2, dtype=p.dtype).mul_(2).sub_(1)

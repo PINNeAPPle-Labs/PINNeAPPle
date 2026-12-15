@@ -1,14 +1,14 @@
 """Cached wrapper around UPDZarrStore with LRU sample and field-level caching."""
 from __future__ import annotations
 
+from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Sequence, Hashable
 
 import torch
 
-from .zarr_store import UPDZarrStore
 from .cache import LRUCache
+from .zarr_store import UPDZarrStore
 
 
 def _norm_keys(keys: Sequence[str] | None) -> tuple[str, ...]:

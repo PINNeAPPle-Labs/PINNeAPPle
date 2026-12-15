@@ -87,7 +87,6 @@ import json
 from dataclasses import dataclass, field
 from typing import Any
 
-
 # ── Sub-configs ───────────────────────────────────────────────────────────────
 
 @dataclass
@@ -321,7 +320,8 @@ class ArenaConfig:
         return cls.from_dict(data)
 
     def to_yaml(self, path: str) -> None:
-        import yaml
         import dataclasses
+
+        import yaml
         with open(path, "w") as f:
             yaml.safe_dump(dataclasses.asdict(self), f, default_flow_style=False, sort_keys=False)

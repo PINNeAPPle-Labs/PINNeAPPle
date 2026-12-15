@@ -1,8 +1,10 @@
 """Transparent rule-based ESP health scenarios; no trained AI or real failure calibration."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 from math import isfinite
-from .model import OilField, FieldState
+
+from .model import FieldState, OilField
 
 
 @dataclass(frozen=True)

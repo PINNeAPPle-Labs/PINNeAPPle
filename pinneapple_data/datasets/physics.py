@@ -11,7 +11,6 @@ import numpy as np
 
 from .registry import DatasetInfo, DatasetRegistry
 
-
 # ─────────────────────────────────────────────────────────────────────────────
 # 1. Burgers 1D
 #    u_t + u·u_x = ν·u_xx,  u(-1,t)=u(1,t)=0,  u(x,0)=-sin(πx)
@@ -23,7 +22,8 @@ def _load_burgers_1d(Nx: int = 128, Nt: int = 101,
     dx = x[1] - x[0]
 
     def _rhs(t, u):
-        u = u.copy(); u[0] = u[-1] = 0.0
+        u = u.copy()
+        u[0] = u[-1] = 0.0
         u_fwd = (np.roll(u, -1) - u) / dx
         u_bwd = (u - np.roll(u, 1)) / dx
         ux = np.where(u >= 0, u_bwd, u_fwd)

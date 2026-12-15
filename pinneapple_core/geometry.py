@@ -104,7 +104,7 @@ class Geometry:
             return Mesh.structured(dom.lo, dom.hi, shape)
         if dom.dim != 2:
             raise NotImplementedError("meshing non-box domains is only supported in 2D")
-        axes = [np.arange(lo + h / 2, hi, h) for lo, hi in zip(dom.lo, dom.hi)]
+        axes = [np.arange(lo + h / 2, hi, h) for lo, hi in zip(dom.lo, dom.hi, strict=False)]
         lattice = np.stack([g.ravel() for g in np.meshgrid(*axes, indexing="ij")], axis=1)
         lattice = lattice[dom.sdf(lattice) < -0.5 * h]
         n_bnd = int(dom.boundary_measure() / h)

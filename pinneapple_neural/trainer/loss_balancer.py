@@ -138,7 +138,7 @@ class ReLoBRaLo:
             rho_max = max(rho_t)
             exp_r = [math.exp(r - rho_max) for r in rho_t]
             sum_exp = sum(exp_r) + 1e-30
-            for name, e in zip(self.loss_names, exp_r):
+            for name, e in zip(self.loss_names, exp_r, strict=False):
                 w = n * e / sum_exp
                 self._weights[name] = float(max(self.clip_min, min(self.clip_max, w)))
                 self._history[name].append(self._weights[name])
@@ -248,7 +248,7 @@ class SoftAdapt:
             d_max = max(d_t)
             exp_d = [math.exp(d - d_max) for d in d_t]
             sum_exp = sum(exp_d) + 1e-30
-            for name, e in zip(self.loss_names, exp_d):
+            for name, e in zip(self.loss_names, exp_d, strict=False):
                 w = n * e / sum_exp
                 self._weights[name] = float(max(self.clip_min, min(self.clip_max, w)))
                 self._history[name].append(self._weights[name])
@@ -724,7 +724,7 @@ class PCGrad:
                 task_grads[name] = [
                     g.detach().clone() if g is not None
                     else torch.zeros_like(p)
-                    for g, p in zip(grads, params)
+                    for g, p in zip(grads, params, strict=False)
                 ]
             except Exception:
                 pass
@@ -755,8 +755,8 @@ class PCGrad:
         for p in params:
             p.grad = None
 
-        for ni, pg in projected.items():
-            for p, g in zip(params, pg):
+        for _ni, pg in projected.items():
+            for p, g in zip(params, pg, strict=False):
                 if p.grad is None:
                     p.grad = g.clone()
                 else:
@@ -863,7 +863,8 @@ class AutoBalancer:
         if method == "loss_ratio":
             # Import from existing module
             from pinneapple_neural.trainer.weight_scheduler import (
-                LossRatioBalancer, WeightSchedulerConfig,
+                LossRatioBalancer,
+                WeightSchedulerConfig,
             )
             wscfg = WeightSchedulerConfig(ema_decay=cfg.alpha, update_every=cfg.update_every)
             return _LossRatioWrapper(LossRatioBalancer(self.loss_names, config=wscfg))

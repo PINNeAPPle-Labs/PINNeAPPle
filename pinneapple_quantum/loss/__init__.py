@@ -1,14 +1,14 @@
 from .schrodinger import (
-    energy_loss,
-    pde_residual_loss,
-    time_dependent_loss,
-    normalization_loss,
-    hamiltonian_expectation,
-    harmonic_potential,
+    POTENTIALS,
     coulomb_potential,
     double_well_potential,
+    energy_loss,
     get_potential,
-    POTENTIALS,
+    hamiltonian_expectation,
+    harmonic_potential,
+    normalization_loss,
+    pde_residual_loss,
+    time_dependent_loss,
 )
 
 __all__ = [

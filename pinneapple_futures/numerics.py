@@ -68,7 +68,7 @@ def steady_conduction_1d(k: Callable[[np.ndarray], np.ndarray], t_left: float, t
         raise ValueError("the spatial factor of the conductivity must be positive")
 
     converged = False
-    for it in range(1, itmax + 1):
+    for it in range(1, itmax + 1):  # noqa: B007 - reported after the loop, in the returned dict
         kk = _k(t)
         if not np.all(kk > 0):
             raise ValueError("the conductivity is not positive over the temperature range of this problem")

@@ -282,7 +282,7 @@ def check(fs: dict[str, bytes], root: str = "") -> Report:
                     U_ref = v
         if missing:
             rep.add("boundary_conditions", "fail", f"{rel}: no boundary condition for {', '.join(missing)}",
-                    f"Every mesh patch needs an entry in boundaryField (or a matching regex/group entry).",
+                    "Every mesh patch needs an entry in boundaryField (or a matching regex/group entry).",
                     f"Add an entry for {', '.join(missing)} in {rel}.", rule="missing_patch", file=rel,
                     line=line_of(t, r"^\s*boundaryField"), entity=", ".join(missing), evidence=EVIDENCE["missing_patch"])
         for pn, pt, bt in bad_constraint:

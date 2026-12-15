@@ -40,7 +40,6 @@ import torch.optim as optim
 # re-exported here for backwards compatibility.
 from pinneapple_design.geometry.gen.airfoil import naca_parametric  # noqa: F401
 
-
 # ---------------------------------------------------------------------------
 # Shape parametrisation
 # ---------------------------------------------------------------------------

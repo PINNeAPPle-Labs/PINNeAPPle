@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Stage 8 — Dataset Packager.
 
 Assembles all pipeline outputs into the canonical Physical AI dataset
@@ -52,9 +51,8 @@ try:
 except ImportError:
     _ZARR = False
 
-from .simulator import TrajectoryData
 from .scenario_generator import ScenarioSpec
-
+from .simulator import TrajectoryData
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -304,7 +302,7 @@ class DatasetPackager:
         rr_list = render_results or [None] * len(trajectories)
         return [
             self.package(traj, spec, rr, start_idx + i)
-            for i, (traj, rr) in enumerate(zip(trajectories, rr_list))
+            for i, (traj, rr) in enumerate(zip(trajectories, rr_list, strict=False))
         ]
 
     # ------------------------------------------------------------------
@@ -346,9 +344,12 @@ def _write_json(path: Path, data: dict[str, Any]) -> None:
 
 
 def _json_default(obj):
-    if isinstance(obj, (np.integer,)):  return int(obj)
-    if isinstance(obj, (np.floating,)): return float(obj)
-    if isinstance(obj, np.ndarray):     return obj.tolist()
+    if isinstance(obj, (np.integer,)):
+        return int(obj)
+    if isinstance(obj, (np.floating,)):
+        return float(obj)
+    if isinstance(obj, np.ndarray):
+        return obj.tolist()
     return str(obj)
 
 

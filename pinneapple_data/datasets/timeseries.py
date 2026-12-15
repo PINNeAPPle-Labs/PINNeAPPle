@@ -235,7 +235,7 @@ def _load_sine_noise(n: int = 2000, dt: float = 0.05,
     rng = np.random.default_rng(seed)
     t = np.arange(n) * dt
     signal = np.zeros(n)
-    for freq, amp in zip(frequencies, amplitudes):
+    for freq, amp in zip(frequencies, amplitudes, strict=False):
         signal += amp * np.sin(2 * math.pi * freq * t)
     signal += rng.normal(0, noise_std, n)
     return {

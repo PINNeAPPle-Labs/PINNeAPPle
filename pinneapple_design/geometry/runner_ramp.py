@@ -33,7 +33,7 @@ sólido, têm de bater com as do CAD publicado dentro de 3 mm.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 
 
 def piso(s):
@@ -143,10 +143,13 @@ def solido(r: Rampa, n_s: int = 60) -> tuple[list[tuple[float, float, float]], l
         y = r.y_origem + s
         fila_t, fila_p = [], []
         for x in xs:
-            fila_t.append(len(verts)); verts.append((x, y, r.topo(s)))
+            fila_t.append(len(verts))
+            verts.append((x, y, r.topo(s)))
         for x in xs:
-            fila_p.append(len(verts)); verts.append((x, y, piso(s)))
-        topo_i.append(fila_t); piso_i.append(fila_p)
+            fila_p.append(len(verts))
+            verts.append((x, y, piso(s)))
+        topo_i.append(fila_t)
+        piso_i.append(fila_p)
     faces: list[tuple[int, int, int]] = []
 
     def quad(a: int, b: int, c: int, d: int):

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple
-
 import numpy as np
 import torch
 
@@ -11,7 +9,7 @@ from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
 
 
-def ssa_decompose(x: np.ndarray, L: int = 64, r: int = 10) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def ssa_decompose(x: np.ndarray, L: int = 64, r: int = 10) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Return reconstructed components (r,T), singular values, and U.
 
     L: window length

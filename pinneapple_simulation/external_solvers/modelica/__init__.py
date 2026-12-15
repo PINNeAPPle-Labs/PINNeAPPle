@@ -14,8 +14,8 @@ Typical workflow
 >>> sample = fmu_to_upd("MyModel.fmu", cfg)
 """
 from .fmi_compat import check_fmu, check_fmus
-from .fmi_runner import FMUSimConfig, simulate_fmu, fmu_to_upd
-from .om_runner import OMSimConfig, simulate_openmodelica, om_to_upd
+from .fmi_runner import FMUSimConfig, fmu_to_upd, simulate_fmu
+from .om_runner import OMSimConfig, om_to_upd, simulate_openmodelica
 from .result_reader import modelica_result_to_upd
 
 __all__ = [

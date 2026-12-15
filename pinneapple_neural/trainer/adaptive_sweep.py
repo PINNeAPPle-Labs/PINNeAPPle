@@ -20,18 +20,19 @@ not installed, so the feature isn't entirely gated behind an extra.
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
-ParamSpec = Tuple[str, tuple]  # ("float"|"int"|"categorical", args)
+ParamSpec = tuple[str, tuple]  # ("float"|"int"|"categorical", args)
 
 
 @dataclass
 class AdaptiveSweepConfig:
-    param_space: Dict[str, ParamSpec]
+    param_space: dict[str, ParamSpec]
     n_trials: int = 30
     direction: str = "minimize"  # or "maximize"
-    seed: Optional[int] = None
+    seed: int | None = None
     pruning: bool = True  # only has an effect with the Optuna backend
 
 
@@ -79,7 +80,7 @@ def _suggest_random(rng: random.Random, name: str, spec: ParamSpec):
 def run_adaptive_sweep(
     trial_fn: Callable[..., float],
     cfg: AdaptiveSweepConfig,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Run an adaptive (Bayesian/TPE via Optuna, or random-search fallback)
     hyperparameter search.
 
@@ -108,14 +109,14 @@ def run_adaptive_sweep(
         return _run_with_random_search(trial_fn, cfg)
 
 
-def _run_with_optuna(trial_fn, cfg: AdaptiveSweepConfig, optuna) -> List[Dict[str, Any]]:
+def _run_with_optuna(trial_fn, cfg: AdaptiveSweepConfig, optuna) -> list[dict[str, Any]]:
     import optuna as _optuna  # noqa: F401  (already imported by caller; re-imported for clarity)
 
     sampler = optuna.samplers.TPESampler(seed=cfg.seed)
     pruner = optuna.pruners.MedianPruner() if cfg.pruning else optuna.pruners.NopPruner()
     study = optuna.create_study(direction=cfg.direction, sampler=sampler, pruner=pruner)
 
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
 
     import inspect
     accepts_report_fn = "report_fn" in inspect.signature(trial_fn).parameters
@@ -158,9 +159,9 @@ def _run_with_optuna(trial_fn, cfg: AdaptiveSweepConfig, optuna) -> List[Dict[st
     return scored + unscored
 
 
-def _run_with_random_search(trial_fn, cfg: AdaptiveSweepConfig) -> List[Dict[str, Any]]:
+def _run_with_random_search(trial_fn, cfg: AdaptiveSweepConfig) -> list[dict[str, Any]]:
     rng = random.Random(cfg.seed)
-    results: List[Dict[str, Any]] = []
+    results: list[dict[str, Any]] = []
     for _ in range(cfg.n_trials):
         params = {name: _suggest_random(rng, name, spec) for name, spec in cfg.param_space.items()}
         try:

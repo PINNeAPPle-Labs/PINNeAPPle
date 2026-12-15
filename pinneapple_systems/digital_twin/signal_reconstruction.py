@@ -139,7 +139,7 @@ def reconstruct_spectral(
     N = len(t_uniform)
     dt = t_uniform[1] - t_uniform[0]
     F = np.fft.rfft(v_uniform)
-    freqs = np.fft.rfftfreq(N, d=dt)
+    _freqs = np.fft.rfftfreq(N, d=dt)
 
     # Keep only dominant harmonics (by magnitude)
     magnitudes = np.abs(F)
@@ -230,7 +230,7 @@ def reconstruct_wavelet(
     try:
         import pywt
     except ImportError:
-        raise ImportError("pywavelets required: pip install PyWavelets")
+        raise ImportError("pywavelets required: pip install PyWavelets") from None
 
     t = timestamps - timestamps[0]
     T_total = t[-1] - t[0] if t[-1] > t[0] else 1.0
@@ -282,9 +282,9 @@ def reconstruct_interpolate(
     shape-preserving methods.
     """
     try:
-        from scipy.interpolate import interp1d, PchipInterpolator, Akima1DInterpolator
+        from scipy.interpolate import Akima1DInterpolator, PchipInterpolator, interp1d
     except ImportError:
-        raise ImportError("scipy required: pip install scipy")
+        raise ImportError("scipy required: pip install scipy") from None
 
     t = timestamps - timestamps[0]
 
@@ -333,7 +333,7 @@ def reconstruct_model_based(
     try:
         import torch
     except ImportError:
-        raise ImportError("PyTorch required.")
+        raise ImportError("PyTorch required.") from None
 
     if out_times is not None:
         t_out = out_times

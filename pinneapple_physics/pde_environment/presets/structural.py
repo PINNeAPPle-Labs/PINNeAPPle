@@ -17,12 +17,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..spec import PDETermSpec, ProblemSpec
 from ..conditions import DirichletBC, NeumannBC
-from ..scales import ScaleSpec
 from ..environment_typing import CoordNames
-from .registry import register_preset
+from ..scales import ScaleSpec
+from ..spec import PDETermSpec, ProblemSpec
 from ._utils import _lame
+from .registry import register_preset
 
 
 @register_preset("plane_stress_2d")
@@ -323,7 +323,7 @@ def rotary_coupling_torsion_default(
         weight=30.0,
     )
 
-    inner_wall = DirichletBC(
+    _inner_wall = DirichletBC(
         name="inner_wall_free",
         fields=("ux", "uy"),
         selector_type="callable",

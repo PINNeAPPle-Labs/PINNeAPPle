@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Bayesian RNN with variational dropout for uncertainty quantification."""
+from __future__ import annotations
 
 from typing import Literal
 

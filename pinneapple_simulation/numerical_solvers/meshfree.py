@@ -6,7 +6,6 @@ import torch
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
 
-
 # ---------------------------------------------------------------------------
 # RBF kernels
 # ---------------------------------------------------------------------------
@@ -189,7 +188,7 @@ class RBFCollocationSolver(SolverBase):
         all_pts = torch.cat([interior_pts, boundary_pts], dim=0)   # (N,d)
         N  = all_pts.shape[0]
         Ni = interior_pts.shape[0]
-        Nb = boundary_pts.shape[0]
+        _Nb = boundary_pts.shape[0]
 
         # Collocation matrix A
         A = torch.zeros(N, N, dtype=all_pts.dtype, device=all_pts.device)

@@ -47,8 +47,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import sympy as sp
 import torch
@@ -139,7 +140,7 @@ class ManufacturedSolutionCheck:
         check without re-deriving the numbers.
     """
 
-    exact_solution_used: Dict[str, str]
+    exact_solution_used: dict[str, str]
     residual_at_exact_solution: float
     tolerance: float
     passed: bool
@@ -185,14 +186,14 @@ class DraftedPreset:
     phenomenon_description: str
     proposed_equation_latex_or_sympy: str
     sympy_pde: sp.Expr
-    proposed_bcs: List[Any]
-    proposed_ics: List[Any]
+    proposed_bcs: list[Any]
+    proposed_ics: list[Any]
     verification_result: ManufacturedSolutionCheck
     is_verified: bool
-    citations_used: List[str] = field(default_factory=list)
-    coords: List[str] = field(default_factory=list)
-    fields: List[str] = field(default_factory=list)
-    params: Dict[str, float] = field(default_factory=dict)
+    citations_used: list[str] = field(default_factory=list)
+    coords: list[str] = field(default_factory=list)
+    fields: list[str] = field(default_factory=list)
+    params: dict[str, float] = field(default_factory=dict)
     raw_llm_response: str = ""
 
 
@@ -232,7 +233,7 @@ def _extract_first_json_object(text: str) -> str:
 # Knowledge-base grounding
 # ---------------------------------------------------------------------------
 
-def _grounding_hits(description: str, max_hits: int = 5) -> List[PhenomenonEntry]:
+def _grounding_hits(description: str, max_hits: int = 5) -> list[PhenomenonEntry]:
     """Look up real knowledge-base entries relevant to a free-text
     description. `lookup_phenomenon` matches by substring, so a full
     sentence rarely matches directly -- fall back to trying individual
@@ -240,7 +241,7 @@ def _grounding_hits(description: str, max_hits: int = 5) -> List[PhenomenonEntry
     string finds nothing."""
     hits = lookup_phenomenon(description)
     if not hits:
-        seen: List[PhenomenonEntry] = []
+        seen: list[PhenomenonEntry] = []
         for word in re.findall(r"[A-Za-z][A-Za-z\-]{3,}", description):
             for entry in lookup_phenomenon(word):
                 if entry not in seen:
@@ -367,8 +368,8 @@ def _parse_proposed_pde(
     pde_str: str,
     coord_names: Sequence[str],
     field_names: Sequence[str],
-    param_values: Dict[str, Any],
-) -> Tuple[sp.Expr, List[sp.Symbol], List[sp.Function], List[sp.Symbol], Dict[str, float]]:
+    param_values: dict[str, Any],
+) -> tuple[sp.Expr, list[sp.Symbol], list[sp.Function], list[sp.Symbol], dict[str, float]]:
     """Parse `pde_str` into a real sympy expression, hard-failing with a
     structured `PresetDraftError` on anything that isn't a clean,
     self-contained proposal. Returns (expr, coord_syms, field_syms,
@@ -385,9 +386,9 @@ def _parse_proposed_pde(
     coord_name_set = set(coord_names)
     field_name_set = set(field_names)
 
-    namespace: Dict[str, Any] = dict(_MATH_NAMESPACE)
-    namespace.update({n: s for n, s in zip(coord_names, coord_syms)})
-    namespace.update({n: f for n, f in zip(field_names, field_syms)})
+    namespace: dict[str, Any] = dict(_MATH_NAMESPACE)
+    namespace.update({n: s for n, s in zip(coord_names, coord_syms, strict=False)})
+    namespace.update({n: f for n, f in zip(field_names, field_syms, strict=False)})
     # Any parameter the LLM declared a value for is made available by name
     # too, so e.g. "D" in the equation resolves to a Symbol("D") rather
     # than sympy silently treating it as a brand-new free symbol.
@@ -434,7 +435,7 @@ def _parse_proposed_pde(
             raw=pde_str,
         )
 
-    resolved_params: Dict[str, float] = {}
+    resolved_params: dict[str, float] = {}
     for n in implied_param_names:
         try:
             resolved_params[n] = float(param_values[n])
@@ -506,11 +507,11 @@ def run_manufactured_solution_check(
     coord_syms: Sequence[sp.Symbol],
     field_syms: Sequence[sp.Function],
     *,
-    param_syms: Optional[Sequence[sp.Symbol]] = None,
-    params: Optional[Dict[str, float]] = None,
+    param_syms: Sequence[sp.Symbol] | None = None,
+    params: dict[str, float] | None = None,
     tolerance: float = 1e-4,
     n_points: int = 256,
-    seed: Optional[int] = 0,
+    seed: int | None = 0,
 ) -> ManufacturedSolutionCheck:
     """Run a real method-of-manufactured-solutions self-consistency check
     against `sympy_pde`, the same technique as
@@ -591,9 +592,9 @@ def draft_preset(
     *,
     llm: Any = None,
     llm_provider: str = "anthropic",
-    model: Optional[str] = None,
+    model: str | None = None,
     use_knowledge_base: bool = True,
-    api_key: Optional[str] = None,
+    api_key: str | None = None,
     tolerance: float = 1e-4,
     n_points: int = 256,
     conversation_store: Any = None,
@@ -640,8 +641,8 @@ def draft_preset(
     exactly the kind of thing a research loop needs to know: "this
     approach didn't check out."
     """
-    citations: List[str] = []
-    hits: List[PhenomenonEntry] = []
+    citations: list[str] = []
+    hits: list[PhenomenonEntry] = []
     if use_knowledge_base:
         hits = _grounding_hits(phenomenon_description)
         citations = [f"{h.preset_module}.{h.preset_function}" for h in hits]

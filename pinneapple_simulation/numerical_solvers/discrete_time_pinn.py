@@ -81,8 +81,9 @@ Caveats (explicit, not glossed over)
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Optional
+from typing import Any
 
 import numpy as np
 import torch
@@ -112,13 +113,13 @@ class DiscreteTimeRKNet(BaseModel):
     family = "discrete_time_pinn"
     name = "discrete_time_rk_net"
 
-    def __init__(self, q: int, hidden_layers: "tuple[int, ...]" = (50, 50, 50, 50),
+    def __init__(self, q: int, hidden_layers: tuple[int, ...] = (50, 50, 50, 50),
                  activation: str = "tanh"):
         super().__init__()
         self.q = int(q)
         act_cls = {"tanh": nn.Tanh, "gelu": nn.GELU, "silu": nn.SiLU}[activation]
         dims = [1, *hidden_layers, self.q + 1]
-        layers: "list[nn.Module]" = []
+        layers: list[nn.Module] = []
         for i in range(len(dims) - 1):
             layers.append(nn.Linear(dims[i], dims[i + 1]))
             if i < len(dims) - 2:
@@ -130,7 +131,7 @@ class DiscreteTimeRKNet(BaseModel):
         return self.net(x)
 
 
-def stage_derivatives(model: nn.Module, x: torch.Tensor) -> "tuple[torch.Tensor, torch.Tensor, torch.Tensor]":
+def stage_derivatives(model: nn.Module, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
     """U(x), U_x(x), U_xx(x), each (N, q+1), via forward-mode AD.
 
     x: (N, 1). Uses `torch.func.jvp` with tangent=ones_like(x): since the
@@ -167,7 +168,7 @@ def discrete_time_rk_residual(
     A: torch.Tensor,
     b: torch.Tensor,
     nonlinear_op: Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor],
-) -> "tuple[torch.Tensor, torch.Tensor]":
+) -> tuple[torch.Tensor, torch.Tensor]:
     """Stage and final-time IRK consistency residuals (module docstring
     point 4). Returns (res_stage, res_final), shapes (N, q) and (N, 1).
 
@@ -213,7 +214,7 @@ def _allen_cahn_nonlinear_op(u: torch.Tensor, u_x: torch.Tensor, u_xx: torch.Ten
 # `...tasks.allen_cahn_1d.AllenCahn1DTask`, whose already-built method-of-
 # lines/RK4 reference solutions this module's tests validate against instead
 # of re-deriving a new one), and each preset's standard domain/parameter.
-_PDE_PRESETS: Dict[str, Dict[str, Any]] = {
+_PDE_PRESETS: dict[str, dict[str, Any]] = {
     "burgers_1d": dict(
         nonlinear_op=lambda u, ux, uxx, param: _burgers_nonlinear_op(u, ux, uxx, param),
         bc_value=0.0, x_span=(-1.0, 1.0), default_param=0.01 / np.pi,
@@ -235,8 +236,8 @@ class DiscreteTimeResult:
     c: Array
     q: int
     dt: float
-    x_span: "tuple[float, float]"
-    loss_history: "list[float]"
+    x_span: tuple[float, float]
+    loss_history: list[float]
 
     def predict_final(self, x_query: Array) -> Array:
         """U_{n+1}(x_query) -- the converged solution at t_n + dt."""
@@ -260,10 +261,10 @@ def train_discrete_time(
     u_n: Array,
     dt: float,
     q: int = 32,
-    x_span: "Optional[tuple[float, float]]" = None,
-    hidden_layers: "tuple[int, ...]" = (30, 30, 30),
+    x_span: tuple[float, float] | None = None,
+    hidden_layers: tuple[int, ...] = (30, 30, 30),
     activation: str = "tanh",
-    param: "Optional[float]" = None,
+    param: float | None = None,
     n_boundary: int = 20,
     bc_weight: float = 10.0,
     max_iter: int = 300,
@@ -319,13 +320,14 @@ def train_discrete_time(
     ).reshape(-1, 1)
     bc_value = float(preset["bc_value"])
 
-    nonlinear_op = lambda u, ux, uxx: preset["nonlinear_op"](u, ux, uxx, param)
+    def nonlinear_op(u, ux, uxx):
+        return preset["nonlinear_op"](u, ux, uxx, param)
 
     optimizer = torch.optim.LBFGS(
         model.parameters(), lr=lr, max_iter=max_iter, tolerance_grad=tol_grad,
         history_size=50, line_search_fn="strong_wolfe",
     )
-    loss_history: "list[float]" = []
+    loss_history: list[float] = []
 
     def closure():
         optimizer.zero_grad()
@@ -362,7 +364,7 @@ class DiscreteTimePINNSolver(SolverBase):
     """
 
     def __init__(self, pde: str = "burgers_1d", q: int = 32,
-                 hidden_layers: "tuple[int, ...]" = (30, 30, 30), activation: str = "tanh",
+                 hidden_layers: tuple[int, ...] = (30, 30, 30), activation: str = "tanh",
                  n_boundary: int = 20, bc_weight: float = 10.0, max_iter: int = 300,
                  lr: float = 0.5, seed: int = 0):
         super().__init__()
@@ -381,8 +383,8 @@ class DiscreteTimePINNSolver(SolverBase):
         x_n,
         u_n,
         dt: float,
-        param: "Optional[float]" = None,
-        x_span: "Optional[tuple[float, float]]" = None,
+        param: float | None = None,
+        x_span: tuple[float, float] | None = None,
         n_query: int = 200,
     ) -> SolverOutput:
         result = train_discrete_time(

@@ -1,6 +1,8 @@
 """Versioned algebraic edits. No arbitrary string evaluation."""
 import ast
+
 from .equation_tools import _definition, _parse, compile_residual, symbolic_residual
+
 
 def substitute(entity, *, version, symbol, expression, variables=None, parameters=None):
     d,names=_definition(entity)

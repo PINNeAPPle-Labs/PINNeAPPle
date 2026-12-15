@@ -29,8 +29,8 @@ Quick start::
     res = residual_fn(x_col)   # (N, 1) PDE residual tensor
 """
 
-from .compiler import SymbolicPDE, auto_residual, pde_from_sympy
 from .bc import DirichletBC, HardBC, MultiPeriodicBC, NeumannBC, PeriodicBC
+from .compiler import SymbolicPDE, auto_residual, pde_from_sympy
 from .gradient_backends import GradMethod, GridAxisSpec, grid_derivative
 
 __all__ = [

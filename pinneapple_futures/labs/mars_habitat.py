@@ -89,7 +89,7 @@ def composite_wall(layers: list[tuple[float, float]], t_in: float, t_out: float,
     mids = 0.5 * (x[:-1] + x[1:])
     face_layer = np.clip(np.searchsorted(edges, mids, side="right") - 1, 0, n_layers - 1)
     k_face = np.array([layers[j][1] for j in face_layer])
-    k_cell = np.array([layers[j][1] for j in layer_of])
+    _k_cell = np.array([layers[j][1] for j in layer_of])
 
     nn = x.size
     lower, diag, upper, rhs = np.zeros(nn), np.zeros(nn), np.zeros(nn), np.zeros(nn)

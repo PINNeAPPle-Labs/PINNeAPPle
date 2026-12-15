@@ -1,5 +1,6 @@
-from __future__ import annotations
 """Structure-preserving network for constrained dynamics."""
+from __future__ import annotations
+
 from collections.abc import Callable
 
 import torch

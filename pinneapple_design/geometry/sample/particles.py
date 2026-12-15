@@ -2,18 +2,16 @@
 
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import torch
 
 
 def sample_box_particles(
     *,
-    lo: Tuple[float, ...],
-    hi: Tuple[float, ...],
+    lo: tuple[float, ...],
+    hi: tuple[float, ...],
     spacing: float,
     jitter: float = 0.0,
-    device: Optional[torch.device] = None,
+    device: torch.device | None = None,
     dtype: torch.dtype = torch.float32,
 ) -> torch.Tensor:
     """Regular grid of particles in an axis-aligned box."""
@@ -35,11 +33,11 @@ def sample_box_particles(
 
 def sample_circle_particles(
     *,
-    center: Tuple[float, float],
+    center: tuple[float, float],
     radius: float,
     spacing: float,
     jitter: float = 0.0,
-    device: Optional[torch.device] = None,
+    device: torch.device | None = None,
     dtype: torch.dtype = torch.float32,
 ) -> torch.Tensor:
     """2D particles inside a circle."""

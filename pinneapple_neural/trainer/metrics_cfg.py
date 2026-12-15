@@ -11,15 +11,15 @@ from __future__ import annotations
 from typing import Any
 
 from .metrics import (
-    Metric,
-    Metrics,
-    MetricBundle,
-    MSE,
     MAE,
-    RMSE,
+    MSE,
     R2,
-    RelL2,
+    RMSE,
     MaxError,
+    Metric,
+    MetricBundle,
+    Metrics,
+    RelL2,
     default_metrics,
 )
 

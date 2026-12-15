@@ -163,12 +163,16 @@ class Airliner(Airframe):
                 if x > 0.93:
                     m = "belly"                                         # APU / tail cone
                 mats += [m, m]
-        nose = len(verts); verts = np.vstack([verts, [[0.0, 0.0, zc[0]]]])
-        tail = len(verts); verts = np.vstack([verts, [[L, 0.0, zc[-1]]]])
+        nose = len(verts)
+        verts = np.vstack([verts, [[0.0, 0.0, zc[0]]]])
+        tail = len(verts)
+        verts = np.vstack([verts, [[L, 0.0, zc[-1]]]])
         for j in range(nt):
-            F.append((nose, j, (j + 1) % nt)); mats.append("paint")
+            F.append((nose, j, (j + 1) % nt))
+            mats.append("paint")
             k = (ns - 1) * nt
-            F.append((tail, k + (j + 1) % nt, k + j)); mats.append("belly")
+            F.append((tail, k + (j + 1) % nt, k + j))
+            mats.append("belly")
         F, mats = np.array(F), np.array(mats, dtype=object)
         if _signed_volume(verts, F) < 0:
             F = F[:, ::-1]
@@ -223,12 +227,16 @@ class Airliner(Airframe):
                 F += [(a, b, c), (a, c, d)]
                 mats += [mat_fn(i)] * 2
         if close_front:
-            cf = len(V); V = np.vstack([V, [[xs[0] + o[0], o[1], o[2]]]])
-            F += [(cf, (j + 1) % nt, j) for j in range(nt)]; mats += ["fan"] * nt
+            cf = len(V)
+            V = np.vstack([V, [[xs[0] + o[0], o[1], o[2]]]])
+            F += [(cf, (j + 1) % nt, j) for j in range(nt)]
+            mats += ["fan"] * nt
         if close_back:
-            cb = len(V); V = np.vstack([V, [[xs[-1] + o[0], o[1], o[2]]]])
+            cb = len(V)
+            V = np.vstack([V, [[xs[-1] + o[0], o[1], o[2]]]])
             k = (n - 1) * nt
-            F += [(cb, k + j, k + (j + 1) % nt) for j in range(nt)]; mats += ["exhaust"] * nt
+            F += [(cb, k + j, k + (j + 1) % nt) for j in range(nt)]
+            mats += ["exhaust"] * nt
         F = np.array(F)
         if _signed_volume(V, F) < 0:
             F = F[:, ::-1]
@@ -251,7 +259,7 @@ class Airliner(Airframe):
             rs2 = 0.42 * R * (1 - np.linspace(0, 1, 10) ** 1.3) + 0.01
             out += self._revolve(f"plug_{tag}", xs2, rs2, ctr, lambda i: "exhaust", nt=32, close_front=False)
             # pylon: a thin swept slab from the nacelle top to the wing
-            top = ctr + [0.8, 0, R * 0.92]
+            _top = ctr + [0.8, 0, R * 0.92]
             p0 = np.array([ctr[0] + 0.6, ctr[1], ctr[2] + R * 0.95])
             p1 = np.array([wp[0] + 1.6, ctr[1], wp[2] - 0.05])
             p2 = np.array([ctr[0] + Ln + 0.4, ctr[1], ctr[2] + R * 0.55])
@@ -269,7 +277,7 @@ class Airliner(Airframe):
         return out
 
     def _sharklets(self) -> list[Part]:
-        b2 = self.span / 2
+        _b2 = self.span / 2
         tip = self._wing_point(1.0, 0.0)
         ct = self.root_chord * self.taper
         loop = self._section_loop(40, None, symmetric_thick=0.09)

@@ -217,7 +217,7 @@ def element_metrics(mesh: Mesh) -> dict[str, np.ndarray]:
         if t in _CORNER_TRIPLES:
             nrm = _ref_norm(t)
             vals = []
-            for (c, a, bb, d), s in zip(_CORNER_TRIPLES[t], 1.0 / nrm):
+            for (c, a, bb, d), s in zip(_CORNER_TRIPLES[t], 1.0 / nrm, strict=False):
                 u, v, w = p[:, a] - p[:, c], p[:, bb] - p[:, c], p[:, d] - p[:, c]
                 det = s * np.einsum("ij,ij->i", np.cross(u, v), w)
                 vals.append(det / np.maximum(np.linalg.norm(u, axis=1) * np.linalg.norm(v, axis=1)

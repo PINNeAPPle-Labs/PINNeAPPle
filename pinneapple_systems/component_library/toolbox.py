@@ -11,8 +11,8 @@ already provide via ``ComponentRegistry``.
 """
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
 
 from .registry import ComponentRegistry, ComponentSpec
 
@@ -21,16 +21,16 @@ from .registry import ComponentRegistry, ComponentSpec
 class Toolbox:
     name: str
     version: str
-    component_types: List[str]
+    component_types: list[str]
     description: str = ""
-    depends_on: List[str] = field(default_factory=list)  # other toolbox "name@version" keys
+    depends_on: list[str] = field(default_factory=list)  # other toolbox "name@version" keys
 
     @property
     def key(self) -> str:
         return f"{self.name.lower()}@{self.version}"
 
-    def components(self) -> List[ComponentSpec]:
-        out: List[ComponentSpec] = []
+    def components(self) -> list[ComponentSpec]:
+        out: list[ComponentSpec] = []
         for ct in self.component_types:
             out.extend(ComponentRegistry.by_type(ct))
         return out
@@ -39,7 +39,7 @@ class Toolbox:
 class ToolboxRegistry:
     """Registry of :class:`Toolbox` bundles, plus a tiny installed-set."""
 
-    _REGISTRY: Dict[str, Toolbox] = {}
+    _REGISTRY: dict[str, Toolbox] = {}
     _INSTALLED: set = set()
 
     @classmethod
@@ -49,11 +49,11 @@ class ToolboxRegistry:
         cls._REGISTRY[toolbox.key] = toolbox
 
     @classmethod
-    def list(cls) -> List[str]:
+    def list(cls) -> builtins.list[str]:
         return sorted(cls._REGISTRY.keys())
 
     @classmethod
-    def get(cls, name: str, version: Optional[str] = None) -> Toolbox:
+    def get(cls, name: str, version: str | None = None) -> Toolbox:
         if version:
             key = f"{name.lower()}@{version}"
             if key not in cls._REGISTRY:
@@ -65,7 +65,7 @@ class ToolboxRegistry:
         return cls._REGISTRY[matches[-1]]  # newest by lexicographic version sort
 
     @classmethod
-    def install(cls, name: str, version: Optional[str] = None) -> Toolbox:
+    def install(cls, name: str, version: str | None = None) -> Toolbox:
         toolbox = cls.get(name, version)
         for dep in toolbox.depends_on:
             cls.install(dep)
@@ -73,16 +73,16 @@ class ToolboxRegistry:
         return toolbox
 
     @classmethod
-    def uninstall(cls, name: str, version: Optional[str] = None) -> None:
+    def uninstall(cls, name: str, version: str | None = None) -> None:
         toolbox = cls.get(name, version)
         cls._INSTALLED.discard(toolbox.key)
 
     @classmethod
-    def is_installed(cls, name: str, version: Optional[str] = None) -> bool:
+    def is_installed(cls, name: str, version: str | None = None) -> bool:
         return cls.get(name, version).key in cls._INSTALLED
 
     @classmethod
-    def installed(cls) -> List[str]:
+    def installed(cls) -> builtins.list[str]:
         return sorted(cls._INSTALLED)
 
 

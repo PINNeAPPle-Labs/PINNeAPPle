@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """pinneapple_meta — Meta-Learning for parametric PDE families.
 
 Trains a meta-initialisation that can adapt to any member of a PDE family
@@ -43,11 +44,10 @@ Quick start
 """
 
 from .config import MAMLConfig, ReptileConfig
-from .task_sampler import PDETaskSampler
 from .maml import MAMLTrainer
-
-from .reptile import ReptileTrainer
 from .meta_model import MetaModel
+from .reptile import ReptileTrainer
+from .task_sampler import PDETaskSampler
 
 
 def meta_train(model, sampler, *, algorithm: str = "reptile", **cfg_kwargs):

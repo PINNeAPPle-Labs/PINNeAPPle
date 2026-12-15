@@ -20,18 +20,17 @@ Training data format expected by the Trainer::
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Callable
 
 import torch
 import torch.nn as nn
 from torch import Tensor
 from torch.utils.data import DataLoader, random_split
 
-from .model import PhysicsWorldModel
 from .dataset import WorldModelDataset
-
+from .model import PhysicsWorldModel
 
 # ---------------------------------------------------------------------------
 # Loss

@@ -1,4 +1,3 @@
-from __future__ import annotations
 """
 SINDy — Sparse Identification of Nonlinear Dynamics.
 
@@ -17,12 +16,13 @@ Brunton, S. L., Proctor, J. L., & Kutz, J. N. (2016).
 Discovering governing equations from data by sparse identification of
 nonlinear dynamical systems. PNAS.
 """
+from __future__ import annotations
+
 from typing import Literal
 
 import torch
 
 from .base import ROMBase, ROMOutput
-
 
 _LibraryKind = Literal["poly", "poly_trig", "poly_exp"]
 
@@ -131,7 +131,7 @@ class SINDy(ROMBase):
         if self.poly_degree >= 2:
             for i in range(self.r):
                 for j in range(i, self.r):
-                    feats.append((a[:, i:i+1] * a[:, j:j+1]))
+                    feats.append(a[:, i:i+1] * a[:, j:j+1])
         if self.library == "poly_trig":
             feats.append(torch.sin(a))
             feats.append(torch.cos(a))

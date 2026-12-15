@@ -15,8 +15,9 @@ of inventing a preset.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 from .catalog import _COMPILER_KINDS, card, runnable, search, snippet
 
@@ -36,19 +37,19 @@ class Recommendation:
     """What to run, why this, and what to run next. ``explain()`` is the text a person reads."""
 
     query: str
-    preset: Optional[str]
+    preset: str | None
     method: str
     model: str
     confidence: float
     reason: str
     snippet: str
-    matched: List[str] = field(default_factory=list)
-    alternatives: List[Dict[str, Any]] = field(default_factory=list)
-    next_steps: List[str] = field(default_factory=list)
-    notes: List[str] = field(default_factory=list)
-    swapped_from: Optional[str] = None  # the closer preset that does not run on this machine
+    matched: list[str] = field(default_factory=list)
+    alternatives: list[dict[str, Any]] = field(default_factory=list)
+    next_steps: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+    swapped_from: str | None = None  # the closer preset that does not run on this machine
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) -> dict[str, Any]:
         return {
             "query": self.query, "preset": self.preset, "method": self.method, "model": self.model,
             "confidence": self.confidence, "reason": self.reason, "snippet": self.snippet,
@@ -98,9 +99,9 @@ def _has(text: str, words: Sequence[str]) -> bool:
     return bool(set(_tokens(text)) & set(words))
 
 
-def _model_for(text: str, *, has_solver: bool, method: str) -> tuple[str, str, List[str]]:
+def _model_for(text: str, *, has_solver: bool, method: str) -> tuple[str, str, list[str]]:
     """The model to train, with the reason and the caveats. Never a name the registry does not have."""
-    notes: List[str] = []
+    notes: list[str] = []
     try:
         from pinneapple_analysis.verification.architecture_recommendation import (
             ARCHITECTURE_CATALOG,
@@ -244,7 +245,7 @@ def recommend(text: str, *, top: int = 3) -> Recommendation:
 def _no_match(text: str) -> Recommendation:
     """Nothing in the catalogue is close. Say what was understood and where to go next."""
     kind, fields, coords = "heat_equation", ["u"], ["x", "t"]
-    notes: List[str] = []
+    notes: list[str] = []
     understood = False
     try:
         from pinneapple_physics.pde_environment.capabilities import suggest_problem_spec

@@ -1,5 +1,6 @@
 """Model catalog: lists available models, enriches with metadata, and recommends."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 from typing import Any
 

@@ -1,5 +1,6 @@
 """Temporal Convolutional Network (TCN) forecaster."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 
 import torch

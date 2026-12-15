@@ -1,11 +1,11 @@
 """ModelRegistry and ModelSpec for model registration and lookup."""
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass
 
 from .base import BaseModel
 from .instantiate import instantiate
-import builtins
 
 
 @dataclass

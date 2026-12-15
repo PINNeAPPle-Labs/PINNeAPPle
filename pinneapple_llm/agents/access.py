@@ -1,6 +1,8 @@
 """Host-owned engineering access policy."""
 from urllib.parse import urlsplit
+
 from .catalog import TOOL_CONTRACTS
+
 
 def permitted(tool, agent_permissions, workspace_permissions):
     contract = TOOL_CONTRACTS.get(tool)
@@ -9,7 +11,7 @@ def permitted(tool, agent_permissions, workspace_permissions):
     return contract.permissions <= set(agent_permissions) & set(workspace_permissions)
 
 def backend_allowed(backend, external_opt_in=False):
-    from pinneapple_llm.workbench.backend import ScriptedBackend, OllamaBackend, OpenAIBackend
+    from pinneapple_llm.workbench.backend import OllamaBackend, OpenAIBackend, ScriptedBackend
     if type(backend) is ScriptedBackend:
         return True
     if type(backend) not in (OllamaBackend, OpenAIBackend):

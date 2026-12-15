@@ -1,13 +1,14 @@
-from __future__ import annotations
 """Extended PINN for domain decomposition and multi-subnet architecture."""
+from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Callable, Union, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
 
 from .base import PINNBase, PINNOutput  # single source of truth
-from .vanilla import VanillaPINN        # reuse canonical VanillaPINN
+from .vanilla import VanillaPINN  # reuse canonical VanillaPINN
 
 
 def _act(name: str) -> nn.Module:
@@ -55,17 +56,17 @@ class XPINN(PINNBase):
 
     def forward(
         self,
-        x_list: List[torch.Tensor],
+        x_list: list[torch.Tensor],
         *,
-        interface_pairs: Optional[List[Tuple]] = None,
-        physics_fn: Optional[Callable[..., Any]] = None,
-        physics_data_list: Optional[List[Dict[str, Any]]] = None,
+        interface_pairs: list[tuple] | None = None,
+        physics_fn: Callable[..., Any] | None = None,
+        physics_data_list: list[dict[str, Any]] | None = None,
     ) -> PINNOutput:
-        ys: List[torch.Tensor] = [self.subnets[i].predict(x_list[i]) for i in range(len(self.subnets))]
+        ys: list[torch.Tensor] = [self.subnets[i].predict(x_list[i]) for i in range(len(self.subnets))]
 
         ref = self._ref_tensor(ys[0] if len(ys) else None)
         zero = ref.new_zeros(())
-        losses: Dict[str, torch.Tensor] = {"total": zero}
+        losses: dict[str, torch.Tensor] = {"total": zero}
 
         if interface_pairs:
             iface_u = zero
@@ -104,7 +105,7 @@ class XPINN(PINNBase):
 
         if physics_fn is not None and physics_data_list is not None:
             phys_total = zero
-            phys_breakdown: Dict[str, torch.Tensor] = {}
+            phys_breakdown: dict[str, torch.Tensor] = {}
 
             for i, pdata in enumerate(physics_data_list):
                 pl = self.subnets[i].physics_loss(physics_fn=physics_fn, physics_data=pdata)

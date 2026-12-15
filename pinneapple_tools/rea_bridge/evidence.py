@@ -26,9 +26,10 @@ from __future__ import annotations
 import fnmatch
 import re
 from collections import defaultdict
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any
 
 __all__ = ["FunctionRef", "FeatureMap", "FeatureHit", "summarize_js_evidence", "locate"]
 
@@ -39,7 +40,7 @@ DEFAULT_VENDOR_GLOBS = ("*.min.js", "node_modules/*", "*/vendor/*", "vendor/*", 
 @dataclass(frozen=True)
 class FunctionRef:
     node_id: str
-    name: Optional[str]
+    name: str | None
     module: str
     start_line: int
     end_line: int
@@ -51,22 +52,22 @@ class FunctionRef:
 
 @dataclass
 class FeatureMap:
-    evidence_id: Optional[str]
-    subject_sha256: Optional[str]
-    root: Optional[str]
-    functions: Dict[str, FunctionRef] = field(default_factory=dict)
-    calls: Dict[str, List[str]] = field(default_factory=dict)       # caller -> callees
-    callers: Dict[str, List[str]] = field(default_factory=dict)     # callee -> callers
-    timers: List[str] = field(default_factory=list)
-    storage: List[str] = field(default_factory=list)
-    limitations: List[str] = field(default_factory=list)
-    vendor_modules: List[str] = field(default_factory=list)
+    evidence_id: str | None
+    subject_sha256: str | None
+    root: str | None
+    functions: dict[str, FunctionRef] = field(default_factory=dict)
+    calls: dict[str, list[str]] = field(default_factory=dict)       # caller -> callees
+    callers: dict[str, list[str]] = field(default_factory=dict)     # callee -> callers
+    timers: list[str] = field(default_factory=list)
+    storage: list[str] = field(default_factory=list)
+    limitations: list[str] = field(default_factory=list)
+    vendor_modules: list[str] = field(default_factory=list)
 
-    def named_functions(self, module: Optional[str] = None) -> List[FunctionRef]:
+    def named_functions(self, module: str | None = None) -> list[FunctionRef]:
         fs = [f for f in self.functions.values() if f.name and (module is None or f.module == module)]
         return sorted(fs, key=lambda f: (f.module, f.start_line))
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "evidence_id": self.evidence_id,
             "subject_sha256": self.subject_sha256,
@@ -84,22 +85,22 @@ class FeatureMap:
 @dataclass
 class FeatureHit:
     function: FunctionRef
-    matched: List[str]
+    matched: list[str]
     snippet: str
-    callees: List[str]
-    callers: List[str]
+    callees: list[str]
+    callers: list[str]
 
 
 def _is_vendor(module: str, globs: Sequence[str]) -> bool:
     return any(fnmatch.fnmatch(module, g) for g in globs)
 
 
-def _range(node: Dict[str, Any]) -> Tuple[int, int]:
+def _range(node: dict[str, Any]) -> tuple[int, int]:
     rng = (node.get("identity") or {}).get("source_range") or {}
     return int((rng.get("start") or {}).get("line", 0)), int((rng.get("end") or {}).get("line", 0))
 
 
-def summarize_js_evidence(evidence: Dict[str, Any], *,
+def summarize_js_evidence(evidence: dict[str, Any], *,
                           vendor_globs: Sequence[str] = DEFAULT_VENDOR_GLOBS,
                           include_vendor: bool = False) -> FeatureMap:
     """Build a :class:`FeatureMap` from one ``analyze_javascript_application``
@@ -150,17 +151,17 @@ def summarize_js_evidence(evidence: Dict[str, Any], *,
     return fmap
 
 
-def locate(fmap: FeatureMap, keywords: Iterable[str], *, root: Optional[str | Path] = None,
-           max_hits: int = 20, snippet_lines: int = 40) -> List[FeatureHit]:
+def locate(fmap: FeatureMap, keywords: Iterable[str], *, root: str | Path | None = None,
+           max_hits: int = 20, snippet_lines: int = 40) -> list[FeatureHit]:
     """Functions whose name or body mentions any keyword (case-insensitive),
     most matches first. ``root`` defaults to the analysed directory."""
     kws = [k.lower() for k in keywords if k]
     if not kws:
         return []
     base = Path(root or fmap.root or ".")
-    cache: Dict[str, List[str]] = {}
+    cache: dict[str, list[str]] = {}
 
-    def lines_of(module: str) -> List[str]:
+    def lines_of(module: str) -> list[str]:
         if module not in cache:
             p = base / module
             cache[module] = p.read_text(errors="replace").splitlines() if p.is_file() else []
@@ -196,7 +197,7 @@ def locate(fmap: FeatureMap, keywords: Iterable[str], *, root: Optional[str | Pa
     return hits
 
 
-def exported_functions_from_layout(evidence: Dict[str, Any]) -> List[str]:
+def exported_functions_from_layout(evidence: dict[str, Any]) -> list[str]:
     """Exported functions recorded by ``rea inspect-binary-layout`` (ELF):
     entries of the ``SHT_DYNSYM`` table that are defined, global/weak,
     default-visibility FUNC/GNU_IFUNC symbols.

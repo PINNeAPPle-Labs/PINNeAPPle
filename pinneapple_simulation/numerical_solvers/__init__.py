@@ -1,25 +1,38 @@
 from .base import SolverBase, SolverOutput
-from .registry import SolverRegistry, SolverSpec, register_all, SolverCatalog
 from .bekker_wong import BekkerWongSolver
+from .cfd_pipeline import CADToCFDPipeline, CFDMesh, NSFlowSolver
+from .crash_cases import DESIGN_BOUNDS as CRASH_DESIGN_BOUNDS
+from .crash_cases import Assembly as CrashAssembly
+from .crash_cases import bumper_beam_assembly, pole_impact
+from .crash_cases import sample_design as sample_crash_design
 from .crash_fem import CrashResult, CrashSolver, Material, RigidPole, RigidWall, qoi_from_history
-from .crash_cases import (DESIGN_BOUNDS as CRASH_DESIGN_BOUNDS, Assembly as CrashAssembly,
-                          bumper_beam_assembly, pole_impact, sample_design as sample_crash_design)
 from .elasticity2d import PlaneStressResult, RectMesh2D, solve_plane_stress
-from .problem_runner import generate_pinn_dataset
-from .cfd_pipeline import CFDMesh, NSFlowSolver, CADToCFDPipeline
 from .fdm3d import (
+    ChannelFlowConfig3D,
+    ChannelFlowSolver3D,
+    ElasticWave3D,
+    ElasticWaveConfig3D,
     FDM3DSolver,
+    HeatConduction3D,
+    HeatConfig3D,
+    LidDrivenCavityConfig3D,
+    LidDrivenCavitySolver3D,
+    NavierStokes3D,
+    NavierStokesConfig3D,
     SolverOutput3D,
-    HeatConfig3D, HeatConduction3D,
-    NavierStokesConfig3D, NavierStokes3D,
-    ElasticWaveConfig3D, ElasticWave3D,
-    LidDrivenCavityConfig3D, LidDrivenCavitySolver3D,
-    ChannelFlowConfig3D, ChannelFlowSolver3D,
 )
+from .problem_runner import generate_pinn_dataset
+from .registry import SolverCatalog, SolverRegistry, SolverSpec, register_all
 
 # Optional bridges (graceful import — not installed in all environments)
 try:
-    from .openfoam_bridge import OpenFOAMBridge, generate_case, run_openfoam, extract_fields, openfoam_to_dataset
+    from .openfoam_bridge import (
+        OpenFOAMBridge,
+        extract_fields,
+        generate_case,
+        openfoam_to_dataset,
+        run_openfoam,
+    )
     _OPENFOAM_AVAILABLE = True
 except Exception:
     _OPENFOAM_AVAILABLE = False

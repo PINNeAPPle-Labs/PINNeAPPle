@@ -27,7 +27,7 @@ import torch
 import torch.nn.functional as F
 
 from pinneapple_neural.architectures.base import BaseModel
-from pinneapple_neural.trainer.trainer import Trainer, TrainConfig
+from pinneapple_neural.trainer.trainer import TrainConfig, Trainer
 
 from .physics import Physics
 

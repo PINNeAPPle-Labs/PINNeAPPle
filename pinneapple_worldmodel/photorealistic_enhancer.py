@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Stage 7 — Photorealistic Enhancer.
 
 Improves the visual realism of rendered physics frames while strictly
@@ -38,11 +37,10 @@ Public API
 from __future__ import annotations
 
 import warnings
-from dataclasses import dataclass, field
 from collections.abc import Callable
+from dataclasses import dataclass, field
 
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Custom backend registry
@@ -199,8 +197,8 @@ class PhotorealisticEnhancer:
     def _build_diffusion_backend(self) -> Callable:
         """Build a local Stable Diffusion img2img backend."""
         try:
-            from diffusers import StableDiffusionImg2ImgPipeline
             import torch
+            from diffusers import StableDiffusionImg2ImgPipeline
             from PIL import Image
 
             pipe = StableDiffusionImg2ImgPipeline.from_pretrained(

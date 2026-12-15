@@ -19,13 +19,12 @@ Shao & Lo (2003), Advances in Water Resources 26, 787-800.
 
 from __future__ import annotations
 
-
 import torch
 
 from .base import SolverBase, SolverOutput
-from .sph import SPHState, _poly6, _spiky_grad
 from .neighbors import build_neighbor_list
 from .registry import SolverRegistry
+from .sph import SPHState, _poly6, _spiky_grad
 
 
 def _sph_laplacian_kernel(r_vec: torch.Tensor, r: torch.Tensor, h: float) -> torch.Tensor:
@@ -242,7 +241,7 @@ class ISPHSolver(SolverBase):
         )
 
         traj_pos, traj_vel = [], []
-        for s in range(steps):
+        for _s in range(steps):
             state = self.step(state, dt)
             traj_pos.append(state.pos.clone())
             traj_vel.append(state.vel.clone())

@@ -34,8 +34,7 @@ import numpy as np
 from ..pipeline import QualityPipeline
 from ..references import ReferenceData
 from ..report import QualityReport
-from ..spec import (GeometrySpec, Invariant, Observation, PhysicalSpecification, Provenance,
-                    Quantity)
+from ..spec import GeometrySpec, Invariant, Observation, PhysicalSpecification, Provenance, Quantity
 from ..validators.base import SensorReading
 
 # -- design point (explicit, in SI) ----------------------------------------

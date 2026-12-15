@@ -25,13 +25,14 @@ Named constraints read their parameters from the problem dict:
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 from .schema import DecisionState, OptionInfo, PhysicsChoice
 
 # check(option_info, state, choice) -> None (keep) or a reason string (exclude)
-CheckFn = Callable[[OptionInfo, DecisionState, PhysicsChoice], Optional[str]]
+CheckFn = Callable[[OptionInfo, DecisionState, PhysicsChoice], str | None]
 
 
 @dataclass(frozen=True)
@@ -40,7 +41,7 @@ class Constraint:
     check: CheckFn
 
 
-def _must_support_geometry(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> Optional[str]:
+def _must_support_geometry(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> str | None:
     rep = state.problem.get("representation")
     if rep and info.representations and rep not in info.representations:
         return (f"must_support_geometry: {info.name} supports {list(info.representations)}, "
@@ -50,21 +51,21 @@ def _must_support_geometry(info: OptionInfo, state: DecisionState, choice: Physi
     return None
 
 
-def _requires_implementation(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> Optional[str]:
+def _requires_implementation(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> str | None:
     if not info.implementation:
         extra = f" ({info.notes})" if info.notes else ""
         return f"requires_implementation: no PINNeAPPle implementation for {info.name}{extra}"
     return None
 
 
-def _within_budget(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> Optional[str]:
+def _within_budget(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> str | None:
     budget = state.problem.get("max_relative_cost")
     if budget is not None and info.relative_cost > budget:
         return f"within_budget: {info.name} relative_cost={info.relative_cost} > max_relative_cost={budget}"
     return None
 
 
-def _commercial_use_allowed(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> Optional[str]:
+def _commercial_use_allowed(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> str | None:
     import os
 
     if info.license == "research_only" and os.environ.get("PINNEAPPLE_COMMERCIAL_MODE") == "1":
@@ -73,13 +74,13 @@ def _commercial_use_allowed(info: OptionInfo, state: DecisionState, choice: Phys
     return None
 
 
-def _not_failed_before(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> Optional[str]:
+def _not_failed_before(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> str | None:
     if info.name in state.failed_options(choice.name):
         return f"not_failed_before: {info.name} was already executed for {choice.name!r} and failed verification"
     return None
 
 
-NAMED_CONSTRAINTS: Dict[str, Constraint] = {
+NAMED_CONSTRAINTS: dict[str, Constraint] = {
     "must_support_geometry": Constraint("must_support_geometry", _must_support_geometry),
     "requires_implementation": Constraint("requires_implementation", _requires_implementation),
     "within_budget": Constraint("within_budget", _within_budget),
@@ -99,11 +100,11 @@ def resolve(constraint: Any) -> Constraint:
     raise TypeError(f"constraint must be a name or a Constraint, got {type(constraint).__name__}")
 
 
-def apply_constraints(choice: PhysicsChoice, state: DecisionState) -> Tuple[List[str], Dict[str, str]]:
+def apply_constraints(choice: PhysicsChoice, state: DecisionState) -> tuple[list[str], dict[str, str]]:
     """Return ``(feasible_options, {excluded_option: reason})`` in the choice's option order."""
     constraints = [resolve(c) for c in choice.constraints]
-    feasible: List[str] = []
-    excluded: Dict[str, str] = {}
+    feasible: list[str] = []
+    excluded: dict[str, str] = {}
     for opt in choice.options:
         info = choice.info(opt)
         reasons = [r for r in (c.check(info, state, choice) for c in constraints) if r]
@@ -115,7 +116,7 @@ def apply_constraints(choice: PhysicsChoice, state: DecisionState) -> Tuple[List
 
 
 class NoFeasibleOptionError(RuntimeError):
-    def __init__(self, choice: str, excluded: Dict[str, str]):
+    def __init__(self, choice: str, excluded: dict[str, str]):
         self.choice = choice
         self.excluded = excluded
         lines = "\n".join(f"  - {k}: {v}" for k, v in excluded.items())

@@ -1,5 +1,6 @@
-from __future__ import annotations
 """Hybrid RBF network combining linear and nonlinear features."""
+from __future__ import annotations
+
 from typing import Literal
 
 import torch

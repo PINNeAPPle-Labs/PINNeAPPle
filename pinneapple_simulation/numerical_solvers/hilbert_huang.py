@@ -57,7 +57,7 @@ def _is_imf(h: torch.Tensor):
       - number of extrema and zero crossings differ by <= 1
       - local mean of envelopes is small-ish (handled in sifting loop)
     """
-    T = h.shape[0]
+    _T = h.shape[0]
     zc = torch.sum((h[:-1] * h[1:]) < 0).item()
     mx, mn = _find_extrema(h)
     ext = int(mx.numel() + mn.numel())

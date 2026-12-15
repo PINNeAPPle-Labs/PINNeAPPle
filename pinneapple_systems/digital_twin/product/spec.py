@@ -19,9 +19,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 __all__ = [
     "SpecError",
@@ -381,7 +382,7 @@ class TwinSpec:
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
 
     @classmethod
-    def from_dict(cls, data: Mapping[str, Any]) -> "TwinSpec":
+    def from_dict(cls, data: Mapping[str, Any]) -> TwinSpec:
         asset = data.get("asset") or {}
         gates = data.get("gates") or {}
         model = data.get("model") or {}
@@ -413,7 +414,7 @@ class TwinSpec:
             raise SpecError(f"spec is missing required key {exc.args[0]!r}") from exc
 
     @classmethod
-    def from_yaml(cls, path: str | Path) -> "TwinSpec":
+    def from_yaml(cls, path: str | Path) -> TwinSpec:
         """Load from YAML. PyYAML is imported here only, so the rest of the module is stdlib."""
         try:
             import yaml
@@ -432,6 +433,6 @@ class TwinSpec:
 
     # -- edits keep the gates honest ---------------------------------------
 
-    def with_gates(self, **changes: Any) -> "TwinSpec":
+    def with_gates(self, **changes: Any) -> TwinSpec:
         """Return a copy with new gates. Editing a gate is a decision; it gets a new digest."""
         return replace(self, gates=replace(self.gates, **changes))

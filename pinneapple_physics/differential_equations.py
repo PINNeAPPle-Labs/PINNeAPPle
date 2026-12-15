@@ -1,9 +1,11 @@
 """Explicit derivative bindings for versioned scalar ODE/PDE descriptors."""
 from .equation_tools import symbolic_residual
 
+
 def compile_differential(entity, *, coordinates, fields, derivatives,
                          grad_method="autograd", grid=None):
     import sympy as sp
+
     from .symbolic_pde import SymbolicPDE
     definition = entity.describe()["definition"]
     variables = set(definition["variables"])

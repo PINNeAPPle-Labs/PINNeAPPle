@@ -1,4 +1,3 @@
-from __future__ import annotations
 """
 NeuralROM — Fully neural reduced-order model.
 
@@ -35,6 +34,8 @@ pred_steps  : prediction horizon for training loss
 w_recon     : reconstruction loss weight
 w_pred      : prediction loss weight
 """
+from __future__ import annotations
+
 from typing import Literal
 
 import torch

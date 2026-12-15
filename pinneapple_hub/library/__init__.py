@@ -36,6 +36,7 @@ from typing import Any
 from .categories import table
 from .sandbox import code_hash, run_snippet
 
+
 def _repository_root() -> Path:
     """The checkout this package belongs to.
 

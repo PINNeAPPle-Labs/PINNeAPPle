@@ -119,18 +119,17 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .agent import DesignAgent
-from .protocol import LLMProvider
-from .schema import ProblemSpec, DesignReport, Gap
-from .state import DesignState
-from .elicitation.stages import STAGES_ORDER
-
 from pinneapple_worldmodel.orchestrator import (
     OrchestratorResult,
     PhysicsOrchestrator,
     ProblemStatement,
 )
 
+from .agent import DesignAgent
+from .elicitation.stages import STAGES_ORDER
+from .protocol import LLMProvider
+from .schema import DesignReport, Gap, ProblemSpec
+from .state import DesignState
 
 # ---------------------------------------------------------------------------
 # task_type -> orchestrator kind

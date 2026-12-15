@@ -29,8 +29,9 @@ held-out coverage in the backtest detects that, which is why the spec requires a
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, field
-from typing import Any, Callable, Deque, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -149,7 +150,7 @@ class LatentStateTwin:
         self._X_obs: np.ndarray | None = None
         # Latent-trajectory log, kept for the projection: a twin that can only say "now" cannot
         # warn anybody in time.
-        self._log: Deque[tuple[float, np.ndarray]] = deque(maxlen=240)
+        self._log: deque[tuple[float, np.ndarray]] = deque(maxlen=240)
         self.reset()
 
     # ------------------------------------------------------------------

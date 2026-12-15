@@ -87,7 +87,7 @@ def write_frd(path: str, node_ids, coords, elements: dict[int, tuple] | None = N
     node_ids = np.asarray(node_ids, dtype=np.int64)
     coords = np.asarray(coords, dtype=float)
     out = ["    1C" + source[:66], f"    1UUSER{'':<66}", f"    2C{len(node_ids):30d}{'':37}1"]
-    out += [_rec(int(n), c) for n, c in zip(node_ids, coords)]
+    out += [_rec(int(n), c) for n, c in zip(node_ids, coords, strict=False)]
     out.append(" -3")
     if elements:
         et = _FRD_ETYPE.get(element_type.upper(), 1)
@@ -105,7 +105,7 @@ def write_frd(path: str, node_ids, coords, elements: dict[int, tuple] | None = N
         out.append(f" -4  {name:<8}{arr.shape[1]:5d}    1")
         for k, c in enumerate(names):
             out.append(f" -5  {c:<8}    1    2{k + 1:5d}    0")
-        out += [_rec(int(n), v) for n, v in zip(node_ids, arr)]
+        out += [_rec(int(n), v) for n, v in zip(node_ids, arr, strict=False)]
         out.append(" -3")
     out.append("9999")
     with open(path, "w") as f:

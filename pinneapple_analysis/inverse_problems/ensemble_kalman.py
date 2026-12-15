@@ -44,11 +44,10 @@ References
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from collections.abc import Callable
+from dataclasses import dataclass, field
 
 import numpy as np
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Configuration and history
@@ -416,7 +415,7 @@ class IteratedEKI(EnsembleKalmanInversion):
         self.forward_fn = _aug_forward
 
         for t in range(1, cfg.n_iterations + 1):
-            misfit_full = self.step(y_aug, Gamma_aug)
+            _misfit_full = self.step(y_aug, Gamma_aug)
 
             # Compute real data misfit (not augmented) for reporting
             g_real = np.asarray(orig_fn(self.theta), dtype=np.float64)

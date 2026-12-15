@@ -1,4 +1,4 @@
-from .base import GraphModelBase, GraphBatch, GraphOutput
+from .base import GraphBatch, GraphModelBase, GraphOutput
 from .mesh_graph_net import MeshGraphNet
 from .mgn_dynamics import MeshDynamicsMGN, MeshGraph, Normalizer, flatten_meshes
 from .registry import GraphCatalog

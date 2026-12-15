@@ -1,6 +1,8 @@
 """Torch tensor operators and adapters to existing grid differentiation."""
 import json
+
 from .entities import PhysicsEntity
+
 
 def dot(a,b):
     if a.shape != b.shape or a.ndim < 1:
@@ -18,7 +20,7 @@ def divergence(components, axes, *, grid, method):
         raise ValueError("One component per distinct axis required")
     if any(c.shape != components[0].shape for c in components):
         raise ValueError("Component shapes must match")
-    return sum(grid_derivative(c,[a],grid=grid,method=method) for c,a in zip(components,axes))
+    return sum(grid_derivative(c,[a],grid=grid,method=method) for c,a in zip(components,axes, strict=False))
 
 def laplacian(field, axes, *, grid, method):
     from .symbolic_pde.gradient_backends import grid_derivative

@@ -23,16 +23,16 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
 
 # Dimension vector: (m, kg, s, K, A, mol)
-Dim = Tuple[int, int, int, int, int, int]
+Dim = tuple[int, int, int, int, int, int]
 DIMLESS: Dim = (0, 0, 0, 0, 0, 0)
 _L, _M, _T, _K, _A, _N = (1, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0), (0, 0, 1, 0, 0, 0), (0, 0, 0, 1, 0, 0), (0, 0, 0, 0, 1, 0), (0, 0, 0, 0, 0, 1)
 
 
-def _d(*parts: Tuple[Dim, int]) -> Dim:
+def _d(*parts: tuple[Dim, int]) -> Dim:
     out = [0] * 6
     for dim, p in parts:
         for i in range(6):
@@ -68,7 +68,7 @@ _LBF = _LB * 9.80665
 _BTU = 1055.05585262          # International Table BTU
 _GAL = 3.785411784e-3         # US gallon
 
-_BASE: Dict[str, Tuple[float, Dim, float]] = {
+_BASE: dict[str, tuple[float, Dim, float]] = {
     # length
     "m": (1, _L, 0), "mm": (1e-3, _L, 0), "cm": (1e-2, _L, 0), "km": (1e3, _L, 0), "um": (1e-6, _L, 0),
     "µm": (1e-6, _L, 0), "in": (_INCH, _L, 0), "ft": (_FT, _L, 0), "mi": (1609.344, _L, 0),
@@ -168,7 +168,7 @@ class UnitError(ValueError):
         return self.message
 
 
-def _lookup(tok: str) -> Optional[Tuple[float, Dim, float]]:
+def _lookup(tok: str) -> tuple[float, Dim, float] | None:
     if tok in _BASE:
         return _BASE[tok]
     if tok in _ALIASES:
@@ -184,7 +184,7 @@ def _lookup(tok: str) -> Optional[Tuple[float, Dim, float]]:
     return None
 
 
-def _symbol(tok: str) -> Optional[Tuple[float, Dim, float]]:
+def _symbol(tok: str) -> tuple[float, Dim, float] | None:
     """A unit symbol exactly as written: ``K`` is kelvin and ``k`` is nothing.
 
     The split below must not use :func:`_lookup`, which falls back to lower case: it would read the word "na" as
@@ -196,7 +196,7 @@ def _symbol(tok: str) -> Optional[Tuple[float, Dim, float]]:
     return _symbol(alias) if alias and alias != tok else None
 
 
-def _pieces(tok: str) -> "list[tuple[str, int]] | None":
+def _pieces(tok: str) -> list[tuple[str, int]] | None:
     """Split a token nobody recognises into consecutive known symbols: ``mK`` -> m·K, ``m2K`` -> m²·K.
 
     People write ``W/mK`` and ``J/kgK``; the parser only knew ``W/(m*K)``. The split runs only after the whole token
@@ -278,7 +278,7 @@ def parse_unit(text: str) -> Unit:
     return Unit(raw, factor, tuple(dim), 0.0)  # type: ignore[arg-type]
 
 
-def try_parse_unit(text: Optional[str]) -> Optional[Unit]:
+def try_parse_unit(text: str | None) -> Unit | None:
     try:
         return parse_unit(text) if text else None
     except UnitError:
@@ -295,7 +295,7 @@ def convert(values, src: str, dst: str, difference: bool = False):
 
 def dim_str(dim: Dim) -> str:
     names = ("m", "kg", "s", "K", "A", "mol")
-    parts = [f"{n}^{p}" if p != 1 else n for n, p in zip(names, dim) if p]
+    parts = [f"{n}^{p}" if p != 1 else n for n, p in zip(names, dim, strict=False) if p]
     return "·".join(parts) or "dimensionless"
 
 
@@ -306,7 +306,7 @@ _SUFFIX_SEP = re.compile(r"[_\-. ]+")
 _WEAK_SUFFIX = {"c", "f", "k", "r", "a", "v", "w", "t", "d", "g", "h", "s", "l", "m", "n", "p", "in", "st", "min", "mi", "1", "-"}
 
 
-def split_header(header: str) -> Tuple[str, Optional[str]]:
+def split_header(header: str) -> tuple[str, str | None]:
     """Split a column header into (name, unit text). ``"T_supply [°C]"`` -> ``("T_supply", "°C")``;
     also understands ``Pressure (bar)``, ``flow, m3/h``, ``power in kW`` and suffixes like
     ``T_inlet_degC``, ``pressure_bar`` or ``vibration_mm_s``. Returns ``(header, None)`` when no
@@ -338,7 +338,7 @@ def split_header(header: str) -> Tuple[str, Optional[str]]:
     return h, None
 
 
-def _name_hints(rest: Sequence[str], u: "Unit") -> bool:
+def _name_hints(rest: Sequence[str], u: Unit) -> bool:
     toks = _tokens(" ".join(rest))
     return any(_kw_score(QUANTITIES[qn], toks) for qn in _quantities_for_dim(u.dim))
 
@@ -349,13 +349,13 @@ class Quantity:
     name: str
     si_unit: str
     dim: Dim
-    keywords: Tuple[str, ...]
-    hard: Tuple[Optional[float], Optional[float]] = (None, None)      # impossible outside (SI)
-    typical: Tuple[Optional[float], Optional[float]] = (None, None)   # unusual outside (SI)
+    keywords: tuple[str, ...]
+    hard: tuple[float | None, float | None] = (None, None)      # impossible outside (SI)
+    typical: tuple[float | None, float | None] = (None, None)   # unusual outside (SI)
     display: str = ""                                                 # preferred engineering unit
 
 
-QUANTITIES: Dict[str, Quantity] = {q.name: q for q in [
+QUANTITIES: dict[str, Quantity] = {q.name: q for q in [
     Quantity("temperature", "K", _K, ("temp", "tmp", "t", "degc", "ambient", "oat", "lwt", "ewt", "sat", "rat", "mat", "dat", "tc",
              "tin", "tout", "thermo", "cht", "egt"),
              (0.0, None), (173.15, 2273.15), "°C"),
@@ -397,16 +397,16 @@ QUANTITIES: Dict[str, Quantity] = {q.name: q for q in [
 ]}
 
 
-def _quantities_for_dim(dim: Dim) -> List[str]:
+def _quantities_for_dim(dim: Dim) -> list[str]:
     return [q.name for q in QUANTITIES.values() if q.dim == dim]
 
 
 @dataclass
 class QuantityGuess:
-    quantity: Optional[str]
+    quantity: str | None
     confidence: float                  # 0..1
     reason: str
-    alternatives: List[str] = field(default_factory=list)
+    alternatives: list[str] = field(default_factory=list)
     is_difference: bool = False
     source: str = "rules"              # "rules" or "llm"; an llm mapping is always reviewed by a person
 
@@ -414,12 +414,12 @@ class QuantityGuess:
 _DIFF = re.compile(r"(^|[_\s\-])(delta|diff|dt|d_t|Δ)([_\s\-]|$)|Δ|delta", re.I)
 
 
-def _tokens(name: str) -> List[str]:
+def _tokens(name: str) -> list[str]:
     n = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(name))
     return [t for t in re.split(r"[^a-z0-9%°]+", n.lower()) if t]
 
 
-def _kw_score(q: "Quantity", toks: Sequence[str]) -> int:
+def _kw_score(q: Quantity, toks: Sequence[str]) -> int:
     """Keywords of 1-3 characters must equal a token; longer ones may prefix a token
     (``temp`` matches ``temperature``)."""
     hits = 0
@@ -434,7 +434,7 @@ def _kw_score(q: "Quantity", toks: Sequence[str]) -> int:
 _TIME_NAMES = {"time", "timestamp", "date", "datetime", "ts", "utc", "localtime", "epoch"}
 
 
-def _infer_by_rules(name: str, unit: Optional[Unit] = None) -> QuantityGuess:
+def _infer_by_rules(name: str, unit: Unit | None = None) -> QuantityGuess:
     """The keyword and dimension rules, unchanged. :func:`infer_quantity` wraps this."""
     tok = _tokens(name)
     is_diff = bool(_DIFF.search(str(name)))
@@ -490,7 +490,7 @@ _LLM_SYSTEM = (
 )
 
 
-def infer_quantity(name: str, unit: Optional[Unit] = None, *, llm=None,
+def infer_quantity(name: str, unit: Unit | None = None, *, llm=None,
                    min_confidence: float = _LLM_MIN_CONFIDENCE) -> QuantityGuess:
     """Infer the physical quantity of a column from its unit dimension and name keywords.
 
@@ -529,7 +529,7 @@ def _ask_quantity(name: str, unit: Unit, guess: QuantityGuess, llm, cap: float) 
                          [c for c in cands if c != chosen][:3], guess.is_difference, source="llm")
 
 
-def describe_unit(u: Unit) -> Dict[str, object]:
+def describe_unit(u: Unit) -> dict[str, object]:
     return {"symbol": u.symbol, "si_factor": u.factor, "si_offset": u.offset, "dimension": dim_str(u.dim),
             "gauge": u.gauge}
 

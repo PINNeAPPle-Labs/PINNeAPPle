@@ -8,12 +8,12 @@ the sentence says so instead of being written anyway.
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Mapping
+from typing import Any
 
 import numpy as np
 
-from pinneapple_tools.reporting.datasheet import Datasheet, Figure, KPI, Step, Table
+from pinneapple_tools.reporting.datasheet import KPI, Datasheet, Figure, Step, Table
 
 FT = 0.3048
 
@@ -42,7 +42,7 @@ def build_datasheet(p, study: Mapping[str, Any], figs: Mapping[str, str]) -> Dat
     sweep = R.get("sweep", {})
     opt = R.get("optimize", {})
     prof = R.get("profile", {})
-    cal = R.get("calibration", {})
+    _cal = R.get("calibration", {})
     band = R.get("bandwidth", {})
     tol = R.get("tolerance", {})
     axial = R.get("axial", {})
@@ -323,7 +323,7 @@ def build_datasheet(p, study: Mapping[str, Any], figs: Mapping[str, str]) -> Dat
                     align=["right"] * len(header)),
               Figure(figs.get("axial", ""), "**Usable diameter and ripple along the axis**, at two tolerances."))
         for pol, dd in axial["pol"].items():
-            ok = [zz for zz, u in zip(z, dd["usable_at_1dB"]) if u >= p.qz_diameter]
+            ok = [zz for zz, u in zip(z, dd["usable_at_1dB"], strict=False) if u >= p.qz_diameter]
             if ok:
                 s.note(f"{pol}: the full {p.qz_diameter / FT:.1f} ft quiet zone holds within $\\pm$1 dB over "
                        f"{len(ok)} of {len(z)} planes, from z = {min(ok):g} to {max(ok):g} ft.", "info",
@@ -349,7 +349,7 @@ def build_datasheet(p, study: Mapping[str, Any], figs: Mapping[str, str]) -> Dat
               Figure(figs.get("bandwidth", ""), "**Usable diameter and ripple across the band.**"))
         for pol, d2 in band["pol"].items():
             u = np.array(d2["usable_at_0.5dB"])
-            good = [f"{f:.2f}" for f, uu in zip(band["freq_ghz"], u) if uu >= p.qz_diameter]
+            good = [f"{f:.2f}" for f, uu in zip(band["freq_ghz"], u, strict=False) if uu >= p.qz_diameter]
             s.note(f"{pol}: the specification is met at {len(good)} of {len(u)} frequencies"
                    + (f" ({good[0]} to {good[-1]} GHz)" if good else "")
                    + f"; the usable diameter runs from {u.min() / FT:.2f} to {u.max() / FT:.2f} ft. At the "
@@ -420,7 +420,7 @@ def build_datasheet(p, study: Mapping[str, Any], figs: Mapping[str, str]) -> Dat
         def _slice(key, level):
             return [r for r in sweep["rows"] if abs(r[key] - level) < 1e-6]
 
-        y = np.array([r["usable_at_0.5dB"] for r in sweep["rows"]], float)
+        _y = np.array([r["usable_at_0.5dB"] for r in sweep["rows"]], float)
 
         def _share(metric_key, key):
             v = np.array([r[metric_key] for r in sweep["rows"]], float)

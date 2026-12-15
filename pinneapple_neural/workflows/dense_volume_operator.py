@@ -114,9 +114,9 @@ def train_dense_volume_operator(
     n_train = n_pairs - n_val
 
     X_all = torch.as_tensor(frames_n)  # (T, C, D, H, W), index 0..T-1
-    X_train_start = 0
+    _X_train_start = 0
     train_end = n_train  # frames[0..n_train] usable as training rollout windows (start index < n_train)
-    val_end = n_pairs  # frames[n_train..n_pairs] is the held-out temporal tail
+    _val_end = n_pairs  # frames[n_train..n_pairs] is the held-out temporal tail
 
     net = FNO3d(
         in_channels=cfg.in_channels, out_channels=cfg.out_channels, width=cfg.width,

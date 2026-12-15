@@ -34,8 +34,9 @@ from __future__ import annotations
 
 import copy
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 import torch
@@ -85,7 +86,7 @@ class RestartResult:
     nan_detected: True if training was aborted due to NaN/Inf
     """
     model: nn.Module
-    history: Dict[str, List[float]]
+    history: dict[str, list[float]]
     score: float
     restart_idx: int
     seed: int
@@ -104,7 +105,7 @@ class MultiRestartResult:
     n_nan       : number of restarts aborted by NaN watchdog
     """
     best: RestartResult
-    all_results: List[RestartResult] = field(default_factory=list)
+    all_results: list[RestartResult] = field(default_factory=list)
     n_valid: int = 0
     n_nan: int = 0
 
@@ -113,7 +114,7 @@ class MultiRestartResult:
         return self.best.model
 
     @property
-    def history(self) -> Dict[str, List[float]]:
+    def history(self) -> dict[str, list[float]]:
         return self.best.history
 
     @property
@@ -139,7 +140,7 @@ def _check_finite(value: Any) -> bool:
 
 
 def _default_score(
-    history: Dict[str, List[float]],
+    history: dict[str, list[float]],
     model: nn.Module,
 ) -> float:
     """Default score: last value of ``loss`` key, or mean of all last values."""
@@ -192,9 +193,9 @@ class MultiRestartTrainer:
         model_factory: Callable[[int], nn.Module],
         train_fn: Callable,
         *,
-        config: Optional[MultiRestartConfig] = None,
-        score_fn: Optional[Callable] = None,
-        on_restart_end: Optional[Callable] = None,
+        config: MultiRestartConfig | None = None,
+        score_fn: Callable | None = None,
+        on_restart_end: Callable | None = None,
     ) -> None:
         self.model_factory = model_factory
         self.train_fn = train_fn
@@ -211,8 +212,8 @@ class MultiRestartTrainer:
         ``(model, seed)``.
         """
         cfg = self.cfg
-        best: Optional[RestartResult] = None
-        all_results: List[RestartResult] = []
+        best: RestartResult | None = None
+        all_results: list[RestartResult] = []
         n_valid = 0
         n_nan = 0
         consecutive_failures = 0
@@ -292,7 +293,7 @@ class MultiRestartTrainer:
         extra_kwargs: dict,
     ) -> RestartResult:
         nan_detected = False
-        history: Dict[str, List[float]] = {}
+        history: dict[str, list[float]] = {}
         score = float("inf")
 
         try:
@@ -323,7 +324,7 @@ class MultiRestartTrainer:
 
         # NaN watchdog on history
         if not nan_detected:
-            for k, v in (history or {}).items():
+            for _k, v in (history or {}).items():
                 if isinstance(v, list) and v and not _check_finite(v[-1]):
                     nan_detected = True
                     break
@@ -354,7 +355,7 @@ class MultiRestartTrainer:
             nan_detected=nan_detected,
         )
 
-    def _notify(self, restart_idx: int, result: Optional[RestartResult], is_best: bool) -> None:
+    def _notify(self, restart_idx: int, result: RestartResult | None, is_best: bool) -> None:
         if self.on_restart_end is not None:
             try:
                 self.on_restart_end(restart_idx, result, is_best)

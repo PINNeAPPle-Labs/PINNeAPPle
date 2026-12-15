@@ -34,7 +34,6 @@ from typing import Any
 
 import numpy as np
 
-
 # ---------------------------------------------------------------------------
 # statsmodels SARIMAX (covers plain ARIMA via seasonal_order=(0,0,0,0))
 # ---------------------------------------------------------------------------

@@ -42,9 +42,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any
 
 from .report import ArtifactRecord, Status
 
@@ -68,11 +69,11 @@ class SandboxLimits:
     """Resource ceilings. ``None`` disables the corresponding limit."""
 
     timeout_s: float = 30.0
-    cpu_s: Optional[int] = 30
-    memory_mb: Optional[int] = 2048
-    file_size_mb: Optional[int] = 16
-    open_files: Optional[int] = 256
-    max_processes: Optional[int] = None
+    cpu_s: int | None = 30
+    memory_mb: int | None = 2048
+    file_size_mb: int | None = 16
+    open_files: int | None = 256
+    max_processes: int | None = None
     write_bytes: int = 64 * 1024 * 1024  # total bytes of produced files
 
 
@@ -81,21 +82,21 @@ class SandboxResult:
     status: Status
     isolation: IsolationLevel
     workdir: str = ""
-    exit_code: Optional[int] = None
+    exit_code: int | None = None
     stdout: str = ""
     stderr: str = ""
     duration_s: float = 0.0
     timed_out: bool = False
-    violations: List[str] = field(default_factory=list)
-    produced: List[ArtifactRecord] = field(default_factory=list)
-    limitations: List[str] = field(default_factory=list)
+    violations: list[str] = field(default_factory=list)
+    produced: list[ArtifactRecord] = field(default_factory=list)
+    limitations: list[str] = field(default_factory=list)
     reason: str = ""
 
     @property
     def ok(self) -> bool:
         return self.status is Status.PASS
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "status": self.status.value, "isolation": self.isolation.value,
             "exit_code": self.exit_code, "duration_s": round(self.duration_s, 4),
@@ -183,12 +184,12 @@ runpy.run_path(os.path.join(WORKDIR, "main.py"), run_name="__main__")
 class SandboxExecutor:
     """Run a generated Python artifact in a separate, limited process."""
 
-    def __init__(self, *, limits: Optional[SandboxLimits] = None,
+    def __init__(self, *, limits: SandboxLimits | None = None,
                  allow_execution: bool = False,
                  allow_network: bool = False,
-                 base_dir: Optional[str] = None,
+                 base_dir: str | None = None,
                  keep_workdir: bool = False,
-                 python: Optional[str] = None):
+                 python: str | None = None):
         self.limits = limits or SandboxLimits()
         self.allow_execution = allow_execution
         self.allow_network = allow_network
@@ -197,8 +198,8 @@ class SandboxExecutor:
         self.python = python or sys.executable
 
     # -- public API -------------------------------------------------------
-    def run_python(self, source: str, *, files: Optional[Dict[str, bytes]] = None,
-                   argv: Iterable[str] = (), output_dir: Optional[str] = None) -> SandboxResult:
+    def run_python(self, source: str, *, files: dict[str, bytes] | None = None,
+                   argv: Iterable[str] = (), output_dir: str | None = None) -> SandboxResult:
         """Execute ``source`` as ``main.py`` and report what happened.
 
         ``files`` are written next to it before the run (inputs the artifact
@@ -323,7 +324,7 @@ class SandboxExecutor:
         return apply
 
     @staticmethod
-    def _read_ignored_limits(workdir: str) -> List[str]:
+    def _read_ignored_limits(workdir: str) -> list[str]:
         path = os.path.join(workdir, "_limits.json")
         if not os.path.exists(path):
             return []
@@ -335,9 +336,9 @@ class SandboxExecutor:
         return [f"resource limit not applied: {entry}" for entry in ignored]
 
     @staticmethod
-    def _read_violations(workdir: str) -> List[str]:
+    def _read_violations(workdir: str) -> list[str]:
         path = os.path.join(workdir, "_violations.jsonl")
-        out: List[str] = []
+        out: list[str] = []
         if not os.path.exists(path):
             return out
         with open(path, encoding="utf-8") as fh:
@@ -353,9 +354,9 @@ class SandboxExecutor:
                 out.append(f"{rec.get('kind')}: {rec.get('detail')}")
         return out
 
-    def _collect(self, workdir: str, inputs: Dict[str, bytes],
-                 output_dir: Optional[str]) -> List[ArtifactRecord]:
-        produced: List[ArtifactRecord] = []
+    def _collect(self, workdir: str, inputs: dict[str, bytes],
+                 output_dir: str | None) -> list[ArtifactRecord]:
+        produced: list[ArtifactRecord] = []
         total = 0
         if output_dir:
             os.makedirs(output_dir, exist_ok=True)

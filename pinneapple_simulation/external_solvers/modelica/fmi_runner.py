@@ -54,7 +54,7 @@ def simulate_fmu(
     try:
         from fmpy import simulate_fmu as _sim
     except ImportError:
-        raise ImportError("fmpy is required for FMU simulation: pip install fmpy")
+        raise ImportError("fmpy is required for FMU simulation: pip install fmpy") from None
 
     result = _sim(
         str(Path(fmu_path).expanduser().resolve()),
@@ -82,6 +82,7 @@ def fmu_to_upd(
     PhysicalSample with fields = output signals, coords = {"time": ...}
     """
     import torch
+
     from pinneapple_data.physical_sample import PhysicalSample
 
     results = simulate_fmu(fmu_path, config)

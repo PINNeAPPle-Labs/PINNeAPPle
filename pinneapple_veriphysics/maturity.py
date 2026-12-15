@@ -22,8 +22,9 @@ scale is this package's own starting scale -- not an academic or industrial stan
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Iterable, Mapping
+from typing import Any
 
 __all__ = ["DIMENSIONS", "LEVELS", "MaturityRequirement", "REQUIREMENTS", "AxisAssessment", "MaturityAssessment",
            "assess_maturity", "requirements_for", "FACT_DESCRIPTIONS"]

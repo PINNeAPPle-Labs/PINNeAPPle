@@ -37,7 +37,6 @@ from pathlib import Path
 
 import numpy as np
 
-
 # ══════════════════════════════════════════════════════════════════════════════
 # Thread profile data
 # ══════════════════════════════════════════════════════════════════════════════
@@ -198,16 +197,16 @@ def build_thread_polygon(
         z2 = z_base + c
         z3 = z_base + p / 2.0
         z4 = z_base + p - c
-        z5 = z_base + p
+        _z5 = z_base + p
 
         r1 = r_base
         r2 = r_base + tap * c
         r3 = r_base + tap * p / 2.0
         r4 = r_base + tap * (p - c)
-        r5 = r_base + tap * p
+        _r5 = r_base + tap * p
 
         # Thread direction: BOX threads go inward (+r), PIN threads go outward (+r)
-        sign = +1.0  # both BOX bore and PIN outer go toward larger r with taper
+        _sign = +1.0  # both BOX bore and PIN outer go toward larger r with taper
 
         if spec.body == "BOX":
             # Thread height goes INTO bore (increasing r)
@@ -273,7 +272,7 @@ class ThreadedConnectionMesher:
             raise ImportError(
                 "gmsh is required for mesh generation.\n"
                 "Install with: pip install 'PINNeAPPle[geom]'  or  pip install gmsh"
-            )
+            ) from None
 
         output_path = Path(output_path)
         spec = self.spec

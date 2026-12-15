@@ -1,16 +1,15 @@
-from __future__ import annotations
 """Registry and catalog for reservoir computing model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .base import RCBase
 from .elm import ExtremeLearningMachine
-from .rbf import RBFNetwork
-from .hybrid_rbf import HybridRBFNetwork
 from .esn import EchoStateNetwork
 from .esn_rc import ESNRC
+from .hybrid_rbf import HybridRBFNetwork
 from .koopman import KoopmanOperator
-
+from .rbf import RBFNetwork
 
 _REGISTRY: dict[str, type[RCBase]] = {
     "elm": ExtremeLearningMachine,

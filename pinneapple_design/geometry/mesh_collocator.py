@@ -22,12 +22,16 @@ Quick start
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # annotations only: torch is imported where it is used
+    import torch
+
 from dataclasses import dataclass
 
 import numpy as np
 
 from pinneapple_design.geometry.core.mesh import MeshData
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Config & output types
@@ -346,7 +350,7 @@ class MeshCollocator:
             fixed_vals = [b0[0], b1[0], b0[1], b1[1], b0[2], b1[2]]
             fixed_dims = [0, 0, 1, 1, 2, 2]
             bnd_groups = {}
-            for name, dim, val in zip(plane_names, fixed_dims, fixed_vals):
+            for name, dim, val in zip(plane_names, fixed_dims, fixed_vals, strict=False):
                 idx = np.where(np.abs(X_bnd[:, dim] - val) < tol)[0]
                 if idx.size > 0:
                     bnd_groups[name] = idx

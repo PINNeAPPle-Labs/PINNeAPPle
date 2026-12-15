@@ -14,13 +14,14 @@ import os
 import subprocess
 import time
 import uuid
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any
 
 
-def _git_sha(repo_dir: Optional[str] = None) -> Optional[str]:
+def _git_sha(repo_dir: str | None = None) -> str | None:
     try:
         out = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=repo_dir, capture_output=True, text=True, timeout=5,
@@ -34,14 +35,14 @@ def _git_sha(repo_dir: Optional[str] = None) -> Optional[str]:
 class FlowRunManifest:
     flow_name: str
     run_id: str
-    parameters: Dict[str, Any] = field(default_factory=dict)
-    git_sha: Optional[str] = None
+    parameters: dict[str, Any] = field(default_factory=dict)
+    git_sha: str | None = None
     started_at: str = ""
-    finished_at: Optional[str] = None
+    finished_at: str | None = None
     status: str = "running"
-    task_log: List[Dict[str, Any]] = field(default_factory=list)
-    artifacts: Dict[str, Any] = field(default_factory=dict)
-    error: Optional[str] = None
+    task_log: list[dict[str, Any]] = field(default_factory=list)
+    artifacts: dict[str, Any] = field(default_factory=dict)
+    error: str | None = None
 
     def log_task(self, task_name: str, status: str, **extra: Any) -> None:
         self.task_log.append({"task": task_name, "status": status, "at": datetime.now().isoformat(), **extra})
@@ -49,7 +50,7 @@ class FlowRunManifest:
     def add_artifact(self, name: str, value: Any) -> None:
         self.artifacts[name] = value
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "flow_name": self.flow_name, "run_id": self.run_id, "parameters": self.parameters,
             "git_sha": self.git_sha, "started_at": self.started_at, "finished_at": self.finished_at,
@@ -60,10 +61,10 @@ class FlowRunManifest:
 @contextmanager
 def flow_run_manifest(
     flow_name: str,
-    parameters: Optional[Dict[str, Any]] = None,
+    parameters: dict[str, Any] | None = None,
     *,
     manifest_dir: str = "data/manifests",
-    repo_dir: Optional[str] = None,
+    repo_dir: str | None = None,
 ) -> Iterator[FlowRunManifest]:
     """Usage::
 

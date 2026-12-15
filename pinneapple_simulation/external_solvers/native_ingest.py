@@ -7,14 +7,14 @@ fails explicitly. FEniCSx: consumes a solver-written XDMF/VTU file.
 """
 from __future__ import annotations
 
-from pathlib import Path
 import math
 import shutil
 import subprocess
 import time
+from pathlib import Path
 
-from .mesh_import import read_meshio
 from .mesh_export import MeshDataset
+from .mesh_import import read_meshio
 
 
 class NativeOutputError(RuntimeError):

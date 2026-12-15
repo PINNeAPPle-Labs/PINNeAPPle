@@ -37,8 +37,9 @@ them. The record of the decision, with the field-by-field table, is ``docs/strat
 """
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any, Dict, Mapping, Optional, Sequence
+from typing import Any
 
 from .conditions import ConditionSpec
 from .spec import ProblemSpec
@@ -48,7 +49,7 @@ __all__ = ["LOSSES", "SHARED_FIELDS", "pde_to_design", "design_to_pde", "upd_con
 
 #: The fields the three specifications share, as data, so the decision record and the tests read the same table.
 #: ``(elicited attr, PDE attr, sampling attr)`` -- ``None`` where that specification has no equivalent.
-SHARED_FIELDS: Dict[str, tuple[Optional[str], Optional[str], Optional[str]]] = {
+SHARED_FIELDS: dict[str, tuple[str | None, str | None, str | None]] = {
     "name": ("title", "name", "name"),
     "fields": ("outputs", "fields", None),
     "coordinates": ("inputs", "coords", None),
@@ -64,7 +65,7 @@ SHARED_FIELDS: Dict[str, tuple[Optional[str], Optional[str], Optional[str]]] = {
 
 #: What each conversion drops, and why that is the right thing to drop. A converter is allowed to be lossy; a
 #: converter that is lossy without saying so is how a problem that was never described reaches a solver.
-LOSSES: Dict[str, str] = {
+LOSSES: dict[str, str] = {
     "design_to_pde":
         "the elicited equations are prose: ``pde.kind`` has to be chosen (or the problem keeps ``pde=None`` and "
         "cannot run), and geometry described in a sentence does not become a mesh. The free-text remainder is kept "
@@ -101,9 +102,9 @@ def pde_to_design(spec: ProblemSpec):
     return PhysicalProblem.from_pde_spec(spec).to_problem_design()
 
 
-def design_to_pde(design: Any, *, pde_kind: str, coords: Optional[Sequence[str]] = None,
-                  fields: Optional[Sequence[str]] = None,
-                  domain_bounds: Optional[Mapping[str, Sequence[float]]] = None) -> ProblemSpec:
+def design_to_pde(design: Any, *, pde_kind: str, coords: Sequence[str] | None = None,
+                  fields: Sequence[str] | None = None,
+                  domain_bounds: Mapping[str, Sequence[float]] | None = None) -> ProblemSpec:
     """A PDE ``ProblemSpec`` from an elicited one.
 
     ``pde_kind`` is required and has no default on purpose: the elicited description says "heat conduction in a
@@ -141,11 +142,11 @@ def _empty_pde(problem: Any) -> Any:
 class ConditionBridge:
     """A converted condition, the data the target cannot hold, and what the conversion could not do."""
     condition: ConditionSpec
-    carried: Dict[str, Any]
+    carried: dict[str, Any]
     lost: tuple[str, ...] = ()
 
 
-def upd_condition_to_pde(cond: Any, *, fields: Sequence[str], value: Optional[float] = None) -> ConditionBridge:
+def upd_condition_to_pde(cond: Any, *, fields: Sequence[str], value: float | None = None) -> ConditionBridge:
     """A PDE ``ConditionSpec`` from a sampling ``pinneapple_data.upd_types.ConditionSpec``.
 
     ``fields`` are the fields the condition applies to (the sampling side has no idea, it stores climate variables).
@@ -166,8 +167,8 @@ def upd_condition_to_pde(cond: Any, *, fields: Sequence[str], value: Optional[fl
     return ConditionBridge(condition=condition, carried=carried, lost=tuple(lost))
 
 
-def pde_condition_to_upd(cond: ConditionSpec, *, carried: Optional[Mapping[str, Any]] = None,
-                         n: Optional[int] = None) -> Any:
+def pde_condition_to_upd(cond: ConditionSpec, *, carried: Mapping[str, Any] | None = None,
+                         n: int | None = None) -> Any:
     """A sampling ``ConditionSpec`` from a PDE one: the shared fields, plus what ``carried`` hands back.
 
     A PDE condition with a Python value function has no equation string of its own; passing the ``carried`` dict

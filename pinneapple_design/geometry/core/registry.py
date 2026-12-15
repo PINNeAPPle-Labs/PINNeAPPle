@@ -6,7 +6,7 @@ from typing import Any
 
 import numpy as np
 
-from .geometry import GeometrySpec, GeometryAsset
+from .geometry import GeometryAsset, GeometrySpec
 from .mesh import MeshData
 
 

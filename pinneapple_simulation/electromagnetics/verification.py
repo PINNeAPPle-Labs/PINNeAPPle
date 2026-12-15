@@ -860,7 +860,14 @@ def _fdtd_ntff(quick: bool) -> CaseResult:
 @case("FDTD dielectric sphere vs Mie (3-D, TF/SF + near-to-far field)")
 def _fdtd_mie(quick: bool) -> CaseResult:
     from .constants import C0, ETA0
-    from .fdtd import FDTD, NearToFarField, PlaneWaveTFSF, YeeGrid, fill_fraction, modulated_gaussian
+    from .fdtd import (
+        FDTD,
+        NearToFarField,
+        PlaneWaveTFSF,
+        YeeGrid,
+        fill_fraction,
+        modulated_gaussian,
+    )
     from .media import Medium
     from .mie import mie
 

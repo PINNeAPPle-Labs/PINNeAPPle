@@ -1,21 +1,17 @@
-from .base import SynthGenerator, SynthOutput, SynthConfig
-from .registry import SynthCatalog
-
-from .pde import PDESynthGenerator
-from .distributions import DistributionSynthGenerator
+from .base import SynthConfig, SynthGenerator, SynthOutput
 from .curvefit import CurveFitSynthGenerator
-from .images import ImageReconstructionSynthGenerator
+from .distributions import DistributionSynthGenerator
 from .geometry import GeometrySynthGenerator
-
+from .geometry_cadquery import ParametricCadQuerySynthGenerator, STLTemplateSynthGenerator
+from .images import ImageReconstructionSynthGenerator
+from .pde import PDESynthGenerator
+from .pde_symbolic import SymbolicFDSynthGenerator, make_fd_residual_fn
+from .registry import SynthCatalog
 from .sample_adapter import (
+    PhysicalSampleLike,
     has_pinnego_physical_sample,
     to_physical_sample,
-    PhysicalSampleLike,
 )
-
-from .pde_symbolic import SymbolicFDSynthGenerator, make_fd_residual_fn
-from .geometry_cadquery import ParametricCadQuerySynthGenerator, STLTemplateSynthGenerator
-
 
 __all__ = [
     "SynthGenerator",

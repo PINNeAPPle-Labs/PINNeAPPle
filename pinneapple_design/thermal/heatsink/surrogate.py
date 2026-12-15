@@ -220,6 +220,7 @@ def _build(in_dim: int, out_dim: int) -> torch.nn.Module:
 
 def train(mode: str, rows: list[dict[str, float]], seed: int = 0, epochs: int = 400) -> Surrogate:
     from torch.utils.data import DataLoader, TensorDataset
+
     from pinneapple_neural.trainer import TrainConfig, Trainer
     from pinneapple_neural.trainer.lbfgs_finetune import multi_round_lbfgs
 
@@ -235,8 +236,10 @@ def train(mode: str, rows: list[dict[str, float]], seed: int = 0, epochs: int = 
                        idx[n_te + n_cal + n_val:])
     x_mean, x_std = X[tr].mean(0), X[tr].std(0) + 1e-8
     y_mean, y_std = Y[tr].mean(0), Y[tr].std(0) + 1e-8
-    zx = lambda a: torch.as_tensor((X[a] - x_mean) / x_std)
-    zy = lambda a: torch.as_tensor((Y[a] - y_mean) / y_std)
+    def zx(a):
+        return torch.as_tensor((X[a] - x_mean) / x_std)
+    def zy(a):
+        return torch.as_tensor((Y[a] - y_mean) / y_std)
 
     def to_loader(a, shuffle):
         ds = TensorDataset(zx(a), zy(a))
@@ -245,7 +248,8 @@ def train(mode: str, rows: list[dict[str, float]], seed: int = 0, epochs: int = 
                                                 "y": torch.stack([i[1] for i in b])})
 
     model = _build(X.shape[1], Y.shape[1])
-    mse = lambda m, y_hat, batch: torch.mean((y_hat - batch["y"]) ** 2)
+    def mse(m, y_hat, batch):
+        return torch.mean((y_hat - batch["y"]) ** 2)
     log_dir = tempfile.mkdtemp(prefix=f"hs_{mode}_")
     t0 = time.time()
     fit = Trainer(model, mse).fit(

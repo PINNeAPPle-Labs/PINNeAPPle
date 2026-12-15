@@ -25,8 +25,9 @@ from __future__ import annotations
 import difflib
 import json
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any
 
 from .report import Finding, Status
 from .validators.base import ValidatorResult
@@ -38,12 +39,12 @@ DEFAULT_MAX_ATTEMPTS = 3
 class Diagnosis:
     """Why an attempt was rejected, in the form a repair step can consume."""
 
-    failed_steps: List[str]
-    findings: List[Finding]
+    failed_steps: list[str]
+    findings: list[Finding]
     confirmed_cause: str = ""
     probable_cause: str = ""
-    constraints_to_preserve: List[str] = field(default_factory=list)
-    tests_that_must_pass: List[str] = field(default_factory=list)
+    constraints_to_preserve: list[str] = field(default_factory=list)
+    tests_that_must_pass: list[str] = field(default_factory=list)
 
     def as_prompt(self) -> str:
         lines = ["The artifact was rejected."]
@@ -62,7 +63,7 @@ class Diagnosis:
         lines.append("Do not relax thresholds, change reference data or remove checks.")
         return "\n".join(lines)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "failed_steps": list(self.failed_steps),
             "findings": [f.to_dict() for f in self.findings],
@@ -78,7 +79,7 @@ class RepairAttempt:
     attempt: int
     accepted: bool
     status: Status
-    diagnosis: Optional[Diagnosis] = None
+    diagnosis: Diagnosis | None = None
     diff: str = ""
     notes: str = ""
     duration_s: float = 0.0
@@ -90,7 +91,7 @@ class RepairAttempt:
     rebuild_error: str = ""
     execution_status: str = ""
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "attempt": self.attempt, "accepted": self.accepted, "status": self.status.value,
             "diagnosis": None if self.diagnosis is None else self.diagnosis.to_dict(),
@@ -104,8 +105,8 @@ class RepairAttempt:
 class RepairOutcome:
     accepted: bool
     artifact: Any
-    attempts: List[RepairAttempt] = field(default_factory=list)
-    results: Dict[str, ValidatorResult] = field(default_factory=dict)
+    attempts: list[RepairAttempt] = field(default_factory=list)
+    results: dict[str, ValidatorResult] = field(default_factory=dict)
     stopped_because: str = ""
 
     @property
@@ -121,11 +122,11 @@ class RepairOutcome:
         return "\n".join(lines)
 
 
-Evaluate = Callable[[Any], Dict[str, ValidatorResult]]
+Evaluate = Callable[[Any], dict[str, ValidatorResult]]
 Repair = Callable[[Any, Diagnosis, int], Any]
 
 
-def diagnose(results: Dict[str, ValidatorResult], *,
+def diagnose(results: dict[str, ValidatorResult], *,
              required: Sequence[str] = ()) -> Diagnosis:
     """Turn failing validator results into one structured diagnosis."""
     failed = {name: r for name, r in results.items() if r.status is Status.FAIL}
@@ -161,7 +162,7 @@ class RepairLoop:
     def __init__(self, *, evaluate: Evaluate, repair: Repair,
                  spec=None, required: Sequence[str] = (),
                  max_attempts: int = DEFAULT_MAX_ATTEMPTS,
-                 on_attempt: Optional[Callable[[RepairAttempt], None]] = None):
+                 on_attempt: Callable[[RepairAttempt], None] | None = None):
         if max_attempts < 1:
             raise ValueError("max_attempts must be >= 1")
         if max_attempts > 10:
@@ -176,10 +177,10 @@ class RepairLoop:
         self.on_attempt = on_attempt
 
     def run(self, artifact: Any) -> RepairOutcome:
-        attempts: List[RepairAttempt] = []
+        attempts: list[RepairAttempt] = []
         criteria_before = self._criteria_hash()
         previous_diff = ""
-        results: Dict[str, ValidatorResult] = {}
+        results: dict[str, ValidatorResult] = {}
         current = artifact
 
         for attempt_number in range(1, self.max_attempts + 1):
@@ -264,7 +265,7 @@ class RepairLoop:
             self.on_attempt(record)
 
 
-def _aggregate(results: Dict[str, ValidatorResult], required: Sequence[str]) -> Status:
+def _aggregate(results: dict[str, ValidatorResult], required: Sequence[str]) -> Status:
     if not results:
         return Status.BLOCKED
     for name in required:

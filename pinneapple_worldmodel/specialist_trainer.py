@@ -32,19 +32,19 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from collections.abc import Callable
 
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from .dataset import WorldModelDataset
-from .model import PhysicsWorldModel, WorldModelConfig
-from .trainer import WorldModelTrainer, WorldModelTrainConfig
-from .model_zoo import ModelZoo, ZooEntry
 from .dataset_factory import DatasetCatalog
+from .model import PhysicsWorldModel, WorldModelConfig
+from .model_zoo import ModelZoo, ZooEntry
+from .trainer import WorldModelTrainConfig, WorldModelTrainer
 
 log = logging.getLogger(__name__)
 

@@ -20,16 +20,17 @@ Two ways to build one:
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Optional
+from typing import Any
 
 import torch
 
 from pinneapple_systems.component_modeling import physics_residuals as _res
 
-LossFn = Callable[[Any, torch.Tensor, Dict[str, Any]], Dict[str, torch.Tensor]]
+LossFn = Callable[[Any, torch.Tensor, dict[str, Any]], dict[str, torch.Tensor]]
 
-_SHORTCUTS: Dict[str, Callable[..., torch.Tensor]] = {
+_SHORTCUTS: dict[str, Callable[..., torch.Tensor]] = {
     "incompressible_flow": _res.incompressible_continuity_residual,
     "heat_conduction": _res.heat_conduction_residual,
     "linear_elasticity": _res.linear_elasticity_residual,
@@ -37,8 +38,8 @@ _SHORTCUTS: Dict[str, Callable[..., torch.Tensor]] = {
 }
 
 
-def _wrap_residual_as_loss_fn(residual_fn: Callable[..., torch.Tensor], params: Dict[str, Any]) -> LossFn:
-    def loss_fn(model: Any, y_hat: torch.Tensor, batch: Dict[str, Any]) -> Dict[str, torch.Tensor]:
+def _wrap_residual_as_loss_fn(residual_fn: Callable[..., torch.Tensor], params: dict[str, Any]) -> LossFn:
+    def loss_fn(model: Any, y_hat: torch.Tensor, batch: dict[str, Any]) -> dict[str, torch.Tensor]:
         coords = batch.get("x")
         if coords is None:
             coords = batch.get("x_col")
@@ -58,13 +59,13 @@ class Physics:
 
     name: str
     loss_fn: LossFn
-    params: Dict[str, Any] = field(default_factory=dict)
+    params: dict[str, Any] = field(default_factory=dict)
 
-    def __call__(self, model: Any, y_hat: torch.Tensor, batch: Dict[str, Any]) -> Dict[str, torch.Tensor]:
+    def __call__(self, model: Any, y_hat: torch.Tensor, batch: dict[str, Any]) -> dict[str, torch.Tensor]:
         return self.loss_fn(model, y_hat, batch)
 
     @classmethod
-    def from_shortcut(cls, shortcut: str, **params: Any) -> "Physics":
+    def from_shortcut(cls, shortcut: str, **params: Any) -> Physics:
         try:
             residual_fn = _SHORTCUTS[shortcut]
         except KeyError:
@@ -74,7 +75,7 @@ class Physics:
         return cls(name=shortcut, loss_fn=_wrap_residual_as_loss_fn(residual_fn, params), params=dict(params))
 
     @classmethod
-    def from_preset(cls, preset_id: str, *, weights: Optional[Any] = None, **preset_kwargs: Any) -> "Physics":
+    def from_preset(cls, preset_id: str, *, weights: Any | None = None, **preset_kwargs: Any) -> Physics:
         from pinneapple_physics.pde_environment.presets.registry import get_preset
         from pinneapple_physics.pinn_solver.compiler.compile import compile_problem
 

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..spec import PDETermSpec, ProblemSpec
 from ..conditions import DirichletBC, InitialCondition
 from ..environment_typing import CoordNames
+from ..spec import PDETermSpec, ProblemSpec
 from .registry import register_preset
 
 

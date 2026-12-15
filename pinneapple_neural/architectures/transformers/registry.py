@@ -1,16 +1,15 @@
-from __future__ import annotations
 """Registry and catalog for transformer time series model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
+from .autoformer import Autoformer
 from .base import TimeSeriesModelBase
-from .transformer import VanillaTransformer
+from .fedformer import FEDformer
 from .informer import Informer
 from .tft import TemporalFusionTransformer
-from .autoformer import Autoformer
-from .fedformer import FEDformer
 from .timesnet import TimesNet
-
+from .transformer import VanillaTransformer
 
 _REGISTRY: dict[str, type[TimeSeriesModelBase]] = {
     "transformer": VanillaTransformer,

@@ -34,9 +34,9 @@ from typing import Any
 
 import numpy as np
 
-from pinneapple_physics.pde_environment.spec import PDETermSpec, ProblemSpec
 from pinneapple_physics.pde_environment.conditions import ConditionSpec
 from pinneapple_physics.pde_environment.scales import ScaleSpec
+from pinneapple_physics.pde_environment.spec import PDETermSpec, ProblemSpec
 
 __all__ = ["PhysicsCase", "BenchmarkComparison"]
 

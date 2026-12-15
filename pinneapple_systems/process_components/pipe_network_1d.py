@@ -298,5 +298,5 @@ class TransientPipe:
         return solve_ivp(self.rhs, t_span_s, y0, method="RK45", t_eval=t_eval, args=(m_dot_in_fn, T_in_fn, P_out_fn), rtol=1e-6, atol=1e-3, max_step=60.0)
 
     def total_mass_kg(self, state: PipeState) -> float:
-        rhos = np.array([state_from_PT(self.gas, p, t, envelope=None).rho_kg_m3 for p, t in zip(state.P_Pa, state.T_K)])
+        rhos = np.array([state_from_PT(self.gas, p, t, envelope=None).rho_kg_m3 for p, t in zip(state.P_Pa, state.T_K, strict=False)])
         return float(np.sum(rhos) * self.cell_volume)

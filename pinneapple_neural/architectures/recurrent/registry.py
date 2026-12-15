@@ -1,13 +1,12 @@
-from __future__ import annotations
 """Registry and catalog for recurrent model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .base import RecurrentModelBase
-from .gru import GRUModel, BiGRUModel
-from .lstm import LSTMModel, BiLSTMModel
+from .gru import BiGRUModel, GRUModel
+from .lstm import BiLSTMModel, LSTMModel
 from .seq2seq import Seq2SeqRNN
-
 
 _REGISTRY: dict[str, type[RecurrentModelBase]] = {
     "gru": GRUModel,

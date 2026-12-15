@@ -61,6 +61,6 @@ class ProvenanceRecord:
 
     @staticmethod
     def load(path: str) -> ProvenanceRecord:
-        with open(path, "r") as f:
+        with open(path) as f:
             data = json.load(f)
         return ProvenanceRecord(**data)

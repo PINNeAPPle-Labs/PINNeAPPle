@@ -15,8 +15,9 @@ from __future__ import annotations
 
 import logging
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Deque, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -34,7 +35,7 @@ class AnomalyEvent:
     predicted: float
     score: float                          # anomaly score (higher = more anomalous)
     detector: str
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 class ThresholdDetector:
@@ -47,23 +48,23 @@ class ThresholdDetector:
 
     def __init__(
         self,
-        thresholds: Dict[str, float],
-        rel_thresholds: Optional[Dict[str, float]] = None,
+        thresholds: dict[str, float],
+        rel_thresholds: dict[str, float] | None = None,
         eps: float = 1e-8,
     ) -> None:
         self.thresholds = thresholds
         self.rel_thresholds = rel_thresholds or {}
         self.eps = float(eps)
-        self.events: List[AnomalyEvent] = []
+        self.events: list[AnomalyEvent] = []
 
     def check(
         self,
         timestamp: float,
         sensor_id: str,
-        observed: Dict[str, float],
-        predicted: Dict[str, float],
-    ) -> List[AnomalyEvent]:
-        new_events: List[AnomalyEvent] = []
+        observed: dict[str, float],
+        predicted: dict[str, float],
+    ) -> list[AnomalyEvent]:
+        new_events: list[AnomalyEvent] = []
         for fname, obs_val in observed.items():
             pred_val = predicted.get(fname, float("nan"))
             if np.isnan(pred_val):
@@ -109,10 +110,10 @@ class ZScoreDetector:
         self.z_threshold = float(z_threshold)
         self.window_size = int(window_size)
         self.min_samples = int(min_samples)
-        self._windows: Dict[str, Deque[float]] = {}
-        self.events: List[AnomalyEvent] = []
+        self._windows: dict[str, deque[float]] = {}
+        self.events: list[AnomalyEvent] = []
 
-    def _get_window(self, key: str) -> Deque[float]:
+    def _get_window(self, key: str) -> deque[float]:
         if key not in self._windows:
             self._windows[key] = deque(maxlen=self.window_size)
         return self._windows[key]
@@ -121,10 +122,10 @@ class ZScoreDetector:
         self,
         timestamp: float,
         sensor_id: str,
-        observed: Dict[str, float],
-        predicted: Dict[str, float],
-    ) -> List[AnomalyEvent]:
-        new_events: List[AnomalyEvent] = []
+        observed: dict[str, float],
+        predicted: dict[str, float],
+    ) -> list[AnomalyEvent]:
+        new_events: list[AnomalyEvent] = []
         for fname, obs_val in observed.items():
             pred_val = predicted.get(fname, float("nan"))
             if np.isnan(pred_val):
@@ -176,17 +177,17 @@ class MahalanobisDetector:
     def __init__(
         self,
         threshold: float = 3.0,
-        field_order: Optional[Sequence[str]] = None,
+        field_order: Sequence[str] | None = None,
     ) -> None:
         self.threshold = float(threshold)
-        self.events: List[AnomalyEvent] = []
+        self.events: list[AnomalyEvent] = []
         self.field_order = list(field_order) if field_order else None
-        self.covariance: Optional[np.ndarray] = None
+        self.covariance: np.ndarray | None = None
 
     def update_covariance(
         self,
         covariance: np.ndarray,
-        field_order: Optional[Sequence[str]] = None,
+        field_order: Sequence[str] | None = None,
     ) -> None:
         """Update the covariance (and its field ordering) used by `check`.
 
@@ -201,9 +202,9 @@ class MahalanobisDetector:
         self,
         timestamp: float,
         sensor_id: str,
-        observed: Dict[str, float],
-        predicted: Dict[str, float],
-    ) -> List[AnomalyEvent]:
+        observed: dict[str, float],
+        predicted: dict[str, float],
+    ) -> list[AnomalyEvent]:
         """
         Adapt the common per-sensor `(observed, predicted)` interface to the
         vector Mahalanobis check.
@@ -240,7 +241,7 @@ class MahalanobisDetector:
         *,
         sensor_id: str = "system",
         field_name: str = "state",
-    ) -> Optional[AnomalyEvent]:
+    ) -> AnomalyEvent | None:
         """
         Check a residual vector delta against covariance.
 
@@ -294,10 +295,10 @@ class ResidualDetector:
         self.z_threshold = float(z_threshold)
         self.window_size = int(window_size)
         self.min_samples = int(min_samples)
-        self._windows: Dict[str, Deque[float]] = {}
-        self.events: List[AnomalyEvent] = []
+        self._windows: dict[str, deque[float]] = {}
+        self.events: list[AnomalyEvent] = []
 
-    def _get_window(self, key: str) -> Deque[float]:
+    def _get_window(self, key: str) -> deque[float]:
         if key not in self._windows:
             self._windows[key] = deque(maxlen=self.window_size)
         return self._windows[key]
@@ -305,12 +306,12 @@ class ResidualDetector:
     def check_residuals(
         self,
         timestamp: float,
-        residuals: Dict[str, float],
+        residuals: dict[str, float],
         *,
         sensor_id: str = "system",
-    ) -> List[AnomalyEvent]:
+    ) -> list[AnomalyEvent]:
         """Check a {field_name: innovation} dict, e.g. `SystemState.residuals`."""
-        new_events: List[AnomalyEvent] = []
+        new_events: list[AnomalyEvent] = []
         for fname, r in residuals.items():
             if r is None or not np.isfinite(r):
                 continue
@@ -358,8 +359,8 @@ class AnomalyMonitor:
     """
 
     def __init__(self) -> None:
-        self._detectors: List[Any] = []
-        self.all_events: List[AnomalyEvent] = []
+        self._detectors: list[Any] = []
+        self.all_events: list[AnomalyEvent] = []
 
     def add_detector(self, detector: Any) -> None:
         self._detectors.append(detector)
@@ -367,7 +368,7 @@ class AnomalyMonitor:
     def update_covariance(
         self,
         covariance: np.ndarray,
-        field_order: Optional[Sequence[str]] = None,
+        field_order: Sequence[str] | None = None,
     ) -> None:
         """Push a fresh state covariance to any covariance-aware detectors."""
         for det in self._detectors:
@@ -377,12 +378,12 @@ class AnomalyMonitor:
     def check_residuals(
         self,
         timestamp: float,
-        residuals: Dict[str, float],
+        residuals: dict[str, float],
         *,
         sensor_id: str = "system",
-    ) -> List[AnomalyEvent]:
+    ) -> list[AnomalyEvent]:
         """Feed filter innovation residuals (e.g. `SystemState.residuals`) to detectors."""
-        events: List[AnomalyEvent] = []
+        events: list[AnomalyEvent] = []
         for det in self._detectors:
             if hasattr(det, "check_residuals"):
                 events.extend(det.check_residuals(timestamp, residuals, sensor_id=sensor_id))
@@ -393,10 +394,10 @@ class AnomalyMonitor:
         self,
         timestamp: float,
         sensor_id: str,
-        observed: Dict[str, float],
-        predicted: Dict[str, float],
-    ) -> List[AnomalyEvent]:
-        events: List[AnomalyEvent] = []
+        observed: dict[str, float],
+        predicted: dict[str, float],
+    ) -> list[AnomalyEvent]:
+        events: list[AnomalyEvent] = []
         for det in self._detectors:
             if hasattr(det, "check"):
                 evts = det.check(timestamp, sensor_id, observed, predicted)
@@ -404,7 +405,7 @@ class AnomalyMonitor:
         self.all_events.extend(events)
         return events
 
-    def recent_events(self, n: int = 20) -> List[AnomalyEvent]:
+    def recent_events(self, n: int = 20) -> list[AnomalyEvent]:
         return self.all_events[-n:]
 
     def clear(self) -> None:

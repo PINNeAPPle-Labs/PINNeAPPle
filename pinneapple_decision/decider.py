@@ -1,7 +1,8 @@
 """PhysicsDecider: constraints -> scoring -> L0 debiasing -> Decision."""
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 from .backends import RuleBasedBackend, ScoringBackend
 from .constraints import NoFeasibleOptionError, apply_constraints
@@ -29,13 +30,13 @@ class PhysicsDecider:
 
     def __init__(
         self,
-        backend: Optional[ScoringBackend] = None,
+        backend: ScoringBackend | None = None,
         *,
         debias: bool = True,
         prior: str = "content_free",
         prior_strength: float = 1.0,
         combine: str = "geometric",
-        max_permutations: Optional[int] = None,
+        max_permutations: int | None = None,
         neutral_states: Sequence[DecisionState] = NEUTRAL_STATES,
         min_prior_n: int = 8,
     ):
@@ -54,7 +55,7 @@ class PhysicsDecider:
         return lambda order: self.backend.score(state, choice, order)
 
     def distribution(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]):
-        diag: Dict[str, Any] = {}
+        diag: dict[str, Any] = {}
         if not self.debias:
             return raw_distribution(self._score_fn(state, choice), options), DecisionLevel.RAW, diag
 

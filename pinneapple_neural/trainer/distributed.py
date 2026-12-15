@@ -15,8 +15,8 @@ In the script::
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Optional
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import torch
 import torch.nn as nn
@@ -24,8 +24,8 @@ import torch.optim as optim
 
 try:
     import torch.distributed as dist
-    from torch.nn.parallel import DistributedDataParallel as DDP
     import torch.multiprocessing as mp
+    from torch.nn.parallel import DistributedDataParallel as DDP
     _DIST_AVAILABLE = True
 except Exception:  # pragma: no cover
     dist = None  # type: ignore[assignment]
@@ -110,7 +110,7 @@ class DDPPINNTrainer:
     def __init__(
         self,
         model: nn.Module,
-        config: Optional[DDPTrainerConfig] = None,
+        config: DDPTrainerConfig | None = None,
     ):
         if not _DIST_AVAILABLE:
             raise RuntimeError(
@@ -118,9 +118,9 @@ class DDPPINNTrainer:
             )
         self.model = model
         self.config = config or DDPTrainerConfig()
-        self._ddp_model: Optional[nn.Module] = None
-        self._device: Optional[torch.device] = None
-        self._scaler: Optional[torch.cuda.amp.GradScaler] = None  # type: ignore[name-defined]
+        self._ddp_model: nn.Module | None = None
+        self._device: torch.device | None = None
+        self._scaler: torch.cuda.amp.GradScaler | None = None  # type: ignore[name-defined]
 
     # ------------------------------------------------------------------
     # Process-group lifecycle
@@ -172,9 +172,9 @@ class DDPPINNTrainer:
         self,
         loss_fn: Callable[[nn.Module, int], torch.Tensor],
         n_epochs: int,
-        optimizer: Optional[optim.Optimizer] = None,
+        optimizer: optim.Optimizer | None = None,
         scheduler=None,
-    ) -> Dict[str, List[float]]:
+    ) -> dict[str, list[float]]:
         """Training loop with gradient synchronisation across GPUs.
 
         Parameters
@@ -193,14 +193,14 @@ class DDPPINNTrainer:
         History dict (only populated on rank 0).
         """
         active_model = self._ddp_model if self._ddp_model is not None else self.model
-        device = self._device or next(self.model.parameters()).device
+        _device = self._device or next(self.model.parameters()).device
 
         if optimizer is None:
             optimizer = optim.Adam(active_model.parameters(), lr=1e-3)
 
         cfg = self.config
         rank = get_rank()
-        history: Dict[str, List[float]] = {"total": [], "epoch": []}
+        history: dict[str, list[float]] = {"total": [], "epoch": []}
 
         accum_steps = max(1, cfg.gradient_sync_every)
 

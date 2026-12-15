@@ -3,8 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from .environment_typing import CoordNames, FieldNames
 from .conditions import ConditionSpec
+from .environment_typing import CoordNames, FieldNames
 from .scales import ScaleSpec
 
 

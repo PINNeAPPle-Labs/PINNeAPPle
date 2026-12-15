@@ -1,6 +1,8 @@
 """Multivariate BOCPD with normal-inverse-Wishart conjugacy."""
 import math
+
 import numpy as np
+
 from .regime_monitor import RegimeEvidence
 
 
@@ -35,8 +37,8 @@ class MultivariateRegimeMonitor:
     def forecast(self):
         states = [self.prior]+self.states
         w = np.r_[self.hazard, (1-self.hazard)*np.exp(self.log_weights)] if self.states else np.ones(1)
-        mean = sum(p*s[0] for p,s in zip(w,states))
-        cov = sum(p*(s[3]*(s[1]+1)/(s[1]*(s[2]-self.d-1))+np.outer(s[0]-mean,s[0]-mean)) for p,s in zip(w,states))
+        mean = sum(p*s[0] for p,s in zip(w,states, strict=False))
+        cov = sum(p*(s[3]*(s[1]+1)/(s[1]*(s[2]-self.d-1))+np.outer(s[0]-mean,s[0]-mean)) for p,s in zip(w,states, strict=False))
         return mean,cov
 
     def update(self, observation):

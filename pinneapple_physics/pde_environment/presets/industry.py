@@ -2,10 +2,10 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..spec import PDETermSpec, ProblemSpec
 from ..conditions import DirichletBC, InitialCondition
-from ..scales import ScaleSpec
 from ..environment_typing import CoordNames
+from ..scales import ScaleSpec
+from ..spec import PDETermSpec, ProblemSpec
 from .registry import register_preset
 
 

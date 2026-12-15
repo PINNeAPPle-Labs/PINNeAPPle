@@ -1,4 +1,4 @@
 """Data assimilation methods for digital twins."""
-from .kalman import ExtendedKalmanFilter, EnsembleKalmanFilter
+from .kalman import EnsembleKalmanFilter, ExtendedKalmanFilter
 
 __all__ = ["ExtendedKalmanFilter", "EnsembleKalmanFilter"]

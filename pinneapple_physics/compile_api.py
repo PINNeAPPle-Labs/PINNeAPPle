@@ -19,9 +19,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Union
-
-import numpy as np
+from typing import Any
 
 from .physical_problem import PhysicalProblem
 from .solving import Solution, as_problem, solve
@@ -66,7 +64,7 @@ class CompiledProblem:
         self.cache_derivatives = optimize == "physics"
 
     @property
-    def options(self) -> Dict[str, Any]:
+    def options(self) -> dict[str, Any]:
         return {"cache_derivatives": self.cache_derivatives}
 
     def loss_fn(self, weights=None):
@@ -81,14 +79,16 @@ class CompiledProblem:
         return solve(self.problem, method, **options)
 
     def benchmark(self, epochs: int = 100, repeats: int = 3, *, n_collocation: int = 2048, hidden_dim: int = 64,
-                  n_layers: int = 4, num_threads: Optional[int] = 1, seed: int = 0, **pinn_options: Any) -> Benchmark:
+                  n_layers: int = 4, num_threads: int | None = 1, seed: int = 0, **pinn_options: Any) -> Benchmark:
         """Train the same PINN with and without the optimisations, alternating runs, and report the best CPU time
         of each plus how far the trained weights differ. ``num_threads=1`` keeps the timing stable."""
         import torch
-        from .pinn_solver.compiler import autograd_ops as ao
-        from . import solve_pde
+
         import pinneapple_neural.architectures  # noqa: F401
         from pinneapple_neural.architectures.registry import ModelRegistry
+
+        from . import solve_pde
+        from .pinn_solver.compiler import autograd_ops as ao
 
         spec = self.problem.to_pde_spec()
         old_threads = torch.get_num_threads()
@@ -106,8 +106,8 @@ class CompiledProblem:
             return dt, [p.detach().clone() for p in out["model"].parameters()], dict(ao._STATS)
 
         try:
-            base: List[float] = []
-            fast: List[float] = []
+            base: list[float] = []
+            fast: list[float] = []
             for _ in range(max(1, repeats)):
                 d0, w0, _ = run(False)
                 d1, w1, stats = run(True)
@@ -115,7 +115,7 @@ class CompiledProblem:
                 fast.append(d1)
         finally:
             torch.set_num_threads(old_threads)
-        diff = max(float((a - b).abs().max()) for a, b in zip(w0, w1))
+        diff = max(float((a - b).abs().max()) for a, b in zip(w0, w1, strict=False))
         scale = max(float(a.abs().max()) for a in w0)
         return Benchmark(self.problem.name, epochs, max(1, repeats), min(base), min(fast), min(base) / min(fast),
                          diff, scale, stats["hits"], stats["hits"] + stats["misses"])
@@ -124,7 +124,7 @@ class CompiledProblem:
         return f"CompiledProblem({self.problem.name!r}, optimize={self.optimize!r})"
 
 
-def compile(problem: Union[PhysicalProblem, Any, str], optimize: str = "physics", **preset_kwargs: Any) -> CompiledProblem:
+def compile(problem: PhysicalProblem | Any | str, optimize: str = "physics", **preset_kwargs: Any) -> CompiledProblem:
     """Prepare a problem (a ``PhysicalProblem``, a ``ProblemSpec`` or a preset name) for faster solving.
 
     ``optimize="physics"`` turns on the physics-aware optimisations (derivative reuse); ``"none"`` is the

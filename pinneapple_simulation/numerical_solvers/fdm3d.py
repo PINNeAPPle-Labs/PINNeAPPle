@@ -19,16 +19,15 @@ Quick start
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 import torch
 
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Common output type
@@ -67,9 +66,12 @@ def _laplacian3d(u: np.ndarray, dx: float, dy: float, dz: float) -> np.ndarray:
         + (np.roll(u, -1, axis=2) - 2 * u + np.roll(u, 1, axis=2)) / dz**2
     )
     # Enforce zero-Dirichlet on all 6 faces
-    lap[0, :, :] = 0.0;  lap[-1, :, :] = 0.0
-    lap[:, 0, :] = 0.0;  lap[:, -1, :] = 0.0
-    lap[:, :, 0] = 0.0;  lap[:, :, -1] = 0.0
+    lap[0, :, :] = 0.0
+    lap[-1, :, :] = 0.0
+    lap[:, 0, :] = 0.0
+    lap[:, -1, :] = 0.0
+    lap[:, :, 0] = 0.0
+    lap[:, :, -1] = 0.0
     return lap
 
 
@@ -191,9 +193,12 @@ class HeatConduction3D:
                 source = cfg.source_fn(X, Y, Z, t[n])
             u = u + cfg.dt * (cfg.alpha * lap + source)
             # Enforce Dirichlet-zero BCs
-            u[0, :, :] = 0.0;  u[-1, :, :] = 0.0
-            u[:, 0, :] = 0.0;  u[:, -1, :] = 0.0
-            u[:, :, 0] = 0.0;  u[:, :, -1] = 0.0
+            u[0, :, :] = 0.0
+            u[-1, :, :] = 0.0
+            u[:, 0, :] = 0.0
+            u[:, -1, :] = 0.0
+            u[:, :, 0] = 0.0
+            u[:, :, -1] = 0.0
             history[n + 1] = u
 
         return SolverOutput3D(
@@ -307,7 +312,9 @@ class NavierStokes3D:
         p = np.zeros((cfg.nx, cfg.ny, cfg.nz))
 
         history = np.empty((cfg.nt + 1, 3, cfg.nx, cfg.ny, cfg.nz))
-        history[0, 0] = vx;  history[0, 1] = vy;  history[0, 2] = vz
+        history[0, 0] = vx
+        history[0, 1] = vy
+        history[0, 2] = vz
 
         max_div = []
 
@@ -470,9 +477,12 @@ class ElasticWave3D:
             lap = _laplacian3d(u, dx, dy, dz)
             u_next = 2 * u - u_prev + cfg.dt**2 * (c2 * lap + source)
             # Dirichlet-zero BCs
-            u_next[0, :, :] = 0.0;  u_next[-1, :, :] = 0.0
-            u_next[:, 0, :] = 0.0;  u_next[:, -1, :] = 0.0
-            u_next[:, :, 0] = 0.0;  u_next[:, :, -1] = 0.0
+            u_next[0, :, :] = 0.0
+            u_next[-1, :, :] = 0.0
+            u_next[:, 0, :] = 0.0
+            u_next[:, -1, :] = 0.0
+            u_next[:, :, 0] = 0.0
+            u_next[:, :, -1] = 0.0
             u_prev = u
             u = u_next
             history[n + 1] = u
@@ -590,12 +600,20 @@ class LidDrivenCavitySolver3D:
         vz[:, :, 0] = 0.0
 
         # Left/right faces: x = 0, x = nx-1
-        vx[0, :, :] = 0.0;  vy[0, :, :] = 0.0;  vz[0, :, :] = 0.0
-        vx[-1, :, :] = 0.0; vy[-1, :, :] = 0.0; vz[-1, :, :] = 0.0
+        vx[0, :, :] = 0.0
+        vy[0, :, :] = 0.0
+        vz[0, :, :] = 0.0
+        vx[-1, :, :] = 0.0
+        vy[-1, :, :] = 0.0
+        vz[-1, :, :] = 0.0
 
         # Front/back faces: y = 0, y = ny-1
-        vx[:, 0, :] = 0.0;  vy[:, 0, :] = 0.0;  vz[:, 0, :] = 0.0
-        vx[:, -1, :] = 0.0; vy[:, -1, :] = 0.0; vz[:, -1, :] = 0.0
+        vx[:, 0, :] = 0.0
+        vy[:, 0, :] = 0.0
+        vz[:, 0, :] = 0.0
+        vx[:, -1, :] = 0.0
+        vy[:, -1, :] = 0.0
+        vz[:, -1, :] = 0.0
 
         return vx, vy, vz
 
@@ -796,11 +814,19 @@ class ChannelFlowSolver3D:
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Enforce no-slip on the four y- and z-walls."""
         # y-walls: y=0 (index 0) and y=ny-1
-        vx[:, 0, :] = 0.0;  vy[:, 0, :] = 0.0;  vz[:, 0, :] = 0.0
-        vx[:, -1, :] = 0.0; vy[:, -1, :] = 0.0; vz[:, -1, :] = 0.0
+        vx[:, 0, :] = 0.0
+        vy[:, 0, :] = 0.0
+        vz[:, 0, :] = 0.0
+        vx[:, -1, :] = 0.0
+        vy[:, -1, :] = 0.0
+        vz[:, -1, :] = 0.0
         # z-walls: z=0 (index 0) and z=nz-1
-        vx[:, :, 0] = 0.0;  vy[:, :, 0] = 0.0;  vz[:, :, 0] = 0.0
-        vx[:, :, -1] = 0.0; vy[:, :, -1] = 0.0; vz[:, :, -1] = 0.0
+        vx[:, :, 0] = 0.0
+        vy[:, :, 0] = 0.0
+        vz[:, :, 0] = 0.0
+        vx[:, :, -1] = 0.0
+        vy[:, :, -1] = 0.0
+        vz[:, :, -1] = 0.0
         return vx, vy, vz
 
     # ------------------------------------------------------------------

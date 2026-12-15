@@ -1,5 +1,5 @@
-from __future__ import annotations
 """GRU and bidirectional GRU models (baseline+)."""
+from __future__ import annotations
 
 from typing import Literal
 
@@ -7,7 +7,6 @@ import torch
 import torch.nn as nn
 
 from .base import RecurrentModelBase, RNNOutput
-
 
 PoolMode = Literal["last", "mean", "max"]
 

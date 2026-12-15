@@ -469,7 +469,7 @@ def clean_mesh(
     try:
         import trimesh
     except ImportError:
-        raise ImportError("trimesh is required: pip install trimesh")
+        raise ImportError("trimesh is required: pip install trimesh") from None
 
     def _log(step: str, cur: MeshData) -> None:
         if verbose:

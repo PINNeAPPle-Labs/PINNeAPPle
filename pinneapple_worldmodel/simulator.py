@@ -23,7 +23,6 @@ import torch
 
 from .scenario import PhysicsScenario
 
-
 # ---------------------------------------------------------------------------
 # Data container
 # ---------------------------------------------------------------------------
@@ -273,7 +272,7 @@ class PhysicsSimulator:
         dev = self.device
         u = _make_ic(sc, seed).to(dev)  # (C, *grid)
         dt_out = sc.dt
-        dx = tuple((hi - lo) / n for (lo, hi), n in zip(sc.domain_bounds, sc.grid_shape))
+        dx = tuple((hi - lo) / n for (lo, hi), n in zip(sc.domain_bounds, sc.grid_shape, strict=False))
 
         # Explicit FTCS stability: dt <= 1 / (2*alpha*sum(1/dx_i^2))
         inv_dx2_sum = sum(1.0 / d ** 2 for d in dx)
@@ -337,7 +336,7 @@ class PhysicsSimulator:
         u = _make_ic(sc, seed).to(dev)
         u_prev = u.clone()
         dt_out = sc.dt
-        dx_all = tuple((hi - lo) / n for (lo, hi), n in zip(sc.domain_bounds, sc.grid_shape))
+        dx_all = tuple((hi - lo) / n for (lo, hi), n in zip(sc.domain_bounds, sc.grid_shape, strict=False))
         dx = min(dx_all)
 
         # Leapfrog stability: c*dt/dx <= 1/sqrt(spatial_dim)

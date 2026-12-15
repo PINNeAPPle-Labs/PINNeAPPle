@@ -1,10 +1,10 @@
 """Independent, assumption-scoped Physics AI checks (stdlib only)."""
 from __future__ import annotations
-from dataclasses import asdict
-import math
-from typing import Sequence
 
-from .pipeline_assurance import Check, Status, numeric_close
+import math
+from collections.abc import Sequence
+
+from .pipeline_assurance import Check, Status
 
 
 def _finite_vector(values: Sequence[float]) -> bool:
@@ -19,8 +19,8 @@ def field_parity(name: str, stage: str, reference: Sequence[float],
         return Check(name, stage, Status.INCONCLUSIVE, reason="Nonfinite, empty or mismatched fields")
     if atol < 0 or rtol < 0:
         raise ValueError("Tolerances must be nonnegative")
-    errors = [abs(float(a) - float(b)) for a, b in zip(reference, candidate)]
-    violations = [i for i, (a, b) in enumerate(zip(reference, candidate))
+    errors = [abs(float(a) - float(b)) for a, b in zip(reference, candidate, strict=False)]
+    violations = [i for i, (a, b) in enumerate(zip(reference, candidate, strict=False))
                   if abs(a - b) > atol + rtol * abs(a)]
     return Check(name, stage, Status.FAIL if violations else Status.PASS,
                  evidence={"count": len(reference), "max_absolute_error": max(errors),

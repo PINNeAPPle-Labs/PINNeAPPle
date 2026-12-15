@@ -1,4 +1,3 @@
-from __future__ import annotations
 """Reptile meta-learning trainer for parametric PDE families.
 
 Reptile is a first-order meta-learning algorithm that avoids the second-order
@@ -10,12 +9,12 @@ Reference
 Nichol, Achiam & Schulman (2018). "On First-Order Meta-Learning Algorithms."
 https://arxiv.org/abs/1803.02999
 """
+from __future__ import annotations
 
 import copy
 import logging
-import os
-from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -56,13 +55,13 @@ class ReptileTrainer:
         self.model = model
         self.config = config
         self.task_sampler = task_sampler
-        self._history: List[Dict[str, Any]] = []
+        self._history: list[dict[str, Any]] = []
 
     # ------------------------------------------------------------------
     # Inner loop
     # ------------------------------------------------------------------
 
-    def _task_update(self, task: dict) -> Tuple[dict, float]:
+    def _task_update(self, task: dict) -> tuple[dict, float]:
         """Train a deep copy of the model on *task* for ``n_inner_steps``.
 
         Returns the trained parameter dict and the final task loss.
@@ -87,7 +86,7 @@ class ReptileTrainer:
     def _compute_task_loss(
         self,
         model: nn.Module,
-        physics_fn: Optional[Callable],
+        physics_fn: Callable | None,
         batch: dict,
     ) -> torch.Tensor:
         """Compute physics + optional data loss for one task batch."""
@@ -142,7 +141,7 @@ class ReptileTrainer:
                 new_sd[k] = current_sd[k]
         self.model.load_state_dict(new_sd)
 
-    def meta_update(self, tasks: List[dict], step_scale: float = 1.0) -> dict:
+    def meta_update(self, tasks: list[dict], step_scale: float = 1.0) -> dict:
         """Run outer update for a batch of tasks.
 
         The task-adapted parameters are averaged across ``tasks`` before
@@ -158,7 +157,7 @@ class ReptileTrainer:
             :meth:`train` to anneal ``config.outer_lr`` over training).
         """
         task_losses = []
-        merged_params: Optional[dict] = None
+        merged_params: dict | None = None
 
         for task in tasks:
             task_params, loss = self._task_update(task)
@@ -182,7 +181,7 @@ class ReptileTrainer:
     # Full training loop
     # ------------------------------------------------------------------
 
-    def train(self, callbacks: Optional[List] = None) -> dict:
+    def train(self, callbacks: list | None = None) -> dict:
         """Run full Reptile meta-training.
 
         Returns
@@ -222,7 +221,7 @@ class ReptileTrainer:
     # Adaptation
     # ------------------------------------------------------------------
 
-    def adapt(self, task: dict, n_steps: Optional[int] = None) -> nn.Module:
+    def adapt(self, task: dict, n_steps: int | None = None) -> nn.Module:
         """Fast-adapt the meta-model to *task*.
 
         Returns a deep-copied adapted model; ``self.model`` is unchanged.
@@ -251,7 +250,6 @@ class ReptileTrainer:
 
     def save(self, path: str) -> None:
         """Save meta-model and config."""
-        import json
         torch.save({
             "state_dict": self.model.state_dict(),
             "config": {
@@ -269,7 +267,7 @@ class ReptileTrainer:
         logger.info("Saved Reptile meta-model to %s", path)
 
     @classmethod
-    def load(cls, path: str, model_factory: Callable[[], nn.Module], task_sampler=None) -> "ReptileTrainer":
+    def load(cls, path: str, model_factory: Callable[[], nn.Module], task_sampler=None) -> ReptileTrainer:
         """Load a saved Reptile trainer.
 
         Parameters

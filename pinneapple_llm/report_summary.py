@@ -30,7 +30,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .assist import LLMAssist, propose_and_check, ProposalSchema, SchemaField
+from .assist import LLMAssist, ProposalSchema, SchemaField, propose_and_check
 
 __all__ = ["Summary", "summarise", "report_numbers"]
 

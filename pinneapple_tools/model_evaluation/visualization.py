@@ -5,10 +5,11 @@ callers pass arrays and an output directory.
 """
 from __future__ import annotations
 
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 
 import matplotlib.pyplot as plt  # no matplotlib.use("Agg"): headless machines already default to Agg,
+
 # and forcing it at import time silently disabled plt.show() in Jupyter/Colab for anyone importing pinneapple
 import numpy as np
 

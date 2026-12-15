@@ -61,7 +61,7 @@ def simulate_openmodelica(
         raise ImportError(
             "OMPython is required: pip install OMPython\n"
             "OpenModelica (omc) must also be on PATH."
-        )
+        ) from None
 
     work = str(working_dir or tempfile.mkdtemp(prefix="om_"))
     omc = OMCSessionZMQ()
@@ -121,7 +121,7 @@ def _read_om_result(
     try:
         import scipy.io as sio
     except ImportError:
-        raise ImportError("scipy is required to read OM results: pip install scipy")
+        raise ImportError("scipy is required to read OM results: pip install scipy") from None
 
     data = sio.loadmat(
         mat_path, chars_as_strings=False, struct_as_record=False, squeeze_me=False
@@ -188,6 +188,7 @@ def om_to_upd(
 ):
     """Simulate a Modelica model with OpenModelica and return a UPD PhysicalSample."""
     import torch
+
     from pinneapple_data.physical_sample import PhysicalSample
 
     results = simulate_openmodelica(model_file, config, **sim_kwargs)

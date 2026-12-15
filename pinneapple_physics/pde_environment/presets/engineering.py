@@ -46,13 +46,12 @@ from typing import Any
 
 import numpy as np
 
-from ..spec import PDETermSpec, ProblemSpec
-from ..conditions import DirichletBC, NeumannBC, InitialCondition
-from ..scales import ScaleSpec
+from ..conditions import DirichletBC, InitialCondition, NeumannBC
 from ..environment_typing import CoordNames
-from .registry import register_preset
+from ..scales import ScaleSpec
+from ..spec import PDETermSpec, ProblemSpec
 from ._utils import _lame
-
+from .registry import register_preset
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -1066,7 +1065,7 @@ def datacenter_server_thermal(
     fields = ("T",)
 
     total_Q = Q_cpu + Q_gpu + Q_ram
-    q_avg = total_Q / (server_length * server_width)
+    _q_avg = total_Q / (server_length * server_width)
 
     pde = PDETermSpec(
         kind="heat_equation_steady",

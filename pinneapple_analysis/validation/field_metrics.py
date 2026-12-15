@@ -48,8 +48,8 @@ channel) followed by ``ndim`` spatial axes.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import Dict, Sequence, Tuple
 
 import numpy as np
 
@@ -67,15 +67,15 @@ class FieldErrorReport:
     frmse_low: float
     frmse_mid: float
     frmse_high: float
-    bands: Tuple[int, int]
+    bands: tuple[int, int]
     vrmse: float = float("nan")
     pearson: float = float("nan")
 
-    def to_dict(self) -> Dict[str, float]:
+    def to_dict(self) -> dict[str, float]:
         return asdict(self)
 
 
-def _space_axes(ndim: int) -> Tuple[int, ...]:
+def _space_axes(ndim: int) -> tuple[int, ...]:
     return tuple(range(-ndim, 0))
 
 

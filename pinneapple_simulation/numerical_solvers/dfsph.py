@@ -20,16 +20,16 @@ Bender & Koschier (2017), IEEE TVCG — improved formulation.
 
 from __future__ import annotations
 
-
 import torch
 
 from .base import SolverBase, SolverOutput
-from .sph import SPHState, _spiky_grad
-from .neighbors import build_neighbor_list
 from .isph import (
-    _compute_density, _compute_divergence,
+    _compute_density,
+    _compute_divergence,
 )
+from .neighbors import build_neighbor_list
 from .registry import SolverRegistry
+from .sph import SPHState, _spiky_grad
 
 
 def _dfsph_alpha(pos: torch.Tensor, rho: torch.Tensor, mass: float, h: float, nl) -> torch.Tensor:

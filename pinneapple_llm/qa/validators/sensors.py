@@ -8,8 +8,6 @@ internally consistent and still have no evidential value.
 """
 from __future__ import annotations
 
-from typing import List
-
 import numpy as np
 
 from ..report import Finding, Status
@@ -24,7 +22,7 @@ def check_sensors(ctx: ValidationContext) -> ValidatorResult:
     if not ctx.sensors:
         return not_applicable(_NAME, "artifact declares no sensor readings")
 
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     evidence = {"n_sensors": len(ctx.sensors), "holdout": 0, "checked": []}
     bounds = _union_bounds(ctx)
 

@@ -39,20 +39,19 @@ Quick start::
     import matplotlib.pyplot as plt
     plt.plot(traj.times, traj.values)
 """
-from .node import CoSimNode, TorchNode, AnalyticalNode, PINNNode, BlackBoxNode
-from .connection import Connection
-from .graph import CoSimGraph
-from .recorder import Trajectory, TrajectoryRecorder
-from .engine import CoSimEngine
-from .losses import DataLoss, PhysicsLoss, CouplingLoss, CoSimLoss
-
 # PINNeAPPle ecosystem adapters (import individually to avoid hard deps at package level)
 from .adapters import (
-    PINNeProblemNode,
     PINNeAPPleModelNode,
+    PINNeProblemNode,
     SymbolicPDENode,
     TimeSeriesCoSimNode,
 )
+from .connection import Connection
+from .engine import CoSimEngine
+from .graph import CoSimGraph
+from .losses import CoSimLoss, CouplingLoss, DataLoss, PhysicsLoss
+from .node import AnalyticalNode, BlackBoxNode, CoSimNode, PINNNode, TorchNode
+from .recorder import Trajectory, TrajectoryRecorder
 from .trainer import CoSimTrainer
 
 __all__ = [

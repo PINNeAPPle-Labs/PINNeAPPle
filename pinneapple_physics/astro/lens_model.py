@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .lensing import C, G, M_SUN, MUAS, PC, deflection_angle_rad, einstein_radius_rad
+from .lensing import M_SUN, C, G, deflection_angle_rad, einstein_radius_rad
 
 __all__ = [
     "MPC", "angular_diameter_distance_mpc", "isothermal_einstein_arcsec", "point_mass_crosscheck",
@@ -659,7 +659,7 @@ def load_lens_sample(source: str = "SLACS", path: str | None = None):
     if not 1024 <= size <= 50 * 1024 * 1024:
         raise NotConfigured(f"{path} has {size} bytes, outside the expected range for a lens table",
                             fix="check that the whole table was downloaded, not an HTML error page")
-    text = open(path, "r", errors="replace").read(1 << 20)
+    text = open(path, errors="replace").read(1 << 20)
     missing = [c for c in spec["columns"] if c not in text]
     if missing:
         raise NotConfigured(f"{path} has no column {', '.join(missing)}",

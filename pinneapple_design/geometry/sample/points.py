@@ -1,11 +1,11 @@
 """Surface and boundary point sampling for triangle meshes."""
 from __future__ import annotations
 
-
 import numpy as np
 
 from pinneapple_design.geometry.core.mesh import MeshData
-from pinneapple_design.geometry.ops.features import compute_face_normals, compute_face_areas
+from pinneapple_design.geometry.ops.features import compute_face_areas, compute_face_normals
+
 from .barycentric import sample_barycentric_uv
 
 

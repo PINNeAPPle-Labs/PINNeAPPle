@@ -30,6 +30,7 @@ def modelica_result_to_upd(
     PhysicalSample
     """
     import torch
+
     from pinneapple_data.physical_sample import PhysicalSample
 
     time = result.get(time_key)

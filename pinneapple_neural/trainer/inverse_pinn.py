@@ -141,6 +141,7 @@ class InversePINN:
             pts = s.random(n).astype(np.float32)
         elif method == "sobol":
             import math
+
             from scipy.stats.qmc import Sobol
             n_pow2 = 2 ** math.ceil(math.log2(max(n, 2)))
             s = Sobol(d=dim, scramble=True, seed=int(self.rng.integers(0, 2**31)))

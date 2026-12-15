@@ -3,12 +3,12 @@
 Only a trusted issuer may sign after independently approving evidence.
 The verifier must obtain a current revocation snapshot from a trusted store.
 """
-from dataclasses import asdict, dataclass
 import hashlib
 import hmac
 import json
 import re
 import time
+from dataclasses import asdict, dataclass
 
 
 @dataclass(frozen=True)

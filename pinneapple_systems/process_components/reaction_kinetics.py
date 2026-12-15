@@ -80,8 +80,8 @@ solve with zero duplicated chemistry.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 from scipy.integrate import solve_ivp
@@ -103,7 +103,7 @@ class ReactionNetwork:
 
     def rhs(self, C: np.ndarray, T_K: float | None = None, pH: float | None = None) -> np.ndarray:
         """Equation (1): species derivative vector, C ordered as `species`."""
-        state = dict(zip(self.species, C))
+        state = dict(zip(self.species, C, strict=False))
         d = np.zeros(len(self.species))
         for reaction in self.reactions:
             rate = reaction.rate_fn(state, T_K=T_K, pH=pH)

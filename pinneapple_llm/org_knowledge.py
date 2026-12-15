@@ -42,8 +42,9 @@ happens at two independent layers, deliberately not conflated:
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 from ._dispatch import call_llm
 
@@ -53,8 +54,8 @@ __all__ = ["OrgAnswer", "answer_with_context"]
 @dataclass
 class OrgAnswer:
     question: str
-    context_used: List[Dict[str, Any]] = field(default_factory=list)  # real {source, title, score} entries
-    answer: Optional[str] = None  # None if the index returned nothing to ground an answer in
+    context_used: list[dict[str, Any]] = field(default_factory=list)  # real {source, title, score} entries
+    answer: str | None = None  # None if the index returned nothing to ground an answer in
 
 
 _GROUNDED_SYSTEM_PROMPT = (
@@ -73,11 +74,11 @@ def answer_with_context(
     *,
     top_k: int = 5,
     provider: str = "ollama",
-    model: Optional[str] = "llama3.2:3b",
-    api_key: Optional[str] = None,
+    model: str | None = "llama3.2:3b",
+    api_key: str | None = None,
     conversation_store: Any = None,
     module: str = "org_knowledge",
-    llm_call_fn: Optional[Callable[..., str]] = None,
+    llm_call_fn: Callable[..., str] | None = None,
     **provider_kwargs: Any,
 ) -> OrgAnswer:
     """Answer *question* grounded in *retrieval_index*'s real search

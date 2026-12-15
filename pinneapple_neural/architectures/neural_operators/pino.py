@@ -1,13 +1,13 @@
-from __future__ import annotations
 """Generic PINO wrapper: operator + physics residual losses on predicted field u."""
+from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Callable, Dict, Any, Optional, Mapping, Sequence, Tuple, Literal
+from typing import Any, Literal
 
 import torch
 
 from .base import NeuralOperatorBase, OperatorOutput
-
 
 DerivMethod = Literal["spectral", "fd"]
 PINOPhysicsFn = Callable[..., Mapping[str, torch.Tensor]]
@@ -60,8 +60,8 @@ class PhysicsInformedNeuralOperator(NeuralOperatorBase):
     def forward(
         self,
         *args,
-        physics_fn: Optional[PINOPhysicsFn] = None,
-        physics_data: Optional[Dict[str, Any]] = None,
+        physics_fn: PINOPhysicsFn | None = None,
+        physics_data: dict[str, Any] | None = None,
         **kw,
     ) -> OperatorOutput:
         out = self.operator(*args, **kw)
@@ -81,7 +81,7 @@ class PhysicsInformedNeuralOperator(NeuralOperatorBase):
         if not isinstance(pl_raw, dict):
             raise TypeError("PINO physics_fn must return a dict[str, Tensor/number].")
 
-        pl: Dict[str, torch.Tensor] = {}
+        pl: dict[str, torch.Tensor] = {}
         for k, v in pl_raw.items():
             kk = k if str(k).startswith(self.prefix) else f"{self.prefix}{k}"
             pl[kk] = self._to_scalar_tensor(v, z)
@@ -134,13 +134,13 @@ def pino_physics_fn(
     *,
     grid: GridSpec,
     spec: ResidualSpec,
-    params: Optional[Dict[str, Any]] = None,
-    bc_mask: Optional[torch.Tensor] = None,
-    bc_value: Optional[torch.Tensor] = None,
-    ic_mask: Optional[torch.Tensor] = None,
-    ic_value: Optional[torch.Tensor] = None,
-    pde_weight: Optional[torch.Tensor] = None,
-) -> Dict[str, torch.Tensor]:
+    params: dict[str, Any] | None = None,
+    bc_mask: torch.Tensor | None = None,
+    bc_value: torch.Tensor | None = None,
+    ic_mask: torch.Tensor | None = None,
+    ic_value: torch.Tensor | None = None,
+    pde_weight: torch.Tensor | None = None,
+) -> dict[str, torch.Tensor]:
     """
     Generic PINO physics loss:
       - computes derivatives on grid (FFT/FD)
@@ -212,14 +212,14 @@ def compute_derivatives(
     grid: GridSpec,
     orders: Sequence[int] = (1, 2),
     method: DerivMethod = "spectral",
-) -> Dict[Tuple[int, int], torch.Tensor]:
+) -> dict[tuple[int, int], torch.Tensor]:
     """
     Retorna derivadas por eixo e ordem:
       key = (axis_index, order)
     onde axis_index é o índice dentro de grid.dims/grid.L.
     """
-    out: Dict[Tuple[int, int], torch.Tensor] = {}
-    for ax_i, (dim, L) in enumerate(zip(grid.dims, grid.L)):
+    out: dict[tuple[int, int], torch.Tensor] = {}
+    for ax_i, (dim, L) in enumerate(zip(grid.dims, grid.L, strict=False)):
         n = u.shape[dim]
         dx = L / n
         for o in orders:

@@ -400,7 +400,10 @@ def draft_mesh_recipe(
 
 
 def _cadquery_catalog() -> list[dict[str, Any]]:
-    from pinneapple_design.geometry.gen.cadquery_gen import CadQueryRegistry, register_default_templates
+    from pinneapple_design.geometry.gen.cadquery_gen import (
+        CadQueryRegistry,
+        register_default_templates,
+    )
 
     reg = register_default_templates(CadQueryRegistry())
     return [
@@ -504,7 +507,9 @@ def build_recipe(result: CadRecipeResult):
         if result.name is None:
             raise ValueError("result.name is None -- the LLM judged nothing fit; nothing to build.")
         from pinneapple_design.geometry.gen.cadquery_gen import (
-            CadQueryRegistry, ParametricCadSpec, register_default_templates,
+            CadQueryRegistry,
+            ParametricCadSpec,
+            register_default_templates,
         )
 
         reg = register_default_templates(CadQueryRegistry())

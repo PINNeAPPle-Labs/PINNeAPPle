@@ -1,7 +1,8 @@
-from __future__ import annotations
 """Inverse PINN for parameter and coefficient identification."""
+from __future__ import annotations
 
-from typing import Dict, List, Optional, Callable, Any, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -18,7 +19,7 @@ class _FactoryPINNAdapter(nn.Module):
       - model(*inputs) returns Tensor (B, out_dim)
       - model.inverse_params is a nn.ParameterDict with required names
     """
-    def __init__(self, core: "InversePINN", num_inputs: int):
+    def __init__(self, core: InversePINN, num_inputs: int):
         super().__init__()
         self.core = core
         self.num_inputs = int(num_inputs)
@@ -49,16 +50,16 @@ class InversePINN(PINNBase):
         self,
         in_dim: int,
         out_dim: int,
-        hidden: List[int] = (128, 128, 128, 128),
+        hidden: list[int] = (128, 128, 128, 128),
         activation: str = "tanh",
-        inverse_params: Optional[List[str]] = None,
-        initial_guesses: Optional[Dict[str, float]] = None,
+        inverse_params: list[str] | None = None,
+        initial_guesses: dict[str, float] | None = None,
     ):
         super().__init__()
         act = _act(activation)
 
         dims = [int(in_dim), *list(hidden), int(out_dim)]
-        layers: List[nn.Module] = []
+        layers: list[nn.Module] = []
         for i in range(len(dims) - 1):
             layers.append(nn.Linear(dims[i], dims[i + 1]))
             if i < len(dims) - 2:
@@ -93,13 +94,13 @@ class InversePINN(PINNBase):
         self,
         x: torch.Tensor,
         *,
-        physics_fn: Optional[Callable[..., Any]] = None,
-        physics_data: Optional[Dict[str, Any]] = None,
+        physics_fn: Callable[..., Any] | None = None,
+        physics_data: dict[str, Any] | None = None,
     ) -> PINNOutput:
         y = self.net(x)
 
         total = torch.zeros((), device=y.device, dtype=y.dtype)
-        losses: Dict[str, torch.Tensor] = {"total": total}
+        losses: dict[str, torch.Tensor] = {"total": total}
 
         if physics_fn is not None and physics_data is not None:
             pd = dict(physics_data)

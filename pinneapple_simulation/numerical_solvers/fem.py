@@ -1,12 +1,12 @@
 """Finite Element Method — problem-agnostic P1/Q1 solver."""
 from __future__ import annotations
+
 from typing import Any
 
 import torch
 
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
-
 
 # ---------------------------------------------------------------------------
 # Mesh helpers
@@ -76,8 +76,10 @@ def _elem_stiffness_scalar(xy: torch.Tensor, coeff: float = 1.0) -> torch.Tensor
         J = dN @ xy                              # (2,2)
         detJ = J[0, 0] * J[1, 1] - J[0, 1] * J[1, 0]
         Jinv = torch.zeros(2, 2, device=xy.device)
-        Jinv[0, 0] = J[1, 1]; Jinv[0, 1] = -J[0, 1]
-        Jinv[1, 0] = -J[1, 0]; Jinv[1, 1] = J[0, 0]
+        Jinv[0, 0] = J[1, 1]
+        Jinv[0, 1] = -J[0, 1]
+        Jinv[1, 0] = -J[1, 0]
+        Jinv[1, 1] = J[0, 0]
         Jinv = Jinv / detJ
         B = Jinv @ dN  # (2,4)  physical gradients
         Ke = Ke + coeff * detJ * (B.T @ B)
@@ -490,7 +492,8 @@ def _boundary_dofs_rect(nodes: torch.Tensor, bounds: dict[str, tuple[float, floa
     """Return dict of edge → node indices for rectangular domain."""
     x0, x1 = bounds.get("x", (0.0, 1.0))
     y0, y1 = bounds.get("y", (0.0, 1.0))
-    x = nodes[:, 0]; y = nodes[:, 1]
+    x = nodes[:, 0]
+    y = nodes[:, 1]
     return {
         "left":   torch.where(torch.abs(x - x0) < tol)[0],
         "right":  torch.where(torch.abs(x - x1) < tol)[0],
@@ -627,7 +630,7 @@ class FEMSolver(SolverBase):
         # an axisymmetric spec keys its domain ("r", "z"); this solver's grid is (x, y) = (r, z)
         bounds = _meridional_bounds(dict(spec.domain_bounds)) if axisymmetric else dict(spec.domain_bounds)
         params = dict(spec.pde.params)
-        conditions = spec.conditions
+        _conditions = spec.conditions
 
         nodes, elems = _make_structured_mesh(self.nx, self.ny, bounds)
         edge_map = _boundary_dofs_rect(nodes, bounds)

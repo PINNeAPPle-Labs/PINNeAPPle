@@ -55,9 +55,9 @@ Custom controller injection (PINN-in-the-loop)
 ...     robot.control_dofs_position(pinn_policy(step_idx))
 >>> runner = GenesisRunner(cfg, controller_fn=ctrl)
 """
-from .scene_builder import GenesisConfig, EntitySpec, build_scene
-from .runner import GenesisRunner
 from .adapter import genesis_traj_to_upd, genesis_trajs_to_upd
+from .runner import GenesisRunner
+from .scene_builder import EntitySpec, GenesisConfig, build_scene
 
 __all__ = [
     "GenesisConfig",

@@ -4,10 +4,11 @@ Includes one-step RC-regularized comparison and an optional continuous-time
 lumped ODE PINN. Neither model solves a spatial PDE. Source: Zenodo 21157950.
 """
 from __future__ import annotations
+
 import hashlib
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -96,7 +97,7 @@ def train_network(x, y, split, prior, physics, epochs, seed, device, return_pred
     best_state = None
     stale = 0
     hist = []
-    for epoch in range(epochs):
+    for epoch in range(epochs):  # noqa: B007 - the count is read after the loop, in the return
         net.train()
         opt.zero_grad(set_to_none=True)
         estimate = evaluate(xt[ti])
@@ -164,7 +165,7 @@ class KITRealThermal(Experiment):
         split = chronological(len(y))
         with ctx.stage("calibrated_numerical_rc"):
             coefficients, rc = rc_baseline(x, y, split["train"])
-        ctx.output("rc_coefficients", dict(zip(("a_step","b_kw","c_step"), map(float, coefficients))))
+        ctx.output("rc_coefficients", dict(zip(("a_step","b_kw","c_step"), map(float, coefficients), strict=False)))
         predictions = {"rc": rc}
         history = {}
         timing = {}

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, Optional, Sequence
 
 import numpy as np
 
@@ -38,7 +38,7 @@ def mean_interval_width(y_lo: np.ndarray, y_hi: np.ndarray) -> float:
 class ProbabilisticMetrics:
     quantiles: Sequence[float] = (0.1, 0.5, 0.9)
 
-    def compute(self, *, y_pred: np.ndarray, y_true: np.ndarray) -> Dict[str, float]:
+    def compute(self, *, y_pred: np.ndarray, y_true: np.ndarray) -> dict[str, float]:
         """Compute pinball loss per quantile and basic interval metrics."""
         yp = np.asarray(y_pred, dtype=float)
         yt = np.asarray(y_true, dtype=float)
@@ -50,7 +50,7 @@ class ProbabilisticMetrics:
         if yp.ndim != 3:
             raise ValueError(f"Expected y_pred with 3 dims after normalization, got {yp.shape}")
 
-        out: Dict[str, float] = {}
+        out: dict[str, float] = {}
         qs = list(self.quantiles)
 
         for qi, q in enumerate(qs):
@@ -79,7 +79,7 @@ def pit_gaussian(mu, sigma, y) -> np.ndarray:
     return norm.cdf((y - mu) / np.maximum(sigma, 1e-12))
 
 
-def pit_ensemble(samples, y, rng: Optional[np.random.Generator] = None) -> np.ndarray:
+def pit_ensemble(samples, y, rng: np.random.Generator | None = None) -> np.ndarray:
     """Randomised PIT of an ensemble (members on axis 0): ties and the discreteness of the empirical CDF are
     broken uniformly at random, so a calibrated ensemble gives exactly uniform values."""
     rng = rng or np.random.default_rng(0)
@@ -91,7 +91,7 @@ def pit_ensemble(samples, y, rng: Optional[np.random.Generator] = None) -> np.nd
     return (below + rng.random(below.shape) * (equal + 1)) / (m + 1)
 
 
-def pit_histogram(pit, n_bins: int = 10) -> Dict[str, object]:
+def pit_histogram(pit, n_bins: int = 10) -> dict[str, object]:
     """Relative frequencies of the PIT in ``n_bins`` equal bins and their mean absolute deviation from 1 / n_bins
     (0 for a perfectly flat histogram), divided by 1 / n_bins."""
     u = np.asarray(pit, dtype=float).ravel()

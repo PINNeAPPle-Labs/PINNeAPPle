@@ -41,9 +41,9 @@ Quick start
 """
 from __future__ import annotations
 
-from .video_piv import piv_velocity_field, piv_velocity_sequence
-from .image_geometry import extract_boundary_points, estimate_bounding_circle
 from .audio_modal import extract_dominant_frequencies
+from .image_geometry import estimate_bounding_circle, extract_boundary_points
+from .video_piv import piv_velocity_field, piv_velocity_sequence
 
 __all__ = [
     "piv_velocity_field",

@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """Arena backend that trains any model registered in ``pinneapple_models``.
 
 This backend is meant to be the "multi-model" workhorse for Arena:
@@ -9,6 +7,7 @@ This backend is meant to be the "multi-model" workhorse for Arena:
   - trains with pinneapple_train.Trainer (optionally DDP)
   - exports predictions for later comparison
 """
+from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,20 +16,17 @@ from typing import Any
 import numpy as np
 import torch
 
+from pinneapple_neural.architectures.adapters import select_adapter
+from pinneapple_neural.architectures.register_all import register_all
+from pinneapple_neural.architectures.registry import ModelRegistry
+from pinneapple_neural.trainer.losses import build_loss
+from pinneapple_neural.trainer.trainer import TrainConfig, Trainer
+from pinneapple_physics.pinn_solver.compiler.compile import compile_problem
+from pinneapple_physics.pinn_solver.compiler.dataset import SingleBatchDataset, dict_collate
+from pinneapple_physics.pinn_solver.compiler.loss import LossWeights
 from pinneapple_tools.benchmark_suite.bundle.loader import BundleData
 from pinneapple_tools.benchmark_suite.pipeline.dataset_builder import build_from_bundle
 from pinneapple_tools.benchmark_suite.registry import register_backend
-
-from pinneapple_neural.architectures.register_all import register_all
-from pinneapple_neural.architectures.registry import ModelRegistry
-from pinneapple_neural.architectures.adapters import select_adapter
-
-from pinneapple_physics.pinn_solver.compiler.compile import compile_problem
-from pinneapple_physics.pinn_solver.compiler.loss import LossWeights
-from pinneapple_physics.pinn_solver.compiler.dataset import SingleBatchDataset, dict_collate
-
-from pinneapple_neural.trainer.trainer import Trainer, TrainConfig
-from pinneapple_neural.trainer.losses import build_loss
 
 
 @dataclass

@@ -1,2 +1,3 @@
-from .naive import NaiveForecaster, SeasonalNaiveForecaster, DriftForecaster
+from .naive import DriftForecaster, NaiveForecaster, SeasonalNaiveForecaster
+
 __all__ = ["NaiveForecaster", "SeasonalNaiveForecaster", "DriftForecaster"]

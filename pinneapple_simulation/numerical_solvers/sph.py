@@ -14,8 +14,8 @@ import torch
 
 from .base import SolverBase, SolverOutput
 from .neighbors import build_neighbor_list
-from .sph_boundaries import BoxBoundary, wall_repulsion_force
 from .registry import SolverRegistry
+from .sph_boundaries import BoxBoundary, wall_repulsion_force
 
 
 def _poly6(r: torch.Tensor, h: float, dim: int = 3) -> torch.Tensor:

@@ -173,8 +173,10 @@ def _numerical_jacobian(rhs_fn: Callable[[Array, Array], Array], t: Array, y: Ar
     J = np.zeros((n_pts, n_out, n_out))
     for j in range(n_out):
         h = rel_eps * np.maximum(1.0, np.abs(y[:, j]))
-        y_plus = y.copy();  y_plus[:, j] += h
-        y_minus = y.copy(); y_minus[:, j] -= h
+        y_plus = y.copy()
+        y_plus[:, j] += h
+        y_minus = y.copy()
+        y_minus[:, j] -= h
         f_plus = rhs_fn(t, y_plus)
         f_minus = rhs_fn(t, y_minus)
         J[:, :, j] = (f_plus - f_minus) / (2.0 * h)[:, None]

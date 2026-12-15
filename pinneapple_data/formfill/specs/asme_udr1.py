@@ -15,8 +15,6 @@ The blank form itself is ASME's copyrighted document and is not shipped here: us
 """
 from __future__ import annotations
 
-from typing import Dict, List
-
 from ..spec import Field, FormSpec, TableSpec
 
 __all__ = ["SPEC", "FIELDS", "FIELD_BY_KEY", "SECTIONS", "NOZZLE_COLUMNS", "NOZZLE_PDF_ROWS"]
@@ -39,7 +37,7 @@ SECTIONS = ["General", "Operating conditions", "Design conditions", "Corrosion a
 _OP_CASE1 = {"pmax": (r"(?:max(?:imum)? )?operating pressure", r"internal pressure"),
              "tmax": (r"(?:max(?:imum)? )?operating temperature", r"temperature,? max(?:imum)?\s*/\s*min(?:imum)?")}
 
-FIELDS: List[Field] = [
+FIELDS: list[Field] = [
     # ---------------------------------------------------------------- general
     _f("owner", "Owner", "General", pdf="Owner", patterns=(r"owner", r"end[- ]user", r"client"), required=True,
        source_hint="client specification"),
@@ -290,7 +288,7 @@ FIELDS: List[Field] = [
 
 # Nozzle schedule: 12 rows (6 in the left half of the table, 6 in the right half).
 NOZZLE_COLUMNS = ("description", "number", "size", "flange_type", "class")
-NOZZLE_PDF_ROWS: List[Dict[str, str]] = [
+NOZZLE_PDF_ROWS: list[dict[str, str]] = [
     {"description": f"DescriptionRow{r}{s}", "number": f"Number RequiredRow{r}{s}", "size": f"SizeRow{r}{s}",
      "flange_type": f"Flange T ypeRow{r}{s}", "class": f"ClassRow{r}{s}"}
     for s in ("", "_2") for r in range(1, 7)
@@ -322,4 +320,4 @@ SPEC = FormSpec(
                 "Pressure Vessels: service, operating and design conditions, MDMT, corrosion allowances, loadings, "
                 "materials, nozzles, joint types and examination.")
 FIELDS = SPEC.fields
-FIELD_BY_KEY: Dict[str, Field] = SPEC.by_key
+FIELD_BY_KEY: dict[str, Field] = SPEC.by_key

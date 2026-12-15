@@ -1,7 +1,6 @@
 """Agent system prompts for extract, reproduce, and verify."""
 from __future__ import annotations
 
-
 EXTRACT_SYSTEM = """
 You are a research-to-spec extraction agent specialized in Physics AI / PINNs.
 Your job: read the provided knowledge snippets (papers + repos) and extract a set of high-quality,

@@ -5,11 +5,10 @@ They are preflight gates and must not be described as physical validation.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence
-import math
 
-from .pipeline_assurance import Artifact, Check, Status, STAGES
+from .pipeline_assurance import STAGES, Artifact, Check, Status
 
 
 @dataclass(frozen=True)

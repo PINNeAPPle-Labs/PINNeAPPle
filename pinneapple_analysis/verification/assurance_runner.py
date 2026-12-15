@@ -5,8 +5,8 @@ claim that a solver or physical model has been independently validated.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import Sequence
 
 from .artifact_contracts import check_artifact_metadata, check_lineage_compatibility
 from .assurance_policy import RequiredCheck, evaluate_gate

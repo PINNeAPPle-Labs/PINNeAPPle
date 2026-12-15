@@ -1,4 +1,3 @@
-from __future__ import annotations
 """Registry for Group B neural architectures.
 
 Covers:
@@ -9,16 +8,16 @@ Covers:
 
 Note: MeshGraphNet is registered under the "graphnn" family in graphnn/registry.py.
 """
+from __future__ import annotations
 
 from dataclasses import dataclass
 
 import torch.nn as nn
 
-from .siren import SIREN
-from .modified_mlp import ModifiedMLP
-from .hash_grid import HashGridMLP
 from .afno import AFNO
-
+from .hash_grid import HashGridMLP
+from .modified_mlp import ModifiedMLP
+from .siren import SIREN
 
 _REGISTRY: dict[str, type[nn.Module]] = {
     # --- SIREN -----------------------------------------------------------

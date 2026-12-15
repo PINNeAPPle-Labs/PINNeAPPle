@@ -1,7 +1,9 @@
 """JSON entity manifests; executable handlers are deliberately not serialized."""
 import json
 from pathlib import Path
-from .entities import PhysicsEntity, EntityRef, PhysicsRegistry
+
+from .entities import EntityRef, PhysicsEntity, PhysicsRegistry
+
 
 def save_registry(registry, path):
     rows=[{"entity":e.describe(),"fingerprint":e.fingerprint()} for e in registry.search()]

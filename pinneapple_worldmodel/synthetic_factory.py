@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Physics Synthetic Data Factory for Physical AI.
 
 End-to-end 9-stage pipeline that generates multimodal datasets for training
@@ -88,21 +87,23 @@ from typing import Any
 import numpy as np
 import torch
 
-# ── Existing PINNeAPPle modules ──────────────────────────────────────────────
-from .simulator import PhysicsSimulator
+from .camera_system import CameraSystem, MultiCameraArray
+from .dataset_packager import DatasetPackager, PackagedSample, PackagerConfig
+from .photorealistic_enhancer import EnhancerConfig, PhotorealisticEnhancer
+from .physics_renderer import PhysicsRenderer, RendererConfig, RenderResult
+from .physics_solver_bridge import (
+    GroundTruthPackager,
+    PhysicsSolverBridge,
+    SolverBridgeConfig,
+)
+from .reality_randomizer import RandomizerConfig, RealityRandomizer
 
 # ── New factory modules ──────────────────────────────────────────────────────
 from .scenario_generator import ScenarioGenerator, ScenarioSpec
-from .physics_renderer   import PhysicsRenderer, RendererConfig, RenderResult
-from .camera_system      import CameraSystem, MultiCameraArray
-from .reality_randomizer import RealityRandomizer, RandomizerConfig
-from .photorealistic_enhancer import PhotorealisticEnhancer, EnhancerConfig
-from .dataset_packager       import DatasetPackager, PackagerConfig, PackagedSample
-from .training_hooks         import TrainingHooks
-from .physics_solver_bridge  import (
-    PhysicsSolverBridge, SolverBridgeConfig, GroundTruthPackager,
-)
 
+# ── Existing PINNeAPPle modules ──────────────────────────────────────────────
+from .simulator import PhysicsSimulator
+from .training_hooks import TrainingHooks
 
 # ---------------------------------------------------------------------------
 # Configuration

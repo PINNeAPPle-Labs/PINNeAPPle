@@ -5,6 +5,7 @@ originate from recorded solver/measurement artifacts for deployment approval.
 """
 import numpy as np
 
+
 def array(x):
     a = np.asarray(x, dtype=float)
     if not a.size or not np.all(np.isfinite(a)):

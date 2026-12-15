@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Stage 6 — Reality Randomizer.
 
 Reduces the sim-to-real gap by adding controlled variability to the rendered
@@ -25,7 +24,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -312,8 +310,9 @@ def _barrel_distort(f: np.ndarray, k: float) -> np.ndarray:
 def _jpeg_round_trip(f: np.ndarray, quality: int) -> np.ndarray:
     """Encode to JPEG and decode back (simulate compression artifacts)."""
     try:
-        import imageio
         import io
+
+        import imageio
         img_u8 = (f * 255).clip(0, 255).astype(np.uint8)
         buf = io.BytesIO()
         imageio.v2.imwrite(buf, img_u8, format="JPEG", quality=quality)

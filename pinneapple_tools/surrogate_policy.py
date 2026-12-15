@@ -15,8 +15,9 @@ from __future__ import annotations
 import json
 import os
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Optional
+from typing import Any
 
 
 @dataclass
@@ -24,7 +25,7 @@ class SurrogatePolicyResult:
     problem_id: str
     needs_model: bool
     reason: str
-    measured_s: Optional[float] = None
+    measured_s: float | None = None
 
 
 class SurrogatePolicy:
@@ -32,7 +33,7 @@ class SurrogatePolicy:
         self.cache_path = cache_path
         self.slow_threshold_s = slow_threshold_s
         os.makedirs(os.path.dirname(os.path.abspath(cache_path)) or ".", exist_ok=True)
-        self._cache: Dict[str, float] = {}
+        self._cache: dict[str, float] = {}
         if os.path.exists(cache_path):
             with open(cache_path) as f:
                 self._cache = json.load(f)
@@ -58,7 +59,7 @@ class SurrogatePolicy:
         self,
         problem_id: str,
         *,
-        run_once: Optional[Callable[[], Any]] = None,
+        run_once: Callable[[], Any] | None = None,
         has_direct_solver: bool = True,
         assumed_expensive_geometry: bool = False,
     ) -> SurrogatePolicyResult:
@@ -83,7 +84,7 @@ class SurrogatePolicy:
             return SurrogatePolicyResult(problem_id, True, "measured_slow", measured_s=measured)
         return SurrogatePolicyResult(problem_id, False, "measured_fast", measured_s=measured)
 
-    def recommend_architecture(self, result: SurrogatePolicyResult, *, n_observations: int = 0) -> Optional[str]:
+    def recommend_architecture(self, result: SurrogatePolicyResult, *, n_observations: int = 0) -> str | None:
         """A small, honest heuristic — not a learned recommender. Returns
         ``None`` if no model is needed at all."""
         if not result.needs_model:

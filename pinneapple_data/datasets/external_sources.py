@@ -360,7 +360,7 @@ def _load_nasa_exoplanets() -> dict[str, np.ndarray]:
     out_keys = ["orbital_period_days", "radius_earth", "mass_earth",
                 "eq_temp_K", "star_teff_K", "star_radius_sun", "star_mass_sun"]
     result = {}
-    for src, dst in zip(keys, out_keys):
+    for src, dst in zip(keys, out_keys, strict=False):
         vals = [float(r.get(src) or 0.0) for r in rows]
         result[dst] = np.array(vals, dtype=np.float32)
     return result
@@ -535,7 +535,8 @@ class CopernicusClient:
         try:
             import cdsapi
             c = cdsapi.Client(quiet=True)
-            import tempfile, os as _os
+            import os as _os
+            import tempfile
             with tempfile.NamedTemporaryFile(suffix=".nc", delete=False) as f:
                 tmp = f.name
             c.retrieve("reanalysis-era5-single-levels", {

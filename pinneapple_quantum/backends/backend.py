@@ -241,8 +241,10 @@ def _pauli_z_expectation(state: torch.Tensor, qubit: int, n: int) -> torch.Tenso
     shape = [2] * n
     probs = state.abs() ** 2
     probs = probs.reshape(shape)
-    idx0 = [slice(None)] * n; idx0[qubit] = 0
-    idx1 = [slice(None)] * n; idx1[qubit] = 1
+    idx0 = [slice(None)] * n
+    idx0[qubit] = 0
+    idx1 = [slice(None)] * n
+    idx1[qubit] = 1
     return (probs[tuple(idx0)] - probs[tuple(idx1)]).sum()
 
 

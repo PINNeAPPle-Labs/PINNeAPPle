@@ -16,8 +16,8 @@ policy with no breach (or, if none, the one with the least breach).
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
-from typing import Dict, List, Optional, Sequence
 
 from .forecast import ZoneForecast
 
@@ -49,26 +49,26 @@ class ZoneState:
 class Policy:
     id: str
     name: str
-    schedule: List[dict]
+    schedule: list[dict]
     stops: int = 0
     zones_served: int = 0
     downtime_hours: float = 0.0
     breach: float = 0.0
     cost: float = 0.0
-    window: Optional[float] = None
+    window: float | None = None
 
 
 @dataclass
 class OptimizationResult:
     cfg: OptimizerConfig
-    zones: List[ZoneState]
-    policies: List[Policy]
-    recommended: Optional[Policy]
-    baseline: Optional[Policy]
-    notes: List[str] = field(default_factory=list)
+    zones: list[ZoneState]
+    policies: list[Policy]
+    recommended: Policy | None
+    baseline: Policy | None
+    notes: list[str] = field(default_factory=list)
 
 
-def prepare(zones: Sequence[ZoneForecast], cfg: OptimizerConfig) -> List[ZoneState]:
+def prepare(zones: Sequence[ZoneForecast], cfg: OptimizerConfig) -> list[ZoneState]:
     out = []
     for z in zones:
         if not math.isfinite(z.min_remaining) or not z.rate > 0:
@@ -96,7 +96,7 @@ def simulate(zs: Sequence[ZoneState], stops: Sequence[dict], cfg: OptimizerConfi
     return dict(stops=len(ordered), zones_served=served, downtime_hours=hours, breach=breach, cost=cost)
 
 
-def fixed_policy(zs, cfg) -> List[dict]:
+def fixed_policy(zs, cfg) -> list[dict]:
     out, t = [], cfg.fixed_interval
     while t < cfg.horizon:
         out.append({"t": t, "zones": [z.zone for z in zs]})
@@ -104,9 +104,9 @@ def fixed_policy(zs, cfg) -> List[dict]:
     return out
 
 
-def predictive_policy(zs, cfg, window: float) -> List[dict]:
+def predictive_policy(zs, cfg, window: float) -> list[dict]:
     st = [replace(z) for z in zs]
-    stops: List[dict] = []
+    stops: list[dict] = []
     for _ in range(500):
         nxt = min(st, key=lambda z: z.deadline)
         t = max(0.0, nxt.deadline - cfg.safety_margin)
@@ -120,7 +120,7 @@ def predictive_policy(zs, cfg, window: float) -> List[dict]:
     return stops
 
 
-def optimize(forecasts: Dict[str, ZoneForecast] | Sequence[ZoneForecast], cfg: Optional[OptimizerConfig] = None) -> OptimizationResult:
+def optimize(forecasts: dict[str, ZoneForecast] | Sequence[ZoneForecast], cfg: OptimizerConfig | None = None) -> OptimizationResult:
     cfg = cfg or OptimizerConfig()
     zf = list(forecasts.values()) if isinstance(forecasts, dict) else list(forecasts)
     zs = prepare(zf, cfg)
@@ -149,7 +149,7 @@ def optimize(forecasts: Dict[str, ZoneForecast] | Sequence[ZoneForecast], cfg: O
     return res
 
 
-def explain(res: OptimizationResult) -> List[dict]:
+def explain(res: OptimizationResult) -> list[dict]:
     rec = res.recommended
     if rec is None:
         return []

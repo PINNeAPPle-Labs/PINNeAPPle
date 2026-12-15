@@ -131,7 +131,7 @@ def assess_steady(log: dict[str, Any], targets: dict[str, Any] | None) -> dict[s
         elif falling:
             status = "still_falling"
             need = []
-            for f, v in out["fields"].items():
+            for _f, v in out["fields"].items():
                 if v["target"] and not v["met"] and v["slope_per_100_it"] < 0:
                     need.append((math.log10(v["target"] / v["final"]) / v["slope_per_100_it"]) * 100)
             reasons.append("Residuals are still decreasing at the end of the run "

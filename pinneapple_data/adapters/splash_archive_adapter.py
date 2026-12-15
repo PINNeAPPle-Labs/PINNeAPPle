@@ -27,13 +27,12 @@ volumes for a structured single-block mesh -- none of which
 """
 from __future__ import annotations
 
-import io
 import json
 import os
 import re
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -71,7 +70,7 @@ class SplashMesh:
     bounds_max: np.ndarray  # (3,)
 
 
-def _from_geometry(geo: "_mesh_reader.MeshGeometry") -> SplashMesh:
+def _from_geometry(geo: _mesh_reader.MeshGeometry) -> SplashMesh:
     return SplashMesh(
         n_cells=geo.nodes.shape[0],
         n_points=geo.n_points,
@@ -119,16 +118,16 @@ def load_mesh_cache(path: str) -> SplashMesh:
 @dataclass
 class FieldSnapshot:
     time: float
-    fields: Dict[str, np.ndarray]  # name -> (n_cells,) or (n_cells, k)
+    fields: dict[str, np.ndarray]  # name -> (n_cells,) or (n_cells, k)
 
 
 @dataclass
 class SplashCase:
     path: str
     mesh: SplashMesh
-    time_dirs: List[str] = field(default_factory=list)
-    transport: Dict[str, float] = field(default_factory=dict)
-    meta: Dict[str, object] = field(default_factory=dict)
+    time_dirs: list[str] = field(default_factory=list)
+    transport: dict[str, float] = field(default_factory=dict)
+    meta: dict[str, object] = field(default_factory=dict)
 
     @property
     def n_cells(self) -> int:
@@ -153,7 +152,7 @@ class SplashCase:
             raise ValueError(f"{member}: field has {arr.shape[0]} cells, mesh has {self.n_cells}")
         return arr
 
-    def available_fields(self, time_dir: str) -> List[str]:
+    def available_fields(self, time_dir: str) -> list[str]:
         with self._open() as zf:
             prefix = f"{time_dir}/"
             out = []
@@ -173,8 +172,8 @@ class SplashCase:
 
     def build_point_cloud(
         self, times: Sequence[str], fields: Sequence[str],
-        max_points_per_time: Optional[int] = None, seed: int = 0,
-    ) -> Dict[str, np.ndarray]:
+        max_points_per_time: int | None = None, seed: int = 0,
+    ) -> dict[str, np.ndarray]:
         """Concatenate cell-center coordinates + requested fields across
         several time directories into flat training arrays.
 
@@ -185,7 +184,7 @@ class SplashCase:
         """
         rng = np.random.default_rng(seed)
         xyzt_parts, delta_parts = [], []
-        field_parts: Dict[str, List[np.ndarray]] = {f: [] for f in fields}
+        field_parts: dict[str, list[np.ndarray]] = {f: [] for f in fields}
 
         for t in times:
             snap = self.read_snapshot(t, fields)
@@ -203,7 +202,7 @@ class SplashCase:
                 if name in snap.fields:
                     field_parts[name].append(snap.fields[name][idx])
 
-        out: Dict[str, np.ndarray] = {
+        out: dict[str, np.ndarray] = {
             "xyzt": np.concatenate(xyzt_parts, axis=0),
             "delta": np.concatenate(delta_parts, axis=0),
         }
@@ -212,7 +211,7 @@ class SplashCase:
                 out[name] = np.concatenate(parts, axis=0)
         return out
 
-    def read_dense_volume(self, time_dir: str, field: str, comp: Optional[int], nx: int, ny: int, nz: int) -> np.ndarray:
+    def read_dense_volume(self, time_dir: str, field: str, comp: int | None, nx: int, ny: int, nz: int) -> np.ndarray:
         """Read one field (optionally one vector component) at one time
         directory and reshape to a dense (nz, ny, nx) volume. Only valid
         for a structured single hex block (blockMesh, x fastest / y next /
@@ -233,7 +232,7 @@ def _read_text_member(zf: zipfile.ZipFile, name: str) -> str:
         return fh.read().decode("utf-8", errors="replace")
 
 
-def _parse_transport_properties(text: str) -> Dict[str, float]:
+def _parse_transport_properties(text: str) -> dict[str, float]:
     out = {}
     m = re.search(r"\bnu\s+([-\d.eE+]+)\s*;", text)
     if m:
@@ -241,7 +240,7 @@ def _parse_transport_properties(text: str) -> Dict[str, float]:
     return out
 
 
-def open_case(path: str, mesh_cache_dir: Optional[str] = None) -> SplashCase:
+def open_case(path: str, mesh_cache_dir: str | None = None) -> SplashCase:
     """Open a ``.splash`` file, reconstructing (or loading a cached) mesh."""
     cache_path = None
     if mesh_cache_dir is not None:
@@ -280,10 +279,10 @@ def open_case(path: str, mesh_cache_dir: Optional[str] = None) -> SplashCase:
 
 def load_dense_volumes(
     splash_path: str,
-    field_components: Sequence[Tuple[str, Optional[int]]],
+    field_components: Sequence[tuple[str, int | None]],
     nx: int, ny: int, nz: int,
-    *, mesh_cache_dir: Optional[str] = None,
-) -> Tuple[np.ndarray, List[float]]:
+    *, mesh_cache_dir: str | None = None,
+) -> tuple[np.ndarray, list[float]]:
     """Load every time directory of a ``.splash`` archive as a dense
     volume time series, for a structured single hex block mesh.
 

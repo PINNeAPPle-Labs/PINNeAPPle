@@ -5,19 +5,19 @@ Re-exports from pinneapple_neural.trainer so that legacy code importing
 
 All new code should import directly from ``pinneapple_neural.trainer``.
 """
-from pinneapple_neural.trainer.trainer import (
-    Trainer,
-    TrainConfig,
-)
 from pinneapple_neural.trainer.callbacks import (
     EarlyStopping,
     ModelCheckpoint,
 )
 from pinneapple_neural.trainer.metrics import (
-    Metrics,
     Metric,
     MetricBundle,
+    Metrics,
     default_metrics,
+)
+from pinneapple_neural.trainer.trainer import (
+    TrainConfig,
+    Trainer,
 )
 
 try:

@@ -1,10 +1,12 @@
 """Fail-closed numerical and experimental evidence gates for 3D mechanics."""
 from __future__ import annotations
+
 import hashlib
-import json
 import math
 from pathlib import Path
+
 import numpy as np
+
 from .surrogate_gates import SurrogateGateReport, SurrogateGateResult
 
 
@@ -28,7 +30,7 @@ def mesh_convergence(solve, sizes, *, tolerance):
     This checks successive QoI changes, not a rigorous continuum error bound.
     """
     sizes = tuple(float(h) for h in sizes)
-    if len(sizes)<3 or any(not math.isfinite(h) or h<=0 for h in sizes) or any(a<=b for a,b in zip(sizes,sizes[1:])):
+    if len(sizes)<3 or any(not math.isfinite(h) or h<=0 for h in sizes) or any(a<=b for a,b in zip(sizes,sizes[1:], strict=False)):
         raise ValueError("At least three strictly decreasing mesh sizes required")
     if not math.isfinite(tolerance) or tolerance<=0:
         raise ValueError("Positive tolerance required")
@@ -41,7 +43,7 @@ def mesh_convergence(solve, sizes, *, tolerance):
         if runs and q.shape != runs[-1].shape:
             raise ValueError("QoI shape changed")
         runs.append(q)
-    changes = [float(np.max(np.abs(a-b)/np.maximum(np.abs(b),1e-12))) for a,b in zip(runs,runs[1:])]
+    changes = [float(np.max(np.abs(a-b)/np.maximum(np.abs(b),1e-12))) for a,b in zip(runs,runs[1:], strict=False)]
     return {"sizes":sizes,"qois":[q.tolist() for q in runs],"changes":changes,
             "passed":all(x<=tolerance for x in changes[-2:]),"tolerance":tolerance}
 
@@ -78,7 +80,7 @@ def qualify_cases(train_ids, calibration, holdout, *, displacement_tol, stress_t
         errors=np.asarray([r[field] for r in holdout],dtype=float)
         if not np.isfinite(errors).all() or (errors<0).any():
             raise ValueError("Invalid holdout errors")
-        for r,e in zip(holdout,errors):
+        for r,e in zip(holdout,errors, strict=False):
             report.results.append(SurrogateGateResult(r["case_id"]+"/"+field,bool(e<=tol),float(e),tol))
         coverage=float(np.mean(errors<=radius))
         report.results.append(SurrogateGateResult("coverage/"+field,coverage>=min_coverage,coverage,min_coverage))

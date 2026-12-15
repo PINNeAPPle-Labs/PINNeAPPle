@@ -5,8 +5,9 @@ Containers are not a substitute for a hardened VM for hostile workloads.
 import re
 import subprocess
 import tempfile
-from pathlib import Path
 import uuid
+from pathlib import Path
+
 
 def run_script(source, destination, *, image, runtime="docker", timeout=90):
     if runtime not in ("docker","podman"):
@@ -29,7 +30,7 @@ def run_script(source, destination, *, image, runtime="docker", timeout=90):
              "--workdir","/tmp","--entrypoint","python",image,"-I","-c","import time; time.sleep(3600)"]
         try:
             # Script must write /tmp/result.step. No writable host mounts.
-            with open(Path(tmp)/"log","wb") as log:
+            with open(Path(tmp)/"log","wb") as _log:
                 # Docker logging disabled; discard untrusted stdout/stderr.
                 subprocess.run(cmd[:2]+["-d","--log-driver=none"]+cmd[2:],stdout=subprocess.DEVNULL,
                                stderr=subprocess.DEVNULL,timeout=timeout,check=True)

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Stage 9 — Model Training Layer.
 
 Provides training-ready dataset loaders and model interfaces for the four
@@ -31,7 +30,6 @@ from typing import Any
 import numpy as np
 import torch
 from torch.utils.data import DataLoader, Dataset
-
 
 # ---------------------------------------------------------------------------
 # Manifest loader

@@ -4,10 +4,10 @@ A passing subset of checks must never be presented as proof of physical validity
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
-from typing import Sequence
+from collections.abc import Sequence
+from dataclasses import dataclass
 
-from .pipeline_assurance import Check, Status, STAGES
+from .pipeline_assurance import STAGES, Check, Status
 
 
 @dataclass(frozen=True)

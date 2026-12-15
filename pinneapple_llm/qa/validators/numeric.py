@@ -7,8 +7,6 @@ code that produced it compiles and runs.
 """
 from __future__ import annotations
 
-from typing import List
-
 import numpy as np
 
 from ..report import Finding, Status
@@ -22,7 +20,7 @@ def check_numeric(ctx: ValidationContext) -> ValidatorResult:
     if not ctx.fields:
         return not_applicable(_NAME, "artifact supplied no numeric fields")
 
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     evidence = {"fields": {}, "checked": 0}
     n_times = len(ctx.times) if ctx.times is not None else None
     vertex_counts = {name: len(v) for name, (v, _f) in ctx.meshes.items()}

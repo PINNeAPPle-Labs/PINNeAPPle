@@ -1,5 +1,6 @@
-from __future__ import annotations
 """Koopman operator for linearized dynamics in lifted space."""
+from __future__ import annotations
+
 from typing import Literal
 
 import torch

@@ -1,9 +1,10 @@
 """CadQuery-based geometry synthesis: parametric templates and STL-driven variants."""
 from __future__ import annotations
 
-from typing import Any
-from collections.abc import Callable
 import math
+from collections.abc import Callable
+from typing import Any
+
 import numpy as np
 import torch
 
@@ -237,7 +238,7 @@ class ParametricCadQuerySynthGenerator:
         dtype = getattr(torch, self.cfg.dtype)
 
         samples = []
-        for i in range(int(n_variants)):
+        for _i in range(int(n_variants)):
             params = {k: float(rng.uniform(lo, hi)) for k, (lo, hi) in param_ranges.items()}
             solid = template_fn(params)
             V, F = _mesh_from_cq_solid(cq, solid, linear_deflection=tess_linear_deflection, angular_deflection=tess_angular_deflection)
@@ -392,7 +393,7 @@ class STLTemplateSynthGenerator:
         ImportError
             If trimesh is required to load paths but not available.
         """
-        tm = _try_import_trimesh()
+        _tm = _try_import_trimesh()
         mesh = self._load_mesh(mesh_or_path)
         V0, F0 = _extract_mesh_arrays(mesh)
         bb = _bbox_params(V0)
@@ -454,12 +455,13 @@ class STLTemplateSynthGenerator:
 
             return Vc + center
 
-        for i in range(int(n_variants)):
+        for _i in range(int(n_variants)):
             if cq is not None and template.lower() in ("box", "cylinder", "capsule"):
                 # infer base params from bbox
                 sx, sy, sz = bb["size"].tolist()
                 # jitter params
-                j = lambda v: float(v * rng.uniform(1.0 - param_jitter, 1.0 + param_jitter))
+                def j(v):
+                    return float(v * rng.uniform(1.0 - param_jitter, 1.0 + param_jitter))
 
                 if template.lower() == "box":
                     L, W, H = j(sx), j(sy), j(sz)

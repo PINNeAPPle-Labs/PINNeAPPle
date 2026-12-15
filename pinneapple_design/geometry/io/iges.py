@@ -30,8 +30,7 @@ from pathlib import Path
 from typing import Literal
 
 from pinneapple_design.geometry.core.mesh import MeshData
-from pinneapple_design.geometry.io.meshio_bridge import load_meshio, _require_meshio
-
+from pinneapple_design.geometry.io.meshio_bridge import _require_meshio, load_meshio
 
 IgesMeshKind = Literal["surface", "volume"]
 

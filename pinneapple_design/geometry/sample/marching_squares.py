@@ -1,6 +1,3 @@
-
-from __future__ import annotations
-
 """Boundary extraction from SDF via marching squares (matplotlib contour).
 
 This is a practical MVP:
@@ -10,6 +7,7 @@ This is a practical MVP:
 
 No extra dependencies beyond matplotlib/numpy.
 """
+from __future__ import annotations
 
 from collections.abc import Callable
 

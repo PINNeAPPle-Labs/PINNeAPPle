@@ -1,8 +1,9 @@
 """PhysicalSample validation: units, ranges, non-negativity, and monotonic coordinate checks."""
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any
 
 import torch
 
@@ -23,7 +24,7 @@ class ValidationIssue:
     """
     level: str  # "error" | "warning"
     message: str
-    field: Optional[str] = None
+    field: str | None = None
 
 
 def _is_number(x: Any) -> bool:
@@ -35,11 +36,11 @@ def validate_physical_sample(
     sample,
     *,
     units_policy: str = "warn",  # "strict"|"warn"|"off"
-    required_units: Optional[Iterable[str]] = None,
-    ranges: Optional[Dict[str, Tuple[float, float]]] = None,
-    non_negative: Optional[Iterable[str]] = None,
-    monotonic_dims: Optional[Iterable[str]] = None,  # e.g. ["pressure:z"]
-) -> List[ValidationIssue]:
+    required_units: Iterable[str] | None = None,
+    ranges: dict[str, tuple[float, float]] | None = None,
+    non_negative: Iterable[str] | None = None,
+    monotonic_dims: Iterable[str] | None = None,  # e.g. ["pressure:z"]
+) -> list[ValidationIssue]:
     """
     Validate a PhysicalSample and return a list of issues.
 
@@ -63,7 +64,7 @@ def validate_physical_sample(
     List[ValidationIssue]
         List of validation issues found.
     """
-    issues: List[ValidationIssue] = []
+    issues: list[ValidationIssue] = []
 
     required_units = list(required_units or [])
     ranges = dict(ranges or {})

@@ -23,8 +23,8 @@ of a bounded-acceleration point mass is a ball of radius a_max t^2 / 2 around th
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, Optional, Sequence
 
 import numpy as np
 from scipy.optimize import minimize_scalar
@@ -54,7 +54,7 @@ class BodyState:
 
 
 def encounter_feasibility(a: BodyState, b: BodyState, horizon: float, *, contact_distance: float = 0.0,
-                          n: int = 2001, refine: bool = True) -> Dict[str, object]:
+                          n: int = 2001, refine: bool = True) -> dict[str, object]:
     """Margin(t) = |c_a - c_b| - R_a - R_b - contact_distance on [0, horizon].
 
     ``possible`` is True when the margin reaches 0: the two regions can overlap, i.e. contact
@@ -108,7 +108,7 @@ def encounter_feasibility(a: BodyState, b: BodyState, horizon: float, *, contact
 
 
 def time_to_reach_region(chaser: BodyState, target_center: Sequence[float], target_radius: float = 0.0,
-                         horizon: float = 1e6) -> Optional[float]:
+                         horizon: float = 1e6) -> float | None:
     """Earliest time at which a (static) target region is inside the chaser's reachable ball."""
     tgt = BodyState(target_center, np.zeros(len(target_center)), pos_uncertainty=target_radius)
     return encounter_feasibility(chaser, tgt, horizon)["t_first"]

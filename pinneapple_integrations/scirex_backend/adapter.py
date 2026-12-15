@@ -6,12 +6,13 @@ problem-specific residual and verification before promotion.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from importlib import metadata
-import json
 from pathlib import Path
 from typing import Any
+
 import numpy as np
 
 _MODELS = {"fno": "FNO", "gino": "GINO", "transolver": "Transolver"}

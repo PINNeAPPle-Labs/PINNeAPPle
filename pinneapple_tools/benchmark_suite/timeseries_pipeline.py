@@ -30,16 +30,15 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
-from collections.abc import Sequence
 
 import numpy as np
 import torch
 import torch.nn as nn
 
 from .report import BenchmarkReport, ModelRunResult
-
 
 # ---------------------------------------------------------------------------
 # Data loading  (pinneapple_data.datasets + file-path fallbacks)
@@ -104,7 +103,13 @@ def _load_ts_data(source: str) -> tuple[np.ndarray, np.ndarray]:
 def _metric_bundle(requested: list[str]) -> tuple[Any, bool]:
     """Build a MetricBundle from requested names; second return is mape_flag."""
     from pinneapple_neural.trainer.metrics import (
-        MSE, MAE, RMSE, R2, RelL2, MaxError, MetricBundle,
+        MAE,
+        MSE,
+        R2,
+        RMSE,
+        MaxError,
+        MetricBundle,
+        RelL2,
     )
     _map = {
         "mse":         MSE(),
@@ -177,9 +182,19 @@ def _build_ts_model(name: str, n_features: int, horizon: int,
                     lookback: int) -> Any:
     """Build any time-series model via pinneapple_timeseries or ModelRegistry."""
     from pinneapple_systems.time_series.models import (
-        LSTMForecaster, GRUForecaster, TCNForecaster, NBeats, TFTForecaster,
-        MLPForecaster, RecurrentConfig, TCNConfig, NBeatsConfig, TFTConfig,
-        XGBoostForecaster, LightGBMForecaster, RandomForestForecaster,
+        GRUForecaster,
+        LightGBMForecaster,
+        LSTMForecaster,
+        MLPForecaster,
+        NBeats,
+        NBeatsConfig,
+        RandomForestForecaster,
+        RecurrentConfig,
+        TCNConfig,
+        TCNForecaster,
+        TFTConfig,
+        TFTForecaster,
+        XGBoostForecaster,
     )
 
     nl = name.lower().replace("-", "_").replace(" ", "_")
@@ -371,12 +386,14 @@ class TimeSeriesBenchmarkSpec:
             ep = [r["epoch"] for r in history]
             lo = [r["loss"] for r in history]
             ax.semilogy(ep, lo, lw=2)
-            ax.set_xlabel("Epoch"); ax.set_ylabel("MSE Loss")
+            ax.set_xlabel("Epoch")
+            ax.set_ylabel("MSE Loss")
             ax.set_title(f"{self.source} | {model_id} — Training Loss")
             ax.grid(True, alpha=0.3)
             fig.tight_layout()
             p = str(prefix) + "_loss.png"
-            fig.savefig(p, dpi=100, bbox_inches="tight"); plt.close(fig)
+            fig.savefig(p, dpi=100, bbox_inches="tight")
+            plt.close(fig)
             paths.append(p)
 
         try:
@@ -395,7 +412,8 @@ class TimeSeriesBenchmarkSpec:
             fig.suptitle(f"{self.source} | {model_id} — Forecast (feature 0)", fontsize=10)
             fig.tight_layout()
             p2 = str(prefix) + "_forecast.png"
-            fig.savefig(p2, dpi=100, bbox_inches="tight"); plt.close(fig)
+            fig.savefig(p2, dpi=100, bbox_inches="tight")
+            plt.close(fig)
             paths.append(p2)
         except Exception:
             pass
@@ -404,10 +422,11 @@ class TimeSeriesBenchmarkSpec:
 
     def run(self) -> BenchmarkReport:
         """Execute the full time-series benchmark pipeline."""
+        from torch.utils.data import DataLoader, Subset
+
         from pinneapple_neural.trainer.normalizers import StandardScaler
         from pinneapple_systems.time_series.datasets.windowed import WindowedTimeSeriesDataset
         from pinneapple_systems.time_series.spec import TimeSeriesSpec
-        from torch.utils.data import DataLoader, Subset
 
         torch.manual_seed(self.seed)
         np.random.seed(self.seed)
@@ -551,7 +570,8 @@ class TimeSeriesBenchmarkSpec:
             except Exception as exc:
                 elapsed = time.time() - t_start
                 print(f"    ERROR: {exc}")
-                import traceback; traceback.print_exc()
+                import traceback
+                traceback.print_exc()
                 report.model_results[model_name] = ModelRunResult(
                     model_id=model_name, n_params=0,
                     training_time_s=elapsed, metrics={},

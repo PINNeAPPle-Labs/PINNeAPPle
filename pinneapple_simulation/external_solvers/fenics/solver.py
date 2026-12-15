@@ -212,6 +212,6 @@ class FEniCSWorkflow:
         values = list(param_grid.values())
         results = []
         for combo in product(*values):
-            overrides = dict(zip(keys, combo))
+            overrides = dict(zip(keys, combo, strict=False))
             results.append(self.solve(overrides))
         return results

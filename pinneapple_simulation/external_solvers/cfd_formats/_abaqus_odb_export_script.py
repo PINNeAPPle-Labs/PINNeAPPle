@@ -13,7 +13,6 @@ process (``abaqus_reader.export_odb_fields``, running in a normal Python
 environment with numpy available) converts that JSON to the final
 ``.npz``.
 """
-from __future__ import print_function
 
 import json
 import sys
@@ -27,8 +26,8 @@ def main():
     frame_index = args.get("frame_index", -1)
     field_outputs = args.get("field_outputs", ["U"])
 
-    from odbAccess import openOdb
     from abaqusConstants import NODAL
+    from odbAccess import openOdb
 
     odb = openOdb(path=odb_path, readOnly=True)
     try:

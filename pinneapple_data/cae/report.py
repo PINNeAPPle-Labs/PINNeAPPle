@@ -96,7 +96,7 @@ def build(mesh: Mesh, target: str = "auto", max_regions: int = 12) -> dict[str, 
                               total_volume=float(cg["volumes"].sum()),
                               solution_directions=int(fv["dirs"].sum()),
                               patches=[{"name": n, "type": t, "faces": int(np.sum(fm.patch_of_face == i))}
-                                       for i, (n, t) in enumerate(zip(fm.patch_names, fm.patch_types))])
+                                       for i, (n, t) in enumerate(zip(fm.patch_names, fm.patch_types, strict=False))])
         for k, v in stats_src.items():
             st = _stats(v, METRICS[k]["better"])
             if k == "non_orthogonality":
@@ -182,7 +182,7 @@ def build(mesh: Mesh, target: str = "auto", max_regions: int = 12) -> dict[str, 
         centres = _fe_centres(mesh)
     if mesh.is_surface or out["summary"]["target"] == "surface":
         sc = surface_checks(mesh)
-        shell = sc.pop("shell_of_face", None)
+        _shell = sc.pop("shell_of_face", None)
         out["surface"] = sc
         for key, label, sev in (("open_edges", "open edges (holes)", "fail"),
                                 ("nonmanifold_edges", "non-manifold edges", "fail"),
@@ -305,7 +305,7 @@ def view_payload(mesh: Mesh, rep: dict[str, Any], max_tris: int = 250_000) -> di
     if mesh.dim == 3:
         fm = G.face_mesh(mesh)
         ni = fm.n_internal
-        faces = range(ni, fm.n_faces)
+        _faces = range(ni, fm.n_faces)
         offs, flat = fm.face_offsets, fm.face_nodes
         sizes = np.diff(offs)[ni:]
         tri_rows, owner = [], []

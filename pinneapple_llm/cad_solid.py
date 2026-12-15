@@ -2,8 +2,10 @@
 import ast
 import math
 
+
 def parse_python(source):
-    if len(source)>100000: raise ValueError("source too large")
+    if len(source)>100000:
+        raise ValueError("source too large")
     tree=ast.parse(source)
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.Assign):
         raise ValueError("expected one recipe assignment")
@@ -22,19 +24,26 @@ def build_step(recipe,path):
     def build(r,depth=0):
         nonlocal count
         count+=1
-        if depth>20 or count>200: raise ValueError("recipe too complex")
+        if depth>20 or count>200:
+            raise ValueError("recipe too complex")
         op=r["op"]
         if op in ("union","cut","intersect"):
             a,b=build(r["base"],depth+1),build(r["tool"],depth+1)
             s=getattr(a,op)(b)
         else:
             w=cq.Workplane("XY")
-            if op=="box": s=w.box(*[num(x) for x in r["size"]])
-            elif op=="cylinder": s=w.circle(num(r["radius"])).extrude(num(r["height"]))
-            elif op=="sphere": s=w.sphere(num(r["radius"]))
-            elif op=="extrude": s=w.polyline([tuple(map(num,p)) for p in r["points"]]).close().extrude(num(r["height"]))
-            else: raise ValueError("unsupported operation")
-        if "translate" in r: s=s.translate(tuple(map(num,r["translate"])))
+            if op=="box":
+                s=w.box(*[num(x) for x in r["size"]])
+            elif op=="cylinder":
+                s=w.circle(num(r["radius"])).extrude(num(r["height"]))
+            elif op=="sphere":
+                s=w.sphere(num(r["radius"]))
+            elif op=="extrude":
+                s=w.polyline([tuple(map(num,p)) for p in r["points"]]).close().extrude(num(r["height"]))
+            else:
+                raise ValueError("unsupported operation")
+        if "translate" in r:
+            s=s.translate(tuple(map(num,r["translate"])))
         return s
     solid=build(recipe)
     solids=solid.solids().vals()
@@ -46,7 +55,7 @@ def build_step(recipe,path):
     error=abs(sum(s.Volume() for s in reread)-volume)/volume
     if len(reread)!=len(solids) or any(not s.isValid() or s.Volume()<=0 for s in reread) or error>1e-6:
         raise ValueError("STEP roundtrip failed")
-    from pinneapple_veriphysics.check_record import CheckReport,CheckResult
+    from pinneapple_veriphysics.check_record import CheckReport, CheckResult
     checks=[CheckResult("solid_validity","pass",len(solids),1),
             CheckResult("step_volume_roundtrip","pass",error,1e-6)]
     for name in ("drawing_fidelity","engineering_constraints","meshability"):

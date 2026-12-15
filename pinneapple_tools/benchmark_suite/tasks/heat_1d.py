@@ -8,8 +8,6 @@ alpha: 0.01 (default)
 """
 from __future__ import annotations
 
-from typing import Dict, Tuple
-
 import numpy as np
 import torch
 import torch.nn as nn
@@ -38,7 +36,7 @@ class Heat1DTask(BenchmarkTaskBase):
         t = rng.uniform(0.0, 1.0, n)
         return np.stack([x, t], axis=-1).astype(np.float32)
 
-    def sample_boundary(self, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    def sample_boundary(self, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
         rng = np.random.default_rng(seed)
         n_half = n // 2
         t0 = rng.uniform(0.0, 1.0, n_half)
@@ -49,7 +47,7 @@ class Heat1DTask(BenchmarkTaskBase):
         Y_bc = np.zeros((n, 1), dtype=np.float32)
         return X_bc, Y_bc
 
-    def sample_ic(self, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    def sample_ic(self, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
         rng = np.random.default_rng(seed)
         x = rng.uniform(0.0, 1.0, n)
         t = np.zeros(n)
@@ -74,7 +72,7 @@ class Heat1DTask(BenchmarkTaskBase):
 
     # ── Evaluation ────────────────────────────────────────────────────────────
 
-    def eval_grid(self, n: int) -> Tuple[np.ndarray, np.ndarray]:
+    def eval_grid(self, n: int) -> tuple[np.ndarray, np.ndarray]:
         side = int(n ** 0.5)
         x = np.linspace(0, 1, side)
         t = np.linspace(0, 1, side)

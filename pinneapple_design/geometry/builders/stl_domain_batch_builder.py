@@ -1,15 +1,14 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
-from collections.abc import Callable
 
 import numpy as np
 import torch
 
 from pinneapple_physics.pde_environment.spec import ProblemSpec
-
 
 InsideMode = Literal["trimesh_contains", "voxel_occupancy", "bbox", "sdf"]
 SDFMode = Literal["mesh_proximity", "callable"]

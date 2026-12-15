@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """Model export utilities for pinneapple.
 
 Enables deployment of trained models to:
@@ -15,7 +16,9 @@ The export methods are also available directly on any PINNBase subclass:
 
 def export_torchscript(model, path: str, example_input=None) -> str:
     """Export any nn.Module to TorchScript."""
-    import os, torch
+    import os
+
+    import torch
     model.eval()
     if example_input is not None:
         try:
@@ -39,7 +42,9 @@ def export_onnx(
     dynamic_axes=None,
 ) -> str:
     """Export any nn.Module to ONNX."""
-    import os, torch.onnx
+    import os
+
+    import torch.onnx
     model.eval()
     os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
     _in = input_names or ["input"]
@@ -101,6 +106,7 @@ def export_csv(
         Absolute path to the written file.
     """
     import os
+
     import numpy as np
 
     # Normalise coords
@@ -160,6 +166,7 @@ def export_npz(
         Absolute path to the written file.
     """
     import os
+
     import numpy as np
 
     if isinstance(coords, (list, tuple)) and not isinstance(coords[0], (int, float)):

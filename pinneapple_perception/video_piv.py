@@ -28,12 +28,10 @@ this library already supports is used.
 """
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
-
 import numpy as np
 
 
-def _parabolic_subpixel_peak(corr: np.ndarray, peak: Tuple[int, int]) -> Tuple[float, float]:
+def _parabolic_subpixel_peak(corr: np.ndarray, peak: tuple[int, int]) -> tuple[float, float]:
     """3-point parabolic sub-pixel refinement around an integer peak
     location in a 2D correlation surface (standard PIV sub-pixel
     estimator). Falls back to the integer peak if it sits on the
@@ -95,7 +93,7 @@ def _normalized_cross_correlate(window: np.ndarray, search: np.ndarray) -> np.nd
         for j in range(out_w):
             s_sum = _window_sum(search_cumsum, i, j, wh, ww)
             s_sq_sum = _window_sum(search_sq_cumsum, i, j, wh, ww)
-            mean = s_sum / (wh * ww)
+            _mean = s_sum / (wh * ww)
             var = max(s_sq_sum - (s_sum ** 2) / (wh * ww), 0.0)
             denom[i, j] = np.sqrt(var) * w_energy + 1e-12
 
@@ -107,10 +105,10 @@ def piv_velocity_field(
     frame_b: np.ndarray,
     window_size: int = 32,
     search_margin: int = 16,
-    step: Optional[int] = None,
+    step: int | None = None,
     dt: float = 1.0,
     units_per_pixel: float = 1.0,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     """Cross-correlation PIV velocity field between two grayscale frames.
 
     Parameters
@@ -198,7 +196,7 @@ def piv_velocity_sequence(
     frames: np.ndarray,
     dt: float = 1.0,
     **piv_kwargs,
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     """Run `piv_velocity_field` on every consecutive pair in a video
     (`frames`: (T, H, W) array) and stack the results with a `t` column,
     ready for a 3D (x, y, t) `DataConstraint`."""

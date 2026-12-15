@@ -22,8 +22,9 @@ substitute for the tolerance the intended use actually requires.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
-from typing import Any, Mapping
+from typing import Any
 
 __all__ = ["OBJECTIVES", "REFERENCE_KINDS", "CONSEQUENCES", "ValidationProfile", "PROFILE_PRESETS", "profile_presets"]
 

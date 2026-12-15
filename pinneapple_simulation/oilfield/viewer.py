@@ -1,6 +1,7 @@
 """Interactive standalone HTML visualization using Plotly (optional dependency)."""
 import numpy as np
 
+
 def write_viewer(result, path):
     import plotly.graph_objects as go
     c=result.config

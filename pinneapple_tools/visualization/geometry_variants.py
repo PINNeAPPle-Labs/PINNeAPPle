@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import math
 from copy import deepcopy
-from typing import Mapping
 
 
 def affine_variant(artifact: dict, *, scale=(1.0, 1.0, 1.0),

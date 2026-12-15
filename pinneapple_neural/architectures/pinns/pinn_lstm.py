@@ -1,5 +1,5 @@
-from __future__ import annotations
 """PINN-LSTM hybrid combining physics-informed losses with LSTM dynamics."""
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

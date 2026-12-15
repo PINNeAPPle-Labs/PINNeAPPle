@@ -1,10 +1,10 @@
 """Monitoring and anomaly detection for digital twins."""
 from .anomaly import (
     AnomalyEvent,
+    AnomalyMonitor,
+    MahalanobisDetector,
     ThresholdDetector,
     ZScoreDetector,
-    MahalanobisDetector,
-    AnomalyMonitor,
 )
 
 __all__ = [

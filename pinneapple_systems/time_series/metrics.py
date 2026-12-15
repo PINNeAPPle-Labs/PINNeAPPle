@@ -6,7 +6,6 @@ Standalone variants (prefix _fn) accept (y_hat, y) tensors directly.
 """
 import torch
 
-
 # ── Batch-API metrics ─────────────────────────────────────────────────────────
 
 def mae(y_hat, batch):

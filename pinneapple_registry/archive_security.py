@@ -1,8 +1,8 @@
 """Extract only the two files required by a serialized surrogate."""
-from pathlib import Path, PurePosixPath
-from io import BytesIO
 import stat
 import zipfile
+from io import BytesIO
+from pathlib import Path, PurePosixPath
 
 
 def extract_surrogate(raw: bytes, destination: Path, *, max_bytes: int = 256 * 1024**2) -> Path:

@@ -29,8 +29,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 from ._dispatch import call_llm
 
@@ -67,18 +68,18 @@ class AgentStep:
     supplied, the real result of invoking that tool (or ``error`` set
     instead when invocation failed), and the LLM's stated reasoning for
     the turn, if the provider/prompt elicited one."""
-    tool_name: Optional[str]
-    tool_args: Dict[str, Any] = field(default_factory=dict)
+    tool_name: str | None
+    tool_args: dict[str, Any] = field(default_factory=dict)
     tool_result: Any = None
-    error: Optional[str] = None
-    llm_reasoning: Optional[str] = None
+    error: str | None = None
+    llm_reasoning: str | None = None
 
 
 @dataclass
 class AgentLoopResult:
     """Full trace of a :func:`run_agent_loop` run."""
-    steps: List[AgentStep] = field(default_factory=list)
-    final_answer: Optional[str] = None
+    steps: list[AgentStep] = field(default_factory=list)
+    final_answer: str | None = None
     stopped_reason: str = "max_steps"  # "final_answer" | "max_steps" | "error"
 
 
@@ -113,7 +114,7 @@ def _extract_first_json_object(text: str) -> str:
     return text  # fallback: unbalanced, let json.loads report the error
 
 
-def _parse_agent_response(raw_text: str) -> "tuple[Optional[Dict[str, Any]], Optional[str]]":
+def _parse_agent_response(raw_text: str) -> tuple[dict[str, Any] | None, str | None]:
     """Returns ``(parsed, None)`` on success or ``(None, error_message)``
     on failure. Never raises."""
     cleaned = _strip_code_fences(raw_text or "")
@@ -131,7 +132,7 @@ def _parse_agent_response(raw_text: str) -> "tuple[Optional[Dict[str, Any]], Opt
 # Tool-registry introspection
 # ---------------------------------------------------------------------------
 
-def _describe_available_tools(tool_registry: Any) -> List[Dict[str, Any]]:
+def _describe_available_tools(tool_registry: Any) -> list[dict[str, Any]]:
     """Pull live tool metadata (name/category/description/expected args)
     from *tool_registry*. Works with any object exposing an
     ``available_tools()`` method returning objects with
@@ -154,7 +155,7 @@ def _describe_available_tools(tool_registry: Any) -> List[Dict[str, Any]]:
 # Prompt building
 # ---------------------------------------------------------------------------
 
-def _format_history(steps: List[AgentStep]) -> str:
+def _format_history(steps: list[AgentStep]) -> str:
     if not steps:
         return "(no steps taken yet)"
     lines = []
@@ -172,7 +173,7 @@ def _format_history(steps: List[AgentStep]) -> str:
     return "\n".join(lines)
 
 
-def _build_prompt(goal: str, steps: List[AgentStep], tools: List[Dict[str, Any]]) -> str:
+def _build_prompt(goal: str, steps: list[AgentStep], tools: list[dict[str, Any]]) -> str:
     tools_json = json.dumps(tools, indent=2, default=str)
     return f"""
 GOAL:
@@ -200,9 +201,9 @@ def run_agent_loop(
     tool_registry: Any = None,
     *,
     llm_provider: str = "anthropic",
-    model: Optional[str] = None,
+    model: str | None = None,
     max_steps: int = 8,
-    llm_call_fn: Optional[Callable[..., str]] = None,
+    llm_call_fn: Callable[..., str] | None = None,
     conversation_store: Any = None,
     **call_llm_kwargs: Any,
 ) -> AgentLoopResult:
@@ -253,7 +254,7 @@ def run_agent_loop(
                 **call_llm_kwargs,
             )
 
-    steps: List[AgentStep] = []
+    steps: list[AgentStep] = []
 
     for _ in range(max_steps):
         tools = _describe_available_tools(tool_registry)

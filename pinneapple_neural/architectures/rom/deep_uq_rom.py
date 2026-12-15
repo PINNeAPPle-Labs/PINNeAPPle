@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Deep UQ ROM with uncertainty quantification."""
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

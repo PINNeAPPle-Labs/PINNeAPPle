@@ -276,7 +276,7 @@ def _score_families(description: str) -> list[tuple[str, float]]:
     """The keyword scorer, unchanged: what :func:`identify_pde` used to be."""
     desc_lower = description.lower()
     scores: dict[str, float] = {}
-    for kind, family in _REGISTRY.items():
+    for _kind, family in _REGISTRY.items():
         score = 0.0
         for alias in [family.kind] + family.aliases:
             if alias.lower() in desc_lower:

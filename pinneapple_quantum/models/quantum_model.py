@@ -1,14 +1,15 @@
 """QuantumModel — variational quantum circuit as a PyTorch nn.Module."""
 from __future__ import annotations
 
-
 import torch
 import torch.nn as nn
 
-from pinneapple_quantum.circuits.base import (
-    QuantumCircuitConfig, build_pennylane_circuit, build_classical_circuit,
-)
 from pinneapple_quantum.backends.backend import BackendConfig, get_backend
+from pinneapple_quantum.circuits.base import (
+    QuantumCircuitConfig,
+    build_classical_circuit,
+    build_pennylane_circuit,
+)
 
 
 class QuantumModel(nn.Module):

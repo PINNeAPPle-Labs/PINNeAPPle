@@ -19,8 +19,8 @@ Two sources of vectors, one index:
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -56,11 +56,11 @@ def _sample_surface(mesh, n, rng):
 class GeometryIndex:
     """Cosine-similarity index over part vectors (brute force; fine up to ~10^5-10^6 parts)."""
 
-    ids: List[str] = field(default_factory=list)
-    vectors: Optional[np.ndarray] = None
-    captions: Dict[str, str] = field(default_factory=dict)
+    ids: list[str] = field(default_factory=list)
+    vectors: np.ndarray | None = None
+    captions: dict[str, str] = field(default_factory=dict)
 
-    def add(self, part_id: str, vector, caption: Optional[str] = None) -> None:
+    def add(self, part_id: str, vector, caption: str | None = None) -> None:
         v = np.asarray(vector, np.float32).reshape(1, -1)
         v = v / (np.linalg.norm(v) + 1e-12)
         self.vectors = v if self.vectors is None else np.vstack([self.vectors, v])
@@ -71,7 +71,7 @@ class GeometryIndex:
     def add_mesh(self, part_id: str, mesh, **kw) -> None:
         self.add(part_id, shape_descriptor(mesh, **kw))
 
-    def search(self, vector, k: int = 5, exclude: Iterable[str] = ()) -> List[Tuple[str, float]]:
+    def search(self, vector, k: int = 5, exclude: Iterable[str] = ()) -> list[tuple[str, float]]:
         if self.vectors is None:
             return []
         q = np.asarray(vector, np.float32).ravel()
@@ -85,10 +85,10 @@ class GeometryIndex:
                 break
         return out
 
-    def neighbours(self, part_id: str, k: int = 5) -> List[Tuple[str, float]]:
+    def neighbours(self, part_id: str, k: int = 5) -> list[tuple[str, float]]:
         return self.search(self.vectors[self.ids.index(str(part_id))], k, exclude=[str(part_id)])
 
-    def search_captions(self, query: str, k: int = 10) -> List[Tuple[str, float]]:
+    def search_captions(self, query: str, k: int = 10) -> list[tuple[str, float]]:
         """Keyword search (TF-IDF-weighted term overlap) over captions."""
         terms = [t for t in re.findall(r"[a-z0-9]+", query.lower()) if len(t) > 1]
         if not terms or not self.captions:
@@ -106,7 +106,7 @@ class GeometryIndex:
         return sorted(scores, key=lambda x: -x[1])[:k]
 
 
-def load_caption_index(parquet_paths: Sequence[str], id_column: str = "abc_id", limit: Optional[int] = None) -> GeometryIndex:
+def load_caption_index(parquet_paths: Sequence[str], id_column: str = "abc_id", limit: int | None = None) -> GeometryIndex:
     """Index finalrev-style parquet shards (columns ``abc_id``, ``caption``, ``embedding``)."""
     import pyarrow.parquet as pq
 
@@ -114,7 +114,7 @@ def load_caption_index(parquet_paths: Sequence[str], id_column: str = "abc_id", 
     for p in parquet_paths:
         t = pq.read_table(p, columns=[id_column, "caption", "embedding"])
         for pid, cap, emb in zip(t.column(id_column).to_pylist(), t.column("caption").to_pylist(),
-                                 t.column("embedding").to_pylist()):
+                                 t.column("embedding").to_pylist(), strict=False):
             idx.add(pid, emb, cap)
             if limit and len(idx.ids) >= limit:
                 return idx

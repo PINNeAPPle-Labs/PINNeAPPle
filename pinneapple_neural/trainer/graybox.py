@@ -27,8 +27,9 @@ Typical workflow
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -42,7 +43,7 @@ class GrayBoxNet(nn.Module):
 
     def __init__(self, n_in: int = 1, n_out: int = 1, width: int = 32, depth: int = 3):
         super().__init__()
-        layers: List[nn.Module] = [nn.Linear(n_in, width), nn.Tanh()]
+        layers: list[nn.Module] = [nn.Linear(n_in, width), nn.Tanh()]
         for _ in range(depth - 1):
             layers += [nn.Linear(width, width), nn.Tanh()]
         layers.append(nn.Linear(width, n_out))
@@ -57,7 +58,7 @@ class GrayBoxNet(nn.Module):
 
 
 KnownResidualFn = Callable[
-    [nn.Module, torch.Tensor, Dict[str, torch.Tensor], Dict[str, float], Dict[str, nn.Module]],
+    [nn.Module, torch.Tensor, dict[str, torch.Tensor], dict[str, float], dict[str, nn.Module]],
     torch.Tensor,
 ]
 CollocationSamplerFn = Callable[[], torch.Tensor]
@@ -76,23 +77,23 @@ class GrayBoxConfig:
     batch_size: int = 512
     grad_clip: float = 1.0
     ema_alpha: float = 0.98
-    log_every: Optional[int] = None
+    log_every: int | None = None
     device: str = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 def train_graybox(
     main_model: nn.Module,
-    graybox_nets: Dict[str, GrayBoxNet],
+    graybox_nets: dict[str, GrayBoxNet],
     known_residual_fn: KnownResidualFn,
     obs_coords: torch.Tensor,
     obs_values: torch.Tensor,
     collocation_sampler: CollocationSamplerFn,
-    learnable_params: Optional[Dict[str, float]] = None,
-    param_bounds: Optional[Dict[str, Tuple[float, float]]] = None,
-    known_params: Optional[Dict[str, float]] = None,
-    config: Optional[GrayBoxConfig] = None,
-    progress_cb: Optional[Callable[[int, int, Dict[str, float], Dict[str, float]], None]] = None,
-) -> Tuple[nn.Module, Dict[str, GrayBoxNet], Dict[str, float], List[Dict[str, Any]]]:
+    learnable_params: dict[str, float] | None = None,
+    param_bounds: dict[str, tuple[float, float]] | None = None,
+    known_params: dict[str, float] | None = None,
+    config: GrayBoxConfig | None = None,
+    progress_cb: Callable[[int, int, dict[str, float], dict[str, float]], None] | None = None,
+) -> tuple[nn.Module, dict[str, GrayBoxNet], dict[str, float], list[dict[str, Any]]]:
     """Two-phase gray-box training: Phase 1 fits `main_model` to
     (obs_coords, obs_values) alone; Phase 2 jointly trains `main_model`, the
     gray-box networks, and any unknown scalar parameters against a weighted
@@ -129,7 +130,7 @@ def train_graybox(
     val_std = obs_values.std(0, keepdim=True).clamp(min=1e-6)
     obs_norm_y = (obs_values - val_mean) / val_std
 
-    learnable: Dict[str, nn.Parameter] = {
+    learnable: dict[str, nn.Parameter] = {
         name: nn.Parameter(torch.tensor([val], dtype=torch.float32, device=device))
         for name, val in (learnable_params or {}).items()
     }
@@ -146,7 +147,7 @@ def train_graybox(
         + list(learnable.values())
     )
 
-    convergence: List[Dict[str, Any]] = []
+    convergence: list[dict[str, Any]] = []
     log_every_sup = cfg.log_every or max(1, cfg.epochs_supervised // 100)
 
     # ── Phase 1: supervised on observations only ─────────────────────────────
@@ -236,11 +237,11 @@ def train_graybox(
 
 def distill_to_symbolic(
     graybox_net: GrayBoxNet,
-    coord_bounds: List[Tuple[float, float]],
+    coord_bounds: list[tuple[float, float]],
     n_samples: int = 2000,
-    var_names: Optional[List[str]] = None,
+    var_names: list[str] | None = None,
     n_iterations: int = 40,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Sample a trained gray-box network on its input domain and run PySR
     symbolic regression to recover a closed-form analytical expression for
     the unknown term it learned. Requires the optional `pysr` package."""

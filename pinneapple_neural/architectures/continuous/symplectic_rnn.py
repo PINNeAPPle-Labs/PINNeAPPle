@@ -1,6 +1,5 @@
-from __future__ import annotations
 """Symplectic RNN for structure-preserving recurrent dynamics."""
-
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

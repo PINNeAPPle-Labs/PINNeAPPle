@@ -27,7 +27,7 @@ from .dataset_store import DatasetStore
 from .experiment_memory import ExperimentMemory, ExperimentRecord
 from .experiment_store import ExperimentStore
 from .gateway import ModelGateway
-from .model_store import ModelStore, VALID_STAGES
+from .model_store import VALID_STAGES, ModelStore
 from .problem_store import ProblemStore
 from .registry import ArtifactRegistry
 

@@ -3,6 +3,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class Artifact:
     producer: str

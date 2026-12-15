@@ -119,7 +119,7 @@ def _tesseract(img, psm: int = 4) -> list[dict]:
         parts = r.split("\t")
         if len(parts) != len(head):
             continue
-        w = dict(zip(head, parts))
+        w = dict(zip(head, parts, strict=False))
         text = w.get("text", "").strip()
         if not text or float(w.get("conf", -1)) < 0:
             continue
@@ -159,7 +159,7 @@ def ocr_image(img) -> OcrPage:
     hsegs.sort()
     cur_table: list[list[str]] = []
     prev_band = None
-    for (ya, xa0, xa1), (yb, xb0, xb1) in zip(hsegs, hsegs[1:]):
+    for (ya, xa0, xa1), (yb, xb0, xb1) in zip(hsegs, hsegs[1:], strict=False):
         x0, x1 = max(xa0, xb0), min(xa1, xb1)
         if x1 - x0 < img.width // 12 or yb - ya < 12:
             continue
@@ -207,7 +207,7 @@ def ocr_image(img) -> OcrPage:
         conf[text] = min(w["conf"] for w in ws)
         height = sorted(w["y1"] - w["y0"] for w in ws)[len(ws) // 2]
         cells, cur = [], [ws[0]]
-        for a, b in zip(ws, ws[1:]):
+        for a, b in zip(ws, ws[1:], strict=False):
             if b["x0"] - a["x1"] > 2.5 * height:
                 cells.append(cur)
                 cur = []
@@ -215,7 +215,7 @@ def ocr_image(img) -> OcrPage:
         cells.append(cur)
         if 2 <= len(cells) <= 6:
             row = [" ".join(w["text"] for w in c).strip(" |[]") for c in cells]
-            for c, t in zip(cells, row):
+            for c, t in zip(cells, row, strict=False):
                 conf[t] = min(w["conf"] for w in c)
             loose.append(row)
         elif loose:

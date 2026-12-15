@@ -36,9 +36,9 @@ Usage::
 """
 from __future__ import annotations
 
-import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -46,7 +46,6 @@ import torch.nn as nn
 from .engine import CoSimEngine
 from .graph import CoSimGraph
 from .losses import CoSimLoss
-from .recorder import TrajectoryRecorder
 
 
 class CoSimTrainer:
@@ -69,10 +68,10 @@ class CoSimTrainer:
         self,
         graph: CoSimGraph,
         engine: CoSimEngine,
-        criterion: Optional[CoSimLoss] = None,
-        weight_scheduler_cfg: Optional[Any] = None,
-        early_stopping: Optional[Any] = None,
-        checkpoint: Optional[Any] = None,
+        criterion: CoSimLoss | None = None,
+        weight_scheduler_cfg: Any | None = None,
+        early_stopping: Any | None = None,
+        checkpoint: Any | None = None,
         verbose: bool = True,
         log_every: int = 50,
     ) -> None:
@@ -87,7 +86,7 @@ class CoSimTrainer:
         self.verbose = verbose
         self.log_every = log_every
 
-        self._history: Dict[str, List[float]] = {
+        self._history: dict[str, list[float]] = {
             "train_total": [], "train_physics": [],
             "train_data": [],  "val_total": [],
         }
@@ -103,11 +102,11 @@ class CoSimTrainer:
         n_unroll: int = 10,
         dt: float = 0.01,
         t0: float = 0.0,
-        initial_ports: Optional[Dict[str, Dict[str, torch.Tensor]]] = None,
-        targets_fn: Optional[Callable[[float, Dict], Dict[str, torch.Tensor]]] = None,
-        val_targets_fn: Optional[Callable[[float, Dict], Dict[str, torch.Tensor]]] = None,
+        initial_ports: dict[str, dict[str, torch.Tensor]] | None = None,
+        targets_fn: Callable[[float, dict], dict[str, torch.Tensor]] | None = None,
+        val_targets_fn: Callable[[float, dict], dict[str, torch.Tensor]] | None = None,
         n_val_steps: int = 20,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Run the training loop.
 
         Args:
@@ -125,7 +124,7 @@ class CoSimTrainer:
         Returns:
             Dict with keys ``"best_val"``, ``"best_path"``, ``"history"``.
         """
-        device = getattr(cfg, "device", "cpu")
+        _device = getattr(cfg, "device", "cpu")
         seed   = getattr(cfg, "seed", None)
         if seed is not None:
             torch.manual_seed(seed)
@@ -149,7 +148,7 @@ class CoSimTrainer:
         epochs    = getattr(cfg, "epochs", 100)
         grad_clip = getattr(cfg, "grad_clip", 0.0)
         best_val  = float("inf")
-        best_path: Optional[str] = None
+        best_path: str | None = None
 
         for epoch in range(epochs):
             # ---- Training rollout ----------------------------------------
@@ -202,7 +201,7 @@ class CoSimTrainer:
         }
 
     @property
-    def history(self) -> Dict[str, List[float]]:
+    def history(self) -> dict[str, list[float]]:
         return dict(self._history)
 
     # ------------------------------------------------------------------
@@ -211,23 +210,23 @@ class CoSimTrainer:
 
     def _rollout(
         self,
-        optimizer: Optional[torch.optim.Optimizer],
+        optimizer: torch.optim.Optimizer | None,
         grad_clip: float,
         n_steps: int,
         dt: float,
         t0: float,
-        initial_ports: Optional[Dict],
-        targets_fn: Optional[Callable],
-        weight_scheduler: Optional[Any],
+        initial_ports: dict | None,
+        targets_fn: Callable | None,
+        weight_scheduler: Any | None,
         training: bool,
-    ) -> Tuple[float, Dict[str, float]]:
+    ) -> tuple[float, dict[str, float]]:
         """Run a rollout of n_steps, accumulate loss, optionally back-prop."""
         self.engine.reset()
         if initial_ports:
             self.engine.initialize_ports(initial_ports)
 
         total_loss = torch.tensor(0.0)
-        total_info: Dict[str, float] = {}
+        total_info: dict[str, float] = {}
 
         # Physics loss always requires autograd (Laplacian, gradients).
         # We use enable_grad() throughout and detach results when not training.
@@ -271,12 +270,13 @@ class CoSimTrainer:
         avg_info = {k: v / n_steps for k, v in total_info.items()}
         return scalar, avg_info
 
-    def _build_weight_scheduler(self, params: List) -> Optional[Any]:
+    def _build_weight_scheduler(self, params: list) -> Any | None:
         if self._ws_cfg is None:
             return None
         try:
-            from pinneapple_neural.trainer.weight_scheduler import WeightScheduler
             import torch.nn as nn
+
+            from pinneapple_neural.trainer.weight_scheduler import WeightScheduler
 
             class _FakeModel(nn.Module):
                 def forward(self, x):
@@ -290,7 +290,7 @@ class CoSimTrainer:
         except Exception:
             return None
 
-    def _save_checkpoint(self, epoch: int, val_loss: float) -> Optional[str]:
+    def _save_checkpoint(self, epoch: int, val_loss: float) -> str | None:
         try:
             path = self._checkpoint.path
             Path(path).parent.mkdir(parents=True, exist_ok=True)

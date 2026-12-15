@@ -6,8 +6,6 @@ Includes:
 
 from __future__ import annotations
 
-from typing import Any, Dict
-
 import torch
 
 from .base import SolverBase, SolverOutput

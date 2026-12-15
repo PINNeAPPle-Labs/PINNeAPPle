@@ -1,8 +1,11 @@
 """Reference-blind, model-independent design validation using the existing evidence ledger."""
-from dataclasses import dataclass, asdict
 import math
+from dataclasses import asdict, dataclass
+
 import numpy as np
+
 from .ledger import EvidenceLedger, sha256_json
+
 
 @dataclass(frozen=True)
 class DesignDecision:
@@ -45,18 +48,25 @@ class DesignVerificationHarness:
         predicted=float(prediction-self.baseline)
         lower=predicted-self.multiplier*error_scale
         reasons=[]
-        if not valid: reasons.append("hard_constraint_violation")
-        if physics_ok is False: reasons.append("physics_check_failed")
-        if distance>self.ood: reasons.append("out_of_distribution")
-        if lower<self.threshold: reasons.append("insufficient_conservative_improvement")
+        if not valid:
+            reasons.append("hard_constraint_violation")
+        if physics_ok is False:
+            reasons.append("physics_check_failed")
+        if distance>self.ood:
+            reasons.append("out_of_distribution")
+        if lower<self.threshold:
+            reasons.append("insufficient_conservative_improvement")
         status="reject" if not valid or physics_ok is False else ("escalate" if reasons else "provisional")
         actual=None
         if reference is not None and status!="reject":
-            if reference_baseline is None: raise ValueError("missing reference baseline")
+            if reference_baseline is None:
+                raise ValueError("missing reference baseline")
             actual=float(reference(x)-reference_baseline)
-            if not math.isfinite(actual): raise ValueError("nonfinite reference")
+            if not math.isfinite(actual):
+                raise ValueError("nonfinite reference")
             status="verified" if actual>=self.threshold else "reject"
-            if status=="reject": reasons.append("reference_failed")
+            if status=="reject":
+                reasons.append("reference_failed")
         result=DesignDecision(status,tuple(reasons),predicted,lower,distance,actual)
         if check_id is not None:
             info={"x":x.tolist(),"prediction":float(prediction),"uncertainty":float(error_scale),

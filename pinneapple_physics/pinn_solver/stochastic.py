@@ -188,7 +188,7 @@ class CorrelatedLatentField:
         elif isinstance(length_scale, (int, float)):
             self.length_scale = {a: float(length_scale) for a in self.spatial_axes}
         else:
-            self.length_scale = {a: float(v) for a, v in zip(self.spatial_axes, list(length_scale))}
+            self.length_scale = {a: float(v) for a, v in zip(self.spatial_axes, list(length_scale), strict=False)}
 
     def sample_field(self, n_fields: int, device, dtype=torch.float32) -> torch.Tensor:
         """Draw ``n_fields`` independent correlated fields: (n_fields, latent_dim, *grid_res)."""

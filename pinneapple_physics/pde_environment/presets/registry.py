@@ -9,12 +9,13 @@ spec = get_preset("ns_incompressible_2d", Re=200.0)
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import replace
-from typing import Any, Callable, Dict, List
+from typing import Any
 
 from ..spec import ProblemSpec
 
-_REGISTRY: Dict[str, Callable[..., ProblemSpec]] = {}
+_REGISTRY: dict[str, Callable[..., ProblemSpec]] = {}
 
 
 def register_preset(name: str):
@@ -57,7 +58,7 @@ def get_preset(name: str, **kwargs: Any) -> ProblemSpec:
     return replace(spec, **changes) if changes else spec
 
 
-def list_presets() -> List[str]:
+def list_presets() -> list[str]:
     """Return sorted list of all registered preset names."""
     _auto_register()
     return sorted(_REGISTRY.keys())

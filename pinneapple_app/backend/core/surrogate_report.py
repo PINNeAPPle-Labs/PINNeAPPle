@@ -25,14 +25,19 @@ is never reported as passing.
 from __future__ import annotations
 
 import math
-from typing import Any
 from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 import torch
 
 from .physics_adapter import (
-    PhysicsAdapter, all_faces, characteristic_length, sample_faces, spatial_coords, unwrap,
+    PhysicsAdapter,
+    all_faces,
+    characteristic_length,
+    sample_faces,
+    spatial_coords,
+    unwrap,
 )
 
 PASS, WARN, FAIL, NA = "pass", "warn", "fail", "n/a"

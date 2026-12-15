@@ -58,7 +58,7 @@ from .tree import (
     ValidateNode,
     physics_ai_tree,
 )
-from .verifiers import ThresholdVerifier, VeriPhysicsVerifier, Verifier
+from .verifiers import ThresholdVerifier, Verifier, VeriPhysicsVerifier
 
 __all__ = [
     "ANALYTICAL_SOLUTION",

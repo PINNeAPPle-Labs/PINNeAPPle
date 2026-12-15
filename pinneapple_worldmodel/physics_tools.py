@@ -48,9 +48,9 @@ Usage::
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
 
 log = logging.getLogger(__name__)
 
@@ -293,7 +293,7 @@ class PhysicsToolRegistry:
 
         def _run_sph(n_particles: int = 1000, **kwargs: Any) -> Any:
             try:
-                from pinneapple_simulation.particle_dynamics import SPHParticles, ParticleSystem  # type: ignore
+                from pinneapple_simulation.particle_dynamics import ParticleSystem, SPHParticles  # type: ignore
                 system = ParticleSystem(SPHParticles(n_particles), **kwargs)
                 return system.run()
             except Exception as exc:
@@ -383,7 +383,7 @@ class PhysicsToolRegistry:
         ))
 
         def _sample_collocation(domain: Any, n_points: int = 1000, **kwargs: Any) -> Any:
-            from pinneapple_data import CollocationSampler, CollocationConfig  # type: ignore
+            from pinneapple_data import CollocationConfig, CollocationSampler  # type: ignore
             cfg = CollocationConfig(n_points=n_points, **kwargs)
             sampler = CollocationSampler(cfg)
             return sampler.sample(domain)
@@ -421,8 +421,8 @@ class PhysicsToolRegistry:
 
     def _register_training_tools(self) -> None:
         def _train_world_model(dataset: Any, model: Any = None, **kwargs: Any) -> Any:
-            from .trainer import WorldModelTrainer, WorldModelTrainConfig
             from .model import PhysicsWorldModel, WorldModelConfig
+            from .trainer import WorldModelTrainConfig, WorldModelTrainer
             if model is None:
                 model = PhysicsWorldModel(
                     WorldModelConfig(), n_fields=dataset.n_fields,
@@ -447,7 +447,7 @@ class PhysicsToolRegistry:
 
         def _train_pinn(problem: Any, model: Any = None, **kwargs: Any) -> Any:
             try:
-                from pinneapple_neural.trainer import Trainer, TrainConfig  # type: ignore
+                from pinneapple_neural.trainer import TrainConfig, Trainer  # type: ignore
                 cfg = TrainConfig(**kwargs)
                 trainer = Trainer(model or problem.default_model(), cfg)
                 return trainer.fit(problem)
@@ -635,7 +635,7 @@ class PhysicsToolRegistry:
 
     def _register_meta_tools(self) -> None:
         def _reptile(catalog: Any, **kwargs: Any) -> Any:
-            from .meta_learning import MetaLearner, MetaConfig
+            from .meta_learning import MetaConfig, MetaLearner
             learner = MetaLearner(MetaConfig(algorithm="reptile", **{
                 k: v for k, v in kwargs.items()
                 if k in MetaConfig.__dataclass_fields__
@@ -654,7 +654,7 @@ class PhysicsToolRegistry:
         ))
 
         def _maml(catalog: Any, **kwargs: Any) -> Any:
-            from .meta_learning import MetaLearner, MetaConfig
+            from .meta_learning import MetaConfig, MetaLearner
             learner = MetaLearner(MetaConfig(algorithm="maml", **{
                 k: v for k, v in kwargs.items()
                 if k in MetaConfig.__dataclass_fields__
@@ -673,7 +673,7 @@ class PhysicsToolRegistry:
         ))
 
         def _fast_adapt(meta_model: Any, support_dataset: Any, n_steps: int = 10, **kwargs: Any) -> Any:
-            from .meta_learning import MetaLearner, MetaConfig
+            from .meta_learning import MetaConfig, MetaLearner
             learner = MetaLearner(MetaConfig())
             return learner.adapt(meta_model, support_dataset, n_steps=n_steps)
 
@@ -732,7 +732,7 @@ class PhysicsToolRegistry:
 
     def _register_cosim_tools(self) -> None:
         def _build_cosim(nodes: list, edges: list, **kwargs: Any) -> Any:
-            from pinneapple_systems.cosimulation import CoSimGraph, CoSimEngine  # type: ignore
+            from pinneapple_systems.cosimulation import CoSimEngine, CoSimGraph  # type: ignore
             graph = CoSimGraph(nodes, edges)
             engine = CoSimEngine(graph, **kwargs)
             return engine
@@ -790,7 +790,7 @@ class PhysicsToolRegistry:
 
         def _make_sdf(shape: str = "circle", **kwargs: Any) -> Any:
             try:
-                from pinneapple_design.geometry import sdf2d_circle, SDF  # type: ignore
+                from pinneapple_design.geometry import SDF, sdf2d_circle  # type: ignore
                 if shape == "circle":
                     return sdf2d_circle(**kwargs)
                 return SDF(**kwargs)
@@ -917,7 +917,7 @@ class PhysicsToolRegistry:
     def _register_worldmodel_tools(self) -> None:
         def _build_foundation(config: Any = None, n_fields: int = 1,
                               grid_shape: tuple = (64, 64), **kwargs: Any) -> Any:
-            from .mega_model import PhysicsFoundationModel, FoundationConfig
+            from .mega_model import FoundationConfig, PhysicsFoundationModel
             cfg = config or FoundationConfig(**{
                 k: v for k, v in kwargs.items()
                 if k in FoundationConfig.__dataclass_fields__

@@ -1,5 +1,6 @@
-from __future__ import annotations
 """Operator inference for data-driven reduced-order modeling."""
+from __future__ import annotations
+
 from typing import Literal
 
 import torch

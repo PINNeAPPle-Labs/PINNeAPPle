@@ -474,6 +474,7 @@ def train_reservoir_surrogate(
     import json
 
     import torch
+
     from pinneapple_neural.trainer.checkpoint import Checkpoint, save_checkpoint
 
     torch.manual_seed(config.seed)

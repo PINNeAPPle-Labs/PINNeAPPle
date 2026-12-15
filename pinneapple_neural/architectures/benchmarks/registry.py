@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 from pinneapple_neural.architectures.registry import ModelRegistry
-from .generic_pinn_models import GenericMLP, GenericFourierMLP, GenericSIREN, GenericResMLP, GenericLinear
+
+from .generic_pinn_models import (
+    GenericFourierMLP,
+    GenericLinear,
+    GenericMLP,
+    GenericResMLP,
+    GenericSIREN,
+)
 
 _BENCHMARKS = [
     (GenericMLP,       "bench_mlp",         "Generic MLP baseline (tanh, 4x128).",              False, ["x_data", "y_data"]),

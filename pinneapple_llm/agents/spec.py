@@ -1,6 +1,6 @@
 """Versioned engineering agent contracts."""
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Mapping
 
 TIERS = frozenset({"read", "run", "write", "network"})
 

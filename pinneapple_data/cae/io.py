@@ -14,7 +14,7 @@ import tempfile
 import numpy as np
 
 from . import foam, frd, inp
-from .model import CellBlock, ELEMENTS, Mesh
+from .model import ELEMENTS, CellBlock, Mesh
 
 MESHIO_EXT = (".msh", ".vtk", ".vtu", ".cgns", ".med", ".xdmf", ".xmf", ".obj", ".ply", ".off", ".mesh", ".bdf",
               ".nas", ".dat.nas", ".f3grid", ".su2", ".ugrid", ".h5m", ".tec", ".vol", ".wkt", ".exo", ".e")

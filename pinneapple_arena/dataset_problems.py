@@ -43,14 +43,13 @@ from __future__ import annotations
 
 import math
 import warnings
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import torch
 
 from .problems import ArenaProblem, register_problem
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Dataset loader (thin wrapper around pinneapple_data)
@@ -115,7 +114,7 @@ def _flatten_pde_dataset(
         c0, c1 = in_arrays[0], in_arrays[1]
         # Determine axis mapping from output shape
         # Convention: (dim0_axis, dim1_axis) → check which coord matches which axis
-        for out_f, out_a in zip(output_fields, out_arrays):
+        for _out_f, out_a in zip(output_fields, out_arrays, strict=False):
             if out_a is None:
                 continue
             if out_a.ndim == 2:
@@ -319,11 +318,16 @@ def _kovasznay_residual(re=40.0, **kw):
         xy = xy_int.clone().requires_grad_(True)
         out = _unwrap(net(xy))
         u, v, p = out[:, 0:1], out[:, 1:2], out[:, 2:3]
-        u_x = _grad(u, xy, 0); u_y = _grad(u, xy, 1)
-        v_x = _grad(v, xy, 0); v_y = _grad(v, xy, 1)
-        p_x = _grad(p, xy, 0); p_y = _grad(p, xy, 1)
-        u_xx = _grad(u_x, xy, 0); u_yy = _grad(u_y, xy, 1)
-        v_xx = _grad(v_x, xy, 0); v_yy = _grad(v_y, xy, 1)
+        u_x = _grad(u, xy, 0)
+        u_y = _grad(u, xy, 1)
+        v_x = _grad(v, xy, 0)
+        v_y = _grad(v, xy, 1)
+        p_x = _grad(p, xy, 0)
+        p_y = _grad(p, xy, 1)
+        u_xx = _grad(u_x, xy, 0)
+        u_yy = _grad(u_y, xy, 1)
+        v_xx = _grad(v_x, xy, 0)
+        v_yy = _grad(v_y, xy, 1)
         r1 = u * u_x + v * u_y + p_x - nu * (u_xx + u_yy)
         r2 = u * v_x + v * v_y + p_y - nu * (v_xx + v_yy)
         r3 = u_x + v_y
@@ -434,7 +438,7 @@ class DatasetProblem(ArenaProblem):
                 warnings.warn(
                     f"[DatasetProblem] No built-in PINN residual for '{dataset_id}'. "
                     "Falling back to supervised mode."
-                )
+, stacklevel=2)
                 mode = "supervised"
 
         # Pre-load data to infer dims
@@ -444,7 +448,7 @@ class DatasetProblem(ArenaProblem):
             data_cache = (X, Y)
         except Exception as exc:
             warnings.warn(f"[DatasetProblem] Pre-load failed for '{dataset_id}': {exc}. "
-                          "Dims will be inferred from field count.")
+                          "Dims will be inferred from field count.", stacklevel=2)
             data_cache = None
 
         prob = cls(

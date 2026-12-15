@@ -1,7 +1,7 @@
 """Validation and suggestion for ProblemSpec (warnings, assumptions)."""
 from __future__ import annotations
 
-from ..schema import ProblemSpec, Assumption
+from ..schema import Assumption, ProblemSpec
 
 
 def validate_and_suggest(spec: ProblemSpec) -> tuple[list[str], list[Assumption]]:

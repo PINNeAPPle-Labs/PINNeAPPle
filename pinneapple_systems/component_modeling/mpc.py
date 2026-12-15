@@ -16,8 +16,6 @@ trading off tracking error against control effort via ``action_weight``).
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
-
 import torch
 import torch.nn as nn
 
@@ -34,10 +32,10 @@ def run_mpc(
     opt_iters: int = 30,
     lr: float = 0.1,
     action_weight: float = 0.01,
-    action_bounds: Tuple[float, float] = (-2.0, 2.0),
-    fixed_inputs: Optional[Dict[int, float]] = None,
+    action_bounds: tuple[float, float] = (-2.0, 2.0),
+    fixed_inputs: dict[int, float] | None = None,
     seed: int = 0,
-) -> Dict[str, List[float]]:
+) -> dict[str, list[float]]:
     """Receding-horizon MPC: at each of ``steps`` outer steps, optimize a
     length-``horizon`` control sequence (Adam, ``opt_iters`` iterations,
     gradients flowing through ``plant`` itself) minimizing::
@@ -81,7 +79,7 @@ def run_mpc(
             )
         return out[0, observed_output_index]
 
-    history: Dict[str, List[float]] = {
+    history: dict[str, list[float]] = {
         "time": [], "setpoint": [], "action": [], "output": [], "planned_cost": [],
     }
     # Warm-started across outer steps (standard receding-horizon practice:

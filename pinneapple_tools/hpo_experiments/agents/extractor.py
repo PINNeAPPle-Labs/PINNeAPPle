@@ -9,7 +9,6 @@ from ..providers import as_provider
 from ..providers.gemini_provider import GeminiProvider
 from .prompts import EXTRACT_SYSTEM
 
-
 EXTRACT_SCHEMA = {
     "type": "object",
     "properties": {
@@ -52,7 +51,7 @@ class ExtractorAgent:
     ) -> list[ExtractedProblemSolution]:
         # Load a small sample of chunks (v0.1)
         sample_rows: list[dict[str, Any]] = []
-        with open(kb_index.chunks_path, "r", encoding="utf-8") as f:
+        with open(kb_index.chunks_path, encoding="utf-8") as f:
             for i, line in enumerate(f):
                 if i >= 60:  # keep prompt bounded
                     break

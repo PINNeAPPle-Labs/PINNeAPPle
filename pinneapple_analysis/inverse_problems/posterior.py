@@ -204,7 +204,7 @@ def rhat(chains: Sequence[np.ndarray]) -> list[float]:
     for c in arr:
         half = len(c) // 2
         split += [c[:half], c[half:2 * half]]
-    m, n = len(split), split[0].shape[0]
+    _m, n = len(split), split[0].shape[0]
     if n < 2:
         return [float("nan")] * split[0].shape[1]
     out = []

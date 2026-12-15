@@ -34,7 +34,8 @@ that returns a Python float) comes back unlabelled -- which is honest, since not
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 import torch
 
@@ -52,7 +53,7 @@ _MULTIPLICATIVE = frozenset({"mul", "div", "mul_", "div_", "multiply", "divide",
                              "__mul__", "__truediv__", "__matmul__", "__imul__", "__itruediv__"})
 
 
-def _unit_of(value: Any) -> Optional[Unit]:
+def _unit_of(value: Any) -> Unit | None:
     if isinstance(value, str):
         return parse_unit(value)
     return try_parse_unit(value) if value is not None else None
@@ -75,9 +76,9 @@ class PhysicsTensor(torch.Tensor):
     # -- construction ----------------------------------------------------------------------------------
     @staticmethod
     def __new__(cls, data: Any, *, name: str = "", units: Any = None, domain: Any = None,
-                coords: Optional[Sequence[str]] = None, components: Optional[Sequence[str]] = None,
-                time: Any = None, meta: Optional[Mapping[str, Any]] = None,
-                requires_grad: Optional[bool] = None) -> "PhysicsTensor":
+                coords: Sequence[str] | None = None, components: Sequence[str] | None = None,
+                time: Any = None, meta: Mapping[str, Any] | None = None,
+                requires_grad: bool | None = None) -> PhysicsTensor:
         base = data if isinstance(data, torch.Tensor) else torch.as_tensor(data)
         if requires_grad is not None or base.is_leaf:
             # a leaf, so autograd fills *its* .grad: as_subclass on a leaf would return a non-leaf view and the
@@ -108,7 +109,7 @@ class PhysicsTensor(torch.Tensor):
         return getattr(self, "_pp_units", "")
 
     @property
-    def unit(self) -> Optional[Unit]:
+    def unit(self) -> Unit | None:
         return getattr(self, "_pp_unit", None)
 
     @property
@@ -116,11 +117,11 @@ class PhysicsTensor(torch.Tensor):
         return getattr(self, "_pp_domain", None)
 
     @property
-    def coords(self) -> Optional[Tuple[str, ...]]:
+    def coords(self) -> tuple[str, ...] | None:
         return getattr(self, "_pp_coords", None)
 
     @property
-    def components(self) -> Optional[Tuple[str, ...]]:
+    def components(self) -> tuple[str, ...] | None:
         return getattr(self, "_pp_components", None)
 
     @property
@@ -128,7 +129,7 @@ class PhysicsTensor(torch.Tensor):
         return getattr(self, "_pp_time", None)
 
     @property
-    def semantics(self) -> Dict[str, Any]:
+    def semantics(self) -> dict[str, Any]:
         """The labels as one dict -- what to record next to a result so the unit is not lost in a log."""
         return {"name": self.name, "units": self.units, "domain": self.domain, "coords": self.coords,
                 "components": self.components, "time": self.time, "meta": dict(getattr(self, "_pp_meta", {})),
@@ -143,7 +144,7 @@ class PhysicsTensor(torch.Tensor):
         with torch._C.DisableTorchFunctionSubclass():
             return self.as_subclass(torch.Tensor)
 
-    def convert(self, units: str) -> "PhysicsTensor":
+    def convert(self, units: str) -> PhysicsTensor:
         """The same physical quantity written in another unit of the same dimension (``km/h`` from ``m/s``)."""
         if self.unit is None:
             raise UnitError(f"'{self.name or 'tensor'}' has no unit to convert from",
@@ -159,7 +160,7 @@ class PhysicsTensor(torch.Tensor):
         return PhysicsTensor(values, name=self.name, units=units, domain=self.domain, coords=self.coords,
                              components=self.components, time=self.time, meta=self.semantics["meta"])
 
-    def clone(self, *args: Any, **kwargs: Any) -> "PhysicsTensor":
+    def clone(self, *args: Any, **kwargs: Any) -> PhysicsTensor:
         out = super().clone(*args, **kwargs)
         return self._relabel(out)
 
@@ -177,7 +178,7 @@ class PhysicsTensor(torch.Tensor):
             out = func(*args, **(kwargs or {}))
         return _relabel_like(out, args)
 
-    def _relabel(self, out: torch.Tensor) -> Optional["PhysicsTensor"]:
+    def _relabel(self, out: torch.Tensor) -> PhysicsTensor | None:
         return _relabel_like(out, (self,))
 
     def __repr__(self) -> str:
@@ -200,7 +201,7 @@ def _labelled(args: Any) -> list[PhysicsTensor]:
 def _same_dimension(op: str, args: Any) -> None:
     """Two labelled operands of an additive or comparative op have to be the same kind of quantity."""
     labelled = [t for t in _labelled(args) if t.unit is not None]
-    for first, second in zip(labelled, labelled[1:]):
+    for first, second in zip(labelled, labelled[1:], strict=False):
         if first.unit.dim != second.unit.dim:
             raise UnitError(f"cannot apply '{op.rstrip('_')}' to {_describe(first)} and {_describe(second)}: "
                             f"the dimensions differ",
@@ -245,9 +246,9 @@ def _relabel_like(out: Any, args: Any) -> Any:
 
 
 def tensor(data: Any, *, name: str = "", units: Any = None, domain: Any = None,
-           coords: Optional[Sequence[str]] = None, components: Optional[Sequence[str]] = None,
-           time: Any = None, meta: Optional[Mapping[str, Any]] = None,
-           requires_grad: Optional[bool] = None) -> PhysicsTensor:
+           coords: Sequence[str] | None = None, components: Sequence[str] | None = None,
+           time: Any = None, meta: Mapping[str, Any] | None = None,
+           requires_grad: bool | None = None) -> PhysicsTensor:
     """``pp.tensor(data, name=..., units=..., domain=...)``: a tensor that remembers what it is (#186).
 
     ``units`` is anything :func:`pinneapple_data.physical_units.parse_unit` accepts (``"m/s"``, ``"Pa"``,

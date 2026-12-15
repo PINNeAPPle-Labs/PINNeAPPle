@@ -16,23 +16,23 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from pinneapple_analysis.verification.architecture_recommendation import (
+    ARCHITECTURE_CATALOG,
+    recommend_architecture,
+)
 from pinneapple_analysis.verification.dimensional_analysis import (
-    compute_dimensionless_numbers,
     classify_flow_regime,
+    compute_dimensionless_numbers,
 )
 from pinneapple_analysis.verification.solver_orchestration import select_solver_family
 from pinneapple_analysis.verification.tool_recommendation import (
-    recommend_tools,
-    get_player_for_tool,
     TOOL_CATALOG,
-)
-from pinneapple_analysis.verification.architecture_recommendation import (
-    recommend_architecture,
-    ARCHITECTURE_CATALOG,
+    get_player_for_tool,
+    recommend_tools,
 )
 
-from .execution_log import LogCollector, emit
 from .example_cases import get_example_case
+from .execution_log import LogCollector, emit
 
 __all__ = ["RecommendationResult", "formulate_and_recommend"]
 

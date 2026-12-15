@@ -1,9 +1,9 @@
-from __future__ import annotations
 """SIREN: Sinusoidal Representation Networks for physics-informed learning.
 
 Reference: Sitzmann et al., NeurIPS 2020
   "Implicit Neural Representations with Periodic Activation Functions"
 """
+from __future__ import annotations
 
 import math
 

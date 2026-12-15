@@ -18,10 +18,8 @@ Dependencies: PyEMD (pip install EMD-signal), scipy.
 """
 from __future__ import annotations
 
-
 import numpy as np
 import torch
-
 
 # ---------------------------------------------------------------------------
 # Internal: single-channel EMD + Hilbert state
@@ -71,7 +69,7 @@ class _ChannelHHT:
             raise ImportError(
                 "PyEMD is required for HHT decomposition. "
                 "Install with: pip install EMD-signal"
-            )
+            ) from None
         from scipy.signal import hilbert
 
         y = np.asarray(y, dtype=float).ravel()

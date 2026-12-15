@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+
 import torch
 
 from .base import SynthConfig, SynthOutput

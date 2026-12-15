@@ -57,7 +57,7 @@ def poly_cells(m: Mesh) -> tuple[list[tuple[str, np.ndarray]], list[list[list[in
     """OpenFOAM cells as VTK cells: hexahedra, wedges, tetrahedra and pyramids are rebuilt from their faces; any other
     cell becomes a VTK polyhedron (list of faces). Returns (blocks [(type, conn)], polyhedra faces, cell order)."""
     p = m.poly
-    nc, ni = p.n_cells, p.n_internal
+    nc, _ni = p.n_cells, p.n_internal
     offs, flat = p.face_offsets, p.face_nodes
     faces = [flat[offs[i]:offs[i + 1]] for i in range(p.n_faces)]
     cf: list[list[np.ndarray]] = [[] for _ in range(nc)]
@@ -96,7 +96,7 @@ def poly_cells(m: Mesh) -> tuple[list[tuple[str, np.ndarray]], list[list[list[in
 def _shape(typ: str, fl: list[np.ndarray]) -> list[int] | None:
     nbr: dict[int, set] = {}
     for f in fl:
-        for a, b in zip(f, np.roll(f, -1)):
+        for a, b in zip(f, np.roll(f, -1), strict=False):
             nbr.setdefault(int(a), set()).add(int(b))
             nbr.setdefault(int(b), set()).add(int(a))
     if typ == "tetra":

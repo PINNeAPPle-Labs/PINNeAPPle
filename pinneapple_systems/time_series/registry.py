@@ -1,13 +1,14 @@
 """Time series model catalog and default FNO forecaster registration."""
 from __future__ import annotations
 
+import builtins
 from dataclasses import dataclass
 
 import torch.nn as nn
 
 from pinneapple_neural.architectures.registry import ModelRegistry
-from .models.fno_forecaster import FNOForecaster, FNOForecastConfig
-import builtins
+
+from .models.fno_forecaster import FNOForecastConfig, FNOForecaster
 
 
 # ---------------------------------------------------------

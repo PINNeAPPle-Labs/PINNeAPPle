@@ -16,7 +16,7 @@ MAGMA = [(0.0, (0, 0, 4)), (0.1, (14, 9, 44)), (0.2, (50, 15, 84)), (0.3, (89, 2
 def jet(t: float) -> tuple[float, float, float]:
     """sRGB jet colour for t in [0, 1], as floats in [0, 1]."""
     t = min(1.0, max(0.0, float(t)))
-    for (a, ca), (b, cb) in zip(JET, JET[1:]):
+    for (a, ca), (b, cb) in zip(JET, JET[1:], strict=False):
         if t <= b:
             f = (t - a) / (b - a)
             return tuple((ca[k] + f * (cb[k] - ca[k])) / 255 for k in range(3))

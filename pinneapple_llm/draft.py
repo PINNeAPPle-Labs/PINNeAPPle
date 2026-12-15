@@ -66,6 +66,7 @@ def _preset_catalog() -> list[dict[str, Any]]:
     kwargs (introspected, not hand-maintained -- stays in sync with
     ``pinneapple_physics.pde_environment.presets`` automatically)."""
     import inspect
+
     from pinneapple_physics.pde_environment.presets import registry as _registry_mod
 
     names = _registry_mod.list_presets()  # triggers _auto_register() internally
@@ -84,7 +85,7 @@ def _preset_catalog() -> list[dict[str, Any]]:
 def draft_problem(
     description: str,
     *,
-    llm: "LLMAssist | None" = None,
+    llm: LLMAssist | None = None,
     provider: str = "anthropic",
     model: str | None = None,
     api_key: str | None = None,

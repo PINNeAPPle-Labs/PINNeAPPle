@@ -5,8 +5,7 @@ import json
 import re
 from typing import Any
 
-from .protocol import LLMProvider, LLMMessage
-
+from .protocol import LLMMessage, LLMProvider
 
 SYSTEM_PROMPT = """
 You are an engineering requirements analyst.

@@ -29,9 +29,10 @@ import os
 import shlex
 import shutil
 import subprocess
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 __all__ = [
     "PINNED_VERSION",
@@ -65,18 +66,18 @@ class ReaResult:
     """One REA invocation: the command, the parsed JSON payload and the
     progress events REA streamed on stderr (kept for the audit trail)."""
 
-    command: List[str]
+    command: list[str]
     payload: Any
-    progress: List[Dict[str, Any]] = field(default_factory=list)
+    progress: list[dict[str, Any]] = field(default_factory=list)
     stderr_tail: str = ""
 
     # Convenience accessors for Evidence-shaped payloads (most commands).
     @property
-    def evidence_id(self) -> Optional[str]:
+    def evidence_id(self) -> str | None:
         return self.payload.get("evidence_id") if isinstance(self.payload, dict) else None
 
     @property
-    def subject_sha256(self) -> Optional[str]:
+    def subject_sha256(self) -> str | None:
         if not isinstance(self.payload, dict):
             return None
         if "root_sha256" in self.payload:          # HistoricalSourceGraph
@@ -84,11 +85,11 @@ class ReaResult:
         return ((self.payload.get("subject") or {}).get("digest") or {}).get("sha256")
 
     @property
-    def provider(self) -> Optional[Dict[str, Any]]:
+    def provider(self) -> dict[str, Any] | None:
         return self.payload.get("provider") if isinstance(self.payload, dict) else None
 
     @property
-    def limitations(self) -> List[str]:
+    def limitations(self) -> list[str]:
         if not isinstance(self.payload, dict):
             return []
         out = list(self.payload.get("limitations") or [])
@@ -98,7 +99,7 @@ class ReaResult:
         return out
 
 
-def resolve_rea_command(env: Optional[Dict[str, str]] = None) -> List[str]:
+def resolve_rea_command(env: dict[str, str] | None = None) -> list[str]:
     """Return the argv prefix that runs REA, or raise :class:`ReaUnavailable`."""
     env = os.environ if env is None else env
     explicit = env.get("PINNEAPPLE_REA_BIN")
@@ -119,7 +120,7 @@ def resolve_rea_command(env: Optional[Dict[str, str]] = None) -> List[str]:
     )
 
 
-def _split_stderr(stderr: str) -> tuple[List[Dict[str, Any]], str]:
+def _split_stderr(stderr: str) -> tuple[list[dict[str, Any]], str]:
     """REA streams ``{"rea_progress": {...}}`` lines on stderr; keep them
     structured and return the remaining text separately."""
     progress, other = [], []
@@ -148,8 +149,8 @@ class ReaClient:
         target paths, so this rarely matters).
     """
 
-    def __init__(self, command: Optional[Sequence[str]] = None, *,
-                 timeout_s: float = 900.0, cwd: Optional[str] = None):
+    def __init__(self, command: Sequence[str] | None = None, *,
+                 timeout_s: float = 900.0, cwd: str | None = None):
         self.command = list(command) if command else resolve_rea_command()
         self.timeout_s = timeout_s
         self.cwd = cwd
@@ -185,7 +186,7 @@ class ReaClient:
         return self.run("doctor").payload
 
     def analyze_javascript_application(self, path: str | os.PathLike, *,
-                                       analysis_timeout_ms: Optional[int] = None) -> ReaResult:
+                                       analysis_timeout_ms: int | None = None) -> ReaResult:
         """Static reconstruction of a JavaScript/Electron app directory or ASAR.
 
         Parses the code as inert text (nothing is executed) and returns the

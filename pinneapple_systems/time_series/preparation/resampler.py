@@ -1,5 +1,6 @@
 """Automatic upsampling / downsampling for numeric time-indexed DataFrames."""
 from __future__ import annotations
+
 from typing import Literal
 
 import numpy as np

@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 from typing import Any
-from .schema import ProblemSpec
 
+from .schema import ProblemSpec
 
 _EMPTY = (None, "", [], {})
 

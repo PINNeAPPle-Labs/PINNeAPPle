@@ -5,10 +5,11 @@ correlation or a failure signature. All decisions retain missing evidence.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from typing import Any, Sequence
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from typing import Any
 
-from .pipeline_assurance import Artifact, Check, Status, STAGES, FAILURE_SIGNATURES, assess
+from .pipeline_assurance import FAILURE_SIGNATURES, STAGES, Artifact, Check, Status, assess
 
 
 @dataclass(frozen=True)

@@ -14,15 +14,16 @@ for its answer. Two conventions are load-bearing:
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
 from ..report import Finding, Status
 from ..spec import PhysicalSpecification
 
-Mesh = Tuple[np.ndarray, np.ndarray]
+Mesh = tuple[np.ndarray, np.ndarray]
 
 
 @dataclass
@@ -30,7 +31,7 @@ class SensorReading:
     """One sensor: where, what unit, and the series over the artifact's time axis."""
 
     id: str
-    position: Tuple[float, float, float]
+    position: tuple[float, float, float]
     unit: str
     quantity: str
     series: np.ndarray
@@ -43,17 +44,17 @@ class ValidationContext:
     """Everything a validator may look at. Absent data means "not supplied"."""
 
     spec: PhysicalSpecification
-    meshes: Dict[str, Mesh] = field(default_factory=dict)
-    fields: Dict[str, np.ndarray] = field(default_factory=dict)  # name -> (V,) or (T, V)
-    field_units: Dict[str, str] = field(default_factory=dict)
-    times: Optional[np.ndarray] = None
+    meshes: dict[str, Mesh] = field(default_factory=dict)
+    fields: dict[str, np.ndarray] = field(default_factory=dict)  # name -> (V,) or (T, V)
+    field_units: dict[str, str] = field(default_factory=dict)
+    times: np.ndarray | None = None
     time_unit: str = "s"
-    sensors: List[SensorReading] = field(default_factory=list)
-    payload: Dict[str, Any] = field(default_factory=dict)
+    sensors: list[SensorReading] = field(default_factory=list)
+    payload: dict[str, Any] = field(default_factory=dict)
     model: Any = None
-    extra: Dict[str, Any] = field(default_factory=dict)
+    extra: dict[str, Any] = field(default_factory=dict)
 
-    def field_array(self, name: str) -> Optional[np.ndarray]:
+    def field_array(self, name: str) -> np.ndarray | None:
         value = self.fields.get(name)
         return None if value is None else np.asarray(value)
 
@@ -62,16 +63,16 @@ class ValidationContext:
 class ValidatorResult:
     name: str
     status: Status
-    findings: List[Finding] = field(default_factory=list)
-    evidence: Dict[str, Any] = field(default_factory=dict)
-    limitations: List[str] = field(default_factory=list)
+    findings: list[Finding] = field(default_factory=list)
+    evidence: dict[str, Any] = field(default_factory=dict)
+    limitations: list[str] = field(default_factory=list)
     duration_s: float = 0.0
 
     @property
     def ok(self) -> bool:
         return self.status is Status.PASS
 
-    def to_findings(self) -> List[Finding]:
+    def to_findings(self) -> list[Finding]:
         """Findings plus a summary finding carrying the validator's own status."""
         out = list(self.findings)
         if not out or not any(f.status is self.status for f in out):
@@ -100,7 +101,7 @@ def _summary_message(result: ValidatorResult) -> str:
 
 Validator = Callable[[ValidationContext], ValidatorResult]
 
-_REGISTRY: Dict[str, Validator] = {}
+_REGISTRY: dict[str, Validator] = {}
 
 
 def register(name: str) -> Callable[[Validator], Validator]:
@@ -112,7 +113,7 @@ def register(name: str) -> Callable[[Validator], Validator]:
     return decorator
 
 
-def available() -> List[str]:
+def available() -> list[str]:
     return sorted(_REGISTRY)
 
 

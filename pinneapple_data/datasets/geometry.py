@@ -77,13 +77,15 @@ def _load_naca0012(n_surface: int = 200,
         xr = rng.uniform(-0.5, 1.5, n_interior * 3)
         yr = rng.uniform(-1.0, 1.0, n_interior * 3)
         # keep points outside airfoil (crude SDF: y outside yt at that x)
-        for xi, yi in zip(xr, yr):
+        for xi, yi in zip(xr, yr, strict=False):
             if 0 <= xi <= chord:
                 thickness = _naca4_thickness(xi / chord, 0.12) * chord
                 if abs(yi) > thickness * 1.1:
-                    x_int.append(xi); y_int.append(yi)
+                    x_int.append(xi)
+                    y_int.append(yi)
             else:
-                x_int.append(xi); y_int.append(yi)
+                x_int.append(xi)
+                y_int.append(yi)
             if len(x_int) >= n_interior:
                 break
 

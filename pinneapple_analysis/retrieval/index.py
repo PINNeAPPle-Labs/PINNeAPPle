@@ -125,6 +125,6 @@ class RetrievalIndex:
         data = np.load(path, allow_pickle=False)
         documents = [
             Document(doc_id=str(doc_id), source=str(source), title=str(title), text=str(text))
-            for doc_id, source, title, text in zip(data["doc_ids"], data["sources"], data["titles"], data["texts"])
+            for doc_id, source, title, text in zip(data["doc_ids"], data["sources"], data["titles"], data["texts"], strict=False)
         ]
         return cls(documents=documents, embeddings=data["embeddings"], model_name=str(data["model_name"]))

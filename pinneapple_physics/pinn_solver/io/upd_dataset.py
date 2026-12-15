@@ -12,10 +12,10 @@ import numpy as np
 import torch
 import xarray as xr
 
-from .mappings import PINNMapping
-
 # Re-export pure data structures from pinneapple_data (single source of truth)
-from pinneapple_data.upd_types import UPDItem, ConditionSpec, SamplingSpec, Batch  # noqa: F401
+from pinneapple_data.upd_types import Batch, ConditionSpec, SamplingSpec, UPDItem  # noqa: F401
+
+from .mappings import PINNMapping
 
 Tensor = torch.Tensor
 
@@ -119,7 +119,7 @@ class UPDDataset:
         Picks random indices for each coord dimension needed by mapping.
         Returns dict {coord_name: idx_array}.
         """
-        coords = self._coord_arrays()
+        _coords = self._coord_arrays()
 
         # Map independent vars to coordinate sources (e.g., t->time)
         coord_src = self.mapping.coord.coord_sources

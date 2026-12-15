@@ -143,7 +143,9 @@ def exodus_to_upd(path: str, *, fields: Sequence[str] | None = None, time_index:
     (same ``domain={"type": "mesh"}`` / ``geometry.nodes`` contract as
     ``openfoam.field_reader.openfoam_case_to_upd``)."""
     import numpy as np
+
     from pinneapple_data.physical_sample import PhysicalSample
+
     from ..openfoam.mesh_reader import MeshGeometry
 
     result = read_exodus(path, fields=fields, time_index=time_index)

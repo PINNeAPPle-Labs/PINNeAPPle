@@ -23,13 +23,17 @@ Three complementary strategies:
 """
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # annotations only: torch is imported inside the functions that use it
+    import torch
+
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from itertools import combinations_with_replacement
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Candidate library
@@ -119,7 +123,7 @@ class SINDyResult:
         if not self.active_terms:
             return f"{lhs} = 0"
         parts = [
-            f"{c:+.4g} * {t}" for c, t in zip(self.active_coefficients, self.active_terms)
+            f"{c:+.4g} * {t}" for c, t in zip(self.active_coefficients, self.active_terms, strict=False)
         ]
         return f"{lhs} = " + "  ".join(parts)
 
@@ -187,7 +191,7 @@ class SINDyIdentifier:
             try:
                 from sklearn.linear_model import Lasso
             except ImportError:
-                raise ImportError("scikit-learn is required for LASSO: pip install scikit-learn")
+                raise ImportError("scikit-learn is required for LASSO: pip install scikit-learn") from None
             model = Lasso(alpha=self.alpha, fit_intercept=False, max_iter=10_000)
             model.fit(Theta_n, b)
             xi_n = model.coef_
@@ -382,7 +386,7 @@ class NeuralTermDiscovery:
         Act = acts.get(self.config.activation, nn.Tanh)
         dims = [in_dim] + self.config.hidden_dims + [1]
         layers = []
-        for a, b in zip(dims[:-1], dims[1:]):
+        for a, b in zip(dims[:-1], dims[1:], strict=False):
             layers.extend([nn.Linear(a, b), Act()])
         layers.pop()  # remove trailing activation on output
         return nn.Sequential(*layers)
@@ -417,7 +421,7 @@ class NeuralTermDiscovery:
         all_params = list(pinn_model.parameters()) + list(self._term_net.parameters())
         opt = torch.optim.Adam(all_params, lr=cfg.lr)
 
-        for step in range(cfg.n_iters):
+        for _step in range(cfg.n_iters):
             opt.zero_grad()
             x_in = x_t.detach().requires_grad_(True)
 

@@ -1,5 +1,6 @@
 """Problem registry: metadata, solver recommendations, and model suggestions per preset."""
 from __future__ import annotations
+
 from typing import Any
 
 # ── Problem metadata catalogue ────────────────────────────────────────────

@@ -89,30 +89,81 @@ subset a given application needs.
 """
 from __future__ import annotations
 
+from .beam_nonlinear_fem import (
+    StaticNonlinearBeamResult,
+    solve_nonlinear_beam_static,
+)
 from .beam_statics import (
     BeamResult,
     rectangular_section_properties,
     solve_beam,
     von_mises_stress_rectangular_section,
 )
-from .beam_nonlinear_fem import (
-    StaticNonlinearBeamResult,
-    solve_nonlinear_beam_static,
-)
-from .non_newtonian_pipe_flow import (
-    PressureProfile,
-    effective_viscosity as non_newtonian_effective_viscosity,
-    generalized_reynolds_number,
-    herschel_bulkley_stress,
-    integrate_pressure_profile,
-    metzner_reed_friction_factor,
-    pressure_gradient as non_newtonian_pressure_gradient,
+from .control_valve import (
+    ValveFlowResult,
+    ValveSpec,
+    actuator_response_rhs,
+    compressible_mass_flow,
+    effective_cv,
+    incompressible_mass_flow,
+    installed_cv,
 )
 from .curved_path_geometry import (
     CurvedPathProfile,
     build_and_hold_profile,
     circular_arc_tvd_hd,
     inclination_at_depth,
+)
+from .explicit_equation_system import (
+    AnalysisResult,
+    CalibrationResult,
+    Definition,
+    ExplicitEquationError,
+    ParameterSpec,
+    analyze,
+    build_definitions,
+    calibrate,
+    evaluate,
+    evaluation_order,
+    safe_eval,
+)
+from .fatigue_analysis import (
+    MinerDamageResult,
+    goodman_equivalent_amplitude,
+    goodman_safety_ratio,
+    miners_rule_damage,
+    sn_curve_cycles_to_failure,
+)
+from .heat_exchanger import (
+    HeatExchangerResult,
+    HeatExchangerSpec,
+)
+from .heat_exchanger import (
+    steady_state as heat_exchanger_steady_state,
+)
+from .heat_exchanger import (
+    transient_rhs as heat_exchanger_transient_rhs,
+)
+from .non_newtonian_pipe_flow import (
+    PressureProfile,
+    generalized_reynolds_number,
+    herschel_bulkley_stress,
+    integrate_pressure_profile,
+    metzner_reed_friction_factor,
+)
+from .non_newtonian_pipe_flow import (
+    effective_viscosity as non_newtonian_effective_viscosity,
+)
+from .non_newtonian_pipe_flow import (
+    pressure_gradient as non_newtonian_pressure_gradient,
+)
+from .pipe_network_1d import (
+    PipeSpec,
+    PipeState,
+    SteadyProfilePoint,
+    TransientPipe,
+    colebrook_white_f,
+    rapid_steady_state_profile,
 )
 from .pipe_stress_mechanics import (
     ConstrainedRodBucklingResult,
@@ -128,40 +179,10 @@ from .pipe_stress_mechanics import (
     torsional_shear_stress,
     von_mises_triaxial,
 )
-from .torsional_stickslip import (
-    StickSlipResult,
-    simulate_torsional_stickslip,
-    stribeck_friction_torque,
-)
-from .fatigue_analysis import (
-    MinerDamageResult,
-    goodman_equivalent_amplitude,
-    goodman_safety_ratio,
-    miners_rule_damage,
-    sn_curve_cycles_to_failure,
-)
-from .control_valve import (
-    ValveSpec,
-    ValveFlowResult,
-    compressible_mass_flow,
-    incompressible_mass_flow,
-    installed_cv,
-    effective_cv,
-    actuator_response_rhs,
-)
-from .heat_exchanger import (
-    HeatExchangerSpec,
-    HeatExchangerResult,
-    steady_state as heat_exchanger_steady_state,
-    transient_rhs as heat_exchanger_transient_rhs,
-)
-from .pipe_network_1d import (
-    PipeSpec,
-    PipeState,
-    SteadyProfilePoint,
-    TransientPipe,
-    colebrook_white_f,
-    rapid_steady_state_profile,
+from .polytropic_path import (
+    PolytropicPathResult,
+    solve_path_from_pressure_ratio,
+    solve_path_from_work,
 )
 from .reaction_kinetics import (
     AdvectionDispersionReactionSolver,
@@ -176,24 +197,6 @@ from .reaction_kinetics import (
     linear_combination_rate_constant,
     mass_action_rate,
     quadratic_in_T,
-)
-from .explicit_equation_system import (
-    AnalysisResult,
-    CalibrationResult,
-    Definition,
-    ExplicitEquationError,
-    ParameterSpec,
-    analyze,
-    build_definitions,
-    calibrate,
-    evaluate,
-    evaluation_order,
-    safe_eval,
-)
-from .polytropic_path import (
-    PolytropicPathResult,
-    solve_path_from_pressure_ratio,
-    solve_path_from_work,
 )
 from .real_gas_eos import (
     GasComposition,
@@ -218,6 +221,11 @@ from .similarity_map import (
     required_speed_for_head,
     tip_mach_number,
     tip_speed_m_s,
+)
+from .torsional_stickslip import (
+    StickSlipResult,
+    simulate_torsional_stickslip,
+    stribeck_friction_torque,
 )
 
 __all__ = [

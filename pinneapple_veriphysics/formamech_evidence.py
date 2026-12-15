@@ -3,7 +3,8 @@ import hashlib
 import hmac
 import json
 from pathlib import Path
-from .formamech_3d_qualification import require_deployment, experimental_gate
+
+from .formamech_3d_qualification import experimental_gate, require_deployment
 
 
 def canonical(doc):

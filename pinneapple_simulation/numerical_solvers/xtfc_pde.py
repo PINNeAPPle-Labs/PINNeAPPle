@@ -279,8 +279,8 @@ def xtfc_pde_predict(x_query: Array, t_query: Array, wx: Array, wt: Array, b: Ar
     xp = np.asarray(x_query, dtype=np.float64)
     tp = np.asarray(t_query, dtype=np.float64)
 
-    sp1 = -1.0 / (x1 - x0)
-    sp2 = 1.0 / (x1 - x0)
+    _sp1 = -1.0 / (x1 - x0)
+    _sp2 = 1.0 / (x1 - x0)
     s1 = (x1 - xp) / (x1 - x0)
     s2 = (xp - x0) / (x1 - x0)
 
@@ -387,7 +387,7 @@ def solve_xtfc_pde(
     Xg, Tg = np.meshgrid(xs, ts, indexing="ij")
     xp = Xg.ravel()
     tp = Tg.ravel()
-    n_pts = xp.shape[0]
+    _n_pts = xp.shape[0]
 
     sp1 = -1.0 / (x1 - x0)
     sp2 = 1.0 / (x1 - x0)

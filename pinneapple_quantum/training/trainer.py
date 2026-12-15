@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Literal, Optional
+from typing import Literal
 
 import torch
 import torch.nn as nn
@@ -59,11 +60,11 @@ class QTrainerConfig:
 @dataclass
 class QTrainHistory:
     """Training history container."""
-    epochs:     List[int]   = field(default_factory=list)
-    total_loss: List[float] = field(default_factory=list)
-    pde_loss:   List[float] = field(default_factory=list)
-    energy:     List[float] = field(default_factory=list)
-    norm_sq:    List[float] = field(default_factory=list)
+    epochs:     list[int]   = field(default_factory=list)
+    total_loss: list[float] = field(default_factory=list)
+    pde_loss:   list[float] = field(default_factory=list)
+    energy:     list[float] = field(default_factory=list)
+    norm_sq:    list[float] = field(default_factory=list)
 
 
 class QTrainer:
@@ -101,8 +102,8 @@ class QTrainer:
         self,
         model: nn.Module,
         physics_loss_fn: Callable,
-        bc_loss_fn: Optional[Callable] = None,
-        config: Optional[QTrainerConfig] = None,
+        bc_loss_fn: Callable | None = None,
+        config: QTrainerConfig | None = None,
     ):
         self.model          = model
         self.physics_loss_fn = physics_loss_fn
@@ -127,7 +128,7 @@ class QTrainer:
             return torch.optim.SGD(params, lr=self.config.lr, momentum=0.9)
         raise ValueError(f"Unknown optimizer {self.config.optimizer!r}")
 
-    def _step(self, x_col: torch.Tensor, x_bc: Optional[torch.Tensor]) -> Dict[str, float]:
+    def _step(self, x_col: torch.Tensor, x_bc: torch.Tensor | None) -> dict[str, float]:
         """Single gradient step. Returns loss dict for logging."""
 
         if self.config.optimizer == "lbfgs":
@@ -149,7 +150,7 @@ class QTrainer:
                for k, v in extras.items()},
         }
 
-    def _backward(self, x_col: torch.Tensor, x_bc: Optional[torch.Tensor]):
+    def _backward(self, x_col: torch.Tensor, x_bc: torch.Tensor | None):
         """Populate ``.grad`` on all trainable parameters; return (total, extras)."""
         if self.config.quantum_gradient == "parameter_shift":
             return self._backward_parameter_shift(x_col, x_bc)
@@ -157,7 +158,7 @@ class QTrainer:
         total.backward()
         return total, extras
 
-    def _backward_parameter_shift(self, x_col: torch.Tensor, x_bc: Optional[torch.Tensor]):
+    def _backward_parameter_shift(self, x_col: torch.Tensor, x_bc: torch.Tensor | None):
         """
         Intended to compute gradients for the quantum circuit weights via the
         explicit parameter-shift rule instead of differentiating through the
@@ -223,7 +224,7 @@ class QTrainer:
     def _compute_loss(
         self,
         x_col: torch.Tensor,
-        x_bc: Optional[torch.Tensor],
+        x_bc: torch.Tensor | None,
     ):
         """Compute total loss and extras dict."""
         result = self.physics_loss_fn(self.model, x_col)
@@ -246,8 +247,8 @@ class QTrainer:
     def train(
         self,
         x_col: torch.Tensor,
-        x_bc: Optional[torch.Tensor] = None,
-        callbacks: Optional[List[Callable]] = None,
+        x_bc: torch.Tensor | None = None,
+        callbacks: list[Callable] | None = None,
     ) -> QTrainHistory:
         """
         Run the training loop.
@@ -336,8 +337,10 @@ def parameter_shift_gradient(
     grad = torch.zeros_like(weights)
     with torch.no_grad():
         for i in range(len(weights)):
-            w_plus  = weights.clone(); w_plus[i]  += shift
-            w_minus = weights.clone(); w_minus[i] -= shift
+            w_plus  = weights.clone()
+            w_plus[i]  += shift
+            w_minus = weights.clone()
+            w_minus[i] -= shift
             f_plus  = loss_fn(w_plus)
             f_minus = loss_fn(w_minus)
             grad[i] = (f_plus - f_minus) / (2.0 * math.sin(shift))

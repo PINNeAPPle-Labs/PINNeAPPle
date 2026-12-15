@@ -10,6 +10,7 @@ Or (R2022a+):
 from __future__ import annotations
 
 from typing import Any
+
 import numpy as np
 
 
@@ -47,7 +48,7 @@ class MATLABEngine:
                 "MATLAB Engine for Python not found. "
                 "See: https://www.mathworks.com/help/matlab/matlab_external/"
                 "get-started-with-matlab-engine-for-python.html"
-            )
+            ) from None
         self._eng = _me.start_matlab(" ".join(start_options or []))
 
     def run_function(self, func_name: str, *args, nargout: int = 1) -> Any:

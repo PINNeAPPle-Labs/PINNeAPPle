@@ -220,7 +220,7 @@ class ExperimentMemory:
         corpus_vecs = tfidf[:-1]
         sims = cosine_similarity(query_vec, corpus_vecs)[0]
 
-        scored: list[tuple[ExperimentRecord, float]] = list(zip(records, sims.tolist()))
+        scored: list[tuple[ExperimentRecord, float]] = list(zip(records, sims.tolist(), strict=False))
         if physics_domain:
             domain_q = physics_domain.lower()
             boosted = []

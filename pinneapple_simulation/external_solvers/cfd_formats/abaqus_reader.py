@@ -41,7 +41,6 @@ import re
 import subprocess
 from collections.abc import Sequence
 
-
 # ---------------------------------------------------------------------------
 # .inp mesh reader (open format, no Abaqus required)
 # ---------------------------------------------------------------------------
@@ -65,7 +64,7 @@ def read_abaqus_inp_mesh(path: str):
 
     if not os.path.exists(path):
         raise FileNotFoundError(path)
-    with open(path, "r", encoding="utf-8", errors="ignore") as f:
+    with open(path, encoding="utf-8", errors="ignore") as f:
         lines = f.readlines()
 
     node_ids: list[int] = []
@@ -74,7 +73,7 @@ def read_abaqus_inp_mesh(path: str):
 
     mode = None  # None | "node" | "element"
     current_elem_type = None
-    pending: list[str] = []
+    _pending: list[str] = []
 
     def _flush_node(row: str):
         parts = [p.strip() for p in row.split(",") if p.strip() != ""]
@@ -146,7 +145,9 @@ def abaqus_inp_to_upd(path: str):
     see :func:`export_odb_fields` for actual field data) as a UPD
     ``PhysicalSample``."""
     import numpy as np
+
     from pinneapple_data.physical_sample import PhysicalSample
+
     from ..openfoam.mesh_reader import MeshGeometry
 
     mesh = read_abaqus_inp_mesh(path)
@@ -268,7 +269,7 @@ def export_odb_fields(
         )
 
     import numpy as np
-    with open(json_path, "r") as f:
+    with open(json_path) as f:
         payload = json.load(f)
     save_kwargs = {"coords": np.asarray(payload["coords"], dtype=np.float64)}
     for name, values in payload["fields"].items():
@@ -287,7 +288,9 @@ def load_exported_odb_npz(npz_path: str):
     """Load a ``.npz`` produced by :func:`export_odb_fields` as a UPD
     ``PhysicalSample``."""
     import numpy as np
+
     from pinneapple_data.physical_sample import PhysicalSample
+
     from ..openfoam.mesh_reader import MeshGeometry
 
     data = np.load(npz_path)

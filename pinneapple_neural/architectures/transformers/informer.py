@@ -1,8 +1,8 @@
-from __future__ import annotations
 """Efficient encoder-only baseline (Informer-like distill) for long TS."""
-
+from __future__ import annotations
 
 import math
+
 import torch
 import torch.nn as nn
 
@@ -104,7 +104,7 @@ class Informer(TimeSeriesModelBase):
         h = self.in_proj(x_past)
         h = self.pos(h)
 
-        for layer, down in zip(self.layers, self.down):
+        for layer, down in zip(self.layers, self.down, strict=False):
             h = layer(h)
             if not isinstance(down, nn.Identity):
                 # (B, L, D) -> (B, D, L) -> downsample -> (B, L', D)

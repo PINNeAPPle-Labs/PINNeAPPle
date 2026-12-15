@@ -36,7 +36,9 @@ def set_backend(name: str) -> None:
         If *name* is not a recognised backend string.
     """
     global _current_backend
-    from pinneapple_core.backend import list_backends  # registry: torch, jax and anything registered
+    from pinneapple_core.backend import (
+        list_backends,  # registry: torch, jax and anything registered
+    )
 
     known = list_backends()
     if name not in known:

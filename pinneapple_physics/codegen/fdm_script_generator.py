@@ -78,7 +78,6 @@ from dataclasses import dataclass
 from string import Template
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Parsing: ProblemSpec -> a small, template-ready descriptor
 # ---------------------------------------------------------------------------

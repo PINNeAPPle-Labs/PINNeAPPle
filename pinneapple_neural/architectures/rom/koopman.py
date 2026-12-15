@@ -1,4 +1,3 @@
-from __future__ import annotations
 """
 Deep Koopman Autoencoder.
 
@@ -24,6 +23,8 @@ Reference
 Lusch, B., Kutz, J. N., & Brunton, S. L. (2018).
 Deep learning for universal linear embeddings of nonlinear dynamics. Nature Comm.
 """
+from __future__ import annotations
+
 from typing import Literal
 
 import torch

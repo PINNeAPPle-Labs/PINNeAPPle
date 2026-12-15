@@ -8,8 +8,9 @@ calibrated ``Observation``.
 from __future__ import annotations
 
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -42,25 +43,25 @@ class Sensor:
     """
 
     sensor_id: str
-    coords: Dict[str, float]
-    field_names: List[str]
-    calibration_offset: Dict[str, float] = field(default_factory=dict)
-    calibration_scale: Dict[str, float] = field(default_factory=dict)
-    noise_std: Dict[str, float] = field(default_factory=dict)
-    transform: Optional[Callable[[str, float], float]] = field(
+    coords: dict[str, float]
+    field_names: list[str]
+    calibration_offset: dict[str, float] = field(default_factory=dict)
+    calibration_scale: dict[str, float] = field(default_factory=dict)
+    noise_std: dict[str, float] = field(default_factory=dict)
+    transform: Callable[[str, float], float] | None = field(
         default=None, repr=False
     )
     active: bool = True
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def calibrate(self, raw: Dict[str, float]) -> Dict[str, float]:
+    def calibrate(self, raw: dict[str, float]) -> dict[str, float]:
         """
         Apply calibration offsets and scales to raw field readings.
 
         raw : dict field_name -> raw value
         returns : dict field_name -> calibrated value
         """
-        out: Dict[str, float] = {}
+        out: dict[str, float] = {}
         for fname in self.field_names:
             v = raw.get(fname, float("nan"))
             scale = self.calibration_scale.get(fname, 1.0)
@@ -71,7 +72,7 @@ class Sensor:
             out[fname] = v
         return out
 
-    def read(self, raw: Dict[str, float]) -> Observation:
+    def read(self, raw: dict[str, float]) -> Observation:
         """Convert raw readings into a calibrated Observation."""
         calibrated = self.calibrate(raw)
         return Observation(
@@ -95,7 +96,7 @@ class SensorRegistry:
     """
 
     def __init__(self) -> None:
-        self._sensors: Dict[str, Sensor] = {}
+        self._sensors: dict[str, Sensor] = {}
 
     def add(self, sensor: Sensor) -> None:
         """Register a sensor."""
@@ -109,21 +110,21 @@ class SensorRegistry:
             raise KeyError(f"Sensor '{sensor_id}' not registered.")
         return self._sensors[sensor_id]
 
-    def list_active(self) -> List[str]:
+    def list_active(self) -> list[str]:
         return [sid for sid, s in self._sensors.items() if s.active]
 
-    def read(self, sensor_id: str, raw: Dict[str, float]) -> Observation:
+    def read(self, sensor_id: str, raw: dict[str, float]) -> Observation:
         return self.get(sensor_id).read(raw)
 
     def bulk_read(
-        self, raw_readings: Dict[str, Dict[str, float]]
-    ) -> List[Observation]:
+        self, raw_readings: dict[str, dict[str, float]]
+    ) -> list[Observation]:
         """
         Read multiple sensors at once.
 
         raw_readings : {sensor_id: {field_name: raw_value}}
         """
-        obs: List[Observation] = []
+        obs: list[Observation] = []
         for sid, raw in raw_readings.items():
             if sid in self._sensors and self._sensors[sid].active:
                 obs.append(self.read(sid, raw))
@@ -131,9 +132,9 @@ class SensorRegistry:
 
     def to_observation_array(
         self,
-        observations: List[Observation],
-        field_names: Optional[Sequence[str]] = None,
-    ) -> "np.ndarray":
+        observations: list[Observation],
+        field_names: Sequence[str] | None = None,
+    ) -> np.ndarray:
         """
         Stack observations into a numpy array of shape (n_obs, n_fields).
         Missing fields are filled with NaN.

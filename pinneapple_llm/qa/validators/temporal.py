@@ -6,8 +6,6 @@ will happily render as if nothing were missing.
 """
 from __future__ import annotations
 
-from typing import List
-
 import numpy as np
 
 from ..report import Finding, Status
@@ -23,7 +21,7 @@ def check_temporal(ctx: ValidationContext) -> ValidatorResult:
         return not_applicable(_NAME, "artifact declares no time axis (steady-state artifact)")
 
     times = np.asarray(ctx.times, dtype=float)
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     evidence = {"n_times": int(times.size), "time_unit": ctx.time_unit}
 
     if times.ndim != 1:

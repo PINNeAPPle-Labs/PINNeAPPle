@@ -7,6 +7,7 @@ import torch
 
 from .base import GraphBatch
 
+
 def scatter_add(src: torch.Tensor, index: torch.Tensor, dim_size: int) -> torch.Tensor:
     """Scatter-add with shared-graph batching.
 

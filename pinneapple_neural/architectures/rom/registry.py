@@ -1,19 +1,18 @@
-from __future__ import annotations
 """Registry and catalog for the reduced-order model family."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 
 from .base import ROMBase
-from .pod import POD
+from .deep_uq_rom import DeepUQROM
 from .dmd import DynamicModeDecomposition
 from .havok import HAVOK
-from .opinf import OperatorInference
-from .rom_hybrid import ROMHybrid
-from .deep_uq_rom import DeepUQROM
-from .sindy import SINDy
 from .koopman import KoopmanAutoencoder
 from .neural_rom import NeuralROM
-
+from .opinf import OperatorInference
+from .pod import POD
+from .rom_hybrid import ROMHybrid
+from .sindy import SINDy
 
 _REGISTRY: dict[str, type[ROMBase]] = {
     # Projection-based

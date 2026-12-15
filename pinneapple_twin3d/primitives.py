@@ -63,7 +63,8 @@ def _frames(path: np.ndarray, up: Sequence[float]):
     for ti in t:
         n = n - np.dot(n, ti) * ti  # parallel transport: keep the section from twisting
         n /= np.linalg.norm(n)
-        N.append(n.copy()); B.append(np.cross(ti, n))
+        N.append(n.copy())
+        B.append(np.cross(ti, n))
     return np.asarray(N), np.asarray(B)
 
 
@@ -132,10 +133,12 @@ def cylinder(p0: Sequence[float], p1: Sequence[float], radius: float, n_theta: i
     L = np.linalg.norm(d)
     ax = d / L
     seed = np.array([1.0, 0, 0]) if abs(ax[0]) < 0.9 else np.array([0, 1.0, 0])
-    u = np.cross(ax, seed); u /= np.linalg.norm(u)
+    u = np.cross(ax, seed)
+    u /= np.linalg.norm(u)
     w = np.cross(ax, u)
     th = np.linspace(0, 2 * np.pi, n_theta, endpoint=False)
-    ring = lambda c, r: c + r * (np.cos(th)[:, None] * u + np.sin(th)[:, None] * w)
+    def ring(c, r):
+        return c + r * (np.cos(th)[:, None] * u + np.sin(th)[:, None] * w)
     v = np.vstack([ring(p0, r0), ring(p1, r1)])
     f = _grid_faces(2, n_theta, True)
     if cap:
@@ -147,7 +150,8 @@ def cylinder(p0: Sequence[float], p1: Sequence[float], radius: float, n_theta: i
 
 
 def rotation(axis: Sequence[float], angle_deg: float) -> np.ndarray:
-    a = np.asarray(axis, float); a /= np.linalg.norm(a)
+    a = np.asarray(axis, float)
+    a /= np.linalg.norm(a)
     t = np.radians(angle_deg)
     K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
     return np.eye(3) + np.sin(t) * K + (1 - np.cos(t)) * (K @ K)
@@ -169,7 +173,9 @@ def mirror_z(mesh: Mesh) -> Mesh:
 def merge(meshes: Sequence[Mesh]) -> Mesh:
     vs, fs, off = [], [], 0
     for v, f in meshes:
-        vs.append(np.asarray(v, float)); fs.append(np.asarray(f) + off); off += len(v)
+        vs.append(np.asarray(v, float))
+        fs.append(np.asarray(f) + off)
+        off += len(v)
     return np.vstack(vs), np.vstack(fs)
 
 

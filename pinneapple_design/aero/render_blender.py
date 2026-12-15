@@ -66,8 +66,8 @@ def render(glb: str, out: str, view: str = "hero", samples: int = 96, size=(1600
     bpy.ops.import_scene.gltf(filepath=glb)
     objs = [o for o in sc.objects if o.type == "MESH"]
     # Blender's glTF importer converts glTF y-up back to z-up: aircraft x(aft) -> Blender ?, use bounds to frame
-    mins = Vector((min(min((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3)))
-    maxs = Vector((max(max((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3)))
+    mins = Vector(min(min((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3))
+    maxs = Vector(max(max((o.matrix_world @ Vector(c))[i] for c in o.bound_box) for o in objs) for i in range(3))
     centre = (mins + maxs) / 2
     size_l = (maxs - mins).length
 
@@ -122,7 +122,7 @@ def render(glb: str, out: str, view: str = "hero", samples: int = 96, size=(1600
         if speed is not None:                                      # half model: mirror to the left side
             lines, speeds = lines + [L * [1, -1, 1] for L in lines], speeds + speeds
         bev = 0.0011 * size_l
-        for k, (L, S) in enumerate(zip(lines, speeds)):
+        for k, (L, S) in enumerate(zip(lines, speeds, strict=False)):
             keep = np.r_[True, np.linalg.norm(np.diff(L, axis=0), axis=1) > 1e-3]   # drop repeated end points
             L = L[keep]
             S = S[keep] if S is not None else None

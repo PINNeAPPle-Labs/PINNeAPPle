@@ -1,4 +1,3 @@
-from __future__ import annotations
 """Native Transolver (Physics-Attention) for point clouds / unstructured meshes.
 
 Two variants, both pure PyTorch (no optional dependency, no research-only licence --
@@ -20,6 +19,7 @@ unlike ``noether_bridge``):
 Both map point features ``(B, N, in_dim)`` to point outputs ``(B, N, out_dim)`` and are
 invariant to node ordering (no connectivity is used).
 """
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

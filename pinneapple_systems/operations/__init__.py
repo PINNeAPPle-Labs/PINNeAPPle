@@ -33,14 +33,6 @@ from .anomaly import (
     tank_balance_rules,
     tank_constants,
 )
-from .exchanger import (
-    OperatingPoint,
-    PlantConfig,
-    exchanger_model,
-    fouling_at,
-    generate_history,
-    plant_outlets,
-)
 from .control import (
     MODE,
     ControlScenario,
@@ -52,6 +44,14 @@ from .control import (
     compare_controllers,
     recommend,
     run_closed_loop,
+)
+from .exchanger import (
+    OperatingPoint,
+    PlantConfig,
+    exchanger_model,
+    fouling_at,
+    generate_history,
+    plant_outlets,
 )
 from .plant import (
     Fault,

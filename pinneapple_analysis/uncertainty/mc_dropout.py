@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import contextlib
 import warnings
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, List, Optional
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -66,7 +67,7 @@ class MCDropoutConfig:
 
     n_samples: int = 100
     dropout_p: float = 0.1
-    seed: Optional[int] = None
+    seed: int | None = None
 
     def __post_init__(self) -> None:
         if not 0.0 < self.dropout_p < 1.0:
@@ -131,8 +132,8 @@ class MCDropoutWrapper(nn.Module):
         self.model = model
 
         # Collect handles so we can remove them later if needed.
-        self._hooks: List[Any] = []
-        self._dropout_modules: List[nn.Dropout] = []
+        self._hooks: list[Any] = []
+        self._dropout_modules: list[nn.Dropout] = []
         self._dropout_enabled: bool = False
 
         self._register_dropout_hooks()
@@ -217,8 +218,8 @@ class MCDropoutWrapper(nn.Module):
     def predict_with_uncertainty(
         self,
         x: Tensor,
-        n_samples: Optional[int] = None,
-        device: Optional[torch.device] = None,
+        n_samples: int | None = None,
+        device: torch.device | None = None,
     ) -> UQResult:
         """Run *n_samples* stochastic forward passes and aggregate statistics.
 
@@ -258,7 +259,7 @@ class MCDropoutWrapper(nn.Module):
         # mode (BatchNorm etc. stay deterministic and unmutated) and only
         # flip Dropout-family submodules to train mode; every module's
         # train/eval flag is restored afterwards.
-        preds: List[Tensor] = []
+        preds: list[Tensor] = []
         with _sampling_state(self.model, self.config.seed):
             self.model.eval()
             _set_dropout_training(self.model, True)
@@ -348,7 +349,7 @@ class MCDropout:
     def __init__(
         self,
         model: Callable[[Tensor], Tensor],
-        config: Optional[MCDropoutConfig] = None,
+        config: MCDropoutConfig | None = None,
     ) -> None:
         self.model = model
         self.config = config or MCDropoutConfig()
@@ -357,7 +358,7 @@ class MCDropout:
     def predict_with_uncertainty(
         self,
         x: Tensor,
-        device: Optional[torch.device] = None,
+        device: torch.device | None = None,
     ) -> UQResult:
         """Run stochastic forward passes and return uncertainty estimates.
 
@@ -378,7 +379,7 @@ class MCDropout:
 
         x = x.to(device)
 
-        preds: List[Tensor] = []
+        preds: list[Tensor] = []
         with _sampling_state(self.model, self.config.seed):
             # If the callable is an nn.Module, keep it in eval mode (so
             # BatchNorm/etc. stay deterministic and unmutated) and activate only

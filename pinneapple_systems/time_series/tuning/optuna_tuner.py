@@ -1,7 +1,8 @@
 """Optuna-based HPO for all timeseries forecasters (neural + classical)."""
 from __future__ import annotations
-from typing import Any
+
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -70,8 +71,10 @@ _CLASSICAL_FACTORY: dict[str, Any] = {}
 
 def _get_classical_factory():
     from ..models.classical import (
-        XGBoostForecaster, LightGBMForecaster,
-        RandomForestForecaster, CatBoostForecaster,
+        CatBoostForecaster,
+        LightGBMForecaster,
+        RandomForestForecaster,
+        XGBoostForecaster,
     )
     return {
         "xgboost":      XGBoostForecaster,
@@ -168,8 +171,17 @@ _NEURAL_SEARCH_SPACES: dict[str, Callable] = {
 
 
 def _build_neural(model_type: str, params: dict, base_cfg: dict):
-    from ..models import LSTMForecaster, GRUForecaster, TCNForecaster, NBeats, TFTForecaster
-    from ..models import RecurrentConfig, TCNConfig, NBeatsConfig, TFTConfig
+    from ..models import (
+        GRUForecaster,
+        LSTMForecaster,
+        NBeats,
+        NBeatsConfig,
+        RecurrentConfig,
+        TCNConfig,
+        TCNForecaster,
+        TFTConfig,
+        TFTForecaster,
+    )
     merged = {**base_cfg, **params}
     if model_type == "lstm":
         return LSTMForecaster(RecurrentConfig(**merged))
@@ -223,7 +235,7 @@ class NeuralTuner:
 
     def _train_eval(self, model, X_tr, y_tr, X_val, y_val) -> float:
         import torch
-        from torch.utils.data import TensorDataset, DataLoader
+        from torch.utils.data import DataLoader, TensorDataset
 
         dev   = self.device
         model = model.to(dev)
@@ -237,7 +249,9 @@ class NeuralTuner:
             for xb, yb in dl:
                 xb, yb = xb.to(dev), yb.to(dev)
                 loss   = torch.nn.functional.mse_loss(model(xb).y_hat, yb)
-                opt.zero_grad(); loss.backward(); opt.step()
+                opt.zero_grad()
+                loss.backward()
+                opt.step()
 
         model.eval()
         with torch.no_grad():

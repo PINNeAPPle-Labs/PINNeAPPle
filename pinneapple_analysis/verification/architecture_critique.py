@@ -31,7 +31,6 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
-
 # Fixed, checked vocabulary -- see module docstring for why this is a
 # checklist and not an open-ended prompt. Each entry's description is
 # shown to the LLM verbatim so it knows exactly what to check for, not a

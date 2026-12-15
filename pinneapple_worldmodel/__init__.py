@@ -131,145 +131,148 @@ Tool registry
 """
 from __future__ import annotations
 
-# --- Core scenario & simulation ---
-from .scenario import PhysicsScenario, BUILTIN_SCENARIOS
-from .simulator import PhysicsSimulator, TrajectoryData
+# --- Benchmark ---
+from .benchmark import (
+    BUILTIN_TASKS,
+    BenchmarkResult,
+    BenchmarkTask,
+    PhysicsBenchmark,
+)
+from .camera_system import (
+    CameraConfig,
+    CameraSystem,
+    MultiCameraArray,
+)
+
+# --- Curriculum (legacy) ---
+from .curriculum import CurriculumConfig, CurriculumStage, PhysicsCurriculum
 
 # --- Dataset ---
-from .dataset import WorldModelDataset, DatasetBuilder, DatasetConfig
+from .dataset import DatasetBuilder, DatasetConfig, WorldModelDataset
 
 # --- Multi-source dataset factory ---
 from .dataset_factory import (
-    PhysicsDatasetFactory,
-    FactoryConfig,
     DatasetCatalog,
     DatasetEntry,
+    FactoryConfig,
+    PhysicsDatasetFactory,
+)
+from .dataset_packager import (
+    DatasetManifest,
+    DatasetPackager,
+    PackagedSample,
+    PackagerConfig,
+)
+from .generate_datasets import (
+    generate as generate_datasets,
+)
+from .generate_datasets import (
+    generate_via_factory,
+    load_catalog,
 )
 
 # --- Geometry ---
 from .geometry import (
-    GeometryBase,
-    Rectangle,
-    Circle,
-    Polygon,
+    BUILTIN_DOMAINS,
+    BoundaryRegion,
     Box3D,
+    Circle,
+    Difference,
+    GeometryBase,
+    Intersection,
+    PhysicsDomain,
+    Polygon,
+    Rectangle,
     Sphere,
     Union,
-    Intersection,
-    Difference,
-    BoundaryRegion,
-    PhysicsDomain,
-    make_unit_square,
+    make_annulus,
     make_cavity,
     make_channel,
     make_channel_with_cylinder,
     make_l_shaped,
-    make_annulus,
-    BUILTIN_DOMAINS,
+    make_unit_square,
 )
+
+# --- Foundation model ---
+from .mega_model import (
+    FoundationConfig,
+    LoRALinear,
+    PhysicsDescriptorEncoder,
+    PhysicsFoundationModel,
+)
+
+# --- Meta-learning ---
+from .meta_learning import MetaConfig, MetaLearner, TaskDistribution
 
 # --- World model (FNO-based) ---
 from .model import PhysicsWorldModel, WorldModelConfig
 
-# --- Trainer ---
-from .trainer import WorldModelTrainer, WorldModelTrainConfig, WorldModelLoss
-
-# --- Curriculum (legacy) ---
-from .curriculum import PhysicsCurriculum, CurriculumConfig, CurriculumStage
-
 # --- Model zoo ---
-from .model_zoo import ModelZoo, ZooEntry, EnsembleModel, WaMaModel
+from .model_zoo import EnsembleModel, ModelZoo, WaMaModel, ZooEntry
 
-# --- Specialist trainer ---
-from .specialist_trainer import SpecialistTrainer, SpecialistConfig
-
-# --- Meta-learning ---
-from .meta_learning import MetaLearner, MetaConfig, TaskDistribution
-
-# --- Foundation model ---
-from .mega_model import (
-    PhysicsFoundationModel,
-    FoundationConfig,
-    LoRALinear,
-    PhysicsDescriptorEncoder,
+# --- Orchestrator ---
+from .orchestrator import OrchestratorResult, PhysicsOrchestrator, ProblemStatement
+from .photorealistic_enhancer import (
+    EnhancerConfig,
+    PhotorealisticEnhancer,
+    register_enhancer,
 )
+from .physics_renderer import PhysicsRenderer, RendererConfig, RenderResult
 
-# --- Benchmark ---
-from .benchmark import (
-    PhysicsBenchmark,
-    BenchmarkTask,
-    BenchmarkResult,
-    BUILTIN_TASKS,
+# Stages 2 & 3 — Physics Solver Bridge + Ground Truth Packager
+from .physics_solver_bridge import (
+    GroundTruthPackager,
+    PhysicsSolverBridge,
+    SolverBridgeConfig,
+    SolverOutput,
 )
 
 # --- Tool registry ---
-from .physics_tools import PhysicsToolRegistry, PhysicsTool
-
-# --- Orchestrator ---
-from .orchestrator import PhysicsOrchestrator, ProblemStatement, OrchestratorResult
+from .physics_tools import PhysicsTool, PhysicsToolRegistry
 
 # --- Pipeline ---
-from .pipeline import PhysicsAIPipeline, PhysicsAIConfig, PhysicsAIPipelineResult
+from .pipeline import PhysicsAIConfig, PhysicsAIPipeline, PhysicsAIPipelineResult
 
 # Legacy pipeline (kept for backwards compatibility)
 from .pipeline import PhysicsAIPipeline as WorldModelPipeline  # noqa: F401
+from .reality_randomizer import RandomizerConfig, RealityRandomizer
+
+# --- Core scenario & simulation ---
+from .scenario import BUILTIN_SCENARIOS, PhysicsScenario
 
 # ── Physics Synthetic Data Factory (9-stage pipeline) ──────────────────────
 from .scenario_generator import ScenarioGenerator, ScenarioSpec
-from .physics_renderer import PhysicsRenderer, RendererConfig, RenderResult
-from .camera_system import (
-    CameraConfig,
-    MultiCameraArray,
-    CameraSystem,
-)
-from .reality_randomizer import RealityRandomizer, RandomizerConfig
-from .photorealistic_enhancer import (
-    PhotorealisticEnhancer,
-    EnhancerConfig,
-    register_enhancer,
-)
-from .dataset_packager import (
-    DatasetPackager,
-    PackagerConfig,
-    PackagedSample,
-    DatasetManifest,
-)
-from .training_hooks import (
-    PhysicsAIDataset,
-    CosmosEncoderDataset,
-    PhysicsDecoderDataset,
-    InversePINNDataset,
-    NeuralOperatorDataset,
-    TrainingHooks,
-)
+from .simulator import PhysicsSimulator, TrajectoryData
+
+# --- Specialist trainer ---
+from .specialist_trainer import SpecialistConfig, SpecialistTrainer
 from .synthetic_factory import (
-    SyntheticFactoryConfig,
-    SyntheticDataFactory,
     FactoryResult,
-    generate_pipe_flow,
+    SyntheticDataFactory,
+    SyntheticFactoryConfig,
+    generate_chemical_mixing,
     generate_cylinder_flow,
     generate_heat_transfer,
-    generate_chemical_mixing,
-)
-# Stages 2 & 3 — Physics Solver Bridge + Ground Truth Packager
-from .physics_solver_bridge import (
-    SolverOutput,
-    SolverBridgeConfig,
-    PhysicsSolverBridge,
-    GroundTruthPackager,
+    generate_pipe_flow,
 )
 
 # --- Training & dataset generation entry points ---
 from .train import (
-    train_specialist,
-    train_meta,
-    train_foundation,
     run_pipeline,
+    train_foundation,
+    train_meta,
+    train_specialist,
 )
-from .generate_datasets import (
-    generate as generate_datasets,
-    generate_via_factory,
-    load_catalog,
+
+# --- Trainer ---
+from .trainer import WorldModelLoss, WorldModelTrainConfig, WorldModelTrainer
+from .training_hooks import (
+    CosmosEncoderDataset,
+    InversePINNDataset,
+    NeuralOperatorDataset,
+    PhysicsAIDataset,
+    PhysicsDecoderDataset,
+    TrainingHooks,
 )
 
 __all__ = [

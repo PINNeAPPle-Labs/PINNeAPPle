@@ -6,9 +6,7 @@ and the exact published source cited for each formula/ratio below.
 """
 from __future__ import annotations
 
-
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # axial_compressor_cascade_2d: circular-arc camber-line blade.

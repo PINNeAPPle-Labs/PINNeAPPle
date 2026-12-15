@@ -65,23 +65,45 @@ from __future__ import annotations
 __version__ = "0.1.0"
 
 # ── Core types ────────────────────────────────────────────────────────────────
-from pinneapple_quantum.circuits.base   import QuantumCircuitConfig
+# ── Submodule references (allows pqm.loss.energy_loss, pqm.pipeline.vq_pinn)
+from pinneapple_quantum import backends, circuits, data, loss, models, pipeline, training
 from pinneapple_quantum.backends.backend import BackendConfig, get_backend
-from pinneapple_quantum.models.quantum_model import QuantumModel
-from pinneapple_quantum.models.hybrid_model  import HybridModel
+from pinneapple_quantum.circuits.base import QuantumCircuitConfig
+
+# ── Data ──────────────────────────────────────────────────────────────────────
+from pinneapple_quantum.data.quantum_dataset import (
+    QuantumCollocationDataset,
+    QuantumObservable,
+    QuantumState,
+    SpinChainDataset,
+    exact_eigenstates_1d_harmonic,
+    sample_domain_1d,
+    sample_domain_2d,
+)
 
 # ── Physics losses ────────────────────────────────────────────────────────────
 from pinneapple_quantum.loss.schrodinger import (
-    energy_loss,
-    pde_residual_loss,
-    time_dependent_loss,
-    normalization_loss,
-    hamiltonian_expectation,
-    get_potential,
-    harmonic_potential,
+    POTENTIALS,
     coulomb_potential,
     double_well_potential,
-    POTENTIALS,
+    energy_loss,
+    get_potential,
+    hamiltonian_expectation,
+    harmonic_potential,
+    normalization_loss,
+    pde_residual_loss,
+    time_dependent_loss,
+)
+from pinneapple_quantum.models.hybrid_model import HybridModel
+from pinneapple_quantum.models.quantum_model import QuantumModel
+
+# ── Pipeline presets ──────────────────────────────────────────────────────────
+from pinneapple_quantum.pipeline.presets import (
+    hybrid_pinn,
+    learn_hamiltonian,
+    quantum_kernel,
+    solve,
+    vq_pinn,
 )
 
 # ── Training ──────────────────────────────────────────────────────────────────
@@ -91,29 +113,6 @@ from pinneapple_quantum.training.trainer import (
     QTrainHistory,
     parameter_shift_gradient,
 )
-
-# ── Data ──────────────────────────────────────────────────────────────────────
-from pinneapple_quantum.data.quantum_dataset import (
-    QuantumState,
-    QuantumObservable,
-    QuantumCollocationDataset,
-    SpinChainDataset,
-    sample_domain_1d,
-    sample_domain_2d,
-    exact_eigenstates_1d_harmonic,
-)
-
-# ── Pipeline presets ──────────────────────────────────────────────────────────
-from pinneapple_quantum.pipeline.presets import (
-    vq_pinn,
-    hybrid_pinn,
-    learn_hamiltonian,
-    quantum_kernel,
-    solve,
-)
-
-# ── Submodule references (allows pqm.loss.energy_loss, pqm.pipeline.vq_pinn)
-from pinneapple_quantum import loss, training, data, pipeline, backends, circuits, models
 
 # ── Build convenience helper ──────────────────────────────────────────────────
 

@@ -29,38 +29,35 @@ Usage
 from __future__ import annotations
 
 # ── sub-modules (new descriptive names) ───────────────────────────────────────
-from . import transfer_learning
-from . import meta_learning
+from . import meta_learning, transfer_learning
 
 # backward-compat aliases
 transfer = transfer_learning
 meta     = meta_learning
 
 # ── transfer_learning re-exports ──────────────────────────────────────────────
-from .transfer_learning import (
-    TransferConfig,
-    TransferTrainer,
-    freeze_layers,
-    unfreeze_layers,
-    freeze_all_except,
-    layer_lr_groups,
-    count_trainable,
-    ParametricFamilyTransfer,
-    PhysicsTransferAdapter,
-)
-
 # ── meta_learning re-exports ──────────────────────────────────────────────────
 from .meta_learning import (
     MAMLConfig,
-    ReptileConfig,
-    PDETaskSampler,
     MAMLTrainer,
-    ReptileTrainer,
     MetaModel,
-    meta_train,
+    PDETaskSampler,
+    ReptileConfig,
+    ReptileTrainer,
     meta_adapt,
+    meta_train,
 )
-
+from .transfer_learning import (
+    ParametricFamilyTransfer,
+    PhysicsTransferAdapter,
+    TransferConfig,
+    TransferTrainer,
+    count_trainable,
+    freeze_all_except,
+    freeze_layers,
+    layer_lr_groups,
+    unfreeze_layers,
+)
 
 # ── Integration helpers ────────────────────────────────────────────────────────
 

@@ -47,7 +47,8 @@ def fill_level(rin, y0, y1, rho, mass, n=300) -> float:
 
 def _conical_ladle(key, title, H, r_ob, r_ot, wall_t, yf, bands, floor, floor_rows=10):
     """Ladle with a conical shell. ``bands``: (name, label, y0, y1, rows, e0, emin) from top to bottom."""
-    rin = lambda y: r_ob + (r_ot - r_ob) * min(max(y / H, 0), 1) - wall_t
+    def rin(y):
+        return r_ob + (r_ot - r_ob) * min(max(y / H, 0), 1) - wall_t
     zones = [ZoneSpec(n, lab, ((rin(y0), y0), (rin(y1), y1)), rows, 36, e0, emin, group="wall")
              for n, lab, y0, y1, rows, e0, emin in bands]
     zones.append(ZoneSpec("fundo", "Floor", ((0.0, yf), (rin(yf), yf)), floor_rows, 36, floor[0], floor[1], group="floor"))
@@ -74,7 +75,8 @@ def steel_ladle():
 @_register
 def pig_iron_ladle():
     H, r_ob, r_ot, wt, yf, y_top = 5.2, 2.22, 2.55, 0.32, 0.50, 5.15
-    rin = lambda y: r_ob + (r_ot - r_ob) * min(max(y / H, 0), 1) - wt
+    def rin(y):
+        return r_ob + (r_ot - r_ob) * min(max(y / H, 0), 1) - wt
     slag_y = fill_level(rin, yf, y_top, 6.9, 300) + 0.08
     le0, le1 = slag_y - 0.45, slag_y + 0.5
     spec = _conical_ladle("pig_iron_ladle", "Pig-iron ladle (~300 t)", H, r_ob, r_ot, wt, yf, [

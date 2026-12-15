@@ -1,6 +1,5 @@
-from __future__ import annotations
 """Variational autoencoder with reparameterization trick."""
-
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

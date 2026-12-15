@@ -36,7 +36,12 @@ import numpy as np
 
 from ..drive import copper_resistance
 from ..pmsm import IPMMachine
-from ..thermal import NDFEB_HCJ_MIN_KAM, MachineThermalData, demagnetisation_margin, intrinsic_coercivity
+from ..thermal import (
+    NDFEB_HCJ_MIN_KAM,
+    MachineThermalData,
+    demagnetisation_margin,
+    intrinsic_coercivity,
+)
 from .design import Motor3DDesign, from_matrix
 from .thermal3d import AxialThermalModel
 

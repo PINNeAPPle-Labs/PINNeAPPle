@@ -23,8 +23,8 @@ three-grid Richardson/GCI study.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable, Dict, Optional
+from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 import scipy.sparse as sp
@@ -47,7 +47,7 @@ class ChannelConfig:
 
 
 class ThermalChannel2D:
-    def __init__(self, cfg: Optional[ChannelConfig] = None):
+    def __init__(self, cfg: ChannelConfig | None = None):
         self.cfg = c = cfg or ChannelConfig()
         self.dx, self.dy = c.L / c.nx, 1.0 / c.ny
         self.xc = (np.arange(c.nx) + 0.5) * self.dx
@@ -62,24 +62,39 @@ class ThermalChannel2D:
         c, dx, dy = self.cfg, self.dx, self.dy
         nx, ny = c.nx, c.ny
         N = nx * ny
-        idx = lambda i, j: i * ny + j
+        def idx(i, j):
+            return i * ny + j
         rows, cols, vals = [], [], []
         for i in range(nx):
             for j in range(ny):
                 d = 0.0
                 k = idx(i, j)
                 if i > 0:
-                    rows.append(k); cols.append(idx(i - 1, j)); vals.append(1 / dx ** 2); d -= 1 / dx ** 2
+                    rows.append(k)
+                    cols.append(idx(i - 1, j))
+                    vals.append(1 / dx ** 2)
+                    d -= 1 / dx ** 2
                 # inlet: Neumann (ghost = interior) -> no contribution
                 if i < nx - 1:
-                    rows.append(k); cols.append(idx(i + 1, j)); vals.append(1 / dx ** 2); d -= 1 / dx ** 2
+                    rows.append(k)
+                    cols.append(idx(i + 1, j))
+                    vals.append(1 / dx ** 2)
+                    d -= 1 / dx ** 2
                 else:
                     d -= 2 / dx ** 2  # outlet Dirichlet p=0 on the face: ghost = -p
                 if j > 0:
-                    rows.append(k); cols.append(idx(i, j - 1)); vals.append(1 / dy ** 2); d -= 1 / dy ** 2
+                    rows.append(k)
+                    cols.append(idx(i, j - 1))
+                    vals.append(1 / dy ** 2)
+                    d -= 1 / dy ** 2
                 if j < ny - 1:
-                    rows.append(k); cols.append(idx(i, j + 1)); vals.append(1 / dy ** 2); d -= 1 / dy ** 2
-                rows.append(k); cols.append(k); vals.append(d)
+                    rows.append(k)
+                    cols.append(idx(i, j + 1))
+                    vals.append(1 / dy ** 2)
+                    d -= 1 / dy ** 2
+                rows.append(k)
+                cols.append(k)
+                vals.append(d)
         A = sp.csc_matrix((vals, (rows, cols)), shape=(N, N))
         self._lu = spla.splu(A)
 
@@ -189,13 +204,13 @@ class ThermalChannel2D:
         self._apply_bc()
 
     # ------------------------------------------------------------------ observables
-    def fields(self) -> Dict[str, np.ndarray]:
+    def fields(self) -> dict[str, np.ndarray]:
         """Cell-centred u, v, p, T, each (nx, ny)."""
         return {"u": 0.5 * (self.u[1:, 1:-1] + self.u[:-1, 1:-1]),
                 "v": 0.5 * (self.v[1:-1, 1:] + self.v[1:-1, :-1]),
                 "p": self.p[1:-1, 1:-1].copy(), "T": self.T[1:-1, 1:-1].copy()}
 
-    def qoi(self) -> Dict[str, float]:
+    def qoi(self) -> dict[str, float]:
         uo, To = self.u[-1, 1:-1], 0.5 * (self.T[-1, 1:-1] + self.T[-2, 1:-1])
         Tw = self.T[1:-1, 1][self.heater_mask] + 0.5 * self.Q * self.dy   # heater wall temperature
         return {"T_out": float((uo * To).sum() / max(uo.sum(), 1e-12)),
@@ -219,7 +234,9 @@ class ThermalChannel2D:
         for k in range(n_steps + 1):
             if record and k % every == 0:
                 f = self.fields()
-                rec["t"].append(self.t); rec["U"].append(self.U); rec["Q"].append(self.Q)
+                rec["t"].append(self.t)
+                rec["U"].append(self.U)
+                rec["Q"].append(self.Q)
                 rec["fields"].append(np.stack([f["u"], f["v"], f["p"], f["T"]]).astype(np.float32))
                 rec["qoi"].append(self.qoi())
             if k < n_steps:

@@ -1,11 +1,11 @@
 """Shard-aware IterableDataset for balanced iteration over multi-shard Zarr UPD stores."""
 from __future__ import annotations
 
+import json
+import os
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Iterator, Sequence
-import os
-import json
 
 import torch
 from torch.utils.data import IterableDataset, get_worker_info
@@ -41,7 +41,7 @@ def _load_index(root: str) -> list[tuple[str, int]]:
     Returns a flat list of (zarr_path, count) from root/index.json
     """
     index_path = os.path.join(root, "index.json")
-    with open(index_path, "r", encoding="utf-8") as f:
+    with open(index_path, encoding="utf-8") as f:
         idx = json.load(f)
 
     parts: list[tuple[str, int]] = []
@@ -140,7 +140,7 @@ class ShardAwareZarrUPDIterable(IterableDataset):
         do_cuda = self.cfg.target_device.lower().startswith("cuda")
 
         # Iterate all assigned shards
-        for zarr_path, count in assigned:
+        for zarr_path, _count in assigned:
             store = CachedUPDZarrStoreBytes(zarr_path, cache=self.cache, mode="r")
             n = store.count()
 

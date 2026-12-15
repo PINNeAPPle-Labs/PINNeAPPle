@@ -19,8 +19,8 @@ from typing import Any
 import torch
 import torch.nn as nn
 
-from .registry import register_preset
 from ..spec import PDETermSpec, ProblemSpec
+from .registry import register_preset
 
 
 class TerramechanicsResiduals:

@@ -142,7 +142,7 @@ class JAXPINNBackend:
 
             u = uvp[:, 0:1]
             v = uvp[:, 1:2]
-            p = uvp[:, 2:3]
+            _p = uvp[:, 2:3]
 
             u_x = J[:, 0:1, 0:1]
             u_y = J[:, 0:1, 1:2]

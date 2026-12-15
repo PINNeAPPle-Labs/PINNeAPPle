@@ -7,7 +7,14 @@
 Modules: ``engine`` (one design, verified), ``field`` (3D finite-volume base plate), ``sizer`` (requirements in,
 designs out), ``surrogate`` (MLP screening model, training), ``trust`` (surrogate trust report).
 """
-from .engine import H_BAND, DesignInput, OperatingInput, evaluate_design, model_scope, physics_resistance
+from .engine import (
+           H_BAND,
+           DesignInput,
+           OperatingInput,
+           evaluate_design,
+           model_scope,
+           physics_resistance,
+)
 from .field import solve_base_field
 from .sizer import PROCESSES, SizingRequest, size
 from .surrogate import COMMON_RANGES, MODE_RANGES, Surrogate, load_surrogates

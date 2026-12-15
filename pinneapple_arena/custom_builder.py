@@ -76,13 +76,12 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
 from .problems import ArenaProblem, register_problem
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # PDE string → torch autograd evaluator

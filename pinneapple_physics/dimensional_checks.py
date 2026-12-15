@@ -1,9 +1,11 @@
 """Dimension checking for restricted scalar expressions; values must use consistent units."""
 import ast
+
 from .equation_tools import _definition, _parse
 
+
 def check_dimensions(entity):
-    from pinneapple_data.physical_units import parse_unit, DIMLESS
+    from pinneapple_data.physical_units import DIMLESS, parse_unit
     d, names = _definition(entity)
     units = {}
     for name, spec in {**d["variables"], **d["parameters"]}.items():
@@ -24,9 +26,9 @@ def check_dimensions(entity):
                 raise ValueError("Incompatible dimensions in sum")
             return a
         if isinstance(n.op, ast.Mult):
-            return tuple(x+y for x,y in zip(a,b))
+            return tuple(x+y for x,y in zip(a,b, strict=False))
         if isinstance(n.op, ast.Div):
-            return tuple(x-y for x,y in zip(a,b))
+            return tuple(x-y for x,y in zip(a,b, strict=False))
         if isinstance(n.op, ast.Pow):
             if b != DIMLESS:
                 raise ValueError("Exponent must be dimensionless")

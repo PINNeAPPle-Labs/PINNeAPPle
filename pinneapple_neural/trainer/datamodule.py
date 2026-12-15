@@ -1,14 +1,15 @@
 """DataModule, loaders, and item adapters for training."""
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable, Sequence
 
 import torch
-from torch.utils.data import Dataset, DataLoader, Subset
+from torch.utils.data import DataLoader, Dataset, Subset
 
 from pinneapple_data.splits import SplitSpec, split_indices
+
 from .preprocess import PreprocessPipeline
 
 try:

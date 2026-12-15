@@ -1,11 +1,11 @@
+from .animation import animate_rolling_forecast
 from .forecast import (
-    plot_rolling_forecast,
+    plot_backtest,
     plot_forecast_horizon,
     plot_parity,
     plot_residuals,
-    plot_backtest,
+    plot_rolling_forecast,
 )
-from .animation import animate_rolling_forecast
 
 __all__ = [
     "plot_rolling_forecast",

@@ -28,7 +28,7 @@ from .dataset import MotorDataset, build_dataset
 from .design import BOUNDS, NAMES, Motor3DDesign
 from .model import SCALARS, Motor3DModel
 from .optimize import benchmark, design_problem, optimize, verify_front
-from .surrogate import SurrogateConfig, MotorSurrogate3D, load_pretrained
+from .surrogate import MotorSurrogate3D, SurrogateConfig, load_pretrained
 
 __all__ = ["run_workflow", "check_temperature_coupling", "figures", "write_report", "main"]
 
@@ -76,7 +76,7 @@ def figures(out_dir: str | Path, opt: dict[str, Any], ver: dict[str, Any], bench
     out = Path(out_dir) / "figures"
     out.mkdir(parents=True, exist_ok=True)
     paths: list[str] = []
-    front = opt.get("front") or []
+    _front = opt.get("front") or []
     E = opt["result"].evaluations
     ok = E.feasible & ~E.relaxed
 
@@ -105,7 +105,7 @@ def figures(out_dir: str | Path, opt: dict[str, Any], ver: dict[str, Any], bench
 
     # axial profiles: the baseline against the best torque-density design, surrogate and reference
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
-    z = np.linspace(-0.5, 0.5, 200)
+    _z = np.linspace(-0.5, 0.5, 200)
     for label, d, c in (("baseline (Prius 2004)", Motor3DDesign.baseline(), "0.4"),
                         ("best torque density", Motor3DDesign.from_vector(E.X[opt["result"].best(0)]), "C3")
                         if opt["result"].best(0) is not None else (None, None, None)):

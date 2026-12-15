@@ -7,9 +7,9 @@ Predictive Uncertainty Estimation using Deep Ensembles*. NeurIPS.
 """
 from __future__ import annotations
 
-import copy
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -78,8 +78,8 @@ class EnsembleUQ:
 
     def __init__(
         self,
-        models: List[nn.Module],
-        config: Optional[EnsembleConfig] = None,
+        models: list[nn.Module],
+        config: EnsembleConfig | None = None,
     ) -> None:
         if not models:
             raise ValueError("models list must contain at least one member.")
@@ -94,7 +94,7 @@ class EnsembleUQ:
     def predict_with_uncertainty(
         self,
         x: Tensor,
-        device: Optional[torch.device] = None,
+        device: torch.device | None = None,
     ) -> UQResult:
         """Run all ensemble members and aggregate predictive statistics.
 
@@ -119,7 +119,7 @@ class EnsembleUQ:
             device = x.device if isinstance(x, Tensor) else torch.device("cpu")
 
         x = x.to(device)
-        member_preds: List[Tensor] = []
+        member_preds: list[Tensor] = []
 
         for model in self.models:
             model.eval()
@@ -198,9 +198,9 @@ class EnsembleUQ:
         cls,
         model_factory: Callable[[], nn.Module],
         n_members: int = 5,
-        config: Optional[EnsembleConfig] = None,
+        config: EnsembleConfig | None = None,
         **factory_kwargs: Any,
-    ) -> "EnsembleUQ":
+    ) -> EnsembleUQ:
         """Create an ``EnsembleUQ`` by instantiating *model_factory* n times.
 
         Each member is initialised with a distinct random seed so that weight
@@ -236,7 +236,7 @@ class EnsembleUQ:
         else:
             n_members = config.n_members
 
-        models: List[nn.Module] = []
+        models: list[nn.Module] = []
         for i in range(n_members):
             torch.manual_seed(config.seed + i)
             if factory_kwargs:

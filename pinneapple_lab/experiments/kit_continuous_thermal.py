@@ -5,9 +5,9 @@ This is a lumped ODE, not a spatial heat-transfer PDE. SI time is seconds;
 Q is delivered heat in watts. Positivity of C, H and eta is enforced.
 """
 from __future__ import annotations
+
 import torch
 from torch import nn
-from torch.nn import functional as F
 
 
 class LumpedThermalPINN(nn.Module):
@@ -85,7 +85,7 @@ def train_continuous_pinn(time_s, ambient_c, heat_w, measured_c,
     best = float("inf")
     best_state = None
     hist = []
-    for epoch in range(int(epochs)):
+    for _epoch in range(int(epochs)):
         model.train()
         opt.zero_grad(set_to_none=True)
         tt = t[ti].detach().clone().requires_grad_(True)

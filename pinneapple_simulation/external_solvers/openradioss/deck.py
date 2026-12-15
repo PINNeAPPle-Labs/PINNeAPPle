@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import re
 import shutil
+from collections.abc import Iterable, Mapping
 from pathlib import Path
-from typing import Dict, Iterable, List, Mapping, Optional
 
 __all__ = [
     "read_shell_thickness",
@@ -29,7 +29,7 @@ __all__ = [
 _THICK_SLICE = slice(20, 40)
 
 
-def _prop_shell_data_lines(lines: List[str], prop_id: int) -> List[int]:
+def _prop_shell_data_lines(lines: list[str], prop_id: int) -> list[int]:
     head = re.compile(rf"^/PROP/SHELL/{prop_id}\s*$")
     for i, ln in enumerate(lines):
         if head.match(ln.rstrip("\n")):
@@ -106,7 +106,7 @@ def stage_case(
     out_dir: str | Path,
     thickness_by_prop: Mapping[int, float],
     *,
-    extra_files: Optional[Dict[str, str | Path]] = None,
+    extra_files: dict[str, str | Path] | None = None,
 ) -> Path:
     """Create ``out_dir`` with a thickness-modified copy of the starter deck and
     an unmodified copy of the engine deck."""

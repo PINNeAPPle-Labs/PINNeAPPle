@@ -1,10 +1,11 @@
 """N-BEATS: Neural Basis Expansion Analysis for Time Series (Oreshkin et al., 2019)."""
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 
+import numpy as np
 import torch
 import torch.nn as nn
-import numpy as np
 
 from ..base import TSModelBase, TSOutput
 

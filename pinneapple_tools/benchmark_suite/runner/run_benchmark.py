@@ -5,17 +5,17 @@ import time
 from pathlib import Path
 from typing import Any
 
-from pinneapple_tools.benchmark_suite.io.yamlx import load_yaml
-from pinneapple_tools.benchmark_suite.bundle.schema import load_bundle_schema
-from pinneapple_tools.benchmark_suite.bundle.loader import load_bundle
-from pinneapple_tools.benchmark_suite.runner.metrics import ensure_float_dict
-from pinneapple_tools.benchmark_suite.runner.report import write_run_artifacts
-from pinneapple_tools.benchmark_suite.runner.leaderboard import update_leaderboard
-from pinneapple_tools.benchmark_suite.registry import get_backend, get_task
+from pinneapple_tools.benchmark_suite import backends as _backends  # noqa: F401
 
 # garante registro via decorators
 from pinneapple_tools.benchmark_suite import tasks as _tasks  # noqa: F401
-from pinneapple_tools.benchmark_suite import backends as _backends  # noqa: F401
+from pinneapple_tools.benchmark_suite.bundle.loader import load_bundle
+from pinneapple_tools.benchmark_suite.bundle.schema import load_bundle_schema
+from pinneapple_tools.benchmark_suite.io.yamlx import load_yaml
+from pinneapple_tools.benchmark_suite.registry import get_backend, get_task
+from pinneapple_tools.benchmark_suite.runner.leaderboard import update_leaderboard
+from pinneapple_tools.benchmark_suite.runner.metrics import ensure_float_dict
+from pinneapple_tools.benchmark_suite.runner.report import write_run_artifacts
 
 
 def _make_run_id(task_id: str, run_name: str) -> str:

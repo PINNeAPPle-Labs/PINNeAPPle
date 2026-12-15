@@ -9,8 +9,6 @@ can prove an expression inconsistent; it can never prove one correct.
 """
 from __future__ import annotations
 
-from typing import List
-
 from ..report import Finding, Status
 from ..spec import _is_length
 from ..units import UnitError, are_compatible, parse_unit
@@ -22,7 +20,7 @@ _NAME = "units"
 @register(_NAME)
 def check_units(ctx: ValidationContext) -> ValidatorResult:
     spec = ctx.spec
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     evidence = {"checked": [], "incompatible": []}
     limitations = [
         "a passing units check says dimensions agree, not that the governing equation is right",

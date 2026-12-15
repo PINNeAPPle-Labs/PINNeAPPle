@@ -16,8 +16,6 @@ both joined by "+".
 """
 from __future__ import annotations
 
-import os
-
 import numpy as np
 
 #: name -> (S-curve strength, saturation gain); 0.0 of each is the picture as Cycles wrote it
@@ -83,7 +81,7 @@ def bloom(rgb: np.ndarray, threshold: float = 0.85, radius: float = 0.02, streng
     return np.clip(rgb + strength * spread, 0.0, 1.0)
 
 
-def apply(path: str, *, look_name: "str | None" = None, post: "str | None" = None) -> str:
+def apply(path: str, *, look_name: str | None = None, post: str | None = None) -> str:
     """Finish the PNG/JPEG at ``path`` in place: the look, then bloom, then the vignette. Returns ``path``.
 
     Anything else (an EXR, a file another process is still writing) is left alone: a render pass set is the input to

@@ -1,11 +1,11 @@
 """Byte-constrained LRU cache for memory-bounded caching of tensors and samples."""
 from __future__ import annotations
 
+import threading
+from collections import OrderedDict
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Callable, Hashable
-from collections import OrderedDict
-import threading
 
 import torch
 

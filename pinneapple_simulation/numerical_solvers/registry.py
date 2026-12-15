@@ -10,9 +10,10 @@ This registry gives the Arena and training pipelines a unified catalog.
 
 from __future__ import annotations
 
+import builtins
 import inspect
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Type
+from typing import Any
 
 from pinneapple_core.errors import BadType, UnknownName
 
@@ -23,13 +24,13 @@ from .base import SolverBase, entry_point
 class SolverSpec:
     name: str
     family: str
-    cls: Type[SolverBase]
+    cls: type[SolverBase]
     description: str = ""
-    tags: List[str] | None = None
+    tags: list[str] | None = None
 
 
 class SolverRegistry:
-    _REG: Dict[str, SolverSpec] = {}
+    _REG: dict[str, SolverSpec] = {}
 
     @classmethod
     def register(
@@ -38,13 +39,13 @@ class SolverRegistry:
         name: str,
         family: str,
         description: str = "",
-        tags: Optional[List[str]] = None,
+        tags: builtins.list[str] | None = None,
     ):
         key = str(name).lower().strip()
         if not key:
             raise ValueError("Solver name must be non-empty")
 
-        def deco(solver_cls: Type[SolverBase]):
+        def deco(solver_cls: type[SolverBase]):
             if key in cls._REG and cls._REG[key].cls is not solver_cls:
                 raise KeyError(f"Solver '{key}' already registered")
             cls._REG[key] = SolverSpec(name=key, family=str(family), cls=solver_cls, description=description, tags=tags or [])
@@ -62,7 +63,7 @@ class SolverRegistry:
         return cls._REG[key]
 
     @classmethod
-    def list(cls, family: Optional[str] = None) -> List[str]:
+    def list(cls, family: str | None = None) -> builtins.list[str]:
         if family is None:
             return sorted(cls._REG.keys())
         fam = str(family)
@@ -82,7 +83,7 @@ class SolverRegistry:
         return spec.cls(**kwargs)
 
     @classmethod
-    def describe(cls, name: str) -> Dict[str, Any]:
+    def describe(cls, name: str) -> dict[str, Any]:
         """How to run a registered solver: its class, constructor, entry point and the call it expects (#957)."""
         spec = cls.spec(name)
         ep = entry_point(spec.cls)
@@ -123,7 +124,7 @@ _ALL_SOLVER_MODULES = [
 ]
 
 
-def register_all() -> Dict[str, str]:
+def register_all() -> dict[str, str]:
     """Import solver modules so their @register decorators execute.
 
     Each module is imported independently: one solver needing an
@@ -138,7 +139,7 @@ def register_all() -> Dict[str, str]:
     """
     import importlib
 
-    failures: Dict[str, str] = {}
+    failures: dict[str, str] = {}
     for mod_name in _ALL_SOLVER_MODULES:
         try:
             importlib.import_module(f".{mod_name}", __package__)
@@ -173,5 +174,5 @@ class SolverCatalog:
     def build(self, name: str, **kwargs):
         return self.registry.build(name, **kwargs)
 
-    def describe(self, name: str) -> Dict[str, Any]:
+    def describe(self, name: str) -> dict[str, Any]:
         return self.registry.describe(name)

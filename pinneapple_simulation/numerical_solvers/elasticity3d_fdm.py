@@ -24,8 +24,6 @@ boundary condition is a natural extension not yet implemented here.
 """
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import numpy as np
 import torch
 
@@ -33,7 +31,7 @@ from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
 
 
-def lame_parameters(E: float, nu: float) -> Tuple[float, float]:
+def lame_parameters(E: float, nu: float) -> tuple[float, float]:
     """Lame's first parameter (lambda) and shear modulus (mu) from Young's
     modulus E and Poisson's ratio nu."""
     lam = E * nu / ((1.0 + nu) * (1.0 - 2.0 * nu))

@@ -1,8 +1,8 @@
 """Fixed-solid TET10 CAD, dual FEM and held-out 3D operator workflow."""
-from pathlib import Path
-from dataclasses import replace
 import json
 import math
+from dataclasses import replace
+from pathlib import Path
 
 
 def run_3d(step, output, *, mesh_size_mm, material, clamped_face_tags,
@@ -19,11 +19,19 @@ def run_3d(step, output, *, mesh_size_mm, material, clamped_face_tags,
     """
     import numpy as np
     from piginot.cad.importing_3d import import_cad_3d
+    from piginot.fem.backend_3d import (
+        DirichletBC3D,
+        FemRequest3D,
+        ScikitFemBackend3D,
+        TorchFemBackend3D,
+    )
     from piginot.geometry.mesh3d import CellType3D
-    from piginot.fem.backend_3d import (DirichletBC3D, FemRequest3D,
-        TorchFemBackend3D, ScikitFemBackend3D)
-    from piginot.training.energy_engine_3d import (train_surface_3d_operator,
-        qualify_3d_bundle, save_surface_3d_bundle)
+    from piginot.training.energy_engine_3d import (
+        qualify_3d_bundle,
+        save_surface_3d_bundle,
+        train_surface_3d_operator,
+    )
+
     from pinneapple_veriphysics.surrogate_gates import SurrogateGateReport, SurrogateGateResult
     train_cases, holdout_cases = tuple(train_cases), tuple(holdout_cases)
     if not train_cases or not holdout_cases:
@@ -93,8 +101,12 @@ def run_3d(step, output, *, mesh_size_mm, material, clamped_face_tags,
         return {"candidate":str(root/"candidate"),"deployment_status":"NOT_APPROVED",
                 "reason":"Calibration, refinement or signing key missing"}
     from pinneapple_veriphysics.formamech_3d_qualification import (
-        qualify_cases, mesh_convergence, deployment_receipt, bundle_digest)
-    from pinneapple_veriphysics.formamech_evidence import sign_evidence, load_experiment
+        bundle_digest,
+        deployment_receipt,
+        mesh_convergence,
+        qualify_cases,
+    )
+    from pinneapple_veriphysics.formamech_evidence import load_experiment, sign_evidence
     cal = qualify_3d_bundle(bundle, refs[:len(calibration_cases)], backend=scikit_solver,
         max_mean_displacement_rel_l2=displacement_tol, max_mean_peak_vm_rel_error=stress_tol)
     qualification = qualify_cases([c.case_id for c in train_cases], cal["cases"], result["cases"],
@@ -133,8 +145,9 @@ def run_3d(step, output, *, mesh_size_mm, material, clamped_face_tags,
 
 def predict_approved_3d(bundle_dir, case, evidence_path, signing_key, *, require_experiment=True):
     """Serve only authenticated, explicitly evaluated loads."""
-    from pinneapple_veriphysics.formamech_evidence import authorize
     from piginot.training.energy_engine_3d import load_surface_3d_bundle, predict_3d_bundle
+
+    from pinneapple_veriphysics.formamech_evidence import authorize
     doc = authorize(bundle_dir,json.loads(Path(evidence_path).read_text()),signing_key,
                     require_experiment=require_experiment)
     request = {"parameters":list(case.parameter_vector),

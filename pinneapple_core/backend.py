@@ -23,7 +23,8 @@ Add an engine with ``register_backend("name", MyBackend)``; ``MyBackend`` subcla
 from __future__ import annotations
 
 import contextlib
-from typing import Any, Callable, Dict, Optional, Type
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -54,7 +55,7 @@ class PhysicsBackend:
 
     def integrate(self, y, x=None, dx: float = 1.0, axis: int = -1):
         """Trapezoid rule of ``y`` along ``axis`` over the points ``x`` (or spacing ``dx``)."""
-        xp = self.xp
+        _xp = self.xp
         y = self.asarray(y)
         n = y.shape[axis]
         lo = [slice(None)] * y.ndim
@@ -187,11 +188,11 @@ class JaxPhysicsBackend(PhysicsBackend):
 
 
 # -- registry ----------------------------------------------------------------
-_REGISTRY: Dict[str, Type[PhysicsBackend]] = {"torch": TorchPhysicsBackend, "jax": JaxPhysicsBackend}
-_INSTANCES: Dict[str, PhysicsBackend] = {}
+_REGISTRY: dict[str, type[PhysicsBackend]] = {"torch": TorchPhysicsBackend, "jax": JaxPhysicsBackend}
+_INSTANCES: dict[str, PhysicsBackend] = {}
 
 
-def register_backend(name: str, cls: Type[PhysicsBackend]) -> None:
+def register_backend(name: str, cls: type[PhysicsBackend]) -> None:
     """Make ``name`` available to ``set_backend`` / ``use_backend``. ``cls`` is instantiated lazily, once."""
     if not (isinstance(cls, type) and issubclass(cls, PhysicsBackend)):
         raise TypeError("cls must be a subclass of PhysicsBackend")
@@ -204,7 +205,7 @@ def list_backends() -> list:
     return sorted(_REGISTRY)
 
 
-def get_physics_backend(name: Optional[str] = None) -> PhysicsBackend:
+def get_physics_backend(name: str | None = None) -> PhysicsBackend:
     """The backend object for ``name``, or for the active backend set with ``set_backend``."""
     from pinneapple_tools.compute_backends.backend import get_backend
 

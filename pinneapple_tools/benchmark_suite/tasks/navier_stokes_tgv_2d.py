@@ -16,8 +16,6 @@ nu   : 0.01 (default)
 """
 from __future__ import annotations
 
-from typing import Dict, Tuple
-
 import numpy as np
 import torch
 import torch.nn as nn
@@ -38,7 +36,7 @@ class NavierStokesTGV2DTask(BenchmarkTaskBase):
 
     def exact_uvp(
         self, x: np.ndarray, y: np.ndarray, t: np.ndarray
-    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         decay = np.exp(-2.0 * self.nu * t)
         decay2 = np.exp(-4.0 * self.nu * t)
         u = -np.cos(x) * np.sin(y) * decay
@@ -55,7 +53,7 @@ class NavierStokesTGV2DTask(BenchmarkTaskBase):
         t = rng.uniform(0.0, 1.0, n)
         return np.stack([x, y, t], axis=-1).astype(np.float32)
 
-    def sample_boundary(self, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    def sample_boundary(self, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
         """Periodic BC implemented via exact solution values on domain edges."""
         rng = np.random.default_rng(seed)
         n_side = n // 4
@@ -77,7 +75,7 @@ class NavierStokesTGV2DTask(BenchmarkTaskBase):
         Y_bc = np.stack([u, v, p], axis=-1).astype(np.float32)
         return X_bc, Y_bc
 
-    def sample_ic(self, n: int, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    def sample_ic(self, n: int, seed: int) -> tuple[np.ndarray, np.ndarray]:
         rng = np.random.default_rng(seed)
         x = rng.uniform(0.0, self._L, n)
         y = rng.uniform(0.0, self._L, n)
@@ -126,7 +124,7 @@ class NavierStokesTGV2DTask(BenchmarkTaskBase):
 
     # ── Evaluation ────────────────────────────────────────────────────────────
 
-    def eval_grid(self, n: int) -> Tuple[np.ndarray, np.ndarray]:
+    def eval_grid(self, n: int) -> tuple[np.ndarray, np.ndarray]:
         side = int((n / 5) ** 0.5)  # fewer points since 3D input, 3 outputs
         x = np.linspace(0, self._L, side)
         y = np.linspace(0, self._L, side)
@@ -141,7 +139,7 @@ class NavierStokesTGV2DTask(BenchmarkTaskBase):
         U_exact = np.stack([u_ex, v_ex, p_ex], axis=-1).astype(np.float32)
         return X_eval, U_exact
 
-    def evaluate(self, model: nn.Module, device: torch.device) -> Dict[str, float]:
+    def evaluate(self, model: nn.Module, device: torch.device) -> dict[str, float]:
         X_eval, U_exact = self.eval_grid(5000)
         X_t = torch.tensor(X_eval, dtype=torch.float32, device=device)
         U_ref = torch.tensor(U_exact, dtype=torch.float32, device=device)

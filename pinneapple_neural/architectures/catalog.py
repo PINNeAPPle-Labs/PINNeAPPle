@@ -1,19 +1,20 @@
-from __future__ import annotations
 """Aggregated ModelCatalog combining all model family catalogs."""
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 
 from .autoencoders.registry import AutoencoderCatalog
-from .pinns.registry import PINNCatalog
-from .transformers.registry import TransformerCatalog
-from .recurrent.registry import RecurrentCatalog
-from .convolutions.registry import ConvolutionCatalog
-from .neural_operators.registry import NeuralOperatorCatalog
-from .continuous.registry import ContinuousCatalog
-from .graphnn.registry import GraphCatalog
-from .reservoir_computing.registry import ReservoirCatalog
 from .classical_ts.registry import ClassicalTSCatalog
-from .rom.registry import ROMCatalog
+from .continuous.registry import ContinuousCatalog
+from .convolutions.registry import ConvolutionCatalog
+from .graphnn.registry import GraphCatalog
+from .neural_operators.registry import NeuralOperatorCatalog
 from .physics_aware.registry import PhysicsAwareCatalog
+from .pinns.registry import PINNCatalog
+from .recurrent.registry import RecurrentCatalog
+from .reservoir_computing.registry import ReservoirCatalog
+from .rom.registry import ROMCatalog
+from .transformers.registry import TransformerCatalog
 
 
 @dataclass

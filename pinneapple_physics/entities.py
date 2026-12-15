@@ -1,8 +1,10 @@
 """Composable physics metadata. Registration does not imply executable support."""
-from dataclasses import dataclass, replace
 import hashlib
 import json
-from typing import Any, Callable
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from typing import Any
+
 
 @dataclass(frozen=True)
 class EntityRef:

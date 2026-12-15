@@ -21,9 +21,9 @@ import queue
 import threading
 import time
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 from ..state import Observation
 
@@ -33,12 +33,12 @@ logger = logging.getLogger(__name__)
 class BaseStream(ABC):
     """Abstract base class for all data stream adapters."""
 
-    def __init__(self, sensor_id: str, field_names: List[str]) -> None:
+    def __init__(self, sensor_id: str, field_names: list[str]) -> None:
         self.sensor_id = sensor_id
         self.field_names = field_names
-        self._q: Optional[queue.Queue] = None
+        self._q: queue.Queue | None = None
         self._running = False
-        self._thread: Optional[threading.Thread] = None
+        self._thread: threading.Thread | None = None
 
     def attach_queue(self, q: queue.Queue) -> None:
         self._q = q
@@ -47,7 +47,7 @@ class BaseStream(ABC):
         if self._q is not None:
             self._q.put(obs, block=False)
 
-    def start(self, q: Optional[queue.Queue] = None) -> None:
+    def start(self, q: queue.Queue | None = None) -> None:
         if q is not None:
             self._q = q
         self._running = True
@@ -85,7 +85,7 @@ class FileWatchStream(BaseStream):
         self,
         path: str,
         sensor_id: str,
-        field_names: List[str],
+        field_names: list[str],
         *,
         poll_interval: float = 1.0,
         format: str = "jsonl",
@@ -114,7 +114,7 @@ class FileWatchStream(BaseStream):
             self._poll_parquet()
 
     def _poll_jsonl(self) -> None:
-        with open(self.path, "r", encoding="utf-8") as fh:
+        with open(self.path, encoding="utf-8") as fh:
             fh.seek(self._last_pos)
             for line in fh:
                 line = line.strip()
@@ -149,9 +149,9 @@ class FileWatchStream(BaseStream):
         except ImportError:
             logger.warning("pandas/pyarrow required for parquet stream.")
 
-    def _emit_row(self, row: Dict[str, Any]) -> None:
+    def _emit_row(self, row: dict[str, Any]) -> None:
         ts = float(row.get("timestamp", time.time()))
-        coords: Dict[str, float] = {}
+        coords: dict[str, float] = {}
         for c in ("x", "y", "z", "t"):
             if c in row:
                 coords[c] = float(row[c])
@@ -185,12 +185,12 @@ class MQTTStream(BaseStream):
         broker: str,
         topic: str,
         sensor_id: str,
-        field_names: List[str],
+        field_names: list[str],
         *,
         port: int = 1883,
         keepalive: int = 60,
-        username: Optional[str] = None,
-        password: Optional[str] = None,
+        username: str | None = None,
+        password: str | None = None,
     ) -> None:
         super().__init__(sensor_id, field_names)
         self.broker = broker
@@ -261,11 +261,11 @@ class HTTPPollStream(BaseStream):
         self,
         url: str,
         sensor_id: str,
-        field_names: List[str],
+        field_names: list[str],
         *,
         poll_interval: float = 5.0,
-        headers: Optional[Dict[str, str]] = None,
-        transform: Optional[Callable[[Dict], Dict]] = None,
+        headers: dict[str, str] | None = None,
+        transform: Callable[[dict], dict] | None = None,
     ) -> None:
         super().__init__(sensor_id, field_names)
         self.url = url
@@ -283,7 +283,7 @@ class HTTPPollStream(BaseStream):
             try:
                 req = urllib.request.Request(self.url, headers=self.headers)
                 with urllib.request.urlopen(req, timeout=10) as resp:
-                    payload: Dict[str, Any] = json.loads(resp.read().decode())
+                    payload: dict[str, Any] = json.loads(resp.read().decode())
                 if self.transform is not None:
                     payload = self.transform(payload)
                 ts = float(payload.get("timestamp", time.time()))
@@ -321,7 +321,7 @@ class KafkaStream(BaseStream):
         bootstrap_servers: str,
         topic: str,
         sensor_id: str,
-        field_names: List[str],
+        field_names: list[str],
         *,
         group_id: str = "pinneapple_dt",
         auto_offset_reset: str = "latest",
@@ -403,9 +403,9 @@ class OPCUAStream(BaseStream):
     def __init__(
         self,
         server_url: str,
-        node_ids: Dict[str, str],
+        node_ids: dict[str, str],
         sensor_id: str,
-        field_names: List[str],
+        field_names: list[str],
         *,
         poll_interval: float = 1.0,
     ) -> None:
@@ -481,9 +481,9 @@ class ModbusStream(BaseStream):
         self,
         host: str,
         port: int,
-        register_map: Dict[str, "tuple[int, float]"],
+        register_map: dict[str, tuple[int, float]],
         sensor_id: str,
-        field_names: List[str],
+        field_names: list[str],
         *,
         poll_interval: float = 1.0,
         device_id: int = 1,
@@ -510,7 +510,7 @@ class ModbusStream(BaseStream):
         try:
             while self._running:
                 try:
-                    values: Dict[str, float] = {}
+                    values: dict[str, float] = {}
                     for f, (address, scale) in self.register_map.items():
                         if f not in self.field_names:
                             continue
@@ -545,11 +545,11 @@ class MockStream(BaseStream):
     def __init__(
         self,
         sensor_id: str,
-        field_names: List[str],
-        generator_fn: Callable[[float], Dict[str, float]],
+        field_names: list[str],
+        generator_fn: Callable[[float], dict[str, float]],
         *,
         tick_interval: float = 0.1,
-        coords: Optional[Dict[str, float]] = None,
+        coords: dict[str, float] | None = None,
     ) -> None:
         super().__init__(sensor_id, field_names)
         self.generator_fn = generator_fn

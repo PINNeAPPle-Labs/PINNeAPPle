@@ -6,8 +6,8 @@ are illustrative.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, Optional, Sequence
 
 import numpy as np
 
@@ -18,7 +18,7 @@ from .model import SYNTHETIC, VesselSpec, WearDataset
 class HotSpot:
     zone: str
     s: float  # position along the profile, 0..1 (row direction)
-    theta_deg: Optional[float]  # None = all around (axisymmetric band)
+    theta_deg: float | None  # None = all around (axisymmetric band)
     ds: float  # width along the profile (fraction)
     dtheta_deg: float = 40.0
     amp: float = 0.5  # extra consumed fraction of usable thickness at the end of the campaign
@@ -29,7 +29,7 @@ def _angdiff(a, b):
     return np.abs(d)
 
 
-def base_pattern(spec: VesselSpec, hotspots: Sequence[HotSpot], base: float) -> Dict[str, np.ndarray]:
+def base_pattern(spec: VesselSpec, hotspots: Sequence[HotSpot], base: float) -> dict[str, np.ndarray]:
     out = {}
     for z in spec.zones:
         N, M = z.shape

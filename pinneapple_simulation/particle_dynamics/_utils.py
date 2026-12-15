@@ -1,14 +1,12 @@
 """Private utilities shared across pinneapple_dynamics backends."""
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import torch
 
 
 def _gravity_tensor(
     dim: int,
-    gravity: Optional[Tuple[float, ...]] = None,
+    gravity: tuple[float, ...] | None = None,
 ) -> torch.Tensor:
     """Build a gravity vector tensor of length *dim*.
 

@@ -1,10 +1,10 @@
-from __future__ import annotations
 """Modified MLP with Fourier feature embedding and highway (U/V gating) connections.
 
 Reference: Wang et al. 2022
   "Improved Architectures and Training Algorithms for Deep Operator Networks"
   (also called "Modified MLP" or "Fourier-feature highway MLP" in the PINN literature)
 """
+from __future__ import annotations
 
 import math
 

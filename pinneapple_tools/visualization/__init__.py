@@ -9,109 +9,28 @@ from pinneapple_tools.visualization import animate_scalar_field, plot_solver_out
 
 use_theme()   # the house theme (#918); use_cfd_style() keeps the older dark CFD look
 """
-from .style import (
-    use_cfd_style,
-    use_theme,
-    get_cmap,
-    make_figure,
-    make_panel_figure,
-    figure_sizes,
-    field_cmap,
-    colorbar,
-    label,
-    annotate_verdict,
-    panel_letters,
-    source_note,
-    save_figure,
-    CMAPS,
-    FIELD_CMAPS,
-    PALETTE,
-    DEFAULT_CMAP,
-)
-
-# The single theme file every renderer reads (#65): theme.json next to this package
-from .theme import colormap_stops, palette, surface, viewport, field_cmaps
-
-from .fields import (
-    plot_scalar,
-    plot_scalar_3d,
-    plot_vectors,
-    plot_streamlines,
-    compare_fields,
-    plot_error,
-    compare_solutions,
-    field_error_metrics,
-    SolutionComparison,
-    render_field,
-    write_vtu,
-)
-
-from .pinn import (
-    plot_loss_history,
-    plot_multi_loss,
-    plot_collocation,
-    plot_pinn_prediction,
-    plot_pde_residual,
-    plot_gradient_magnitude,
-    predict_and_plot,
-)
-
-from .solver import (
-    plot_solver_output,
-    plot_fem_result,
-    plot_fvm_result,
-    plot_residuals,
-)
-
-# PyVista 3-D rendering (optional dependency: pip install "pinneapple[pyvista]")
-from .pyvista_bridge import (
-    calculix_grid,
-    scene_to_multiblock,
-    grid_from_arrays,
-    von_mises,
-    export_vtk,
-    can_render,
-    render_png,
-    render_gif,
-)
-
-from .mesh import (
-    plot_mesh,
-    plot_boundary,
-    plot_point_cloud,
-)
-
-from .voxel import (
-    plot_voxel_slice,
-    plot_voxel_3d,
-    plot_voxel_histogram,
-)
-
 from .animation import (
     animate_scalar_field,
     animate_streamlines,
     make_gif,
 )
-
-# Orbiting camera and advancing time in one call, GIF or MP4, 1080p (#64)
-from .orbit import (
-    DEFAULT_AZIMUTH,
-    DEFAULT_ORBIT,
-    DEFAULT_SIZE,
-    turntable,
+from .fields import (
+    SolutionComparison,
+    compare_fields,
+    compare_solutions,
+    field_error_metrics,
+    plot_error,
+    plot_scalar,
+    plot_scalar_3d,
+    plot_streamlines,
+    plot_vectors,
+    render_field,
+    write_vtu,
 )
-
-from .vortex import (
-    compute_vorticity_2d,
-    compute_q_criterion_2d,
-    compute_q_criterion_3d,
-    compute_lambda2_3d,
-    plot_vorticity,
-    plot_q_criterion_2d,
-    plot_q_criterion_3d,
-    plot_vortex_identification,
-    plot_lbm_flow,
-    plot_flow_panel,
+from .mesh import (
+    plot_boundary,
+    plot_mesh,
+    plot_point_cloud,
 )
 
 # An OpenFOAM case, a .foam pointer or a VTK file into a PyVista grid with the fields of each time (#60)
@@ -122,6 +41,80 @@ from .openfoam import (
     read_openfoam,
     read_openfoam_patches,
     read_vtk,
+)
+
+# Orbiting camera and advancing time in one call, GIF or MP4, 1080p (#64)
+from .orbit import (
+    DEFAULT_AZIMUTH,
+    DEFAULT_ORBIT,
+    DEFAULT_SIZE,
+    turntable,
+)
+from .pinn import (
+    plot_collocation,
+    plot_gradient_magnitude,
+    plot_loss_history,
+    plot_multi_loss,
+    plot_pde_residual,
+    plot_pinn_prediction,
+    predict_and_plot,
+)
+
+# PyVista 3-D rendering (optional dependency: pip install "pinneapple[pyvista]")
+from .pyvista_bridge import (
+    calculix_grid,
+    can_render,
+    export_vtk,
+    grid_from_arrays,
+    render_gif,
+    render_png,
+    scene_to_multiblock,
+    von_mises,
+)
+from .solver import (
+    plot_fem_result,
+    plot_fvm_result,
+    plot_residuals,
+    plot_solver_output,
+)
+from .style import (
+    CMAPS,
+    DEFAULT_CMAP,
+    FIELD_CMAPS,
+    PALETTE,
+    annotate_verdict,
+    colorbar,
+    field_cmap,
+    figure_sizes,
+    get_cmap,
+    label,
+    make_figure,
+    make_panel_figure,
+    panel_letters,
+    save_figure,
+    source_note,
+    use_cfd_style,
+    use_theme,
+)
+
+# The single theme file every renderer reads (#65): theme.json next to this package
+from .theme import colormap_stops, field_cmaps, palette, surface, viewport
+from .vortex import (
+    compute_lambda2_3d,
+    compute_q_criterion_2d,
+    compute_q_criterion_3d,
+    compute_vorticity_2d,
+    plot_flow_panel,
+    plot_lbm_flow,
+    plot_q_criterion_2d,
+    plot_q_criterion_3d,
+    plot_vortex_identification,
+    plot_vorticity,
+)
+from .voxel import (
+    plot_voxel_3d,
+    plot_voxel_histogram,
+    plot_voxel_slice,
 )
 
 __all__ = [

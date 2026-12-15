@@ -8,7 +8,6 @@ from ..providers import as_provider
 from ..providers.gemini_provider import GeminiProvider
 from .prompts import VERIFY_SYSTEM
 
-
 VERIFY_SCHEMA = {
     "type": "object",
     "properties": {

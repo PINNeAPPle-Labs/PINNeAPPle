@@ -13,10 +13,18 @@ from typing import Any
 
 import numpy as np
 
-from pinneapple_simulation.numerical_solvers.external_flow import (FOAM_BASHRC, HDR, CaseFields, latest_time,  # noqa: F401
-                                                                    run_case, snappy_dict, write_flow_fields)
+from pinneapple_simulation.numerical_solvers.external_flow import (  # noqa: F401
+    FOAM_BASHRC,
+    HDR,
+    CaseFields,
+    latest_time,
+    run_case,
+    snappy_dict,
+    write_flow_fields,
+)
 
 from .airframe import Airframe, Part, to_stl
+
 BODIES = ("fuselage", "wing", "htail", "vtail")
 
 

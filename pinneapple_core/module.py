@@ -19,7 +19,8 @@ compose with the same few classes::
 from __future__ import annotations
 
 from collections import OrderedDict
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple, Union
+from collections.abc import Callable, Iterable, Mapping
+from typing import Any
 
 import torch
 from torch import Tensor, nn
@@ -39,7 +40,7 @@ class PhysicsModule(nn.Module):
     def num_parameters(self, trainable_only: bool = True) -> int:
         return sum(p.numel() for p in self.parameters() if p.requires_grad or not trainable_only)
 
-    def components(self) -> "OrderedDict[str, nn.Module]":
+    def components(self) -> OrderedDict[str, nn.Module]:
         """Direct sub-modules by name."""
         return OrderedDict(self.named_children())
 
@@ -60,9 +61,9 @@ class PhysicsModule(nn.Module):
                 lines.append(f"{pad}  {name}: {type(child).__name__} [{_kind_of(child)}] params={n}")
         return "\n".join(lines)
 
-    def fit(self, x, y, *, epochs: int = 200, lr: float = 1e-2, loss_fn: Optional[Callable] = None,
-            batch_size: Optional[int] = None, optimizer: Optional[torch.optim.Optimizer] = None,
-            seed: int = 0, verbose: bool = False) -> List[float]:
+    def fit(self, x, y, *, epochs: int = 200, lr: float = 1e-2, loss_fn: Callable | None = None,
+            batch_size: int | None = None, optimizer: torch.optim.Optimizer | None = None,
+            seed: int = 0, verbose: bool = False) -> list[float]:
         """Minimal training loop on ``(x, y)`` (tensors, or a tuple of tensors for ``x``). Returns the loss per epoch.
         Gradients reach every trainable parameter, including those of solver components."""
         loss_fn = loss_fn or nn.functional.mse_loss
@@ -70,7 +71,7 @@ class PhysicsModule(nn.Module):
         n = xs[0].shape[0]
         opt = optimizer or torch.optim.Adam([p for p in self.parameters() if p.requires_grad], lr=lr)
         gen = torch.Generator().manual_seed(seed)
-        history: List[float] = []
+        history: list[float] = []
         for epoch in range(epochs):
             order = torch.randperm(n, generator=gen)
             batches = [order] if batch_size is None else list(order.split(batch_size))
@@ -100,7 +101,7 @@ class Lambda(PhysicsModule):
         return self.fn(*args, **kwargs)
 
 
-def _as_module(m: Union[nn.Module, Callable]) -> nn.Module:
+def _as_module(m: nn.Module | Callable) -> nn.Module:
     return m if isinstance(m, nn.Module) else Lambda(m)
 
 
@@ -108,7 +109,7 @@ class Sequential(PhysicsModule):
     """Chain components: the output of each is the input of the next. Accepts modules, solvers and plain
     functions; pass ``(name, module)`` pairs or an ``OrderedDict`` to name them."""
 
-    def __init__(self, *parts: Union[nn.Module, Callable, Tuple[str, Any]]) -> None:
+    def __init__(self, *parts: nn.Module | Callable | tuple[str, Any]) -> None:
         super().__init__()
         if len(parts) == 1 and isinstance(parts[0], Mapping):
             parts = tuple(parts[0].items())
@@ -145,8 +146,8 @@ class SolverModule(PhysicsModule):
 
     kind = "solver"
 
-    def __init__(self, fn: Callable, params: Optional[Mapping[str, Any]] = None, trainable: Iterable[str] = (),
-                 name: Optional[str] = None) -> None:
+    def __init__(self, fn: Callable, params: Mapping[str, Any] | None = None, trainable: Iterable[str] = (),
+                 name: str | None = None) -> None:
         super().__init__()
         self.fn = fn
         self.name_ = name or getattr(fn, "__name__", "solver")
@@ -156,7 +157,7 @@ class SolverModule(PhysicsModule):
         if unknown:
             raise ValueError(f"trainable names {sorted(unknown)} are not in params {sorted(params)}")
         self.params = nn.ParameterDict()
-        self._constants: List[str] = []
+        self._constants: list[str] = []
         for k, v in params.items():
             t = torch.as_tensor(v, dtype=torch.get_default_dtype()) if not isinstance(v, Tensor) else v
             if k in trainable:
@@ -165,8 +166,8 @@ class SolverModule(PhysicsModule):
                 self.register_buffer(f"const_{k}", t.detach().clone())
                 self._constants.append(k)
 
-    def _kwargs(self) -> Dict[str, Tensor]:
-        kw: Dict[str, Tensor] = {k: v for k, v in self.params.items()}
+    def _kwargs(self) -> dict[str, Tensor]:
+        kw: dict[str, Tensor] = {k: v for k, v in self.params.items()}
         kw.update({k: getattr(self, f"const_{k}") for k in self._constants})
         return kw
 
@@ -174,10 +175,11 @@ class SolverModule(PhysicsModule):
         return self.fn(*args, **self._kwargs(), **kwargs)
 
     @classmethod
-    def from_method(cls, problem, method: str = "fem", *, dtype=None, **options) -> "SolverModule":
+    def from_method(cls, problem, method: str = "fem", *, dtype=None, **options) -> SolverModule:
         """Component from a ``pp.solve`` method: solves ``problem`` once and evaluates the solution at the points
         it is called with (``X`` of shape ``(N, n_coords)``, tensor or array). Not differentiable."""
         import numpy as np
+
         from pinneapple_physics.solving import solve
 
         sol = solve(problem, method, **options)
@@ -207,8 +209,8 @@ class Hybrid(PhysicsModule):
 
     MODES = ("residual", "multiplicative", "replace")
 
-    def __init__(self, solver: Union[nn.Module, Callable], corrector: Union[nn.Module, Callable], mode: str = "residual",
-                 corrector_input: Optional[Callable[[Tuple[Any, ...], Tensor], Tensor]] = None,
+    def __init__(self, solver: nn.Module | Callable, corrector: nn.Module | Callable, mode: str = "residual",
+                 corrector_input: Callable[[tuple[Any, ...], Tensor], Tensor] | None = None,
                  detach_solver: bool = False) -> None:
         super().__init__()
         if mode not in self.MODES:

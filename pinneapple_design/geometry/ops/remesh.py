@@ -1,18 +1,14 @@
 """Surface remeshing via pymeshlab isotropic explicit remeshing."""
 from __future__ import annotations
 
-from typing import Optional
-
-import numpy as np
-
 from pinneapple_design.geometry.core.mesh import MeshData
 
 
 def remesh_surface(
     mesh: MeshData,
     *,
-    max_edge_length: Optional[float] = None,
-    target_edge_length: Optional[float] = None,
+    max_edge_length: float | None = None,
+    target_edge_length: float | None = None,
 ) -> MeshData:
     """
     Surface remeshing (best-effort).

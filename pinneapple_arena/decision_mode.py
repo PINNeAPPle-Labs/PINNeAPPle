@@ -25,8 +25,9 @@ did not run, not a pass.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -55,7 +56,7 @@ _FAMILY_PENALTY = -1.0
 
 # --------------------------------------------------------------------------- families
 
-def catalog_family(model_type: str) -> Optional[str]:
+def catalog_family(model_type: str) -> str | None:
     """Map an Arena model type to an ``ARCHITECTURE_CATALOG`` key, or ``None``."""
     from .config import ModelConfig
 
@@ -78,10 +79,10 @@ def catalog_family(model_type: str) -> Optional[str]:
     return None
 
 
-def _option_info(arena: Any) -> Tuple[Dict[str, OptionInfo], Dict[str, Optional[str]]]:
+def _option_info(arena: Any) -> tuple[dict[str, OptionInfo], dict[str, str | None]]:
     catalog = ModelSelector.option_info()
-    infos: Dict[str, OptionInfo] = {}
-    families: Dict[str, Optional[str]] = {}
+    infos: dict[str, OptionInfo] = {}
+    families: dict[str, str | None] = {}
     for m in arena.cfg.models:
         fam = catalog_family(m.type)
         families[m.name] = fam
@@ -100,7 +101,7 @@ def _option_info(arena: Any) -> Tuple[Dict[str, OptionInfo], Dict[str, Optional[
 
 # --------------------------------------------------------------------------- choice, constraint, rules
 
-def _already_trained(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> Optional[str]:
+def _already_trained(info: OptionInfo, state: DecisionState, choice: PhysicsChoice) -> str | None:
     for ev in state.history:
         if ev.decision.choice == choice.name and ev.decision.selected == info.name and ev.result is not None:
             return f"not_run_before: {info.name} was already trained (its result is in the evidence store)"
@@ -110,7 +111,7 @@ def _already_trained(info: OptionInfo, state: DecisionState, choice: PhysicsChoi
 NOT_RUN_BEFORE = Constraint("not_run_before", _already_trained)
 
 
-def arena_choice(arena: Any) -> Tuple[PhysicsChoice, Dict[str, Optional[str]]]:
+def arena_choice(arena: Any) -> tuple[PhysicsChoice, dict[str, str | None]]:
     infos, families = _option_info(arena)
     names = [m.name for m in arena.cfg.models]
     if len(names) < 2:
@@ -120,14 +121,14 @@ def arena_choice(arena: Any) -> Tuple[PhysicsChoice, Dict[str, Optional[str]]]:
     return choice, families
 
 
-def arena_model_rules(families: Dict[str, Optional[str]]):
+def arena_model_rules(families: dict[str, str | None]):
     """Rules for the ``arena_model`` choice: the ``ModelSelector`` score of each
     option's catalog family, minus a penalty for families that already failed."""
 
     def rules(state: DecisionState, options: Sequence[str]):
         fams = sorted({families.get(o) for o in options if families.get(o)})
-        fam_scores: Dict[str, float] = {}
-        why: List[str] = []
+        fam_scores: dict[str, float] = {}
+        why: list[str] = []
         if fams:
             fam_scores, why = ModelSelector.rules(state, fams)
         scores = {o: fam_scores.get(families.get(o) or "", 0.0) for o in options}
@@ -148,7 +149,7 @@ def arena_model_rules(families: Dict[str, Optional[str]]):
     return rules
 
 
-def default_decider(families: Dict[str, Optional[str]]) -> PhysicsDecider:
+def default_decider(families: dict[str, str | None]) -> PhysicsDecider:
     rules = {k: s.rules for k, s in SELECTORS.items()}
     rules[CHOICE_NAME] = arena_model_rules(families)
     return PhysicsDecider(RuleBasedBackend(rules))
@@ -156,11 +157,11 @@ def default_decider(families: Dict[str, Optional[str]]) -> PhysicsDecider:
 
 # --------------------------------------------------------------------------- problem facts
 
-def arena_problem_facts(arena: Any, overrides: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def arena_problem_facts(arena: Any, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
     """Facts the Arena actually knows about its problem. Nothing else is filled in:
     the adapter lists the rest as unknown. ``overrides`` (e.g. a representation or
     Reynolds number) are given facts and win."""
-    p: Dict[str, Any] = {}
+    p: dict[str, Any] = {}
     pc = arena.cfg.problem
     if arena.cfg.dataset is not None and arena.cfg.dataset.dataset_id:
         p["description"] = f"pinneapple_data dataset {arena.cfg.dataset.dataset_id}"
@@ -197,7 +198,7 @@ class ArenaExecutor:
     def __init__(self, arena: Any):
         self.arena = arena
 
-    def execute(self, decision: Any, problem: Dict[str, Any]) -> ExecutionResult:
+    def execute(self, decision: Any, problem: dict[str, Any]) -> ExecutionResult:
         from .arena import _accuracy_score
 
         arena = self.arena
@@ -213,7 +214,7 @@ class ArenaExecutor:
         arena._train_results.append(tres)
         arena._eval_results.append(eres)
 
-        metrics: Dict[str, float] = {"train_time": float(tres.train_time)}
+        metrics: dict[str, float] = {"train_time": float(tres.train_time)}
         rel = _accuracy_score(eres, arena._data["field_names"])
         if not math.isnan(rel):
             metrics["rel_l2"] = rel
@@ -230,12 +231,12 @@ class ArenaExecutor:
 class ArenaDecisionReport:
     budget: int
     stop_reason: str  # "verified" | "budget_exhausted" | "no_feasible_option"
-    ran: List[str]
-    not_trained: List[str]
-    accepted: Optional[str]
-    ranking: List[Tuple[str, float]]
-    evidence: List[Evidence]
-    facts: Dict[str, Any] = field(default_factory=dict)
+    ran: list[str]
+    not_trained: list[str]
+    accepted: str | None
+    ranking: list[tuple[str, float]]
+    evidence: list[Evidence]
+    facts: dict[str, Any] = field(default_factory=dict)
 
     def summary(self) -> str:
         lines = [f"Decision mode: {len(self.ran)}/{self.budget} models trained, stop: {self.stop_reason}"]
@@ -248,11 +249,11 @@ class ArenaDecisionReport:
         return "\n".join(lines)
 
 
-def run_decision_mode(arena: Any, *, budget: int = 3, decider: Optional[PhysicsDecider] = None,
-                      verifier: Any = None, store: Optional[EvidenceStore] = None,
-                      problem: Optional[Dict[str, Any]] = None, stop_when_passed: bool = True,
-                      thresholds: Optional[Dict[str, float]] = None,
-                      evidence_path: Optional[str] = None) -> ArenaDecisionReport:
+def run_decision_mode(arena: Any, *, budget: int = 3, decider: PhysicsDecider | None = None,
+                      verifier: Any = None, store: EvidenceStore | None = None,
+                      problem: dict[str, Any] | None = None, stop_when_passed: bool = True,
+                      thresholds: dict[str, float] | None = None,
+                      evidence_path: str | None = None) -> ArenaDecisionReport:
     """Run the decision loop over ``arena``'s configured models (see module docstring)."""
     from .arena import rank_by_accuracy
 
@@ -269,10 +270,10 @@ def run_decision_mode(arena: Any, *, budget: int = 3, decider: Optional[PhysicsD
                         store=store or EvidenceStore(evidence_path))
     facts_problem = arena_problem_facts(arena, problem)
 
-    run_ids: List[str] = []
-    last: Optional[Evidence] = None
+    run_ids: list[str] = []
+    last: Evidence | None = None
     stop_reason = "budget_exhausted"
-    facts: Dict[str, Any] = {}
+    facts: dict[str, Any] = {}
     for i in range(budget):
         state = DecisionState.from_problem(
             facts_problem,

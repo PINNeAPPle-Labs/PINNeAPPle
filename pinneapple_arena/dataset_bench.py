@@ -42,7 +42,6 @@ from typing import Any
 
 from .dataset_problems import DatasetProblem
 
-
 # -----------------------------------------------------------------------
 # Preset table
 # -----------------------------------------------------------------------
@@ -590,7 +589,7 @@ def benchmark_dataset(
             f"[benchmark_dataset] No preset found for '{dataset_id}'. "
             "Using defaults -- specify input_fields and output_fields via "
             "dataset_params if needed."
-        )
+, stacklevel=2)
         preset = {
             "category": "unknown",
             "input_fields": dataset_params.pop("input_fields", []),
@@ -664,7 +663,7 @@ def benchmark_dataset(
             warnings.warn(
                 f"[benchmark_dataset] inverse=True but no 'inverse_params' "
                 f"in preset for '{dataset_id}'. Skipping inverse mode."
-            )
+, stacklevel=2)
 
     # run
     from .arena import Arena

@@ -1,6 +1,12 @@
-from .splitters import (Split, ExpandingWindowSplitter, RollingWindowSplitter, PurgedWalkForwardSplitter,
-                        PurgedKFoldSplitter, ShuffledKFoldSplitter)
-from .backtest import BacktestRunner, BacktestConfig, BacktestResult
+from .backtest import BacktestConfig, BacktestResult, BacktestRunner
+from .splitters import (
+                        ExpandingWindowSplitter,
+                        PurgedKFoldSplitter,
+                        PurgedWalkForwardSplitter,
+                        RollingWindowSplitter,
+                        ShuffledKFoldSplitter,
+                        Split,
+)
 
 __all__ = [
     "Split",

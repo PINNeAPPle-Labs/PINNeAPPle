@@ -1,8 +1,9 @@
 """Local trusted-callable orchestration; no dynamic imports from user input."""
 from dataclasses import asdict
 from time import perf_counter
+
 from pinneapple_analysis.verification.architecture_recommendation import recommend_architecture
-from pinneapple_veriphysics.policy import decide, GradePolicy
+from pinneapple_veriphysics.policy import GradePolicy, decide
 
 
 def closed_loop(*, baseline_input, reference_solver, reference_checks, study,

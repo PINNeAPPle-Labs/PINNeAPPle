@@ -1,7 +1,9 @@
 """Registry bridge for engineering specialists and the legacy Workbench."""
-from .catalog import builtin_agents, TOOL_CONTRACTS
-from .spec import AgentSpec, validate_agent
 from importlib.metadata import entry_points
+
+from .catalog import TOOL_CONTRACTS, builtin_agents
+from .spec import AgentSpec, validate_agent
+
 
 def load_catalog():
     specs = builtin_agents()

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Stage 5 — Camera System.
 
 Simulates real-world sensor observations from physics field data.  Supports
@@ -22,7 +21,6 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Single camera specification
@@ -297,8 +295,10 @@ class CameraSystem:
         vy0 = max(0.0, (cy - half_w - y0) / Ly)
         vy1 = min(1.0, (cy + half_w - y0) / Ly)
 
-        ix0 = int(vx0 * Nx);  ix1 = max(ix0 + 1, int(vx1 * Nx))
-        iy0 = int(vy0 * Ny);  iy1 = max(iy0 + 1, int(vy1 * Ny))
+        ix0 = int(vx0 * Nx)
+        ix1 = max(ix0 + 1, int(vx1 * Nx))
+        iy0 = int(vy0 * Ny)
+        iy1 = max(iy0 + 1, int(vy1 * Ny))
         return field_n[iy0:iy1, ix0:ix1]
 
     def _apply_sensor_model(

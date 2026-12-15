@@ -35,8 +35,9 @@ docstring for what "absent" means: neither a pass nor a fail). See
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 
 @dataclass
@@ -44,16 +45,16 @@ class CheckResult:
     name: str
     passed: bool
     detail: str
-    value: Optional[float] = None
-    threshold: Optional[float] = None
+    value: float | None = None
+    threshold: float | None = None
 
 
 @dataclass
 class GuardrailReport:
-    checks: List[CheckResult] = field(default_factory=list)
+    checks: list[CheckResult] = field(default_factory=list)
 
     @property
-    def checked_names(self) -> List[str]:
+    def checked_names(self) -> list[str]:
         """Names of every check that actually ran and produced a
         ``CheckResult``, in the order they ran. This is the ground truth
         for "what was and wasn't evaluated" for a given ``check()`` call
@@ -64,7 +65,7 @@ class GuardrailReport:
         return [c.name for c in self.checks]
 
     @property
-    def skipped(self) -> List[str]:
+    def skipped(self) -> list[str]:
         """Which of ``PhysicsGuardrail.ALL_CHECK_NAMES`` did NOT appear in
         this report. Read this with one caveat: a few of those names are
         mutually-exclusive alternatives for the *same* slot rather than
@@ -77,7 +78,9 @@ class GuardrailReport:
         check ``checked_names`` for which one actually ran, and
         ``PhysicsGuardrail``'s class docstring for exactly which
         ``pde_kind`` families get which."""
-        from pinneapple_llm.guardrail import PhysicsGuardrail  # local import: avoids a module-level forward reference
+        from pinneapple_llm.guardrail import (
+            PhysicsGuardrail,  # local import: avoids a module-level forward reference
+        )
         return [n for n in PhysicsGuardrail.ALL_CHECK_NAMES if n not in self.checked_names]
 
     @property
@@ -136,8 +139,8 @@ _VELOCITY = (1, -1, 0, 0)        # m/s
 _DIM_NAMES = ("L", "T", "M", "Theta")
 
 
-def _dim_str(d: Tuple[int, int, int, int]) -> str:
-    parts = [f"{n}^{e}" for n, e in zip(_DIM_NAMES, d) if e != 0]
+def _dim_str(d: tuple[int, int, int, int]) -> str:
+    parts = [f"{n}^{e}" for n, e in zip(_DIM_NAMES, d, strict=False) if e != 0]
     return "dimensionless" if not parts else "*".join(parts)
 
 
@@ -329,7 +332,7 @@ class PhysicsGuardrail:
         params = dict(getattr(self.spec.pde, "params", {}) or {})
         return self._check_parameter_sanity_legacy(params)
 
-    def _check_parameter_sanity_legacy(self, params: Dict[str, Any]) -> CheckResult:
+    def _check_parameter_sanity_legacy(self, params: dict[str, Any]) -> CheckResult:
         """The ORIGINAL heuristic this module shipped with: a fixed set of
         parameter names must be positive numbers if present. Kept as the
         fallback for every ``pde_kind`` not yet covered by
@@ -360,7 +363,7 @@ class PhysicsGuardrail:
         )
         return CheckResult(name="parameter_sanity", passed=passed, detail=detail)
 
-    def _check_dimensional_analysis(self) -> Optional[CheckResult]:
+    def _check_dimensional_analysis(self) -> CheckResult | None:
         """Real units/dimensional-consistency check for the pde_kind
         families listed in this class's docstring. Returns ``None`` (not
         a passing or failing CheckResult) if ``self.spec.pde.kind`` isn't
@@ -368,8 +371,8 @@ class PhysicsGuardrail:
         back to the legacy heuristic in that case."""
         kind = self.spec.pde.kind
         p = dict(getattr(self.spec.pde, "params", {}) or {})
-        problems: List[str] = []
-        checked: List[str] = []
+        problems: list[str] = []
+        checked: list[str] = []
 
         if kind in self._DIFFUSION_KINDS:
             # heat_equation reads params["alpha"] (falling back to
@@ -598,6 +601,7 @@ class PhysicsGuardrail:
     def _check_residual(self, model) -> CheckResult:
         import numpy as np
         import torch
+
         from pinneapple_physics.pinn_solver.compiler.compile import compile_problem
 
         loss_fn = compile_problem(self.spec)
@@ -658,9 +662,9 @@ class PhysicsGuardrail:
     def _load_reference_from_upd_zarr(
         self,
         path: str,
-        x_vars: Optional[Sequence[str]] = None,
-        y_vars: Optional[Sequence[str]] = None,
-    ) -> Tuple[Any, Any]:
+        x_vars: Sequence[str] | None = None,
+        y_vars: Sequence[str] | None = None,
+    ) -> tuple[Any, Any]:
         """Load ``(reference_x, reference_y)`` arrays from a UPD dataset
         on disk, so ``check()`` can be given a *file path* instead of
         manually-extracted arrays.
@@ -718,7 +722,6 @@ class PhysicsGuardrail:
             1-D coordinates against the full grid instead of naively
             concatenating mismatched shapes.
         """
-        import numpy as np
         import xarray as xr
 
         xn = list(x_vars) if x_vars is not None else list(self.spec.coords)
@@ -741,7 +744,7 @@ class PhysicsGuardrail:
     # ------------------------------------------------------------------
     # Reference-data auto-fetch from pinneapple_pdb's named benchmark catalog
     # ------------------------------------------------------------------
-    def _load_reference_from_benchmark(self, name: str) -> Tuple[Any, Any]:
+    def _load_reference_from_benchmark(self, name: str) -> tuple[Any, Any]:
         """Load ``(reference_x, reference_y)`` arrays from
         ``pinneapple_pdb``'s small, curated, NAME-based benchmark catalog
         (``pinneapple_pdb.benchmarks``, added alongside this method) -- so
@@ -793,10 +796,10 @@ class PhysicsGuardrail:
         self,
         flux_component_fn,
         spatial_coord_names: Sequence[str],
-        domain_bounds: Dict[str, Tuple[float, float]],
+        domain_bounds: dict[str, tuple[float, float]],
         n_points_per_face: int,
         rng,
-    ) -> Tuple[float, float, List[Tuple[str, str, float]]]:
+    ) -> tuple[float, float, list[tuple[str, str, float]]]:
         """Monte-Carlo estimate of the net outward flux of some vector
         field through the boundary of an axis-aligned box domain
         (``domain_bounds``), one face per (axis, min/max) pair.
@@ -818,7 +821,7 @@ class PhysicsGuardrail:
         """
         net_flux = 0.0
         abs_sum = 0.0
-        per_face: List[Tuple[str, str, float]] = []
+        per_face: list[tuple[str, str, float]] = []
         for axis_idx, axis_name in enumerate(spatial_coord_names):
             lo, hi = domain_bounds[axis_name]
             area = 1.0
@@ -836,7 +839,7 @@ class PhysicsGuardrail:
                 per_face.append((axis_name, face_label, contrib))
         return net_flux, abs_sum, per_face
 
-    def _check_conservation(self, model) -> Optional[CheckResult]:
+    def _check_conservation(self, model) -> CheckResult | None:
         """Dispatches to the applicable conservation check, or returns
         ``None`` (absent from the report, not a pass) if ``self.spec.pde
         .kind`` has no known closed-form conservation law implemented
@@ -993,11 +996,11 @@ class PhysicsGuardrail:
         *,
         reference_x=None,
         reference_y=None,
-        reference_rmse_threshold: Optional[float] = None,
-        reference_dataset_path: Optional[str] = None,
-        reference_x_vars: Optional[Sequence[str]] = None,
-        reference_y_vars: Optional[Sequence[str]] = None,
-        reference_benchmark: Optional[str] = None,
+        reference_rmse_threshold: float | None = None,
+        reference_dataset_path: str | None = None,
+        reference_x_vars: Sequence[str] | None = None,
+        reference_y_vars: Sequence[str] | None = None,
+        reference_benchmark: str | None = None,
     ) -> GuardrailReport:
         """Run every applicable check and return a :class:`GuardrailReport`.
 

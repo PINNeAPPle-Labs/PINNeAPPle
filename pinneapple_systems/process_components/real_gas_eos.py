@@ -98,7 +98,7 @@ class GasComposition:
         return "&".join(self.components)
 
     def as_dict(self) -> dict[str, float]:
-        return dict(zip(self.components, self.mole_fractions))
+        return dict(zip(self.components, self.mole_fractions, strict=False))
 
 
 @dataclass(frozen=True)

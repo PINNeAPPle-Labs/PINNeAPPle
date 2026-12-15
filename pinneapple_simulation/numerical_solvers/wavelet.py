@@ -5,9 +5,8 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-import torch
-
 import pywt
+import torch
 
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry

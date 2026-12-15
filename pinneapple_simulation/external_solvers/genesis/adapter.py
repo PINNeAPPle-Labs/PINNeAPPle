@@ -5,17 +5,15 @@ genesis_trajs_to_upd   — list of trajectory dicts → list[PhysicalSample]
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional
-
 import numpy as np
 
 
 def genesis_traj_to_upd(
     traj: dict,
-    time_array: Optional[np.ndarray] = None,
-    field_map: Optional[Dict[str, str]] = None,
-    meta_extra: Optional[dict] = None,
-    dt: Optional[float] = None,
+    time_array: np.ndarray | None = None,
+    field_map: dict[str, str] | None = None,
+    meta_extra: dict | None = None,
+    dt: float | None = None,
 ):
     """Convert a Genesis AI trajectory dict to a UPD PhysicalSample.
 
@@ -39,12 +37,13 @@ def genesis_traj_to_upd(
     PhysicalSample  (from pinneapple_data)
     """
     import torch
+
     from pinneapple_data.physical_sample import PhysicalSample
 
     fm = field_map or {}
     skip = {"step"}
 
-    fields: Dict[str, "torch.Tensor"] = {}
+    fields: dict[str, torch.Tensor] = {}
     for key, arr in traj.items():
         if key in skip:
             continue
@@ -66,7 +65,7 @@ def genesis_traj_to_upd(
         coords = {}
 
     provenance = {"version": "0.1", "source": "genesis", "solver": "genesis.scene.step"}
-    units: Dict[str, str] = {}
+    units: dict[str, str] = {}
     if meta_extra:
         provenance.update(meta_extra.get("provenance", meta_extra))
         units.update(meta_extra.get("units", {}))
@@ -80,11 +79,11 @@ def genesis_traj_to_upd(
 
 
 def genesis_trajs_to_upd(
-    trajs: List[dict],
-    time_array: Optional[np.ndarray] = None,
-    field_map: Optional[Dict[str, str]] = None,
-    meta_extra: Optional[dict] = None,
-    dt: Optional[float] = None,
+    trajs: list[dict],
+    time_array: np.ndarray | None = None,
+    field_map: dict[str, str] | None = None,
+    meta_extra: dict | None = None,
+    dt: float | None = None,
 ) -> list:
     """Convert a list of Genesis trajectory dicts to PhysicalSamples."""
     return [

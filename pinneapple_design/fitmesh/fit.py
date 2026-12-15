@@ -188,7 +188,7 @@ def align(template_points: np.ndarray, part_points: np.ndarray, *, iterations: i
             best = (value, R, t, signs)
     _, R, t, signs = best
     before = math.sqrt(max(float(best[0]), 0.0))
-    for iteration in range(iterations):
+    for iteration in range(iterations):  # noqa: B007 - reported after the loop, not read inside it
         P = A @ R.T + t
         j = tree.query(P)[1]
         Rk, tk = _kabsch(P, B[j])

@@ -5,10 +5,10 @@ SQL, HTML, JavaScript, or user-supplied file paths. Rendering belongs to the app
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
-from typing import Any
 import math
 import re
+from dataclasses import asdict, dataclass, field
+from typing import Any
 
 KINDS = {
     "metric": ("scalar",), "status": ("event", "scalar"), "line": ("timeseries",),

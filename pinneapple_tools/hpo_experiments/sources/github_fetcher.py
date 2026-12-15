@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import base64
 import os
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 try:
     import requests
@@ -29,13 +29,13 @@ class GithubFetcher:
     :contentReference[oaicite:3]{index=3}
     """
 
-    def __init__(self, token: Optional[str] = None, api_base: str = "https://api.github.com"):
+    def __init__(self, token: str | None = None, api_base: str = "https://api.github.com"):
         if requests is None:
             raise RuntimeError("GithubFetcher requires 'requests'. Install: pip install -e \".[research]\"")
         self.api_base = api_base.rstrip("/")
         self.token = token or os.environ.get("GITHUB_TOKEN")
 
-    def _headers(self, accept: str = "application/vnd.github+json") -> Dict[str, str]:
+    def _headers(self, accept: str = "application/vnd.github+json") -> dict[str, str]:
         h = {"Accept": accept}
         if self.token:
             h["Authorization"] = f"Bearer {self.token}"
@@ -47,7 +47,7 @@ class GithubFetcher:
         r.raise_for_status()
         return r.json().get("default_branch", "main")
 
-    def get_repo_readme(self, owner: str, repo: str, ref: Optional[str] = None, timeout_s: int = 30) -> str:
+    def get_repo_readme(self, owner: str, repo: str, ref: str | None = None, timeout_s: int = 30) -> str:
         url = f"{self.api_base}/repos/{owner}/{repo}/readme"
         params = {"ref": ref} if ref else None
         r = requests.get(url, headers=self._headers(), params=params, timeout=timeout_s)
@@ -65,7 +65,7 @@ class GithubFetcher:
             return rr.text
         return ""
 
-    def get_tree_recursive(self, owner: str, repo: str, ref: str, timeout_s: int = 60) -> List[RepoFile]:
+    def get_tree_recursive(self, owner: str, repo: str, ref: str, timeout_s: int = 60) -> list[RepoFile]:
         """
         Uses:
           GET /repos/{owner}/{repo}/git/trees/{tree_sha}?recursive=1
@@ -86,7 +86,7 @@ class GithubFetcher:
         r2.raise_for_status()
         data = r2.json()
 
-        out: List[RepoFile] = []
+        out: list[RepoFile] = []
         for it in data.get("tree", []) or []:
             if it.get("type") != "blob":
                 continue
@@ -100,7 +100,7 @@ class GithubFetcher:
             )
         return out
 
-    def get_file_text(self, owner: str, repo: str, path: str, ref: Optional[str] = None, timeout_s: int = 30) -> str:
+    def get_file_text(self, owner: str, repo: str, path: str, ref: str | None = None, timeout_s: int = 30) -> str:
         """
         Contents API:
           GET /repos/{owner}/{repo}/contents/{path}
@@ -137,7 +137,7 @@ class GithubFetcher:
         *,
         max_files: int = 30,
         max_file_size: int = 200_000,
-    ) -> List[str]:
+    ) -> list[str]:
         """
         Heuristic: prioritize files that help reproduction.
         """
@@ -170,7 +170,7 @@ class GithubFetcher:
         candidates = [f for f in files if f.size <= max_file_size and f.path and not f.path.lower().endswith((".png",".jpg",".jpeg",".gif",".pdf",".pt",".pth",".onnx",".zip"))]
         candidates.sort(key=lambda f: score(f.path), reverse=True)
 
-        picked: List[str] = []
+        picked: list[str] = []
         for f in candidates:
             if len(picked) >= max_files:
                 break

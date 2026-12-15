@@ -1,12 +1,12 @@
 """Sharded Zarr writer for partitioning UPD samples by key with index-based discovery."""
 from __future__ import annotations
 
+import json
+import os
+import re
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Callable, Sequence
-import os
-import json
-import re
 
 from .zarr_store import UPDZarrStore
 

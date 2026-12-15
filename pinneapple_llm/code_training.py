@@ -46,7 +46,7 @@ def _signature(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
         names.append("*" + args.vararg.arg)
     elif args.kwonlyargs:
         names.append("*")
-    for arg, default in zip(args.kwonlyargs, args.kw_defaults):
+    for arg, default in zip(args.kwonlyargs, args.kw_defaults, strict=False):
         names.append(arg.arg + ("=" + ast.unparse(default) if default is not None else ""))
     if args.kwarg:
         names.append("**" + args.kwarg.arg)

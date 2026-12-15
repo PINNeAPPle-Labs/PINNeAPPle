@@ -2,7 +2,9 @@
 Rate-controlled injection at left, fixed pressure at right; no gravity/capillarity.
 """
 from dataclasses import dataclass
+
 import numpy as np
+
 
 @dataclass(frozen=True)
 class ReservoirConfig:
@@ -69,7 +71,11 @@ def simulate_reservoir(config=ReservoirConfig(), *, days=100., frames=40):
     bound = .5*r/((r/(1+r))**2)
     dtmax = .8*pv/(q*max(1.,bound))
     times = np.linspace(0,days*86400,frames+1)
-    ss=[s.copy()]; pp=[pressure(s)]; wo=[0.]; oo=[0.]; wi=[0.]
+    ss=[s.copy()]
+    pp=[pressure(s)]
+    wo=[0.]
+    oo=[0.]
+    wi=[0.]
     water=oil=0.
     for interval in np.diff(times):
         n=max(1,int(np.ceil(interval/dtmax)))
@@ -84,6 +90,9 @@ def simulate_reservoir(config=ReservoirConfig(), *, days=100., frames=40):
                 raise RuntimeError("saturation bounds violated")
             water+=dt*flux[-1]
             oil+=dt*(q-flux[-1])
-        ss.append(s.copy()); pp.append(pressure(s)); wo.append(water); oo.append(oil)
+        ss.append(s.copy())
+        pp.append(pressure(s))
+        wo.append(water)
+        oo.append(oil)
         wi.append(wi[-1]+q*interval)
     return ReservoirResult(c,times,np.array(ss),np.array(pp),np.array(wo),np.array(oo),np.array(wi))

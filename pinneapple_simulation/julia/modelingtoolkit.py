@@ -23,7 +23,7 @@ OpenModelica when it is installed, and says so when it is not -- it never report
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass
 from typing import Any
 
 import numpy as np

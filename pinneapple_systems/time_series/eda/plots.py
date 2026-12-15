@@ -13,11 +13,12 @@
 10. rga_matrix            — Relative Gain Array (MV-CV interaction matrix)
 """
 from __future__ import annotations
+
 from collections.abc import Sequence
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
 from matplotlib.figure import Figure
 
 
@@ -46,10 +47,13 @@ def plot_trend(
     ax.plot(s.index, s.values, color="#4c9be8", lw=0.8, alpha=0.7, label="Series")
     ax.plot(mu.index, mu.values, color="#f78166", lw=1.8, label=f"Rolling mean (w={window})")
     ax.fill_between(mu.index, mu - sd, mu + sd, alpha=0.18, color="#f78166", label="±1σ")
-    ax.set_title(title); ax.set_xlabel("Index"); ax.legend(fontsize=9)
+    ax.set_title(title)
+    ax.set_xlabel("Index")
+    ax.legend(fontsize=9)
     ax.grid(True, alpha=0.25)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -78,14 +82,19 @@ def track_setpoint(
     sp_abs = np.abs(sp)
     ax1.fill_between(x, sp - tolerance * sp_abs, sp + tolerance * sp_abs,
                      alpha=0.12, color="#3fb950", label=f"±{tolerance*100:.0f}% tolerance")
-    ax1.set_title(title); ax1.legend(fontsize=9); ax1.grid(True, alpha=0.2)
+    ax1.set_title(title)
+    ax1.legend(fontsize=9)
+    ax1.grid(True, alpha=0.2)
 
     ax2.fill_between(x, err, 0, where=(err >= 0), color="#f78166", alpha=0.6, label="Overshoot")
     ax2.fill_between(x, err, 0, where=(err < 0),  color="#4c9be8", alpha=0.6, label="Undershoot")
     ax2.axhline(0, color="white", lw=0.8)
-    ax2.set_ylabel("Error"); ax2.legend(fontsize=9); ax2.grid(True, alpha=0.2)
+    ax2.set_ylabel("Error")
+    ax2.legend(fontsize=9)
+    ax2.grid(True, alpha=0.2)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -106,19 +115,23 @@ def rolling_statistics(
     s = pd.Series(y).reset_index(drop=True)
     n_stats = len(stats)
     fig, axes = plt.subplots(n_stats, 1, figsize=(figsize[0], figsize[1] * n_stats / 2), sharex=True)
-    if n_stats == 1: axes = [axes]
+    if n_stats == 1:
+        axes = [axes]
     palette = plt.cm.Set1(np.linspace(0, 0.8, len(windows)))
 
-    for ax, stat in zip(axes, stats):
+    for ax, stat in zip(axes, stats, strict=False):
         ax.plot(s.index, s.values, color="gray", lw=0.6, alpha=0.4, label="Raw")
-        for w, c in zip(windows, palette):
+        for w, c in zip(windows, palette, strict=False):
             r = getattr(s.rolling(w, center=True, min_periods=1), stat)()
             ax.plot(r.index, r.values, lw=1.3, color=c, label=f"w={w}")
-        ax.set_ylabel(stat.capitalize()); ax.legend(fontsize=8); ax.grid(True, alpha=0.2)
+        ax.set_ylabel(stat.capitalize())
+        ax.legend(fontsize=8)
+        ax.grid(True, alpha=0.2)
 
     axes[0].set_title(title)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -156,16 +169,21 @@ def step_response(
     ax.axhline(y0, color="#8b949e", ls=":", lw=1)
     ax.axhline(yf, color="#3fb950", ls=":", lw=1, label=f"SS gain = {gain:.4g}")
     if abs(gain) > 1e-10:
-        lo10 = y0 + 0.1 * gain; hi90 = y0 + 0.9 * gain
+        lo10 = y0 + 0.1 * gain
+        hi90 = y0 + 0.9 * gain
         idx10 = next((i for i, v in enumerate(s[step_idx:], step_idx) if
                       (gain > 0 and v >= lo10) or (gain < 0 and v <= lo10)), None)
         idx90 = next((i for i, v in enumerate(s[step_idx:], step_idx) if
                       (gain > 0 and v >= hi90) or (gain < 0 and v <= hi90)), None)
         if idx10 and idx90:
             ax.axvspan(idx10, idx90, alpha=0.1, color="#ffa657", label=f"Rise {idx90-idx10} samples")
-    ax.set_title(title); ax.set_xlabel("Sample"); ax.legend(fontsize=9); ax.grid(True, alpha=0.2)
+    ax.set_title(title)
+    ax.set_xlabel("Sample")
+    ax.legend(fontsize=9)
+    ax.grid(True, alpha=0.2)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -196,10 +214,13 @@ def power_spectrum(
         ax.axvline(freqs[i], color="#f78166", lw=0.8, alpha=0.7)
         ax.annotate(f"{freqs[i]:.4g}", xy=(freqs[i], power[i]),
                     xytext=(5, 5), textcoords="offset points", fontsize=7, color="#f78166")
-    ax.set_xlabel(f"Frequency (fs={fs})"); ax.set_ylabel("Power")
-    ax.set_title(title); ax.grid(True, which="both", alpha=0.2)
+    ax.set_xlabel(f"Frequency (fs={fs})")
+    ax.set_ylabel("Power")
+    ax.set_title(title)
+    ax.grid(True, which="both", alpha=0.2)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -242,10 +263,13 @@ def plot_acf_pacf(
         ax.axhline(conf, color="#f78166", ls="--", lw=0.8)
         ax.axhline(-conf, color="#f78166", ls="--", lw=0.8)
         ax.axhline(0, color="white", lw=0.6)
-        ax.set_title(name); ax.set_xlabel("Lag"); ax.grid(True, alpha=0.2)
+        ax.set_title(name)
+        ax.set_xlabel("Lag")
+        ax.grid(True, alpha=0.2)
     fig.suptitle(title, fontsize=12)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -279,10 +303,13 @@ def stationarity_report(
         colLabels=["Test", "Statistic", "p-value", "Verdict"],
         cellLoc="center", loc="center",
     )
-    tbl.auto_set_font_size(False); tbl.set_fontsize(11); tbl.scale(1, 2)
-    for (r, c), cell in tbl.get_celld().items():
+    tbl.auto_set_font_size(False)
+    tbl.set_fontsize(11)
+    tbl.scale(1, 2)
+    for (r, _c), cell in tbl.get_celld().items():
         if r == 0:
-            cell.set_facecolor("#1c2330"); cell.set_text_props(color="#58a6ff", weight="bold")
+            cell.set_facecolor("#1c2330")
+            cell.set_text_props(color="#58a6ff", weight="bold")
         elif r % 2:
             cell.set_facecolor("#161b22")
         else:
@@ -291,7 +318,8 @@ def stationarity_report(
         cell.set_edgecolor("#30363d")
     ax.set_title(title, pad=20)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -329,9 +357,12 @@ def changepoint_plot(
         if bp < len(s):
             ax.axvline(bp, color=colors[i], lw=1.5, ls="--", label=f"CP @ {bp}")
         prev = bp
-    ax.set_title(title); ax.legend(fontsize=9); ax.grid(True, alpha=0.2)
+    ax.set_title(title)
+    ax.legend(fontsize=9)
+    ax.grid(True, alpha=0.2)
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig
 
 
@@ -381,15 +412,18 @@ def cross_correlation(
                        vmin=-1 if "Corr" in label else None,
                        vmax= 1 if "Corr" in label else None)
         plt.colorbar(im, ax=ax)
-        ax.set_xticks(range(n)); ax.set_yticks(range(n))
+        ax.set_xticks(range(n))
+        ax.set_yticks(range(n))
         ax.set_xticklabels(cols, rotation=45, ha="right", fontsize=8)
         ax.set_yticklabels(cols, fontsize=8)
         for i in range(n):
             for j in range(n):
                 ax.text(j, i, f"{mat[i,j]:{fmt}}", ha="center", va="center", fontsize=7)
         ax.set_title(label)
-    fig.suptitle(title); fig.tight_layout()
-    if show: plt.show()
+    fig.suptitle(title)
+    fig.tight_layout()
+    if show:
+        plt.show()
     return fig
 
 
@@ -432,19 +466,22 @@ def rga_matrix(
     vmax = max(2.0, np.abs(rga).max())
     im = ax.imshow(rga, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
     plt.colorbar(im, ax=ax, label="RGA element λᵢⱼ")
-    ax.set_xticks(range(n_mv)); ax.set_xticklabels(mv_labels, rotation=45, ha="right")
-    ax.set_yticks(range(n_cv)); ax.set_yticklabels(cv_labels)
+    ax.set_xticks(range(n_mv))
+    ax.set_xticklabels(mv_labels, rotation=45, ha="right")
+    ax.set_yticks(range(n_cv))
+    ax.set_yticklabels(cv_labels)
     for i in range(n_cv):
         for j in range(n_mv):
             color = "white" if abs(rga[i, j]) > 0.5 * vmax else "black"
             ax.text(j, i, f"{rga[i,j]:.3f}", ha="center", va="center",
                     fontsize=10, fontweight="bold", color=color)
     ax.set_title(title)
-    ax.set_xlabel("Manipulated Variables"); ax.set_ylabel("Controlled Variables")
+    ax.set_xlabel("Manipulated Variables")
+    ax.set_ylabel("Controlled Variables")
 
     # Annotation: ideal pairing (λ closest to 1)
     pairs = []
-    used_mv = set()
+    _used_mv = set()
     rga_copy = rga.copy()
     for _ in range(min(n_cv, n_mv)):
         idx = np.unravel_index(np.argmin(np.abs(rga_copy - 1)), rga_copy.shape)
@@ -457,5 +494,6 @@ def rga_matrix(
         ax.add_patch(rect)
 
     fig.tight_layout()
-    if show: plt.show()
+    if show:
+        plt.show()
     return fig

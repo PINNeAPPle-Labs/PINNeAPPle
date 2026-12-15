@@ -16,7 +16,6 @@ from scipy.integrate import solve_ivp
 
 from pinneapple_data.grf_sampler import GRFDraw
 
-
 # ── 4.1a: linear ODE  ds/dx = u(x),  s(0) = 0 ───────────────────────────────
 
 def solve_ode_linear(draw: GRFDraw, x_query: np.ndarray) -> np.ndarray:

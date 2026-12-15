@@ -1,12 +1,12 @@
-from __future__ import annotations
 """Hybrid ROM: POD compression + operator inference + neural residual correction."""
+from __future__ import annotations
 
 import torch
 import torch.nn as nn
 
 from .base import ROMBase, ROMOutput
-from .pod import POD
 from .opinf import OperatorInference
+from .pod import POD
 
 
 class _ResidualCorrector(nn.Module):

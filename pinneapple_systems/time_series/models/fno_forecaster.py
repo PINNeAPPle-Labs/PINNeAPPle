@@ -1,5 +1,6 @@
 """FNO-1D forecaster for time series multi-horizon prediction."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 
 import torch
@@ -47,7 +48,7 @@ class FNOForecaster(nn.Module):
 
         B, L_in, F = x.shape
         H = self.cfg.horizon
-        C = self.cfg.n_targets
+        _C = self.cfg.n_targets
 
         if L_in != self.cfg.input_len:
             # não forço, mas aviso no erro pra padronizar

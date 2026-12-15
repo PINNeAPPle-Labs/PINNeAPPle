@@ -1,7 +1,9 @@
 """Experiments API router — launch, monitor, and retrieve experiments."""
 from __future__ import annotations
+
 import asyncio
 from typing import Any
+
 from fastapi import APIRouter, BackgroundTasks, HTTPException, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 
@@ -64,11 +66,16 @@ class ExperimentStatusResponse(BaseModel):
 @router.post("/launch", response_model=ExperimentStatusResponse)
 async def launch_experiment(req: ExperimentRequest, background_tasks: BackgroundTasks):
     """Launch a new experiment asynchronously. Returns experiment_id immediately."""
-    from ..core.experiment import ExperimentConfig, ModelRunConfig
     from ..core.collocation import CollocationConfig
     from ..core.data_pipeline import DataConfig
-    from ..core.problem import (load_preset, define_custom, EquationSpec,
-                                BoundaryConditionSpec, InitialConditionSpec)
+    from ..core.experiment import ExperimentConfig, ModelRunConfig
+    from ..core.problem import (
+        BoundaryConditionSpec,
+        EquationSpec,
+        InitialConditionSpec,
+        define_custom,
+        load_preset,
+    )
 
     exp_id = _new_id()
     _EXPERIMENTS[exp_id] = {"status": "queued", "progress": 0.0, "request": req.model_dump()}
@@ -99,7 +106,7 @@ async def launch_experiment(req: ExperimentRequest, background_tasks: Background
         try:
             problem = load_preset(req.problem_name)
         except Exception as e:
-            raise HTTPException(status_code=404, detail=str(e))
+            raise HTTPException(status_code=404, detail=str(e)) from e
 
     # Auto-select solver if not specified
     solver_key = req.data.solver_key
@@ -204,9 +211,9 @@ async def experiment_ws(websocket: WebSocket, experiment_id: str):
 # ── Background task ────────────────────────────────────────────────────────
 
 async def _run_experiment_bg(exp_id, problem, col_cfg, data_cfg, exp_cfg):
+    from ..core.benchmark import build_benchmark_payload
     from ..core.data_pipeline import run_data_pipeline
     from ..core.experiment import ExperimentRunner
-    from ..core.benchmark import build_benchmark_payload
 
     try:
         _EXPERIMENTS[exp_id]["status"] = "running"

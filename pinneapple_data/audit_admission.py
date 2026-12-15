@@ -3,7 +3,7 @@
 Audit cards must be produced by a trusted auditor for the exact dataset
 being consumed. This helper does not authenticate or bind cards to bytes.
 """
-from collections.abc import Mapping, Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 
 

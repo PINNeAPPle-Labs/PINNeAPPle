@@ -319,7 +319,7 @@ class LiveLinkStreamer:
             mp.CreateAttribute("pinneapple:name", Sdf.ValueTypeNames.String).Set(str(p.name))
             mp.CreateAttribute("pinneapple:source", Sdf.ValueTypeNames.String).Set(str(self.track.source))
             api = UsdGeom.PrimvarsAPI(mp)
-            for fname, arr in p.fields.items():
+            for fname, _arr in p.fields.items():
                 pv = api.CreatePrimvar(_safe(fname), Sdf.ValueTypeNames.FloatArray, UsdGeom.Tokens.vertex)
                 pv.SetInterpolation(UsdGeom.Tokens.vertex)
                 mp.CreateAttribute(f"pinneapple:unit:{_safe(fname)}", Sdf.ValueTypeNames.String).Set(
@@ -401,7 +401,7 @@ class LiveLinkStreamer:
             self.stage.GetRootLayer().Save()
         return tc
 
-    def stream(self, every: int = 1) -> "LiveLinkStreamer":
+    def stream(self, every: int = 1) -> LiveLinkStreamer:
         """Push every step (or every ``every``-th); returns ``self``."""
         for k in range(0, self.track.n_steps, max(1, int(every))):
             self.push(k)

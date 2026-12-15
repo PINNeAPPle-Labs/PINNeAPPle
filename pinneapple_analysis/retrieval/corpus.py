@@ -36,8 +36,8 @@ import inspect
 import logging
 import os
 import pkgutil
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
 
 logger = logging.getLogger(__name__)
 
@@ -64,10 +64,10 @@ class Document:
     text: str
 
 
-def _verification_module_documents() -> List[Document]:
+def _verification_module_documents() -> list[Document]:
     import pinneapple_analysis.verification as verification_pkg
 
-    docs: List[Document] = []
+    docs: list[Document] = []
     for _finder, name, is_pkg in pkgutil.iter_modules(verification_pkg.__path__):
         if is_pkg or name.startswith("_"):
             continue
@@ -84,14 +84,17 @@ def _verification_module_documents() -> List[Document]:
     return docs
 
 
-def _preset_documents() -> List[Document]:
-    from pinneapple_analysis.verification.knowledge_graph import build_knowledge_graph, explain_preset
+def _preset_documents() -> list[Document]:
+    from pinneapple_analysis.verification.knowledge_graph import (
+        build_knowledge_graph,
+        explain_preset,
+    )
 
     g = build_knowledge_graph()
     preset_names = sorted(
         data["name"] for _node_id, data in g.nodes(data=True) if data.get("type") == "Preset"
     )
-    docs: List[Document] = []
+    docs: list[Document] = []
     for preset_name in preset_names:
         try:
             info = explain_preset(g, preset_name)
@@ -115,7 +118,7 @@ def _preset_documents() -> List[Document]:
 # just enough real coverage to prove external-literature retrieval works
 # end to end. Expand this list (or pass a custom one) as real demand
 # for specific topics shows up.
-DEFAULT_LITERATURE_TOPICS: List[str] = [
+DEFAULT_LITERATURE_TOPICS: list[str] = [
     "physics informed neural networks",
     "fourier neural operator",
     "deep operator network",
@@ -136,7 +139,7 @@ def _arxiv_paper_to_document(paper) -> Document:
     )
 
 
-def fetch_literature_documents(query: str, *, k: int = 5, timeout_s: int = 30) -> List[Document]:
+def fetch_literature_documents(query: str, *, k: int = 5, timeout_s: int = 30) -> list[Document]:
     """Fetch real papers from the live arXiv API for one query -- a thin
     wrapper over ``ArxivSource.search`` (the same real search
     ``pinneapple_llm.research.search_literature`` uses), turning each
@@ -152,8 +155,8 @@ def fetch_literature_documents(query: str, *, k: int = 5, timeout_s: int = 30) -
 
 
 def build_literature_corpus(
-    topics: Optional[Sequence[str]] = None, *, k_per_topic: int = 5, timeout_s: int = 30,
-) -> List[Document]:
+    topics: Sequence[str] | None = None, *, k_per_topic: int = 5, timeout_s: int = 30,
+) -> list[Document]:
     """Fetch real papers for several topics from the live arXiv API,
     de-duplicated by arXiv id. Skips (logs a warning, does not raise) a
     topic whose fetch fails -- e.g. no network for that one call -- so
@@ -161,7 +164,7 @@ def build_literature_corpus(
     fails this returns an empty list, which is itself an honest signal
     (never padded with placeholder documents)."""
     topics = list(topics) if topics is not None else DEFAULT_LITERATURE_TOPICS
-    docs: List[Document] = []
+    docs: list[Document] = []
     seen_ids = set()
     for topic in topics:
         try:
@@ -177,9 +180,9 @@ def build_literature_corpus(
 
 
 def build_corpus(
-    *, include_literature: bool = False, literature_topics: Optional[Sequence[str]] = None,
+    *, include_literature: bool = False, literature_topics: Sequence[str] | None = None,
     literature_k_per_topic: int = 5,
-) -> List[Document]:
+) -> list[Document]:
     """Assemble the real, current corpus -- recomputed fresh every call
     (never a stale cached snapshot), so it always reflects whatever
     modules/presets are actually registered right now.
@@ -232,7 +235,7 @@ def iter_repo_files(
     extensions: Sequence[str] = DEFAULT_CODE_EXTENSIONS,
     exclude_dirs: Sequence[str] = DEFAULT_EXCLUDE_DIRS,
     max_file_bytes: int = 250_000,
-) -> List[str]:
+) -> list[str]:
     """Real ``os.walk`` over *repo_root*, returning every real file path
     whose extension is in *extensions*, skipping *exclude_dirs* (by
     directory *name*, matched at any depth) and any file over
@@ -242,7 +245,7 @@ def iter_repo_files(
     Never fabricates a path: every entry returned really exists and passed
     a real ``os.path.getsize`` check at call time."""
     exclude = set(exclude_dirs)
-    found: List[str] = []
+    found: list[str] = []
     for dirpath, dirnames, filenames in os.walk(repo_root):
         dirnames[:] = [d for d in dirnames if d not in exclude and not d.startswith(".")]
         for fn in filenames:
@@ -258,7 +261,7 @@ def iter_repo_files(
     return sorted(found)
 
 
-def chunk_text(text: str, *, max_chars: int = 4000, overlap: int = 200) -> List[str]:
+def chunk_text(text: str, *, max_chars: int = 4000, overlap: int = 200) -> list[str]:
     """Simple, real character-window chunker -- splits on a blank-line
     boundary near each window edge when one exists (so a chunk doesn't cut
     a function/class in half more often than necessary), falling back to a
@@ -271,7 +274,7 @@ def chunk_text(text: str, *, max_chars: int = 4000, overlap: int = 200) -> List[
     if len(text) <= max_chars:
         return [text] if text else []
 
-    chunks: List[str] = []
+    chunks: list[str] = []
     start = 0
     n = len(text)
     while start < n:
@@ -307,13 +310,13 @@ def file_fingerprint(path: str) -> str:
 def code_repo_documents(
     repo_root: str,
     *,
-    repo_name: Optional[str] = None,
+    repo_name: str | None = None,
     extensions: Sequence[str] = DEFAULT_CODE_EXTENSIONS,
     exclude_dirs: Sequence[str] = DEFAULT_EXCLUDE_DIRS,
     max_file_bytes: int = 250_000,
     max_chars_per_chunk: int = 4000,
-    only_paths: Optional[Sequence[str]] = None,
-) -> List[Document]:
+    only_paths: Sequence[str] | None = None,
+) -> list[Document]:
     """Real source-code Documents for one local repository clone.
 
     Walks *repo_root* (via :func:`iter_repo_files`) and turns every real
@@ -338,10 +341,10 @@ def code_repo_documents(
             repo_root, extensions=extensions, exclude_dirs=exclude_dirs, max_file_bytes=max_file_bytes,
         )
 
-    docs: List[Document] = []
+    docs: list[Document] = []
     for path in paths:
         try:
-            with open(path, "r", encoding="utf-8", errors="ignore") as f:
+            with open(path, encoding="utf-8", errors="ignore") as f:
                 text = f.read()
         except OSError as exc:
             logger.warning(f"code_repo_documents: could not read {path!r}, skipping it: {exc}")

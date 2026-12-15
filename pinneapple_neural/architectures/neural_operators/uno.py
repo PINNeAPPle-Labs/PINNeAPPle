@@ -8,7 +8,6 @@ import torch.nn.functional as F
 
 from .base import NeuralOperatorBase, OperatorOutput
 
-
 MeshMode = Literal["auto", "grid", "points"]
 
 

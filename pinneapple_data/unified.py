@@ -24,9 +24,9 @@ import hashlib
 import io
 import json
 import re
+from collections.abc import Sequence
 from datetime import datetime, timezone
 from typing import Any
-from collections.abc import Sequence
 
 import numpy as np
 import pandas as pd
@@ -34,8 +34,15 @@ import pandas as pd
 from pinneapple_core.series import downsample_indices
 
 from .data_health import _parse_time, _to_numeric, detect_time_column
-from .physical_units import (QUANTITIES, UnitError, dim_str, infer_quantity, parse_unit, split_header,
-                             try_parse_unit)
+from .physical_units import (
+    QUANTITIES,
+    UnitError,
+    dim_str,
+    infer_quantity,
+    parse_unit,
+    split_header,
+    try_parse_unit,
+)
 
 SCHEMA = "pinneapple.upd/1"
 
@@ -314,7 +321,7 @@ def standardize(sources: Sequence[tuple[str, pd.DataFrame, bytes]], recipe: dict
     else:
         long = long.groupby(["time_utc", "source", "variable", "unit"], as_index=False)["value"].mean()
     multi = {v: len({s["tag"] for s in meta["sources"]}) > 1 for v, meta in variables.items()}
-    long["column"] = [f"{v}@{s}" if multi[v] else v for v, s in zip(long["variable"], long["source"])]
+    long["column"] = [f"{v}@{s}" if multi[v] else v for v, s in zip(long["variable"], long["source"], strict=False)]
     wide = long.pivot_table(index="time_utc", columns="column", values="value", aggfunc="mean").sort_index()
     order = [c for v in variables for c in sorted(set(long.loc[long["variable"] == v, "column"]))]
     wide = wide[order].reset_index()
@@ -485,6 +492,7 @@ def to_physical_sample(result: dict[str, Any]):
     """The wide table as a PINNeAPPle :class:`~pinneapple_data.physical_sample.PhysicalSample`
     (xarray Dataset on a ``time`` coordinate, units in attributes)."""
     import xarray as xr
+
     from .physical_sample import PhysicalSample
     w = result["wide"].set_index("time_utc")
     man = result["manifest"]

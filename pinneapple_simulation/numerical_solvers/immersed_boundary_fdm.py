@@ -442,12 +442,18 @@ def solve_ibm_internal_flow(
 
         def _face_mask(face_name: str) -> np.ndarray:
             m = np.zeros((nx, ny, nz), bool)
-            if face_name == "x-": m[:2, :, :] = True
-            elif face_name == "x+": m[-2:, :, :] = True
-            elif face_name == "y-": m[:, :2, :] = True
-            elif face_name == "y+": m[:, -2:, :] = True
-            elif face_name == "z-": m[:, :, :2] = True
-            elif face_name == "z+": m[:, :, -2:] = True
+            if face_name == "x-":
+                m[:2, :, :] = True
+            elif face_name == "x+":
+                m[-2:, :, :] = True
+            elif face_name == "y-":
+                m[:, :2, :] = True
+            elif face_name == "y+":
+                m[:, -2:, :] = True
+            elif face_name == "z-":
+                m[:, :, :2] = True
+            elif face_name == "z+":
+                m[:, :, -2:] = True
             return m
 
         def _face_centroid(face_name: str) -> np.ndarray:
@@ -496,20 +502,44 @@ def solve_ibm_internal_flow(
         def _apply_inlet_vel(u_, v_, w_):
             sign = -1.0 if "+" in inlet_face else 1.0
             if inlet_face in ("x-", "x+"):
-                u_[inlet_fl] = U_in * sign; v_[inlet_fl] = 0.0; w_[inlet_fl] = 0.0
+                u_[inlet_fl] = U_in * sign
+                v_[inlet_fl] = 0.0
+                w_[inlet_fl] = 0.0
             elif inlet_face in ("y-", "y+"):
-                v_[inlet_fl] = U_in * sign; u_[inlet_fl] = 0.0; w_[inlet_fl] = 0.0
+                v_[inlet_fl] = U_in * sign
+                u_[inlet_fl] = 0.0
+                w_[inlet_fl] = 0.0
             else:
-                w_[inlet_fl] = U_in * sign; u_[inlet_fl] = 0.0; v_[inlet_fl] = 0.0
+                w_[inlet_fl] = U_in * sign
+                u_[inlet_fl] = 0.0
+                v_[inlet_fl] = 0.0
 
         def _apply_outlet_bc(u_, v_, w_):
             """Convective (zero-gradient) outlet: copy the adjacent interior cell."""
-            if outlet_face == "x+": u_[-1, :, :] = u_[-2, :, :]; v_[-1, :, :] = v_[-2, :, :]; w_[-1, :, :] = w_[-2, :, :]
-            elif outlet_face == "x-": u_[0, :, :] = u_[1, :, :]; v_[0, :, :] = v_[1, :, :]; w_[0, :, :] = w_[1, :, :]
-            elif outlet_face == "y+": u_[:, -1, :] = u_[:, -2, :]; v_[:, -1, :] = v_[:, -2, :]; w_[:, -1, :] = w_[:, -2, :]
-            elif outlet_face == "y-": u_[:, 0, :] = u_[:, 1, :]; v_[:, 0, :] = v_[:, 1, :]; w_[:, 0, :] = w_[:, 1, :]
-            elif outlet_face == "z+": u_[:, :, -1] = u_[:, :, -2]; v_[:, :, -1] = v_[:, :, -2]; w_[:, :, -1] = w_[:, :, -2]
-            else: u_[:, :, 0] = u_[:, :, 1]; v_[:, :, 0] = v_[:, :, 1]; w_[:, :, 0] = w_[:, :, 1]
+            if outlet_face == "x+":
+                u_[-1, :, :] = u_[-2, :, :]
+                v_[-1, :, :] = v_[-2, :, :]
+                w_[-1, :, :] = w_[-2, :, :]
+            elif outlet_face == "x-":
+                u_[0, :, :] = u_[1, :, :]
+                v_[0, :, :] = v_[1, :, :]
+                w_[0, :, :] = w_[1, :, :]
+            elif outlet_face == "y+":
+                u_[:, -1, :] = u_[:, -2, :]
+                v_[:, -1, :] = v_[:, -2, :]
+                w_[:, -1, :] = w_[:, -2, :]
+            elif outlet_face == "y-":
+                u_[:, 0, :] = u_[:, 1, :]
+                v_[:, 0, :] = v_[:, 1, :]
+                w_[:, 0, :] = w_[:, 1, :]
+            elif outlet_face == "z+":
+                u_[:, :, -1] = u_[:, :, -2]
+                v_[:, :, -1] = v_[:, :, -2]
+                w_[:, :, -1] = w_[:, :, -2]
+            else:
+                u_[:, :, 0] = u_[:, :, 1]
+                v_[:, :, 0] = v_[:, :, 1]
+                w_[:, :, 0] = w_[:, :, 1]
 
         _apply_inlet_vel(u, v, w)
         fixed_vel = (np.zeros_like(u), np.zeros_like(u), np.zeros_like(u))
@@ -581,7 +611,9 @@ def solve_ibm_internal_flow(
         u_star[wall_mask3d] = v_star[wall_mask3d] = w_star[wall_mask3d] = 0.0
         u_star[exterior_mask3d] = v_star[exterior_mask3d] = w_star[exterior_mask3d] = 0.0
         if bc_mode != "channel":
-            u_star[lid_mask3d] = U_in; v_star[lid_mask3d] = 0.0; w_star[lid_mask3d] = 0.0
+            u_star[lid_mask3d] = U_in
+            v_star[lid_mask3d] = 0.0
+            w_star[lid_mask3d] = 0.0
         else:
             _apply_inlet_vel(u_star, v_star, w_star)
             _apply_outlet_bc(u_star, v_star, w_star)
@@ -779,7 +811,9 @@ def solve_ibm_external_flow(
     p = p_p * blend
     u[solid_mask3d] = v[solid_mask3d] = w[solid_mask3d] = 0.0
     u[wall_mask3d] = v[wall_mask3d] = w[wall_mask3d] = 0.0
-    u[inlet_mask3d] = U_in; v[inlet_mask3d] = 0.0; w[inlet_mask3d] = 0.0
+    u[inlet_mask3d] = U_in
+    v[inlet_mask3d] = 0.0
+    w[inlet_mask3d] = 0.0
 
     def laplacian(f):
         return (np.gradient(np.gradient(f, dx, axis=0), dx, axis=0) +
@@ -813,7 +847,9 @@ def solve_ibm_external_flow(
 
         u_star[wall_mask3d] = v_star[wall_mask3d] = w_star[wall_mask3d] = 0.0
         u_star[solid_mask3d] = v_star[solid_mask3d] = w_star[solid_mask3d] = 0.0
-        u_star[inlet_mask3d] = U_in; v_star[inlet_mask3d] = 0.0; w_star[inlet_mask3d] = 0.0
+        u_star[inlet_mask3d] = U_in
+        v_star[inlet_mask3d] = 0.0
+        w_star[inlet_mask3d] = 0.0
         u_star = np.clip(u_star, -U_clip, U_clip)
         v_star = np.clip(v_star, -U_clip, U_clip)
         w_star = np.clip(w_star, -U_clip, U_clip)
@@ -845,7 +881,9 @@ def solve_ibm_external_flow(
 
         u_new[wall_mask3d] = v_new[wall_mask3d] = w_new[wall_mask3d] = 0.0
         u_new[solid_mask3d] = v_new[solid_mask3d] = w_new[solid_mask3d] = 0.0
-        u_new[inlet_mask3d] = U_in; v_new[inlet_mask3d] = 0.0; w_new[inlet_mask3d] = 0.0
+        u_new[inlet_mask3d] = U_in
+        v_new[inlet_mask3d] = 0.0
+        w_new[inlet_mask3d] = 0.0
 
         u = np.clip(u_new, -U_clip, U_clip)
         v = np.clip(v_new, -U_clip, U_clip)

@@ -21,8 +21,8 @@ from __future__ import annotations
 
 import csv
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -38,14 +38,14 @@ class Sensor:
     x: float = 0.0
     y: float = 0.0
     z: float = 0.0  # pressure probe elevation above the bed
-    faces: Optional[List[Tuple[str, int, int, int]]] = None  # wall_force: (axis, i, j, sign)
-    values: List[float] = field(default_factory=list)
+    faces: list[tuple[str, int, int, int]] | None = None  # wall_force: (axis, i, j, sign)
+    values: list[float] = field(default_factory=list)
 
 
 class ShallowWater2D:
     """Water on an ``nx x ny`` grid of cell size ``dx x dy`` (domain boundary: solid walls)."""
 
-    def __init__(self, nx: int, ny: int, dx: float, dy: Optional[float] = None, *, g: float = G, rho: float = RHO,
+    def __init__(self, nx: int, ny: int, dx: float, dy: float | None = None, *, g: float = G, rho: float = RHO,
                  cfl: float = 0.45, second_order: bool = True):
         self.nx, self.ny, self.dx, self.dy = nx, ny, dx, dy or dx
         self.g, self.rho, self.cfl, self.second_order = g, rho, cfl, second_order
@@ -53,12 +53,12 @@ class ShallowWater2D:
         self.hu = np.zeros((nx, ny))
         self.hv = np.zeros((nx, ny))
         self.solid = np.zeros((nx, ny), bool)
-        self.gates: Dict[str, Tuple[np.ndarray, float]] = {}
-        self.sensors: List[Sensor] = []
+        self.gates: dict[str, tuple[np.ndarray, float]] = {}
+        self.sensors: list[Sensor] = []
         self.t = 0.0
-        self.times: List[float] = []
-        self.health: List[Dict[str, float]] = []
-        self._v0: Optional[float] = None
+        self.times: list[float] = []
+        self.health: list[dict[str, float]] = []
+        self._v0: float | None = None
         self._wall_flux = {"x": np.zeros((nx + 1, ny)), "y": np.zeros((nx, ny + 1))}
 
     # ── set-up ──────────────────────────────────────────────────────────
@@ -134,7 +134,7 @@ class ShallowWater2D:
         UL, UR = [hL, hL * uL, hL * vL], [hR, hR * uR, hR * vR]
         den = np.where(np.abs(sR - sL) > 1e-14, sR - sL, 1.0)
         out = []
-        for fl, fr, ul, ur in zip(FL, FR, UL, UR):
+        for fl, fr, ul, ur in zip(FL, FR, UL, UR, strict=False):
             fhll = (sR * fl - sL * fr + sL * sR * (ur - ul)) / den
             out.append(np.where(sL >= 0, fl, np.where(sR <= 0, fr, fhll)))
         both_dry = dryL & dryR
@@ -162,7 +162,8 @@ class ShallowWater2D:
         um, up = un - 0.5 * su, un + 0.5 * su
         vm, vp = ut - 0.5 * sv, ut + 0.5 * sv
         n = h.shape[axis]
-        take = lambda a, idx: np.take(a, idx, axis=axis)
+        def take(a, idx):
+            return np.take(a, idx, axis=axis)
         # interior faces 1..n-1 between cell k-1 (left) and k (right)
         L = [take(hp, range(0, n - 1)), take(up, range(0, n - 1)), take(vp, range(0, n - 1))]
         R = [take(hm, range(1, n)), take(um, range(1, n)), take(vm, range(1, n))]
@@ -176,9 +177,14 @@ class ShallowWater2D:
         last = [take(hp, [n - 1]), take(up, [n - 1]), take(vp, [n - 1])]
         lb = ([first[0], -first[1], first[2]], first)
         rb = (last, [last[0], -last[1], last[2]])
-        cat = lambda a, b, c: np.concatenate([a, b, c], axis=axis)
-        HL = cat(lb[0][0], Lm[0], rb[0][0]); UL = cat(lb[0][1], Lm[1], rb[0][1]); VL = cat(lb[0][2], Lm[2], rb[0][2])
-        HR = cat(lb[1][0], Rm[0], rb[1][0]); UR = cat(lb[1][1], Rm[1], rb[1][1]); VR = cat(lb[1][2], Rm[2], rb[1][2])
+        def cat(a, b, c):
+            return np.concatenate([a, b, c], axis=axis)
+        HL = cat(lb[0][0], Lm[0], rb[0][0])
+        UL = cat(lb[0][1], Lm[1], rb[0][1])
+        VL = cat(lb[0][2], Lm[2], rb[0][2])
+        HR = cat(lb[1][0], Rm[0], rb[1][0])
+        UR = cat(lb[1][1], Rm[1], rb[1][1])
+        VR = cat(lb[1][2], Rm[2], rb[1][2])
         both = cat(take(solid, [0]), both, take(solid, [n - 1]))
         return (np.maximum(HL, 0), UL, VL, np.maximum(HR, 0), UR, VR), both
 
@@ -206,7 +212,7 @@ class ShallowWater2D:
         smax = max(float(np.max(u + c)) / self.dx, float(np.max(v + c)) / self.dy, 1e-12)
         return self.cfl / smax
 
-    def step(self, dt: Optional[float] = None) -> float:
+    def step(self, dt: float | None = None) -> float:
         for name, (mask, t_rel) in list(self.gates.items()):
             if self.t >= t_rel:
                 self.solid &= ~mask
@@ -216,10 +222,10 @@ class ShallowWater2D:
         dt = dt or self._dt()
         U0 = (self.h.copy(), self.hu.copy(), self.hv.copy())
         (k1, (Fx1, Fy1)) = self._rhs(*U0)
-        U1 = tuple(a + dt * k for a, k in zip(U0, k1))
+        U1 = tuple(a + dt * k for a, k in zip(U0, k1, strict=False))
         U1 = (np.maximum(U1[0], 0.0),) + U1[1:]
         (k2, (Fx2, Fy2)) = self._rhs(*U1)
-        U2 = [0.5 * a + 0.5 * (b + dt * k) for a, b, k in zip(U0, U1, k2)]
+        U2 = [0.5 * a + 0.5 * (b + dt * k) for a, b, k in zip(U0, U1, k2, strict=False)]
         neg = U2[0] < 0
         self.min_depth_before_clip = float(U2[0].min())
         U2[0] = np.maximum(U2[0], 0.0)
@@ -280,7 +286,7 @@ class ShallowWater2D:
             "finite": bool(np.isfinite(self.h).all() and np.isfinite(self.hu).all() and np.isfinite(self.hv).all()),
         })
 
-    def health_report(self, volume_tol: float = 1e-9) -> Dict[str, object]:
+    def health_report(self, volume_tol: float = 1e-9) -> dict[str, object]:
         """Summary of the live checks: stability (finite, CFL) and conservation (volume drift)."""
         if not self.health:
             return {"ok": True, "steps": 0}
@@ -307,7 +313,7 @@ class ShallowWater2D:
                            + [f"{self.health[k]['volume_rel_drift']:.3e}", f"{self.health[k]['cfl']:.4f}"])
         return path
 
-    def compare(self, sensor: str, t_exp: Sequence[float], y_exp: Sequence[float]) -> Dict[str, float]:
+    def compare(self, sensor: str, t_exp: Sequence[float], y_exp: Sequence[float]) -> dict[str, float]:
         """RMSE / normalised RMSE / bias of a sensor against experimental samples (linear interpolation)."""
         s = next(x for x in self.sensors if x.name == sensor)
         y = np.interp(np.asarray(t_exp, float), np.asarray(self.times), np.asarray(s.values))

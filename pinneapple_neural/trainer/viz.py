@@ -8,7 +8,8 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 try:
-    from pinneapple_tools.visualization.pinn import plot_loss_history as _plot_loss_history, plot_multi_loss
+    from pinneapple_tools.visualization.pinn import plot_loss_history as _plot_loss_history
+    from pinneapple_tools.visualization.pinn import plot_multi_loss
     _VIZ_OK = True
 except ImportError:  # pragma: no cover
     _VIZ_OK = False

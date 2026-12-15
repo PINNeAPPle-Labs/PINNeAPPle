@@ -62,8 +62,10 @@ def report(ds: WearDataset, cfg: OptimizerConfig | None = None, **fit_kw) -> dic
     res = optimize(fc, cfg)
     s = len(ds.x) - 1
     worst = max((f.worst_fraction for f in fc.values() if np.isfinite(f.worst_fraction)), default=float("nan"))
-    inf = lambda v: None if not np.isfinite(v) else float(v)
-    pol = lambda p: dict(id=p.id, name=p.name, stops=p.stops, downtime_hours=p.downtime_hours, breach=p.breach,
+    def inf(v):
+        return None if not np.isfinite(v) else float(v)
+    def pol(p):
+        return dict(id=p.id, name=p.name, stops=p.stops, downtime_hours=p.downtime_hours, breach=p.breach,
                          cost=p.cost, schedule=p.schedule)
     return {
         "title": ds.spec.title, "data_origin": ds.origin, "note": ds.note,

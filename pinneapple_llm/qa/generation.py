@@ -28,7 +28,12 @@ from typing import Any
 
 from .report import Finding, Status
 from .spec import PhysicalSpecification
-from .static import DEFAULT_ALLOWED_ROOTS, StaticResult, validate_json_artifact, validate_python_artifact
+from .static import (
+    DEFAULT_ALLOWED_ROOTS,
+    StaticResult,
+    validate_json_artifact,
+    validate_python_artifact,
+)
 from .units import UnitError, are_compatible, parse_unit
 
 GENERATION_SCHEMA: dict[str, Any] = {

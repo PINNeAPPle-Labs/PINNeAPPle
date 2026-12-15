@@ -1,11 +1,12 @@
-from __future__ import annotations
 """Equivariant graph neural network for symmetry-preserving learning."""
+from __future__ import annotations
+
 from typing import Any
 
 import torch
 import torch.nn as nn
 
-from .base import GraphModelBase, GraphBatch, GraphOutput
+from .base import GraphBatch, GraphModelBase, GraphOutput
 
 
 def _scatter_add_batched(src: torch.Tensor, index: torch.Tensor, dim_size: int) -> torch.Tensor:
@@ -143,7 +144,7 @@ class EquivariantGNN(GraphModelBase):
             h = h * node_mask[..., None]
             p = p * node_mask[..., None]
 
-        for phi_e, phi_h, phi_x in zip(self.phi_e, self.phi_h, self.phi_x):
+        for phi_e, phi_h, phi_x in zip(self.phi_e, self.phi_h, self.phi_x, strict=False):
             hi = h[:, dst, :]  # (B,E,H)
             hj = h[:, src, :]
             pi = p[:, dst, :]  # (B,E,P)

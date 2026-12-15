@@ -5,10 +5,10 @@ silently infers connectivity, translates solver units, or interpolates data.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pathlib import Path
 import json
 import math
+from dataclasses import dataclass
+from pathlib import Path
 
 VTK_CELL_TYPES = {"vertex": (1, 1), "line": (3, 2), "triangle": (5, 3),
                   "quad": (9, 4), "tetra": (10, 4), "hexahedron": (12, 8),

@@ -7,7 +7,8 @@ form that certifies requirements must be reviewed and signed by a person.
 from __future__ import annotations
 
 import io
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from collections.abc import Mapping
+from typing import Any
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import NameObject, TextStringObject
@@ -39,7 +40,7 @@ def _qualified_name(obj) -> str:
     return ".".join(reversed(parts))
 
 
-def _font_size(widget, field_obj, text: str, max_size: float = 9.0) -> Optional[float]:
+def _font_size(widget, field_obj, text: str, max_size: float = 9.0) -> float | None:
     """Font size that fits ``text`` on one line of the widget, or ``None`` for multi-line fields (they wrap)."""
     if int(field_obj.get("/Ff", 0) or 0) & 4096:
         return None
@@ -48,7 +49,7 @@ def _font_size(widget, field_obj, text: str, max_size: float = 9.0) -> Optional[
     return round(min(max_size, height * 0.75, width / max(1, 0.52 * len(text))), 1)
 
 
-def pdf_widgets(pdf: bytes) -> List[Dict[str, Any]]:
+def pdf_widgets(pdf: bytes) -> list[dict[str, Any]]:
     """Every form widget of a PDF: qualified name, type (``/Tx``, ``/Btn``...), page, tooltip, button states and
     whether it belongs to a radio group."""
     reader = PdfReader(io.BytesIO(pdf))
@@ -68,7 +69,7 @@ def pdf_widgets(pdf: bytes) -> List[Dict[str, Any]]:
             out.append({"name": _qualified_name(fo), "type": str(ftype) if ftype else None, "page": page_no,
                         "tooltip": str(tip) if tip else "", "states": states, "radio": bool(flags & 32768)})
     # a radio group's widgets share one name: merge their states
-    merged: Dict[str, Dict[str, Any]] = {}
+    merged: dict[str, dict[str, Any]] = {}
     for w in out:
         if w["name"] in merged:
             merged[w["name"]]["states"] = list(dict.fromkeys(merged[w["name"]]["states"] + w["states"]))
@@ -77,11 +78,11 @@ def pdf_widgets(pdf: bytes) -> List[Dict[str, Any]]:
     return list(merged.values())
 
 
-def form_values(comp: Compilation, spec: Optional[FormSpec] = None) -> Tuple[Dict[str, str], Dict[str, str]]:
+def form_values(comp: Compilation, spec: FormSpec | None = None) -> tuple[dict[str, str], dict[str, str]]:
     """``(text fields, button states)`` for the PDF, from the decisions and the table rows."""
     spec = spec or comp.spec
-    texts: Dict[str, str] = {}
-    buttons: Dict[str, str] = {}
+    texts: dict[str, str] = {}
+    buttons: dict[str, str] = {}
     for key, d in comp.decisions.items():
         f = spec[key]
         if d.value is None or key in spec.left_blank:
@@ -99,7 +100,7 @@ def form_values(comp: Compilation, spec: Optional[FormSpec] = None) -> Tuple[Dic
         elif f.pdf and not f.states:          # a choice written as text (no check boxes for it)
             texts[f.pdf] = d.display or _text(d.value)
     for t in spec.tables:
-        for row, cand in zip(t.pdf_rows, comp.tables.get(t.key, [])):
+        for row, cand in zip(t.pdf_rows, comp.tables.get(t.key, []), strict=False):
             for col, pdf_name in row.items():
                 v = cand.value.get(col, "")
                 if v:
@@ -107,8 +108,8 @@ def form_values(comp: Compilation, spec: Optional[FormSpec] = None) -> Tuple[Dic
     return texts, buttons
 
 
-def fill_pdf(blank_pdf: bytes, comp: Compilation, spec: Optional[FormSpec] = None,
-             extra_text: Optional[Mapping[str, str]] = None) -> bytes:
+def fill_pdf(blank_pdf: bytes, comp: Compilation, spec: FormSpec | None = None,
+             extra_text: Mapping[str, str] | None = None) -> bytes:
     """The filled form as PDF bytes. ``blank_pdf`` is the user's copy of the fillable form ``spec`` describes."""
     spec = spec or comp.spec
     texts, buttons = form_values(comp, spec)
@@ -132,7 +133,7 @@ def fill_pdf(blank_pdf: bytes, comp: Compilation, spec: Optional[FormSpec] = Non
     # Values too long for their box even at MIN_FONT go to the general notes, with "see notes" in the box.
     label_by_pdf = {f.pdf: f.label for f in spec.fields if f.pdf}
     overflow = []
-    sizes: Dict[str, float] = {}
+    sizes: dict[str, float] = {}
     for _, a, fo, name in widgets:
         if name in texts and name != notes_field:
             size = _font_size(a, fo, texts[name])
@@ -170,7 +171,7 @@ def fill_pdf(blank_pdf: bytes, comp: Compilation, spec: Optional[FormSpec] = Non
     return out.getvalue()
 
 
-def read_filled(pdf: bytes) -> Dict[str, Any]:
+def read_filled(pdf: bytes) -> dict[str, Any]:
     """Field name -> value of a filled form (for checks and round trips)."""
     fields = PdfReader(io.BytesIO(pdf)).get_fields() or {}
     return {k: v.get("/V") for k, v in fields.items() if v.get("/V") not in (None, "", "/Off")}

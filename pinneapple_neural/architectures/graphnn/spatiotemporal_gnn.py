@@ -1,11 +1,12 @@
-from __future__ import annotations
 """Spatiotemporal graph neural network for space-time data."""
+from __future__ import annotations
+
 from typing import Any
 
 import torch
 import torch.nn as nn
 
-from .base import GraphModelBase, GraphBatch, GraphOutput
+from .base import GraphBatch, GraphModelBase, GraphOutput
 from .gnn import GraphNeuralNetwork
 
 

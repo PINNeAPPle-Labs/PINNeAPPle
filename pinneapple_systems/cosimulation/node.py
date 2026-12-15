@@ -19,7 +19,6 @@ from collections.abc import Callable, Iterable
 import torch
 import torch.nn as nn
 
-
 # ---------------------------------------------------------------------------
 # Shared helper
 # ---------------------------------------------------------------------------
@@ -56,7 +55,7 @@ def split_output_ports(
             "count, or override step() to split ports explicitly."
         )
     chunks = torch.chunk(out, n, dim=-1)
-    return {p: c for p, c in zip(ports, chunks)}
+    return {p: c for p, c in zip(ports, chunks, strict=False)}
 
 
 # ---------------------------------------------------------------------------

@@ -18,7 +18,8 @@ from __future__ import annotations
 import textwrap
 from typing import Any
 
-from .schema import ProblemSpec as DesignSpec, PinneappleSpec, uses_pinn_approach
+from .schema import PinneappleSpec, uses_pinn_approach
+from .schema import ProblemSpec as DesignSpec
 
 # Sentinel for a physics parameter the user declared as "known" but for
 # which no numeric value was elicited. Deliberately not a plausible float

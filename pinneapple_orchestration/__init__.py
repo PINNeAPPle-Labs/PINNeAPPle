@@ -35,10 +35,9 @@ usable or testable.
 """
 from __future__ import annotations
 
+from . import flows, tasks
 from ._prefect_compat import PREFECT_AVAILABLE
-from . import tasks
-from . import flows
-from .common import flow_run_manifest, FlowRunManifest
+from .common import FlowRunManifest, flow_run_manifest
 
 __all__ = ["PREFECT_AVAILABLE", "tasks", "flows", "flow_run_manifest", "FlowRunManifest"]
 

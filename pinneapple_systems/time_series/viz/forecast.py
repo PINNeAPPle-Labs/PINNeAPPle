@@ -1,9 +1,9 @@
 """Forecast visualization: rolling predictions, confidence bands, parity plots."""
 from __future__ import annotations
+
 from collections.abc import Sequence
 
 import numpy as np
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -14,7 +14,7 @@ def _ensure_mpl():
         import matplotlib.pyplot as plt
         return plt
     except ImportError:
-        raise ImportError("pip install matplotlib")
+        raise ImportError("pip install matplotlib") from None
 
 
 # ---------------------------------------------------------------------------
@@ -55,7 +55,7 @@ def plot_rolling_forecast(
     if y_std is not None:
         alphas = [0.25, 0.15, 0.07]
         colors = ["#FF5722"] * 3
-        for sigma, alpha in zip(sorted(sigmas, reverse=True), alphas):
+        for sigma, alpha in zip(sorted(sigmas, reverse=True), alphas, strict=False):
             ax.fill_between(
                 t,
                 y_pred - sigma * y_std,
@@ -64,7 +64,9 @@ def plot_rolling_forecast(
                 label=f"±{sigma:.0f}σ",
             )
 
-    ax.set_title(title); ax.set_xlabel(xlabel); ax.set_ylabel(ylabel)
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
     ax.legend(loc="upper left", fontsize=8)
     ax.grid(True, alpha=0.3)
     fig.tight_layout()
@@ -98,11 +100,13 @@ def plot_forecast_horizon(
 
     if y_std is not None:
         alphas = [0.25, 0.12]
-        for sigma, alpha in zip(sorted(sigmas, reverse=True), alphas):
+        for sigma, alpha in zip(sorted(sigmas, reverse=True), alphas, strict=False):
             ax.fill_between(t_fwd, y_pred - sigma * y_std, y_pred + sigma * y_std,
                             alpha=alpha, color="#FF5722", label=f"±{sigma:.0f}σ")
 
-    ax.set_title(title); ax.legend(loc="upper left", fontsize=8); ax.grid(True, alpha=0.3)
+    ax.set_title(title)
+    ax.legend(loc="upper left", fontsize=8)
+    ax.grid(True, alpha=0.3)
     fig.tight_layout()
     return fig, ax
 
@@ -132,8 +136,11 @@ def plot_parity(
 
     ax.scatter(y_true, y_pred, s=8, alpha=0.4, color="#1976D2")
     ax.plot([lo, hi], [lo, hi], "r--", lw=1.5, label="Perfect fit")
-    ax.set_xlabel("Actual"); ax.set_ylabel("Predicted"); ax.set_title(title)
-    ax.legend(); ax.grid(True, alpha=0.3)
+    ax.set_xlabel("Actual")
+    ax.set_ylabel("Predicted")
+    ax.set_title(title)
+    ax.legend()
+    ax.grid(True, alpha=0.3)
     fig.tight_layout()
     return fig, ax
 
@@ -158,18 +165,21 @@ def plot_residuals(
     # Time series of residuals
     axes[0].plot(t, res, lw=0.8, color="#37474F")
     axes[0].axhline(0, color="red", ls="--", lw=1)
-    axes[0].set_title("Residuals"); axes[0].grid(True, alpha=0.3)
+    axes[0].set_title("Residuals")
+    axes[0].grid(True, alpha=0.3)
 
     # Histogram
     axes[1].hist(res, bins=30, color="#1565C0", alpha=0.7, edgecolor="white")
-    axes[1].set_title("Residual Distribution"); axes[1].grid(True, alpha=0.3)
+    axes[1].set_title("Residual Distribution")
+    axes[1].grid(True, alpha=0.3)
 
     # Q-Q
     (osm, osr), (slope, intercept, r) = sp_stats.probplot(res, dist="norm")
     axes[2].scatter(osm, osr, s=6, alpha=0.5, color="#1976D2")
     x_line = np.array([min(osm), max(osm)])
     axes[2].plot(x_line, slope * x_line + intercept, "r--", lw=1.5)
-    axes[2].set_title(f"Q-Q Plot (r={r:.3f})"); axes[2].grid(True, alpha=0.3)
+    axes[2].set_title(f"Q-Q Plot (r={r:.3f})")
+    axes[2].grid(True, alpha=0.3)
 
     fig.suptitle(title, y=1.01)
     fig.tight_layout()
@@ -203,6 +213,8 @@ def plot_backtest(
     for i, (name, yp) in enumerate(predictions.items()):
         ax.plot(t[:len(yp)], yp, color=colors[i % 10], lw=1.2, ls="--", label=name)
 
-    ax.set_title(title); ax.legend(fontsize=8); ax.grid(True, alpha=0.3)
+    ax.set_title(title)
+    ax.legend(fontsize=8)
+    ax.grid(True, alpha=0.3)
     fig.tight_layout()
     return fig, ax

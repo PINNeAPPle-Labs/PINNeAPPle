@@ -72,6 +72,7 @@ from pinneapple_physics.pde_environment.turbulence_selector import (
     get_turbulence_closure,
 )
 from pinneapple_simulation.numerical_solvers.registry import SolverRegistry, register_all
+
 from .schema import ProblemSpec
 
 # Standard gas-dynamics threshold for "flow can no longer be treated as

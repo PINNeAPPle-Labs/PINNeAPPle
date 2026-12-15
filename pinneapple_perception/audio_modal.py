@@ -11,13 +11,11 @@ preset's frequency depends on).
 """
 from __future__ import annotations
 
-from typing import List, Optional, Tuple
-
 import numpy as np
 from scipy.signal import find_peaks
 
 
-def _parabolic_subbin_refine(mag: np.ndarray, idx: int, freqs: np.ndarray) -> Tuple[float, float]:
+def _parabolic_subbin_refine(mag: np.ndarray, idx: int, freqs: np.ndarray) -> tuple[float, float]:
     """3-point parabolic interpolation around an FFT magnitude-spectrum
     peak bin -- standard sub-bin frequency refinement (same technique as
     `video_piv`'s sub-pixel peak fit, applied to a 1D spectrum instead of
@@ -40,9 +38,9 @@ def extract_dominant_frequencies(
     sample_rate: float,
     n_peaks: int = 5,
     min_freq: float = 0.0,
-    max_freq: Optional[float] = None,
+    max_freq: float | None = None,
     window: str = "hann",
-) -> List[Tuple[float, float]]:
+) -> list[tuple[float, float]]:
     """Return the `n_peaks` most prominent frequency components of
     `waveform`, as a list of (frequency_Hz, amplitude) tuples sorted by
     descending amplitude.

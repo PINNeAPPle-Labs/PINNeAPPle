@@ -6,17 +6,17 @@ EvolutionaryDesignOptimizer — no duplicate optimizer logic here.
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
 # Re-export canonical types from pinneapple_design_opt
 from pinneapple_design.design_optimizer.optimizer import (  # noqa: F401
-    ParamSpace,
-    OptState,
-    EvolutionaryDesignOptimizer,
     DesignOptimizerConfig,
+    EvolutionaryDesignOptimizer,
+    OptState,
+    ParamSpace,
 )
 
 EvalFn = Callable[[dict[str, float]], float]
@@ -59,7 +59,7 @@ class GeometryOptimizer:
     # ------------------------------------------------------------------
 
     def _to_dict(self, arr: np.ndarray) -> dict[str, float]:
-        return self.space.clip({k: float(v) for k, v in zip(self._keys, arr)})
+        return self.space.clip({k: float(v) for k, v in zip(self._keys, arr, strict=False)})
 
     def _to_arr(self, d: dict[str, float]) -> np.ndarray:
         return np.array([d[k] for k in self._keys], dtype=np.float64)

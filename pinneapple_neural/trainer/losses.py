@@ -1,9 +1,9 @@
 """Loss functions for supervised and physics-aware training."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import inspect
 import warnings
+from dataclasses import dataclass, field
 from typing import Any
 
 import torch

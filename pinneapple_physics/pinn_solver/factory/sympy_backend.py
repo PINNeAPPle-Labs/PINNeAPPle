@@ -16,8 +16,9 @@ Design note — two SymPy→PyTorch compilation paths exist in this codebase:
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Set
+from typing import Any
 
 import sympy as sp
 from sympy.core.function import AppliedUndef
@@ -47,13 +48,13 @@ class CompiledEquation:
     - args_order: stable argument order for call(...)
     """
     expr: sp.Expr
-    derivatives: Set[sp.Derivative]
+    derivatives: set[sp.Derivative]
     call: Callable[..., Any]
-    args_order: List[sp.Basic]
+    args_order: list[sp.Basic]
     # Known input signals used by the equation (e.g. S(t), Tamb(t)), in call order.
-    exogenous: List[str] = field(default_factory=list)
+    exogenous: list[str] = field(default_factory=list)
     # Undeclared bare symbols (e.g. T0) whose value is given at call time, in call order.
-    runtime_constants: List[str] = field(default_factory=list)
+    runtime_constants: list[str] = field(default_factory=list)
 
 
 # -----------------------------
@@ -66,10 +67,10 @@ class SympyTorchCompiler:
 
     def __init__(
         self,
-        independent_vars: List[str],
-        dependent_vars: List[str],
-        inverse_params: Optional[List[str]] = None,
-        extra_namespace: Optional[Dict[str, Any]] = None,
+        independent_vars: list[str],
+        dependent_vars: list[str],
+        inverse_params: list[str] | None = None,
+        extra_namespace: dict[str, Any] | None = None,
     ):
         self.ind_vars_str = list(independent_vars)
         self.dep_vars_str = list(dependent_vars)
@@ -82,7 +83,7 @@ class SympyTorchCompiler:
         self.dep_symbols = {v: self.dep_func_classes[v](*self.ind_symbols) for v in self.dep_vars_str}
 
         # Locals namespace for sympify
-        self.namespace: Dict[str, Any] = {}
+        self.namespace: dict[str, Any] = {}
         self.namespace.update({s.name: s for s in self.ind_symbols + self.inv_symbols})
         self.namespace.update(self.dep_func_classes)
         self.namespace.update(
@@ -100,7 +101,7 @@ class SympyTorchCompiler:
             self.namespace.update(extra_namespace)
 
     @staticmethod
-    def _create_symbols(names: List[str]) -> List[sp.Symbol]:
+    def _create_symbols(names: list[str]) -> list[sp.Symbol]:
         """Create SymPy symbols from variable names; returns list of symbols."""
         if not names:
             return []
@@ -109,7 +110,7 @@ class SympyTorchCompiler:
             return list(syms)
         return [syms]
 
-    def _locals_for(self, eq_str: str) -> Dict[str, Any]:
+    def _locals_for(self, eq_str: str) -> dict[str, Any]:
         """Namespace for one equation: declared names + fresh objects for every other identifier."""
         ns = dict(self.namespace)
         ns["Derivative"] = sp.Derivative
@@ -124,7 +125,7 @@ class SympyTorchCompiler:
             ns.setdefault(name, getattr(sp, name))
         return ns
 
-    def compile(self, eq_str: str, *, constants: Optional[Dict[str, float]] = None,
+    def compile(self, eq_str: str, *, constants: dict[str, float] | None = None,
                 strict: bool = True) -> CompiledEquation:
         """Compile an equation string into a torch-callable residual.
 
@@ -200,7 +201,7 @@ class SympyTorchCompiler:
         # 5) runtime constants (sorted by name; only with strict=False)
         # 6) derivatives (sorted)
         deriv_sorted = sorted(list(derivatives), key=str)
-        args_order: List[sp.Basic] = [
+        args_order: list[sp.Basic] = [
             *self.ind_symbols,
             *self.dep_symbols.values(),
             *self.inv_symbols,
@@ -223,15 +224,15 @@ class SympyBackend:
     make_compiler(...) method returning SympyTorchCompiler.
     """
 
-    def __init__(self, *, extra_namespace: Optional[Dict[str, Any]] = None) -> None:
+    def __init__(self, *, extra_namespace: dict[str, Any] | None = None) -> None:
         self.extra_namespace = extra_namespace or {}
 
     def make_compiler(
         self,
         *,
-        independent_vars: List[str],
-        dependent_vars: List[str],
-        inverse_params: Optional[List[str]] = None,
+        independent_vars: list[str],
+        dependent_vars: list[str],
+        inverse_params: list[str] | None = None,
     ) -> SympyTorchCompiler:
         """Create SympyTorchCompiler with given vars and optional inverse params."""
         return SympyTorchCompiler(

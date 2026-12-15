@@ -7,7 +7,7 @@ from typing import Any
 import torch
 from torch.utils.data import DataLoader, Dataset
 
-from pinneapple_physics.pinn_solver.io import UPDItem, UPDDataset, SamplingSpec, PINNMapping
+from pinneapple_physics.pinn_solver.io import PINNMapping, SamplingSpec, UPDDataset, UPDItem
 
 from .collate import collate_pinn_batches
 from .physical_sample import PhysicalSample

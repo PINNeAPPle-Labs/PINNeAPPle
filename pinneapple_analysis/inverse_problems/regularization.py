@@ -21,12 +21,11 @@ References
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 import torch
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Abstract base

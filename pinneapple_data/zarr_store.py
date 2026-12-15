@@ -6,8 +6,8 @@ import os
 import shutil
 import stat
 import time
-from dataclasses import asdict
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from collections.abc import Sequence
+from typing import Any, Union
 
 import numpy as np
 
@@ -19,7 +19,6 @@ except Exception:  # pragma: no cover
 import zarr
 
 from .physical_sample import PhysicalSample
-
 
 ArrayLike = Union[np.ndarray, "torch.Tensor"]
 _ZARR_MAJOR = int(str(getattr(zarr, "__version__", "2")).split(".")[0] or 2)
@@ -76,7 +75,7 @@ def _rmtree_force(path: str, retries: int = 8, sleep_s: float = 0.25) -> None:
             pass
         func(p)
 
-    last_exc: Optional[BaseException] = None
+    last_exc: BaseException | None = None
     for _ in range(retries):
         try:
             shutil.rmtree(path, onerror=_onerror)
@@ -105,14 +104,14 @@ def _atomic_replace_dir(tmp_dir: str, final_dir: str) -> None:
     os.replace(tmp_dir, final_dir)
 
 
-def _create_array(group: Any, name: str, data: np.ndarray, chunks: Optional[Tuple[int, ...]] = None) -> Any:
+def _create_array(group: Any, name: str, data: np.ndarray, chunks: tuple[int, ...] | None = None) -> Any:
     """Write ``data`` as array ``name`` of ``group`` with Zarr 2 or Zarr 3.
 
     Zarr 3: ``Group.create_array(name, data=...)`` (shape and dtype come from the data; ``create_dataset`` is
     deprecated there). Zarr 2: ``create_dataset``. Never pass ``chunks=None`` to Zarr 3.
     """
     if _ZARR_MAJOR >= 3 and hasattr(group, "create_array"):
-        kwargs: Dict[str, Any] = dict(data=data, overwrite=True)
+        kwargs: dict[str, Any] = dict(data=data, overwrite=True)
         if chunks is not None:
             kwargs["chunks"] = tuple(chunks)
         return group.create_array(name, **kwargs)
@@ -182,10 +181,10 @@ class UPDZarrStore:
     def write(
         root: str,
         samples: Sequence[PhysicalSample],
-        manifest: Optional[Dict[str, Any]] = None,
+        manifest: dict[str, Any] | None = None,
         *,
         overwrite: bool = True,
-        chunks: Optional[Dict[str, Tuple[int, ...]]] = None,
+        chunks: dict[str, tuple[int, ...]] | None = None,
     ) -> str:
         """
         Write samples to a Zarr directory store.
@@ -212,7 +211,7 @@ class UPDZarrStore:
 
         # Gather union of state keys (dict-state only for this writer)
         # For xr.Dataset, you should convert to dict or implement a separate writer.
-        all_keys: List[str] = []
+        all_keys: list[str] = []
         for s in samples:
             if not isinstance(s.state, dict):
                 raise TypeError(
@@ -224,7 +223,7 @@ class UPDZarrStore:
                     all_keys.append(k)
 
         # Stack per field
-        stacked: Dict[str, np.ndarray] = {}
+        stacked: dict[str, np.ndarray] = {}
         for k in all_keys:
             arrs = []
             for i, s in enumerate(samples):
@@ -255,7 +254,7 @@ class UPDZarrStore:
 
         # provenance per-sample (optional)
         # Keep it light: store provenance as JSON lines in meta if present.
-        prov_lines: List[str] = []
+        prov_lines: list[str] = []
         for s in samples:
             try:
                 prov_lines.append(json.dumps(s.provenance or {}, ensure_ascii=False))
@@ -303,7 +302,7 @@ class UPDZarrStore:
         a0 = self.g_fields[keys[0]]
         return int(a0.shape[0])
 
-    def field_names(self) -> List[str]:
+    def field_names(self) -> list[str]:
         """
         Return the list of field names stored in the store.
 
@@ -326,15 +325,15 @@ class UPDZarrStore:
     def count(self) -> int:
         return self.num_samples()
 
-    def field_keys(self) -> List[str]:
+    def field_keys(self) -> list[str]:
         return self.field_names()
 
-    def coord_keys(self) -> List[str]:
+    def coord_keys(self) -> list[str]:
         return []
 
-    def meta(self, idx: int) -> Dict[str, Any]:
+    def meta(self, idx: int) -> dict[str, Any]:
         idx = int(idx)
-        prov: Dict[str, Any] = {"idx": idx}
+        prov: dict[str, Any] = {"idx": idx}
         try:
             meta = self.grp.get("meta", None)
             if meta is not None:
@@ -351,10 +350,10 @@ class UPDZarrStore:
         self,
         idx: int,
         *,
-        fields: Optional[Sequence[str]] = None,
-        coords: Optional[Sequence[str]] = None,
-        device: str | "torch.device" = "cpu",
-        dtype: Optional["torch.dtype"] = None,
+        fields: Sequence[str] | None = None,
+        coords: Sequence[str] | None = None,
+        device: str | torch.device = "cpu",
+        dtype: torch.dtype | None = None,
         sample_ctor=None,
     ):
         """
@@ -366,7 +365,7 @@ class UPDZarrStore:
         idx = int(idx)
         names = list(fields) if fields is not None else self.field_names()
 
-        out_fields: Dict[str, Any] = {}
+        out_fields: dict[str, Any] = {}
         for k in names:
             if k not in self.g_fields:
                 raise KeyError(f"Missing field '{k}' in store: {self.root}")
@@ -383,7 +382,7 @@ class UPDZarrStore:
             else:
                 out_fields[k] = x
 
-        out_coords: Dict[str, Any] = {}  # MVP
+        out_coords: dict[str, Any] = {}  # MVP
         meta = self.meta(idx)
 
         if sample_ctor is not None:

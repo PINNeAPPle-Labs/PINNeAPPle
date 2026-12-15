@@ -3,12 +3,12 @@ from .sensors import Sensor, SensorRegistry
 from .stream import (
     BaseStream,
     FileWatchStream,
-    MQTTStream,
     HTTPPollStream,
     KafkaStream,
-    OPCUAStream,
-    ModbusStream,
     MockStream,
+    ModbusStream,
+    MQTTStream,
+    OPCUAStream,
 )
 
 __all__ = [

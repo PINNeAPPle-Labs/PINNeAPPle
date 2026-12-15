@@ -33,15 +33,14 @@ All ``.run()`` / ``.compare()`` calls return an ``ArenaResult`` dataclass with:
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Sequence
 
 import numpy as np
 import torch
 import torch.nn as nn
-
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Result dataclass
@@ -132,7 +131,7 @@ def _build_batch(
         if "x" not in batch:
             batch["x"] = batch.get("x_col") or batch.get("x_data")
         return batch
-    except Exception as e:
+    except Exception as _e:
         # Fallback: uniform collocation only
         rng = np.random.default_rng(seed)
         dims = len(spec.coords)
@@ -166,8 +165,8 @@ def _build_model(
 
         # Try model registry
         try:
-            from pinneapple_neural.architectures.registry import ModelRegistry
             from pinneapple_neural.architectures.register_all import register_all
+            from pinneapple_neural.architectures.registry import ModelRegistry
             register_all()
             return ModelRegistry.build(model, in_dim=in_dim, out_dim=out_dim)
         except Exception:
@@ -352,7 +351,9 @@ def _compute_metrics(
         if not isinstance(pred, torch.Tensor):
             return metrics
 
-        from pinneapple_physics import metrics as pm      # one definition of every error metric (pp.metrics)
+        from pinneapple_physics import (
+            metrics as pm,  # one definition of every error metric (pp.metrics)
+        )
         m = pm.pooled(pred, y_data)
     return {"mse": m["mse"], "rmse": m["rmse"], "rel_l2": m["relative_l2"], "r2": m["r2"], "max_error": m["max_abs"]}
 
@@ -516,7 +517,7 @@ class Arena:
             final_loss = history[-1]["loss"] if history else float("nan")
             print(f"[Arena] Done — loss={final_loss:.4e}  t={elapsed:.1f}s")
             if metrics:
-                print(f"[Arena] Metrics: " + "  ".join(f"{k}={v:.4e}" for k, v in metrics.items()))
+                print("[Arena] Metrics: " + "  ".join(f"{k}={v:.4e}" for k, v in metrics.items()))
 
         return ArenaResult(
             spec=self._spec,

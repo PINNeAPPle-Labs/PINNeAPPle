@@ -1,8 +1,8 @@
 """ResearcherConfig for topic, k_papers, k_repos, ranking weights."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence
 
 
 @dataclass
@@ -27,10 +27,10 @@ class ResearcherConfig:
 
     # GitHub filters
     github_min_stars: int = 20
-    github_languages: Optional[Sequence[str]] = None
+    github_languages: Sequence[str] | None = None
 
     # arXiv filters
-    arxiv_categories: Optional[Sequence[str]] = None
+    arxiv_categories: Sequence[str] | None = None
 
     # Storage
     out_dir: str = "runs/researcher"

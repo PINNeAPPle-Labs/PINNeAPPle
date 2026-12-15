@@ -47,7 +47,13 @@ import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from pinneapple_llm.assist import LLMAssist, Proposal, ProposalSchema, SchemaField, propose_and_check
+from pinneapple_llm.assist import (
+    LLMAssist,
+    Proposal,
+    ProposalSchema,
+    SchemaField,
+    propose_and_check,
+)
 from pinneapple_llm.draft import DraftResult, draft_problem
 from pinneapple_llm.guardrail import GuardrailReport, PhysicsGuardrail
 
@@ -104,7 +110,7 @@ class ArenaDraft:
     reasoning: str = ""
     dropped: list[dict[str, Any]] = field(default_factory=list)
     guardrail: GuardrailReport | None = None
-    new_pde: "DraftedPreset | None" = None
+    new_pde: DraftedPreset | None = None
     proposal: Proposal | None = None
 
     @property

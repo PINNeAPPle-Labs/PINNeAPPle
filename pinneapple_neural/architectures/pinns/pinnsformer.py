@@ -1,4 +1,3 @@
-from __future__ import annotations
 """PINNsFormer - Transformer-based architecture for physics-informed learning.
 
 Reference: Zhao et al. (2023) "PINNsFormer: A Transformer-Based Framework
@@ -23,7 +22,7 @@ Standard interface
 
 Both cases return ``(N, out_dim)`` flat (or ``(B, T, out_dim)`` if pre-batched).
 """
-
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

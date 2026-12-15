@@ -129,7 +129,7 @@ def build_scene(config: GenesisConfig):
             "genesis-world is required. Install with:\n"
             "  pip install genesis-world\n"
             "or from source: https://github.com/Genesis-Embodied-AI/Genesis"
-        )
+        ) from None
 
     backend = _resolve_backend(config.backend)
     gs.init(backend=backend, precision=config.precision, logging_level="warning")

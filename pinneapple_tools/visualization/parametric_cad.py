@@ -7,7 +7,7 @@ Every variant must be re-meshed and re-solved before physical field comparison.
 from __future__ import annotations
 
 import math
-from typing import Callable, Mapping
+from collections.abc import Callable, Mapping
 
 
 def parameter_sweep(builder: Callable[..., object], variants: Mapping[str, Mapping[str, float]],

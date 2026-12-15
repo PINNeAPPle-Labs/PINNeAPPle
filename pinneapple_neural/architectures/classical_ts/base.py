@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Base classes for classical time series models."""
+from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any

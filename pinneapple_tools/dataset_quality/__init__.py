@@ -20,24 +20,24 @@ Two independent ways to vet a dataset before training on it:
 """
 from .checks import (
     analyze_completeness,
-    validate_consistency,
     analyze_distribution,
+    build_1d_linear_interpolant,
     detect_outliers,
     field_range_issues,
-    build_1d_linear_interpolant,
+    validate_consistency,
 )
 from .vlm_curation import (
     DEFAULT_LABELS,
     CurationRecord,
     build_consistency_prompt,
-    extract_json,
-    normalize_label,
     clamp_confidence,
-    parse_curation_response,
-    load_vlm,
-    curate_sequence,
     curate_dataset,
+    curate_sequence,
+    extract_json,
     filter_curated,
+    load_vlm,
+    normalize_label,
+    parse_curation_response,
 )
 
 __all__ = [

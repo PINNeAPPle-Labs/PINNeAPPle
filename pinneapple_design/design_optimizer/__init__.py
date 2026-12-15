@@ -35,12 +35,74 @@ Quick start::
     result.plot_convergence()
 """
 from .adjoint import (
-    ShapeParametrization,
     ContinuousAdjointSolver,
     DragAdjointObjective,
+    ShapeParametrization,
     naca_parametric,
 )
-from .pareto import ParetoFront, pareto_dominates, compute_pareto_front, representatives
+from .compare import MethodComparison, compare_methods
+from .constraints import (
+    BoxConstraint,
+    ConstraintBase,
+    ConstraintSet,
+    GeometricConstraint,
+    ManufacturabilityConstraint,
+    MassConservationConstraint,
+)
+from .evaluators import CommandEvaluator, TorchModuleEvaluator, ZooEvaluator, from_model_ref
+from .methods import METHODS, OptimizationResult, available_methods, run
+from .objective import (
+    CompositeObjective,
+    DragObjective,
+    ObjectiveBase,
+    StructuralObjective,
+    ThermalEfficiencyObjective,
+    WeightMinimizationObjective,
+)
+from .optimizer import (
+    BayesianDesignOptimizer,
+    DesignOptimizerConfig,
+    EvolutionaryDesignOptimizer,
+    GradientDesignOptimizer,
+    OptState,
+    ParamSpace,
+)
+from .pareto import ParetoFront, compute_pareto_front, pareto_dominates, representatives
+from .pipeline import DesignOptConfig, DesignOptLoop, DesignOptResult
+from .quality_diversity import (
+    BaselineSearch,
+    BehaviourAxis,
+    BehaviourSpace,
+    DiversityReport,
+    Elite,
+    EliteArchive,
+    Evaluation,
+    FailingCell,
+    FailureRegion,
+    QDConfig,
+    QDSearchResult,
+    QualityDiversitySearch,
+    descriptor_axes,
+    descriptor_vector,
+    find_failure_region,
+    latin_hypercube,
+    plot_archive,
+    uniform_search,
+)
+from .refinement import PINNRefinement, RefinementConfig, RefinementResult
+from .report import (
+    DESIGN_FILES,
+    chart_points,
+    designs_frame,
+    model_ref_for_surrogate,
+    study_result,
+    surrogate_from_table,
+    table_evaluator,
+    to_parameter_space,
+    verify_front,
+    verify_uploaded_results,
+    write_design_files,
+)
 from .robust import (
     RobustPareto,
     RobustSolution,
@@ -50,53 +112,29 @@ from .robust import (
     reliability_based,
     verify_robust,
 )
-from .objective import (
-    ObjectiveBase,
-    DragObjective,
-    ThermalEfficiencyObjective,
-    StructuralObjective,
-    WeightMinimizationObjective,
-    CompositeObjective,
-)
-from .constraints import (
-    ConstraintBase,
-    BoxConstraint,
-    MassConservationConstraint,
-    GeometricConstraint,
-    ManufacturabilityConstraint,
-    ConstraintSet,
-)
-from .survivors import TRUST_LEVELS, TrustVerdict, constrained_select, trust_aware_survivors
-from .surrogate import SurrogateConfig, PhysicsSurrogate
-from .optimizer import (
-    ParamSpace,
-    OptState,
-    DesignOptimizerConfig,
-    GradientDesignOptimizer,
-    BayesianDesignOptimizer,
-    EvolutionaryDesignOptimizer,
-)
-from .refinement import RefinementConfig, PINNRefinement, RefinementResult
-from .pipeline import DesignOptConfig, DesignOptResult, DesignOptLoop
-from .study import (
-    Variable, DesignSpace, Objective, Constraint, Evaluator, FunctionEvaluator, DesignProblem, Evaluations,
-    feasibility_report, hypervolume, constants_of,
-)
-from .methods import METHODS, OptimizationResult, available_methods, run
-from .verify import (
-    select_candidates, verify_candidates, VerificationReport, GPSurrogate, surrogate_assisted, ActiveLearningResult,
-)
-from .compare import MethodComparison, compare_methods
-from .evaluators import ZooEvaluator, TorchModuleEvaluator, CommandEvaluator, from_model_ref
 from .spec import SpecError, problem_from_spec, reference_for_spec, zoo_problem
-from .report import (
-    to_parameter_space, designs_frame, study_result, surrogate_from_table, model_ref_for_surrogate, table_evaluator,
-    verify_front, write_design_files, chart_points, verify_uploaded_results, DESIGN_FILES,
+from .study import (
+    Constraint,
+    DesignProblem,
+    DesignSpace,
+    Evaluations,
+    Evaluator,
+    FunctionEvaluator,
+    Objective,
+    Variable,
+    constants_of,
+    feasibility_report,
+    hypervolume,
 )
-from .quality_diversity import (
-    BehaviourAxis, BehaviourSpace, descriptor_vector, descriptor_axes, Evaluation, Elite, DiversityReport,
-    EliteArchive, QDConfig, QDSearchResult, QualityDiversitySearch, BaselineSearch, latin_hypercube,
-    uniform_search, FailingCell, FailureRegion, find_failure_region, plot_archive,
+from .surrogate import PhysicsSurrogate, SurrogateConfig
+from .survivors import TRUST_LEVELS, TrustVerdict, constrained_select, trust_aware_survivors
+from .verify import (
+    ActiveLearningResult,
+    GPSurrogate,
+    VerificationReport,
+    select_candidates,
+    surrogate_assisted,
+    verify_candidates,
 )
 
 __all__ = [

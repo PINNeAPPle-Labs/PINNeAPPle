@@ -28,8 +28,8 @@ here.
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 import torch
@@ -37,9 +37,9 @@ import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
 
 from pinneapple_neural.architectures.pinns.base import PINNBase, PINNOutput
-from pinneapple_neural.trainer.trainer import Trainer, TrainConfig
-from pinneapple_neural.trainer.losses import CombinedLoss, SupervisedLoss, PhysicsLossHook
+from pinneapple_neural.trainer.losses import CombinedLoss, PhysicsLossHook, SupervisedLoss
 from pinneapple_neural.trainer.metrics import default_metrics
+from pinneapple_neural.trainer.trainer import TrainConfig, Trainer
 
 PhysicsLossFn = Callable[[nn.Module, dict[str, Any]], tuple[torch.Tensor, dict[str, Any]]]
 

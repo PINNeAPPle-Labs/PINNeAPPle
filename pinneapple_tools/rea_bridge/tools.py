@@ -44,6 +44,7 @@ def _locate_js(path: str, keywords: list[str], max_hits: int = 10) -> list[dict[
 def register_rea_tools(registry: Any) -> list[str]:
     """Register the bridge's tools on ``registry``; returns the names added."""
     from pinneapple_worldmodel.physics_tools import PhysicsTool
+
     from .client import ReaUnavailable, resolve_rea_command
 
     added = []

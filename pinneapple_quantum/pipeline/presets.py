@@ -6,18 +6,21 @@ from typing import Any
 import torch
 import torch.nn as nn
 
-from pinneapple_quantum.circuits.base import QuantumCircuitConfig
 from pinneapple_quantum.backends.backend import BackendConfig, get_backend
-from pinneapple_quantum.models.quantum_model import QuantumModel
-from pinneapple_quantum.models.hybrid_model import HybridModel
-from pinneapple_quantum.loss.schrodinger import (
-    energy_loss, get_potential, normalization_loss,
-)
-from pinneapple_quantum.training.trainer import QTrainer, QTrainerConfig
+from pinneapple_quantum.circuits.base import QuantumCircuitConfig
 from pinneapple_quantum.data.quantum_dataset import (
-    sample_domain_1d, sample_domain_2d, exact_eigenstates_1d_harmonic,
+    exact_eigenstates_1d_harmonic,
+    sample_domain_1d,
+    sample_domain_2d,
 )
-
+from pinneapple_quantum.loss.schrodinger import (
+    energy_loss,
+    get_potential,
+    normalization_loss,
+)
+from pinneapple_quantum.models.hybrid_model import HybridModel
+from pinneapple_quantum.models.quantum_model import QuantumModel
+from pinneapple_quantum.training.trainer import QTrainer, QTrainerConfig
 
 # ── VQ-PINN preset ────────────────────────────────────────────────────────────
 
@@ -333,7 +336,7 @@ def learn_hamiltonian(
     opt = torch.optim.Adam([L], lr=lr)
     loss_history = []
 
-    for epoch in range(epochs):
+    for _epoch in range(epochs):
         opt.zero_grad()
         H = L + L.T  # symmetric
         psi_norm = data / (data.norm(dim=-1, keepdim=True) + 1e-8)

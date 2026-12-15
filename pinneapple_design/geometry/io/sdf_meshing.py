@@ -17,15 +17,13 @@ to get boundary point clouds for PINNs.
 from __future__ import annotations
 
 import os
-
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 
 import numpy as np
 
 from pinneapple_design.geometry.core.mesh import MeshData
 from pinneapple_design.geometry.io.meshio_bridge import _require_meshio, load_meshio
-
 
 SDF2D = Callable[[np.ndarray], np.ndarray]
 # points input: (N,2) in physical space; output: (N,) signed distance (negative inside)
@@ -101,7 +99,7 @@ def marching_squares_contours(
         return polys
     except Exception:
         # minimal fallback: no contour extraction
-        raise ImportError("scikit-image is required for marching_squares_contours. Install: pip install scikit-image")
+        raise ImportError("scikit-image is required for marching_squares_contours. Install: pip install scikit-image") from None
 
 
 def _require_gmsh():
@@ -150,7 +148,7 @@ def sdf2d_to_tri_mesh(
 
         # add points
         pts_tags = []
-        for i, (x, y) in enumerate(poly):
+        for _i, (x, y) in enumerate(poly):
             pts_tags.append(gmsh.model.geo.addPoint(float(x), float(y), 0.0, float(mesh_size)))
 
         # close loop
@@ -160,7 +158,7 @@ def sdf2d_to_tri_mesh(
             b = pts_tags[(i + 1) % len(pts_tags)]
             lines.append(gmsh.model.geo.addLine(a, b))
         cloop = gmsh.model.geo.addCurveLoop(lines)
-        surf = gmsh.model.geo.addPlaneSurface([cloop])
+        _surf = gmsh.model.geo.addPlaneSurface([cloop])
 
         gmsh.model.geo.synchronize()
         gmsh.model.mesh.generate(2)

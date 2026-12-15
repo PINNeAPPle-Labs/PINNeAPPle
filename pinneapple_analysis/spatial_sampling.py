@@ -5,9 +5,9 @@ peak-to-mean comparisons. A compatible result is not proof of physics accuracy.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Sequence
 import math
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 
 class IncompatibleComparison(ValueError):
@@ -101,7 +101,7 @@ def liquid_peak(values: Sequence[float], alpha: Sequence[float],
         raise ValueError("Values and phase fractions must have matching nonempty lengths")
     if not 0 <= min_alpha <= 1:
         raise ValueError("Invalid alpha threshold")
-    valid = [(i, float(v)) for i, (v, a) in enumerate(zip(values, alpha))
+    valid = [(i, float(v)) for i, (v, a) in enumerate(zip(values, alpha, strict=False))
              if math.isfinite(float(v)) and math.isfinite(float(a)) and float(a) >= min_alpha]
     if not valid:
         raise IncompatibleComparison("No valid liquid samples: do not report a peak in air")

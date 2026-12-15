@@ -29,8 +29,9 @@ import json
 import os
 import shutil
 import tempfile
+from collections.abc import Iterator
 from contextlib import closing
-from typing import Any, Iterator
+from typing import Any
 
 from pinneapple_core.errors import NotSupported
 
@@ -213,7 +214,7 @@ class RemoteLabStore:
         with closing(self._conn()) as c:
             cur = c.execute(self._q(q + " ORDER BY started"), args)
             names = [d[0] for d in cur.description]
-            rows = [dict(zip(names, row)) for row in cur.fetchall()]
+            rows = [dict(zip(names, row, strict=False)) for row in cur.fetchall()]
         for r in rows:
             r["params"] = json.loads(r["params"] or "{}")
             r["metrics"] = json.loads(r["metrics"] or "{}")
@@ -260,7 +261,7 @@ class RemoteLabStore:
         with closing(self._conn()) as c:
             cur = c.execute(self._q(q), args)
             names = [d[0] for d in cur.description]
-            return [dict(zip(names, row)) for row in cur.fetchall()]
+            return [dict(zip(names, row, strict=False)) for row in cur.fetchall()]
 
     def samples(self, experiment: str, name: str, *, status: str = "completed",
                 with_params: bool = True) -> Iterator[dict[str, Any]]:

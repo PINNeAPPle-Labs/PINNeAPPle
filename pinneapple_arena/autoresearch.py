@@ -30,22 +30,23 @@ import re
 import subprocess
 import sys
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from typing import Any
 
 _BLOCK = re.compile(r"(# >>> TUNABLE[^\n]*\n)(.*?)(# <<< TUNABLE)", re.S)
 _ASSIGN = re.compile(r"^(\s*)([A-Z_][A-Z0-9_]*)\s*=\s*([^#\n]+?)(\s*#.*)?$", re.M)
 _METRIC = re.compile(r"^METRIC\s+([\w.-]+)\s*=\s*([-+0-9.eEinfa]+)\s*$", re.M)
 
 
-def read_tunables(code: str) -> Dict[str, Any]:
+def read_tunables(code: str) -> dict[str, Any]:
     m = _BLOCK.search(code)
     if not m:
         raise ValueError("train.py has no '# >>> TUNABLE' ... '# <<< TUNABLE' block")
     return {a.group(2): ast.literal_eval(a.group(3).strip()) for a in _ASSIGN.finditer(m.group(2))}
 
 
-def apply_tunables(code: str, changes: Dict[str, Any]) -> str:
+def apply_tunables(code: str, changes: dict[str, Any]) -> str:
     """Rewrite values inside the TUNABLE block only; unknown names are rejected."""
     m = _BLOCK.search(code)
     known = read_tunables(code)
@@ -71,7 +72,7 @@ class Trial:
     kept: bool
     description: str
     seconds: float
-    changes: Dict[str, Any]
+    changes: dict[str, Any]
 
 
 def run_trial(workdir: str, budget_s: float, *, python: str = sys.executable, grace_s: float = 30.0):
@@ -98,12 +99,12 @@ def run_trial(workdir: str, budget_s: float, *, python: str = sys.executable, gr
 class RandomSearchProposer:
     """Samples one or two tunables at a time from a discrete space (no LLM, reproducible)."""
 
-    def __init__(self, space: Dict[str, Sequence[Any]], seed: int = 0, max_changes: int = 2):
+    def __init__(self, space: dict[str, Sequence[Any]], seed: int = 0, max_changes: int = 2):
         self.space = {k: list(v) for k, v in space.items()}
         self.rng = random.Random(seed)
         self.max_changes = max_changes
 
-    def __call__(self, program: str, code: str, history: List[Trial]) -> Dict[str, Any]:
+    def __call__(self, program: str, code: str, history: list[Trial]) -> dict[str, Any]:
         cur = read_tunables(code)
         names = [k for k in self.space if k in cur]
         pick = self.rng.sample(names, k=min(len(names), self.rng.randint(1, self.max_changes)))
@@ -121,8 +122,8 @@ class LLMProposer:
               "tunable parameters to lower the metric. Answer with JSON only: "
               '{"changes": {"NAME": value, ...}, "description": "why, in one sentence"}.')
 
-    def __init__(self, provider: str = "anthropic", model: Optional[str] = None,
-                 llm_call: Optional[Callable[..., str]] = None, history_len: int = 15, **llm_kwargs):
+    def __init__(self, provider: str = "anthropic", model: str | None = None,
+                 llm_call: Callable[..., str] | None = None, history_len: int = 15, **llm_kwargs):
         self.provider, self.model, self.llm_call = provider, model, llm_call
         self.history_len, self.llm_kwargs = history_len, llm_kwargs
 
@@ -133,7 +134,7 @@ class LLMProposer:
         return call_llm(prompt, provider=self.provider, model=self.model, system=self.SYSTEM,
                         json_mode=True, module="arena.autoresearch", **self.llm_kwargs)
 
-    def __call__(self, program: str, code: str, history: List[Trial]) -> Dict[str, Any]:
+    def __call__(self, program: str, code: str, history: list[Trial]) -> dict[str, Any]:
         log = "\n".join(f"#{t.index} metric={t.metric:.4g} {t.status} {'KEPT' if t.kept else 'reverted'} "
                         f"{t.description}" for t in history[-self.history_len:])
         prompt = (f"# Research program\n{program}\n\n# Current tunables (best script so far)\n"
@@ -147,13 +148,13 @@ class LLMProposer:
 
 
 class AutoResearch:
-    def __init__(self, workdir: str, proposer: Callable[[str, str, List[Trial]], Dict[str, Any]],
+    def __init__(self, workdir: str, proposer: Callable[[str, str, list[Trial]], dict[str, Any]],
                  budget_s: float = 300.0, python: str = sys.executable):
         self.workdir, self.proposer, self.budget_s, self.python = workdir, proposer, budget_s, python
         self.train = os.path.join(workdir, "train.py")
         self.best_path = os.path.join(workdir, "best_train.py")
         self.log_path = os.path.join(workdir, "results.tsv")
-        self.history: List[Trial] = []
+        self.history: list[Trial] = []
 
     def _log(self, t: Trial) -> None:
         new = not os.path.exists(self.log_path)

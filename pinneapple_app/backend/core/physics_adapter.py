@@ -22,14 +22,15 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 import torch
 
-Bounds = Dict[str, Tuple[float, float]]
-Face = Tuple[str, str]  # (coordinate, "min" | "max")
+Bounds = dict[str, tuple[float, float]]
+Face = tuple[str, str]  # (coordinate, "min" | "max")
 
 # Tags that have an unambiguous meaning on an axis-aligned box domain. The
 # inlet/outlet/walls convention matches
@@ -61,15 +62,15 @@ class _TensorModel(torch.nn.Module):
 
 # ── Box-domain geometry ──────────────────────────────────────────────────────
 
-def spatial_coords(coords: Sequence[str]) -> List[str]:
+def spatial_coords(coords: Sequence[str]) -> list[str]:
     return [c for c in coords if c != "t"]
 
 
-def all_faces(coords: Sequence[str]) -> List[Face]:
+def all_faces(coords: Sequence[str]) -> list[Face]:
     return [(c, side) for c in spatial_coords(coords) for side in ("min", "max")]
 
 
-def faces_for_tag(tag: str, coords: Sequence[str]) -> Optional[List[Face]]:
+def faces_for_tag(tag: str, coords: Sequence[str]) -> list[Face] | None:
     """Box-face convention for the tags in ``_BOX_TAGS``; ``None`` otherwise."""
     sp = spatial_coords(coords)
     if not sp:
@@ -95,7 +96,7 @@ def faces_for_tag(tag: str, coords: Sequence[str]) -> Optional[List[Face]]:
 def sample_faces(
     bounds: Bounds, coords: Sequence[str], faces: Sequence[Face], n: int,
     rng: np.random.Generator,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Uniform points on the given box faces, with outward unit normals.
 
     Points are split across faces in proportion to face measure; the time
@@ -163,7 +164,7 @@ class ConditionInfo:
     key: str               # loss-term key, e.g. "bc_inlet" / "ic_u_init"
     name: str
     kind: str              # dirichlet | neumann | initial | ...
-    fields: Tuple[str, ...]
+    fields: tuple[str, ...]
     weight: float          # effective multiplier applied to the raw MSE
     n_points: int = 0
     how: str = ""          # how the points were placed
@@ -175,27 +176,27 @@ class PhysicsAdapter:
 
     label: str = ""
     pde_kind: str = ""
-    coords: List[str]
-    fields: List[str]
+    coords: list[str]
+    fields: list[str]
     bounds: Bounds
     w_pde: float = 1.0
-    pde_params: Dict[str, Any] = {}
-    field_ranges: Dict[str, Tuple[float, float]] = {}
+    pde_params: dict[str, Any] = {}
+    field_ranges: dict[str, tuple[float, float]] = {}
 
     def __init__(self):
-        self.conditions: Dict[str, ConditionInfo] = {}
-        self.unresolved: List[Dict[str, str]] = []
-        self.warnings: List[str] = []
+        self.conditions: dict[str, ConditionInfo] = {}
+        self.unresolved: list[dict[str, str]] = []
+        self.warnings: list[str] = []
 
     def build_batch(self, x_col: np.ndarray, n_bnd: int, n_ic: int, seed: int,
-                    device: torch.device) -> Dict[str, Any]:
+                    device: torch.device) -> dict[str, Any]:
         raise NotImplementedError
 
-    def loss(self, model, batch) -> Tuple[torch.Tensor, Dict[str, float]]:
+    def loss(self, model, batch) -> tuple[torch.Tensor, dict[str, float]]:
         """Return (total differentiable loss, raw per-term MSE values)."""
         raise NotImplementedError
 
-    def weighted(self, raw: Dict[str, float]) -> Dict[str, float]:
+    def weighted(self, raw: dict[str, float]) -> dict[str, float]:
         out = {}
         for k, v in raw.items():
             if k == "pde":
@@ -209,8 +210,8 @@ class PhysicsAdapter:
 # ── Preset problems (compile_problem) ────────────────────────────────────────
 
 class PresetPhysics(PhysicsAdapter):
-    def __init__(self, spec, *, w_physics: Optional[float] = None,
-                 w_bc: Optional[float] = None):
+    def __init__(self, spec, *, w_physics: float | None = None,
+                 w_bc: float | None = None):
         super().__init__()
         from pinneapple_physics.pinn_solver import LossWeights, compile_problem
 
@@ -290,7 +291,7 @@ class PresetPhysics(PhysicsAdapter):
 
     def build_batch(self, x_col, n_bnd, n_ic, seed, device):
         rng = np.random.default_rng(seed)
-        parts: Dict[str, List[Tuple[str, np.ndarray, np.ndarray]]] = {"bc": [], "ic": [], "data": []}
+        parts: dict[str, list[tuple[str, np.ndarray, np.ndarray]]] = {"bc": [], "ic": [], "data": []}
         record = not self.conditions and not self.unresolved
         for cond in self.spec.conditions:
             X, N, how = self._points_for(cond, n_bnd, n_ic, rng)
@@ -313,7 +314,7 @@ class PresetPhysics(PhysicsAdapter):
                     target_rms=target_rms,
                 )
 
-        batch: Dict[str, Any] = {
+        batch: dict[str, Any] = {
             "x_col": torch.as_tensor(x_col, dtype=torch.float32, device=device),
             "ctx": self.ctx,
         }
@@ -361,7 +362,7 @@ def parse_equation(expr: str, coords: Sequence[str], fields: Sequence[str]):
 
     csyms = {c: sp.Symbol(c) for c in coords}
     funcs = {f: sp.Function(f)(*csyms.values()) for f in fields}
-    local: Dict[str, Any] = {**csyms, **funcs, "pi": sp.pi, "E": sp.E}
+    local: dict[str, Any] = {**csyms, **funcs, "pi": sp.pi, "E": sp.E}
     single = {c for c in coords if len(c) == 1}
 
     def repl(m):
@@ -408,7 +409,7 @@ def _value_fn(value: Any, coords: Sequence[str]) -> Callable[[np.ndarray], np.nd
     ).reshape(-1, 1).copy()
 
 
-def parse_location(location: str, bounds: Bounds, coords: Sequence[str]) -> List[Face]:
+def parse_location(location: str, bounds: Bounds, coords: Sequence[str]) -> list[Face]:
     """``""``/``"all"``/``"boundary"``, ``"x=0"``, ``"x_min"``, ``"left"``..."""
     loc = (location or "").strip().lower().replace(" ", "")
     if loc in ("", "all", "boundary"):
@@ -437,11 +438,12 @@ def parse_location(location: str, bounds: Bounds, coords: Sequence[str]) -> List
 
 
 class CustomPhysics(PhysicsAdapter):
-    def __init__(self, problem, *, w_physics: Optional[float] = None,
-                 w_bc: Optional[float] = None):
+    def __init__(self, problem, *, w_physics: float | None = None,
+                 w_bc: float | None = None):
         super().__init__()
-        from pinneapple_physics.symbolic_pde import SymbolicPDE
         import sympy as sp
+
+        from pinneapple_physics.symbolic_pde import SymbolicPDE
 
         bounds = {k: tuple(map(float, v)) for k, v in problem.domain_bounds.items()}
         if problem.is_time_dependent and "t" not in bounds:
@@ -465,7 +467,7 @@ class CustomPhysics(PhysicsAdapter):
         if not self.equations:
             raise ValueError("Custom problem has no equations.")
 
-        self._conds: List[Dict[str, Any]] = []
+        self._conds: list[dict[str, Any]] = []
         for i, bc in enumerate(problem.bcs):
             kind = (bc.kind or "dirichlet").lower()
             if kind not in ("dirichlet", "neumann"):
@@ -495,7 +497,7 @@ class CustomPhysics(PhysicsAdapter):
 
     def build_batch(self, x_col, n_bnd, n_ic, seed, device):
         rng = np.random.default_rng(seed)
-        batch: Dict[str, Any] = {
+        batch: dict[str, Any] = {
             "x_col": torch.as_tensor(x_col, dtype=torch.float32, device=device),
             "conds": [],
         }
@@ -539,8 +541,8 @@ class CustomPhysics(PhysicsAdapter):
         return total, raw
 
 
-def build_physics(problem, *, weight_override: Optional[Dict[str, float]] = None
-                  ) -> Optional[PhysicsAdapter]:
+def build_physics(problem, *, weight_override: dict[str, float] | None = None
+                  ) -> PhysicsAdapter | None:
     """Adapter for the problem, or ``None`` when it defines no physics at all."""
     wo = weight_override or {}
     kw = {"w_physics": wo.get("physics"), "w_bc": wo.get("bc")}

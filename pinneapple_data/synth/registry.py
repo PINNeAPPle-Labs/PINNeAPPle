@@ -4,13 +4,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from .pde import PDESynthGenerator
-from .distributions import DistributionSynthGenerator
 from .curvefit import CurveFitSynthGenerator
-from .images import ImageReconstructionSynthGenerator
+from .distributions import DistributionSynthGenerator
 from .geometry import GeometrySynthGenerator
+from .geometry_cadquery import ParametricCadQuerySynthGenerator, STLTemplateSynthGenerator
+from .images import ImageReconstructionSynthGenerator
+from .pde import PDESynthGenerator
 from .pde_symbolic import SymbolicFDSynthGenerator
-from .geometry_cadquery import STLTemplateSynthGenerator, ParametricCadQuerySynthGenerator
 
 _REGISTRY: dict[str, type] = {
     "pde": PDESynthGenerator,

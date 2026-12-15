@@ -32,8 +32,7 @@ Usage
 from __future__ import annotations
 
 # ── sub-modules (new descriptive names) ───────────────────────────────────────
-from . import geometry
-from . import design_optimizer
+from . import design_optimizer, geometry
 
 # backward-compat aliases
 geom       = geometry
@@ -41,38 +40,92 @@ design_opt = design_optimizer
 
 # ── geometry re-exports ───────────────────────────────────────────────────────
 from .geometry import (
-    GeometrySpec, GeometryAsset, MeshData,
-    build_geometry_asset, load_geometry_asset,
-    MeshCollocator, MeshCollocatorConfig, CollocationBatch3D,
     # SDF primitives
     SDF,
-    sdf2d_circle, sdf2d_rectangle, sdf2d_ellipse, sdf2d_annulus,
-    sdf2d_capsule, sdf2d_triangle, sdf2d_convex_polygon,
-    sdf3d_sphere, sdf3d_box, sdf3d_cylinder, sdf3d_torus, sdf3d_capsule,
-    sdf_union, sdf_intersection, sdf_difference,
-    sdf_smooth_union, sdf_smooth_intersection, sdf_smooth_difference,
-    sdf_translate, sdf_scale, sdf_rotate_2d, sdf_onion, sdf_repeat_2d,
-    circle, rectangle, ellipse, annulus, capsule2d,
-    sphere3d, box3d, cylinder3d, torus3d,
-    # Physics domains 2D
-    PhysicsDomain2D, BoundaryRegion,
-    ChannelDomain2D, ChannelWithObstacleDomain2D, LidDrivenCavityDomain2D,
-    LShapeDomain2D, AnnularDomain2D, MultiObstacleDomain2D,
-    TJunctionDomain2D, SDFDomain2D, get_domain, list_domains,
-    # Physics domains 3D
-    PhysicsDomain3D, LidDrivenCavityDomain3D, ChannelDomain3D,
-    PipeFlowDomain3D, get_domain_3d, list_domains_3d,
+    AnnularDomain2D,
+    BoundaryRegion,
+    ChannelDomain2D,
+    ChannelDomain3D,
+    ChannelWithObstacleDomain2D,
+    CollocationBatch3D,
+    CSGCircle,
+    CSGDifference,
+    CSGEllipse,
+    CSGIntersection,
+    CSGPolygon,
+    CSGRectangle,
+    CSGUnion,
+    GeometryAsset,
+    GeometrySpec,
+    ImplicitSurfaceRBF,
+    LidDrivenCavityDomain2D,
+    LidDrivenCavityDomain3D,
+    LShapeDomain2D,
     # Mesh
-    Mesh2D, mesh_rectangle_structured, mesh_sdf_2d,
-    mesh_polygon_2d, mesh_quality_report,
+    Mesh2D,
+    MeshCollocator,
+    MeshCollocatorConfig,
+    MeshData,
+    MultiObstacleDomain2D,
+    # Physics domains 2D
+    PhysicsDomain2D,
+    # Physics domains 3D
+    PhysicsDomain3D,
+    PipeFlowDomain3D,
     # Meshfree
-    RBFInterpolator, ImplicitSurfaceRBF,
+    RBFInterpolator,
+    SDFDomain2D,
+    # CSG
+    SDFShape,
+    TJunctionDomain2D,
+    annulus,
+    box3d,
+    build_geometry_asset,
+    capsule2d,
+    channel_with_hole,
+    circle,
+    csg_annulus,
+    cylinder3d,
+    ellipse,
+    get_domain,
+    get_domain_3d,
+    list_domains,
+    list_domains_3d,
+    load_geometry_asset,
+    lshape,
+    mesh_polygon_2d,
+    mesh_quality_report,
+    mesh_rectangle_structured,
+    mesh_sdf_2d,
     # Airfoil
     naca_parametric,
-    # CSG
-    SDFShape, CSGRectangle, CSGCircle, CSGEllipse, CSGPolygon,
-    CSGUnion, CSGIntersection, CSGDifference,
-    lshape, csg_annulus, channel_with_hole, t_junction,
+    rectangle,
+    sdf2d_annulus,
+    sdf2d_capsule,
+    sdf2d_circle,
+    sdf2d_convex_polygon,
+    sdf2d_ellipse,
+    sdf2d_rectangle,
+    sdf2d_triangle,
+    sdf3d_box,
+    sdf3d_capsule,
+    sdf3d_cylinder,
+    sdf3d_sphere,
+    sdf3d_torus,
+    sdf_difference,
+    sdf_intersection,
+    sdf_onion,
+    sdf_repeat_2d,
+    sdf_rotate_2d,
+    sdf_scale,
+    sdf_smooth_difference,
+    sdf_smooth_intersection,
+    sdf_smooth_union,
+    sdf_translate,
+    sdf_union,
+    sphere3d,
+    t_junction,
+    torus3d,
 )
 
 try:
@@ -83,21 +136,42 @@ except Exception:
 
 # ── design_optimizer re-exports ───────────────────────────────────────────────
 from .design_optimizer import (
-    ShapeParametrization, ContinuousAdjointSolver,
-    DragAdjointObjective, naca_parametric as naca_opt,
-    ParetoFront, pareto_dominates, compute_pareto_front,
-    ObjectiveBase, DragObjective, ThermalEfficiencyObjective,
-    StructuralObjective, WeightMinimizationObjective, CompositeObjective,
-    ConstraintBase, BoxConstraint, MassConservationConstraint,
-    GeometricConstraint, ManufacturabilityConstraint, ConstraintSet,
-    SurrogateConfig, PhysicsSurrogate,
-    ParamSpace, OptState,
-    DesignOptimizerConfig, GradientDesignOptimizer,
-    BayesianDesignOptimizer, EvolutionaryDesignOptimizer,
-    RefinementConfig, PINNRefinement, RefinementResult,
-    DesignOptConfig, DesignOptResult, DesignOptLoop,
+    BayesianDesignOptimizer,
+    BoxConstraint,
+    CompositeObjective,
+    ConstraintBase,
+    ConstraintSet,
+    ContinuousAdjointSolver,
+    DesignOptConfig,
+    DesignOptimizerConfig,
+    DesignOptLoop,
+    DesignOptResult,
+    DragAdjointObjective,
+    DragObjective,
+    EvolutionaryDesignOptimizer,
+    GeometricConstraint,
+    GradientDesignOptimizer,
+    ManufacturabilityConstraint,
+    MassConservationConstraint,
+    ObjectiveBase,
+    OptState,
+    ParamSpace,
+    ParetoFront,
+    PhysicsSurrogate,
+    PINNRefinement,
+    RefinementConfig,
+    RefinementResult,
+    ShapeParametrization,
+    StructuralObjective,
+    SurrogateConfig,
+    ThermalEfficiencyObjective,
+    WeightMinimizationObjective,
+    compute_pareto_front,
+    pareto_dominates,
 )
-
+from .design_optimizer import (
+    naca_parametric as naca_opt,
+)
 
 # ── Integration helpers ────────────────────────────────────────────────────────
 
@@ -115,9 +189,9 @@ def sample_domain(domain, n_interior: int = 4096, n_boundary: int = 512):
     return x_int, x_bnd
 
 
-def optimize(param_space: "ParamSpace", surrogate, objective, *,
+def optimize(param_space: ParamSpace, surrogate, objective, *,
              constraints=None, method: str = "bayesian",
-             n_trials: int = 100, **loop_kwargs) -> "DesignOptResult":
+             n_trials: int = 100, **loop_kwargs) -> DesignOptResult:
     """Run physics-guided design optimization."""
     if not isinstance(surrogate, PhysicsSurrogate):
         surrogate = PhysicsSurrogate(surrogate)

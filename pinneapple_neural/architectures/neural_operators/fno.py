@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Fourier neural operator for global spectral learning (1D and 2D)."""
+from __future__ import annotations
 
 from collections.abc import Sequence
 
@@ -37,7 +37,7 @@ def _pad(x: torch.Tensor, p: tuple) -> torch.Tensor:
 def _crop(x: torch.Tensor, p: tuple) -> torch.Tensor:
     if not any(p):
         return x
-    return x[(slice(None), slice(None)) + tuple(slice(0, n - v) for n, v in zip(x.shape[2:], p))]
+    return x[(slice(None), slice(None)) + tuple(slice(0, n - v) for n, v in zip(x.shape[2:], p, strict=False))]
 
 
 def _activation(name: str) -> nn.Module:
@@ -159,7 +159,7 @@ class FourierNeuralOperator(NeuralOperatorBase):
 
         x = _pad(self.in_proj(x), self.padding)
 
-        for sc, w in zip(self.convs, self.ws):
+        for sc, w in zip(self.convs, self.ws, strict=False):
             x = F.gelu(sc(x) + w(x))
 
         y = self.out_proj(_crop(x, self.padding))
@@ -373,7 +373,7 @@ class FNO2d(NeuralOperatorBase):
 
         x = _pad(self.in_proj(x), self.padding)
         last = len(self.convs) - 1
-        for i, (sc, w) in enumerate(zip(self.convs, self.ws)):
+        for i, (sc, w) in enumerate(zip(self.convs, self.ws, strict=False)):
             y = sc(x) + w(x)
             x = F.gelu(y) if (i < last or self.final_activation) else y
         y = self.out_proj(_crop(x, self.padding))
@@ -520,7 +520,7 @@ class FNO3d(NeuralOperatorBase):
             x = torch.cat([x, grid], dim=1)
 
         x = _pad(self.in_proj(x), self.padding)
-        for sc, w in zip(self.convs, self.ws):
+        for sc, w in zip(self.convs, self.ws, strict=False):
             x = F.gelu(sc(x) + w(x))
         y = self.out_proj(_crop(x, self.padding))
 

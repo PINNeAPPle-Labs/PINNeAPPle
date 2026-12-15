@@ -13,13 +13,14 @@ task's job is purely to run it N times and persist each run into a
 """
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Tuple
+from collections.abc import Callable
+from typing import Any
 
 from pinneapple_registry import DatasetStore
 
 from .._prefect_compat import task
 
-SampleFn = Callable[[], Tuple[Any, Dict[str, Any]]]
+SampleFn = Callable[[], tuple[Any, dict[str, Any]]]
 
 
 @task
@@ -30,7 +31,7 @@ def generate_scenarios_task(
     n_scenarios: int,
     *,
     scenario_prefix: str = "scenario",
-) -> List[str]:
+) -> list[str]:
     """Runs ``sample_fn()`` ``n_scenarios`` times and saves each result as
     a new scenario. Returns the list of saved scenario ids."""
     saved = []

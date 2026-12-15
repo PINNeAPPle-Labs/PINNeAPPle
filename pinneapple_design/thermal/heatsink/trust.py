@@ -6,8 +6,6 @@ measured on designs the model never saw (held-out test split).
 """
 from __future__ import annotations
 
-from typing import Dict, List
-
 import numpy as np
 import torch
 
@@ -52,7 +50,7 @@ def _grad(sur, Z: torch.Tensor, out_idx: int) -> np.ndarray:
     return g * (sur.y_std[out_idx] / sur.x_std)[None, :]
 
 
-def _convergence(history: Dict[str, List[float]]) -> Dict:
+def _convergence(history: dict[str, list[float]]) -> dict:
     """Adam stage (noisy, fixed learning rate) + L-BFGS polish (deterministic):
     converged when the last L-BFGS round no longer improves the loss."""
     adam = convergence_section(history["adam"])
@@ -75,7 +73,7 @@ def _convergence(history: Dict[str, List[float]]) -> Dict:
     return out
 
 
-def surrogate_report(sur, *, X, Y, split, history, train_seconds, n_rows) -> Dict:
+def surrogate_report(sur, *, X, Y, split, history, train_seconds, n_rows) -> dict:
     from .surrogate import COMMON_RANGES, FEATURES, MODE_RANGES, TARGETS
 
     mode = sur.mode
@@ -144,7 +142,7 @@ def surrogate_report(sur, *, X, Y, split, history, train_seconds, n_rows) -> Dic
                                         f"for {cov}% of designs"}
     uq["use"] = "The sizer screens with the 95% upper bound, then verifies with physics."
 
-    checks: List[Dict] = []
+    checks: list[dict] = []
     for feat, j, sign, law in LAWS[mode]:
         Gj = G if j == 0 else _grad(sur, Z, j)
         g = sign * Gj[:, names.index(feat)]

@@ -5,9 +5,9 @@ Not suitable for reserve estimation, engineering design or field operations.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from math import exp, hypot, isfinite
-from typing import Iterable
+from math import exp, isfinite
 
 
 @dataclass(frozen=True)

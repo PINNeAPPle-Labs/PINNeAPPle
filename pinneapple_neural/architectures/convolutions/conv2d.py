@@ -1,5 +1,5 @@
-from __future__ import annotations
 """2D convolutional model for spatial data."""
+from __future__ import annotations
 
 from typing import Literal
 
@@ -7,7 +7,6 @@ import torch
 import torch.nn as nn
 
 from .base import ConvModelBase, ConvOutput
-
 
 NormType = Literal["none", "batch", "group", "instance"]
 

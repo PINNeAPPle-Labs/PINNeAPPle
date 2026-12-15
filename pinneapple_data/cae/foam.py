@@ -192,8 +192,8 @@ def dims_unit(dims: str) -> str | None:
     e = tuple(int(float(x)) for x in (v + ["0"] * 7)[:7])
     if e in _NAMED_UNITS:
         return _NAMED_UNITS[e]
-    num = [f"{u}{abs(p) if abs(p) != 1 else ''}" for u, p in zip(_DIMS, e) if p > 0]
-    den = [f"{u}{abs(p) if abs(p) != 1 else ''}" for u, p in zip(_DIMS, e) if p < 0]
+    num = [f"{u}{abs(p) if abs(p) != 1 else ''}" for u, p in zip(_DIMS, e, strict=False) if p > 0]
+    den = [f"{u}{abs(p) if abs(p) != 1 else ''}" for u, p in zip(_DIMS, e, strict=False) if p < 0]
     return (".".join(num) or "1") + ("/" + ".".join(den) if den else "")
 
 

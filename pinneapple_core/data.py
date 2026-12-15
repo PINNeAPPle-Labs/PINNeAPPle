@@ -22,8 +22,9 @@ from __future__ import annotations
 
 import math
 import zlib
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any
 
 import numpy as np
 import torch
@@ -41,17 +42,17 @@ __all__ = ["Batch", "PhysicsDataset", "DataLoader", "Sampler", "CollocationSampl
 @dataclass
 class Batch:
     """One training step's data: ``batch["col"]["x"]``. With a single source, ``batch.x`` and ``batch.y`` shortcut it."""
-    groups: Dict[str, Dict[str, Tensor]]
+    groups: dict[str, dict[str, Tensor]]
     step: int = 0
-    meta: Dict[str, Any] = field(default_factory=dict)
+    meta: dict[str, Any] = field(default_factory=dict)
 
-    def __getitem__(self, name: str) -> Dict[str, Tensor]:
+    def __getitem__(self, name: str) -> dict[str, Tensor]:
         return self.groups[name]
 
     def __contains__(self, name: str) -> bool:
         return name in self.groups
 
-    def _only(self) -> Dict[str, Tensor]:
+    def _only(self) -> dict[str, Tensor]:
         if len(self.groups) != 1:
             raise AttributeError(f"batch has several groups {list(self.groups)}; use batch['name']")
         return next(iter(self.groups.values()))
@@ -64,7 +65,7 @@ class Batch:
     def y(self) -> Tensor:
         return self._only()["y"]
 
-    def to(self, device=None, dtype=None) -> "Batch":
+    def to(self, device=None, dtype=None) -> Batch:
         def move(t: Tensor) -> Tensor:
             t = t.to(device=device) if device is not None else t
             return t.to(dtype=dtype) if dtype is not None and t.is_floating_point() else t
@@ -81,8 +82,8 @@ class PhysicsDataset(torch.utils.data.Dataset):
 
     needs_grad = False
 
-    def __init__(self, inputs, targets=None, *, coords: Optional[Sequence[str]] = None, fields: Optional[Sequence[str]] = None,
-                 domain: Optional[Domain] = None, name: str = "", provenance: Optional[Sequence[Mapping[str, Any]]] = None) -> None:
+    def __init__(self, inputs, targets=None, *, coords: Sequence[str] | None = None, fields: Sequence[str] | None = None,
+                 domain: Domain | None = None, name: str = "", provenance: Sequence[Mapping[str, Any]] | None = None) -> None:
         self.inputs = torch.as_tensor(np.asarray(inputs) if not isinstance(inputs, Tensor) else inputs)
         self.targets = None if targets is None else torch.as_tensor(np.asarray(targets) if not isinstance(targets, Tensor) else targets)
         if self.targets is not None and self.targets.shape[0] != self.inputs.shape[0]:
@@ -91,7 +92,7 @@ class PhysicsDataset(torch.utils.data.Dataset):
         self.fields = tuple(fields) if fields else None
         self.domain = domain
         self.name = name
-        self.provenance: List[Dict[str, Any]] = [dict(r) for r in (provenance or [])]   # transforms applied, in order
+        self.provenance: list[dict[str, Any]] = [dict(r) for r in (provenance or [])]   # transforms applied, in order
 
     def __len__(self) -> int:
         return int(self.inputs.shape[0])
@@ -99,13 +100,13 @@ class PhysicsDataset(torch.utils.data.Dataset):
     def __getitem__(self, i):
         return (self.inputs[i],) if self.targets is None else (self.inputs[i], self.targets[i])
 
-    def take(self, idx: Tensor) -> Dict[str, Tensor]:
+    def take(self, idx: Tensor) -> dict[str, Tensor]:
         out = {"x": self.inputs[idx]}
         if self.targets is not None:
             out["y"] = self.targets[idx]
         return out
 
-    def split(self, fractions: Sequence[float], seed: int = 0) -> List["PhysicsDataset"]:
+    def split(self, fractions: Sequence[float], seed: int = 0) -> list[PhysicsDataset]:
         """Random split, e.g. ``split([0.8, 0.2])``; fractions must sum to 1."""
         if abs(sum(fractions) - 1.0) > 1e-9:
             raise ValueError("fractions must sum to 1")
@@ -129,19 +130,19 @@ class Sampler:
     """Draws points on demand. Subclasses implement :meth:`sample` and return a dict of tensors with key ``"x"``."""
 
     needs_grad = False
-    coords: Optional[Tuple[str, ...]] = None
+    coords: tuple[str, ...] | None = None
 
-    def sample(self, n: int) -> Dict[str, Tensor]:
+    def sample(self, n: int) -> dict[str, Tensor]:
         raise NotImplementedError
 
-    def update(self, model: Optional[Callable] = None) -> None:
+    def update(self, model: Callable | None = None) -> None:
         """Hook called by ``DataLoader.update(model)`` for samplers that adapt to the model."""
 
     def _rng(self, seed: int, counter: int) -> np.random.Generator:
         return np.random.default_rng([seed, counter])
 
 
-def _as_domain(domain) -> Tuple[Domain, Optional[Tuple[str, ...]], Optional[Geometry]]:
+def _as_domain(domain) -> tuple[Domain, tuple[str, ...] | None, Geometry | None]:
     if isinstance(domain, Geometry):
         return domain.domain, None, domain
     if isinstance(domain, Domain):
@@ -178,13 +179,13 @@ class CollocationSampler(Sampler):
             u = qmc.Sobol(d=d, scramble=True, seed=rng).random(n)
         return lo + u * span
 
-    def sample(self, n: int) -> Dict[str, Tensor]:
+    def sample(self, n: int) -> dict[str, Tensor]:
         rng = self._rng(self.seed, self._calls)
         self._calls += 1
         if self.domain.is_box:
             x = self._box(n, rng)
         else:                                            # rejection from the bounding box keeps the strategy's spread
-            kept: List[np.ndarray] = []
+            kept: list[np.ndarray] = []
             while sum(len(k) for k in kept) < n:
                 cand = self._box(max(2 * n, 64), rng)
                 kept.append(cand[self.domain.contains(cand)])
@@ -198,7 +199,7 @@ class BoundarySampler(Sampler):
 
     needs_grad = True
 
-    def __init__(self, domain, part: Optional[str] = None, seed: int = 0) -> None:
+    def __init__(self, domain, part: str | None = None, seed: int = 0) -> None:
         self.domain, self.coords, self.geometry = _as_domain(domain)
         if part is not None:
             if self.geometry is None or part not in self.geometry.boundary_names:
@@ -206,7 +207,7 @@ class BoundarySampler(Sampler):
                                f"{None if self.geometry is None else self.geometry.boundary_names}")
         self.part, self.seed, self._calls = part, seed, 0
 
-    def sample(self, n: int) -> Dict[str, Tensor]:
+    def sample(self, n: int) -> dict[str, Tensor]:
         seed = int(self._rng(self.seed, self._calls).integers(2**31 - 1))
         self._calls += 1
         if self.part is None:
@@ -217,7 +218,8 @@ class BoundarySampler(Sampler):
             while sum(len(a) for a in xs) < n:
                 cx, cn = self.domain.sample_boundary(max(8 * n, 1024), seed=seed + tries, return_normals=True)
                 m = np.asarray(pred(cx), dtype=bool)
-                xs.append(cx[m]); ns.append(cn[m])
+                xs.append(cx[m])
+                ns.append(cn[m])
                 tries += 1
                 if tries > 200:
                     raise RuntimeError(f"could not sample boundary part {self.part!r}")
@@ -235,7 +237,7 @@ class MeshSampler(Sampler):
             raise ValueError("mode must be 'nodes', 'cells' or 'random'")
         self.mesh, self.mode, self.seed, self._calls = mesh, mode, seed, 0
 
-    def sample(self, n: int) -> Dict[str, Tensor]:
+    def sample(self, n: int) -> dict[str, Tensor]:
         rng = self._rng(self.seed, self._calls)
         self._calls += 1
         dt = torch.get_default_dtype()
@@ -265,7 +267,7 @@ class TrajectorySampler(Sampler):
             raise ValueError("trajectories are shorter than n_in + n_out")
         self.seed, self._calls = seed, 0
 
-    def sample(self, n: int) -> Dict[str, Tensor]:
+    def sample(self, n: int) -> dict[str, Tensor]:
         rng = self._rng(self.seed, self._calls)
         self._calls += 1
         b = rng.integers(0, self.states.shape[0], n)
@@ -291,9 +293,9 @@ class AdaptiveSampler(Sampler):
         self.pool = base.sample(pool_size)["x"].detach()
         self.exponent, self.uniform_fraction, self.seed, self._calls = exponent, uniform_fraction, seed, 0
         self.coords = getattr(base, "coords", None)
-        self.residual: Optional[Tensor] = None
+        self.residual: Tensor | None = None
 
-    def update(self, model: Optional[Callable] = None) -> None:
+    def update(self, model: Callable | None = None) -> None:
         if model is None:
             raise ValueError("AdaptiveSampler.update needs the model")
         x = self.pool.clone().requires_grad_(True)
@@ -307,7 +309,7 @@ class AdaptiveSampler(Sampler):
         w = self.residual.numpy().astype(np.float64) ** self.exponent
         return (1 - self.uniform_fraction) * w / w.sum() + self.uniform_fraction / P
 
-    def sample(self, n: int) -> Dict[str, Tensor]:
+    def sample(self, n: int) -> dict[str, Tensor]:
         rng = self._rng(self.seed, self._calls)
         self._calls += 1
         p = self.probabilities()
@@ -323,12 +325,12 @@ class ActiveSampler(Sampler):
     def __init__(self, base: Sampler, score_fn: Callable, n_candidates: int = 2000) -> None:
         self.base, self.score_fn, self.n_candidates = base, score_fn, n_candidates
         self.coords = getattr(base, "coords", None)
-        self.model: Optional[Callable] = None
+        self.model: Callable | None = None
 
-    def update(self, model: Optional[Callable] = None) -> None:
+    def update(self, model: Callable | None = None) -> None:
         self.model = model
 
-    def sample(self, n: int) -> Dict[str, Tensor]:
+    def sample(self, n: int) -> dict[str, Tensor]:
         cand = self.base.sample(max(self.n_candidates, n))["x"]
         if self.model is None:
             return {"x": cand[:n], "score": torch.zeros(min(n, len(cand)))}
@@ -351,7 +353,7 @@ class DataLoader:
             adaptive), convert to ``dtype`` / ``device``, add ``meta["coords"]``.
     """
 
-    def __init__(self, sources, batch_size: Union[int, Mapping[str, int]] = 256, steps: Optional[int] = None,
+    def __init__(self, sources, batch_size: int | Mapping[str, int] = 256, steps: int | None = None,
                  shuffle: bool = True, drop_last: bool = False, seed: int = 0, physics_aware: bool = True,
                  device=None, dtype=None) -> None:
         if isinstance(sources, (PhysicsDataset, Sampler)):
@@ -361,7 +363,7 @@ class DataLoader:
         for k, v in sources.items():
             if not isinstance(v, (PhysicsDataset, Sampler)):
                 raise TypeError(f"source {k!r} must be a PhysicsDataset or a Sampler, got {type(v).__name__}")
-        self.sources: Dict[str, Any] = dict(sources)
+        self.sources: dict[str, Any] = dict(sources)
         if isinstance(batch_size, int):
             self.batch_size = {k: batch_size for k in self.sources}
         else:
@@ -382,7 +384,7 @@ class DataLoader:
         n, b = len(self.sources[self.primary]), self.batch_size[self.primary]
         return n // b if self.drop_last else math.ceil(n / b)
 
-    def update(self, model: Optional[Callable] = None) -> None:
+    def update(self, model: Callable | None = None) -> None:
         """Tell adaptive and active samplers about the current model (call every few steps)."""
         for s in self.sources.values():
             if isinstance(s, Sampler):
@@ -396,10 +398,10 @@ class DataLoader:
     def __iter__(self) -> Iterator[Batch]:
         epoch = self._epoch
         self._epoch += 1
-        cursors: Dict[str, Tuple[Tensor, int, int]] = {}      # dataset name -> (permutation, position, epoch)
+        cursors: dict[str, tuple[Tensor, int, int]] = {}      # dataset name -> (permutation, position, epoch)
         coords = {k: getattr(v, "coords", None) for k, v in self.sources.items()}
         for step in range(len(self)):
-            groups: Dict[str, Dict[str, Tensor]] = {}
+            groups: dict[str, dict[str, Tensor]] = {}
             for name, src in self.sources.items():
                 bs = self.batch_size[name]
                 if isinstance(src, Sampler):

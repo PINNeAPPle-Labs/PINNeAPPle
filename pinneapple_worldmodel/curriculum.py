@@ -30,11 +30,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-
 from .dataset import DatasetBuilder, DatasetConfig, WorldModelDataset
 from .model import PhysicsWorldModel, WorldModelConfig
-from .trainer import WorldModelTrainer, WorldModelTrainConfig
-
+from .trainer import WorldModelTrainConfig, WorldModelTrainer
 
 # ---------------------------------------------------------------------------
 # Stage definition
@@ -221,10 +219,10 @@ class PhysicsCurriculum:
 
             if best_val <= stage.target_val_loss:
                 if cfg.verbose:
-                    print(f"[Curriculum] Target met — advancing.")
+                    print("[Curriculum] Target met — advancing.")
             else:
                 if cfg.verbose:
-                    print(f"[Curriculum] Target not met but continuing.")
+                    print("[Curriculum] Target not met but continuing.")
 
         assert self.model is not None
         return self.model

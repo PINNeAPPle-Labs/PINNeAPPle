@@ -157,7 +157,7 @@ class ModelCard:
 
     @staticmethod
     def load(path: str) -> ModelCard:
-        with open(path, "r") as f:
+        with open(path) as f:
             data = json.load(f)
         return ModelCard(**data)
 

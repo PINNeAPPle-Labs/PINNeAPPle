@@ -1,4 +1,5 @@
 from __future__ import annotations
+
 """pinneapple_transfer — Transfer Learning and fine-tuning for PINN families.
 
 Enables reuse of a pre-trained PINN across related physics problems —
@@ -29,11 +30,17 @@ Quick start
 >>> fine_tuned_model = result["model"]
 """
 
-from .config import TransferConfig
-from .freeze import freeze_layers, unfreeze_layers, freeze_all_except, layer_lr_groups, count_trainable
-from .trainer import TransferTrainer
-from .parametric import ParametricFamilyTransfer
 from .adapter import PhysicsTransferAdapter
+from .config import TransferConfig
+from .freeze import (
+    count_trainable,
+    freeze_all_except,
+    freeze_layers,
+    layer_lr_groups,
+    unfreeze_layers,
+)
+from .parametric import ParametricFamilyTransfer
+from .trainer import TransferTrainer
 
 __all__ = [
     "TransferConfig",

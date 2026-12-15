@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Register all model families into the global ModelRegistry."""
+from __future__ import annotations
 
 import importlib
 import logging

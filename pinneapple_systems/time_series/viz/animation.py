@@ -1,5 +1,6 @@
 """Animated rolling forecast visualization with optional MP4 export."""
 from __future__ import annotations
+
 from collections.abc import Sequence
 
 import numpy as np
@@ -37,10 +38,10 @@ def animate_rolling_forecast(
     matplotlib.animation.FuncAnimation
     """
     try:
-        import matplotlib.pyplot as plt
         import matplotlib.animation as manimation
+        import matplotlib.pyplot as plt
     except ImportError:
-        raise ImportError("pip install matplotlib")
+        raise ImportError("pip install matplotlib") from None
 
     y_true    = np.asarray(y_true, dtype=float)
     y_pred_seq = np.asarray(y_pred_seq, dtype=float)

@@ -1,6 +1,5 @@
-from __future__ import annotations
 """Proper Orthogonal Decomposition (POD) via SVD — robust ROM compression."""
-
+from __future__ import annotations
 
 import torch
 

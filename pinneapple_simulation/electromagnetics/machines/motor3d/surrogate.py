@@ -163,7 +163,7 @@ class MotorSurrogate3D:
         """Train the ensemble on the valid rows of ``dataset`` and measure it on a held-out split of them."""
         import torch
 
-        n_all = len(dataset)
+        _n_all = len(dataset)
         ok = np.asarray(dataset.valid, bool)
         X = np.asarray(dataset.X, float)[ok]
         Y_ok = {k: np.asarray(v, float)[ok] for k, v in dataset.Y.items()}

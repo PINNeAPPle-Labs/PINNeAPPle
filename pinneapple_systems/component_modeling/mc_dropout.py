@@ -13,13 +13,11 @@ submodule, with no inheritance requirement.
 """
 from __future__ import annotations
 
-from typing import Any, Tuple
-
 import torch
 import torch.nn as nn
 
 
-def mc_dropout_uncertainty(model: nn.Module, x: torch.Tensor, n_samples: int = 50) -> Tuple[torch.Tensor, torch.Tensor]:
+def mc_dropout_uncertainty(model: nn.Module, x: torch.Tensor, n_samples: int = 50) -> tuple[torch.Tensor, torch.Tensor]:
     """Returns (mean, std) over `n_samples` stochastic forward passes with
     dropout active. Raises ValueError if `model` has no `nn.Dropout`
     submodule (nothing would actually be stochastic)."""

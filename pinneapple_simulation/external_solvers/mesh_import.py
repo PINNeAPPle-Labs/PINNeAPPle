@@ -6,8 +6,8 @@ separate native-field readers and scientific validation.
 """
 from __future__ import annotations
 
-from pathlib import Path
 import math
+from pathlib import Path
 
 from .mesh_export import MeshDataset, MeshField
 

@@ -1,8 +1,9 @@
 """Canonical discovery plus a small explicit executable equation collection."""
-from .entities import PhysicsRegistry
-from .foundation import equation, from_catalog, physical_law, physical_model
-from .equation_tools import compile_residual
 from .dimensional_checks import check_dimensions
+from .entities import PhysicsRegistry
+from .equation_tools import compile_residual
+from .foundation import equation, from_catalog, physical_law, physical_model
+
 
 def build_library(*, catalog=True):
     registry = PhysicsRegistry()

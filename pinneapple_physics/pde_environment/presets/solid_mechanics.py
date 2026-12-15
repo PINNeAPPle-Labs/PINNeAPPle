@@ -38,12 +38,11 @@ from __future__ import annotations
 import numpy as np
 
 from ..conditions import DirichletBC, NeumannBC
+from ..environment_typing import CoordNames
 from ..scales import ScaleSpec
 from ..spec import PDETermSpec, ProblemSpec
-from ..environment_typing import CoordNames
-from .registry import register_preset
 from ._utils import _lame
-
+from .registry import register_preset
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 1 — General axisymmetric linear elasticity

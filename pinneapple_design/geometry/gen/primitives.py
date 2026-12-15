@@ -140,8 +140,9 @@ def _boolean_or_fallback(tm_a, tm_b, op: str, *, allow_fallback: bool = True):
     Robust boolean if possible, otherwise fallback to concatenation.
     Fallback is NOT watertight and can self-intersect.
     """
-    import trimesh
     import warnings
+
+    import trimesh
 
     op = op.lower().strip()
     engines = _boolean_engines_available()
@@ -162,21 +163,21 @@ def _boolean_or_fallback(tm_a, tm_b, op: str, *, allow_fallback: bool = True):
             warnings.warn(
                 f"[mesh] Boolean '{op}' failed even though engines {engines} exist. "
                 f"Falling back to concatenate (may be non-watertight). Error: {e}"
-            )
+, stacklevel=2)
             return trimesh.util.concatenate([tm_a, tm_b])
 
     # No engines at all
     if not allow_fallback:
         raise RuntimeError(
-            f"[mesh] No boolean engine available for trimesh. "
-            f"Install/configure one (e.g., manifold3d / blender / cork) to get watertight booleans."
+            "[mesh] No boolean engine available for trimesh. "
+            "Install/configure one (e.g., manifold3d / blender / cork) to get watertight booleans."
         )
 
     warnings.warn(
         "[mesh] No trimesh boolean engine available. Falling back to concatenate "
         "(NOT watertight; may self-intersect). "
         "For robust booleans, install/configure an engine such as manifold3d/blender/cork."
-    )
+, stacklevel=2)
     return trimesh.util.concatenate([tm_a, tm_b])
 
 
@@ -429,8 +430,9 @@ def _build_woven_tube(**p):
     - Helix + radial waviness (A*cos(k*theta + phase)) to create "over/under" feel
     - Optional local thickness field (gaussian around thick_z0)
     """
-    import trimesh
     import math
+
+    import trimesh
 
     R = float(p.get("R", 10.0))
     L = float(p.get("L", 60.0))
@@ -485,8 +487,9 @@ def _build_braid_tube(**p):
     - Two sets of helices (right-handed and left-handed) interlaced.
     - Good base for "high load + high deformation" when combined with density/thickness fields.
     """
-    import trimesh
     import math
+
+    import trimesh
 
     R = float(p.get("R", 10.0))
     L = float(p.get("L", 60.0))
@@ -538,8 +541,9 @@ def _build_woven_centerline(**p):
     This is the recommended "next step" for patient-specific vascular paths
     without doing full surface projection.
     """
-    import trimesh
     import math
+
+    import trimesh
 
     centerline = _as_centerline_points(p["centerline"])
     n_threads = int(p.get("n_threads", 12))
@@ -637,8 +641,9 @@ def _build_braid_centerline(**p):
       - wire_r: float or callable (s, thread_idx)->radius
       - samples, sections
     """
-    import trimesh
     import math
+
+    import trimesh
 
     centerline = _as_centerline_points(p["centerline"])
     n_threads = int(p.get("n_threads", 16))

@@ -23,7 +23,9 @@ import sys
 import tempfile
 from typing import Any
 
-from pinneapple_llm.assist import LLMAssist  # moved to pinneapple_llm, re-exported here for existing callers
+from pinneapple_llm.assist import (
+    LLMAssist,  # moved to pinneapple_llm, re-exported here for existing callers
+)
 
 from .catalog import TEMPLATES, Template
 from .context import FLUIDS, MATERIALS, PHYSICS_WORDS, QUANTITY_WORDS, ProblemContext

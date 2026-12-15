@@ -5,7 +5,7 @@ rationale (piggybacking on the Hugging Face Hub's real infrastructure
 rather than building new hosting, and why a ``ModelCard``'s
 ``validation_metrics`` are mandatory).
 """
+from .hub import from_pretrained, push_to_hub
 from .model_card import ModelCard
-from .hub import push_to_hub, from_pretrained
 
 __all__ = ["ModelCard", "push_to_hub", "from_pretrained"]

@@ -1,6 +1,6 @@
 """Fail-closed orchestration of official FormaMech qualification."""
-from pathlib import Path
 import subprocess
+from pathlib import Path
 
 
 def qualify_bundle(bundle, policy, output, *, backend="torch-fem",

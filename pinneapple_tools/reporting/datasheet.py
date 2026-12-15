@@ -37,8 +37,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Sequence
+from typing import Any
 
 __all__ = ["KPI", "Table", "Figure", "Note", "Step", "Section", "Datasheet", "find_chrome"]
 
@@ -499,7 +500,7 @@ class Datasheet:
         src = html_path or os.path.splitext(path)[0] + ".html"
         self.to_html(src)
         try:                                                    # playwright, when present
-            from playwright.sync_api import sync_playwright      # type: ignore
+            from playwright.sync_api import sync_playwright  # type: ignore
             with sync_playwright() as p:
                 b = p.chromium.launch()
                 pg = b.new_page()

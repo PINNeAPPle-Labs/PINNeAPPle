@@ -1,5 +1,6 @@
 """Temporal Fusion Transformer (Lim et al., 2021) — simplified, GPU-ready."""
 from __future__ import annotations
+
 from dataclasses import dataclass
 
 import torch

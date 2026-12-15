@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .schema import Gap, Assumption
+from .schema import Assumption, Gap
 
 
 def _dedup_by_id(gaps: list[Gap]) -> list[Gap]:

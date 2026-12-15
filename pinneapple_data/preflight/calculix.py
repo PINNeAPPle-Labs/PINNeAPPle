@@ -126,7 +126,7 @@ def check(fs: dict[str, bytes], main: str) -> Report:
     need = _needed_properties(deck, steps)
     for m in sorted(used & set(mats)):
         props = mats[m]["props"]
-        for prop, why, ev in need:
+        for prop, why, _ev in need:
             if prop not in props and not (prop == "ELASTIC" and props & {"HYPERELASTIC", "USER MATERIAL", "DEFORMATION PLASTICITY"}):
                 st = "warn" if prop == "EXPANSION" else "fail"
                 label = {"CONDUCTIVITY": "thermal conductivity", "SPECIFIC HEAT": "specific heat", "DENSITY": "density",

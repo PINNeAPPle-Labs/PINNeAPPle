@@ -69,7 +69,7 @@ class Unit:
         return self.dim == other.dim
 
     def dimension_str(self) -> str:
-        parts = [f"{n}^{e}" for n, e in zip(_DIM_NAMES, self.dim) if e]
+        parts = [f"{n}^{e}" for n, e in zip(_DIM_NAMES, self.dim, strict=False) if e]
         return "dimensionless" if not parts else "*".join(parts)
 
 
@@ -290,14 +290,14 @@ def _multiply(a: Unit, b: Unit, context: str) -> Unit:
     if (a.offset or b.offset) and not (a.dimensionless and b.dimensionless):
         if a.offset and b.offset:
             raise UnitError(f"unit '{context}': cannot multiply two temperature-offset units")
-    dim = tuple(x + y for x, y in zip(a.dim, b.dim))
+    dim = tuple(x + y for x, y in zip(a.dim, b.dim, strict=False))
     return Unit(context, dim, scale=a.scale * b.scale)
 
 
 def _divide(a: Unit, b: Unit, context: str) -> Unit:
     if b.offset:
         raise UnitError(f"unit '{context}': cannot divide by a temperature-offset unit")
-    dim = tuple(x - y for x, y in zip(a.dim, b.dim))
+    dim = tuple(x - y for x, y in zip(a.dim, b.dim, strict=False))
     return Unit(context, dim, scale=a.scale / b.scale)
 
 

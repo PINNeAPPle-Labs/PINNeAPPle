@@ -3,21 +3,18 @@ from __future__ import annotations
 
 from typing import Any
 
-from .protocol import LLMProvider, LLMMessage
-from .state import DesignState
-from .schema import Gap
+from .codegen import build_pinneapple_spec
+from .elicitation.questions import build_stage_gaps
+from .elicitation.stages import STAGES_ORDER
+from .elicitation.validators import validate_and_suggest
 from .extractor import extract_from_text
+from .knowledge.mapping import build_plan
 from .merge import merge_into_spec
 from .policy import apply_non_invention_policy
-
-from .elicitation.stages import STAGES_ORDER
-from .elicitation.questions import build_stage_gaps
-from .elicitation.validators import validate_and_suggest
-
-from .knowledge.mapping import build_plan
-from .codegen import build_pinneapple_spec
+from .protocol import LLMMessage, LLMProvider
 from .renderers.report_md import render_markdown_report
-
+from .schema import Gap
+from .state import DesignState
 
 _EMPTY = (None, "", [], {})
 

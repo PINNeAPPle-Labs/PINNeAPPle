@@ -29,7 +29,7 @@ _T90 = ((1, 6.314), (2, 2.920), (3, 2.353), (4, 2.132), (5, 2.015), (6, 1.943), 
 def t90(df):
     """Student-t 0.95 quantile (90 % two-sided interval) for ``df`` degrees of freedom (array ok)."""
     d = np.asarray(df, dtype=float)
-    xs, ys = zip(*_T90)
+    xs, ys = zip(*_T90, strict=False)
     return np.interp(d, xs, ys)
 
 
@@ -67,7 +67,11 @@ def fit_zone(ds: WearDataset, zone: str, s: int, *, win_x: float = DEFAULT_WIN_X
     active = have.copy()
     prev = np.where(have, w_s, 0.0)
     n = np.zeros(z.shape)
-    sx = np.zeros(z.shape); sy = np.zeros(z.shape); sxx = np.zeros(z.shape); sxy = np.zeros(z.shape); syy = np.zeros(z.shape)
+    sx = np.zeros(z.shape)
+    sy = np.zeros(z.shape)
+    sxx = np.zeros(z.shape)
+    sxy = np.zeros(z.shape)
+    syy = np.zeros(z.shape)
     for q in range(s, -1, -1):
         v = W[q]
         valid = np.isfinite(v)
@@ -79,8 +83,11 @@ def fit_zone(ds: WearDataset, zone: str, s: int, *, win_x: float = DEFAULT_WIN_X
         xq = x[q]
         y = z.e0 - v
         n += take
-        sx += np.where(take, xq, 0.0); sy += np.where(take, y, 0.0)
-        sxx += np.where(take, xq * xq, 0.0); sxy += np.where(take, xq * y, 0.0); syy += np.where(take, y * y, 0.0)
+        sx += np.where(take, xq, 0.0)
+        sy += np.where(take, y, 0.0)
+        sxx += np.where(take, xq * xq, 0.0)
+        sxy += np.where(take, xq * y, 0.0)
+        syy += np.where(take, y * y, 0.0)
         prev = np.where(take, v, prev)
     den = n * sxx - sx * sx
     denY = n * syy - sy * sy
@@ -106,7 +113,8 @@ def fit_zone(ds: WearDataset, zone: str, s: int, *, win_x: float = DEFAULT_WIN_X
     rem = np.where(over, 0.0, rem)
     lo = np.where(over, 0.0, lo)
     hi = np.where(over, 0.0, hi)
-    keep = lambda a: np.where(have, a, np.nan)
+    def keep(a):
+        return np.where(have, a, np.nan)
     return CellFit(keep(rem), keep(lo), keep(hi), keep(slope), r2, n.astype(int), confidence_index(n, r2))
 
 
@@ -169,7 +177,8 @@ def backtest(ds: WearDataset, **kw) -> dict:
             z = ds.spec.zone(n)
             w = ds.wear[n][s]
             if np.any(np.isfinite(w) & (w >= z.usable)):
-                actual = float(ds.x[s]); break
+                actual = float(ds.x[s])
+                break
         if actual is not None:
             break
     if actual is None:

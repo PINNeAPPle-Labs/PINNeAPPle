@@ -162,7 +162,7 @@ class WaMaModel(PhysicsWorldModel):
         for key in ref.state_dict():
             avg_sd[key] = sum(
                 w * s.state_dict()[key].float()
-                for w, s in zip(weights, specialists)
+                for w, s in zip(weights, specialists, strict=False)
             )
 
         model.load_state_dict(avg_sd)  # type: ignore[arg-type]

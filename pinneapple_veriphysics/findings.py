@@ -15,8 +15,9 @@ Findings are never "pass" because a check was absent -- an absent check is a ``"
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
-from typing import Any, Iterable, Sequence
+from typing import Any
 
 from .usecase import ValidationProfile
 

@@ -16,7 +16,8 @@ arXiv:2107.07511.
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Optional, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import torch
 from torch import Tensor
@@ -119,8 +120,8 @@ class ConformalPredictor:
             )
         self.model = model
         self.alpha = alpha
-        self._quantile: Optional[float] = None
-        self._n_cal: Optional[int] = None
+        self._quantile: float | None = None
+        self._n_cal: int | None = None
 
     # ------------------------------------------------------------------
     # Properties
@@ -201,7 +202,7 @@ class ConformalPredictor:
     @torch.no_grad()
     def predict(
         self, x: Tensor
-    ) -> Tuple[Tensor, Tensor, Tensor]:
+    ) -> tuple[Tensor, Tensor, Tensor]:
         """Return point prediction and calibrated prediction intervals.
 
         Parameters

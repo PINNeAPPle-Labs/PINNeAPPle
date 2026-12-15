@@ -22,7 +22,6 @@ from typing import Any
 
 import numpy as np
 
-
 # ---------------------------------------------------------------------------
 # Base domain
 # ---------------------------------------------------------------------------
@@ -269,7 +268,7 @@ class ChannelWithObstacleDomain2D(PhysicsDomain2D):
         ]
 
     def sdf(self, p: np.ndarray) -> np.ndarray:
-        from .sdf_shapes import sdf2d_rectangle, sdf2d_circle, sdf_difference
+        from .sdf_shapes import sdf2d_circle, sdf2d_rectangle, sdf_difference
         cx = (self.bounds_min[0] + self.bounds_max[0]) * 0.5
         cy = (self.bounds_min[1] + self.bounds_max[1]) * 0.5
         hx = (self.bounds_max[0] - self.bounds_min[0]) * 0.5
@@ -526,7 +525,7 @@ class MultiObstacleDomain2D(PhysicsDomain2D):
             )
 
     def sdf(self, p: np.ndarray) -> np.ndarray:
-        from .sdf_shapes import sdf2d_rectangle, sdf2d_circle, sdf_difference
+        from .sdf_shapes import sdf2d_circle, sdf2d_rectangle, sdf_difference
         p64 = p.astype(np.float64)
         cx = (self.bounds_min[0] + self.bounds_max[0]) * 0.5
         cy = (self.bounds_min[1] + self.bounds_max[1]) * 0.5

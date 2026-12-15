@@ -39,10 +39,10 @@ from __future__ import annotations
 
 import math
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable, Sequence
 
 import numpy as np
 import torch
@@ -51,7 +51,6 @@ import torch.nn.functional as F
 import torch.optim as optim
 
 from .report import BenchmarkReport, ModelRunResult
-
 
 # -----------------------------------------------------------------------------
 # Helpers
@@ -84,7 +83,13 @@ def _compute_metrics(pred: np.ndarray, true: np.ndarray,
                      requested: list[str]) -> dict[str, float]:
     """Compute requested metrics using MetricBundle from pinneapple_train.metrics."""
     from pinneapple_neural.trainer.metrics import (
-        MSE, MAE, RMSE, R2, RelL2, MaxError, MetricBundle,
+        MAE,
+        MSE,
+        R2,
+        RMSE,
+        MaxError,
+        MetricBundle,
+        RelL2,
     )
     _map = {
         "mse":         MSE(),
@@ -327,9 +332,12 @@ def _physics_residual(prob: _ProblemDef, model: nn.Module,
     if pid == "kovasznay_ns":
         Re = p.get("Re", 40.0)
         u_, v_, pr = u[:, 0:1], u[:, 1:2], u[:, 2:3]
-        u_x = _g(u_, 0); u_y = _g(u_, 1)
-        v_x = _g(v_, 0); v_y = _g(v_, 1)
-        p_x = _g(pr, 0); p_y = _g(pr, 1)
+        u_x = _g(u_, 0)
+        u_y = _g(u_, 1)
+        v_x = _g(v_, 0)
+        v_y = _g(v_, 1)
+        p_x = _g(pr, 0)
+        p_y = _g(pr, 1)
         cont = u_x + v_y
         mom_u = u_ * u_x + v_ * u_y + p_x - (_g(u_x, 0) + _g(u_y, 1)) / Re
         mom_v = u_ * v_x + v_ * v_y + p_y - (_g(v_x, 0) + _g(v_y, 1)) / Re
@@ -503,7 +511,7 @@ def _batch_from_geometry(geometry: Any, fields: list[str],
       - pinneapple_data STLMesh
       - any object with .sample_collocation() (returns {"x_col", "x_bc", ...})
     """
-    rng = np.random.default_rng(seed)
+    _rng = np.random.default_rng(seed)
 
     # ── pinneapple_geom.GeometrySpec → build MeshData ─────────────────────────
     try:
@@ -550,7 +558,7 @@ def _make_compiled_loss(spec: Any,
                         w_ic: float = 10.0, w_data: float = 1.0
                         ) -> Callable:
     """Return compile_problem loss for a ProblemSpec (pinneapple_pinn)."""
-    from pinneapple_physics.pinn_solver import compile_problem, LossWeights
+    from pinneapple_physics.pinn_solver import LossWeights, compile_problem
     weights = LossWeights(w_pde=w_pde, w_bc=w_bc, w_ic=w_ic, w_data=w_data)
     return compile_problem(spec, weights=weights)
 
@@ -600,8 +608,8 @@ def _make_builtin_loss(prob: _ProblemDef,
 def _build_model(name: str, in_dim: int, out_dim: int,
                  hidden: list[int]) -> nn.Module:
     """Build any physics model via ModelRegistry / PINNCatalog / Group-B catalog."""
-    from pinneapple_neural.architectures import ModelRegistry, SIREN, ModifiedMLP, HashGridMLP
-    from pinneapple_neural.architectures.pinns import VanillaPINN, PINNCatalog
+    from pinneapple_neural.architectures import SIREN, HashGridMLP, ModelRegistry, ModifiedMLP
+    from pinneapple_neural.architectures.pinns import PINNCatalog, VanillaPINN
 
     name_l = name.lower().replace("-", "_").replace(" ", "_")
     h0 = hidden[0] if hidden else 64
@@ -969,12 +977,15 @@ class PhysicsPipeline:
             vals = [r.get(key, float("nan")) for r in history]
             if any(not math.isnan(v) for v in vals):
                 ax.semilogy(ep, vals, label=key.split("_", 1)[1], lw=1.5, ls="--")
-        ax.set_xlabel("Epoch"); ax.set_ylabel("Loss")
+        ax.set_xlabel("Epoch")
+        ax.set_ylabel("Loss")
         ax.set_title(f"{prob_name} | {model_id} — Training Loss")
-        ax.legend(); ax.grid(True, alpha=0.3)
+        ax.legend()
+        ax.grid(True, alpha=0.3)
         fig.tight_layout()
         p = str(prefix) + "_loss.png"
-        fig.savefig(p, dpi=100, bbox_inches="tight"); plt.close(fig)
+        fig.savefig(p, dpi=100, bbox_inches="tight")
+        plt.close(fig)
         paths.append(p)
 
         # Prediction heatmap (2-coord problems only)
@@ -988,7 +999,8 @@ class PhysicsPipeline:
                 if c0 in ref and c1 in ref:
                     n0, n1 = len(ref[c0]), len(ref[c1])
                 else:
-                    n = int(math.sqrt(len(u_true))); n0 = n1 = n
+                    n = int(math.sqrt(len(u_true)))
+                    n0 = n1 = n
                 try:
                     shape = (n0, n1)
                     u_pg = u_pred[:np.prod(shape)].reshape(shape)
@@ -996,18 +1008,21 @@ class PhysicsPipeline:
                     arr0 = ref.get(c0, np.linspace(0, 1, n0))
                     arr1 = ref.get(c1, np.linspace(0, 1, n1))
                     fig, axes = plt.subplots(1, 3, figsize=(14, 4))
-                    kw = dict(cmap="viridis", shading="auto", aspect="auto")
+                    _kw = dict(cmap="viridis", shading="auto", aspect="auto")
                     for ax, data, title in zip(axes, [u_tg, u_pg, np.abs(u_pg - u_tg)],
                                                ["Reference", "Prediction",
-                                                f"|Error| L2={_l2_rel(u_pred, u_true):.4f}"]):
+                                                f"|Error| L2={_l2_rel(u_pred, u_true):.4f}"], strict=False):
                         cm = "Oranges" if "Error" in title else "viridis"
                         im = ax.pcolormesh(arr1, arr0, data, cmap=cm, shading="auto", aspect="auto")
-                        ax.set_title(title); plt.colorbar(im, ax=ax)
-                        ax.set_xlabel(c1); ax.set_ylabel(c0)
+                        ax.set_title(title)
+                        plt.colorbar(im, ax=ax)
+                        ax.set_xlabel(c1)
+                        ax.set_ylabel(c0)
                     fig.suptitle(f"{prob_name} | {model_id}", fontsize=11)
                     fig.tight_layout()
                     p2 = str(prefix) + "_pred.png"
-                    fig.savefig(p2, dpi=100, bbox_inches="tight"); plt.close(fig)
+                    fig.savefig(p2, dpi=100, bbox_inches="tight")
+                    plt.close(fig)
                     paths.append(p2)
                 except Exception:
                     pass
@@ -1068,7 +1083,7 @@ class PhysicsPipeline:
         print(f"    Fields   : {fields}  (in={in_dim}, out={out_dim})")
 
         # ── STEP 2 — Geometry & mesh ─────────────────────────────────────────
-        print(f"\n  Step 2/6  Geometry & mesh")
+        print("\n  Step 2/6  Geometry & mesh")
         if self.geometry is not None:
             geom_type = type(self.geometry).__name__
             print(f"    Source   : {geom_type}")
@@ -1086,7 +1101,7 @@ class PhysicsPipeline:
             print(f"    Bounds   : { {k: list(v) for k, v in dom.items()} }")
 
         # ── STEP 3 — Auto-generate losses + collocation + mesh ───────────────
-        print(f"\n  Step 3/6  Physics losses + collocation points")
+        print("\n  Step 3/6  Physics losses + collocation points")
         print(f"    Strategy : {self.collocation_points}  |  "
               f"n_col={self.n_col}  n_bc={self.n_bc}  n_ic={self.n_ic}")
 
@@ -1127,7 +1142,7 @@ class PhysicsPipeline:
         print(f"    x_col    : {batch['x_col'].shape}")
 
         # ── STEP 4 — Solver selection + synthetic data ───────────────────────
-        print(f"\n  Step 4/6  Solver selection + synthetic reference data")
+        print("\n  Step 4/6  Solver selection + synthetic reference data")
         solver_tag, solver_desc = _auto_select_solver(prob_id)
         print(f"    Solver   : {solver_tag}  —  {solver_desc}")
 
@@ -1172,11 +1187,11 @@ class PhysicsPipeline:
         resolved_metrics: list[str]
         if self.metrics == "auto":
             resolved_metrics = _auto_select_metrics(prob_id, out_dim, has_time)
-            print(f"\n  Step 6/6  Train + evaluate + export")
+            print("\n  Step 6/6  Train + evaluate + export")
             print(f"    Metrics  : {resolved_metrics}  (auto-selected)")
         else:
             resolved_metrics = self.metrics
-            print(f"\n  Step 6/6  Train + evaluate + export")
+            print("\n  Step 6/6  Train + evaluate + export")
             print(f"    Metrics  : {resolved_metrics}")
 
         print(f"    Epochs   : {self.epochs}  |  lr={self.lr}  |  seed={self.seed}")
@@ -1224,11 +1239,11 @@ class PhysicsPipeline:
                 elif prob_kind == "builtin":
                     model = base_model
                     loss_fn = _make_builtin_loss(prob_def)
-                    print(f"    physics loss: built-in autograd residual")
+                    print("    physics loss: built-in autograd residual")
                 else:
                     model = base_model
                     loss_fn = loss_fn_base
-                    print(f"    physics loss: compile_problem (preset)")
+                    print("    physics loss: compile_problem (preset)")
 
                 print(f"    params     : {n_params:,}")
 
@@ -1293,7 +1308,8 @@ class PhysicsPipeline:
             except Exception as exc:
                 elapsed = time.time() - t_start
                 print(f"    ERROR: {exc}")
-                import traceback; traceback.print_exc()
+                import traceback
+                traceback.print_exc()
                 report.model_results[model_name] = ModelRunResult(
                     model_id=model_name, n_params=0,
                     training_time_s=elapsed, metrics={},

@@ -151,7 +151,9 @@ def cgns_to_upd(path: str, *, fields: Sequence[str] | None = None, zone_index: i
     same contract ``openfoam.field_reader.openfoam_case_to_upd`` produces,
     see ``mesh_reader.MeshGeometry``)."""
     import numpy as np
+
     from pinneapple_data.physical_sample import PhysicalSample
+
     from ..openfoam.mesh_reader import MeshGeometry
 
     result = read_cgns_mesh_and_fields(path, fields=fields, zone_index=zone_index)

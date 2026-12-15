@@ -1,8 +1,8 @@
 """CLI for interactive Pinneapple Design agent."""
 from __future__ import annotations
 
-from .protocol import GeminiProvider
 from .agent import DesignAgent
+from .protocol import GeminiProvider
 
 
 def main():

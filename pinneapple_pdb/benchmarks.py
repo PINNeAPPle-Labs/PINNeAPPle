@@ -153,8 +153,8 @@ imported from, or structurally related to, the Fourier-series code path.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Dict, List, Tuple
 
 import numpy as np
 
@@ -184,14 +184,14 @@ class BenchmarkEntry:
     name: str
     description: str
     reference_source: str
-    x_vars: Tuple[str, ...]
-    y_vars: Tuple[str, ...]
+    x_vars: tuple[str, ...]
+    y_vars: tuple[str, ...]
     reference_x: np.ndarray
     reference_y: np.ndarray
     verification_note: str = ""
 
 
-_REGISTRY: Dict[str, Callable[[], BenchmarkEntry]] = {}
+_REGISTRY: dict[str, Callable[[], BenchmarkEntry]] = {}
 
 
 def register_benchmark(name: str):
@@ -227,12 +227,12 @@ def get_benchmark(name: str) -> BenchmarkEntry:
     return _REGISTRY[key]()
 
 
-def list_benchmarks() -> List[str]:
+def list_benchmarks() -> list[str]:
     """Return the sorted list of all registered benchmark dataset names."""
     return sorted(_REGISTRY.keys())
 
 
-def benchmark_catalog() -> Dict[str, BenchmarkEntry]:
+def benchmark_catalog() -> dict[str, BenchmarkEntry]:
     """Return name -> ``BenchmarkEntry`` for every registered benchmark,
     built (and independently re-verified) fresh."""
     return {key: fn() for key, fn in _REGISTRY.items()}
@@ -246,7 +246,7 @@ def benchmark_catalog() -> Dict[str, BenchmarkEntry]:
 
 def _integrate_lane_emden_profile(
     n: float, xi0: float = 1e-3, n_points: int = 200,
-) -> Tuple[np.ndarray, np.ndarray, float]:
+) -> tuple[np.ndarray, np.ndarray, float]:
     """Independently integrate theta''(xi) + (2/xi)theta'(xi) + theta^n = 0,
     theta(0)=1, theta'(0)=0, from ``xi0`` to the first zero crossing xi_1
     (the star's dimensionless surface), then densely resample the interior
@@ -486,7 +486,7 @@ def _blasius_rhs(eta: float, state: np.ndarray) -> list:
     return [fp, fpp, -0.5 * f * fpp]
 
 
-def _integrate_blasius_profile(n_points: int = 200) -> Tuple[np.ndarray, np.ndarray, float]:
+def _integrate_blasius_profile(n_points: int = 200) -> tuple[np.ndarray, np.ndarray, float]:
     """Independently solve the Blasius similarity ODE via a shooting
     method: integrate ``f'''+0.5*f*f''=0`` from ``eta=0`` (``f=f'=0``,
     unknown ``f''(0)=s``) out to ``eta=_BLASIUS_ETA_MAX``, and use
@@ -586,7 +586,7 @@ _PLANEWALL_FO_MIN = 0.2
 _PLANEWALL_FO_MAX = 2.0
 
 
-def _plane_wall_one_term_zeta1_c1(bi: float) -> Tuple[float, float]:
+def _plane_wall_one_term_zeta1_c1(bi: float) -> tuple[float, float]:
     """Independently solve for the first eigenvalue zeta_1 -- the smallest
     positive root of the transcendental eigen-condition
     ``zeta*tan(zeta) = Bi`` that governs 1D transient conduction in a
@@ -685,7 +685,7 @@ _ADVECTION_N_X = 200
 
 def _integrate_advection_1d(
     beta: float = _ADVECTION_BETA, t_final: float = _ADVECTION_T_FINAL, n_x: int = _ADVECTION_N_X,
-) -> Tuple[np.ndarray, np.ndarray, float]:
+) -> tuple[np.ndarray, np.ndarray, float]:
     """Independently evolve u_t + beta*u_x = 0 (periodic, x in (0,1)) from
     u0(x)=sin(2*pi*x) to ``t_final`` via a Fourier pseudo-spectral
     method-of-lines (exact spatial derivative via ``numpy.fft``, time
@@ -785,7 +785,7 @@ def _fisher_kpp_exact(x: np.ndarray, t: float, nu: float, rho: float) -> np.ndar
 def _integrate_diffusion_reaction_1d(
     nu: float = _FISHER_NU, rho: float = _FISHER_RHO, t_final: float = _FISHER_T_FINAL,
     domain_l: float = _FISHER_DOMAIN_L, n_x: int = _FISHER_N_X,
-) -> Tuple[np.ndarray, np.ndarray, float]:
+) -> tuple[np.ndarray, np.ndarray, float]:
     """Independently re-evolve PDEBench's actual diffusion-reaction PDE
     (``u_t = nu*u_xx + rho*u*(1-u)``, NOT the closed-form formula itself) on
     a wide truncated domain ``[-domain_l, domain_l]``, initialized from the
@@ -893,7 +893,7 @@ def _darcy_fourier_series(x: np.ndarray, y: np.ndarray, c: float, n_modes: int =
     return u
 
 
-def _darcy_finite_difference_center(c: float, n_grid: int = _DARCY_FD_N) -> Tuple[np.ndarray, float]:
+def _darcy_finite_difference_center(c: float, n_grid: int = _DARCY_FD_N) -> tuple[np.ndarray, float]:
     """Independently solve the SAME Poisson problem (``-laplacian(u)=c``,
     ``u=0`` on the unit-square boundary) via a completely different method:
     a direct 5-point-stencil finite-difference discretization assembled as

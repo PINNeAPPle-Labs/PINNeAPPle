@@ -5,12 +5,12 @@ explicit applicability predicate and an evidence state; missing checks never pas
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field, asdict
-from enum import Enum
-from hashlib import sha256
 import json
 import math
-from typing import Any, Mapping
+from dataclasses import asdict, dataclass, field
+from enum import Enum
+from hashlib import sha256
+from typing import Any
 
 
 class Status(str, Enum):
@@ -89,7 +89,7 @@ def metamorphic(name: str, stage: str, original: list[float], transformed: list[
     if not transformed:
         return Check(name, stage, Status.INCONCLUSIVE, reason="Empty transformed output")
     checks = [numeric_close(name, stage, a, b, atol=atol, rtol=rtol)
-              for a, b in zip(transformed, expected)]
+              for a, b in zip(transformed, expected, strict=False)]
     if any(c.status == Status.INCONCLUSIVE for c in checks):
         status = Status.INCONCLUSIVE
     else:

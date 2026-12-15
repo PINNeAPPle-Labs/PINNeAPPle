@@ -14,16 +14,15 @@ same number. That is the whole point of shipping the evidence file with the twin
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable, Mapping, Sequence
 
 import numpy as np
 
 from .assimilation import LatentStateTwin
 from .commission import backtest, preflight, read_readings, read_timestamp
 from .evidence import TwinEvidence
-
 from .policy import DriftMonitor, DriftPolicy, TwinMode
 from .spec import TwinSpec
 

@@ -5,12 +5,13 @@ interchangeable or that different physical units can be compared directly.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Mapping
 import math
+from collections.abc import Mapping
+from dataclasses import dataclass
 
 from pinneapple_analysis.spatial_sampling import (
-    SamplingProtocol, require_compatible,
+    SamplingProtocol,
+    require_compatible,
 )
 
 
@@ -34,7 +35,7 @@ class PhysicalField:
         ndim = len(self.protocol.reference.axes)
         if len(set(self.components)) != len(self.components):
             raise ValueError("Component names must be unique")
-        for point, values in zip(self.coordinates_m, self.values):
+        for point, values in zip(self.coordinates_m, self.values, strict=False):
             if len(point) != ndim or len(values) != len(self.components):
                 raise ValueError("Coordinate or field component shape mismatch")
             if not all(math.isfinite(v) for v in (*point, *values)):
@@ -52,8 +53,8 @@ def compare_fields(prediction: PhysicalField, reference: PhysicalField) -> dict:
         raise ValueError("Field component order differs")
     if prediction.coordinates_m != reference.coordinates_m:
         raise ValueError("Sampling coordinates differ: explicit interpolation required")
-    errors = [a - b for row_a, row_b in zip(prediction.values, reference.values)
-              for a, b in zip(row_a, row_b)]
+    errors = [a - b for row_a, row_b in zip(prediction.values, reference.values, strict=False)
+              for a, b in zip(row_a, row_b, strict=False)]
     refs = [v for row in reference.values for v in row]
     mse = sum(e * e for e in errors) / len(errors)
     norm_ref = math.sqrt(sum(v * v for v in refs))

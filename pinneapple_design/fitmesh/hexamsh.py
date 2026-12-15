@@ -1,13 +1,14 @@
 """Optional interactive HexaMSH bridge; no imports of Gmsh or HexaMSH."""
-from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+from pathlib import Path
 
 
 def import_hex_mesh(source, destination):
     """Preserve native connectivity and tags; reject non-Hex8 volume cells."""
     import meshio
+
     from .mesh_gen import quality
 
     source, destination = Path(source), Path(destination)

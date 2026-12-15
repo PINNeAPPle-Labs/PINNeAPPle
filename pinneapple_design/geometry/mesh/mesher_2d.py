@@ -7,9 +7,9 @@ Provides multiple backends for triangulating 2D domains:
 """
 from __future__ import annotations
 
-import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -28,9 +28,9 @@ class Mesh2D:
     """
     vertices: np.ndarray        # (N, 2)
     triangles: np.ndarray       # (M, 3)
-    boundary_edges: Dict[str, np.ndarray] = field(default_factory=dict)
-    boundary_points: Dict[str, List[int]] = field(default_factory=dict)
-    meta: Dict[str, Any] = field(default_factory=dict)
+    boundary_edges: dict[str, np.ndarray] = field(default_factory=dict)
+    boundary_points: dict[str, list[int]] = field(default_factory=dict)
+    meta: dict[str, Any] = field(default_factory=dict)
 
     @property
     def n_vertices(self) -> int:
@@ -67,7 +67,7 @@ class Mesh2D:
             angles.append(np.degrees(np.arccos(np.clip(cos_a, -1.0, 1.0))))
         return np.min(np.stack(angles, axis=1), axis=1)
 
-    def quality_stats(self) -> Dict[str, float]:
+    def quality_stats(self) -> dict[str, float]:
         """Summary mesh quality statistics."""
         min_angs = self.min_angles()
         areas = self.triangle_areas()
@@ -109,8 +109,8 @@ class Mesh2D:
 # ---------------------------------------------------------------------------
 
 def mesh_rectangle_structured(
-    x_range: Tuple[float, float] = (0.0, 1.0),
-    y_range: Tuple[float, float] = (0.0, 1.0),
+    x_range: tuple[float, float] = (0.0, 1.0),
+    y_range: tuple[float, float] = (0.0, 1.0),
     nx: int = 20,
     ny: int = 20,
 ) -> Mesh2D:
@@ -180,17 +180,17 @@ def mesh_rectangle_structured(
 
 def mesh_sdf_2d(
     sdf_fn: Callable[[np.ndarray], np.ndarray],
-    bounds_min: Tuple[float, float],
-    bounds_max: Tuple[float, float],
+    bounds_min: tuple[float, float],
+    bounds_max: tuple[float, float],
     *,
     mesh_size: float = 0.05,
-    mesh_size_boundary: Optional[float] = None,
+    mesh_size_boundary: float | None = None,
     boundary_n_points: int = 200,
     boundary_tol: float = 0.01,
     algorithm: int = 5,
     optimize_netgen: bool = True,
-    boundary_region_samplers: Optional[Dict[str, Callable]] = None,
-) -> Optional["Mesh2D"]:
+    boundary_region_samplers: dict[str, Callable] | None = None,
+) -> Mesh2D | None:
     """Generate a quality 2D mesh inside an SDF domain using gmsh.
 
     Points on the zero-level-set are extracted and used to define the
@@ -287,7 +287,7 @@ def mesh_sdf_2d(
 
         elem_types, elem_tags, elem_verts = gmsh.model.mesh.getElements(2, surf)
         triangles = None
-        for et, ev in zip(elem_types, elem_verts):
+        for et, ev in zip(elem_types, elem_verts, strict=False):
             if et == 2:  # triangle
                 triangles = np.array(ev, dtype=np.int32).reshape(-1, 3) - 1
 
@@ -316,9 +316,9 @@ def mesh_sdf_2d(
 def mesh_polygon_2d(
     vertices: np.ndarray,
     *,
-    mesh_size: Optional[float] = None,
-    holes: Optional[List[np.ndarray]] = None,
-) -> Optional["Mesh2D"]:
+    mesh_size: float | None = None,
+    holes: list[np.ndarray] | None = None,
+) -> Mesh2D | None:
     """Triangulate a 2D polygon using scipy.spatial.Delaunay (basic) or
     the `triangle` library (quality mesh, if available).
 
@@ -342,7 +342,7 @@ def mesh_polygon_2d(
             for h in holes:
                 ha = np.asarray(h, dtype=np.float64)
                 hole_pts.append(ha.mean(axis=0))
-                seg_h = np.array([[len(verts) + len(seg) + i, (len(verts) + len(seg) + i + 1) % len(ha) + len(verts) + len(seg)] for i in range(len(ha))])
+                _seg_h = np.array([[len(verts) + len(seg) + i, (len(verts) + len(seg) + i + 1) % len(ha) + len(verts) + len(seg)] for i in range(len(ha))])
             if hole_pts:
                 data["holes"] = np.array(hole_pts)
 
@@ -384,7 +384,7 @@ def mesh_polygon_2d(
 # Quality metrics
 # ---------------------------------------------------------------------------
 
-def mesh_quality_report(mesh: Mesh2D) -> Dict[str, Any]:
+def mesh_quality_report(mesh: Mesh2D) -> dict[str, Any]:
     """Generate a comprehensive mesh quality report."""
     min_angs = mesh.min_angles()
     areas = mesh.triangle_areas()

@@ -68,12 +68,11 @@ from typing import Any
 
 import numpy as np
 
-from ..spec import PDETermSpec, ProblemSpec
 from ..conditions import DirichletBC, InitialCondition
-from ..scales import ScaleSpec
 from ..environment_typing import CoordNames
+from ..scales import ScaleSpec
+from ..spec import PDETermSpec, ProblemSpec
 from .registry import register_preset
-
 
 # ===========================================================================
 # ORBITAL MECHANICS
@@ -678,7 +677,7 @@ def nfw_dark_matter_potential(
     coords: CoordNames = ("x", "y", "z")
     fields = ("Phi",)
 
-    source_fn = nfw_source_fn(G, rho_s, rs)
+    _source_fn = nfw_source_fn(G, rho_s, rs)
 
     pde = PDETermSpec(
         kind="poisson",

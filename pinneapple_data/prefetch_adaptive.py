@@ -1,12 +1,12 @@
 """Adaptive prefetch IterableDataset for Zarr-backed UPD stores with configurable queue control."""
 from __future__ import annotations
 
+import queue
+import threading
+import time
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Iterator, Sequence
-import threading
-import queue
-import time
 
 import torch
 from torch.utils.data import IterableDataset, get_worker_info

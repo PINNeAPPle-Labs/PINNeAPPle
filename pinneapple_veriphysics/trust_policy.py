@@ -3,10 +3,10 @@
 This policy does not perform scientific checks or authenticate evidence.
 Callers must supply evidence from a trusted verifier and enforce the result.
 """
+import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
-import re
 
 
 class Verdict(str, Enum):

@@ -39,7 +39,14 @@ def render_datasheet(comp: Compilation, spec: FormSpec | None = None, title: str
         from reportlab.lib.pagesizes import A4
         from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
         from reportlab.lib.units import mm
-        from reportlab.platypus import KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+        from reportlab.platypus import (
+            KeepTogether,
+            Paragraph,
+            SimpleDocTemplate,
+            Spacer,
+            Table,
+            TableStyle,
+        )
     except ImportError as exc:  # pragma: no cover
         raise ImportError("render_datasheet needs reportlab: pip install reportlab") from exc
     from xml.sax.saxutils import escape
@@ -79,7 +86,7 @@ def render_datasheet(comp: Compilation, spec: FormSpec | None = None, title: str
     for d in comp.gaps():
         f = spec[d.key]
         open_rows.append([P(f.label), P("missing", bold),
-                          P(f"Required; stated in no document" + (f" (usually the {f.source_hint})" if f.source_hint
+                          P("Required; stated in no document" + (f" (usually the {f.source_hint})" if f.source_hint
                                                                   else ""))])
     for d in comp.conflicts():
         alts = "; ".join(f"{c.display()} ({c.doc} p.{c.page})" for c in d.candidates)

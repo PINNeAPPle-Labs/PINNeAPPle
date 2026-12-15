@@ -6,16 +6,17 @@ design); nothing is sketched by hand.
 from __future__ import annotations
 
 import os
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt                      # noqa: E402
-import numpy as np                                   # noqa: E402
-from matplotlib.patches import Circle, Rectangle, Polygon  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+import numpy as np  # noqa: E402
+from matplotlib.patches import Circle, Rectangle  # noqa: E402
 
-from pinneapple_tools.reporting.paperkit import CAT, INK, INK2, MUTED, SEQ, DIV, savefig, setup_mpl  # noqa: E402
+from pinneapple_tools.reporting.paperkit import CAT, DIV, INK, INK2, MUTED, SEQ, setup_mpl  # noqa: E402
 
 FT = 0.3048
 
@@ -188,7 +189,7 @@ def _cuts_figure(p, study, out: str, pol: str) -> str:
     planes = list(d.keys())
     fig, axes = plt.subplots(2, 3, figsize=(9.4, 4.4), sharex=True)
     for j, kind in enumerate(("horizontal", "vertical")):
-        ax_a, ax_p, ax_x = axes[0, j], axes[1, j], None
+        ax_a, ax_p, _ax_x = axes[0, j], axes[1, j], None
         for i, z in enumerate(planes):
             c = d[z]["cuts"][kind]
             t = np.asarray(c["t"], float)
@@ -218,9 +219,10 @@ def _cuts_figure(p, study, out: str, pol: str) -> str:
 
 # --------------------------------------------------------------------------------------------------
 def _qz_map_figure(p, study, out: str) -> str:
+    from matplotlib.tri import Triangulation
+
     from pinneapple_simulation.electromagnetics.reflector.compact_range import qz_field
     from pinneapple_simulation.electromagnetics.reflector.qz import qz_metrics
-    from matplotlib.tri import Triangulation
 
     cr = p.cr(p.pols[0])
     f = qz_field(cr)

@@ -1,10 +1,9 @@
-from __future__ import annotations
-
 """Registries for tasks and backends.
 
 The arena started as an MVP with hard-coded task/backend selection.
 This module makes the system extensible while keeping simple APIs.
 """
+from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
@@ -73,5 +72,5 @@ def list_backends() -> list[str]:
 
 
 if TYPE_CHECKING:  # pragma: no cover
-    from pinneapple_tools.benchmark_suite.tasks.base import ArenaTask
     from pinneapple_tools.benchmark_suite.backends.base import Backend
+    from pinneapple_tools.benchmark_suite.tasks.base import ArenaTask

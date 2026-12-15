@@ -26,9 +26,10 @@ tell them apart. The policy therefore never silently retrains — it states the 
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Deque, Mapping, Sequence
+from typing import Any
 
 __all__ = ["TwinMode", "DriftPolicy", "DriftMonitor"]
 
@@ -78,7 +79,7 @@ class DriftMonitor:
     """
 
     policy: DriftPolicy = field(default_factory=DriftPolicy)
-    _window: Deque[bool] = field(default_factory=deque, repr=False)
+    _window: deque[bool] = field(default_factory=deque, repr=False)
     _mode: TwinMode = TwinMode.NORMAL
     _off_run: int = 0
     _alarm_run: int = 0

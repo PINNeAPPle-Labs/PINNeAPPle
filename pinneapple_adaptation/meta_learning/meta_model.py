@@ -1,9 +1,9 @@
-from __future__ import annotations
 """MetaModel — high-level wrapper for a trained meta-model.
 
 Provides a convenient interface for adaptation and prediction regardless of
 whether the underlying trainer is MAML or Reptile.
 """
+from __future__ import annotations
 
 import copy
 import logging
@@ -78,7 +78,7 @@ class MetaModel:
             physics_fn = task.get("physics_fn", physics_fn)
             data = task.get("support", data)
 
-        for step in range(n_steps):
+        for _step in range(n_steps):
             optimizer.zero_grad()
             loss = self._task_loss(adapted, physics_fn, data or {})
             if loss.requires_grad:

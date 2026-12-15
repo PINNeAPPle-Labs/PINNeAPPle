@@ -17,8 +17,6 @@ than guessing.
 """
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Tuple
-
 import numpy as np
 
 from ..report import Finding, Status
@@ -32,8 +30,8 @@ def check_geometry(ctx: ValidationContext) -> ValidatorResult:
     if not ctx.meshes:
         return not_applicable(_NAME, "artifact supplied no meshes")
 
-    findings: List[Finding] = []
-    evidence: Dict[str, dict] = {}
+    findings: list[Finding] = []
+    evidence: dict[str, dict] = {}
     any_fail = False
     any_blocked = False
 
@@ -62,8 +60,8 @@ def check_geometry(ctx: ValidationContext) -> ValidatorResult:
     )
 
 
-def _inspect(part: str, mesh, ctx: ValidationContext) -> Tuple[dict, List[Finding]]:
-    findings: List[Finding] = []
+def _inspect(part: str, mesh, ctx: ValidationContext) -> tuple[dict, list[Finding]]:
+    findings: list[Finding] = []
     try:
         vertices, faces = np.asarray(mesh[0], dtype=float), np.asarray(mesh[1])
     except Exception as exc:
@@ -131,8 +129,8 @@ def _enclosed_volume(tri: np.ndarray) -> float:
 
 
 def _compare_to_spec(part: str, vertices: np.ndarray, volume: float,
-                     geometry, ctx: ValidationContext) -> List[Finding]:
-    findings: List[Finding] = []
+                     geometry, ctx: ValidationContext) -> list[Finding]:
+    findings: list[Finding] = []
     dims = {k: q.to_si() for k, q in geometry.dimensions.items()}
     radius = _pick(dims, "outer_radius", "radius")
     if radius is None:
@@ -193,7 +191,7 @@ def _compare_to_spec(part: str, vertices: np.ndarray, volume: float,
     return findings
 
 
-def _pick(dims: Dict[str, float], *names: str) -> Optional[float]:
+def _pick(dims: dict[str, float], *names: str) -> float | None:
     for name in names:
         if name in dims:
             return float(dims[name])

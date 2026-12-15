@@ -21,7 +21,8 @@ from __future__ import annotations
 
 import json
 import string
-from typing import Callable, Dict, List, Optional, Protocol, Sequence, runtime_checkable
+from collections.abc import Callable, Sequence
+from typing import Protocol, runtime_checkable
 
 from .schema import DecisionState, PhysicsChoice
 
@@ -37,7 +38,7 @@ class ScoringBackend(Protocol):
     def score(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> Sequence[float]:
         ...
 
-    def rationale(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> List[str]:
+    def rationale(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> list[str]:
         ...
 
 
@@ -47,7 +48,7 @@ class RuleBasedBackend:
     name = "rules"
     has_label_prior = False
 
-    def __init__(self, rules: Optional[Dict[str, Callable]] = None):
+    def __init__(self, rules: dict[str, Callable] | None = None):
         if rules is None:
             from .selectors import SELECTORS
 
@@ -61,11 +62,11 @@ class RuleBasedBackend:
             raise KeyError(f"RuleBasedBackend has no rules for choice {choice.name!r}; "
                            f"known: {sorted(self.rules)}") from None
 
-    def score(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> List[float]:
+    def score(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> list[float]:
         scores, _ = self._rules_for(choice)(state, list(options))
         return [float(scores[o]) for o in options]
 
-    def rationale(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> List[str]:
+    def rationale(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> list[str]:
         return list(self._rules_for(choice)(state, list(options))[1])
 
 
@@ -96,7 +97,7 @@ class LogProbLLMBackend:
         if len(options) > len(LETTERS):
             raise ValueError(f"at most {len(LETTERS)} options")
         lines = []
-        for letter, opt in zip(LETTERS, options):
+        for letter, opt in zip(LETTERS, options, strict=False):
             desc = choice.info(opt).description
             lines.append(f"{letter}. {opt}" + (f" -- {desc}" if desc else ""))
         return self.template.format(
@@ -105,15 +106,15 @@ class LogProbLLMBackend:
             options="\n".join(lines),
         )
 
-    def score(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> List[float]:
+    def score(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> list[float]:
         prompt = self.render(state, choice, options)
         return [float(x) for x in self.logprob_fn(prompt, list(LETTERS[: len(options)]))]
 
-    def rationale(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> List[str]:
+    def rationale(self, state: DecisionState, choice: PhysicsChoice, options: Sequence[str]) -> list[str]:
         return [f"{self.name}: next-token log-probability of each option letter (no text generated)"]
 
     @classmethod
-    def from_transformers(cls, model_id: str, *, device: Optional[str] = None, **kwargs) -> "LogProbLLMBackend":
+    def from_transformers(cls, model_id: str, *, device: str | None = None, **kwargs) -> LogProbLLMBackend:
         """Build a backend on a local Hugging Face causal LM (optional dependency).
 
         One forward per prompt; the score of label ``X`` is the log-softmax of the
@@ -139,7 +140,7 @@ class LogProbLLMBackend:
                     return ids[0]
             raise ValueError(f"label {label!r} is not a single token for {model_id}")
 
-        def logprob_fn(prompt: str, labels: Sequence[str]) -> List[float]:  # pragma: no cover - needs a model
+        def logprob_fn(prompt: str, labels: Sequence[str]) -> list[float]:  # pragma: no cover - needs a model
             enc = tok(prompt, return_tensors="pt").to(model.device)
             with torch.no_grad():
                 logits = model(**enc).logits[0, -1]

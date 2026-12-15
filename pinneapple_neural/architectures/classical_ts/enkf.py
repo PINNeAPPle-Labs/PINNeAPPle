@@ -1,6 +1,8 @@
-from __future__ import annotations
 """Ensemble Kalman filter for high-dimensional state estimation."""
-from typing import Callable, Dict, Optional, Any
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
 
 import torch
 
@@ -21,7 +23,7 @@ class EnsembleKalmanFilter(ClassicalTSBase):
     """
     def __init__(
         self,
-        f: Callable[[torch.Tensor, Optional[torch.Tensor]], torch.Tensor],
+        f: Callable[[torch.Tensor, torch.Tensor | None], torch.Tensor],
         h: Callable[[torch.Tensor], torch.Tensor],
         Q: torch.Tensor,
         R: torch.Tensor,
@@ -42,8 +44,8 @@ class EnsembleKalmanFilter(ClassicalTSBase):
         self,
         y: torch.Tensor,                 # (B,T,m)
         *,
-        u: Optional[torch.Tensor] = None,
-        x0: Optional[torch.Tensor] = None,  # (B,n)
+        u: torch.Tensor | None = None,
+        x0: torch.Tensor | None = None,  # (B,n)
         return_ensembles: bool = False,
     ) -> ClassicalTSOutput:
         Bsz, T, m = y.shape
@@ -110,7 +112,7 @@ class EnsembleKalmanFilter(ClassicalTSBase):
             if return_ensembles:
                 ens_store.append(X)
 
-        extras: Dict[str, Any] = {}
+        extras: dict[str, Any] = {}
         if return_ensembles:
             extras["ensembles"] = torch.stack(ens_store, dim=1)  # (B,T,M,n)
 

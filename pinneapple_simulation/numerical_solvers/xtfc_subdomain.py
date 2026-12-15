@@ -77,7 +77,7 @@ import torch
 
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
-from .xtfc_ivp import chebyshev_gauss_lobatto, _elm_basis, _numerical_jacobian, xtfc_predict
+from .xtfc_ivp import _elm_basis, _numerical_jacobian, chebyshev_gauss_lobatto, xtfc_predict
 
 Array = np.ndarray
 

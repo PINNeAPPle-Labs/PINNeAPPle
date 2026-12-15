@@ -1,4 +1,3 @@
-from __future__ import annotations
 """
 TrainingAdvisor — automatic identification of training improvement points.
 
@@ -19,11 +18,11 @@ vanishing_grad : loss stopped decreasing and final value is very small
                  but metrics are still bad (suggests gradient saturation)
 too_few_epochs : convergence was still happening at the end of training
 """
+from __future__ import annotations
 
 import math
 from dataclasses import dataclass
 from typing import Any
-
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Data structures
@@ -163,7 +162,7 @@ class TrainingAdvisor:
         tail_std   = _safe_std(_tail(total_loss))
         rel_std    = tail_std / (abs(tail_total) + 1e-30)
 
-        head_phys = _safe_mean(_head(phys_loss))  if phys_loss  else 0.0
+        _head_phys = _safe_mean(_head(phys_loss))  if phys_loss  else 0.0
         tail_phys = _safe_mean(_tail(phys_loss))  if phys_loss  else 0.0
         tail_bc   = _safe_mean(_tail(bc_loss))    if bc_loss    else 0.0
 

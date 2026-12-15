@@ -13,8 +13,9 @@ based on the model class signature.
 from __future__ import annotations
 
 import inspect
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Dict, Mapping, Optional, Tuple, Type
+from typing import Any
 
 from .base import BaseModel
 
@@ -23,13 +24,13 @@ from .base import BaseModel
 class InstantiateReport:
     """Diagnostics about how kwargs were normalized."""
 
-    original: Dict[str, Any]
-    normalized: Dict[str, Any]
-    dropped: Dict[str, Any]
-    used_aliases: Dict[str, str]
+    original: dict[str, Any]
+    normalized: dict[str, Any]
+    dropped: dict[str, Any]
+    used_aliases: dict[str, str]
 
 
-_ALIASES: Tuple[Tuple[str, str], ...] = (
+_ALIASES: tuple[tuple[str, str], ...] = (
     # canonical <- alias
     ("in_dim", "input_dim"),
     ("in_dim", "in_channels"),
@@ -41,7 +42,7 @@ _ALIASES: Tuple[Tuple[str, str], ...] = (
 )
 
 
-def normalize_kwargs(kwargs: Mapping[str, Any]) -> Tuple[Dict[str, Any], Dict[str, str]]:
+def normalize_kwargs(kwargs: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, str]]:
     """Normalize user kwargs to a canonical set.
 
     Returns
@@ -52,7 +53,7 @@ def normalize_kwargs(kwargs: Mapping[str, Any]) -> Tuple[Dict[str, Any], Dict[st
         Map canonical_key -> alias_key that was used.
     """
     out = dict(kwargs)
-    used: Dict[str, str] = {}
+    used: dict[str, str] = {}
 
     for canonical, alias in _ALIASES:
         if canonical in out:
@@ -64,7 +65,7 @@ def normalize_kwargs(kwargs: Mapping[str, Any]) -> Tuple[Dict[str, Any], Dict[st
     return out, used
 
 
-def _adapt_canonical_to_signature(model_cls: Type[Any], kwargs: Mapping[str, Any]) -> Dict[str, Any]:
+def _adapt_canonical_to_signature(model_cls: type[Any], kwargs: Mapping[str, Any]) -> dict[str, Any]:
     """Reverse of normalize_kwargs: some model classes (e.g. FourierNeuralOperator,
     whose __init__ requires in_channels/out_channels) only accept an ALIAS name,
     never the canonical one — normalize_kwargs alone renames alias->canonical, so
@@ -85,7 +86,7 @@ def _adapt_canonical_to_signature(model_cls: Type[Any], kwargs: Mapping[str, Any
     return out
 
 
-def _adapt_size_to_signature(model_cls: Type[Any], kwargs: Mapping[str, Any]) -> Dict[str, Any]:
+def _adapt_size_to_signature(model_cls: type[Any], kwargs: Mapping[str, Any]) -> dict[str, Any]:
     """Translate the generic network size ``hidden_dim`` / ``n_layers`` into the class's own size arguments when the
     class does not take them by these names: ``width`` / ``depth`` (the benchmark MLPs), ``n_hidden`` (layer count),
     or one ``hidden`` list of layer widths (``VanillaPINN`` and its relatives). Without this, ``filter_supported_kwargs``
@@ -114,7 +115,7 @@ def _adapt_size_to_signature(model_cls: Type[Any], kwargs: Mapping[str, Any]) ->
     return out
 
 
-def filter_supported_kwargs(model_cls: Type[Any], kwargs: Mapping[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+def filter_supported_kwargs(model_cls: type[Any], kwargs: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Keep only kwargs accepted by ``model_cls.__init__``.
 
     If the constructor accepts ``**kwargs``, nothing is dropped.
@@ -127,8 +128,8 @@ def filter_supported_kwargs(model_cls: Type[Any], kwargs: Mapping[str, Any]) -> 
         return dict(kwargs), {}
 
     supported = {k for k, p in params.items() if k not in ("self",)}
-    kept: Dict[str, Any] = {}
-    dropped: Dict[str, Any] = {}
+    kept: dict[str, Any] = {}
+    dropped: dict[str, Any] = {}
     for k, v in kwargs.items():
         if k in supported:
             kept[k] = v
@@ -138,11 +139,11 @@ def filter_supported_kwargs(model_cls: Type[Any], kwargs: Mapping[str, Any]) -> 
 
 
 def instantiate(
-    model_cls: Type[BaseModel],
-    kwargs: Optional[Mapping[str, Any]] = None,
+    model_cls: type[BaseModel],
+    kwargs: Mapping[str, Any] | None = None,
     *,
     strict: bool = False,
-) -> Tuple[BaseModel, InstantiateReport]:
+) -> tuple[BaseModel, InstantiateReport]:
     """Instantiate a model class with normalized kwargs.
 
     Parameters

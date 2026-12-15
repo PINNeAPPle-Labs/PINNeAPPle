@@ -5,9 +5,9 @@ import os
 
 from ..config import ResearcherConfig
 from ..models import DiscoveryResult, RankedItem
-from ..ranking import lexical_overlap_score, freshness_score, safe_parse_iso8601, sort_ranked
-from ..sources.github_source import GithubSource
+from ..ranking import freshness_score, lexical_overlap_score, safe_parse_iso8601, sort_ranked
 from ..sources.arxiv_source import ArxivSource
+from ..sources.github_source import GithubSource
 
 # v0.2: deep-quality (README/tree/key files)
 try:

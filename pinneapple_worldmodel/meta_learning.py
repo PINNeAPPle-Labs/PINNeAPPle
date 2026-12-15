@@ -53,9 +53,9 @@ import torch
 from torch import Tensor
 from torch.utils.data import DataLoader, Subset
 
-from .model import PhysicsWorldModel, WorldModelConfig
 from .dataset import WorldModelDataset
 from .dataset_factory import DatasetCatalog
+from .model import PhysicsWorldModel, WorldModelConfig
 
 log = logging.getLogger(__name__)
 
@@ -300,7 +300,7 @@ class MetaLearner:
         loader = DataLoader(support_dataset, batch_size=min(32, len(support_dataset)),
                             shuffle=True)
 
-        for step in range(n_steps):
+        for _step in range(n_steps):
             for batch in loader:
                 batch = {k: v.to(device) if isinstance(v, Tensor) else v
                          for k, v in batch.items()}
@@ -324,7 +324,7 @@ class MetaLearner:
         task_dist: TaskDistribution,
     ) -> PhysicsWorldModel:
         cfg = self.config
-        device = torch.device(cfg.device)
+        _device = torch.device(cfg.device)
 
         for epoch in range(1, cfg.n_meta_epochs + 1):
             tasks = task_dist.sample(cfg.n_tasks_per_batch)
@@ -347,7 +347,7 @@ class MetaLearner:
                 with torch.no_grad():
                     for p_meta, p_inner in zip(
                         model.parameters(), inner.parameters()
-                    ):
+                    , strict=False):
                         p_meta.data += cfg.outer_lr * (p_inner.data - p_meta.data)
 
                 # Query loss for monitoring
@@ -413,7 +413,7 @@ class MetaLearner:
                     with torch.no_grad():
                         for p_meta, p_inner in zip(
                             model.parameters(), inner.parameters()
-                        ):
+                        , strict=False):
                             if p_meta.grad is None:
                                 p_meta.grad = torch.zeros_like(p_meta)
                             if p_inner.grad is not None:
@@ -451,7 +451,9 @@ class MetaLearner:
         """Attempt to use pinneapple_meta.MAMLTrainer or ReptileTrainer."""
         try:
             from pinneapple_adaptation.meta_learning import (  # type: ignore
-                MAMLTrainer, ReptileTrainer, PDETaskSampler,
+                MAMLTrainer,
+                PDETaskSampler,
+                ReptileTrainer,
             )
         except ImportError:
             return None
@@ -461,7 +463,7 @@ class MetaLearner:
         # Build task sampler from catalog
         datasets_by_scenario = catalog.datasets_by_scenario()
         tasks: list[Any] = []
-        for scenario, datasets in datasets_by_scenario.items():
+        for _scenario, datasets in datasets_by_scenario.items():
             for ds in datasets:
                 tasks.append(ds)
 

@@ -17,21 +17,20 @@ from __future__ import annotations
 
 import copy
 import time
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
 
 from .config import TransferConfig
 from .freeze import (
+    count_trainable,
     freeze_all_except,
     freeze_layers,
     layer_lr_groups,
     unfreeze_layers,
-    count_trainable,
 )
-
 
 # ---------------------------------------------------------------------------
 # Internal helpers

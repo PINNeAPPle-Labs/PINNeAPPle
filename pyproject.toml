@@ -711,10 +711,11 @@ ignore = ["E501"]
 # noqa on every line of every example.
 "examples/**" = ["E402"]
 # The facade's job is to re-export. ``__all__`` is the front door (45 names, see
-# docs/architecture/public_namespace.md); the other ~250 imports are still bound on the module, because
-# ``pp.cfd`` and ``pp.advanced.cfd`` have to keep answering. To ruff every one of them now looks unused -- which
-# is exactly what a re-export is.
+# docs/architecture/public_namespace.md); the other imports are still bound on the module, because ``pp.cfd`` and
+# ``pp.advanced.cfd`` have to keep answering. To the checker every one of them looks unused -- which is what a
+# re-export is. ``E402`` is the same story: an initializer sets ``__version__`` or its aliases, then imports.
 "pinneapple/__init__.py" = ["F401"]
+"**/__init__.py" = ["F401", "E402"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

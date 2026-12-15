@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import json
 import uuid
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Mapping, Optional, Tuple
+from typing import Any
 
 
 class DecisionLevel(str, Enum):
@@ -46,8 +47,8 @@ class OptionInfo:
 
     name: str
     description: str = ""
-    implementation: Optional[str] = None
-    representations: Tuple[str, ...] = ()
+    implementation: str | None = None
+    representations: tuple[str, ...] = ()
     supports_varying_geometry: bool = False
     relative_cost: int = 1  # 1 cheap .. 3 expensive (coarse, order-of-magnitude)
     source: str = ""
@@ -67,9 +68,9 @@ class PhysicsChoice:
 
     name: str
     question: str
-    options: List[str]
-    constraints: List[Any] = field(default_factory=list)
-    option_info: Dict[str, OptionInfo] = field(default_factory=dict)
+    options: list[str]
+    constraints: list[Any] = field(default_factory=list)
+    option_info: dict[str, OptionInfo] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if len(self.options) < 2:
@@ -87,10 +88,10 @@ class ExecutionResult:
     read on the next decision (e.g. ``"residual_localized"``, ``"late_time_error"``)."""
 
     status: str  # "ok" | "failed"
-    metrics: Dict[str, float] = field(default_factory=dict)
-    diagnostics: List[str] = field(default_factory=list)
-    artifacts: Dict[str, Any] = field(default_factory=dict)
-    decision_id: Optional[str] = None
+    metrics: dict[str, float] = field(default_factory=dict)
+    diagnostics: list[str] = field(default_factory=list)
+    artifacts: dict[str, Any] = field(default_factory=dict)
+    decision_id: str | None = None
 
 
 @dataclass
@@ -102,8 +103,8 @@ class Verification:
     """
 
     passed: bool
-    checks: Dict[str, bool] = field(default_factory=dict)
-    tags: List[str] = field(default_factory=list)
+    checks: dict[str, bool] = field(default_factory=dict)
+    tags: list[str] = field(default_factory=list)
     source: str = ""
     notes: str = ""
 
@@ -113,14 +114,14 @@ class Decision:
     choice: str
     question: str
     selected: str
-    probabilities: Dict[str, float]
+    probabilities: dict[str, float]
     level: DecisionLevel = DecisionLevel.L0
     requires_validation: bool = True
-    calibrated_confidence: Optional[float] = None
-    excluded: Dict[str, str] = field(default_factory=dict)
-    rationale: List[str] = field(default_factory=list)
+    calibrated_confidence: float | None = None
+    excluded: dict[str, str] = field(default_factory=dict)
+    rationale: list[str] = field(default_factory=list)
     backend: str = ""
-    diagnostics: Dict[str, Any] = field(default_factory=dict)
+    diagnostics: dict[str, Any] = field(default_factory=dict)
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
 
     def __post_init__(self) -> None:
@@ -138,16 +139,16 @@ class Decision:
         """Probability of ``selected`` under the level's distribution (not a confidence)."""
         return self.probabilities[self.selected]
 
-    def ranked(self) -> List[Tuple[str, float]]:
+    def ranked(self) -> list[tuple[str, float]]:
         return sorted(self.probabilities.items(), key=lambda kv: -kv[1])
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
         d["level"] = self.level.value
         return d
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "Decision":
+    def from_dict(cls, d: Mapping[str, Any]) -> Decision:
         return cls(**dict(d))
 
 
@@ -156,10 +157,10 @@ class Evidence:
     """One OBSERVE -> DECIDE -> EXECUTE -> VALIDATE record."""
 
     decision: Decision
-    result: Optional[ExecutionResult] = None
-    verification: Optional[Verification] = None
+    result: ExecutionResult | None = None
+    verification: Verification | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "decision": self.decision.to_dict(),
             "result": asdict(self.result) if self.result else None,
@@ -167,7 +168,7 @@ class Evidence:
         }
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any]) -> "Evidence":
+    def from_dict(cls, d: Mapping[str, Any]) -> Evidence:
         return cls(
             decision=Decision.from_dict(d["decision"]),
             result=ExecutionResult(**d["result"]) if d.get("result") else None,
@@ -179,15 +180,15 @@ class Evidence:
 class DecisionState:
     """Everything a backend may look at: the problem plus the evidence so far."""
 
-    problem: Dict[str, Any] = field(default_factory=dict)
-    previous_result: Optional[ExecutionResult] = None
-    verification: Optional[Verification] = None
-    history: Tuple[Evidence, ...] = ()
+    problem: dict[str, Any] = field(default_factory=dict)
+    previous_result: ExecutionResult | None = None
+    verification: Verification | None = None
+    history: tuple[Evidence, ...] = ()
     #: provenance of the problem facts (``adapter.AdaptedProblem.report()``): given / inferred / unknown.
-    facts: Dict[str, Any] = field(default_factory=dict)
+    facts: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def from_problem(cls, problem: Any, **kwargs: Any) -> "DecisionState":
+    def from_problem(cls, problem: Any, **kwargs: Any) -> DecisionState:
         """Adapt ``problem`` (``ProblemSpec``, free-form dict, or ``None``) and keep its provenance."""
         from .adapter import adapt_problem
 
@@ -195,7 +196,7 @@ class DecisionState:
         return cls(problem=ad.problem, facts=ad.report(), **kwargs)
 
     @classmethod
-    def coerce(cls, obj: Any) -> "DecisionState":
+    def coerce(cls, obj: Any) -> DecisionState:
         """Accept a ``DecisionState``, a ``{"problem": ..., "previous_result": ...,
         "verification": ...}`` dict, a bare problem dict, or a
         ``pinneapple_problemdesign.ProblemSpec`` (duck-typed).
@@ -221,16 +222,16 @@ class DecisionState:
             return cls.from_problem(obj)
         raise TypeError(f"cannot build a DecisionState from {type(obj).__name__}")
 
-    def tags(self) -> List[str]:
+    def tags(self) -> list[str]:
         """Diagnostic tags from the previous result and its verification."""
-        out: List[str] = []
+        out: list[str] = []
         if self.previous_result is not None:
             out += list(self.previous_result.diagnostics)
         if self.verification is not None:
             out += list(self.verification.tags)
         return out
 
-    def failed_options(self, choice: str) -> List[str]:
+    def failed_options(self, choice: str) -> list[str]:
         """Options of ``choice`` already executed whose verification failed."""
         return [
             ev.decision.selected
@@ -238,7 +239,7 @@ class DecisionState:
             if ev.decision.choice == choice and ev.verification is not None and not ev.verification.passed
         ]
 
-    def summary(self) -> Dict[str, Any]:
+    def summary(self) -> dict[str, Any]:
         """JSON-able view used in LLM prompts."""
         return {
             "problem": self.problem,
@@ -253,7 +254,7 @@ class DecisionState:
         }
 
 
-def problem_from_spec(spec: Any) -> Dict[str, Any]:
+def problem_from_spec(spec: Any) -> dict[str, Any]:
     """Map a ``pinneapple_problemdesign.ProblemSpec`` to this module's problem dict.
 
     Delegates to :func:`pinneapple_decision.adapter.adapt_problem`. Only fields

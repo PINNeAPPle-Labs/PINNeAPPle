@@ -4,8 +4,8 @@ Single source of truth — pinneapple_train.splits re-exports from here.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, Optional, Sequence
 
 import numpy as np
 
@@ -60,8 +60,8 @@ def split_indices(
     n: int,
     spec: SplitSpec,
     *,
-    group_ids: Optional[Sequence[str]] = None,
-) -> Dict[str, np.ndarray]:
+    group_ids: Sequence[str] | None = None,
+) -> dict[str, np.ndarray]:
     if n < 0:
         raise ValueError(f"n must be >= 0, got {n}")
 

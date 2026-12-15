@@ -29,7 +29,8 @@ import hashlib
 import json
 import os
 import zipfile
-from typing import Any, Callable, Dict, Iterable, Optional
+from collections.abc import Callable, Iterable
+from typing import Any
 
 
 def _sha256(path: str) -> str:
@@ -44,12 +45,12 @@ def pack_splash_archive(
     case_dir: str,
     out_path: str,
     *,
-    case_name: Optional[str] = None,
-    summary: Optional[Dict[str, Any]] = None,
+    case_name: str | None = None,
+    summary: dict[str, Any] | None = None,
     generated_by: str = "pinneapple_simulation.external_solvers.openfoam.splash_packer",
     splash_version: str = "1.0-pinneapple",
-    exclude: Optional[Callable[[str], bool]] = None,
-) -> Dict[str, Any]:
+    exclude: Callable[[str], bool] | None = None,
+) -> dict[str, Any]:
     """Zip ``case_dir`` (a finished OpenFOAM case: ``system/``,
     ``constant/``, time directories, ...) into a ``.splash`` archive at
     ``out_path``, with a ``splash-manifest.json`` listing every packed
@@ -87,7 +88,7 @@ def pack_splash_archive(
                 continue
             files.append((rel, full))
 
-    manifest: Dict[str, Any] = {
+    manifest: dict[str, Any] = {
         "format": 1,
         "splash_version": splash_version,
         "case_name": case_name or os.path.basename(os.path.normpath(case_dir)),
@@ -107,7 +108,7 @@ def pack_splash_archive(
     return manifest
 
 
-def read_splash_manifest(splash_path: str) -> Dict[str, Any]:
+def read_splash_manifest(splash_path: str) -> dict[str, Any]:
     """Read just the ``splash-manifest.json`` entry out of a ``.splash``
     archive, without extracting anything else."""
     with zipfile.ZipFile(splash_path, "r") as zf:

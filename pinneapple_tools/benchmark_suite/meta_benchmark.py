@@ -35,10 +35,10 @@ import copy
 import json
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 import torch
@@ -51,7 +51,6 @@ from pinneapple_tools.benchmark_suite.benchmark import (
     _build_mlp,
     _resolve_device,
 )
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Config & dataclasses
@@ -511,7 +510,7 @@ def _scratch_full_oracle(
     scheduler = CosineAnnealingLR(optimizer, T_max=n_steps, eta_min=1e-5)
     t0 = time.time()
     last_loss = float("nan")
-    for step in range(n_steps):
+    for _step in range(n_steps):
         optimizer.zero_grad()
         loss = _pinn_loss(model, eval_task, X_col, X_bc, Y_bc, X_ic, Y_ic,
                           cfg.weight_pde, cfg.weight_bc, cfg.weight_ic)

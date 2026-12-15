@@ -1,7 +1,8 @@
-from __future__ import annotations
 """Comparison of trained PINN models to analytical solutions and solver data."""
+from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -9,10 +10,10 @@ import numpy as np
 def compare_to_analytical(
     model,
     analytical_fn: Callable[[np.ndarray], np.ndarray],
-    coord_names: List[str],
-    domain_bounds: Dict[str, tuple],
+    coord_names: list[str],
+    domain_bounds: dict[str, tuple],
     n_points: int = 5_000,
-    field_names: Optional[List[str]] = None,
+    field_names: list[str] | None = None,
     device: str = "cpu",
 ) -> dict:
     """Compare model predictions to an analytical solution.
@@ -95,9 +96,9 @@ def compare_to_analytical(
 
 def validate_against_solver(
     model,
-    solver_data: Dict[str, Any],
-    coord_names: List[str],
-    field_names: List[str],
+    solver_data: dict[str, Any],
+    coord_names: list[str],
+    field_names: list[str],
     device: str = "cpu",
     *,
     prediction_protocol=None,

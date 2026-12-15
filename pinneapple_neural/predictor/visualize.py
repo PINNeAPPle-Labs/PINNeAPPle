@@ -233,7 +233,7 @@ def plot_loss_curve(
     else:
         fig = ax.figure
 
-    epochs = list(range(len(history)))
+    _epochs = list(range(len(history)))
     for k in keys:
         vals = [h.get(k) for h in history if h.get(k) is not None]
         if vals:
@@ -365,7 +365,7 @@ def render_visualizations(
 
     # detect dimensionality from first available inference result
     is_2d = False
-    for mid, mdata in model_results.items():
+    for _mid, mdata in model_results.items():
         res = mdata.get("inference_result")
         if res is not None and res.grid_shape is not None:
             coord_keys = list(res.coords.keys())
@@ -483,7 +483,7 @@ def plot_velocity_slice(
         raise ValueError(f"slice_axis must be 'x', 'y', or 'z', got '{slice_axis}'")
     ax_idx = axis_map[slice_axis]
 
-    coords = [x, y, z]
+    _coords = [x, y, z]
     dim_size = u.shape[ax_idx]
     if slice_idx is None:
         slice_idx = dim_size // 2

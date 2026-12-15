@@ -14,7 +14,8 @@ deployments) once it is installed.
 from __future__ import annotations
 
 try:
-    from prefect import flow as flow, task as task  # noqa: F401
+    from prefect import flow as flow  # noqa: F401
+    from prefect import task as task
     PREFECT_AVAILABLE = True
 except ImportError:
     PREFECT_AVAILABLE = False

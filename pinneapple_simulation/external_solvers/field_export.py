@@ -70,7 +70,7 @@ def export_field(field: PhysicalField, path: str | Path, *,
         if len(set(names)) != len(names):
             raise ValueError("Coordinate axes and component names must be distinct")
         records = np.empty(len(field.values), dtype=dtype)
-        for i, (point, values) in enumerate(zip(field.coordinates_m, field.values)):
+        for i, (point, values) in enumerate(zip(field.coordinates_m, field.values, strict=False)):
             records[i] = (*point, *values)
         np.save(path, records, allow_pickle=False)
     else:

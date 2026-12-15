@@ -5,9 +5,9 @@ Two paths:
 - Custom  : user supplies SymPy/string equations + BCs + ICs
 """
 from __future__ import annotations
+
 from dataclasses import dataclass, field
 from typing import Any
-
 
 # ── Domain family constants (used for model recommendations) ────────────────
 FAMILY_FLUID       = "fluid"
@@ -85,6 +85,7 @@ class ProblemDefinition:
 def load_preset(preset_name: str) -> ProblemDefinition:
     """Load a ProblemDefinition from the environment preset registry."""
     from pinneapple_physics.pde_environment import identify_pde
+
     from .problem_registry import get_problem_meta
 
     meta = get_problem_meta(preset_name)

@@ -1,11 +1,11 @@
 """Visualisation of VoxelGrid objects."""
 from __future__ import annotations
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib.figure import Figure
 
-from .style import get_cmap, make_figure, DEFAULT_CMAP
+from .style import DEFAULT_CMAP, get_cmap, make_figure
 
 
 def _to_np(t):
@@ -37,7 +37,8 @@ def plot_voxel_slice(
         im = ax.imshow(data.T, origin="lower", cmap=get_cmap(cmap), aspect="equal")
         fig.colorbar(im, ax=ax, label="value")
         ax.set_title(title or "VoxelGrid 2-D")
-        ax.set_xlabel("voxel i"); ax.set_ylabel("voxel j")
+        ax.set_xlabel("voxel i")
+        ax.set_ylabel("voxel j")
         if show:
             plt.show()
         return fig
@@ -51,7 +52,8 @@ def plot_voxel_slice(
     fig, ax = make_figure(figsize=(7, 6))
     im = ax.imshow(slice_data.T, origin="lower", cmap=get_cmap(cmap), aspect="equal")
     fig.colorbar(im, ax=ax, label="value")
-    ax.set_xlabel(remaining[0]); ax.set_ylabel(remaining[1])
+    ax.set_xlabel(remaining[0])
+    ax.set_ylabel(remaining[1])
     ax.set_title(title or f"VoxelGrid slice  {axis}={mid}")
     if show:
         plt.show()
@@ -96,7 +98,9 @@ def plot_voxel_3d(
     sc = ax.scatter(xyz[:, 0], xyz[:, 1], xyz[:, 2],
                     c=values, cmap=get_cmap(cmap), s=3, alpha=alpha)
     fig.colorbar(sc, ax=ax, shrink=0.5, label="value")
-    ax.set_xlabel("x"); ax.set_ylabel("y"); ax.set_zlabel("z")
+    ax.set_xlabel("x")
+    ax.set_ylabel("y")
+    ax.set_zlabel("z")
     ax.set_title(f"{title}  |  {ijk.shape[0]} voxels")
     if show:
         plt.show()

@@ -92,8 +92,9 @@ from __future__ import annotations
 
 import logging
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any
 
 import numpy as np
 
@@ -106,7 +107,7 @@ except ImportError:  # pragma: no cover - SciPy is a repo-wide dependency,
     _SCIPY_AVAILABLE = False  # but this module stays usable without it.
 
 
-DEGRADATION_MODELS: Tuple[str, ...] = ("linear", "exponential")
+DEGRADATION_MODELS: tuple[str, ...] = ("linear", "exponential")
 
 
 # ---------------------------------------------------------------------------
@@ -213,10 +214,10 @@ class HealthIndicatorHistory:
     @classmethod
     def from_arrays(
         cls,
-        timestamps: Union[Sequence[float], np.ndarray],
-        values: Union[Sequence[float], np.ndarray],
+        timestamps: Sequence[float] | np.ndarray,
+        values: Sequence[float] | np.ndarray,
         source: str = "custom",
-    ) -> "HealthIndicatorHistory":
+    ) -> HealthIndicatorHistory:
         return cls(timestamps=np.asarray(timestamps, dtype=np.float64),
                     values=np.asarray(values, dtype=np.float64),
                     source=source)
@@ -226,11 +227,11 @@ class HealthIndicatorHistory:
         cls,
         twin: Any,
         *,
-        detector: Optional[str] = None,
-        sensor_id: Optional[str] = None,
-        field_name: Optional[str] = None,
-        n: Optional[int] = None,
-    ) -> "HealthIndicatorHistory":
+        detector: str | None = None,
+        sensor_id: str | None = None,
+        field_name: str | None = None,
+        n: int | None = None,
+    ) -> HealthIndicatorHistory:
         """Build a health-indicator series from a live `DigitalTwin`.
 
         Pulls `AnomalyEvent`s from `twin.anomaly_monitor.all_events` (the
@@ -324,7 +325,7 @@ class RULEstimate:
     """
 
     estimated_rul: float
-    rul_confidence_interval: Tuple[float, float]
+    rul_confidence_interval: tuple[float, float]
     failure_time_estimate: float
     degradation_model_used: str
     fit_quality: float
@@ -334,11 +335,11 @@ class RULEstimate:
     failure_threshold: float
     confidence_level: float
     n_points: int
-    trend_params: Dict[str, float] = field(default_factory=dict)
-    reliability_reasons: List[str] = field(default_factory=list)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    trend_params: dict[str, float] = field(default_factory=dict)
+    reliability_reasons: list[str] = field(default_factory=list)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "estimated_rul": self.estimated_rul,
             "rul_confidence_interval": self.rul_confidence_interval,
@@ -361,7 +362,7 @@ class RULEstimate:
 # Core estimation
 # ---------------------------------------------------------------------------
 
-def _ols_line(t: np.ndarray, y: np.ndarray) -> Tuple[float, float, np.ndarray, float, float]:
+def _ols_line(t: np.ndarray, y: np.ndarray) -> tuple[float, float, np.ndarray, float, float]:
     """Fit y = a + b*t by OLS.
 
     Returns (a, b, cov_ab (2x2), r2, sse) where cov_ab is the covariance
@@ -401,13 +402,13 @@ def _ols_line(t: np.ndarray, y: np.ndarray) -> Tuple[float, float, np.ndarray, f
 
 
 def estimate_rul(
-    health_indicator_series: Union[Sequence[float], np.ndarray, HealthIndicatorHistory],
-    timestamps: Optional[Union[Sequence[float], np.ndarray]] = None,
-    failure_threshold: Optional[float] = None,
+    health_indicator_series: Sequence[float] | np.ndarray | HealthIndicatorHistory,
+    timestamps: Sequence[float] | np.ndarray | None = None,
+    failure_threshold: float | None = None,
     model: str = "linear",
     confidence_level: float = 0.90,
     *,
-    current_time: Optional[float] = None,
+    current_time: float | None = None,
     min_points: int = 4,
     r2_reliable_threshold: float = 0.7,
 ) -> RULEstimate:
@@ -478,7 +479,7 @@ def estimate_rul(
     if current_time is None:
         current_time = float(t[-1])
 
-    reasons: List[str] = []
+    reasons: list[str] = []
 
     # --- fit in (possibly log-transformed) space -------------------------
     if model == "exponential":
@@ -582,10 +583,10 @@ def estimate_rul_from_twin(
     twin: Any,
     failure_threshold: float,
     *,
-    detector: Optional[str] = None,
-    sensor_id: Optional[str] = None,
-    field_name: Optional[str] = None,
-    n: Optional[int] = None,
+    detector: str | None = None,
+    sensor_id: str | None = None,
+    field_name: str | None = None,
+    n: int | None = None,
     model: str = "linear",
     confidence_level: float = 0.90,
     **kwargs: Any,

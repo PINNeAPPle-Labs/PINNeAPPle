@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .model import CellBlock, ELEMENTS, Mesh
+from .model import ELEMENTS, CellBlock, Mesh
 
 # Abaqus/CalculiX element families -> VTK type (corner-first ordering is the same for all of these)
 _ETYPES = [

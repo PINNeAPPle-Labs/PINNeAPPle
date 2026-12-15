@@ -1,12 +1,10 @@
 """Barycentric sampling and interpolation on triangles."""
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import numpy as np
 
 
-def sample_barycentric_uv(n: int, rng: Optional[np.random.Generator] = None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def sample_barycentric_uv(n: int, rng: np.random.Generator | None = None) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """
     Sample barycentric weights (w0, w1, w2) uniformly over a triangle.
 
@@ -33,7 +31,7 @@ def sample_points_on_triangles(
     tri_v1: np.ndarray,
     tri_v2: np.ndarray,
     n: int,
-    rng: Optional[np.random.Generator] = None,
+    rng: np.random.Generator | None = None,
 ) -> np.ndarray:
     """
     Sample n points uniformly on a single triangle defined by (v0,v1,v2).

@@ -14,8 +14,6 @@ highly concave/branching shape may need per-component ordering -- see
 """
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
-
 import numpy as np
 
 
@@ -32,7 +30,7 @@ def _binary_erode(mask: np.ndarray) -> np.ndarray:
 
 def extract_boundary_points(
     image: np.ndarray,
-    threshold: Optional[float] = None,
+    threshold: float | None = None,
     units_per_pixel: float = 1.0,
     ordered: bool = True,
 ) -> np.ndarray:
@@ -99,7 +97,7 @@ def _order_by_nearest_neighbor(points: np.ndarray) -> np.ndarray:
     return np.stack(ordered, axis=0)
 
 
-def estimate_bounding_circle(points: np.ndarray) -> Tuple[float, float, float]:
+def estimate_bounding_circle(points: np.ndarray) -> tuple[float, float, float]:
     """Least-squares circle fit (algebraic Kasa method) to a boundary
     point cloud -- a quick, standard way to validate/characterize a
     roughly-circular extracted boundary (e.g. a pipe or shaft

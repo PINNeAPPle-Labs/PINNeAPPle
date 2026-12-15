@@ -6,7 +6,6 @@ from dataclasses import dataclass
 import torch
 from torch.utils.data import Dataset
 
-
 # ── Quantum state representation ──────────────────────────────────────────────
 
 @dataclass

@@ -155,6 +155,7 @@ def _from_checkpoint(target, p: Path) -> LoadedModel:
 def _from_hub(target) -> LoadedModel:
     try:
         import torch
+
         from pinneapple_hub import from_pretrained
     except ImportError as e:
         raise ModelLoadError("hub models need torch and huggingface_hub (pip install 'pinneapple[hub]')") from e

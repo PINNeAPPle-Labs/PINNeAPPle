@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Stage 1 — Scenario Generator.
 
 Parses a user prompt (JSON dict or natural-language string) into a fully
@@ -24,8 +23,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from .scenario import PhysicsScenario, BUILTIN_SCENARIOS
-
+from .scenario import BUILTIN_SCENARIOS, PhysicsScenario
 
 # ---------------------------------------------------------------------------
 # ScenarioSpec — enriched scenario with geometry & BC metadata

@@ -1,7 +1,8 @@
-from __future__ import annotations
 """Variational PINN with weak form and finite element discretization."""
+from __future__ import annotations
 
-from typing import Any, Dict, Optional, Callable, List, Tuple, Union
+from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -25,9 +26,9 @@ def _act(name: str) -> nn.Module:
 
 
 def pinn_factory_adapter(
-    loss_fn: Callable[[nn.Module, Dict[str, Any]], Tuple[torch.Tensor, Dict[str, float]]]
-) -> Callable[[nn.Module, Dict[str, Any]], Tuple[torch.Tensor, Dict[str, float]]]:
-    def physics_fn(model: nn.Module, physics_data: Dict[str, Any], **kwargs):
+    loss_fn: Callable[[nn.Module, dict[str, Any]], tuple[torch.Tensor, dict[str, float]]]
+) -> Callable[[nn.Module, dict[str, Any]], tuple[torch.Tensor, dict[str, float]]]:
+    def physics_fn(model: nn.Module, physics_data: dict[str, Any], **kwargs):
         return loss_fn(model, physics_data)
 
     return physics_fn
@@ -38,11 +39,11 @@ class VPINN(PINNBase):
         self,
         in_dim: int,
         out_dim: int,
-        hidden: Tuple[int, ...] = (128, 128, 128),
+        hidden: tuple[int, ...] = (128, 128, 128),
         activation: str = "tanh",
         *,
-        inverse_params_names: Optional[List[str]] = None,
-        initial_guesses: Optional[Dict[str, float]] = None,
+        inverse_params_names: list[str] | None = None,
+        initial_guesses: dict[str, float] | None = None,
         dtype: torch.dtype = torch.float32,
     ):
         super().__init__()
@@ -52,7 +53,7 @@ class VPINN(PINNBase):
 
         act = _act(activation)
         dims = [self.in_dim, *list(hidden), self.out_dim]
-        layers: List[nn.Module] = []
+        layers: list[nn.Module] = []
         for i in range(len(dims) - 1):
             layers.append(nn.Linear(dims[i], dims[i + 1]))
             if i < len(dims) - 2:
@@ -66,7 +67,7 @@ class VPINN(PINNBase):
                 init = float(initial_guesses.get(name, 0.1))
                 self.inverse_params[name] = nn.Parameter(torch.tensor(init, dtype=dtype))
 
-    def _pack_inputs(self, *inputs: torch.Tensor, x: Optional[torch.Tensor]) -> torch.Tensor:
+    def _pack_inputs(self, *inputs: torch.Tensor, x: torch.Tensor | None) -> torch.Tensor:
         if x is not None:
             return x
         if len(inputs) == 0:
@@ -76,19 +77,19 @@ class VPINN(PINNBase):
     def forward(
         self,
         *inputs: torch.Tensor,
-        physics_fn: Optional[Callable[..., Any]] = None,
-        physics_data: Optional[Dict[str, Any]] = None,
-        weak_fn: Optional[Callable[..., Any]] = None,
-        weak_data: Optional[Dict[str, Any]] = None,
-        x: Optional[torch.Tensor] = None,
+        physics_fn: Callable[..., Any] | None = None,
+        physics_data: dict[str, Any] | None = None,
+        weak_fn: Callable[..., Any] | None = None,
+        weak_data: dict[str, Any] | None = None,
+        x: torch.Tensor | None = None,
         **kwargs,
     ) -> PINNOutput:
         x_full = self._pack_inputs(*inputs, x=x)
         y = self.net(x_full)
 
         total0 = (y.sum() * 0.0)
-        losses: Dict[str, torch.Tensor] = {"total": total0}
-        extras: Dict[str, Any] = {}
+        losses: dict[str, torch.Tensor] = {"total": total0}
+        extras: dict[str, Any] = {}
 
         if physics_fn is None and weak_fn is not None:
             physics_fn = weak_fn

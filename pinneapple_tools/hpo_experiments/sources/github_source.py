@@ -1,8 +1,8 @@
 """GitHub API source for repository search."""
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Sequence
 
 try:
     import requests
@@ -18,9 +18,9 @@ class GithubRepo:
     description: str
     stars: int
     forks: int
-    language: Optional[str]
+    language: str | None
     updated_at: str
-    license: Optional[str]
+    license: str | None
 
 
 class GithubSource:
@@ -29,10 +29,10 @@ class GithubSource:
     Token optional but recommended (GITHUB_TOKEN).
     """
 
-    def __init__(self, token: Optional[str] = None):
+    def __init__(self, token: str | None = None):
         self.token = token
 
-    def _headers(self) -> Dict[str, str]:
+    def _headers(self) -> dict[str, str]:
         h = {"Accept": "application/vnd.github+json"}
         if self.token:
             h["Authorization"] = f"Bearer {self.token}"
@@ -44,9 +44,9 @@ class GithubSource:
         *,
         k: int = 10,
         min_stars: int = 0,
-        languages: Optional[Sequence[str]] = None,
+        languages: Sequence[str] | None = None,
         timeout_s: int = 30,
-    ) -> List[GithubRepo]:
+    ) -> list[GithubRepo]:
         if requests is None:
             raise RuntimeError("GithubSource requires 'requests'. Install: pip install -e \".[research]\"")
 
@@ -65,7 +65,7 @@ class GithubSource:
         r.raise_for_status()
         data = r.json()
 
-        out: List[GithubRepo] = []
+        out: list[GithubRepo] = []
         for it in data.get("items", []):
             lic = it.get("license") or {}
             out.append(

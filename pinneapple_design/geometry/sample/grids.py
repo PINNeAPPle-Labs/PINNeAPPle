@@ -1,8 +1,6 @@
 """Uniform and Latin hypercube sampling in axis-aligned boxes."""
 from __future__ import annotations
 
-from typing import Optional, Tuple
-
 import numpy as np
 
 
@@ -10,7 +8,7 @@ def sample_uniform_box(
     bounds_min: np.ndarray,
     bounds_max: np.ndarray,
     n: int,
-    rng: Optional[np.random.Generator] = None,
+    rng: np.random.Generator | None = None,
 ) -> np.ndarray:
     """
     Uniform random samples inside an axis-aligned bounding box.
@@ -31,7 +29,7 @@ def sample_latin_hypercube_box(
     bounds_min: np.ndarray,
     bounds_max: np.ndarray,
     n: int,
-    rng: Optional[np.random.Generator] = None,
+    rng: np.random.Generator | None = None,
 ) -> np.ndarray:
     """
     Latin Hypercube Sampling (LHS) in an axis-aligned box.

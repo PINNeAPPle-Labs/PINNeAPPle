@@ -8,8 +8,8 @@ from __future__ import annotations
 import json
 import math
 import re
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Callable, Mapping
 
 _METRIC = re.compile(r"^[a-zA-Z][a-zA-Z0-9_.:-]{0,127}$")
 

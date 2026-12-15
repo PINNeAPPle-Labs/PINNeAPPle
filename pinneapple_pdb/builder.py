@@ -2,19 +2,26 @@
 
 from __future__ import annotations
 
-import json
 import hashlib
-from dataclasses import dataclass, field, asdict
+import json
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import xarray as xr
 
+from .derived import DerivedSpec, apply_derived
+from .shard import (
+    ShardSpec,
+    iter_tiles,
+    iter_time_windows,
+    regime_tags_for,
+    subset_tile,
+    subset_time,
+)
 from .templates import schema_templates
 from .validate import ValidationSpec, standardize_dims, validate_dataset
-from .derived import DerivedSpec, apply_derived
-from .shard import ShardSpec, iter_time_windows, subset_time, iter_tiles, subset_tile, regime_tags_for
 
 # Default packs
 VARIABLE_PACKS: dict[str, list[str]] = {
@@ -81,7 +88,8 @@ def _temporal(time_start: str | None, time_end: str | None) -> tuple[str, str] |
 
 def _match(names: list[str], patterns: list[str]) -> list[str]:
     """Match names against patterns (glob or re:... prefix); returns sorted list of matches."""
-    import re, fnmatch
+    import fnmatch
+    import re
     out = set()
     for pat in patterns or []:
         pat = (pat or "").strip()
@@ -108,10 +116,12 @@ def _resolve_packs(packs: list[str], available: list[str], packs_dict: dict[str,
     for p in packs or []:
         want += packs_dict.get(p, [])
     want = [v for v in want if v in available]
-    seen=set(); out=[]
+    seen=set()
+    out=[]
     for v in want:
         if v not in seen:
-            out.append(v); seen.add(v)
+            out.append(v)
+            seen.add(v)
     return out
 
 
@@ -222,9 +232,12 @@ class PhysicalDatasetBuilder:
         import earthaccess
         self.login(True)
         kw: dict[str, Any] = {}
-        if keyword: kw["keyword"] = keyword
-        if provider: kw["provider"] = provider
-        if short_name: kw["short_name"] = short_name
+        if keyword:
+            kw["keyword"] = keyword
+        if provider:
+            kw["provider"] = provider
+        if short_name:
+            kw["short_name"] = short_name
         items = earthaccess.search_datasets(**kw)[:limit]
         out = []
         for it in items:
@@ -431,15 +444,20 @@ class PhysicalDatasetBuilder:
 
         # Try earthaccess first
         kw: dict[str, Any] = {}
-        if self.hub.provider: kw["provider"] = self.hub.provider
-        if self.hub.short_name: kw["short_name"] = self.hub.short_name
-        if self.hub.keyword and not self.hub.short_name: kw["keyword"] = self.hub.keyword
-        if temporal: kw["temporal"] = temporal
+        if self.hub.provider:
+            kw["provider"] = self.hub.provider
+        if self.hub.short_name:
+            kw["short_name"] = self.hub.short_name
+        if self.hub.keyword and not self.hub.short_name:
+            kw["keyword"] = self.hub.keyword
+        if temporal:
+            kw["temporal"] = temporal
 
         bbox_error = None
         if bbox:
             try:
-                kw_bbox = dict(kw); kw_bbox["bounding_box"] = bbox
+                kw_bbox = dict(kw)
+                kw_bbox["bounding_box"] = bbox
                 granules = earthaccess.search_data(**kw_bbox)
                 return granules[:max_granules], {"used": "earthaccess+bbox"}
             except Exception as e:
@@ -453,9 +471,12 @@ class PhysicalDatasetBuilder:
 
         # Fallback python-cmr
         q = GranuleQuery()
-        if self.hub.provider: q.provider(self.hub.provider)
-        if self.hub.short_name: q.short_name(self.hub.short_name)
-        if temporal: q.temporal(temporal[0], temporal[1])
+        if self.hub.provider:
+            q.provider(self.hub.provider)
+        if self.hub.short_name:
+            q.short_name(self.hub.short_name)
+        if temporal:
+            q.temporal(temporal[0], temporal[1])
         if bbox:
             w,s,e2,n = bbox
             q.bounding_box(w,s,e2,n)

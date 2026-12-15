@@ -22,8 +22,9 @@ import math
 import re
 import shutil
 import unicodedata
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 __all__ = ["Card", "card", "describe", "format_card", "snippet", "search", "catalogue", "domains"]
 
@@ -32,7 +33,7 @@ __all__ = ["Card", "card", "describe", "format_card", "snippet", "search", "cata
 # Curated half: one line per preset, and the tags a person would search with.
 # Keys are preset names; the value is (domain, description, tags).
 # ---------------------------------------------------------------------------
-_CURATED: Dict[str, Tuple[str, str, Tuple[str, ...]]] = {
+_CURATED: dict[str, tuple[str, str, tuple[str, ...]]] = {
     # --- academic PDEs -----------------------------------------------------
     "burgers_1d": ("fluid", "1-D Burgers equation: a decaying shock, the smallest test of a PINN.", ("shock", "advection", "viscous", "nonlinear")),
     "poisson_2d": ("academic", "2-D Poisson with a manufactured solution: the first elliptic solve.", ("elliptic", "manufactured", "laplace")),
@@ -114,7 +115,7 @@ _CURATED: Dict[str, Tuple[str, str, Tuple[str, ...]]] = {
 }
 
 # Domain synonyms so a description written by a person, in either language, reaches the right models.
-_ALIASES: Dict[str, Tuple[str, ...]] = {
+_ALIASES: dict[str, tuple[str, ...]] = {
     "heat": ("calor", "temperatura", "aquecimento", "resfriamento", "termico", "termica", "conducao", "conveccao"),
     "flow": ("escoamento", "fluido", "fluidos", "vazao", "cfd", "aerodinamica", "hidrodinamica"),
     "pressure": ("pressao", "queda de pressao"),
@@ -143,7 +144,7 @@ _ALIASES: Dict[str, Tuple[str, ...]] = {
 
 # Domain words: when one appears in the query, every preset of that domain gets a boost. This is
 # what stops "flow past a cylinder" from landing on a thick-walled cylinder because of one noun.
-_DOMAIN_WORDS: Dict[str, Tuple[str, ...]] = {
+_DOMAIN_WORDS: dict[str, tuple[str, ...]] = {
     "fluid": ("flow", "escoamento", "fluido", "cfd", "navier", "turbulence", "turbulencia", "wake",
               "esteira", "incompressible", "airflow", "aerodinamica"),
     "thermal": ("heat", "calor", "temperature", "temperatura", "thermal", "termico", "cooling",
@@ -206,13 +207,13 @@ def _norm(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 
 
-def _tokens(text: str) -> List[str]:
+def _tokens(text: str) -> list[str]:
     return [t for t in _norm(text).split() if t and t not in _STOPWORDS and len(t) > 2]
 
 
-def _expand(tokens: Sequence[str]) -> Dict[str, float]:
+def _expand(tokens: Sequence[str]) -> dict[str, float]:
     """Token → weight, with the aliases added: a Portuguese word scores the English tag it maps to."""
-    weights: Dict[str, float] = {}
+    weights: dict[str, float] = {}
     for t in tokens:
         weights[t] = max(weights.get(t, 0.0), 1.0)
     for english, aliases in _ALIASES.items():
@@ -230,24 +231,24 @@ class Card:
     name: str
     domain: str
     description: str
-    tags: Tuple[str, ...]
-    coordinates: Tuple[str, ...] = ()
-    fields: Tuple[str, ...] = ()
+    tags: tuple[str, ...]
+    coordinates: tuple[str, ...] = ()
+    fields: tuple[str, ...] = ()
     spatial_dim: int = 0
     transient: bool = False
-    domain_bounds: Dict[str, Tuple[float, float]] = field(default_factory=dict)
-    conditions: Tuple[str, ...] = ()
+    domain_bounds: dict[str, tuple[float, float]] = field(default_factory=dict)
+    conditions: tuple[str, ...] = ()
     solver: str = ""
     method: str = "pinn"
     snippet: str = ""
-    related: Tuple[str, ...] = ()
+    related: tuple[str, ...] = ()
     available: bool = True
     error: str = ""
     requires: str = ""
     fallback: str = ""
     geometry: str = ""
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) -> dict[str, Any]:
         return {
             "name": self.name, "domain": self.domain, "description": self.description,
             "tags": list(self.tags), "coordinates": list(self.coordinates), "fields": list(self.fields),
@@ -300,13 +301,13 @@ def needs_geometry_tags(name: str) -> bool:
     return any(str(getattr(c, "selector_type", "")) == "tag" for c in conditions)
 
 
-def tag_names(name: str) -> Tuple[str, ...]:
+def tag_names(name: str) -> tuple[str, ...]:
     """The geometry tags a preset's conditions refer to, for the message that asks for them."""
     try:
         conditions = getattr(_spec(name), "conditions", ()) or ()
     except Exception:
         return ()
-    tags: List[str] = []
+    tags: list[str] = []
     for c in conditions:
         selector = getattr(c, "selector", None)
         if isinstance(selector, dict) and selector.get("tag"):
@@ -345,12 +346,12 @@ def trainable(name: str) -> bool:
 #: the preset really runs here instead of predicting it. External solvers are never started here.
 _CHEAP_SOLVERS = frozenset({"fdm", "scipy", "spectral", "analytical", "analytic", ""})
 
-_RUNNABLE: Dict[str, Tuple[bool, str]] = {}
+_RUNNABLE: dict[str, tuple[bool, str]] = {}
 #: The method that actually produced a field for this preset here, once probed.
-_PROBED_METHOD: Dict[str, str] = {}
+_PROBED_METHOD: dict[str, str] = {}
 
 
-def probe(name: str) -> Tuple[bool, str]:
+def probe(name: str) -> tuple[bool, str]:
     """Try the cheapest method for this preset once and report whether it worked, with the reason.
 
     Cached per process. Only pure-library solvers are attempted: an OpenFOAM or FEniCS campaign is
@@ -435,7 +436,7 @@ def working_method(name: str) -> str:
 
 #: What an external reference solver needs before it can run. A solver missing from this table is
 #: assumed to be pure Python inside the library.
-_SOLVER_REQUIREMENTS: Dict[str, Tuple[Tuple[str, ...], str, str]] = {
+_SOLVER_REQUIREMENTS: dict[str, tuple[tuple[str, ...], str, str]] = {
     # solver name: (probes, what to install, the sentence a user reads). A probe is a module to
     # import, or "bin:<program>" for an executable on PATH. Any one probe being present is enough.
     "fenics": (("dolfin", "dolfinx"), 'pip install "pinneapple[fenics]"',
@@ -493,7 +494,7 @@ def _solver_of(name: str) -> str:
         return ""
 
 
-def snippet(name: str, method: Optional[str] = None, *, train: bool = False) -> str:
+def snippet(name: str, method: str | None = None, *, train: bool = False) -> str:
     """The smallest correct program for one preset. Runs as printed: no placeholders to fill in.
 
     Two things the program never does: pretend a method this machine cannot run will work, and fail
@@ -502,8 +503,8 @@ def snippet(name: str, method: Optional[str] = None, *, train: bool = False) -> 
     user has to supply (a geometry with named tags), the program says what, before it runs.
     """
     method = method or best_method(name)
-    coords: Tuple[str, ...] = ()
-    bounds: Dict[str, Tuple[float, float]] = {}
+    coords: tuple[str, ...] = ()
+    bounds: dict[str, tuple[float, float]] = {}
     try:
         spec = _spec(name)
         coords = tuple(getattr(spec, "coords", ()) or ())
@@ -655,7 +656,7 @@ def card(name: str, *, with_related: bool = True, check: bool = True) -> Card:
     )
 
 
-def _related(name: str, tags: Sequence[str], domain: str, k: int = 3) -> Tuple[str, ...]:
+def _related(name: str, tags: Sequence[str], domain: str, k: int = 3) -> tuple[str, ...]:
     scored = []
     for other, (o_domain, _d, o_tags) in _CURATED.items():
         if other == name:
@@ -667,12 +668,12 @@ def _related(name: str, tags: Sequence[str], domain: str, k: int = 3) -> Tuple[s
     return tuple(n for _, n in scored[:k])
 
 
-def describe(name: str) -> Dict[str, Any]:
+def describe(name: str) -> dict[str, Any]:
     """``card(name)`` as a JSON-friendly dict."""
     return card(name).as_dict()
 
 
-def catalogue() -> List[Card]:
+def catalogue() -> list[Card]:
     """Every registered preset as a card, sorted by domain then name."""
     from pinneapple_physics.pde_environment import list_presets
 
@@ -685,9 +686,9 @@ def catalogue() -> List[Card]:
     return sorted(out, key=lambda c: (c.domain, c.name))
 
 
-def domains() -> Dict[str, List[str]]:
+def domains() -> dict[str, list[str]]:
     """Preset names grouped by domain, for a menu that fits on one screen."""
-    out: Dict[str, List[str]] = {}
+    out: dict[str, list[str]] = {}
     for c in catalogue():
         out.setdefault(c.domain or "general", []).append(c.name)
     return dict(sorted(out.items()))
@@ -727,9 +728,9 @@ def format_card(c: Card, width: int = 78) -> str:
     return "\n".join(out)
 
 
-def _idf() -> Dict[str, float]:
+def _idf() -> dict[str, float]:
     """Inverse document frequency over the curated catalogue: a rare word says more than a common one."""
-    df: Dict[str, int] = {}
+    df: dict[str, int] = {}
     for name, (domain, description, tags) in _CURATED.items():
         seen = set(_tokens(" ".join([name.replace("_", " "), description, " ".join(tags), domain])))
         for t in seen:
@@ -738,17 +739,17 @@ def _idf() -> Dict[str, float]:
     return {t: 1.0 + math.log(n / c) for t, c in df.items()}
 
 
-_IDF_CACHE: Optional[Dict[str, float]] = None
+_IDF_CACHE: dict[str, float] | None = None
 
 
-def _idf_cached() -> Dict[str, float]:
+def _idf_cached() -> dict[str, float]:
     global _IDF_CACHE
     if _IDF_CACHE is None:
         _IDF_CACHE = _idf()
     return _IDF_CACHE
 
 
-def search(text: str, top: int = 5, *, min_score: float = 0.0) -> List[Dict[str, Any]]:
+def search(text: str, top: int = 5, *, min_score: float = 0.0) -> list[dict[str, Any]]:
     """Rank presets against a free-text description, English or Portuguese.
 
     Returns dicts with ``name``, ``score`` (0-1, relative to the best hit), ``matched`` (the terms
@@ -764,7 +765,7 @@ def search(text: str, top: int = 5, *, min_score: float = 0.0) -> List[Dict[str,
         return []
     idf = _idf_cached()
     fluid_domains = {d for d, words in _DOMAIN_WORDS.items() if set(query_tokens) & set(words)}
-    raw: List[Tuple[float, str, List[str]]] = []
+    raw: list[tuple[float, str, list[str]]] = []
     query_bigrams = [f"{a} {b}" for a, b in zip(query_tokens, query_tokens[1:], strict=False)]
     for name, (domain, description, tags) in _CURATED.items():
         name_tokens = set(_tokens(name.replace("_", " ")))

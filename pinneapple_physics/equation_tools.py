@@ -1,7 +1,7 @@
 """Restricted scalar algebra. Derivative values are explicit inputs, not inferred."""
 import ast
-import operator
 import math
+import operator
 
 _BINARY = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
            ast.Div: operator.truediv, ast.Pow: operator.pow}

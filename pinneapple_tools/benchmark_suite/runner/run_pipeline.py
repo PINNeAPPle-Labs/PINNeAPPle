@@ -141,7 +141,7 @@ def _load_config(config_path_or_dict: str | Path | dict[str, Any]) -> dict[str, 
         pass
     try:
         import yaml
-        with open(path, "r", encoding="utf-8") as fh:
+        with open(path, encoding="utf-8") as fh:
             return yaml.safe_load(fh) or {}
     except ImportError as exc:
         raise ImportError(
@@ -546,7 +546,7 @@ def _step_train_model(
     # ------------------------------------------------------------------
     # Build TrainConfig
     # ------------------------------------------------------------------
-    from pinneapple_neural.trainer.trainer import Trainer, TrainConfig
+    from pinneapple_neural.trainer.trainer import TrainConfig, Trainer
 
     epochs = int(train_cfg.get("epochs", 1000))
     lr = float(train_cfg.get("lr", 1e-3))
@@ -845,7 +845,7 @@ def _step_report(
     report_cfg: dict[str, Any] = dict(cfg.get("report", {}))
     plot_cfgs: list[dict[str, Any]] = list(report_cfg.get("plots", []))
     fmt = str(report_cfg.get("format", "json")).lower()
-    save_model_flag = bool(report_cfg.get("save_model", True))
+    _save_model_flag = bool(report_cfg.get("save_model", True))
 
     plots_dir = out_dir / "plots"
     plots_dir.mkdir(parents=True, exist_ok=True)
@@ -962,8 +962,8 @@ def _build_model_instance(
 
     # 2. ModelRegistry
     try:
-        from pinneapple_neural.architectures.registry import ModelRegistry
         from pinneapple_neural.architectures.register_all import register_all
+        from pinneapple_neural.architectures.registry import ModelRegistry
         register_all()
         model = ModelRegistry.build(model_type, in_dim=in_dim, out_dim=out_dim, **model_params)
         log.debug("Model built via ModelRegistry: %s", model_type)
@@ -1034,7 +1034,7 @@ def _build_loss_fn(
         log.debug("build_loss failed: %s — using basic PINN fallback.", exc)
 
     # Fallback: basic PINN loss
-    pde_w = float(physics_weights.get("pde", 1.0))
+    _pde_w = float(physics_weights.get("pde", 1.0))
     bc_w = float(physics_weights.get("bc", 10.0))
     data_w = float(physics_weights.get("data", 5.0))
 

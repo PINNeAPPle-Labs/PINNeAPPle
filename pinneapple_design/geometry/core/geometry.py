@@ -1,10 +1,10 @@
 """GeometrySpec, GeometryAsset, and mesh transform utilities for Pinneapple geometry."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any
 import hashlib
 import json
+from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
@@ -227,7 +227,7 @@ class GeometryAsset:
         f = np.asarray(self.mesh.faces)
         hv = _hash_array(v, algo=algo)
         hf = _hash_array(f, algo=algo)
-        return _hash_bytes(f"{hv}|{hf}".encode("utf-8"), algo=algo)
+        return _hash_bytes(f"{hv}|{hf}".encode(), algo=algo)
 
     def record_fingerprint(self, key: str = "mesh_fingerprint", algo: str = "sha256") -> str:
         fp = self.mesh_fingerprint(algo=algo)

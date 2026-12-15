@@ -13,9 +13,9 @@ MVP: works with pointwise coordinate datasets (x->y).
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -44,7 +44,7 @@ def _write_json(path: Path, obj: Any) -> None:
     path.write_text(json.dumps(obj, indent=2, sort_keys=True), encoding="utf-8")
 
 
-def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
+def _write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     import csv
 
     if not rows:
@@ -58,7 +58,7 @@ def _write_csv(path: Path, rows: List[Dict[str, Any]]) -> None:
             w.writerow(r)
 
 
-def _try_load_prediction(run_dir: Path) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+def _try_load_prediction(run_dir: Path) -> tuple[np.ndarray, np.ndarray] | None:
     """If run saved preds/gt, load them."""
     pred_path = run_dir / "predictions.npz"
     if not pred_path.exists():
@@ -75,7 +75,7 @@ def compare_runs(
     out_dir: str | Path = "runs/arena_compare",
     title: str = "arena_compare",
     make_plots: bool = True,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Compare completed run directories.
 
     Each run_dir must contain either:
@@ -85,7 +85,7 @@ def compare_runs(
 
     out_dir = _ensure_dir(out_dir)
 
-    rows: List[Dict[str, Any]] = []
+    rows: list[dict[str, Any]] = []
     for rd in run_dirs:
         run_dir = Path(rd)
         name = run_dir.name

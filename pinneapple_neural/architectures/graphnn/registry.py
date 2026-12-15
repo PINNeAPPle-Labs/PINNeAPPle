@@ -5,14 +5,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from .base import GraphModelBase
-from .gnn import GraphNeuralNetwork
 from .equivariant_gnn import EquivariantGNN
+from .gnn import GraphNeuralNetwork
 from .gnn_ode import GraphNeuralODE
-from .spatiotemporal_gnn import SpatiotemporalGNN
 from .graphcast import GraphCast
 from .mesh_graph_net import MeshGraphNet
 from .mgn_dynamics import MeshDynamicsMGN
-
+from .spatiotemporal_gnn import SpatiotemporalGNN
 
 _REGISTRY: dict[str, type[Any]] = {
     "gnn": GraphNeuralNetwork,

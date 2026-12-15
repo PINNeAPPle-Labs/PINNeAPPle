@@ -6,12 +6,13 @@ Derivative cost is why a PINN step costs several times a plain network step; thi
 """
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List
+from collections.abc import Callable
+from typing import Any
 
 from .profiler import CostRecord, measure
 
 
-def pinn_operation_costs(model, x, *, repeats: int = 5, warmup: int = 1, optimizer=None) -> Dict[str, CostRecord]:
+def pinn_operation_costs(model, x, *, repeats: int = 5, warmup: int = 1, optimizer=None) -> dict[str, CostRecord]:
     """Cost of each stage of a PINN step on collocation points ``x`` of shape ``(N, d)``.
 
     Stages (each measured on its own, so ``backward`` includes the graph it needs):
@@ -67,7 +68,7 @@ def pinn_operation_costs(model, x, *, repeats: int = 5, warmup: int = 1, optimiz
             for k, fn in stages.items()}
 
 
-def profile_ops(fn: Callable[[], Any], *, top: int = 15, sort_by: str = "self_cpu_time_total") -> List[Dict[str, Any]]:
+def profile_ops(fn: Callable[[], Any], *, top: int = 15, sort_by: str = "self_cpu_time_total") -> list[dict[str, Any]]:
     """Per-PyTorch-operator table for one call: calls, self CPU time (ms) and FLOPs (matmul/conv/attention)."""
     from torch.profiler import ProfilerActivity, profile
 

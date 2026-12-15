@@ -8,10 +8,11 @@ so far -- so ``Trainer.fit(cfg=TrainConfig(resume_from=...))`` can pick the curv
 """
 from __future__ import annotations
 
+import os
 import random
 from dataclasses import dataclass
 from typing import Any
-import os
+
 import torch
 
 

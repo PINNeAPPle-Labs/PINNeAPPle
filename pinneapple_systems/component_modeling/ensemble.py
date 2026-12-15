@@ -15,7 +15,8 @@ Decoupled from any specific registry: members are built from a supplied
 """
 from __future__ import annotations
 
-from typing import Any, Callable, List, Optional, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn.functional as F
@@ -28,7 +29,7 @@ class DeepEnsemble:
         n_members: int = 5,
         base_seed: int = 0,
     ):
-        self.members: List[Any] = []
+        self.members: list[Any] = []
         for i in range(n_members):
             # Seeded per-member (not left to whatever the global RNG stream
             # happens to be) so ensemble diversity — and any test asserting
@@ -39,12 +40,12 @@ class DeepEnsemble:
     def fit(
         self,
         coords: torch.Tensor,
-        targets: Optional[torch.Tensor] = None,
+        targets: torch.Tensor | None = None,
         *,
-        loss_fn: Optional[Callable[[Any, torch.Tensor], torch.Tensor]] = None,
+        loss_fn: Callable[[Any, torch.Tensor], torch.Tensor] | None = None,
         epochs: int = 100,
         lr: float = 1e-3,
-    ) -> List[List[float]]:
+    ) -> list[list[float]]:
         """Trains every member independently (each already has different
         initial weights from __init__) on the same data — the only source
         of ensemble diversity here is initialization + optimization path,
@@ -53,13 +54,14 @@ class DeepEnsemble:
         if loss_fn is None:
             if targets is None:
                 raise ValueError("DeepEnsemble.fit() needs `targets` or a custom `loss_fn`.")
-            loss_fn = lambda m, c: F.mse_loss(_unwrap(m(c)), targets)
+            def loss_fn(m, c):
+                return F.mse_loss(_unwrap(m(c)), targets)
 
-        histories: List[List[float]] = []
+        histories: list[list[float]] = []
         for member in self.members:
             optimizer = torch.optim.Adam(member.parameters(), lr=lr)
             member.train()
-            hist: List[float] = []
+            hist: list[float] = []
             for _ in range(epochs):
                 optimizer.zero_grad(set_to_none=True)
                 loss = loss_fn(member, coords)
@@ -69,7 +71,7 @@ class DeepEnsemble:
             histories.append(hist)
         return histories
 
-    def predict(self, coords: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+    def predict(self, coords: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
         """Returns (mean, std) across members — std is epistemic uncertainty
         from model disagreement, not from any single model's own noise."""
         for m in self.members:

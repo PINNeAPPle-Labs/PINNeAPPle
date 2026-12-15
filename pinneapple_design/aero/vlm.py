@@ -69,7 +69,8 @@ def build_lattice(af, nc: int = 5, ns_wing: int = 14, ns_tail: int = 6, tail: bo
             for i in range(nc):
                 x0, x1 = i / nc, (i + 1) / nc
                 xq, x3 = x0 + 0.25 * (x1 - x0), x0 + 0.75 * (x1 - x0)
-                P1.append(La + [xq * ca, 0, 0]); P2.append(Lb + [xq * cb, 0, 0])
+                P1.append(La + [xq * ca, 0, 0])
+                P2.append(Lb + [xq * cb, 0, 0])
                 c3 = La + f * (Lb - La) + [x3 * cm, 0, 0]
                 C.append(c3)
                 # normal: panel spanwise tangent x chord direction rotated by local incidence + camber slope
@@ -85,8 +86,12 @@ def build_lattice(af, nc: int = 5, ns_wing: int = 14, ns_tail: int = 6, tail: bo
                 nd = np.cross(t_d, t_span)
                 nd = nd * (1 if np.dot(np.cross(t_chord, t_span), n) > 0 else -1)
                 TR.append(nd if kind == 1 else np.zeros(3))
-                S.append(kind); ST.append(strip_id)
-            chords.append(cm); ycs.append(ym); dys.append(yb - ya); ssurf.append(kind)
+                S.append(kind)
+                ST.append(strip_id)
+            chords.append(cm)
+            ycs.append(ym)
+            dys.append(yb - ya)
+            ssurf.append(kind)
             strip_id += 1
 
     z0 = af.wing_z_root()
@@ -213,11 +218,12 @@ def trefftz(L: Lattice) -> tuple[np.ndarray, np.ndarray]:
     ns = len(L.chord)
     # Trefftz plane: trailing vortices of strength (Gamma_strip difference) at strip edges in the y-z plane
     # induced downwash at strip centres from 2D point vortices at each strip edge
-    edges_y, edges_z, wst = [], [], []
+    edges_y, edges_z, _wst = [], [], []
     for s in range(ns):
         sel = L.strip == s
         k = np.where(sel)[0][0]
-        edges_y.append((L.P1[k, 1], L.P2[k, 1])); edges_z.append((L.P1[k, 2], L.P2[k, 2]))
+        edges_y.append((L.P1[k, 1], L.P2[k, 1]))
+        edges_z.append((L.P1[k, 2], L.P2[k, 2]))
     edges_y, edges_z = np.array(edges_y), np.array(edges_z)
     fy = (L.yc - edges_y[:, 0]) / (edges_y[:, 1] - edges_y[:, 0])
     yc, zc = L.yc, edges_z[:, 0] + fy * (edges_z[:, 1] - edges_z[:, 0])

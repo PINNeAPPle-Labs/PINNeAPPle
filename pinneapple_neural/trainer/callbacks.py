@@ -1,9 +1,10 @@
 """Training callbacks: EarlyStopping and ModelCheckpoint."""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from typing import Any
-import os
+
 import torch
 
 

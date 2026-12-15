@@ -34,9 +34,7 @@ Usage
 from __future__ import annotations
 
 # ── sub-modules (new descriptive names) ───────────────────────────────────────
-from . import architectures
-from . import trainer
-from . import predictor
+from . import architectures, predictor, trainer
 
 # ── the common interface over the families (issue #155) ──────────────────────
 from .physics_model import (
@@ -58,96 +56,140 @@ inference = predictor
 
 # ── architectures re-exports ──────────────────────────────────────────────────
 from .architectures import (
+    AFNO,
+    SIREN,
+    AFNOLayer,
     BaseModel,
+    FourierFeatureEmbedding,
+    GroupBCatalog,
+    HashGridEncoding,
+    HashGridMLP,
+    InstantiateReport,
+    MeshGraphNet,
+    ModelCatalog,
     ModelOutput,
     ModelRegistry,
     ModelSpec,
-    InstantiateReport,
-    ModelCatalog,
-    select_adapter,
-    SIREN,
-    SineLayer,
     ModifiedMLP,
-    FourierFeatureEmbedding,
-    HashGridMLP,
-    HashGridEncoding,
-    MeshGraphNet,
-    AFNO,
-    AFNOLayer,
-    GroupBCatalog,
-)
-
-# ── trainer re-exports ────────────────────────────────────────────────────────
-from .trainer import (
-    # Trainers
-    TwoPhaseConfig, TwoPhaseHistory, TwoPhaseTrainer, UnnormModel,
-    TimeMarchingTrainer,
-    DDPTrainerConfig, DDPPINNTrainer, is_distributed, get_rank, get_world_size,
-    CausalWeightScheduler, CausalPINNTrainer,
-    Trainer, TrainConfig,
-    # HPC
-    FSDPConfig, wrap_fsdp,
-    wrap_zero_optimizer,
-    CUDAGraphModule,
-    register_powersgd_hook, register_topk_hook,
-    TorchRunConfig, SLURMConfig,
-    build_torchrun_cmd, build_slurm_script,
-    ProfilerConfig, PINNeAPPleProfiler,
-    AutoBatchSizeFinder,
-    # Data utilities
-    SplitSpec, split_indices,
-    Normalizer, StandardScaler, MinMaxScaler,
-    PreprocessPipeline, SolverFeatureStep,
-    DataModule, ItemAdapter, FnAdapter, AdaptedSequenceDataset,
-    # Losses & weights
-    CombinedLoss, SupervisedLoss, PhysicsLossHook,
-    WeightScheduler, WeightSchedulerConfig,
-    SelfAdaptiveWeights, GradNormBalancer, LossRatioBalancer, NTKWeightBalancer,
-    # Metrics & callbacks
-    Metrics, RegressionMetrics, default_metrics, build_metrics_from_cfg,
-    EarlyStopping, ModelCheckpoint,
-    # Audit & parallelism
-    RunLogger, set_seed, set_deterministic,
-    best_device, count_gpus, gpu_info, maybe_compile,
-    AMPContext, wrap_data_parallel, unwrap_model,
-    CUDAPrefetcher, GradAccumConfig, GradAccumTrainer,
-    SweepConfig, run_parallel_sweep,
-    AdaptiveSweepConfig, run_adaptive_sweep,
-    batched_inference as train_batched_inference,
-    enable_gradient_checkpointing, ThroughputMonitor,
+    SineLayer,
+    select_adapter,
 )
 
 # ── predictor re-exports ──────────────────────────────────────────────────────
 from .predictor import (
+    FlowVisualizer,
+    InferenceResult,
+    batched_inference,
+    compute_isosurface,
+    compute_streamlines,
     infer,
     infer_on_grid_1d,
     infer_on_grid_2d,
-    InferenceResult,
-    batched_inference,
-    plot_field_1d,
-    plot_field_2d,
+    plot_centerline_velocity,
+    plot_design_opt_convergence,
     plot_error_map_1d,
     plot_error_map_2d,
+    plot_field_1d,
+    plot_field_2d,
+    plot_internal_flow_summary,
+    plot_isosurface_3d,
     plot_loss_curve,
     plot_model_comparison_1d,
     plot_model_comparison_2d,
-    render_visualizations,
-    plot_velocity_slice,
-    plot_velocity_magnitude_slice,
-    plot_streamlines_2d,
-    plot_centerline_velocity,
-    plot_vorticity_slice,
-    plot_internal_flow_summary,
-    plot_design_opt_convergence,
     plot_pareto_front_2d,
-    compute_streamlines,
-    compute_isosurface,
+    plot_streamlines_2d,
     plot_streamlines_2d_from_model,
-    plot_isosurface_3d,
+    plot_velocity_magnitude_slice,
+    plot_velocity_slice,
     plot_volume_slice,
-    FlowVisualizer,
+    plot_vorticity_slice,
+    render_visualizations,
 )
 
+# ── trainer re-exports ────────────────────────────────────────────────────────
+from .trainer import (
+    AdaptedSequenceDataset,
+    AdaptiveSweepConfig,
+    AMPContext,
+    AutoBatchSizeFinder,
+    CausalPINNTrainer,
+    CausalWeightScheduler,
+    # Losses & weights
+    CombinedLoss,
+    CUDAGraphModule,
+    CUDAPrefetcher,
+    DataModule,
+    DDPPINNTrainer,
+    DDPTrainerConfig,
+    EarlyStopping,
+    FnAdapter,
+    # HPC
+    FSDPConfig,
+    GradAccumConfig,
+    GradAccumTrainer,
+    GradNormBalancer,
+    ItemAdapter,
+    LossRatioBalancer,
+    # Metrics & callbacks
+    Metrics,
+    MinMaxScaler,
+    ModelCheckpoint,
+    Normalizer,
+    NTKWeightBalancer,
+    PhysicsLossHook,
+    PINNeAPPleProfiler,
+    PreprocessPipeline,
+    ProfilerConfig,
+    RegressionMetrics,
+    # Audit & parallelism
+    RunLogger,
+    SelfAdaptiveWeights,
+    SLURMConfig,
+    SolverFeatureStep,
+    # Data utilities
+    SplitSpec,
+    StandardScaler,
+    SupervisedLoss,
+    SweepConfig,
+    ThroughputMonitor,
+    TimeMarchingTrainer,
+    TorchRunConfig,
+    TrainConfig,
+    Trainer,
+    # Trainers
+    TwoPhaseConfig,
+    TwoPhaseHistory,
+    TwoPhaseTrainer,
+    UnnormModel,
+    WeightScheduler,
+    WeightSchedulerConfig,
+    best_device,
+    build_metrics_from_cfg,
+    build_slurm_script,
+    build_torchrun_cmd,
+    count_gpus,
+    default_metrics,
+    enable_gradient_checkpointing,
+    get_rank,
+    get_world_size,
+    gpu_info,
+    is_distributed,
+    maybe_compile,
+    register_powersgd_hook,
+    register_topk_hook,
+    run_adaptive_sweep,
+    run_parallel_sweep,
+    set_deterministic,
+    set_seed,
+    split_indices,
+    unwrap_model,
+    wrap_data_parallel,
+    wrap_fsdp,
+    wrap_zero_optimizer,
+)
+from .trainer import (
+    batched_inference as train_batched_inference,
+)
 
 # ── Integration helpers ────────────────────────────────────────────────────────
 

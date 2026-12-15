@@ -48,12 +48,11 @@ from __future__ import annotations
 from collections.abc import Callable
 
 import sympy as sp
-from sympy.core.function import AppliedUndef as _SpAppliedUndef
 import torch
 import torch.nn as nn
+from sympy.core.function import AppliedUndef as _SpAppliedUndef
 
 from .gradient_backends import GradMethod, GridAxisSpec, grid_derivative
-
 
 # ---------------------------------------------------------------------------
 # Internal helpers
@@ -73,7 +72,7 @@ class _DerivativeOp:
 def _extract_derivative_ops(expr: sp.Expr, field_syms: list[sp.Function]) -> list[_DerivativeOp]:
     """Walk a SymPy expression tree and collect all Derivative sub-expressions."""
     ops: list[_DerivativeOp] = []
-    field_names = {f.__name__ if hasattr(f, "__name__") else str(f): f for f in field_syms}
+    _field_names = {f.__name__ if hasattr(f, "__name__") else str(f): f for f in field_syms}
 
     for sub in sp.preorder_traversal(expr):
         if not isinstance(sub, sp.Derivative):

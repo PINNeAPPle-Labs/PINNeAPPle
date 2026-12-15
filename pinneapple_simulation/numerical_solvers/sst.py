@@ -9,10 +9,8 @@ STFT in many cases.
 
 from __future__ import annotations
 
-
 import numpy as np
 import torch
-
 from scipy.signal import stft
 
 from .base import SolverBase, SolverOutput

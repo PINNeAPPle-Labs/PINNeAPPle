@@ -8,10 +8,9 @@ from __future__ import annotations
 import csv
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
 
-from .pipeline_assurance import Check, Status
 from .physics_ai_checks import field_parity
+from .pipeline_assurance import Check, Status
 
 
 @dataclass(frozen=True)

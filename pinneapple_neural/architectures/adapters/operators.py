@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+
 import torch.nn as nn
 
 from pinneapple_neural.architectures.registry import ModelSpec

@@ -48,11 +48,11 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
 
-from .physics_tools import PhysicsToolRegistry, PhysicsTool
+from .physics_tools import PhysicsTool, PhysicsToolRegistry
 
 log = logging.getLogger(__name__)
 
@@ -317,11 +317,11 @@ class PhysicsOrchestrator:
         self, problem: ProblemStatement, result: OrchestratorResult
     ) -> None:
         """Full pipeline: scenarios → datasets → specialists → meta → mega."""
-        from .dataset_factory import PhysicsDatasetFactory, FactoryConfig
-        from .specialist_trainer import SpecialistTrainer, SpecialistConfig
-        from .meta_learning import MetaLearner, MetaConfig
-        from .mega_model import PhysicsFoundationModel, FoundationConfig
         from .benchmark import PhysicsBenchmark
+        from .dataset_factory import FactoryConfig, PhysicsDatasetFactory
+        from .mega_model import FoundationConfig, PhysicsFoundationModel
+        from .meta_learning import MetaConfig, MetaLearner
+        from .specialist_trainer import SpecialistConfig, SpecialistTrainer
 
         p = problem
         wants = set(p.output)
@@ -406,7 +406,7 @@ class PhysicsOrchestrator:
                     pass
 
             # Fine-tune on merged catalog
-            from .trainer import WorldModelTrainer, WorldModelTrainConfig
+            from .trainer import WorldModelTrainConfig, WorldModelTrainer
             merged_ds = catalog.merged()
             train_cfg = WorldModelTrainConfig(
                 epochs=p.extra.get("mega_epochs", 100),

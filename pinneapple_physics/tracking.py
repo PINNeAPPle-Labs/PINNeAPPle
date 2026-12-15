@@ -11,14 +11,14 @@ as artifacts.
 """
 from __future__ import annotations
 
-import os
 import tempfile
-from typing import Any, Callable, Dict, Union
+from collections.abc import Callable
+from typing import Any
 
 __all__ = ["log_result", "flat_metrics", "flat_params", "TRACKERS"]
 
 
-def flat_metrics(result: Any) -> Dict[str, float]:
+def flat_metrics(result: Any) -> dict[str, float]:
     out = {"wall_time_s": float(result.wall_time_s)}
     for metric, per_field in (result.metrics or {}).items():
         for fld, v in per_field.items():
@@ -26,8 +26,8 @@ def flat_metrics(result: Any) -> Dict[str, float]:
     return out
 
 
-def flat_params(result: Any) -> Dict[str, str]:
-    out: Dict[str, str] = {}
+def flat_params(result: Any) -> dict[str, str]:
+    out: dict[str, str] = {}
     for k, v in result.config.items():
         if isinstance(v, dict):
             out.update({f"{k}.{kk}": str(vv) for kk, vv in v.items()})
@@ -66,10 +66,10 @@ def _wandb(result: Any, **kw: Any) -> str:
         run.finish()
 
 
-TRACKERS: Dict[str, Callable[..., str]] = {"mlflow": _mlflow, "wandb": _wandb}
+TRACKERS: dict[str, Callable[..., str]] = {"mlflow": _mlflow, "wandb": _wandb}
 
 
-def log_result(result: Any, tracker: Union[str, Callable[[Any], Any]], **kw: Any) -> Any:
+def log_result(result: Any, tracker: str | Callable[[Any], Any], **kw: Any) -> Any:
     """Send ``result`` to ``tracker``; returns the tracker's run id (or what the callable returns)."""
     if callable(tracker):
         return tracker(result, **kw)

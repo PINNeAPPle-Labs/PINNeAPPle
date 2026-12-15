@@ -21,7 +21,6 @@ from collections import defaultdict
 import numpy as np
 import torch
 
-
 # ---------------------------------------------------------------------------
 # Trajectory — single (node, port) signal
 # ---------------------------------------------------------------------------

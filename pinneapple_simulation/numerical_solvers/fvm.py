@@ -1,12 +1,12 @@
 """Finite Volume Method — problem-agnostic cell-centered structured solver."""
 from __future__ import annotations
+
 from typing import Any
 
 import torch
 
 from .base import SolverBase, SolverOutput
 from .registry import SolverRegistry
-
 
 # ---------------------------------------------------------------------------
 # Structured 2-D cell-centred grid

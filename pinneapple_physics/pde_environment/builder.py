@@ -31,12 +31,12 @@ The builder can also register the spec as a named preset::
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Callable, Sequence
+from typing import Any
 
 import numpy as np
 
-from .conditions import ConditionSpec, DirichletBC, InitialCondition, NeumannBC, DataConstraint
+from .conditions import ConditionSpec, DataConstraint, DirichletBC, InitialCondition, NeumannBC
 from .scales import ScaleSpec
 from .spec import PDETermSpec, ProblemSpec
 
@@ -397,7 +397,8 @@ class ProblemBuilder:
         t_idx = self._coords.index("t") if "t" in self._coords else -1
         if t_idx >= 0:
             _ti, _at = t_idx, float(at_t)
-            sel = lambda X, ctx, _ti=_ti, _at=_at: np.abs(X[:, _ti] - _at) < 1e-6
+            def sel(X, ctx, _ti=_ti, _at=_at):
+                return np.abs(X[:, _ti] - _at) < 1e-6
             sel_type = "callable"
         else:
             sel = None

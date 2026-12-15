@@ -1,11 +1,11 @@
 """Symbolic PDE parser and finite-difference-based synthetic trajectory generator."""
 from __future__ import annotations
 
-from typing import Any
-from collections.abc import Callable
-
 import math
 import warnings
+from collections.abc import Callable
+from typing import Any
+
 import torch
 
 from .base import SynthConfig, SynthOutput
@@ -395,7 +395,7 @@ class SymbolicFDSynthGenerator:
             amps = torch.randn((4,), generator=g, device=x_.device, dtype=x_.dtype) * 0.3
             freqs = torch.randint(1, 6, (4,), generator=g, device=x_.device)
             u0 = torch.zeros_like(x_)
-            for a, f in zip(amps, freqs):
+            for a, f in zip(amps, freqs, strict=False):
                 u0 = u0 + a * torch.sin(2 * math.pi * f * (x_ - x_min) / (x_max - x_min))
             return u0
 
@@ -444,6 +444,7 @@ class SymbolicFDSynthGenerator:
                     f"{dt_max:g} for equation {equation!r} (dx={dx:g}); clipping dt "
                     f"to {dt_max:g}.",
                     RuntimeWarning,
+                    stacklevel=2,
                 )
                 dt = dt_max
 

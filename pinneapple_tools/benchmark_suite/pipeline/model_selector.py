@@ -7,22 +7,20 @@ MVP: filter by input_kind + required batch keys (expects).
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
-
 from pinneapple_neural.architectures.registry import ModelRegistry
 
 
 def select_models(
     *,
     input_kind: str,
-    expects: Optional[List[str]] = None,
-    supports_physics_loss: Optional[bool] = None,
-    tags_any: Optional[List[str]] = None,
-) -> List[str]:
+    expects: list[str] | None = None,
+    supports_physics_loss: bool | None = None,
+    tags_any: list[str] | None = None,
+) -> list[str]:
     expects = list(expects or [])
     tags_any = [t.lower() for t in (tags_any or [])]
 
-    out: List[str] = []
+    out: list[str] = []
     for name in ModelRegistry.list():
         spec = ModelRegistry.spec(name)
         if str(spec.input_kind) != str(input_kind):

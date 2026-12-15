@@ -12,8 +12,8 @@ every existing caller -- ``DigitalTwin._build_default_filter`` included
 from __future__ import annotations
 
 from pinneapple_analysis.state_estimation.kalman import (
-    ExtendedKalmanFilter,
     EnsembleKalmanFilter,
+    ExtendedKalmanFilter,
 )
 
 __all__ = ["ExtendedKalmanFilter", "EnsembleKalmanFilter"]

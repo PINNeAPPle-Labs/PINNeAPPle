@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Any, Callable, List, Optional
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import torch
@@ -62,7 +63,7 @@ class RefinementResult:
 
     theta: np.ndarray
     u_refined: np.ndarray
-    loss_history: List[float]
+    loss_history: list[float]
     improvement_ratio: float
 
 
@@ -102,7 +103,7 @@ class PINNRefinement:
         pinn_model: nn.Module,
         pde_residual_fn: Callable[..., Tensor],
         domain: Any = None,
-        cfg: Optional[RefinementConfig] = None,
+        cfg: RefinementConfig | None = None,
     ) -> None:
         self.model = pinn_model
         self.pde_residual_fn = pde_residual_fn
@@ -140,7 +141,7 @@ class PINNRefinement:
 
         opt = torch.optim.Adam(self.model.parameters(), lr=cfg.lr)
         mse = nn.MSELoss()
-        loss_history: List[float] = []
+        loss_history: list[float] = []
         log_every = max(1, cfg.n_epochs // 10)
 
         for epoch in range(1, cfg.n_epochs + 1):
@@ -185,10 +186,10 @@ class PINNRefinement:
 
     def refine_top_k(
         self,
-        candidates: List[np.ndarray],
+        candidates: list[np.ndarray],
         surrogate: object,
         k: int = 3,
-    ) -> List[RefinementResult]:
+    ) -> list[RefinementResult]:
         """Refine the top *k* design candidates using surrogate predictions.
 
         Parameters
@@ -207,7 +208,7 @@ class PINNRefinement:
         list of RefinementResult
             Length min(k, len(candidates)).
         """
-        results: List[RefinementResult] = []
+        results: list[RefinementResult] = []
         for theta in candidates[:k]:
             u_surr = surrogate.predict_batch(theta.reshape(1, -1))[0]  # (out_dim,)
             # Build simple collocation points around a unit hypercube when no

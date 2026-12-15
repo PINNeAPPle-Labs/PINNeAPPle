@@ -1,4 +1,3 @@
-from __future__ import annotations
 """Bayesian Physics-Informed Neural Networks (B-PINNs).
 
 Implements the variational-inference (VI) formulation from:
@@ -29,17 +28,17 @@ Usage
     loss  = model.elbo_loss(inputs, pde_residual_fn, obs_x=..., obs_y=...)
     mean, std = model.predict_ensemble(inputs, n_samples=100)
 """
+from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
 from collections.abc import Callable
+from dataclasses import dataclass, field
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from .base import PINNBase, PINNOutput
-
 
 # ---------------------------------------------------------------------------
 # Bayesian linear layer (reparameterisation trick)

@@ -16,7 +16,6 @@ response itself, not from the LLM.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import List, Optional
 
 from ._dispatch import call_llm
 
@@ -24,9 +23,9 @@ from ._dispatch import call_llm
 @dataclass
 class ResearchReport:
     query: str
-    papers: List[dict] = field(default_factory=list)   # real ArxivPaper.__dict__ entries
-    repos: List[dict] = field(default_factory=list)     # real GithubRepo.__dict__ entries
-    llm_summary: Optional[str] = None                   # summary of the ABOVE, never a source of new items
+    papers: list[dict] = field(default_factory=list)   # real ArxivPaper.__dict__ entries
+    repos: list[dict] = field(default_factory=list)     # real GithubRepo.__dict__ entries
+    llm_summary: str | None = None                   # summary of the ABOVE, never a source of new items
 
 
 def search_literature(
@@ -36,8 +35,8 @@ def search_literature(
     k_repos: int = 5,
     summarize: bool = False,
     provider: str = "anthropic",
-    model: Optional[str] = None,
-    api_key: Optional[str] = None,
+    model: str | None = None,
+    api_key: str | None = None,
     conversation_store=None,
 ) -> ResearchReport:
     """Search arXiv + GitHub for real papers/repositories matching
@@ -74,11 +73,14 @@ def search_literature(
             "only summarise what is actually here.\n\n"
             f"PAPERS:\n{papers}\n\nREPOSITORIES:\n{repos}\n"
         )
-        if provider == "anthropic":
-            report.llm_summary = _call_anthropic(prompt, model, api_key)
-        elif provider == "openai":
-            report.llm_summary = _call_openai(prompt, model, api_key)
-        else:
+        if provider not in ("anthropic", "openai"):
             raise ValueError(f"unknown provider '{provider}'")
+        report.llm_summary = call_llm(
+            prompt,
+            provider=provider,
+            model=model,
+            api_key=api_key,
+            module="pinneapple_llm.research",
+        )
 
     return report

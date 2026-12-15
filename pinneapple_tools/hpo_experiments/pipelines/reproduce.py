@@ -37,7 +37,7 @@ def reproduce(
 
     manifest_path = os.path.join(kb_index_dir, "manifest.json")
     try:
-        with open(manifest_path, "r", encoding="utf-8") as f:
+        with open(manifest_path, encoding="utf-8") as f:
             snippet = f.read()[:12000]
     except Exception:
         snippet = ""

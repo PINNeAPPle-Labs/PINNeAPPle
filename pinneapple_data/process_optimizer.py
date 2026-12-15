@@ -27,7 +27,8 @@ chilled-water plant whose true physics is known, so the predicted saving can be 
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -45,7 +46,7 @@ _TIMEY = re.compile(r"^(time|timestamp|date)", re.I)
 
 
 # ── roles ───────────────────────────────────────────────────────────────────
-def suggest_roles(columns: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+def suggest_roles(columns: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Guess target / levers / context from column names (to be reviewed by a person)."""
     num = [c for c in columns if c.get("kind") == "numeric" and (c.get("n_unique") or 0) > 3]
     names = [c["name"] for c in num]
@@ -63,15 +64,15 @@ def suggest_roles(columns: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 # ── cleaning ────────────────────────────────────────────────────────────────
-def clean_for_modeling(df: pd.DataFrame, report: Dict[str, Any]) -> Tuple[pd.DataFrame, List[str]]:
+def clean_for_modeling(df: pd.DataFrame, report: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
     """Time-sorted numeric table with the problems found by the health report set to missing."""
-    log: List[str] = []
+    log: list[str] = []
     tcol = report["summary"].get("time_column")
     if tcol:
         t, _ = _parse_time(df[tcol])
     else:
         _, t, _ = detect_time_column(df)
-    numeric: Dict[str, pd.Series] = {}
+    numeric: dict[str, pd.Series] = {}
     for col in report["columns"]:
         if col.get("kind") != "numeric":
             continue
@@ -117,7 +118,7 @@ def _model(seed: int = 0, quick: bool = False, l2: float = 1e-3):
 
 
 def time_series_cv(X: np.ndarray, y: np.ndarray, n_folds: int = 4, l2_grid: Sequence[float] = L2_GRID,
-                   seed: int = 0) -> Dict[str, Any]:
+                   seed: int = 0) -> dict[str, Any]:
     """Forward-chaining cross-validation on the training period: fold k trains on the first k blocks and is scored
     on the next one (never on the past), for every L2 regularisation strength in ``l2_grid``. Picks the strength
     with the lowest mean validation MAE; the per-fold errors show how stable the model is over time."""
@@ -147,7 +148,7 @@ def time_series_cv(X: np.ndarray, y: np.ndarray, n_folds: int = 4, l2_grid: Sequ
             "grid": [{"l2": g["l2"], "mean_mae": g["mean_mae"], "std_mae": g["std_mae"]} for g in grid]}
 
 
-def _metrics(y: np.ndarray, p: np.ndarray, y_train_mean: float) -> Dict[str, float]:
+def _metrics(y: np.ndarray, p: np.ndarray, y_train_mean: float) -> dict[str, float]:
     err = p - y
     ss = float(np.sum((y - y.mean()) ** 2)) or 1.0
     return {"mae": float(np.mean(np.abs(err))), "rmse": float(np.sqrt(np.mean(err ** 2))),
@@ -167,10 +168,10 @@ def _envelope(X: np.ndarray, quantile: float = 0.95):
 
 
 def fit_and_optimize(data: pd.DataFrame, target: str, levers: Sequence[str], context: Sequence[str],
-                     goal: str = "minimize", constraints: Sequence[Dict[str, Any]] = (),
-                     bounds: Optional[Dict[str, Tuple[float, float]]] = None, max_move: float = 0.5,
+                     goal: str = "minimize", constraints: Sequence[dict[str, Any]] = (),
+                     bounds: dict[str, tuple[float, float]] | None = None, max_move: float = 0.5,
                      test_fraction: float = 0.25, grid: int = 7, n_ensemble: int = 5, max_rows: int = 600,
-                     seed: int = 0, cv_folds: int = 4) -> Dict[str, Any]:
+                     seed: int = 0, cv_folds: int = 4) -> dict[str, Any]:
     """Train on the older part of the record, evaluate and optimize on the newest part. The L2 regularisation
     of the KPI model is chosen by forward-chaining cross-validation inside the training part (``cv_folds``;
     0 keeps the default) and the fold errors go in the report under ``model.cv``."""
@@ -367,7 +368,7 @@ def plant_physics(oat, rh, load, chws_sp, cws_sp, pump_pct):
             "twb": twb, "cop": cop}
 
 
-def example_plant_operations(seed: int = 11, days: int = 60) -> Tuple[pd.DataFrame, Dict[str, Any]]:
+def example_plant_operations(seed: int = 11, days: int = 60) -> tuple[pd.DataFrame, dict[str, Any]]:
     """60 days of 15-minute data from a chilled-water plant run by operators with manual setpoint habits."""
     rng = np.random.default_rng(seed)
     n = days * 96
@@ -411,7 +412,7 @@ def example_plant_operations(seed: int = 11, days: int = 60) -> Tuple[pd.DataFra
                 "constraints": [{"column": "CHW_return_temp [°C]", "op": "<=", "value": 13.0}]}
 
 
-def true_saving(result: Dict[str, Any]) -> Dict[str, Any]:
+def true_saving(result: dict[str, Any]) -> dict[str, Any]:
     """For the example: score the recommendations with the plant's true physics."""
     rows, rec = result["_rows"], result["_rec"]
     lv = result["levers"]

@@ -1,10 +1,13 @@
 """Content-addressed engineering lineage; records claims, not physical certification."""
 from __future__ import annotations
+
 import hashlib
 import json
 from pathlib import Path
-from typing import Literal, Any
+from typing import Any, Literal
+
 from pydantic import BaseModel, ConfigDict, Field
+
 from .provenance import data_hash
 
 Stage = Literal["geometry", "mesh", "physics", "solver_config", "simulation", "dataset",

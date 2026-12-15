@@ -128,6 +128,7 @@ def from_pretrained(
     moved to ``device``, in eval mode) and its :class:`ModelCard`.
     """
     import torch
+
     import pinneapple_neural.architectures  # noqa: F401  registers the model zoo
     from pinneapple_neural.architectures.registry import ModelRegistry
 
@@ -137,7 +138,7 @@ def from_pretrained(
     weights_path = hub.hf_hub_download(repo_id, _WEIGHTS_FILENAME, revision=revision, token=token)
     card_path = hub.hf_hub_download(repo_id, _CARD_FILENAME, revision=revision, token=token)
 
-    with open(config_path, "r") as f:
+    with open(config_path) as f:
         config = json.load(f)
     model_card = ModelCard.load(card_path)
 

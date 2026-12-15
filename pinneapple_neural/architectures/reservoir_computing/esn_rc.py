@@ -1,5 +1,5 @@
-from __future__ import annotations
 """ESN-RC hybrid for reservoir computing with readout regression."""
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

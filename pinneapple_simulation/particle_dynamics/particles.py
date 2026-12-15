@@ -13,12 +13,10 @@ Uses the weakly-compressible SPH (WCSPH) formulation:
 """
 from __future__ import annotations
 
-
 import torch
 import torch.nn as nn
 
 from ._utils import _gravity_tensor
-
 
 # ---------------------------------------------------------------------------
 # Base particle system

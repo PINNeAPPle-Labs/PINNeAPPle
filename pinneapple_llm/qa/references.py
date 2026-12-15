@@ -16,8 +16,8 @@ difference explicit rather than rhetorical:
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Callable, Dict, List, Optional, Sequence
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 
 import numpy as np
 
@@ -52,7 +52,7 @@ class ReferenceData:
             raise ValueError("reference has no values")
 
 
-METRICS: Dict[str, Callable[[np.ndarray, np.ndarray], float]] = {
+METRICS: dict[str, Callable[[np.ndarray, np.ndarray], float]] = {
     "rmse": lambda p, r: float(np.sqrt(np.mean((p - r) ** 2))),
     "mae": lambda p, r: float(np.mean(np.abs(p - r))),
     "max_abs": lambda p, r: float(np.max(np.abs(p - r))),
@@ -62,10 +62,10 @@ METRICS: Dict[str, Callable[[np.ndarray, np.ndarray], float]] = {
 
 
 def compare(predictions: np.ndarray, reference: ReferenceData,
-            criteria: Dict[str, float], *,
+            criteria: dict[str, float], *,
             subset: str = "validation",
-            groups: Optional[Dict[str, np.ndarray]] = None,
-            baseline: Optional[np.ndarray] = None) -> ValidatorResult:
+            groups: dict[str, np.ndarray] | None = None,
+            baseline: np.ndarray | None = None) -> ValidatorResult:
     """Compare ``predictions`` with ``reference.values`` under ``criteria``.
 
     ``criteria`` maps a metric name to its maximum acceptable value. Only
@@ -74,7 +74,7 @@ def compare(predictions: np.ndarray, reference: ReferenceData,
     caller declared nothing acceptable, and is a failure of the check, not
     a free pass.
     """
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     pred = np.asarray(predictions, dtype=float).ravel()
     ref = np.asarray(reference.values, dtype=float).ravel()
 
@@ -112,7 +112,7 @@ def compare(predictions: np.ndarray, reference: ReferenceData,
             message="no acceptance criteria were declared, so agreement cannot be judged",
             justification="a comparison without a threshold is a number, not a validation"))
 
-    evaluated: Dict[str, dict] = {}
+    evaluated: dict[str, dict] = {}
     for name, limit in criteria.items():
         if name not in METRICS:
             continue
@@ -126,7 +126,7 @@ def compare(predictions: np.ndarray, reference: ReferenceData,
             message=f"{name} = {value:.6g} ({'<=' if ok else '>'} {float(limit):g})",
             evidence={"metric": name, "value": value, "limit": float(limit)}))
 
-    evidence: Dict[str, object] = {
+    evidence: dict[str, object] = {
         "reference_origin": reference.origin,
         "reference_name": reference.name,
         "reference_version": reference.version,

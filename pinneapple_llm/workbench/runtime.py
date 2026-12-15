@@ -98,7 +98,7 @@ class Session:
                  agents: dict[str, Agent] | None = None, common: str | None = None,
                  history: list[dict] | None = None, on_model_call: Callable[[dict], None] | None = None,
                  hooks: dict[str, Callable[..., str]] | None = None, web: bool = True, grade_policy=None, engineering_permissions=('read', 'run'), external_backend_opt_in=False, on_audit=None):
-        from pinneapple_veriphysics.policy import load_policy, GradePolicy
+        from pinneapple_veriphysics.policy import GradePolicy, load_policy
         self.grade_policy = GradePolicy.from_dict(load_policy(grade_policy).to_dict())
         self.engineering_permissions = frozenset(engineering_permissions)
         self.external_backend_opt_in = bool(external_backend_opt_in)
@@ -203,16 +203,19 @@ class Session:
         specs = self._specs(agent, depth)
         names = {s["function"]["name"] for s in specs}
         run_id = uuid.uuid4().hex[:12]
-        from pinneapple_llm.agents.evidence import collect_checks, verification_status, native_decisions
         from pinneapple_llm.agents.domain_checks import DOMAIN_REQUIREMENTS
+        from pinneapple_llm.agents.evidence import (
+            collect_checks,
+            native_decisions,
+            verification_status,
+        )
         spec = agent.extra.get("spec")
-        from pinneapple_llm.agents.access import permitted, backend_allowed
+        from pinneapple_llm.agents.access import backend_allowed, permitted
         if spec is not None and not backend_allowed(self.backend, self.external_backend_opt_in):
             self._engineering_verdicts.append({"agent": agent.name, "status": "NOT VERIFIED", "reason": "external backend not opted in"})
             return "NOT VERIFIED: external backend not opted in."
-        from pinneapple_llm.agents.numeric import measured_numbers, unsupported_numbers
         from pinneapple_llm.agents.artifacts import ArtifactRegistry
-        from pinneapple_llm.agents.numeric import TRUSTED
+        from pinneapple_llm.agents.numeric import TRUSTED, measured_numbers, unsupported_numbers
         artifacts = ArtifactRegistry()
         measured = set()
         recorded = {}
@@ -309,7 +312,7 @@ class Session:
 
     def _chat(self, messages, specs, agent, depth, run_id="") -> Reply:
         t0 = time.time()
-        snapshot = [dict(m) for m in messages]
+        _snapshot = [dict(m) for m in messages]
         try:
             reply = self.backend.chat(messages, specs)
         except Exception as e:  # noqa: BLE001 - surfaced to the UI, then re-raised

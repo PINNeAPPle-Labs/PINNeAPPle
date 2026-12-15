@@ -4,10 +4,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import torch
 import numpy as np
+import torch
 
 from pinneapple_design.geometry.core.mesh import MeshData
+
 try:
     # Optional: only needed when packaging into pinneapple_data structures
     from pinneapple_data.physical_sample import PhysicalSample  # type: ignore
@@ -63,7 +64,7 @@ def load_meshio(
     if faces is None:
         # if require_triangles is False, attempt best-effort fallback
         # (MVP: pick first cell block if it looks like triangles)
-        for k, v in m.cells_dict.items():
+        for _k, v in m.cells_dict.items():
             if v.ndim == 2 and v.shape[1] == 3:
                 faces = v
                 break

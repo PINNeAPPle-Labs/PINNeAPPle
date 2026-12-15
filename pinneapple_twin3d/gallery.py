@@ -62,13 +62,16 @@ def _rounded_path(points, radius, step=1.0, n_arc=14):
         for p0, p1 in ((out[-1], a),):  # straight run up to the arc
             n = max(int(np.linalg.norm(p1 - p0) / step), 1)
             for k in range(1, n + 1):
-                out.append(p0 + (p1 - p0) * k / n); flag.append(0)
+                out.append(p0 + (p1 - p0) * k / n)
+                flag.append(0)
         for t in np.linspace(0, 1, n_arc)[1:]:
-            out.append((1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b); flag.append(1)
+            out.append((1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b)
+            flag.append(1)
     p0, p1 = out[-1], pts[-1]
     n = max(int(np.linalg.norm(p1 - p0) / step), 1)
     for k in range(1, n + 1):
-        out.append(p0 + (p1 - p0) * k / n); flag.append(0)
+        out.append(p0 + (p1 - p0) * k / n)
+        flag.append(0)
     return np.asarray(out), np.asarray(flag)
 
 
@@ -88,7 +91,7 @@ def runner_channel() -> Scene:
     U = [(0.65, -0.55), (0.06, -0.55), (0.0, -0.42), (0.0, 0.42), (0.06, 0.55), (0.65, 0.55)]  # (height, lateral) of the hot face
     mesh = P.sweep(U, path, closed=False, up=(0, 1, 0))
     sc.add_part("runner", *mesh, group="refractory", color=(0.58, 0.52, 0.47))
-    v = mesh[0].reshape(len(s), len(U), 3)
+    _v = mesh[0].reshape(len(s), len(U), 3)
     height = np.array([u for u, _ in U])[None, :].repeat(len(s), 0)
     lateral = np.array([w for _, w in U])[None, :].repeat(len(s), 0)
     sg = s[:, None].repeat(len(U), 1)
@@ -260,7 +263,7 @@ def rocket() -> Scene:
     sc.add_field("nozzle", "heat_flux", flux, unit="kW/m2")
     abl = np.cumsum(flux * 8.0, axis=0) / 4.0e5  # mm: integral of flux, arbitrary constant
     sc.add_field("nozzle", "ablation_depth", abl - abl[0], unit="mm")
-    vf = fins[0][0]
+    _vf = fins[0][0]
     sc.add_field("fins", "heat_flux", np.outer(qheat, np.ones(len(P.merge(fins)[0]))) * 120, unit="kW/m2")
     sc.add_sensor("Q-dyn", (0, 30, 1.9), label="Dynamic pressure (derived)", unit="kPa", quantity="pressure",
                   series=qdyn / 1000, envelope=(0, 40))
@@ -328,7 +331,8 @@ def lunar_rover() -> Scene:
             wheels.append((f"wheel_{'L' if sgn < 0 else 'R'}{i + 1}", w, i))
     # thermal: ~14 days of sun then ~14 days of night, first-order lag, partly decoupled by the radiator/heater
     sun = (np.sin(2 * np.pi * days / 29.5) > 0).astype(float)
-    T = np.zeros(len(days)); T[0] = 20.0
+    T = np.zeros(len(days))
+    T[0] = 20.0
     for k in range(1, len(days)):
         target = 95 * sun[k] + (-165) * (1 - sun[k])
         T[k] = T[k - 1] + (target - T[k - 1]) * 0.35
@@ -401,7 +405,8 @@ def satellite() -> Scene:
     phase = (t % period)
     sunlit = (phase < period - eclipse).astype(float)
     def lag(target, k):
-        out = np.zeros_like(target); out[0] = target[0]
+        out = np.zeros_like(target)
+        out[0] = target[0]
         for i in range(1, len(target)):
             out[i] = out[i - 1] + (target[i] - out[i - 1]) * k
         return out

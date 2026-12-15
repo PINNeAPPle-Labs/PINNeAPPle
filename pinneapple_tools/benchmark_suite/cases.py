@@ -24,9 +24,10 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -40,7 +41,7 @@ REQUIRED_CASE_FIELDS = ("id", "name", "pde", "reference", "train", "evaluation",
 # and what the protocol has to fix, so that "the same protocol" is a claim a test can check
 REQUIRED_PROTOCOL_FIELDS = ("seeds", "budget", "metrics", "ci", "tolerance")
 
-PROTOCOL: Dict[str, Any] = {
+PROTOCOL: dict[str, Any] = {
     "seeds": (0, 1, 2),
     "budget": {"epochs": 300, "n_collocation": 512, "hidden_dim": 32, "n_layers": 3},
     "metrics": ("relative_l2", "rmse", "max_abs"),
@@ -63,15 +64,15 @@ class Case:
     evaluation: str
     split_coord: str                       # the coordinate the training window cuts
     split_at: float                        # training uses split_coord <= split_at
-    build: Callable[[], Tuple[Any, np.ndarray, np.ndarray]]   # -> (problem on the training window, X_eval, exact)
+    build: Callable[[], tuple[Any, np.ndarray, np.ndarray]]   # -> (problem on the training window, X_eval, exact)
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) -> dict[str, Any]:
         return {"id": self.id, "name": self.name, "pde": self.pde, "reference": self.reference,
                 "train": self.train, "evaluation": self.evaluation, "split_coord": self.split_coord,
                 "split_at": self.split_at}
 
 
-def _builder(domain: Mapping[str, Tuple[float, float]], pde: str, params: Mapping[str, float], field: str,
+def _builder(domain: Mapping[str, tuple[float, float]], pde: str, params: Mapping[str, float], field: str,
              ic: Callable[[np.ndarray], np.ndarray], walls: Sequence[str]):
     """The problem on the training window, with the IC and a zero Dirichlet on every wall named in ``walls``."""
     from pinneapple_physics.pde_environment.builder import ProblemBuilder
@@ -125,7 +126,7 @@ def _burgers_1d():
     return train, np.stack([X.ravel(), T.ravel()], -1), np.asarray(exact).reshape(-1, 1)
 
 
-CASES: Tuple[Case, ...] = (
+CASES: tuple[Case, ...] = (
     Case("01", "heat_1d", "alpha T_xx = T_t, alpha = 0.05, T(x, 0) = sin(pi x), T = 0 at x = 0 and x = 1",
          "closed form: exp(-alpha pi^2 t) sin(pi x)", "t in [0, 0.5]", "41 x 41 grid on x, t in [0, 1]", "t", 0.5,
          _heat_1d),
@@ -137,7 +138,7 @@ CASES: Tuple[Case, ...] = (
          "t in [0, 0.5]", "129 x 41 grid on x, t in [0, 1]", "t", 0.5, _burgers_1d),
 )
 
-BY_ID: Dict[str, Case] = {c.id: c for c in CASES}
+BY_ID: dict[str, Case] = {c.id: c for c in CASES}
 
 
 def get_case(case_id: str) -> Case:
@@ -152,7 +153,7 @@ def _rel_l2(err: np.ndarray, ref: np.ndarray) -> float:
 
 
 def bootstrap_ci(err: np.ndarray, ref: np.ndarray, *, level: float = 0.95, resamples: int = 2000,
-                 seed: int = 12345) -> Tuple[float, float]:
+                 seed: int = 12345) -> tuple[float, float]:
     """Interval of the relative L2 over the evaluation points, by resampling them.
 
     The interval says how much the metric depends on *which* points were scored, not on which seed trained the
@@ -169,9 +170,9 @@ def bootstrap_ci(err: np.ndarray, ref: np.ndarray, *, level: float = 0.95, resam
     return float(np.quantile(stats, lo)), float(np.quantile(stats, hi))
 
 
-def _score(pred: np.ndarray, exact: np.ndarray, in_domain: np.ndarray) -> Dict[str, Any]:
+def _score(pred: np.ndarray, exact: np.ndarray, in_domain: np.ndarray) -> dict[str, Any]:
     err = pred - exact
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for where, mask in (("in_domain", in_domain), ("extrapolation", ~in_domain)):
         e, r = err[mask], exact[mask]
         lo, hi = bootstrap_ci(e, r, level=PROTOCOL["ci"]["level"], resamples=PROTOCOL["ci"]["resamples"],
@@ -182,8 +183,8 @@ def _score(pred: np.ndarray, exact: np.ndarray, in_domain: np.ndarray) -> Dict[s
 
 
 # ------------------------------------------------------------------ one case, all seeds
-def run_case(case_id: str, *, seeds: Optional[Iterable[int]] = None, budget: Optional[Mapping[str, Any]] = None,
-             solve: Optional[Callable[..., Any]] = None) -> Dict[str, Any]:
+def run_case(case_id: str, *, seeds: Iterable[int] | None = None, budget: Mapping[str, Any] | None = None,
+             solve: Callable[..., Any] | None = None) -> dict[str, Any]:
     """Every seed of the protocol on one case, with the same budget for all of them."""
     import time
 
@@ -206,10 +207,10 @@ def run_case(case_id: str, *, seeds: Optional[Iterable[int]] = None, budget: Opt
             "summary": _summary(runs)}
 
 
-def _summary(runs: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
-    out: Dict[str, Any] = {}
+def _summary(runs: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
     for where in PROTOCOL["compared_columns"]:
-        block: Dict[str, Any] = {}
+        block: dict[str, Any] = {}
         for metric in PROTOCOL["metrics"]:
             values = [r["metrics"][where][metric] for r in runs]
             block[metric] = {"mean": float(np.mean(values)), "min": float(np.min(values)),
@@ -219,14 +220,14 @@ def _summary(runs: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     return out
 
 
-def run_all(*, seeds: Optional[Iterable[int]] = None, budget: Optional[Mapping[str, Any]] = None,
-            only: Optional[Sequence[str]] = None, solve: Optional[Callable[..., Any]] = None) -> Dict[str, Any]:
+def run_all(*, seeds: Iterable[int] | None = None, budget: Mapping[str, Any] | None = None,
+            only: Sequence[str] | None = None, solve: Callable[..., Any] | None = None) -> dict[str, Any]:
     ids = [c.id for c in CASES] if not only else [get_case(i).id for i in only]
     return {"schema": SCHEMA, "protocol": _protocol_json(), "cases": {
         cid: run_case(cid, seeds=seeds, budget=budget, solve=solve) for cid in ids}}
 
 
-def _protocol_json() -> Dict[str, Any]:
+def _protocol_json() -> dict[str, Any]:
     p = dict(PROTOCOL)
     p["seeds"] = list(PROTOCOL["seeds"])
     p["metrics"] = list(PROTOCOL["metrics"])
@@ -311,10 +312,10 @@ def page(results: Mapping[str, Any]) -> str:
 
 
 # ------------------------------------------------------------------ gates
-def check(root: Optional[Path] = None) -> List[str]:
+def check(root: Path | None = None) -> list[str]:
     """Every problem with the declaration and the published page. Empty list means the gate passes."""
     root = Path(root or ".")
-    problems: List[str] = []
+    problems: list[str] = []
     for case in CASES:
         d = case.as_dict()
         for key in REQUIRED_CASE_FIELDS:
@@ -343,9 +344,9 @@ def check(root: Optional[Path] = None) -> List[str]:
     return problems
 
 
-def reproduces(published: Mapping[str, Any], fresh: Mapping[str, Any]) -> List[str]:
+def reproduces(published: Mapping[str, Any], fresh: Mapping[str, Any]) -> list[str]:
     """The cells of ``fresh`` that differ from ``published`` by more than the protocol's tolerance."""
-    problems: List[str] = []
+    problems: list[str] = []
     tol = PROTOCOL["tolerance"]
     for cid, block in published["cases"].items():
         new = (fresh.get("cases") or {}).get(cid)
@@ -366,7 +367,7 @@ def reproduces(published: Mapping[str, Any], fresh: Mapping[str, Any]) -> List[s
     return problems
 
 
-def write(results: Mapping[str, Any], *, root: Optional[Path] = None) -> Tuple[Path, Path]:
+def write(results: Mapping[str, Any], *, root: Path | None = None) -> tuple[Path, Path]:
     """Write the results file and the page. Returns both paths."""
     root = Path(root or ".")
     results_path, page_path = root / RESULTS, root / PAGE

@@ -48,13 +48,12 @@ during training.
 from __future__ import annotations
 
 import tempfile
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Sequence
 
 import torch
 from torch.utils.data import DataLoader, TensorDataset
-
 
 # ---------------------------------------------------------------------------
 # shared helpers
@@ -180,10 +179,10 @@ def run_intervention(
     parameter" question).
     """
     import pinneapple_llm as pl
-    import pinneapple_physics as pp
-    from pinneapple_neural.architectures.registry import ModelRegistry
     import pinneapple_neural.architectures  # noqa: F401  registers the zoo
+    import pinneapple_physics as pp
     from pinneapple_analysis.verification.pipeline import analyze
+    from pinneapple_neural.architectures.registry import ModelRegistry
 
     baseline = analyze(
         base_description,
@@ -390,11 +389,11 @@ def fit_discrepancy_model(
     """
     del spec  # see docstring: accepted for API symmetry, dims come from the data itself
 
-    from pinneapple_neural.architectures.registry import ModelRegistry
     import pinneapple_neural.architectures  # noqa: F401  registers the zoo
-    from pinneapple_neural.trainer import Trainer, TrainConfig
-    from pinneapple_neural.trainer.splits import SplitSpec, split_indices
+    from pinneapple_neural.architectures.registry import ModelRegistry
+    from pinneapple_neural.trainer import TrainConfig, Trainer
     from pinneapple_neural.trainer.metrics import R2, RMSE
+    from pinneapple_neural.trainer.splits import SplitSpec, split_indices
 
     x = _as_tensor(reference_x)
     y = _as_tensor(reference_y)

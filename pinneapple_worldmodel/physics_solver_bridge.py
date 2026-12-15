@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Stage 2 — Physics Solver Layer  +  Stage 3 — Physical Ground Truth Dataset.
 
 Stage 2
@@ -61,7 +60,6 @@ import torch
 
 from .scenario_generator import ScenarioSpec
 from .simulator import PhysicsSimulator, TrajectoryData
-
 
 # ── optional external solver imports ─────────────────────────────────────────
 try:
@@ -282,19 +280,19 @@ class PhysicsSolverBridge:
         if name == "openfoam":
             if not _OPENFOAM:
                 import warnings
-                warnings.warn("OpenFOAM bridge not available — falling back to builtin.", UserWarning)
+                warnings.warn("OpenFOAM bridge not available — falling back to builtin.", UserWarning, stacklevel=2)
             return self._solve_openfoam if _OPENFOAM else self._solve_builtin
         if name == "fenics":
             if not _FENICS:
                 import warnings
-                warnings.warn("FEniCS bridge not available — falling back to builtin.", UserWarning)
+                warnings.warn("FEniCS bridge not available — falling back to builtin.", UserWarning, stacklevel=2)
             return self._solve_fenics if _FENICS else self._solve_builtin
         if name == "pinn":
             return self._solve_pinn
         if name == "fno":
             return self._solve_fno
         import warnings
-        warnings.warn(f"Unknown solver '{name}' — using builtin.", UserWarning)
+        warnings.warn(f"Unknown solver '{name}' — using builtin.", UserWarning, stacklevel=2)
         return self._solve_builtin
 
     # ------------------------------------------------------------------
@@ -348,7 +346,8 @@ class PhysicsSolverBridge:
 
         # Use the pinneapple_simulation.external_solvers.openfoam bridge
         from pinneapple_simulation.external_solvers.openfoam import (
-            OpenFOAMRunConfig, run_openfoam_case,
+            OpenFOAMRunConfig,
+            run_openfoam_case,
         )
         run_cfg = OpenFOAMRunConfig(
             case_dir    = str(case_dir),
@@ -429,7 +428,7 @@ class PhysicsSolverBridge:
         if self.cfg.pinn_checkpoint is None:
             # Fall back to builtin if no checkpoint provided
             import warnings
-            warnings.warn("No PINN checkpoint specified — using builtin solver.", UserWarning)
+            warnings.warn("No PINN checkpoint specified — using builtin solver.", UserWarning, stacklevel=2)
             return self._solve_builtin(spec, params)
 
         model = torch.load(str(self.cfg.pinn_checkpoint), map_location="cpu")
@@ -483,7 +482,7 @@ class PhysicsSolverBridge:
 
         if self.cfg.fno_checkpoint is None:
             import warnings
-            warnings.warn("No FNO checkpoint specified — using builtin solver.", UserWarning)
+            warnings.warn("No FNO checkpoint specified — using builtin solver.", UserWarning, stacklevel=2)
             return self._solve_builtin(spec, params)
 
         try:
@@ -500,7 +499,7 @@ class PhysicsSolverBridge:
         state   = ic_traj.states[0:1]   # (1, C, Ny, Nx) — initial condition
 
         Ny, Nx = spec.scenario.grid_shape
-        C = state.shape[1]
+        _C = state.shape[1]
         T = spec.scenario.n_steps
         all_states = [state.numpy()]
 

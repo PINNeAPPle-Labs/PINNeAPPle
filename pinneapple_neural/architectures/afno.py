@@ -1,15 +1,14 @@
-from __future__ import annotations
 """Adaptive Fourier Neural Operator (AFNO).
 
 Reference: Guibas et al., ICLR 2022
   "Adaptive Fourier Neural Operators: Efficient Token Mixers for Transformers"
   https://arxiv.org/abs/2111.13587
 """
-
+from __future__ import annotations
 
 import torch
-import torch.nn as nn
 import torch.fft as fft
+import torch.nn as nn
 
 from .base import BaseModel, ModelOutput
 

@@ -5,9 +5,8 @@ return NOT_RUN/INCONCLUSIVE rather than invented physics or confidence scores.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Callable, Sequence
 import math
+from collections.abc import Callable, Sequence
 
 from .pipeline_assurance import Check, Status, numeric_close
 
@@ -42,11 +41,11 @@ def calibration_coverage(name: str, predictions: Sequence[float], lower: Sequenc
     if not n or len(predictions) != n or len(lower) != n or len(upper) != n:
         return Check(name, "training", Status.NOT_RUN, reason="Aligned holdout intervals required")
     if any(not all(math.isfinite(float(v)) for v in values)
-           for values in zip(predictions, lower, upper, targets)):
+           for values in zip(predictions, lower, upper, targets, strict=False)):
         return Check(name, "training", Status.INCONCLUSIVE, reason="Nonfinite interval data")
-    if any(lo > hi for lo, hi in zip(lower, upper)):
+    if any(lo > hi for lo, hi in zip(lower, upper, strict=False)):
         return Check(name, "training", Status.FAIL, reason="Invalid prediction interval")
-    covered = sum(lo <= y <= hi for lo, hi, y in zip(lower, upper, targets))
+    covered = sum(lo <= y <= hi for lo, hi, y in zip(lower, upper, targets, strict=False))
     empirical = covered / n
     return Check(name, "training",
                  Status.PASS if abs(empirical - nominal) <= tolerance else Status.FAIL,
@@ -60,12 +59,12 @@ def ood_envelope(name: str, samples: Sequence[Sequence[float]],
     """Axis-aligned envelope warning, not a learned OOD probability."""
     if not lower or len(lower) != len(upper) or not samples:
         return Check(name, "serving", Status.NOT_RUN, reason="Training envelope and samples required")
-    if any(lo > hi or not math.isfinite(lo) or not math.isfinite(hi) for lo, hi in zip(lower, upper)):
+    if any(lo > hi or not math.isfinite(lo) or not math.isfinite(hi) for lo, hi in zip(lower, upper, strict=False)):
         return Check(name, "serving", Status.INCONCLUSIVE, reason="Invalid envelope")
     if any(len(row) != len(lower) or any(not math.isfinite(v) for v in row) for row in samples):
         return Check(name, "serving", Status.INCONCLUSIVE, reason="Invalid sample dimensions/values")
     outside = [i for i, row in enumerate(samples)
-               if any(v < lo or v > hi for v, lo, hi in zip(row, lower, upper))]
+               if any(v < lo or v > hi for v, lo, hi in zip(row, lower, upper, strict=False))]
     return Check(name, "serving", Status.FAIL if outside else Status.PASS,
                  evidence={"outside_indices": outside[:100], "outside_count": len(outside),
                            "sample_count": len(samples)},

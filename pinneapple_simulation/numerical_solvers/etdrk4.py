@@ -25,8 +25,8 @@ instead of producing garbage) follows the behaviour observed in VisualPDE's
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Callable, List, Optional
 
 import numpy as np
 
@@ -64,7 +64,7 @@ class ETDRK4Result:
     t: np.ndarray
     u: np.ndarray            # (n_saved, *state_shape)
     steps: int
-    blew_up: Optional[SimulationBlowUp] = None
+    blew_up: SimulationBlowUp | None = None
     meta: dict = field(default_factory=dict)
 
 
@@ -131,7 +131,7 @@ class ETDRK4:
         u = np.array(u0, copy=True)
         ts, us = [t0], [u.copy()]
         t = t0
-        blew: Optional[SimulationBlowUp] = None
+        blew: SimulationBlowUp | None = None
         for i in range(1, n_steps + 1):
             u = self.step(u, t)
             t = t0 + i * self.dt

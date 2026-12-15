@@ -38,10 +38,10 @@ import math
 import subprocess
 import sys
 import tempfile
-from pathlib import Path
-from dataclasses import dataclass, field
-from typing import Any
 from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -308,8 +308,8 @@ def mesh_from_surface(
 
 def _mesh_gmsh_bounded(surface: MeshData, *, timeout: float, backend: str = "gmsh", **kwargs: Any) -> Mesh3D | None:
     """Run native Gmsh in a separate interpreter, including from worker threads."""
-    import json
     import importlib.util
+    import json
 
     if not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("gmsh_timeout must be finite and positive")
@@ -413,7 +413,7 @@ def _mesh_gmsh_3d(
 
         surf_tags = [s[1] for s in surfs]
         sl = gmsh.model.geo.addSurfaceLoop(surf_tags)
-        vol = gmsh.model.geo.addVolume([sl])
+        _vol = gmsh.model.geo.addVolume([sl])
         gmsh.model.geo.synchronize()
 
         if boundary_layer and len(surfs) > 0:
@@ -574,7 +574,7 @@ def mesh_from_sdf_3d(
             raise ImportError(
                 "scikit-image or PyMCubes required for SDF meshing: "
                 "pip install scikit-image  OR  pip install PyMCubes"
-            )
+            ) from None
 
     # Map voxel coordinates → world coordinates
     scale = np.array([
@@ -592,7 +592,7 @@ def mesh_from_sdf_3d(
     )
 
     if clean:
-        from pinneapple_design.geometry.ops.clean import clean_mesh, CleanMeshConfig
+        from pinneapple_design.geometry.ops.clean import CleanMeshConfig, clean_mesh
         surface = clean_mesh(
             surface,
             config=CleanMeshConfig(

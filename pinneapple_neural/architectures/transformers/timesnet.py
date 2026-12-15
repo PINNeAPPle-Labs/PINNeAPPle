@@ -1,6 +1,5 @@
-from __future__ import annotations
 """TimesNet-like forecasting with multi-period 2D variation modeling."""
-
+from __future__ import annotations
 
 import torch
 import torch.nn as nn

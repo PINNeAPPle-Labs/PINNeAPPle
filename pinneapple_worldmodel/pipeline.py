@@ -62,18 +62,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-
+from .benchmark import BenchmarkResult, PhysicsBenchmark
+from .curriculum import CurriculumConfig, PhysicsCurriculum
+from .dataset_factory import DatasetCatalog, FactoryConfig, PhysicsDatasetFactory
+from .mega_model import FoundationConfig, PhysicsFoundationModel
+from .meta_learning import MetaConfig, MetaLearner
 from .model import PhysicsWorldModel
-from .trainer import WorldModelTrainer, WorldModelTrainConfig
-from .curriculum import PhysicsCurriculum, CurriculumConfig
-from .dataset_factory import PhysicsDatasetFactory, FactoryConfig, DatasetCatalog
 from .model_zoo import ModelZoo
-from .specialist_trainer import SpecialistTrainer, SpecialistConfig
-from .meta_learning import MetaLearner, MetaConfig
-from .mega_model import PhysicsFoundationModel, FoundationConfig
-from .benchmark import PhysicsBenchmark, BenchmarkResult
 from .orchestrator import PhysicsOrchestrator, ProblemStatement
-
+from .specialist_trainer import SpecialistConfig, SpecialistTrainer
+from .trainer import WorldModelTrainConfig, WorldModelTrainer
 
 # ---------------------------------------------------------------------------
 # PhysicsAIConfig

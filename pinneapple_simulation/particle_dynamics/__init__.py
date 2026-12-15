@@ -38,9 +38,9 @@ Quick start::
     pos, vel = sph(pos, vel, dt=1e-3)
 """
 
-from .rigid_body import RigidBody, RigidBodyState, RigidBodySystem
 from .mpm import MPMSimulator, MPMState
 from .particles import ParticleSystem, SPHParticles
+from .rigid_body import RigidBody, RigidBodyState, RigidBodySystem
 from .terramechanics import SoilParams, WheelParams
 
 __all__ = [

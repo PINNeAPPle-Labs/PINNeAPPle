@@ -1,7 +1,8 @@
-from __future__ import annotations
 """Vanilla PINN with strong-form PDE residuals."""
+from __future__ import annotations
 
-from typing import Dict, List, Optional, Callable, Any, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
@@ -19,11 +20,11 @@ class VanillaPINN(PINNBase):
         self,
         in_dim: int,
         out_dim: int,
-        hidden: List[int] = (128, 128, 128, 128),
+        hidden: list[int] = (128, 128, 128, 128),
         activation: str = "tanh",
         *,
-        inverse_params_names: Optional[List[str]] = None,
-        initial_guesses: Optional[Dict[str, float]] = None,
+        inverse_params_names: list[str] | None = None,
+        initial_guesses: dict[str, float] | None = None,
         dtype: torch.dtype = torch.float32,
     ):
         super().__init__()
@@ -33,7 +34,7 @@ class VanillaPINN(PINNBase):
         self.out_dim = int(out_dim)
 
         dims = [self.in_dim, *list(hidden), self.out_dim]
-        layers: List[nn.Module] = []
+        layers: list[nn.Module] = []
         for i in range(len(dims) - 1):
             layers.append(nn.Linear(dims[i], dims[i + 1]))
             if i < len(dims) - 2:
@@ -48,7 +49,7 @@ class VanillaPINN(PINNBase):
                 init = float(initial_guesses.get(name, 0.1))
                 self.inverse_params[name] = nn.Parameter(torch.tensor(init, dtype=dtype))
 
-    def _concat_inputs(self, inputs: Tuple[torch.Tensor, ...]) -> torch.Tensor:
+    def _concat_inputs(self, inputs: tuple[torch.Tensor, ...]) -> torch.Tensor:
         if len(inputs) == 0:
             raise ValueError("VanillaPINN.forward expected at least 1 input tensor.")
         if len(inputs) == 1:
@@ -66,8 +67,8 @@ class VanillaPINN(PINNBase):
     def forward(
         self,
         *inputs: torch.Tensor,
-        physics_fn: Optional[Callable[..., Any]] = None,
-        physics_data: Optional[Dict[str, Any]] = None,
+        physics_fn: Callable[..., Any] | None = None,
+        physics_data: dict[str, Any] | None = None,
     ) -> PINNOutput:
         x = self._concat_inputs(inputs)
 
@@ -77,7 +78,7 @@ class VanillaPINN(PINNBase):
         y = self.net(x)
 
         z0 = torch.zeros((), device=y.device, dtype=y.dtype)
-        losses: Dict[str, torch.Tensor] = {"total": z0}
+        losses: dict[str, torch.Tensor] = {"total": z0}
 
         if physics_fn is not None and physics_data is not None:
             total_phys, comps = physics_fn(self, physics_data)

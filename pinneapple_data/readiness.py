@@ -37,9 +37,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
+from typing import Any
 
 from .physical_units import try_parse_unit
 
@@ -54,14 +55,14 @@ ROLES = ("input", "output", "meta", "id")
 class ReadinessError(RuntimeError):
     """Training was refused. ``findings`` holds what stopped it; the message names ids, evidence and fixes."""
 
-    def __init__(self, message: str, *, report: Optional["ReadinessReport"] = None,
-                 findings: Sequence["Finding"] = (), review: Optional[Mapping[str, Any]] = None) -> None:
+    def __init__(self, message: str, *, report: ReadinessReport | None = None,
+                 findings: Sequence[Finding] = (), review: Mapping[str, Any] | None = None) -> None:
         super().__init__(message)
         self.report = report
         self.findings = list(findings)
         self.review = dict(review or {})
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {"error": str(self), "verdict": None if self.report is None else self.report.status,
                 "subject": None if self.report is None else self.report.digest,
                 "findings": [f.to_dict() for f in self.findings], "review": self.review}
@@ -75,7 +76,7 @@ class Finding:
     severity: str
     title: str
     detail: str
-    evidence: Dict[str, Any] = field(default_factory=dict)
+    evidence: dict[str, Any] = field(default_factory=dict)
     fix: str = ""
     affected: float = 1.0                      # share of the dataset affected, 0..1
 
@@ -83,7 +84,7 @@ class Finding:
         if self.severity not in SEVERITIES:
             raise ValueError(f"severity must be one of {SEVERITIES}, got {self.severity!r}")
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -96,16 +97,16 @@ class ReadinessPolicy:
     """
     name: str = "default"
     path: str = ""
-    critical: List[str] = field(default_factory=lambda: list(DEFAULT_CRITICAL))
-    warnings: List[str] = field(default_factory=list)
-    disabled: List[str] = field(default_factory=list)
+    critical: list[str] = field(default_factory=lambda: list(DEFAULT_CRITICAL))
+    warnings: list[str] = field(default_factory=list)
+    disabled: list[str] = field(default_factory=list)
     require_review_for_warnings: bool = True
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, d: Mapping[str, Any], *, path: str = "") -> "ReadinessPolicy":
+    def from_dict(cls, d: Mapping[str, Any], *, path: str = "") -> ReadinessPolicy:
         unknown = set(d) - {"name", "critical", "warnings", "disabled", "require_review_for_warnings", "path"}
         if unknown:
             raise ValueError(f"unknown policy keys: {sorted(unknown)}")
@@ -152,20 +153,20 @@ class ReadinessReport:
     subject: str
     digest: str
     status: str
-    findings: List[Finding]
+    findings: list[Finding]
     policy: ReadinessPolicy
-    score: Dict[str, Any]
-    groups: Dict[str, int]
+    score: dict[str, Any]
+    groups: dict[str, int]
     name: str = ""
 
     # -- reading ----------------------------------------------------------------------------------------
-    def critical(self) -> List[Finding]:
+    def critical(self) -> list[Finding]:
         return [f for f in self.findings if f.severity == "critical"]
 
-    def warnings(self) -> List[Finding]:
+    def warnings(self) -> list[Finding]:
         return [f for f in self.findings if f.severity == "warning"]
 
-    def ids(self, severity: Optional[str] = None) -> List[str]:
+    def ids(self, severity: str | None = None) -> list[str]:
         return sorted(f.id for f in self.findings if severity is None or f.severity == severity)
 
     def explain(self) -> str:
@@ -183,7 +184,7 @@ class ReadinessReport:
                 lines.append(f"      fix: {f.fix}")
         return "\n".join(lines)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {"schema": "pinneapple.readiness.report/1", "subject": self.subject, "name": self.name,
                 "digest": self.digest, "status": self.status, "policy": self.policy.to_dict(),
                 "score": self.score, "groups": self.groups, "findings": [f.to_dict() for f in self.findings]}
@@ -203,7 +204,7 @@ class ReadinessReport:
 
 
 # ------------------------------------------------------------------ the digest
-def digest_of(subject: Any, files: Optional[Mapping[str, bytes]] = None) -> str:
+def digest_of(subject: Any, files: Mapping[str, bytes] | None = None) -> str:
     """``sha256:`` of the dataset description and, when there are files, of their contents.
 
     The digest is what a review is tied to: change the dataset and the approval no longer applies (#1491, #1493).
@@ -217,7 +218,7 @@ def digest_of(subject: Any, files: Optional[Mapping[str, bytes]] = None) -> str:
     return "sha256:" + h.hexdigest()
 
 
-def _table_bytes(table: Any) -> Optional[bytes]:
+def _table_bytes(table: Any) -> bytes | None:
     """The data itself, so the digest changes when the values do -- an approval is for a dataset, not a schema."""
     if table is None:
         return None
@@ -229,7 +230,7 @@ def _table_bytes(table: Any) -> Optional[bytes]:
     return None
 
 
-def _as_manifest(subject: Any) -> Dict[str, Any]:
+def _as_manifest(subject: Any) -> dict[str, Any]:
     if isinstance(subject, ReadinessReport):
         return {"digest": subject.digest}
     if isinstance(subject, Mapping):
@@ -247,8 +248,8 @@ def _as_manifest(subject: Any) -> Dict[str, Any]:
 
 
 # ------------------------------------------------------------------ the checks
-def _check_schema(m: Mapping[str, Any], base: Optional[Path]) -> List[Finding]:
-    out: List[Finding] = []
+def _check_schema(m: Mapping[str, Any], base: Path | None) -> list[Finding]:
+    out: list[Finding] = []
     missing = [k for k in ("name", "columns") if not m.get(k)]
     if missing:
         out.append(Finding("schema.missing", "schema", "critical", "The manifest is incomplete",
@@ -283,8 +284,8 @@ def _check_schema(m: Mapping[str, Any], base: Optional[Path]) -> List[Finding]:
     return out
 
 
-def _check_units(m: Mapping[str, Any], header_units: Mapping[str, str]) -> List[Finding]:
-    out: List[Finding] = []
+def _check_units(m: Mapping[str, Any], header_units: Mapping[str, str]) -> list[Finding]:
+    out: list[Finding] = []
     for c in m.get("columns") or ():
         if not isinstance(c, Mapping) or not c.get("name"):
             continue
@@ -315,8 +316,8 @@ def _check_units(m: Mapping[str, Any], header_units: Mapping[str, str]) -> List[
     return out
 
 
-def _check_conditions(m: Mapping[str, Any]) -> List[Finding]:
-    out: List[Finding] = []
+def _check_conditions(m: Mapping[str, Any]) -> list[Finding]:
+    out: list[Finding] = []
     fields = [str(c["name"]) for c in m.get("columns") or () if isinstance(c, Mapping) and c.get("role") == "output"]
     declared = m.get("boundary_conditions") or ()
     named = {str(b.get("field")) for b in declared if isinstance(b, Mapping) and b.get("field")}
@@ -338,8 +339,8 @@ def _check_conditions(m: Mapping[str, Any]) -> List[Finding]:
     return out
 
 
-def _check_validity(m: Mapping[str, Any]) -> List[Finding]:
-    out: List[Finding] = []
+def _check_validity(m: Mapping[str, Any]) -> list[Finding]:
+    out: list[Finding] = []
     validity = m.get("validity") or {}
     point = m.get("operating_point") or {}
     for key, rng in validity.items():
@@ -364,11 +365,11 @@ def _check_validity(m: Mapping[str, Any]) -> List[Finding]:
     return out
 
 
-def _check_table(table: Any, declared_units: Mapping[str, str]) -> tuple[List[Finding], Dict[str, str]]:
+def _check_table(table: Any, declared_units: Mapping[str, str]) -> tuple[list[Finding], dict[str, str]]:
     from .data_health import analyze
 
     df = table
-    header_units: Dict[str, str] = {}
+    header_units: dict[str, str] = {}
     if isinstance(table, (str, Path)):
         import pandas as pd
 
@@ -382,7 +383,7 @@ def _check_table(table: Any, declared_units: Mapping[str, str]) -> tuple[List[Fi
             if unit:
                 header_units[name] = unit
     report = analyze(df, units=dict(declared_units))
-    out: List[Finding] = []
+    out: list[Finding] = []
     for issue in report.get("issues") or ():
         sev = issue.get("severity") or "info"
         out.append(Finding(f"table.{issue.get('category', 'issue')}", "table",
@@ -396,11 +397,11 @@ def _check_table(table: Any, declared_units: Mapping[str, str]) -> tuple[List[Fi
     return out, header_units
 
 
-def _check_case(files: Mapping[str, bytes]) -> List[Finding]:
+def _check_case(files: Mapping[str, bytes]) -> list[Finding]:
     from .preflight import preflight
 
     report = preflight(dict(files))
-    out: List[Finding] = []
+    out: list[Finding] = []
     for f in report.get("findings") or ():
         sev = str(f.get("status") or "INFO").lower()
         out.append(Finding(f"case.{f.get('section', 'case')}", "case",
@@ -412,7 +413,7 @@ def _check_case(files: Mapping[str, bytes]) -> List[Finding]:
 
 
 # ------------------------------------------------------------------ the report
-def _score(findings: Sequence[Finding]) -> Dict[str, Any]:
+def _score(findings: Sequence[Finding]) -> dict[str, Any]:
     penalty = 0.0
     for f in findings:
         scale = 0.5 + 0.5 * min(1.0, max(0.0, f.affected) / 0.1)
@@ -424,8 +425,8 @@ def _score(findings: Sequence[Finding]) -> Dict[str, Any]:
                       "sum, floored at 0. The score is reported next to the verdict and never decides it."}
 
 
-def readiness(subject: Any, *, policy: Optional[ReadinessPolicy] = None, table: Any = None,
-              case_files: Optional[Mapping[str, bytes]] = None, base: Optional[str | Path] = None,
+def readiness(subject: Any, *, policy: ReadinessPolicy | None = None, table: Any = None,
+              case_files: Mapping[str, bytes] | None = None, base: str | Path | None = None,
               name: str = "") -> ReadinessReport:
     """Assess a dataset and return the report. ``subject`` is a manifest (mapping or JSON path) or a table.
 
@@ -442,8 +443,8 @@ def readiness(subject: Any, *, policy: Optional[ReadinessPolicy] = None, table: 
 
     declared_units = {str(c["name"]): str(c.get("unit") or "") for c in manifest.get("columns") or ()
                       if isinstance(c, Mapping) and c.get("name")}
-    findings: List[Finding] = []
-    groups: Dict[str, int] = {}
+    findings: list[Finding] = []
+    groups: dict[str, int] = {}
 
     def run(group: str, produced: Sequence[Finding]) -> None:
         if policy.enabled(group):
@@ -453,7 +454,7 @@ def readiness(subject: Any, *, policy: Optional[ReadinessPolicy] = None, table: 
     run("schema", _check_schema(manifest, base_path))
     run("conditions", _check_conditions(manifest))
     run("validity", _check_validity(manifest))
-    header_units: Dict[str, str] = {}
+    header_units: dict[str, str] = {}
     if table is not None:
         table_findings, header_units = _check_table(table, declared_units)
         # the units group already checks every declared column, with dimensions and against the header, so the

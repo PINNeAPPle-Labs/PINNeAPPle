@@ -89,8 +89,9 @@ per-field reasoning):
 from __future__ import annotations
 
 import copy
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import numpy as np
 import torch
@@ -148,7 +149,7 @@ class InverseParamAdapter(nn.Module):
         self,
         base: nn.Module,
         unknown_param_names: Sequence[str],
-        initial_guess: Optional[Dict[str, float]] = None,
+        initial_guess: dict[str, float] | None = None,
     ) -> None:
         super().__init__()
         self.base = base
@@ -165,7 +166,7 @@ class InverseParamAdapter(nn.Module):
 
 
 def _ensure_inverse_params(
-    base: nn.Module, unknown_param_names: Sequence[str], initial_guess: Dict[str, float]
+    base: nn.Module, unknown_param_names: Sequence[str], initial_guess: dict[str, float]
 ) -> nn.Module:
     """Return *base* unchanged if it already exposes an ``inverse_params``
     ``nn.ParameterDict`` containing every name in *unknown_param_names*;
@@ -237,13 +238,13 @@ class UncertaintyReport:
         (``metadata["source_class"]``), plus method-specific extras.
     """
 
-    epistemic_std: Optional[float]
-    aleatoric_std: Optional[float]
-    parameter_std: Optional[Dict[str, float]]
-    total_std: Optional[float]
+    epistemic_std: float | None
+    aleatoric_std: float | None
+    parameter_std: dict[str, float] | None
+    total_std: float | None
     method: str
     n_samples: int
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 def _default_eval_points(spec: Any, n_eval: int, seed: int) -> torch.Tensor:
@@ -264,8 +265,8 @@ def quantify_uncertainty(
     *,
     method: str = "ensemble",
     n_samples: int = 20,
-    models: Optional[List[nn.Module]] = None,
-    x_eval: Optional[torch.Tensor] = None,
+    models: list[nn.Module] | None = None,
+    x_eval: torch.Tensor | None = None,
     n_eval: int = 200,
     seed: int = 0,
 ) -> UncertaintyReport:
@@ -327,7 +328,7 @@ def quantify_uncertainty(
         result = uq_predict(wrapped[0], x_eval, method="ensemble", models=wrapped)
         epistemic = float(result.std.mean())
 
-        parameter_std: Optional[Dict[str, float]] = None
+        parameter_std: dict[str, float] | None = None
         pds = [getattr(m, "inverse_params", None) for m in models]
         if all(isinstance(pd, nn.ParameterDict) and len(pd) > 0 for pd in pds):
             common = set(pds[0].keys())
@@ -444,15 +445,15 @@ class InverseProblemResult:
         ``metadata["bootstrap_values"]``.
     """
 
-    estimated_params: Dict[str, float]
-    parameter_uncertainty: Dict[str, Optional[float]]
+    estimated_params: dict[str, float]
+    parameter_uncertainty: dict[str, float | None]
     converged: bool
     final_misfit: float
     method: str
     n_iters: int
-    loss_history: List[float]
+    loss_history: list[float]
     model: nn.Module
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
 
 # Which spec.pde.kind values this module's field/BC residual actually
@@ -465,12 +466,12 @@ _SUPPORTED_PDE_KINDS = {"heat_equation_steady"}
 _SUPPORTED_PARAM_NAMES = {"heat_equation_steady": ("k",)}
 
 
-def _sample_domain(coords: Sequence[str], bounds: Dict[str, Tuple[float, float]], n: int, device) -> torch.Tensor:
+def _sample_domain(coords: Sequence[str], bounds: dict[str, tuple[float, float]], n: int, device) -> torch.Tensor:
     cols = [torch.empty(n, device=device).uniform_(*bounds[c]) for c in coords]
     return torch.stack(cols, dim=1)
 
 
-def _sample_boundary(coords: Sequence[str], bounds: Dict[str, Tuple[float, float]], n_total: int, device) -> torch.Tensor:
+def _sample_boundary(coords: Sequence[str], bounds: dict[str, tuple[float, float]], n_total: int, device) -> torch.Tensor:
     """Sample points on the domain's boundary faces (one coordinate pinned to
     its min or max, the rest drawn uniformly) -- the zero-Dirichlet boundary
     condition of this module's supported steady-conduction case."""
@@ -493,7 +494,7 @@ def _sample_boundary(coords: Sequence[str], bounds: Dict[str, Tuple[float, float
 def _heat_steady_residual_loss(
     model: nn.Module,
     coords: Sequence[str],
-    bounds: Dict[str, Tuple[float, float]],
+    bounds: dict[str, tuple[float, float]],
     k: torch.Tensor,
     q: float,
     n_collocation: int,
@@ -535,7 +536,7 @@ def _train_field_step(
     y_obs: torch.Tensor,
     k_value: float,
     coords: Sequence[str],
-    bounds: Dict[str, Tuple[float, float]],
+    bounds: dict[str, tuple[float, float]],
     q: float,
     n_collocation: int,
     pde_weight: float,
@@ -575,11 +576,11 @@ def _train_field_step(
 
 def solve_inverse_problem(
     spec: Any,
-    observed_data: Tuple[torch.Tensor, torch.Tensor],
+    observed_data: tuple[torch.Tensor, torch.Tensor],
     unknown_param_names: Sequence[str],
     *,
-    model: Optional[nn.Module] = None,
-    initial_guess: Optional[Dict[str, float]] = None,
+    model: nn.Module | None = None,
+    initial_guess: dict[str, float] | None = None,
     n_outer: int = 5,
     field_steps: int = 80,
     field_lr: float = 3e-3,
@@ -712,8 +713,8 @@ def solve_inverse_problem(
 
     estimated = {name: float(main_model.inverse_params[name].detach().cpu().item()) for name in unknown_param_names}
 
-    parameter_uncertainty: Dict[str, Optional[float]] = {name: None for name in unknown_param_names}
-    bootstrap_values: Dict[str, List[float]] = {name: [] for name in unknown_param_names}
+    parameter_uncertainty: dict[str, float | None] = {name: None for name in unknown_param_names}
+    bootstrap_values: dict[str, list[float]] = {name: [] for name in unknown_param_names}
     if n_bootstrap and n_bootstrap > 0:
         rng = np.random.default_rng(seed + 1)
         for b in range(n_bootstrap):

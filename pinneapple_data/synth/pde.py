@@ -1,11 +1,12 @@
 """PDE/ODE synthetic generator for heat, advection, and logistic equations."""
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any
-from collections.abc import Callable
 import math
 import warnings
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
 import torch
 
 from .base import SynthConfig, SynthOutput
@@ -150,6 +151,7 @@ class PDESynthGenerator:
                         f"stability bound dt<=0.5*dx^2/alpha={dt_max:g} for dx={dx:g}, "
                         f"alpha={alpha:g}; clipping dt to {dt_max:g}.",
                         RuntimeWarning,
+                        stacklevel=2,
                     )
                     dt_eff = dt_max
             elif kind == "advection1d" and c != 0:
@@ -160,6 +162,7 @@ class PDESynthGenerator:
                         f"stability bound dt<=dx/|c|={dt_max:g} for dx={dx:g}, c={c:g}; "
                         f"clipping dt to {dt_max:g}.",
                         RuntimeWarning,
+                        stacklevel=2,
                     )
                     dt_eff = dt_max
             dt = dt_eff
@@ -178,13 +181,13 @@ class PDESynthGenerator:
                 amps = torch.randn((4,), generator=g, device=x.device, dtype=x.dtype) * 0.3
                 freqs = torch.randint(1, 6, (4,), generator=g, device=x.device)
                 u0 = torch.zeros_like(x)
-                for a, f in zip(amps, freqs):
+                for a, f in zip(amps, freqs, strict=False):
                     u0 = u0 + a * torch.sin(2 * math.pi * f * (x - x_min) / (x_max - x_min))
                 return u0
 
             ic = ic_fn or default_ic
 
-            for i in range(int(n_samples)):
+            for _i in range(int(n_samples)):
                 u = ic(x, rng)
                 traj = [u]
 
@@ -232,7 +235,7 @@ class PDESynthGenerator:
 
         elif kind == "logistic":
             # ODE trajectory (T+1,)
-            for i in range(int(n_samples)):
+            for _i in range(int(n_samples)):
                 u0 = torch.rand((1,), generator=rng, device=device, dtype=dtype) * 0.9 + 0.05
                 u = u0
                 traj = [u.squeeze(0)]

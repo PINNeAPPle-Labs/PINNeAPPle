@@ -1,5 +1,8 @@
 from .base import (
-    QuantumCircuitConfig, ClassicalVQC, build_pennylane_circuit, build_classical_circuit,
+    ClassicalVQC,
+    QuantumCircuitConfig,
+    build_classical_circuit,
+    build_pennylane_circuit,
 )
 
 __all__ = [

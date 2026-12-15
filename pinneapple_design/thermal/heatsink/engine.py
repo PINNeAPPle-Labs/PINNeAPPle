@@ -15,7 +15,12 @@ from typing import Any
 import numpy as np
 
 from pinneapple_physics.closed_form.plate_fin_heatsink import (
-    MATERIALS, HeatSinkGeometry, OperatingPoint, evaluate, geometry_errors, spreading_resistance,
+    MATERIALS,
+    HeatSinkGeometry,
+    OperatingPoint,
+    evaluate,
+    geometry_errors,
+    spreading_resistance,
 )
 
 from .field import solve_base_field
@@ -121,7 +126,8 @@ def field_3d(g: HeatSinkGeometry, op: OperatingInput, fvm: dict[str, Any],
     m, lc = nominal["fin_m_per_m"], nominal["fin_lc_m"]
     z = np.linspace(0.0, g.fin_height, n_z)
     ratio = np.cosh(m * (lc - z)) / np.cosh(m * lc) if m * lc > 1e-9 else np.ones_like(z)
-    r2 = lambda a: np.round(a, 3).tolist()
+    def r2(a):
+        return np.round(a, 3).tolist()
     return {
         "t_ambient_c": t_amb,
         "base": {"width": g.base_width / MM, "depth": g.base_depth / MM,

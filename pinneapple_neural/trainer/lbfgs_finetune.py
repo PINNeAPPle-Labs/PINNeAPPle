@@ -17,8 +17,8 @@ worth of curvature pairs instead of the whole budget's.
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from typing import Callable, List, Optional, Sequence
 
 import torch
 
@@ -26,8 +26,8 @@ import torch
 @dataclass
 class LBFGSFinetuneResult:
     """Per-round bookkeeping from :func:`multi_round_lbfgs`."""
-    round_losses: List[float] = field(default_factory=list)
-    round_iters: List[int] = field(default_factory=list)
+    round_losses: list[float] = field(default_factory=list)
+    round_iters: list[int] = field(default_factory=list)
 
     @property
     def final_loss(self) -> float:
@@ -41,9 +41,9 @@ def multi_round_lbfgs(
     n_steps_per_round: int,
     lr: float = 1.0,
     history_size: int = 50,
-    line_search_fn: Optional[str] = "strong_wolfe",
-    post_round_eval: Optional[Callable[[], torch.Tensor]] = None,
-    on_round_end: Optional[Callable[[int, float, int], None]] = None,
+    line_search_fn: str | None = "strong_wolfe",
+    post_round_eval: Callable[[], torch.Tensor] | None = None,
+    on_round_end: Callable[[int, float, int], None] | None = None,
 ) -> LBFGSFinetuneResult:
     """Run ``n_rounds`` independent :class:`torch.optim.LBFGS` phases, each
     ``max_iter=n_steps_per_round``, each against a freshly built closure

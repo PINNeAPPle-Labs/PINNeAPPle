@@ -20,8 +20,8 @@ the standard error where one exists; a fit that gives a negative time or cost is
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field, replace
-from typing import List, Optional, Sequence
 
 import numpy as np
 
@@ -35,8 +35,8 @@ BUSINESS = ("breach_cost_per_x", "safety_margin", "horizon", "heats_per_day", "f
 class StopRecord:
     zones: Sequence[str]
     duration_h: float
-    cost: Optional[float] = None
-    x: Optional[float] = None  # when it happened (information only)
+    cost: float | None = None
+    x: float | None = None  # when it happened (information only)
 
 
 @dataclass
@@ -45,14 +45,14 @@ class ParamReport:
     value: float
     source: str  # calibrated | default | business input
     n: int = 0
-    se: Optional[float] = None
+    se: float | None = None
     note: str = ""
 
 
 @dataclass
 class Calibration:
     cfg: OptimizerConfig
-    report: List[ParamReport] = field(default_factory=list)
+    report: list[ParamReport] = field(default_factory=list)
 
 
 def _ols(X: np.ndarray, y: np.ndarray):
@@ -78,11 +78,11 @@ def estimate_recovery(ds: WearDataset, repair_drop: float = 0.08, min_cells: int
     return (float(np.median(fr)) if len(fr) >= min_cells else None), len(fr)
 
 
-def calibrate(stops: Sequence[StopRecord] = (), ds: Optional[WearDataset] = None,
-              base: Optional[OptimizerConfig] = None) -> Calibration:
+def calibrate(stops: Sequence[StopRecord] = (), ds: WearDataset | None = None,
+              base: OptimizerConfig | None = None) -> Calibration:
     base = base or OptimizerConfig()
     out = {}
-    rep: List[ParamReport] = []
+    rep: list[ParamReport] = []
 
     def keep(name, why):
         rep.append(ParamReport(name, getattr(base, name), "default", note=why))
@@ -98,10 +98,12 @@ def calibrate(stops: Sequence[StopRecord] = (), ds: Optional[WearDataset] = None
             rep.append(ParamReport("hours_per_zone", float(beta[1]), "calibrated", len(stops), None if se is None else float(se[1])))
         else:
             why = f"fit gave setup={beta[0]:.2f} h, per-zone={beta[1]:.2f} h (negative): rejected, default kept"
-            keep("setup_hours", why); keep("hours_per_zone", why)
+            keep("setup_hours", why)
+            keep("hours_per_zone", why)
     else:
         why = f"needs >= 3 stops with >= 2 different zone counts (got {len(stops)} stops, {len(set(nz))} counts)"
-        keep("setup_hours", why); keep("hours_per_zone", why)
+        keep("setup_hours", why)
+        keep("hours_per_zone", why)
 
     # --- costs
     costed = [s for s in stops if s.cost is not None and np.isfinite(s.cost) and s.cost >= 0]
@@ -114,10 +116,12 @@ def calibrate(stops: Sequence[StopRecord] = (), ds: Optional[WearDataset] = None
             rep.append(ParamReport("cost_per_zone", float(beta[1]), "calibrated", len(costed), None if se is None else float(se[1])))
         else:
             why = "cost fit gave a negative coefficient: rejected, default kept"
-            keep("cost_per_hour", why); keep("cost_per_zone", why)
+            keep("cost_per_hour", why)
+            keep("cost_per_zone", why)
     else:
         why = f"needs >= 4 stops with a cost (got {len(costed)}); costs stay in relative units"
-        keep("cost_per_hour", why); keep("cost_per_zone", why)
+        keep("cost_per_hour", why)
+        keep("cost_per_zone", why)
 
     # --- recovery per gunning, from the data
     if ds is not None:

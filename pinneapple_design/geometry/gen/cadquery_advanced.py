@@ -152,7 +152,8 @@ def involute_tooth_profile(module: float, teeth: int, pressure_deg: float = 20.0
     rb = rp * math.cos(alpha)
     ra = rp + module  # addendum
     rf = rp - 1.25 * module  # dedendum
-    inv = lambda a: math.tan(a) - a
+    def inv(a):
+        return math.tan(a) - a
     half = math.pi / (2 * teeth) + inv(alpha)  # half tooth thickness angle at the base circle
     t_max = math.sqrt((ra / rb) ** 2 - 1)
     flank = []

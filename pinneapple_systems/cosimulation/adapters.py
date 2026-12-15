@@ -25,14 +25,13 @@ is not available.
 """
 from __future__ import annotations
 
-from typing import Any
 from collections.abc import Callable
+from typing import Any
 
 import torch
 import torch.nn as nn
 
 from .node import CoSimNode, TorchNode, split_output_ports
-
 
 # ---------------------------------------------------------------------------
 # Internal: model factory

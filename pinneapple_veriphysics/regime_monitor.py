@@ -3,8 +3,9 @@
 Scalar Gaussian observations with normal-inverse-gamma prior. The reset
 hypothesis assigns the current observation to the new segment.
 """
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
+
 import numpy as np
 
 

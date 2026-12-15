@@ -8,7 +8,8 @@ framework-specific artifact object.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import numpy as np
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -17,8 +18,8 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 def regression_metrics(
     y_true: np.ndarray,
     y_pred: np.ndarray,
-    field_names: Optional[Sequence[str]] = None,
-) -> Dict[str, Any]:
+    field_names: Sequence[str] | None = None,
+) -> dict[str, Any]:
     """RMSE/MAE/relative-error/R2, overall and per output column.
 
     `y_true`/`y_pred`: (N,) or (N, k) arrays. `field_names`: optional length-k
@@ -56,7 +57,7 @@ def regression_metrics(
     return {"overall": overall, "per_field": per_field, "residuals": residuals}
 
 
-def axis_binned_profile(coord: np.ndarray, field: np.ndarray, n_bins: int = 40) -> Dict[str, np.ndarray]:
+def axis_binned_profile(coord: np.ndarray, field: np.ndarray, n_bins: int = 40) -> dict[str, np.ndarray]:
     """Bin ``field`` by one coordinate axis and average within each bin --
     the standard way to compare a statistically-homogeneous-in-the-other-
     directions field (e.g. a channel/boundary-layer flow's velocity, which
@@ -118,7 +119,7 @@ def worst_n_points(
     abs_residuals: np.ndarray,
     field_names: Sequence[str],
     n: int = 20,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Indices/coordinates of the n points with the largest total absolute
     error (summed across output fields) — useful for spotting where a model
     fits worst."""
@@ -140,7 +141,7 @@ def bootstrap_confidence_interval(
     n_boot: int = 1000,
     ci: float = 90.0,
     seed: int = 42,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Bootstrap confidence interval on the mean residual — a simple,
     dependency-free uncertainty estimate when no dedicated UQ model is
     available."""
@@ -160,10 +161,10 @@ def bootstrap_confidence_interval(
 def one_at_a_time_sensitivity(
     model_fn: Callable[[np.ndarray], np.ndarray],
     base_inputs: np.ndarray,
-    param_columns: Dict[str, int],
+    param_columns: dict[str, int],
     perturb_frac: float = 0.1,
     default_nominal: float = 1.0,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """First-order, one-at-a-time sensitivity: for each named input column,
     perturb it +/- `perturb_frac` around its mean value in `base_inputs` and
     measure |model(plus) - model(minus)| / |delta_input|.
@@ -176,7 +177,7 @@ def one_at_a_time_sensitivity(
     `param_columns`: {display_name: column_index_into base_inputs}.
     """
     base_inputs = np.asarray(base_inputs, dtype=np.float32)
-    sensitivities: Dict[str, Any] = {}
+    sensitivities: dict[str, Any] = {}
     for name, col in param_columns.items():
         nominal = float(np.mean(base_inputs[:, col]))
         if nominal == 0.0:
@@ -201,7 +202,7 @@ def one_at_a_time_sensitivity(
     }
 
 
-def gradient_sensitivity(model: Callable, x: Any, n_out: Optional[int] = None) -> Dict[str, Any]:
+def gradient_sensitivity(model: Callable, x: Any, n_out: int | None = None) -> dict[str, Any]:
     """Exact autograd-based sensitivity: mean |d output_j / d input_i| over
     the rows of `x`, computed via a single vectorized backward pass per
     output channel — not a finite-difference approximation like
@@ -244,7 +245,7 @@ def calibration_curve(
     y_pred: np.ndarray,
     residual_std: float,
     levels: Sequence[float] = (0.5, 0.7, 0.8, 0.9, 0.95),
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Empirical coverage of a Gaussian(0, residual_std) predictive interval
     at each nominal confidence level — compares against the ideal diagonal to
     show whether a model's uncertainty estimate is well-calibrated."""

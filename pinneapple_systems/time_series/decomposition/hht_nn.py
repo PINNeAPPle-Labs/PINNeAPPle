@@ -1,5 +1,6 @@
 """Hilbert-Huang Transform + Neural Network on residual decomposition forecaster."""
 from __future__ import annotations
+
 from typing import Any
 
 import numpy as np
@@ -58,7 +59,7 @@ class HHTNNForecaster:
         try:
             from PyEMD import EMD
         except ImportError:
-            raise ImportError("pip install EMD-signal")
+            raise ImportError("pip install EMD-signal") from None
         emd  = EMD()
         imfs = emd(y)  # shape (n_found, N); last row is the non-oscillatory residual
         return imfs

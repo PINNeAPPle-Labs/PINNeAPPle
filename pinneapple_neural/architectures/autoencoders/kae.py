@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Kernel autoencoder with MMD regularization."""
+from __future__ import annotations
 
 from collections.abc import Sequence
 

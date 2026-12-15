@@ -27,8 +27,9 @@ import logging
 import queue
 import threading
 import time
-from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -58,7 +59,7 @@ class LatencyStats:
     budget_ms: float = 0.0          # data_period in ms
     utilisation: float = 0.0        # mean_inference / budget (0–1+)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "n_frames": self.n_frames,
             "n_skipped": self.n_skipped,
@@ -85,13 +86,13 @@ class _RingBuffer:
         with self._lock:
             self._buf.append(item)
 
-    def drain(self) -> List[Any]:
+    def drain(self) -> list[Any]:
         with self._lock:
             items = list(self._buf)
             self._buf.clear()
             return items
 
-    def peek_last(self) -> Optional[Any]:
+    def peek_last(self) -> Any | None:
         with self._lock:
             return self._buf[-1] if self._buf else None
 
@@ -137,7 +138,7 @@ class _LatencyGuard:
     def reset_max(self) -> None:
         self._max_s = 0.0
 
-    def summary(self) -> Dict[str, float]:
+    def summary(self) -> dict[str, float]:
         return {
             "mean_inference_ms": self._ema_s * 1000.0,
             "max_inference_ms": self._max_s * 1000.0,
@@ -185,12 +186,12 @@ class RealtimePipeline:
         self,
         model: Any,
         data_period: float,
-        field_names: List[str],
-        coord_names: Optional[List[str]] = None,
+        field_names: list[str],
+        coord_names: list[str] | None = None,
         *,
-        config: Optional[RealtimePipelineConfig] = None,
-        on_state: Optional[Callable[[Dict[str, Any]], None]] = None,
-        on_latency_violation: Optional[Callable[[LatencyStats], None]] = None,
+        config: RealtimePipelineConfig | None = None,
+        on_state: Callable[[dict[str, Any]], None] | None = None,
+        on_latency_violation: Callable[[LatencyStats], None] | None = None,
     ) -> None:
         self.model = model
         self.field_names = list(field_names)
@@ -210,14 +211,14 @@ class RealtimePipeline:
         self._on_violation = on_latency_violation
 
         self._running = False
-        self._thread: Optional[threading.Thread] = None
+        self._thread: threading.Thread | None = None
         self._n_frames = 0
         self._n_skipped = 0
         self._n_violations = 0
 
         # Domain coordinates used for field inference (set via set_domain_coords)
-        self._domain_coords: Optional[np.ndarray] = None  # (N, D)
-        self._throttle_mask: Optional[np.ndarray] = None  # boolean (N,)
+        self._domain_coords: np.ndarray | None = None  # (N, D)
+        self._throttle_mask: np.ndarray | None = None  # boolean (N,)
 
         try:
             import torch
@@ -235,7 +236,7 @@ class RealtimePipeline:
     # Domain setup
     # ------------------------------------------------------------------
 
-    def set_domain_coords(self, coords: Dict[str, np.ndarray]) -> None:
+    def set_domain_coords(self, coords: dict[str, np.ndarray]) -> None:
         """Set the spatial grid used for full-field inference at each tick."""
         col = [np.asarray(coords.get(c, np.zeros(1)), dtype=np.float32)
                for c in self.coord_names]
@@ -248,10 +249,10 @@ class RealtimePipeline:
 
     def push(
         self,
-        values: Dict[str, float],
+        values: dict[str, float],
         *,
-        timestamp: Optional[float] = None,
-        coords: Optional[Dict[str, float]] = None,
+        timestamp: float | None = None,
+        coords: dict[str, float] | None = None,
     ) -> None:
         """Push a new sensor observation into the pipeline buffer."""
         self._buffer.push({
@@ -264,7 +265,7 @@ class RealtimePipeline:
     # Inference helpers
     # ------------------------------------------------------------------
 
-    def _infer(self, X_np: np.ndarray) -> Dict[str, np.ndarray]:
+    def _infer(self, X_np: np.ndarray) -> dict[str, np.ndarray]:
         if self._torch is not None and hasattr(self.model, "parameters"):
             return self._torch_infer(X_np)
         out = self.model(X_np)
@@ -274,7 +275,7 @@ class RealtimePipeline:
             return {f: out[:, i] for i, f in enumerate(self.field_names) if i < out.shape[1]}
         return out
 
-    def _torch_infer(self, X_np: np.ndarray) -> Dict[str, np.ndarray]:
+    def _torch_infer(self, X_np: np.ndarray) -> dict[str, np.ndarray]:
         torch = self._torch
         X = torch.from_numpy(X_np).to(self._device)
         with torch.no_grad():
@@ -292,7 +293,7 @@ class RealtimePipeline:
             out_np = out_np[:, None]
         return {f: out_np[:, i] for i, f in enumerate(self.field_names) if i < out_np.shape[1]}
 
-    def _get_inference_grid(self) -> Optional[np.ndarray]:
+    def _get_inference_grid(self) -> np.ndarray | None:
         if self._domain_coords is None:
             return None
         if self._throttle_mask is None or self._throttle_mask.all():
@@ -335,7 +336,7 @@ class RealtimePipeline:
 
         t0 = time.time()
 
-        state: Dict[str, Any] = {
+        state: dict[str, Any] = {
             "timestamp": t0,
             "observations": observations,
             "fields": {},
@@ -438,7 +439,7 @@ class RealtimePipeline:
             self._thread.join(timeout=10.0)
         logger.info("RealtimePipeline stopped.")
 
-    def __enter__(self) -> "RealtimePipeline":
+    def __enter__(self) -> RealtimePipeline:
         self.start()
         return self
 
@@ -449,7 +450,7 @@ class RealtimePipeline:
     # Queries
     # ------------------------------------------------------------------
 
-    def latest_state(self, timeout: float = 0.0) -> Optional[Dict[str, Any]]:
+    def latest_state(self, timeout: float = 0.0) -> dict[str, Any] | None:
         """Return the most recently computed state dict, or None."""
         try:
             return self._state_queue.get(block=timeout > 0, timeout=timeout or None)

@@ -1,12 +1,11 @@
 """MeshData container for triangle meshes with PINN sampling and collocation support."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+import hashlib
 from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 
 import numpy as np
-import hashlib
-
 
 InsideFn = Callable[[np.ndarray], np.ndarray]  # (N,3)->(N,) bool
 SdfFn = Callable[[np.ndarray], np.ndarray]     # (N,3)->(N,) float (negative inside)
@@ -333,7 +332,7 @@ class MeshData:
         ]
 
         out: dict[str, dict[str, np.ndarray]] = {}
-        for nm, m in zip(names, masks):
+        for nm, m in zip(names, masks, strict=False):
             ids = np.nonzero(m)[0].astype(np.int64)
             out[nm] = {"vertex_ids": ids, "mask": m}
         return out

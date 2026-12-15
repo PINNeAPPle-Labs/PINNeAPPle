@@ -60,7 +60,7 @@ def build_neighbor_list(
 
     # map key->(start,end) using dict on CPU for MVP
     # (for large N, you'd do this fully on GPU; MVP is fine here)
-    mapping = {int(k.item()): (int(s.item()), int(e.item())) for k, s, e in zip(unique_keys.cpu(), cell_starts.cpu(), cell_ends.cpu())}
+    mapping = {int(k.item()): (int(s.item()), int(e.item())) for k, s, e in zip(unique_keys.cpu(), cell_starts.cpu(), cell_ends.cpu(), strict=False)}
 
     # neighbor offsets (3^D cells)
     if D == 2:
@@ -75,7 +75,7 @@ def build_neighbor_list(
     pos_cpu = pos.detach().cpu()
     g_cpu = g.detach().cpu()
     order_cpu = order.detach().cpu()
-    g_sorted_cpu = g_sorted.detach().cpu()
+    _g_sorted_cpu = g_sorted.detach().cpu()
 
     for i in range(N):
         gi = g_cpu[i]

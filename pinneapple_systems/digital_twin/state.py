@@ -9,8 +9,9 @@ the predictive model.
 from __future__ import annotations
 
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -21,18 +22,18 @@ class Observation:
 
     timestamp: float                           # UNIX seconds
     sensor_id: str                            # identifies the sensor
-    values: Dict[str, float]                  # field_name -> measured value
-    coords: Optional[Dict[str, float]] = None  # x, y, z, t where measurement was taken
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    values: dict[str, float]                  # field_name -> measured value
+    coords: dict[str, float] | None = None  # x, y, z, t where measurement was taken
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
     def now(
         cls,
         sensor_id: str,
-        values: Dict[str, float],
-        coords: Optional[Dict[str, float]] = None,
+        values: dict[str, float],
+        coords: dict[str, float] | None = None,
         **metadata: Any,
-    ) -> "Observation":
+    ) -> Observation:
         return cls(
             timestamp=time.time(),
             sensor_id=sensor_id,
@@ -66,16 +67,16 @@ class SystemState:
     """
 
     timestamp: float = field(default_factory=time.time)
-    fields: Dict[str, np.ndarray] = field(default_factory=dict)
-    coords: Dict[str, np.ndarray] = field(default_factory=dict)
-    covariance: Optional[np.ndarray] = None
-    residuals: Dict[str, float] = field(default_factory=dict)
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    fields: dict[str, np.ndarray] = field(default_factory=dict)
+    coords: dict[str, np.ndarray] = field(default_factory=dict)
+    covariance: np.ndarray | None = None
+    residuals: dict[str, float] = field(default_factory=dict)
+    metadata: dict[str, Any] = field(default_factory=dict)
 
     # History: list of (timestamp, field_snapshots)
-    history: List[Dict[str, Any]] = field(default_factory=list, repr=False)
+    history: list[dict[str, Any]] = field(default_factory=list, repr=False)
 
-    def snapshot(self) -> Dict[str, Any]:
+    def snapshot(self) -> dict[str, Any]:
         """Return a lightweight dict snapshot (no history, no covariance)."""
         return {
             "timestamp": self.timestamp,
@@ -105,7 +106,7 @@ class SystemState:
         self.fields[field_name] = np.asarray(values, dtype=np.float32)
         self.timestamp = time.time()
 
-    def to_flat_vector(self, field_names: Optional[Sequence[str]] = None) -> np.ndarray:
+    def to_flat_vector(self, field_names: Sequence[str] | None = None) -> np.ndarray:
         """Concatenate requested fields into a flat 1D state vector."""
         names = list(field_names) if field_names else sorted(self.fields)
         return np.concatenate([self.fields[k].ravel() for k in names], axis=0)
@@ -113,7 +114,7 @@ class SystemState:
     def from_flat_vector(
         self,
         vec: np.ndarray,
-        field_names: Optional[Sequence[str]] = None,
+        field_names: Sequence[str] | None = None,
     ) -> None:
         """Unpack a flat state vector back into fields (in-place)."""
         names = list(field_names) if field_names else sorted(self.fields)
@@ -124,7 +125,7 @@ class SystemState:
             idx += n
 
     @classmethod
-    def from_inference_result(cls, result: Any) -> "SystemState":
+    def from_inference_result(cls, result: Any) -> SystemState:
         """Build a SystemState from a ``pinneapple_inference.InferenceResult``."""
         import numpy as np
         coords = {k: np.asarray(v) for k, v in result.coords.items()}

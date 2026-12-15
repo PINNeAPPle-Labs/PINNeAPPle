@@ -48,6 +48,8 @@ class ArenaTask:
         if y_true is None:
             return {"l2_rel": float("nan"), "linf": float("nan")}
 
-        from pinneapple_physics import metrics as pm      # one definition of every error metric (pp.metrics)
+        from pinneapple_physics import (
+            metrics as pm,  # one definition of every error metric (pp.metrics)
+        )
         m = pm.pooled(y_pred, y_true)
         return {"l2_rel": m["relative_l2"], "linf": m["max_abs"]}

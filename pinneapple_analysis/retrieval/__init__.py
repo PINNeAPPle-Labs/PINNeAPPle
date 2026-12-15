@@ -19,19 +19,19 @@ Requires the ``retrieval`` extra: ``pip install pinneapple[retrieval]``.
 from __future__ import annotations
 
 from pinneapple_analysis.retrieval.corpus import (
-    Document,
-    build_corpus,
-    fetch_literature_documents,
-    build_literature_corpus,
-    DEFAULT_LITERATURE_TOPICS,
-    code_repo_documents,
-    iter_repo_files,
-    chunk_text,
-    file_fingerprint,
     DEFAULT_CODE_EXTENSIONS,
     DEFAULT_EXCLUDE_DIRS,
+    DEFAULT_LITERATURE_TOPICS,
+    Document,
+    build_corpus,
+    build_literature_corpus,
+    chunk_text,
+    code_repo_documents,
+    fetch_literature_documents,
+    file_fingerprint,
+    iter_repo_files,
 )
-from pinneapple_analysis.retrieval.index import RetrievalIndex, SearchResult, DEFAULT_MODEL_NAME
+from pinneapple_analysis.retrieval.index import DEFAULT_MODEL_NAME, RetrievalIndex, SearchResult
 
 __all__ = [
     "Document", "build_corpus", "fetch_literature_documents", "build_literature_corpus",

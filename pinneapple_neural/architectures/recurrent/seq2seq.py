@@ -1,5 +1,5 @@
-from __future__ import annotations
 """Seq2Seq encoder-decoder RNN for sequence-to-sequence tasks."""
+from __future__ import annotations
 
 from typing import Literal
 

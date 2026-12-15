@@ -1,13 +1,11 @@
-from __future__ import annotations
 """TFT-lite (strong): GRN + grouped variable selection + causal encoder + cross-attentive decoder."""
-
+from __future__ import annotations
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
 from .base import TimeSeriesModelBase, TSOutput
-
 
 # ============================================================
 # Utils

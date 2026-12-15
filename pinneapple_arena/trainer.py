@@ -13,17 +13,16 @@ from __future__ import annotations
 
 import time
 import warnings
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
 
-from .config import ModelConfig, TrainingConfig, InverseConfig, UQConfig
-
+from .config import InverseConfig, ModelConfig, TrainingConfig, UQConfig
 
 # ── result containers ─────────────────────────────────────────────────────────
 
@@ -216,7 +215,8 @@ def train_supervised(
     for ep in range(1, tc.epochs + 1):
         model.train()
         perm = torch.randperm(n, device=device)
-        ep_loss = 0.0; steps = 0
+        ep_loss = 0.0
+        steps = 0
         for i in range(0, n, bs):
             idx = perm[i: i + bs]
             xb, yb = Xt[idx], Yt[idx]
@@ -227,7 +227,8 @@ def train_supervised(
             if tc.grad_clip > 0:
                 nn.utils.clip_grad_norm_(model.parameters(), tc.grad_clip)
             opt.step()
-            ep_loss += loss.item(); steps += 1
+            ep_loss += loss.item()
+            steps += 1
         if sched:
             sched.step()
         ep_loss /= max(steps, 1)
@@ -486,7 +487,7 @@ def run_uq(
     try:
         from pinneapple_analysis import uq_predict
     except ImportError:
-        warnings.warn("[Arena] pinneapple_analysis not available; skipping UQ.")
+        warnings.warn("[Arena] pinneapple_analysis not available; skipping UQ.", stacklevel=2)
         return None
 
     x = torch.tensor(xy_eval, dtype=torch.float32, device=device)
@@ -505,7 +506,7 @@ def run_uq(
               f"  [{result.name}] UQ done.")
         return uq_result
     except Exception as e:
-        warnings.warn(f"[Arena] UQ failed for {result.name}: {e}")
+        warnings.warn(f"[Arena] UQ failed for {result.name}: {e}", stacklevel=2)
         return None
 
 
@@ -524,7 +525,7 @@ def run_inverse(
     try:
         from pinneapple_analysis import invert
     except ImportError:
-        warnings.warn("[Arena] pinneapple_analysis not available; skipping inverse problem.")
+        warnings.warn("[Arena] pinneapple_analysis not available; skipping inverse problem.", stacklevel=2)
         return None
 
     try:
@@ -550,7 +551,7 @@ def run_inverse(
               f"  [{result.name}] Inverse problem solved.")
         return inv_result
     except Exception as e:
-        warnings.warn(f"[Arena] Inverse problem failed for {result.name}: {e}")
+        warnings.warn(f"[Arena] Inverse problem failed for {result.name}: {e}", stacklevel=2)
         return None
 
 

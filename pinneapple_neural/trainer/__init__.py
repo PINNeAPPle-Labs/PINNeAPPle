@@ -1,23 +1,80 @@
-from .two_phase import TwoPhaseConfig, TwoPhaseHistory, TwoPhaseTrainer, UnnormModel
-from .time_marching import TimeMarchingTrainer
+from .adaptive_sweep import AdaptiveSweepConfig, run_adaptive_sweep
+from .advisor import DiagnosticReport, Suggestion, TrainingAdvisor
+from .audit import RunLogger, set_deterministic, set_seed
+from .callbacks import EarlyStopping, ModelCheckpoint
+from .causal import CausalPINNTrainer, CausalWeightScheduler
+from .collocation import (
+    AdaptiveCollocationConfig,
+    AdaptiveCollocationSampler,
+    estimate_channel_scales,
+    filter_nan_rows,
+)
+from .datamodule import AdaptedSequenceDataset, DataModule, FnAdapter, ItemAdapter
 from .distributed import (
-    DDPTrainerConfig,
     DDPPINNTrainer,
-    is_distributed,
+    DDPTrainerConfig,
     get_rank,
     get_world_size,
+    is_distributed,
 )
-from .causal import CausalWeightScheduler, CausalPINNTrainer
 from .hpc import (
-    FSDPConfig, wrap_fsdp,
-    wrap_zero_optimizer,
-    CUDAGraphModule,
-    register_powersgd_hook, register_topk_hook,
-    TorchRunConfig, SLURMConfig,
-    build_torchrun_cmd, build_slurm_script,
-    ProfilerConfig, PINNeAPPleProfiler,
     AutoBatchSizeFinder,
+    CUDAGraphModule,
+    FSDPConfig,
+    PINNeAPPleProfiler,
+    ProfilerConfig,
+    SLURMConfig,
+    TorchRunConfig,
+    build_slurm_script,
+    build_torchrun_cmd,
+    register_powersgd_hook,
+    register_topk_hook,
+    wrap_fsdp,
+    wrap_zero_optimizer,
 )
+from .lbfgs_finetune import LBFGSFinetuneResult, multi_round_lbfgs
+from .loss_balancer import (
+    AugmentedLagrangian,
+    AutoBalancer,
+    AutoBalancerConfig,
+    AutoPDEWeightCalibrator,
+    InverseDirichlet,
+    JointAdaptiveWeights,
+    LRAnnealing,
+    PCGrad,
+    ReLoBRaLo,
+    SoftAdapt,
+)
+from .losses import CombinedLoss, PhysicsLossHook, SupervisedLoss
+from .metrics import Metrics, RegressionMetrics, default_metrics
+from .metrics_cfg import build_metrics_from_cfg
+from .multiadam import MultiAdam
+from .multistart import (
+    MultiRestartConfig,
+    MultiRestartResult,
+    MultiRestartTrainer,
+    RestartResult,
+)
+from .normalizers import MinMaxScaler, Normalizer, StandardScaler
+from .parallel import (
+    AMPContext,
+    CUDAPrefetcher,
+    GradAccumConfig,
+    GradAccumTrainer,
+    SweepConfig,
+    ThroughputMonitor,
+    batched_inference,
+    best_device,
+    count_gpus,
+    enable_gradient_checkpointing,
+    gpu_info,
+    maybe_compile,
+    run_parallel_sweep,
+    unwrap_model,
+    wrap_data_parallel,
+)
+from .preprocess import PreprocessPipeline, SolverFeatureStep
+from .self_scaled_qn import SelfScaledQuasiNewton
 from .splits import SplitSpec, split_indices
 from .surrogate_fabric import (
     Candidate,
@@ -29,69 +86,17 @@ from .surrogate_fabric import (
     default_candidates,
     register_family,
 )
-from .normalizers import Normalizer, StandardScaler, MinMaxScaler
-from .preprocess import PreprocessPipeline, SolverFeatureStep
-from .metrics import Metrics, RegressionMetrics, default_metrics
-from .losses import CombinedLoss, SupervisedLoss, PhysicsLossHook
-from .callbacks import EarlyStopping, ModelCheckpoint
-from .trainer import Trainer, TrainConfig
-from .datamodule import DataModule, ItemAdapter, FnAdapter, AdaptedSequenceDataset
-from .audit import RunLogger, set_seed, set_deterministic
-from .advisor import TrainingAdvisor, Suggestion, DiagnosticReport
-from .metrics_cfg import build_metrics_from_cfg
+from .time_marching import TimeMarchingTrainer
+from .trainer import TrainConfig, Trainer
+from .two_phase import TwoPhaseConfig, TwoPhaseHistory, TwoPhaseTrainer, UnnormModel
 from .weight_scheduler import (
-    WeightScheduler,
-    WeightSchedulerConfig,
-    SelfAdaptiveWeights,
     GradNormBalancer,
     LossRatioBalancer,
     NTKWeightBalancer,
+    SelfAdaptiveWeights,
+    WeightScheduler,
+    WeightSchedulerConfig,
 )
-from .loss_balancer import (
-    ReLoBRaLo,
-    SoftAdapt,
-    AugmentedLagrangian,
-    InverseDirichlet,
-    LRAnnealing,
-    PCGrad,
-    JointAdaptiveWeights,
-    AutoBalancer,
-    AutoBalancerConfig,
-    AutoPDEWeightCalibrator,
-)
-from .multistart import (
-    MultiRestartTrainer,
-    MultiRestartConfig,
-    MultiRestartResult,
-    RestartResult,
-)
-from .collocation import (
-    AdaptiveCollocationSampler,
-    AdaptiveCollocationConfig,
-    estimate_channel_scales,
-    filter_nan_rows,
-)
-from .parallel import (
-    best_device,
-    count_gpus,
-    gpu_info,
-    maybe_compile,
-    AMPContext,
-    wrap_data_parallel,
-    unwrap_model,
-    CUDAPrefetcher,
-    GradAccumConfig,
-    GradAccumTrainer,
-    SweepConfig,
-    run_parallel_sweep,
-    batched_inference,
-    enable_gradient_checkpointing,
-    ThroughputMonitor,
-)
-from .adaptive_sweep import AdaptiveSweepConfig, run_adaptive_sweep
-from .lbfgs_finetune import LBFGSFinetuneResult, multi_round_lbfgs
-from .self_scaled_qn import SelfScaledQuasiNewton
-from .multiadam import MultiAdam
 
 __all__ = [
     # Self-scaled quasi-Newton (BFGS / SSBFGS / SSBroyden, Urban et al. JCP 2025)

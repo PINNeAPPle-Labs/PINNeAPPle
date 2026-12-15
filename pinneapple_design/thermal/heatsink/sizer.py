@@ -21,7 +21,10 @@ from typing import Any
 import numpy as np
 
 from pinneapple_physics.closed_form.plate_fin_heatsink import (
-    MATERIALS, HeatSinkGeometry, OperatingPoint, evaluate,
+    MATERIALS,
+    HeatSinkGeometry,
+    OperatingPoint,
+    evaluate,
 )
 
 from .engine import H_BAND, DesignInput, OperatingInput, evaluate_design
@@ -93,7 +96,8 @@ def _sample(req: SizingRequest, mode: str, rng: np.random.Generator) -> dict[str
     dhi = min(req.max_depth_mm, COMMON_RANGES["base_depth_mm"][1], req.source_depth_mm / 0.15)
     if whi < wlo or dhi < dlo:
         raise ValueError("The envelope cannot contain the heat source.")
-    logu = lambda a, b, size: np.exp(rng.uniform(math.log(a), math.log(b), size))
+    def logu(a, b, size):
+        return np.exp(rng.uniform(math.log(a), math.log(b), size))
     W, D = logu(wlo, whi, n), logu(dlo, dhi, n)
     tb = rng.uniform(proc["tb_min"], min(12.0, req.max_height_mm - 8.0), n)
     t = rng.uniform(max(proc["t_min"], COMMON_RANGES["fin_thickness_mm"][0]), 3.0, n)

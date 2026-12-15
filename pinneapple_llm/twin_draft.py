@@ -17,7 +17,8 @@ between three subsystems that already independently work.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, fields as dataclass_fields
+from dataclasses import dataclass
+from dataclasses import fields as dataclass_fields
 from typing import Any
 
 from ._dispatch import call_llm
@@ -128,8 +129,8 @@ def build_3d_live_twin(
     ``DigitalTwin`` version exposes one) to write the next frame using the
     twin's current state.
     """
-    from pinneapple_systems.digital_twin import build_digital_twin
     from pinneapple_blender import export_scene
+    from pinneapple_systems.digital_twin import build_digital_twin
 
     twin = build_digital_twin(model, field_names, **(config_kwargs or {}), **build_kwargs)
 

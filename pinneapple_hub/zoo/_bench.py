@@ -165,6 +165,7 @@ def _make_classes(B):
 
         def train(self, problem, prepared, cfg, seed, budget, final=True, **job):
             import torch
+
             from pinneapple_analysis.cost.equal_budget import (
                 cosine_lr,
                 set_lr,

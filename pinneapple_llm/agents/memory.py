@@ -2,6 +2,7 @@
 import sqlite3
 from pathlib import Path
 
+
 class AgentMemory:
     def __init__(self, workspace):
         root = Path(workspace).resolve()

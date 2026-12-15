@@ -33,8 +33,9 @@ Absence of alerts is never a pass: the checks are not run by this module, and a 
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any
 
 from .findings import FAIL, NOT_RUN, WARNING, ValidationFinding, build_findings
 from .ledger import EvidenceLedger, canonical_json, sha256_json, utc_now

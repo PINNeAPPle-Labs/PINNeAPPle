@@ -108,7 +108,7 @@ def seam_ring(centre, normal=(0.0, 0.0, 1.0), *, radius: float = 0.1, thickness:
     ang = np.linspace(0.0, 2.0 * np.pi, int(n), endpoint=False)
     tube = np.linspace(0.0, 2.0 * np.pi, 12, endpoint=False)   # a multiple of four: the tube reaches its full width
     V, F = [], []
-    for i, a in enumerate(ang):
+    for _i, a in enumerate(ang):
         ring_c = c + radius * (np.cos(a) * u + np.sin(a) * v)
         radial = np.cos(a) * u + np.sin(a) * v
         for t in tube:

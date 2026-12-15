@@ -32,16 +32,15 @@ Quick start::
 from __future__ import annotations
 
 import logging
-import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 import torch
 import torch.nn as nn
 from torch import Tensor
-from torch.utils.data import DataLoader
 
-from .scenario import BUILTIN_SCENARIOS, PhysicsScenario
+from .scenario import BUILTIN_SCENARIOS
 from .simulator import PhysicsSimulator
 
 log = logging.getLogger(__name__)
@@ -71,8 +70,8 @@ class BenchmarkTask:
     n_trajectories: int = 20
     rollout_steps: int = 10
     seed: int = 42
-    physics_checks: List[str] = field(default_factory=list)
-    metrics: List[str] = field(
+    physics_checks: list[str] = field(default_factory=list)
+    metrics: list[str] = field(
         default_factory=lambda: ["rmse", "rel_l2", "rollout_rmse", "div_step"]
     )
     description: str = ""
@@ -82,7 +81,7 @@ class BenchmarkTask:
 # Built-in tasks
 # ---------------------------------------------------------------------------
 
-BUILTIN_TASKS: Dict[str, BenchmarkTask] = {
+BUILTIN_TASKS: dict[str, BenchmarkTask] = {
     "heat_2d_smooth": BenchmarkTask(
         name="heat_2d_smooth",
         scenario_name="heat_2d",
@@ -159,7 +158,7 @@ class BenchmarkResult:
     rollout_rmse: float
     rel_l2: float
     div_step: int
-    physics_scores: Dict[str, float]
+    physics_scores: dict[str, float]
     n_trajectories: int
     model_name: str = "unknown"
 
@@ -204,11 +203,11 @@ class PhysicsBenchmark:
         self,
         model: nn.Module,
         *,
-        tasks: Optional[List[str]] = None,
-        custom_tasks: Optional[List[BenchmarkTask]] = None,
+        tasks: list[str] | None = None,
+        custom_tasks: list[BenchmarkTask] | None = None,
         model_name: str = "model",
-        context_fn: Optional[Callable[[str], Any]] = None,
-    ) -> Dict[str, BenchmarkResult]:
+        context_fn: Callable[[str], Any] | None = None,
+    ) -> dict[str, BenchmarkResult]:
         """Run benchmark tasks and return results.
 
         Parameters
@@ -224,7 +223,7 @@ class PhysicsBenchmark:
         -------
         dict of task_name → BenchmarkResult.
         """
-        task_list: List[BenchmarkTask] = []
+        task_list: list[BenchmarkTask] = []
         if tasks is None:
             task_list = list(BUILTIN_TASKS.values())
         else:
@@ -239,7 +238,7 @@ class PhysicsBenchmark:
             print(f"\n[PhysicsBenchmark] Running {len(task_list)} task(s) "
                   f"on model '{model_name}'")
 
-        results: Dict[str, BenchmarkResult] = {}
+        results: dict[str, BenchmarkResult] = {}
         model.eval()
         model_dev = next((p.device for p in model.parameters()), torch.device(self.device))
 
@@ -270,7 +269,7 @@ class PhysicsBenchmark:
         task: BenchmarkTask,
         model: nn.Module,
         device: torch.device,
-        context_fn: Optional[Callable],
+        context_fn: Callable | None,
         model_name: str,
     ) -> BenchmarkResult:
         sc = BUILTIN_SCENARIOS[task.scenario_name]
@@ -289,8 +288,8 @@ class PhysicsBenchmark:
 
         # Build samples manually from trajectories
         samples = []
-        mean_stat = torch.zeros(sc.n_fields, *sc.grid_shape)
-        std_stat = torch.ones(sc.n_fields, *sc.grid_shape)
+        _mean_stat = torch.zeros(sc.n_fields, *sc.grid_shape)
+        _std_stat = torch.ones(sc.n_fields, *sc.grid_shape)
 
         for traj in trajs:
             states = traj.states  # (T+1, C, *grid)
@@ -375,9 +374,9 @@ class PhysicsBenchmark:
         self,
         check: str,
         model: nn.Module,
-        trajs: List[Any],
+        trajs: list[Any],
         scenario_name: str,
-        context_fn: Optional[Callable],
+        context_fn: Callable | None,
         device: torch.device,
     ) -> float:
         """Return a conservation score in [0, 1] (1 = perfectly conserved)."""
@@ -446,7 +445,7 @@ class PhysicsBenchmark:
                 ref0 = states[0].to(device).sum().item()
                 diffs = []
                 s = states[0].unsqueeze(0).to(device)
-                for t in range(1, min(T + 1, 5)):
+                for _t in range(1, min(T + 1, 5)):
                     s = model(s, ctx)
                     mass = s.sum().item()
                     diffs.append(abs(mass - ref0) / (abs(ref0) + 1e-8))
@@ -481,9 +480,9 @@ class PhysicsBenchmark:
     def _make_context(
         self,
         scenario_name: str,
-        context_fn: Optional[Callable],
+        context_fn: Callable | None,
         device: torch.device,
-    ) -> Optional[Any]:
+    ) -> Any | None:
         if context_fn is not None:
             ctx = context_fn(scenario_name)
             if isinstance(ctx, Tensor):
@@ -495,7 +494,7 @@ class PhysicsBenchmark:
     # Report
     # ------------------------------------------------------------------
 
-    def print_report(self, results: Dict[str, BenchmarkResult]) -> None:
+    def print_report(self, results: dict[str, BenchmarkResult]) -> None:
         """Print a formatted leaderboard-style report."""
         print("\n" + "=" * 72)
         print(f"{'PHYSICS AI BENCHMARK REPORT':^72}")
@@ -521,11 +520,11 @@ class PhysicsBenchmark:
 
     def compare(
         self,
-        models: Dict[str, nn.Module],
+        models: dict[str, nn.Module],
         *,
-        tasks: Optional[List[str]] = None,
-        context_fns: Optional[Dict[str, Callable]] = None,
-    ) -> Dict[str, Dict[str, BenchmarkResult]]:
+        tasks: list[str] | None = None,
+        context_fns: dict[str, Callable] | None = None,
+    ) -> dict[str, dict[str, BenchmarkResult]]:
         """Run the benchmark for multiple models and return a comparison dict.
 
         Parameters
@@ -538,7 +537,7 @@ class PhysicsBenchmark:
         -------
         dict of model_name → {task_name → BenchmarkResult}.
         """
-        all_results: Dict[str, Dict[str, BenchmarkResult]] = {}
+        all_results: dict[str, dict[str, BenchmarkResult]] = {}
         for name, model in models.items():
             ctx_fn = (context_fns or {}).get(name)
             all_results[name] = self.run(

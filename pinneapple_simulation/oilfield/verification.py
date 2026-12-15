@@ -1,8 +1,16 @@
 """Real VeriPhysics case integration; internal checks are not independent validation."""
-import numpy as np
 from dataclasses import asdict
+
+import numpy as np
+
 from pinneapple_veriphysics.usecase import ValidationProfile
-from pinneapple_veriphysics.validation_case import ValidationCase, ModelVersion, ProblemRef, CheckVerdict
+from pinneapple_veriphysics.validation_case import (
+    CheckVerdict,
+    ModelVersion,
+    ProblemRef,
+    ValidationCase,
+)
+
 
 def reservoir_case(result):
     water,oil=result.balance_errors()

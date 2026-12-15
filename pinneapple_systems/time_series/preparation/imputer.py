@@ -4,7 +4,6 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-
 _STRATEGIES = ("linear", "pchip", "forward_fill", "backward_fill", "mean", "zero", "layered")
 
 

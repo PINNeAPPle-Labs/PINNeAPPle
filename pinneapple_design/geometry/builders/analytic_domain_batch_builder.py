@@ -29,21 +29,22 @@ real_geometry.py`` for end-to-end usage through ``solve_pde``.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 
 from pinneapple_physics.pde_environment.spec import ProblemSpec
 
-FaceSpec = Tuple[str, str]  # (coord_name, "min" | "max")
+FaceSpec = tuple[str, str]  # (coord_name, "min" | "max")
 
 
 def _sample_free_columns(
     rng: np.random.Generator,
     coords: Sequence[str],
-    bounds: Dict[str, Tuple[float, float]],
+    bounds: dict[str, tuple[float, float]],
     n: int,
-    fixed: Optional[Dict[str, float]] = None,
+    fixed: dict[str, float] | None = None,
 ) -> np.ndarray:
     """Sample ``n`` points over ``coords``, uniform within ``bounds`` for
     every coordinate except those pinned to an exact value via ``fixed``
@@ -62,8 +63,8 @@ def _sample_free_columns(
 def _apply_conditions(
     spec: ProblemSpec,
     Xb: np.ndarray,
-    ctx: Dict[str, Any],
-) -> Tuple[np.ndarray, Dict[str, np.ndarray]]:
+    ctx: dict[str, Any],
+) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     """Build ``y_bc`` targets and per-condition boolean masks by calling
     every ``dirichlet``/``neumann``/``robin`` condition's own
     ``mask()``/``values()`` on the sampled boundary points ``Xb``. Works
@@ -90,7 +91,7 @@ def _apply_conditions(
     position-dependent target."""
     n_fields = len(spec.fields)
     y_bc = np.full((Xb.shape[0], n_fields), np.nan, dtype=np.float32)
-    cond_masks: Dict[str, np.ndarray] = {}
+    cond_masks: dict[str, np.ndarray] = {}
 
     for cond in spec.conditions:
         if cond.kind not in ("dirichlet", "neumann", "robin"):
@@ -111,13 +112,13 @@ def _apply_conditions(
 
 def sample_box_tag_batch(
     spec: ProblemSpec,
-    tag_faces: Dict[str, List[FaceSpec]],
+    tag_faces: dict[str, list[FaceSpec]],
     *,
     n_col: int = 20_000,
     n_bc_per_face: int = 3_000,
     seed: int = 7,
-    user_ctx: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    user_ctx: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Sample a real box-domain batch for a ``ProblemSpec`` whose
     ``domain_bounds`` literally describe an axis-aligned box (or rectangle,
     or hyper-rectangle -- works for any number of coordinates).
@@ -158,8 +159,8 @@ def sample_box_tag_batch(
 
     Xc = _sample_free_columns(rng, coords, bounds, n_col)
 
-    face_X: Dict[FaceSpec, np.ndarray] = {}
-    face_N: Dict[FaceSpec, np.ndarray] = {}
+    face_X: dict[FaceSpec, np.ndarray] = {}
+    face_N: dict[FaceSpec, np.ndarray] = {}
     for (c, side) in unique_faces:
         lo, hi = bounds[c]
         val = lo if side == "min" else hi
@@ -172,14 +173,14 @@ def sample_box_tag_batch(
     Xb = np.concatenate([face_X[f] for f in unique_faces], axis=0)
     Nb = np.concatenate([face_N[f] for f in unique_faces], axis=0)
 
-    offsets: Dict[FaceSpec, Tuple[int, int]] = {}
+    offsets: dict[FaceSpec, tuple[int, int]] = {}
     off = 0
     for f in unique_faces:
         n = face_X[f].shape[0]
         offsets[f] = (off, off + n)
         off += n
 
-    tag_masks: Dict[str, np.ndarray] = {}
+    tag_masks: dict[str, np.ndarray] = {}
     for tag, faces in tag_faces.items():
         m = np.zeros((Xb.shape[0],), dtype=bool)
         for f in faces:
@@ -187,7 +188,7 @@ def sample_box_tag_batch(
             m[s:e] = True
         tag_masks[tag] = m
 
-    ctx: Dict[str, Any] = dict(user_ctx or {})
+    ctx: dict[str, Any] = dict(user_ctx or {})
     ctx.setdefault("tag_masks", {})
     ctx["tag_masks"].update(tag_masks)
     ctx.setdefault(
@@ -201,7 +202,7 @@ def sample_box_tag_batch(
 
     y_bc, cond_masks = _apply_conditions(spec, Xb, ctx)
 
-    batch: Dict[str, Any] = {
+    batch: dict[str, Any] = {
         "x_col": Xc,
         "x_bc": Xb,
         "y_bc": y_bc,
@@ -216,14 +217,14 @@ def sample_cylinder_tag_batch(
     spec: ProblemSpec,
     *,
     axis_coord: str,
-    cross_coords: Tuple[str, str],
+    cross_coords: tuple[str, str],
     radius: float,
-    tag_faces: Dict[str, str],
+    tag_faces: dict[str, str],
     n_col: int = 20_000,
     n_bc_per_face: int = 3_000,
     seed: int = 7,
-    user_ctx: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    user_ctx: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Sample a real cylinder-domain batch (circular cross-section,
     extruded along ``axis_coord``) -- e.g. ``pipe_flow_3d``.
 
@@ -246,7 +247,7 @@ def sample_cylinder_tag_batch(
     c0, c1 = cross_coords
     R = float(radius)
 
-    def _sample_disk(n: int) -> Tuple[np.ndarray, np.ndarray]:
+    def _sample_disk(n: int) -> tuple[np.ndarray, np.ndarray]:
         # Rejection sampling for a uniform disk of radius R.
         pts = np.zeros((0, 2), dtype=np.float32)
         while pts.shape[0] < n:
@@ -255,7 +256,7 @@ def sample_cylinder_tag_batch(
             pts = np.concatenate([pts, cand[keep]], axis=0)
         return pts[:n, 0], pts[:n, 1]
 
-    def _sample_ring(n: int) -> Tuple[np.ndarray, np.ndarray]:
+    def _sample_ring(n: int) -> tuple[np.ndarray, np.ndarray]:
         theta = rng.uniform(0.0, 2.0 * np.pi, size=n).astype(np.float32)
         return R * np.cos(theta), R * np.sin(theta)
 
@@ -273,10 +274,10 @@ def sample_cylinder_tag_batch(
 
     # ---- boundary faces: inlet disk, outlet disk, lateral wall ----
     face_kinds = set(tag_faces.values())
-    face_X: Dict[str, np.ndarray] = {}
-    face_N: Dict[str, np.ndarray] = {}
+    face_X: dict[str, np.ndarray] = {}
+    face_N: dict[str, np.ndarray] = {}
 
-    def _free_others(n: int, overrides: Dict[str, np.ndarray]) -> np.ndarray:
+    def _free_others(n: int, overrides: dict[str, np.ndarray]) -> np.ndarray:
         cols = []
         for c in coords:
             if c in overrides:
@@ -314,21 +315,21 @@ def sample_cylinder_tag_batch(
     Xb = np.concatenate([face_X[k] for k in ordered], axis=0)
     Nb = np.concatenate([face_N[k] for k in ordered], axis=0)
 
-    offsets: Dict[str, Tuple[int, int]] = {}
+    offsets: dict[str, tuple[int, int]] = {}
     off = 0
     for k in ordered:
         n = face_X[k].shape[0]
         offsets[k] = (off, off + n)
         off += n
 
-    tag_masks: Dict[str, np.ndarray] = {}
+    tag_masks: dict[str, np.ndarray] = {}
     for tag, kind in tag_faces.items():
         m = np.zeros((Xb.shape[0],), dtype=bool)
         s, e = offsets[kind]
         m[s:e] = True
         tag_masks[tag] = m
 
-    ctx: Dict[str, Any] = dict(user_ctx or {})
+    ctx: dict[str, Any] = dict(user_ctx or {})
     ctx.setdefault("tag_masks", {})
     ctx["tag_masks"].update(tag_masks)
     ctx.setdefault(
@@ -367,12 +368,12 @@ def sample_axisymmetric_wall_tag_batch(
     radial_coord: str,
     r_wall_fn,
     dr_wall_fn,
-    tag_faces: Dict[str, str],
+    tag_faces: dict[str, str],
     n_col: int = 20_000,
     n_bc_per_face: int = 3_000,
     seed: int = 7,
-    user_ctx: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    user_ctx: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Sample a real axisymmetric (r, z) domain whose wall radius varies
     along the axis as ``r_wall_fn(z)`` (e.g. a conical nozzle) -- a
     genuine, non-cylindrical generalization of :func:`sample_cylinder_tag_batch`
@@ -392,9 +393,9 @@ def sample_axisymmetric_wall_tag_batch(
     coords = list(spec.coords)
     bounds = spec.domain_bounds
     ax_lo, ax_hi = bounds[axis_coord]
-    free_coords = [c for c in coords if c not in (axis_coord, radial_coord)]
+    _free_coords = [c for c in coords if c not in (axis_coord, radial_coord)]
 
-    def _free_others(n: int, overrides: Dict[str, np.ndarray]) -> np.ndarray:
+    def _free_others(n: int, overrides: dict[str, np.ndarray]) -> np.ndarray:
         cols = []
         for c in coords:
             if c in overrides:
@@ -414,8 +415,8 @@ def sample_axisymmetric_wall_tag_batch(
     Xc = _free_others(n_col, {axis_coord: z_col, radial_coord: r_col})
 
     face_kinds = set(tag_faces.values())
-    face_X: Dict[str, np.ndarray] = {}
-    face_N: Dict[str, np.ndarray] = {}
+    face_X: dict[str, np.ndarray] = {}
+    face_N: dict[str, np.ndarray] = {}
 
     if "inlet" in face_kinds:
         r_in = float(r_wall_fn(np.array([ax_lo], dtype=np.float32))[0])
@@ -458,21 +459,21 @@ def sample_axisymmetric_wall_tag_batch(
     Xb = np.concatenate([face_X[k] for k in ordered], axis=0)
     Nb = np.concatenate([face_N[k] for k in ordered], axis=0)
 
-    offsets: Dict[str, Tuple[int, int]] = {}
+    offsets: dict[str, tuple[int, int]] = {}
     off = 0
     for k in ordered:
         n = face_X[k].shape[0]
         offsets[k] = (off, off + n)
         off += n
 
-    tag_masks: Dict[str, np.ndarray] = {}
+    tag_masks: dict[str, np.ndarray] = {}
     for tag, kind in tag_faces.items():
         m = np.zeros((Xb.shape[0],), dtype=bool)
         s, e = offsets[kind]
         m[s:e] = True
         tag_masks[tag] = m
 
-    ctx: Dict[str, Any] = dict(user_ctx or {})
+    ctx: dict[str, Any] = dict(user_ctx or {})
     ctx.setdefault("tag_masks", {})
     ctx["tag_masks"].update(tag_masks)
     ctx.setdefault("mesh_info", {"shape": "analytic_axisymmetric_wall"})
@@ -484,16 +485,16 @@ def sample_axisymmetric_wall_tag_batch(
 
 def sample_annulus_tag_batch(
     spec: ProblemSpec,
-    tag_faces: Dict[str, str],
+    tag_faces: dict[str, str],
     *,
-    cross_coords: Tuple[str, str],
+    cross_coords: tuple[str, str],
     inner_radius: float,
     outer_radius: float,
     n_col: int = 20_000,
     n_bc_per_face: int = 3_000,
     seed: int = 7,
-    user_ctx: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+    user_ctx: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Sample a real annular (ring) cross-section domain: ``inner_radius <=
     sqrt(x^2+y^2) <= outer_radius``. ``tag_faces``: tag_name -> "inner" (the
     r=inner_radius circle) or "outer" (the r=outer_radius circle)."""
@@ -502,9 +503,9 @@ def sample_annulus_tag_batch(
     bounds = spec.domain_bounds
     c0, c1 = cross_coords
     Ri, Ro = float(inner_radius), float(outer_radius)
-    free_coords = [c for c in coords if c not in (c0, c1)]
+    _free_coords = [c for c in coords if c not in (c0, c1)]
 
-    def _free_others(n: int, overrides: Dict[str, np.ndarray]) -> np.ndarray:
+    def _free_others(n: int, overrides: dict[str, np.ndarray]) -> np.ndarray:
         cols = []
         for c in coords:
             if c in overrides:
@@ -525,13 +526,13 @@ def sample_annulus_tag_batch(
     pts = pts[:n_col]
     Xc = _free_others(n_col, {c0: pts[:, 0], c1: pts[:, 1]})
 
-    def _ring(n: int, R: float) -> Tuple[np.ndarray, np.ndarray]:
+    def _ring(n: int, R: float) -> tuple[np.ndarray, np.ndarray]:
         theta = rng.uniform(0.0, 2.0 * np.pi, size=n).astype(np.float32)
         return R * np.cos(theta), R * np.sin(theta)
 
     face_kinds = set(tag_faces.values())
-    face_X: Dict[str, np.ndarray] = {}
-    face_N: Dict[str, np.ndarray] = {}
+    face_X: dict[str, np.ndarray] = {}
+    face_N: dict[str, np.ndarray] = {}
 
     if "inner" in face_kinds:
         x0, y0 = _ring(n_bc_per_face, Ri)
@@ -555,21 +556,21 @@ def sample_annulus_tag_batch(
     Xb = np.concatenate([face_X[k] for k in ordered], axis=0)
     Nb = np.concatenate([face_N[k] for k in ordered], axis=0)
 
-    offsets: Dict[str, Tuple[int, int]] = {}
+    offsets: dict[str, tuple[int, int]] = {}
     off = 0
     for k in ordered:
         n = face_X[k].shape[0]
         offsets[k] = (off, off + n)
         off += n
 
-    tag_masks: Dict[str, np.ndarray] = {}
+    tag_masks: dict[str, np.ndarray] = {}
     for tag, kind in tag_faces.items():
         m = np.zeros((Xb.shape[0],), dtype=bool)
         s, e = offsets[kind]
         m[s:e] = True
         tag_masks[tag] = m
 
-    ctx: Dict[str, Any] = dict(user_ctx or {})
+    ctx: dict[str, Any] = dict(user_ctx or {})
     ctx.setdefault("tag_masks", {})
     ctx["tag_masks"].update(tag_masks)
     ctx.setdefault("mesh_info", {"shape": "analytic_annulus", "inner_radius": Ri, "outer_radius": Ro})
@@ -582,17 +583,17 @@ def sample_annulus_tag_batch(
 def sample_box_with_curve_tag_batch(
     spec: ProblemSpec,
     *,
-    shape_coords: Tuple[str, str],
-    box_tag_faces: Optional[Dict[str, List[FaceSpec]]] = None,
-    curve_tags: Optional[Dict[str, Any]] = None,
-    inside_body_fn: Optional[Any] = None,
+    shape_coords: tuple[str, str],
+    box_tag_faces: dict[str, list[FaceSpec]] | None = None,
+    curve_tags: dict[str, Any] | None = None,
+    inside_body_fn: Any | None = None,
     n_col: int = 20_000,
     n_bc_per_face: int = 3_000,
     n_bc_curve: int = 3_000,
     seed: int = 7,
-    user_ctx: Optional[Dict[str, Any]] = None,
+    user_ctx: dict[str, Any] | None = None,
     max_reject_iters: int = 50,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Sample a 2D box domain (``shape_coords``, e.g. ("x","y")) with zero or
     more solid bodies/curves embedded in it -- e.g. an airfoil/blade/car-body
     silhouette that is NOT a face of the bounding box.
@@ -638,8 +639,8 @@ def sample_box_with_curve_tag_batch(
 
     # ---- outer box faces (same construction as sample_box_tag_batch) ----
     unique_faces = sorted({f for faces in box_tag_faces.values() for f in faces})
-    face_X: Dict[FaceSpec, np.ndarray] = {}
-    face_N: Dict[FaceSpec, np.ndarray] = {}
+    face_X: dict[FaceSpec, np.ndarray] = {}
+    face_N: dict[FaceSpec, np.ndarray] = {}
     for (c, side) in unique_faces:
         lo, hi = bounds[c]
         val = lo if side == "min" else hi
@@ -649,16 +650,16 @@ def sample_box_with_curve_tag_batch(
         face_X[(c, side)] = X
         face_N[(c, side)] = N
 
-    segments_X: List[np.ndarray] = []
-    segments_N: List[np.ndarray] = []
-    segment_names: List[Any] = []
+    segments_X: list[np.ndarray] = []
+    segments_N: list[np.ndarray] = []
+    segment_names: list[Any] = []
     for f in unique_faces:
         segments_X.append(face_X[f])
         segments_N.append(face_N[f])
         segment_names.append(f)
 
     # ---- embedded curve tags ----
-    curve_offsets: Dict[str, Tuple[int, int]] = {}
+    curve_offsets: dict[str, tuple[int, int]] = {}
     running = sum(x.shape[0] for x in segments_X)
     for tag, fn in curve_tags.items():
         pts2 = np.asarray(fn(n_bc_curve, rng), dtype=np.float32)
@@ -679,14 +680,14 @@ def sample_box_with_curve_tag_batch(
     Xb = np.concatenate(segments_X, axis=0) if segments_X else np.zeros((0, len(coords)), dtype=np.float32)
     Nb = np.concatenate(segments_N, axis=0) if segments_N else np.zeros((0, len(coords)), dtype=np.float32)
 
-    offsets: Dict[FaceSpec, Tuple[int, int]] = {}
+    offsets: dict[FaceSpec, tuple[int, int]] = {}
     off = 0
     for f in unique_faces:
         n = face_X[f].shape[0]
         offsets[f] = (off, off + n)
         off += n
 
-    tag_masks: Dict[str, np.ndarray] = {}
+    tag_masks: dict[str, np.ndarray] = {}
     for tag, faces in box_tag_faces.items():
         m = np.zeros((Xb.shape[0],), dtype=bool)
         for f in faces:
@@ -698,7 +699,7 @@ def sample_box_with_curve_tag_batch(
         m[s:e] = True
         tag_masks[tag] = m
 
-    ctx: Dict[str, Any] = dict(user_ctx or {})
+    ctx: dict[str, Any] = dict(user_ctx or {})
     ctx.setdefault("tag_masks", {})
     ctx["tag_masks"].update(tag_masks)
     ctx.setdefault("mesh_info", {"shape": "analytic_box_with_curve", "curve_tags": list(curve_tags.keys())})

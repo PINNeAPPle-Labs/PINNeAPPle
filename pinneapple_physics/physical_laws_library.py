@@ -1,7 +1,8 @@
 """Local scalar forms of conservation and constitutive laws in consistent SI units."""
-from .foundation import equation, physical_law, material, physical_model
-from .equation_tools import compile_residual
 from .dimensional_checks import check_dimensions
+from .equation_tools import compile_residual
+from .foundation import equation, material, physical_law, physical_model
+
 
 def register_laws(registry):
     specs = [

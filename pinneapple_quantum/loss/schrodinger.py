@@ -6,7 +6,6 @@ from collections.abc import Callable
 import torch
 import torch.nn as nn
 
-
 # ── Built-in potential functions ──────────────────────────────────────────────
 
 def harmonic_potential(x: torch.Tensor, omega: float = 1.0, mass: float = 1.0) -> torch.Tensor:

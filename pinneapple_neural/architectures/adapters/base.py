@@ -37,13 +37,13 @@ class _DefaultAdapter:
 def select_adapter(spec: ModelSpec) -> ModelAdapter:
     """Pick an adapter based on model spec."""
     # Import here to avoid circular imports.
-    from .pinn import PINNAdapter
-    from .operators import OperatorAdapter
-    from .gnn import GNNAdapter
-    from .ts import TimeSeriesAdapter
     from .ae import AutoEncoderAdapter
     from .conv import ConvAdapter
     from .dynamics import DynamicsAdapter
+    from .gnn import GNNAdapter
+    from .operators import OperatorAdapter
+    from .pinn import PINNAdapter
+    from .ts import TimeSeriesAdapter
 
     adapters = [
         PINNAdapter(),

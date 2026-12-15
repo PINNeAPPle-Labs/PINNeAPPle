@@ -21,7 +21,6 @@ from ..scales import ScaleSpec
 from ..spec import PDETermSpec, ProblemSpec
 from .registry import register_preset
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------

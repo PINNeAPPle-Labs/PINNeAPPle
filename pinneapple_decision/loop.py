@@ -13,8 +13,9 @@ Guarantees enforced here (not just documented):
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Protocol, Tuple, Union, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from .constraints import ConstraintViolationError, apply_constraints
 from .decider import PhysicsDecider
@@ -29,17 +30,17 @@ class ValidationRequiredError(RuntimeError):
 
 @runtime_checkable
 class Executor(Protocol):
-    def execute(self, decision: Decision, problem: Dict[str, Any]) -> ExecutionResult:
+    def execute(self, decision: Decision, problem: dict[str, Any]) -> ExecutionResult:
         ...
 
 
 class CallableExecutor:
     """Wrap ``fn(decision, problem) -> ExecutionResult | dict``."""
 
-    def __init__(self, fn: Callable[[Decision, Dict[str, Any]], Union[ExecutionResult, Dict[str, Any]]]):
+    def __init__(self, fn: Callable[[Decision, dict[str, Any]], ExecutionResult | dict[str, Any]]):
         self.fn = fn
 
-    def execute(self, decision: Decision, problem: Dict[str, Any]) -> ExecutionResult:
+    def execute(self, decision: Decision, problem: dict[str, Any]) -> ExecutionResult:
         out = self.fn(decision, problem)
         return out if isinstance(out, ExecutionResult) else ExecutionResult(**out)
 
@@ -47,9 +48,9 @@ class CallableExecutor:
 class EvidenceStore:
     """In-memory evidence log, optionally persisted as JSON."""
 
-    def __init__(self, path: Optional[Union[str, Path]] = None):
+    def __init__(self, path: str | Path | None = None):
         self.path = Path(path) if path else None
-        self.records: List[Evidence] = []
+        self.records: list[Evidence] = []
         if self.path and self.path.exists():
             self.records = [Evidence.from_dict(d) for d in json.loads(self.path.read_text())]
 
@@ -58,13 +59,13 @@ class EvidenceStore:
         self._flush()
         return ev
 
-    def find(self, decision_id: str) -> Optional[Evidence]:
+    def find(self, decision_id: str) -> Evidence | None:
         return next((e for e in reversed(self.records) if e.decision.id == decision_id), None)
 
-    def last(self) -> Optional[Evidence]:
+    def last(self) -> Evidence | None:
         return self.records[-1] if self.records else None
 
-    def history(self) -> Tuple[Evidence, ...]:
+    def history(self) -> tuple[Evidence, ...]:
         return tuple(self.records)
 
     def _flush(self) -> None:
@@ -76,13 +77,13 @@ class EvidenceStore:
 
 
 class DecisionLoop:
-    def __init__(self, executor: Optional[Executor] = None, verifier: Optional[Verifier] = None,
-                 decider: Optional[PhysicsDecider] = None, store: Optional[EvidenceStore] = None):
+    def __init__(self, executor: Executor | None = None, verifier: Verifier | None = None,
+                 decider: PhysicsDecider | None = None, store: EvidenceStore | None = None):
         self.executor = executor
         self.verifier = verifier or ThresholdVerifier()
         self.decider = decider or PhysicsDecider()
         self.store = store or EvidenceStore()
-        self._issued: Dict[str, Tuple[PhysicsChoice, DecisionState]] = {}
+        self._issued: dict[str, tuple[PhysicsChoice, DecisionState]] = {}
 
     # -- DECIDE -------------------------------------------------------------
     def _state(self, problem_or_state: Any) -> DecisionState:
@@ -105,7 +106,7 @@ class DecisionLoop:
         return decision
 
     # -- EXECUTE ------------------------------------------------------------
-    def execute(self, decision: Decision, problem: Optional[Dict[str, Any]] = None) -> ExecutionResult:
+    def execute(self, decision: Decision, problem: dict[str, Any] | None = None) -> ExecutionResult:
         if self.executor is None:
             raise RuntimeError("no executor configured")
         if decision.id not in self._issued:
@@ -139,7 +140,7 @@ class DecisionLoop:
         self.store.save()
         return verification
 
-    def step(self, problem: Dict[str, Any], choice: PhysicsChoice) -> Evidence:
+    def step(self, problem: dict[str, Any], choice: PhysicsChoice) -> Evidence:
         """One full cycle; the last verified evidence feeds this decision."""
         last = self.store.last()
         state = DecisionState.from_problem(
@@ -153,8 +154,8 @@ class DecisionLoop:
         self.verify(result)
         return self.store.find(decision.id)
 
-    def run(self, problem: Dict[str, Any], choice: PhysicsChoice, *, max_steps: int = 3,
-            stop_when_passed: bool = True) -> List[Evidence]:
+    def run(self, problem: dict[str, Any], choice: PhysicsChoice, *, max_steps: int = 3,
+            stop_when_passed: bool = True) -> list[Evidence]:
         out = []
         for _ in range(max_steps):
             ev = self.step(problem, choice)
@@ -178,7 +179,7 @@ _OBJECTIVES = (
 )
 
 
-def choice_for_objective(objective: Optional[str], has_previous_result: bool = False) -> PhysicsChoice:
+def choice_for_objective(objective: str | None, has_previous_result: bool = False) -> PhysicsChoice:
     text = (objective or "").lower()
     for keys, selector in _OBJECTIVES:
         if any(k in text for k in keys):
@@ -190,8 +191,8 @@ class PhysicsDecisionEngine(DecisionLoop):
     """High-level facade: ``decide(problem, objective=...)`` / ``decide(state={...})``,
     ``execute(decision)``, ``verify(result)``."""
 
-    def decide(self, problem: Any = None, objective: Optional[str] = None, *, state: Any = None,
-               choice: Optional[PhysicsChoice] = None) -> Decision:
+    def decide(self, problem: Any = None, objective: str | None = None, *, state: Any = None,
+               choice: PhysicsChoice | None = None) -> Decision:
         if state is None and problem is None:
             raise ValueError("pass a problem or a state")
         st = self._state(state if state is not None else problem)

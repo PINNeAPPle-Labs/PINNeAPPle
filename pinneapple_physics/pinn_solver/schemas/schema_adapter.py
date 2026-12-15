@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from pinneapple_physics.pinn_solver.factory import PINNProblemSpec
-from pinneapple_physics.pinn_solver.io import ConditionSpec, SamplingSpec, PINNMapping
+from pinneapple_physics.pinn_solver.io import ConditionSpec, PINNMapping, SamplingSpec
 
 
 @dataclass

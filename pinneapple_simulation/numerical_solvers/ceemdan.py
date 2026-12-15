@@ -12,9 +12,6 @@ adaptive noise.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Dict, Optional
-
 import numpy as np
 import torch
 
@@ -29,7 +26,7 @@ def ceemdan_1d(
     n_ensembles: int = 50,
     noise_std: float = 0.2,
     max_imfs: int = 10,
-    seed: Optional[int] = None,
+    seed: int | None = None,
 ) -> np.ndarray:
     """Approximate CEEMDAN. Returns imfs (K,T)."""
     rng = np.random.default_rng(seed)
@@ -40,7 +37,7 @@ def ceemdan_1d(
     residue = x.copy()
     imfs = []
 
-    for k in range(int(max_imfs)):
+    for _k in range(int(max_imfs)):
         # ensemble mean of first IMF from noisy residue
         imf_acc = np.zeros(T, dtype=float)
         for _ in range(int(n_ensembles)):
@@ -72,7 +69,7 @@ class CEEMDANSolver(SolverBase):
         n_ensembles: int = 50,
         noise_std: float = 0.2,
         max_imfs: int = 10,
-        seed: Optional[int] = None,
+        seed: int | None = None,
     ):
         super().__init__()
         self.n_ensembles = int(n_ensembles)

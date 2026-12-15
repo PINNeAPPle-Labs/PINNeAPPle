@@ -5,8 +5,9 @@ train a new model or imply that predictions have been physically validated.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable
+
 import numpy as np
 
 from .design_harness import DesignVerificationHarness

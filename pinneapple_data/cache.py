@@ -1,11 +1,11 @@
 """Thread-safe LRU cache for in-memory data with configurable capacity."""
 from __future__ import annotations
 
+import threading
+from collections import OrderedDict
+from collections.abc import Hashable
 from dataclasses import dataclass
 from typing import Any
-from collections.abc import Hashable
-from collections import OrderedDict
-import threading
 
 
 @dataclass

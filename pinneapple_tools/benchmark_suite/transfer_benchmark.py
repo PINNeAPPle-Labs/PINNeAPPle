@@ -25,10 +25,10 @@ from __future__ import annotations
 import json
 import math
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable
 
 import numpy as np
 import torch
@@ -36,20 +36,18 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.optim.lr_scheduler import CosineAnnealingLR
 
+from pinneapple_adaptation.transfer_learning.config import TransferConfig
 from pinneapple_adaptation.transfer_learning.freeze import (
     count_trainable,
     freeze_all_except,
     freeze_layers,
 )
-from pinneapple_adaptation.transfer_learning.config import TransferConfig
 from pinneapple_adaptation.transfer_learning.trainer import TransferTrainer
-
 from pinneapple_tools.benchmark_suite.benchmark import (
     BenchmarkTaskBase,
     _build_mlp,
     _resolve_device,
 )
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Config & dataclasses
@@ -367,7 +365,7 @@ class TransferBenchmarkPipeline:
         device = _resolve_device(cfg.device)
         all_results: list[TransferBenchmarkResult] = []
 
-        n_strategies = len(cfg.strategies) + 2  # +2 for scratch_budget, scratch_full
+        _n_strategies = len(cfg.strategies) + 2  # +2 for scratch_budget, scratch_full
 
         if verbose:
             print("=" * 72)
@@ -613,7 +611,7 @@ class TransferBenchmarkPipeline:
             by_key.setdefault((r.scenario_name, r.target_label), []).append(r)
 
         lines: list[str] = ["\n  Transfer Learning Benchmark Results"]
-        all_strategies = list(dict.fromkeys(r.strategy for r in self.results))
+        _all_strategies = list(dict.fromkeys(r.strategy for r in self.results))
 
         for (scene, target), runs in by_key.items():
             lines.append(f"\n  Scenario: {scene} -> {target}")

@@ -9,8 +9,6 @@ counter-clockwise seen from above; row 0 is the first profile point.
 """
 from __future__ import annotations
 
-from typing import Tuple
-
 import numpy as np
 
 from .model import ZoneSpec
@@ -27,7 +25,7 @@ def sample_profile(profile, n_rows: int) -> np.ndarray:
     return np.stack([np.interp(t, s, p[:, 0]), np.interp(t, s, p[:, 1])], axis=1)
 
 
-def cell_mesh(zone: ZoneSpec) -> Tuple[np.ndarray, np.ndarray]:
+def cell_mesh(zone: ZoneSpec) -> tuple[np.ndarray, np.ndarray]:
     """Vertices (N*M*4, 3) and faces (N*M*2, 3) of the zone, one quad per cell."""
     N, M = zone.shape
     rows = sample_profile(zone.profile, N)

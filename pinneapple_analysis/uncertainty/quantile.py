@@ -24,8 +24,8 @@ Quick start::
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, Sequence
 
 import torch
 import torch.nn as nn
@@ -175,8 +175,8 @@ class QuantileLoss:
         self,
         model: nn.Module,
         y_pred: torch.Tensor,
-        batch: Dict[str, torch.Tensor],
-    ) -> Dict[str, torch.Tensor]:
+        batch: dict[str, torch.Tensor],
+    ) -> dict[str, torch.Tensor]:
         """Compute averaged pinball loss across all quantile levels.
 
         Parameters

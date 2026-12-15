@@ -1,9 +1,9 @@
 """PhysicalSample dataclass and training bridge for UPD-aligned physical data."""
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
-from collections.abc import Iterable
 
 import xarray as xr
 

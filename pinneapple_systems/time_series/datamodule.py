@@ -6,8 +6,8 @@ walk-forward / rolling / expanding-window validation.
 """
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional, Sequence, Tuple
 
 import torch
 from torch.utils.data import DataLoader, Subset
@@ -34,8 +34,8 @@ class TSDataModule:
         val_idx: Sequence[int],
         *,
         shuffle_train: bool = True,
-        val_batch_size: Optional[int] = None,
-    ) -> Tuple[DataLoader, DataLoader]:
+        val_batch_size: int | None = None,
+    ) -> tuple[DataLoader, DataLoader]:
         ds = self.dataset()
         train_ds = Subset(ds, list(train_idx))
         val_ds = Subset(ds, list(val_idx))
@@ -61,9 +61,9 @@ class TSDataModule:
     def make_sequential_holdout_loaders(
         self,
         *,
-        val_ratio: Optional[float] = None,
+        val_ratio: float | None = None,
         shuffle_train: bool = True,
-    ) -> Tuple[DataLoader, DataLoader]:
+    ) -> tuple[DataLoader, DataLoader]:
         """Deterministic holdout split: first train windows, last validation windows."""
         ds = self.dataset()
         n = len(ds)

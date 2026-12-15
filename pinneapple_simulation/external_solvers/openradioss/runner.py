@@ -13,10 +13,10 @@ import os
 import platform
 import shutil
 import subprocess
+from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, List, Optional, Sequence
 
 __all__ = ["OpenRadiossDockerConfig", "run_openradioss_case", "run_openradioss_cases"]
 
@@ -48,7 +48,7 @@ echo OK > done.flag
 class OpenRadiossDockerConfig:
     openradioss_dir: str                 # unpacked release (contains exec/, extlib/, hm_cfg_files/)
     image: str = "ubuntu:22.04"
-    arch: Optional[str] = None           # "linuxa64" (arm64) or "linux64_gf" (x86-64); auto if None
+    arch: str | None = None           # "linuxa64" (arm64) or "linux64_gf" (x86-64); auto if None
     threads: int = 1
     docker_bin: str = "docker"
     extra_path: Sequence[str] = ("/Applications/Docker.app/Contents/Resources/bin",)
@@ -60,7 +60,7 @@ class OpenRadiossDockerConfig:
 
 
 def run_openradioss_case(case_dir: str | Path, run_name: str, cfg: OpenRadiossDockerConfig,
-                         *, starter: Optional[str] = None, engine: Optional[str] = None) -> Path:
+                         *, starter: str | None = None, engine: str | None = None) -> Path:
     """Run one staged case. Returns the case directory; raises on solver failure."""
     case = Path(case_dir).resolve()
     if (case / "done.flag").exists():
@@ -87,7 +87,7 @@ def run_openradioss_case(case_dir: str | Path, run_name: str, cfg: OpenRadiossDo
 
 def run_openradioss_cases(case_dirs: Sequence[str | Path], run_name: str, cfg: OpenRadiossDockerConfig,
                           *, max_parallel: int = 4,
-                          on_done: Optional[Callable[[Path, Optional[Exception]], None]] = None) -> List[Path]:
+                          on_done: Callable[[Path, Exception | None], None] | None = None) -> list[Path]:
     """Run many cases with bounded parallelism (one single-threaded solver per case)."""
     def job(c):
         try:

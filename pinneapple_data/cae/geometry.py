@@ -50,7 +50,7 @@ def signed_volume_sign(btype: str, pts: np.ndarray, conn: np.ndarray) -> np.ndar
     vol = np.zeros(len(conn))
     for f in CELL_FACES[btype]:                                       # outward faces: sum of pyramid volumes
         fc = p[:, list(f)].mean(1)
-        for a, b in zip(f, f[1:] + f[:1]):
+        for a, b in zip(f, f[1:] + f[:1], strict=False):
             vol += np.einsum("ij,ij->i", np.cross(p[:, a] - fc, p[:, b] - fc), fc - c)
     return np.sign(vol)
 

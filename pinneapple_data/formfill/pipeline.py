@@ -6,17 +6,18 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping, Sequence
 from datetime import date
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any
 
 from .extract import Compilation, check_answer, compile, extract_rules, read_document
 from .llm import extract_with_llm
 from .spec import FormSpec
 
 
-def compile_documents(docs: Sequence[Tuple[str, bytes, str]], spec: FormSpec, client: Any = None,
-                      overrides: Optional[Mapping[str, Any]] = None,
-                      max_ocr_pages: Optional[int] = None) -> Tuple[Compilation, List[Dict[str, Any]]]:
+def compile_documents(docs: Sequence[tuple[str, bytes, str]], spec: FormSpec, client: Any = None,
+                      overrides: Mapping[str, Any] | None = None,
+                      max_ocr_pages: int | None = None) -> tuple[Compilation, list[dict[str, Any]]]:
     """Read every ``(name, data, role)`` document, extract candidates with the rules of ``spec`` (and with the local
     LLM ``client`` too, when given) and compile them into one decision per form item.
 
@@ -40,10 +41,10 @@ def compile_documents(docs: Sequence[Tuple[str, bytes, str]], spec: FormSpec, cl
     return compile(read, cands, spec, overrides=dict(overrides or {})), rejected
 
 
-def check_overrides(spec: FormSpec, raw: Mapping[str, Any]) -> Dict[str, Any]:
+def check_overrides(spec: FormSpec, raw: Mapping[str, Any]) -> dict[str, Any]:
     """User answers ``{item key: value}`` checked against ``spec`` (:func:`check_answer`): empty values are dropped,
     an unknown key or an invalid value raises ``ValueError`` with a message for the user."""
-    out: Dict[str, Any] = {}
+    out: dict[str, Any] = {}
     for k, v in raw.items():
         if k not in spec.by_key:
             raise ValueError(f"unknown item '{k}'")
@@ -53,7 +54,7 @@ def check_overrides(spec: FormSpec, raw: Mapping[str, Any]) -> Dict[str, Any]:
     return out
 
 
-def output_filename(comp: Compilation, prefix: str = "", day: Optional[date] = None) -> str:
+def output_filename(comp: Compilation, prefix: str = "", day: date | None = None) -> str:
     """File name for the filled form: ``<spec id>_<value of spec.filename_key or "filled">_<YYYYMMDD>.pdf``, made of
     safe characters only."""
     spec = comp.spec

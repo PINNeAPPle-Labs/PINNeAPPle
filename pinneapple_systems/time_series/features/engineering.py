@@ -1,15 +1,15 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Dict, Optional, Sequence
 
 import numpy as np
 
 
-def make_lags(y: np.ndarray, lags: Sequence[int]) -> Dict[str, np.ndarray]:
+def make_lags(y: np.ndarray, lags: Sequence[int]) -> dict[str, np.ndarray]:
     """Create lag features for a 1D target series."""
     y = np.asarray(y, dtype=float).reshape(-1)
-    out: Dict[str, np.ndarray] = {}
+    out: dict[str, np.ndarray] = {}
     for lag in lags:
         lag = int(lag)
         if lag <= 0:
@@ -24,10 +24,10 @@ def rolling_stats(
     y: np.ndarray,
     windows: Sequence[int],
     stats: Sequence[str] = ("mean", "std", "min", "max"),
-) -> Dict[str, np.ndarray]:
+) -> dict[str, np.ndarray]:
     """Compute rolling statistics over the target series."""
     y = np.asarray(y, dtype=float).reshape(-1)
-    out: Dict[str, np.ndarray] = {}
+    out: dict[str, np.ndarray] = {}
     for w in windows:
         w = int(w)
         if w <= 1:
@@ -50,10 +50,10 @@ def rolling_stats(
     return out
 
 
-def fourier_features(t: np.ndarray, periods: Sequence[float], K: int = 1) -> Dict[str, np.ndarray]:
+def fourier_features(t: np.ndarray, periods: Sequence[float], K: int = 1) -> dict[str, np.ndarray]:
     """Fourier seasonality features: sin/cos harmonics for each period."""
     t = np.asarray(t, dtype=float).reshape(-1)
-    out: Dict[str, np.ndarray] = {}
+    out: dict[str, np.ndarray] = {}
     for period in periods:
         period = float(period)
         for k in range(1, int(K) + 1):
@@ -72,8 +72,8 @@ class TSFeatureEngineer:
     fourier_periods: Sequence[float] = (12.0,)
     fourier_K: int = 2
 
-    def transform(self, *, y: np.ndarray, t: Optional[np.ndarray] = None) -> Dict[str, np.ndarray]:
-        features: Dict[str, np.ndarray] = {}
+    def transform(self, *, y: np.ndarray, t: np.ndarray | None = None) -> dict[str, np.ndarray]:
+        features: dict[str, np.ndarray] = {}
         features.update(make_lags(y, self.lags))
         features.update(rolling_stats(y, self.rolling_windows, stats=self.rolling_stats_set))
         features.update(rate_of_change(y))
@@ -82,10 +82,10 @@ class TSFeatureEngineer:
         return features
 
 
-def rate_of_change(y: np.ndarray, orders: Sequence[int] = (1, 2)) -> Dict[str, np.ndarray]:
+def rate_of_change(y: np.ndarray, orders: Sequence[int] = (1, 2)) -> dict[str, np.ndarray]:
     """First and higher-order differences (velocity, acceleration)."""
     y = np.asarray(y, dtype=float).reshape(-1)
-    out: Dict[str, np.ndarray] = {}
+    out: dict[str, np.ndarray] = {}
     for order in orders:
         arr = np.full_like(y, np.nan)
         diff = np.diff(y, n=order)

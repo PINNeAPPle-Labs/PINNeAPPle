@@ -79,11 +79,11 @@ the commercial profile (`docs/compliance/POLICY.md`).
 | dependency | `yt` | unknown | unobserved | **blocked** |
 | external-executable | `ansys-fluent` | LicenseRef-Commercial | profile | **blocked** |
 | external-executable | `matlab` | LicenseRef-Commercial | profile | **blocked** |
-| implementation | `AB-UPT pretrained weights` | CC-BY-NC-4.0 | documented | **blocked** |
+| implementation | `AB-UPT pretrained weights` | CC-BY-NC-4.0 | verified | **blocked** |
 | implementation | `Ansys Fluent backend` | LicenseRef-Commercial | documented | **blocked** |
 | implementation | `MATLAB backend` | LicenseRef-Commercial | documented | **blocked** |
-| implementation | `Noether model bridge` | LicenseRef-ENPL | documented | **blocked** |
-| implementation | `Noether trainer` | LicenseRef-ENPL | documented | **blocked** |
+| implementation | `Noether model bridge` | LicenseRef-ENPL | verified | **blocked** |
+| implementation | `Noether trainer` | LicenseRef-ENPL | verified | **blocked** |
 | model | `AB-UPT` | CC-BY-NC-4.0 (weights); Noether framework ENPL (non-production) | catalogued | **blocked** |
 | model | `DEQ Neural Operators` | none (no LICENSE file) | catalogued | **blocked** |
 | model | `GeoPT` | MIT (weights and downstream data); code has no license | catalogued | **blocked** |
@@ -97,10 +97,10 @@ the commercial profile (`docs/compliance/POLICY.md`).
 | dependency | `tqdm` | MPL-2.0 AND MIT | observed | **conditional** |
 | external-executable | `calculix` | GPL-2.0-or-later | profile | **conditional** |
 | external-executable | `openfoam` | GPL-3.0-only | profile | **conditional** |
-| implementation | `CalculiX external solver backend` | GPL-2.0-or-later | documented | **conditional** |
+| implementation | `CalculiX external solver backend` | GPL-2.0-or-later | verified | **conditional** |
 | implementation | `Elmer external solver backend` | GPL-2.0-or-later | documented | **conditional** |
 | implementation | `FEniCSx / dolfinx backend` | LGPL-3.0-only | documented | **conditional** |
-| implementation | `Gmsh mesher bindings` | GPL-2.0-or-later | documented | **conditional** |
+| implementation | `Gmsh mesher bindings` | GPL-2.0-or-later | verified | **conditional** |
 | implementation | `JAX-Fluids solver bridge` | GPL-3.0-only | verified | **conditional** |
 | implementation | `MBDyn external solver backend` | GPL-2.0-or-later | documented | **conditional** |
 | implementation | `MOOSE external solver backend` | LGPL-2.1-only | documented | **conditional** |

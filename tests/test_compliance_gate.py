@@ -41,6 +41,7 @@ import third_party  # noqa: E402
     ("LicenseRef-ENPL", "non-commercial"),
     ("CC-BY-NC-4.0", "non-commercial"),
     ("BUSL-1.1", "commercial-restriction"),
+    ("LicenseRef-TOST-1.0", "permissive"),
     ("LicenseRef-Commercial", "proprietary"),
     ("", "unknown"),
     ("a licence nobody classified", "unknown"),
@@ -83,6 +84,11 @@ def test_non_commercial_and_source_available_are_blocked_in_every_usage():
 
 def test_own_code_is_not_blocked_by_its_own_licence():
     assert policy.decide("LicenseRef-Proprietary", "own", own=True).decision == "allowed"
+
+
+def test_tost_is_allowed_after_the_recorded_legal_decision():
+    # docs/compliance/LEGAL_DECISIONS.md section 2: approved with conditions, own interoperability code only
+    assert policy.decide("LicenseRef-TOST-1.0", "own", own=True).decision == "allowed"
 
 
 # ---------------------------------------------------------------- the scan report and its triage
@@ -145,6 +151,13 @@ def test_a_ledger_commit_is_a_hash_only_when_it_looks_like_one():
 def test_the_committed_provenance_registry_has_no_problem():
     reg = provenance.build_registry()
     assert reg["problems"] == []
+    by_name = {r["name"]: r for r in reg["scientific_implementations"]}
+    assert by_name["Gmsh mesher bindings"]["provenance_status"] == "verified"
+    assert by_name["Gmsh mesher bindings"]["artifact_sha256"].startswith("f6649b3e")
+    assert by_name["CalculiX external solver backend"]["provenance_status"] == "verified"
+    assert by_name["Noether model bridge"]["provenance_status"] == "verified"
+    assert by_name["AB-UPT pretrained weights"]["provenance_status"] == "verified"
+    assert by_name["UsdPhysics schema export"]["legal_review"]["decision"] == "approved-with-conditions"
     assert reg["summary"]["ledger_sources"] >= 50
     assert reg["summary"]["verified"] >= 1
 

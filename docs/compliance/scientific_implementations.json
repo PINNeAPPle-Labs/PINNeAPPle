@@ -127,8 +127,8 @@
       "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
       "source_project": "Noether framework",
       "source_url": "https://github.com/Emmi-AI/noether",
-      "source_commit": "",
-      "commit_note": "repository HEAD not recorded as a commit hash; pinned package version 2026.4.0 and licence read 2026-12-10 in pinneapple_neural/_licencas.py (NOETHER_LICENCE)",
+      "source_commit": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
+      "commit_note": "upstream refs/heads/main recorded 2026-12-15; package pin 2026.4.0 and licence read in pinneapple_neural/_licencas.py (NOETHER_LICENCE)",
       "licence": "LicenseRef-ENPL",
       "copyright": "Emmi AI",
       "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring",
@@ -141,8 +141,8 @@
       "path": "pinneapple_neural/trainer/noether_trainer.py",
       "source_project": "Noether framework",
       "source_url": "https://github.com/Emmi-AI/noether",
-      "source_commit": "",
-      "commit_note": "same source and record as noether_bridge.py; pinned 2026.4.0; read 2026-12-10",
+      "source_commit": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
+      "commit_note": "same upstream commit and pin as noether_bridge.py (recorded 2026-12-15)",
       "licence": "LicenseRef-ENPL",
       "copyright": "Emmi AI",
       "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring",
@@ -154,29 +154,31 @@
       "name": "AB-UPT pretrained weights",
       "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
       "source_project": "Emmi AI AB-UPT",
-      "source_url": "https://huggingface.co/EmmiAI/AB-UPT",
-      "source_commit": "",
-      "commit_note": "model weights, not a git commit; licence CC-BY-NC-4.0 read from the model card on 2026-12-10",
+      "source_url": "https://huggingface.co/mistralai/AB-UPT",
+      "source_commit": "9b88c4ee9010fb4e27c319862e07bc0e6c9fa66a",
+      "commit_note": "Hugging Face model revision 9b88c4ee9010fb4e27c319862e07bc0e6c9fa66a, read 2026-12-15; model card declares cc-by-nc-4.0 (the repository is served as mistralai/AB-UPT)",
       "licence": "CC-BY-NC-4.0",
       "copyright": "Emmi AI",
       "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE.weights_url); module docstring",
       "usage": "model-weights",
       "requires_notice": false,
-      "notes": "Non-commercial weights: blocked for commercial distribution and for training client-facing models."
+      "notes": "Non-commercial weights: blocked for commercial distribution and for training client-facing models. A recorded revision proves origin only; it does not grant commercial rights."
     },
     {
       "name": "Gmsh mesher bindings",
       "path": "pinneapple_design/geometry/mesh/generate.py",
       "source_project": "Gmsh",
       "source_url": "https://gmsh.info",
-      "source_commit": "",
-      "commit_note": "PyPI release (declared floor 4.11; observed 4.15.2); not vendored, not redistributed; optional extra installed by the user",
+      "source_commit": "657c8e915f60405e6cad0c8ec7faf812bfff1a60",
+      "commit_note": "source tag gmsh_4_15_2 recorded 2026-12-15; wheel SHA-256 recorded; not vendored and not redistributed; research-only extra installed by the user",
       "licence": "GPL-2.0-or-later",
       "copyright": "the copyright holders of Gmsh (see upstream LICENSE.txt)",
       "attribution": "docs/licensing.md (copyleft decision); backend licence requirement; NOTICE for the repo",
       "usage": "optional-dependency",
       "requires_notice": false,
-      "notes": "Review 2026-12-15: the Python bindings load libgmsh into the process when called; the earlier wording 'separate program' in docs/licensing.md was corrected. Never bundled in commercial artifacts; lazy imports only."
+      "notes": "Review 2026-12-15 and ADR-0001: the Python bindings load libgmsh into the process when called. In-process use is research/development only; commercial deployments use the out-of-process CLI adapter and never install this extra.",
+      "artifact_sha256": "f6649b3e59f49272e7ee8ab282ecb4d1a6e0d627e86cf3e3b1a83fd07417e4f8",
+      "artifact_source": "PyPI wheel gmsh-4.15.2-py2.py3-none-macosx_12_0_arm64.whl (source tag gmsh_4_15_2)"
     },
     {
       "name": "OpenFOAM external solver backend",
@@ -197,13 +199,15 @@
       "source_project": "CalculiX",
       "source_url": "http://www.dhondt.de/",
       "source_commit": "",
-      "commit_note": "separate executable ccx (observed 2.23 in the local environment); not distributed with the package",
+      "commit_note": "separate executable ccx 2.23 with a recorded SHA-256; not distributed with the package",
       "licence": "GPL-2.0-or-later",
       "copyright": "Guido Dhondt and contributors",
       "attribution": "docs/dev/rea_harvest/ledger.json; backend LICENCE requirement; separate process",
       "usage": "separate-process",
       "requires_notice": false,
-      "notes": "Single-file Fortran executable invoked as a child process; .inp/.frd files are data."
+      "notes": "Single-file Fortran executable invoked as a child process; .inp/.frd files are data. The hash identifies the binary observed in the recording environment, not a binary redistributed by PINNeAPPle.",
+      "artifact_sha256": "beb2d9b51407f1fb459fd6774932ccaa85a53af97639e7675c1b7203a90b89c3",
+      "artifact_source": "local ccx 2.23 binary at ~/ccx-env/bin/ccx (macOS arm64), measured 2026-12-15"
     },
     {
       "name": "SU2 external solver backend",
@@ -315,7 +319,19 @@
       "usage": "own",
       "own": true,
       "requires_notice": false,
-      "notes": "Ledger: reimplemented from the UsdPhysics schema names; TOST 1.0 (Apache-2.0 with a trademark clause) - legal review of the name use pending."
+      "notes": "Ledger: reimplemented from the UsdPhysics schema names; TOST-1.0 approved for commercial use with conditions on 2026-12-15 (docs/compliance/LEGAL_DECISIONS.md). No OpenUSD code is copied; PINNeAPPle original code remains Apache-2.0.",
+      "legal_review": {
+        "decision": "approved-with-conditions",
+        "date": "2026-12-15",
+        "reference": "docs/compliance/LEGAL_DECISIONS.md section 2",
+        "conditions": [
+          "preserve LICENSE, NOTICE and attributions on redistribution",
+          "use technical schema identifiers only for interoperability; no trademark misuse",
+          "no third-party logos or trademarks without authorisation",
+          "no implication of Pixar/OpenUSD certification, partnership or endorsement",
+          "verify assets, extensions and additional dependencies separately"
+        ]
+      }
     },
     {
       "name": "Discrete curvature on meshes",

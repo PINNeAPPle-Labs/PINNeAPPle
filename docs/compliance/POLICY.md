@@ -32,14 +32,19 @@ VeriPhysics gate):
 | Class | Examples | Bundled in commercial artifact | As separate process / user-installed optional | Provenance required |
 |---|---|---|---|---|
 | public-domain | CC0-1.0, Unlicense, 0BSD | allowed | allowed | no |
-| permissive | MIT, BSD, Apache-2.0, ISC, PSF-2.0, Zlib, CC-BY-4.0 | allowed (notice obligations) | allowed | yes for adapted code |
+| permissive | MIT, BSD, Apache-2.0, ISC, PSF-2.0, Zlib, CC-BY-4.0, LicenseRef-TOST-1.0 (with conditions) | allowed (notice obligations) | allowed | yes for adapted code |
 | weak-copyleft | LGPL-2.1/3.0, MPL-2.0, EPL, CDDL, EUPL, CC-BY-SA-4.0 | conditional (unmodified, replaceable library only) | conditional | yes |
 | strong-copyleft | GPL-2.0, GPL-3.0 | **blocked** | conditional (never bundled; unmodified, separate) | yes |
 | network-copyleft | AGPL-3.0 | **blocked** | conditional (separate, unmodified program only) | yes |
-| commercial-restriction | BUSL-1.1, SSPL, Elastic-2.0, Commons Clause, LicenseRef-TOST-1.0 | **blocked** | **blocked** | legal review |
+| commercial-restriction | BUSL-1.1, SSPL, Elastic-2.0, Commons Clause | **blocked** | **blocked** | legal review |
 | non-commercial | LicenseRef-ENPL, LicenseRef-MNPL, CC-BY-NC-* | **blocked** | **blocked** | licence + record |
 | proprietary | vendor EULA, commercial licensed software | **blocked** | blocked from distribution; runtime only if the user holds a licence | yes |
 | unknown | unreadable metadata, custom licence not classified | **blocked** | **blocked** | named by a person first |
+
+`LicenseRef-TOST-1.0` (OpenUSD's modified Apache-2.0 licence) was approved for commercial use with conditions on
+2026-12-15: preserve LICENSE/NOTICE and attributions, use technical schema identifiers only for interoperability, do
+not misuse third-party marks, do not imply Pixar/OpenUSD certification or endorsement, and verify assets, extensions
+and additional dependencies separately. See [`LEGAL_DECISIONS.md`](LEGAL_DECISIONS.md).
 
 A compound expression is evaluated per alternative: an `AND` set is as restrictive as its most restrictive member;
 an `OR` set is as permissive as its most permissive alternative. A `WITH` exception added to a licence only adds
@@ -63,8 +68,10 @@ The automated profile (`scripts/compliance/commercial_profile.py --check`) verif
 * **Noether (ENPL, non-commercial)**: research-only guard (`require_research_use`) in the bridge and trainer,
   `PINNEAPPLE_COMMERCIAL_MODE=1` raising before the package is imported, pinned version 2026.4.0 recorded in
   `pinneapple_neural/_licencas.py`, tests `test_noether_research_only.py` and `test_noether_pin.py`;
-* **Gmsh (GPL-2.0-or-later)**: optional dependency, lazy import, never bundled — the bindings load `libgmsh`
-  in-process, so no commercial artifact may install it;
+* **Gmsh (GPL-2.0-or-later)**: research-only optional extra (`pinneapple[gmsh]`), lazy import, never bundled —
+  the bindings load `libgmsh` in-process, so no commercial artifact may install it; commercial deployments use the
+  out-of-process CLI adapter (`PINNEAPPLE_GMSH_BACKEND=cli`) with a separately installed executable
+  ([ADR-0001](../adr/ADR-0001-gmsh-license-boundary.md));
 * **JAX-Fluids (GPL-3.0-only)**: optional git extra pinned to `b9774a1`, lazy import, no code copied, never
   bundled;
 * **extras**: every optional extra is classified commercial-ready, conditional, review (a dependency whose licence
@@ -91,8 +98,8 @@ Every scientific implementation must record, in [`provenance_registry.json`](pro
 * every file named in `NOTICE` exists, and its block carries a source, a licence and a copyright line;
 * every ledger finding with status `adapted` points at existing files and its project is named in `NOTICE`;
 * no source with `policy: adapt` and a strong/network copyleft or non-commercial licence has code-level findings;
-* a commercial-restriction licence with code-level findings is a **review** (OpenUSD TOST-1.0) and stays blocked
-  for commercial distribution until legal review;
+* a commercial-restriction licence with code-level findings is a **review**; OpenUSD/TOST-1.0 is the recorded
+  exception, approved with conditions on 2026-12-15 (see [`LEGAL_DECISIONS.md`](LEGAL_DECISIONS.md));
 * curated implementations missing a field, a path or a commit hash are reported; **only `verified` records are
   accepted for commercial distribution**, everything else stays blocked (the program's ressalva).
 

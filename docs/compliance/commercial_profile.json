@@ -52,14 +52,14 @@
     {
       "id": "gmsh",
       "kind": "optional-dependency",
-      "extras": ["cfd", "geometry", "fitmesh", "geom", "all"],
+      "extras": ["gmsh"],
       "licence": "GPL-2.0-or-later",
       "usage": "optional-dependency",
       "commercial": "conditional",
       "bundled": false,
-      "reason": "Reviewed 2026-12-15: the Python bindings load libgmsh into the process. No Gmsh code is copied or redistributed, it is imported lazily and only as an opt-in extra; because the library loads in-process, no commercial artifact may install or bundle it - the user installs it separately under GPL-2.0+ terms.",
-      "controls": ["no top-level import", "not installed by the product", "extras pulling gmsh are never commercial-ready"],
-      "isolation": "optional extra, lazy import inside functions only"
+      "reason": "Reviewed 2026-12-15 and decided in ADR-0001: the Python bindings load libgmsh into the process, so in-process use is research/development only. No Gmsh code is copied or redistributed, it is imported lazily, and only the explicit research-only `gmsh` extra declares it. No commercial artifact may install or bundle it; commercial use goes through the out-of-process CLI adapter with a user-installed executable.",
+      "controls": ["no top-level import", "only the research-only gmsh extra declares it", "commercial artifacts never install it", "docs/adr/ADR-0001-gmsh-license-boundary.md", "out-of-process adapter never imports gmsh"],
+      "isolation": "research-only optional extra with lazy imports; commercial path is a separate gmsh process"
     },
     {
       "id": "jaxfluids",

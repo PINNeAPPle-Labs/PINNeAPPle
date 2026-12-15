@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.ecosystem_audit/1",
-  "generated_at": "2026-12-15T13:27:44+00:00",
+  "generated_at": "2026-12-15T15:01:59+00:00",
   "workspace": "pinneapple-labs",
   "repositories": [
     {
@@ -10,11 +10,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/FURIO.git",
       "branch": "main",
-      "commit": "d57cd0a",
+      "commit": "48765c6",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Other"
       },
       "notices": [],
       "tooling": [],
@@ -29,13 +29,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle",
@@ -44,8 +42,8 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle.git",
       "branch": "chore/ruff-lib",
-      "commit": "8381be1e2",
-      "dirty_files": 0,
+      "commit": "a54986515",
+      "dirty_files": 23,
       "licence": {
         "file": "LICENSE",
         "family": "Apache-2.0"
@@ -210,7 +208,8 @@
       "problems": [],
       "gaps": [
         "restricted components declared as optional extras (review the profile): asyncua (LGPL-3.0-or-later), cadquery (Apache-2.0 (pulls LGPL OCCT)), emmiai-noether (LicenseRef-ENPL), fenics-dolfinx (LGPL-3.0), gmsh (GPL-2.0-or-later), jaxfluids (GPL-3.0-only), petsc4py (BSD-2-Clause (PETSc terms))",
-        "no committed SBOM"
+        "no committed SBOM",
+        "23 uncommitted file(s)"
       ],
       "verdict": "gaps"
     },
@@ -321,14 +320,18 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-CFD.git",
       "branch": "main",
-      "commit": "9ba1dc0",
+      "commit": "4eb46f4",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Apache-2.0"
       },
-      "notices": [],
-      "tooling": [],
+      "notices": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tooling": [
+        "docs/COMPLIANCE.md"
+      ],
       "sboms": [],
       "dependencies": {
         "count": 20,
@@ -366,16 +369,12 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root",
-        "declares restricted/copyleft components with no compliance tooling: cadquery (Apache-2.0 (pulls LGPL OCCT))"
-      ],
+      "problems": [],
       "gaps": [
-        "no NOTICE / THIRD_PARTY_NOTICES",
-        "no licence/compliance tooling",
+        "restricted components declared as optional extras (review the profile): cadquery (Apache-2.0 (pulls LGPL OCCT))",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-Climate",
@@ -486,11 +485,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-Labs.github.io.git",
       "branch": "feat/fisica-em-serie",
-      "commit": "db38336",
+      "commit": "d90ab56",
       "dirty_files": 1,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -505,14 +504,12 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling",
         "1 uncommitted file(s)"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-Maritime",
@@ -555,11 +552,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-OS.git",
       "branch": "ci/scheduler-tests-linux-macos",
-      "commit": "ba54469",
+      "commit": "6803e65",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -578,15 +575,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-OilGas",
@@ -629,11 +624,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-Research.git",
       "branch": "docs/ocean-results-and-ci",
-      "commit": "a69d5b7",
+      "commit": "d344f92",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Apache-2.0"
       },
       "notices": [],
       "tooling": [],
@@ -661,15 +656,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-Simr",
@@ -678,11 +671,11 @@
       "tracked": true,
       "remote": "git@github.com:PINNeAPPle-Labs/PINNeAPPle-Simr.git",
       "branch": "feat/scmil-pipeline",
-      "commit": "bade408",
+      "commit": "8dca015",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -710,15 +703,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-SplashCFD",
@@ -727,11 +718,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-SplashCFD.git",
       "branch": "ci/tests-on-pr",
-      "commit": "065b9fc",
+      "commit": "a3cb026",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -753,15 +744,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-Talk",
@@ -770,11 +759,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-Talk.git",
       "branch": "ci/tests-on-pr",
-      "commit": "3220b39",
+      "commit": "620c1e2",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -797,15 +786,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-apps",
@@ -814,11 +801,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-apps.git",
       "branch": "main",
-      "commit": "e0579ab",
+      "commit": "6b46e22",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -847,15 +834,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-arena",
@@ -864,11 +849,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-arena.git",
       "branch": "ci/backend-frontend-tests",
-      "commit": "ca8d3a5",
+      "commit": "48ad160",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -883,13 +868,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-casos-de-sucesso",
@@ -898,11 +881,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-casos-de-sucesso.git",
       "branch": "main",
-      "commit": "954ad76",
+      "commit": "b0e5d9c",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -917,13 +900,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle-creator",
@@ -932,11 +913,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-creator.git",
       "branch": "docs/readme-what-it-is",
-      "commit": "3b9bbb7",
+      "commit": "289ed11",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Apache-2.0"
       },
       "notices": [],
       "tooling": [],
@@ -951,13 +932,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "astro-sandbox",
@@ -998,11 +977,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/helm.git",
       "branch": "fix/httpx-and-ci",
-      "commit": "503d1c7",
+      "commit": "faec038",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Apache-2.0"
       },
       "notices": [],
       "tooling": [],
@@ -1025,15 +1004,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "liminal",
@@ -1042,11 +1019,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/liminal.git",
       "branch": "main",
-      "commit": "8e91580",
+      "commit": "a974129",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1061,13 +1038,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "physcurator",
@@ -1076,11 +1051,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/physcurator.git",
       "branch": "main",
-      "commit": "3bc0d48",
+      "commit": "44cf506",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1103,15 +1078,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "physicsnemo-notes",
@@ -1120,11 +1093,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/physicsnemo-notes.git",
       "branch": "docs/readme-describe-notes",
-      "commit": "a07f5bb",
+      "commit": "c173153",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1139,13 +1112,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "pinnaitor",
@@ -1235,11 +1206,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/pinneapple-labs-site.git",
       "branch": "main",
-      "commit": "f71b656",
+      "commit": "58d5d97",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1254,13 +1225,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "pinneapple-lead-engine",
@@ -1269,11 +1238,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/pinneapple-lead-engine.git",
       "branch": "main",
-      "commit": "e08bc4e",
+      "commit": "cf04d31",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1292,15 +1261,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "pinneapple-opportunity-intelligence",
@@ -1386,8 +1353,8 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/pinneapple-studio.git",
       "branch": "media/studio-demo-social",
-      "commit": "13b800a",
-      "dirty_files": 2,
+      "commit": "7e0b514",
+      "dirty_files": 0,
       "licence": {
         "file": "LICENSE",
         "family": "Proprietary"
@@ -1458,9 +1425,7 @@
       "problems": [
         "product declares restricted/copyleft components: gmsh (GPL-2.0-or-later)"
       ],
-      "gaps": [
-        "2 uncommitted file(s)"
-      ],
+      "gaps": [],
       "verdict": "high-risk"
     },
     {
@@ -1689,11 +1654,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/real-physics-challenge.git",
       "branch": "main",
-      "commit": "7bccb8b",
+      "commit": "8f99090",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1708,13 +1673,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "reality2physics",
@@ -1723,11 +1686,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/reality2physics.git",
       "branch": "ci/tests-on-pr",
-      "commit": "6bd80f5",
+      "commit": "1e85ac4",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1752,15 +1715,13 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no NOTICE / THIRD_PARTY_NOTICES",
         "no licence/compliance tooling",
         "no committed SBOM"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "tempest-nn",
@@ -1769,11 +1730,11 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/tempest-nn.git",
       "branch": "docs/reproduce-and-home",
-      "commit": "bd41d8e",
+      "commit": "0f727f5",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -1788,13 +1749,11 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "veriphysics",
@@ -1852,8 +1811,8 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle.git",
       "branch": "feat/compliance-program",
-      "commit": "4259e5662",
-      "dirty_files": 4,
+      "commit": "4e8fe8a25",
+      "dirty_files": 26,
       "licence": {
         "file": "LICENSE",
         "family": "Apache-2.0"
@@ -2025,7 +1984,7 @@
       "restricted_reviewed": true,
       "problems": [],
       "gaps": [
-        "4 uncommitted file(s)"
+        "26 uncommitted file(s)"
       ],
       "verdict": "gaps"
     },
@@ -2037,7 +1996,7 @@
       "remote": "https://github.com/PINNeAPPle-Labs/veriphysics.git",
       "branch": "feat/license-provenance-gate",
       "commit": "b391c92",
-      "dirty_files": 0,
+      "dirty_files": 1,
       "licence": {
         "file": "LICENSE",
         "family": "Proprietary"
@@ -2046,10 +2005,14 @@
         "THIRD_PARTY_NOTICES.md"
       ],
       "tooling": [
+        "docs/compliance",
         "docs/COMPLIANCE.md",
         "docs/LICENSE_PROVENANCE_GATE.md"
       ],
-      "sboms": [],
+      "sboms": [
+        "docs/compliance/sbom/veriphysics-0.1.0.cdx.json",
+        "docs/compliance/sbom/veriphysics-0.1.0.spdx.json"
+      ],
       "dependencies": {
         "count": 12,
         "names": [
@@ -2075,7 +2038,7 @@
       },
       "problems": [],
       "gaps": [
-        "no committed SBOM"
+        "1 uncommitted file(s)"
       ],
       "verdict": "gaps"
     },
@@ -2086,8 +2049,8 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/pinneapple-studio.git",
       "branch": "feat/compliance-gate",
-      "commit": "057f2f9",
-      "dirty_files": 0,
+      "commit": "49a3a63",
+      "dirty_files": 19,
       "licence": {
         "file": "LICENSE",
         "family": "Proprietary"
@@ -2097,14 +2060,17 @@
       ],
       "tooling": [
         "scripts/license_inventory.py",
+        "docs/compliance",
         "docs/dev/LICENCIAMENTO.md",
         "docs/dev/SBOM.json"
       ],
       "sboms": [
+        "docs/compliance/sbom/pinneapple-studio-0.1.0.cdx.json",
+        "docs/compliance/sbom/pinneapple-studio-0.1.0.spdx.json",
         "docs/dev/SBOM.json"
       ],
       "dependencies": {
-        "count": 36,
+        "count": 35,
         "names": [
           "Pillow",
           "PyJWT",
@@ -2117,7 +2083,6 @@
           "defusedxml",
           "ezdxf",
           "fastapi",
-          "gmsh",
           "google-cloud-storage",
           "httpx",
           "ifcopenshell",
@@ -2143,36 +2108,31 @@
           "torch",
           "uvicorn"
         ],
-        "restricted": [
-          {
-            "name": "gmsh",
-            "reason": "GPL-2.0-or-later"
-          }
-        ]
+        "restricted": []
       },
       "scan": {
-        "scanned_files": 1590,
+        "scanned_files": 1596,
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "product declares restricted/copyleft components: gmsh (GPL-2.0-or-later)"
+      "problems": [],
+      "gaps": [
+        "19 uncommitted file(s)"
       ],
-      "gaps": [],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     },
     {
       "name": "PINNeAPPle/saas",
       "path": "PINNeAPPle/saas",
       "category": "saas",
       "tracked": false,
-      "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle.git",
-      "branch": "chore/ruff-lib",
-      "commit": "8381be1e2",
+      "remote": "",
+      "branch": "main",
+      "commit": "687891f",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
       "notices": [],
       "tooling": [],
@@ -2187,15 +2147,12 @@
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
+      "problems": [],
       "gaps": [
         "contains the SaaS products, deliberately untracked in the core checkout",
-        "no licence/compliance tooling",
-        "not a git repository (source not versioned)"
+        "no licence/compliance tooling"
       ],
-      "verdict": "high-risk"
+      "verdict": "gaps"
     }
   ],
   "external_clones_not_audited": [
@@ -2208,8 +2165,8 @@
   "summary": {
     "repositories": 42,
     "by_verdict": {
-      "high-risk": 25,
-      "gaps": 17
+      "gaps": 40,
+      "high-risk": 2
     },
     "by_category": {
       "product": 15,
@@ -2221,84 +2178,64 @@
       "saas": 1
     },
     "no_licence": [
-      "FURIO",
-      "PINNeAPPle-CFD",
-      "PINNeAPPle-Labs.github.io",
-      "PINNeAPPle-OS",
-      "PINNeAPPle-Research",
-      "PINNeAPPle-Simr",
-      "PINNeAPPle-SplashCFD",
-      "PINNeAPPle-Talk",
-      "PINNeAPPle-apps",
-      "PINNeAPPle-arena",
-      "PINNeAPPle-casos-de-sucesso",
-      "PINNeAPPle-creator",
-      "helm",
-      "liminal",
-      "physcurator",
-      "physicsnemo-notes",
-      "pinneapple-labs-site",
-      "pinneapple-lead-engine",
-      "real-physics-challenge",
-      "reality2physics",
-      "tempest-nn",
-      "veriphysics",
-      "PINNeAPPle/saas"
+      "veriphysics"
     ],
     "high_risk": [
-      "FURIO",
-      "PINNeAPPle-CFD",
-      "PINNeAPPle-Labs.github.io",
-      "PINNeAPPle-OS",
-      "PINNeAPPle-Research",
-      "PINNeAPPle-Simr",
-      "PINNeAPPle-SplashCFD",
-      "PINNeAPPle-Talk",
-      "PINNeAPPle-apps",
-      "PINNeAPPle-arena",
-      "PINNeAPPle-casos-de-sucesso",
-      "PINNeAPPle-creator",
-      "helm",
-      "liminal",
-      "physcurator",
-      "physicsnemo-notes",
-      "pinneapple-labs-site",
-      "pinneapple-lead-engine",
       "pinneapple-studio",
-      "real-physics-challenge",
-      "reality2physics",
-      "tempest-nn",
-      "veriphysics",
-      "wt-compliance-studio",
-      "PINNeAPPle/saas"
+      "veriphysics"
     ],
     "gaps": [
+      "FURIO",
       "PINNeAPPle",
       "PINNeAPPle-Aerospace",
       "PINNeAPPle-Automotive",
       "PINNeAPPle-Benchmark",
+      "PINNeAPPle-CFD",
       "PINNeAPPle-Climate",
       "PINNeAPPle-Defense",
       "PINNeAPPle-Energy",
+      "PINNeAPPle-Labs.github.io",
       "PINNeAPPle-Maritime",
+      "PINNeAPPle-OS",
       "PINNeAPPle-OilGas",
+      "PINNeAPPle-Research",
+      "PINNeAPPle-Simr",
+      "PINNeAPPle-SplashCFD",
+      "PINNeAPPle-Talk",
+      "PINNeAPPle-apps",
+      "PINNeAPPle-arena",
+      "PINNeAPPle-casos-de-sucesso",
+      "PINNeAPPle-creator",
       "astro-sandbox",
+      "helm",
+      "liminal",
+      "physcurator",
+      "physicsnemo-notes",
       "pinnaitor",
+      "pinneapple-labs-site",
+      "pinneapple-lead-engine",
       "pinneapple-opportunity-intelligence",
       "pinneapple-products",
       "pinnfactory",
       "pp-aiphysics",
+      "real-physics-challenge",
+      "reality2physics",
+      "tempest-nn",
       "wt-compliance-core",
-      "wt-compliance-vp"
+      "wt-compliance-vp",
+      "wt-compliance-studio",
+      "PINNeAPPle/saas"
     ],
     "compliant": [],
     "with_sbom": [
       "pinneapple-studio",
       "wt-compliance-core",
+      "wt-compliance-vp",
       "wt-compliance-studio"
     ],
     "with_tooling": [
       "PINNeAPPle",
+      "PINNeAPPle-CFD",
       "pinneapple-studio",
       "pp-aiphysics",
       "wt-compliance-core",

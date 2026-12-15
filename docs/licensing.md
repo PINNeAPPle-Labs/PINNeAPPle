@@ -165,16 +165,17 @@ this interpreter at all — the record says so rather than dropping them from th
 A copyleft dependency is a decision, and it is written here before the gate stops failing on it. Each entry says
 what the dependency is, why it is acceptable next to an Apache-2.0 package, and what a user inherits.
 
-- `gmsh` — the Gmsh mesher's Python bindings (GPL-2.0-or-later), in the `cfd`, `geometry`, `fitmesh`, `geom` and
-  `all` extras. **Re-checked on 2026-12-15:** the bindings load the `libgmsh` shared library into the same Python
-  process when `gmsh.initialize()` is called; the earlier wording here ("a separate program") was not accurate. The
-  facts that keep the core Apache-2.0 are these: no Gmsh code is copied, vendored or redistributed in this
-  repository or its wheel; the import is inside the function that meshes, never at module import, so the base
-  package imports and runs without Gmsh; Gmsh is an opt-in extra the user installs on their own, and a user who does
-  combines it with Gmsh under GPL-2.0+ terms. Because the library is loaded in-process, **no commercial distribution
-  profile or release artifact may install or bundle `gmsh`** — the commercial profile excludes every extra that
-  pulls it, and the compliance gate checks this. The same applies to `cadquery` (Apache-2.0/LGPL for its OpenCascade
-  dependency), which lives in the same extras.
+- `gmsh` — the Gmsh mesher's Python bindings (GPL-2.0-or-later), in the research-only `gmsh` extra.
+  **Re-checked and decided on 2026-12-15** ([ADR-0001](adr/ADR-0001-gmsh-license-boundary.md)): the bindings load
+  the `libgmsh` shared library into the same Python process when `gmsh.initialize()` is called, so in-process use is
+  not automatically compliant and is restricted to research and development. The facts that keep the core
+  Apache-2.0 are these: no Gmsh code is copied, vendored or redistributed in this repository or its wheel; the
+  import is inside the function that meshes, never at module import, so the base package imports and runs without
+  Gmsh; Gmsh is an opt-in extra the user installs on their own, and a user who does combines it with Gmsh under
+  GPL-2.0+ terms. Because the library is loaded in-process, **no commercial distribution profile or release artifact
+  may install or bundle `gmsh`**; commercial deployments invoke a separately installed executable through the
+  out-of-process adapter (`PINNEAPPLE_GMSH_BACKEND=cli`), which never imports the Python bindings. The same applies
+  to `cadquery` (Apache-2.0/LGPL for its OpenCascade dependency), which lives in the same extras.
 - `asyncua` — the OPC UA client and server (LGPL-3.0-or-later), in the `twin` and `digital_twin` extras. It is the
   one dependency here that *is* a library rather than a program: `OpcUaTwinServer` publishes a twin on an endpoint and
   `OPCUAStream` polls one, so a user who exports a twin to OPC UA installs it and links it. LGPL is weaker than the

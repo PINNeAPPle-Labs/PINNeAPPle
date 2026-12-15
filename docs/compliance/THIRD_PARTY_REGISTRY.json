@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.third_party_registry/1",
-  "generated_at": "2026-12-15T13:19:23+00:00",
+  "generated_at": "2026-12-15T14:47:45+00:00",
   "policy": "docs/compliance/POLICY.md",
   "summary": {
     "entries": 185,
@@ -401,10 +401,7 @@
       "name": "gmsh",
       "version": "4.15.2",
       "extras": [
-        "all",
-        "cfd",
-        "fitmesh",
-        "geom"
+        "gmsh"
       ],
       "licence": "GNU General Public License v2 or later (GPLv2+)",
       "state": "observed",
@@ -2150,10 +2147,10 @@
     {
       "kind": "implementation",
       "name": "Noether model bridge",
-      "version": "",
+      "version": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
       "extras": [],
       "licence": "LicenseRef-ENPL",
-      "state": "documented",
+      "state": "verified",
       "category": "non-commercial",
       "commercial": "blocked",
       "obligations": [
@@ -2164,17 +2161,17 @@
         "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
         "source_project": "Noether framework",
         "source_url": "https://github.com/Emmi-AI/noether",
-        "source_commit": "",
+        "source_commit": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
         "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring"
       }
     },
     {
       "kind": "implementation",
       "name": "Noether trainer",
-      "version": "",
+      "version": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
       "extras": [],
       "licence": "LicenseRef-ENPL",
-      "state": "documented",
+      "state": "verified",
       "category": "non-commercial",
       "commercial": "blocked",
       "obligations": [
@@ -2185,17 +2182,17 @@
         "path": "pinneapple_neural/trainer/noether_trainer.py",
         "source_project": "Noether framework",
         "source_url": "https://github.com/Emmi-AI/noether",
-        "source_commit": "",
+        "source_commit": "81efde0a61b0a64e2c7ca1e10342812fa52c3d36",
         "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE); module docstring"
       }
     },
     {
       "kind": "implementation",
       "name": "AB-UPT pretrained weights",
-      "version": "",
+      "version": "9b88c4ee9010fb4e27c319862e07bc0e6c9fa66a",
       "extras": [],
       "licence": "CC-BY-NC-4.0",
-      "state": "documented",
+      "state": "verified",
       "category": "non-commercial",
       "commercial": "blocked",
       "obligations": [
@@ -2205,18 +2202,18 @@
       "provenance": {
         "path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py",
         "source_project": "Emmi AI AB-UPT",
-        "source_url": "https://huggingface.co/EmmiAI/AB-UPT",
-        "source_commit": "",
+        "source_url": "https://huggingface.co/mistralai/AB-UPT",
+        "source_commit": "9b88c4ee9010fb4e27c319862e07bc0e6c9fa66a",
         "attribution": "pinneapple_neural/_licencas.py (NOETHER_LICENCE.weights_url); module docstring"
       }
     },
     {
       "kind": "implementation",
       "name": "Gmsh mesher bindings",
-      "version": "",
+      "version": "657c8e915f60405e6cad0c8ec7faf812bfff1a60",
       "extras": [],
       "licence": "GPL-2.0-or-later",
-      "state": "documented",
+      "state": "verified",
       "category": "strong-copyleft",
       "commercial": "conditional",
       "obligations": [
@@ -2227,7 +2224,7 @@
         "path": "pinneapple_design/geometry/mesh/generate.py",
         "source_project": "Gmsh",
         "source_url": "https://gmsh.info",
-        "source_commit": "",
+        "source_commit": "657c8e915f60405e6cad0c8ec7faf812bfff1a60",
         "attribution": "docs/licensing.md (copyleft decision); backend licence requirement; NOTICE for the repo"
       }
     },
@@ -2258,7 +2255,7 @@
       "version": "",
       "extras": [],
       "licence": "GPL-2.0-or-later",
-      "state": "documented",
+      "state": "verified",
       "category": "strong-copyleft",
       "commercial": "conditional",
       "obligations": [
@@ -2430,7 +2427,7 @@
       "extras": [],
       "licence": "LicenseRef-TOST-1.0",
       "state": "verified",
-      "category": "commercial-restriction",
+      "category": "permissive",
       "commercial": "allowed",
       "obligations": [],
       "provenance": {

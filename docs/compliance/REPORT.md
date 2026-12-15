@@ -13,13 +13,13 @@ below is reproducible with the commands in [`README.md`](README.md).
 |---|---|---|
 | F0 inventory | `inventory.json` + `scripts/compliance/inventory.py`: repository, 108 declared dependencies across 64 extras, resolved transitive set, 10 solver backends, 118 solver modules, 22 models, 18 datasets | done |
 | F1 licence scan | ScanCode 33.0.0 over 7,221 source files + `license_scan.json` + `scan_triage.json` + `scan_report.py` | done |
-| F2 provenance | `provenance_registry.json`: 53 harvest sources, 4 NOTICE blocks, 26 curated scientific implementations | done |
-| F3 remediation | `commercial_profile.json` + `remediation.json`: Noether isolated and blocked, Gmsh and JAX-Fluids reviewed, solver interfaces checked | done |
-| F4 SBOM | SPDX 2.3 and CycloneDX 1.5 for the resolved set (`sbom/`), validated with the official validators | done |
+| F2 provenance | `provenance_registry.json`: 53 harvest sources, 4 NOTICE blocks, 26 curated scientific implementations (19 verified, 7 documented) | done |
+| F3 remediation | `commercial_profile.json` + `remediation.json`: Noether isolated and blocked, Gmsh moved to a research-only extra with the out-of-process adapter (ADR-0001), JAX-Fluids reviewed, solver interfaces checked | done |
+| F4 SBOM | SPDX 2.3 and CycloneDX 1.5 for the resolved set (`sbom/`) and for the Studio and VeriPhysics (`repo_sbom.py`), validated with the official validators | done |
 | F5 governance | `POLICY.md`, `THIRD_PARTY_REGISTRY.{json,md}`, `NOTICE` correction, `CONTRIBUTING.md` acceptance criteria, `exceptions.json` | done |
 | F6 automation | `gate.py`, `release_gate.py`, `make compliance*`, `.github/workflows/compliance.yml`; the gate is also a step of `make gates` | done |
 | F7 VeriPhysics | `veriphysics/orchestrator/license_gate.py`, `POST /v1/license-gate`, `GET /v1/license-gate/policy`, 32 tests, proprietary `LICENSE` and `THIRD_PARTY_NOTICES.md` | done |
-| F8 ecosystem | `audit/ecosystem_audit.json` + `audit/ECOSYSTEM_AUDIT.md` over 42 checkouts | done |
+| F8 ecosystem | `audit/ecosystem_audit.json` + `audit/ECOSYSTEM_AUDIT.md` over 42 checkouts; every checkout now has a licence file | done |
 | F9 validation | gate PASS, SBOMs validated, tests run, this report | done, with the open items in §5 |
 
 ## 2. Results of the automated audit
@@ -39,17 +39,17 @@ ScanCode read 7,221 files in packages, scripts, tools, apps, benchmarks, tests a
 ### 2.2 Provenance (F2)
 
 - **14 of 26** curated scientific implementations are `verified` (source URL, commit hash, copyright,
-  attribution); **12 are `documented`** (a PyPI release, a model or a separate executable whose "commit" is a
-  version or an explicit note) and **none is `unverified`**.
+  attribution); **19 are `verified`** (a source commit or a SHA-256 of the distributed artifact) and **7 are
+  `documented`** (a separate executable whose version is checked at runtime); **none is `unverified`**.
 - The curated record covers the adapted code in `NOTICE` (stable-fluids: WebGL-Fluid-Simulation MIT + jax-cfd
   Apache-2.0; ETDRK4: VisualPDE MIT; field metrics: PDEBench MIT + The Well BSD-2; FMI headers: BSD-2) and the
   bridges (JAX-Fluids, Noether/AB-UPT, Gmsh, OpenFOAM, CalculiX, SU2, FEniCSx, Elmer, MOOSE, MBDyn, Ansys, MATLAB,
   OpenUSD, PhysicsNeMo, PhysicsNeMo-CFD, Earth2Studio).
 - NOTICE, ledger and curated records agree with the tree; the gate fails if a NOTICE file disappears or an
   `adapted` ledger finding loses its attribution.
-- **12 records are `documented`, not `verified`**, and **5 scientific components are blocked for commercial
-  distribution** (Noether, AB-UPT weights, Ansys, MATLAB, and the TOST/OpenUSD review item). They stay blocked
-  until the evidence or the legal decision is recorded.
+- **7 records are `documented`, not `verified`**, and **5 scientific components are blocked for commercial
+  distribution** (Noether bridge, Noether trainer, AB-UPT weights, Ansys, MATLAB). TOST/OpenUSD is no longer in
+  that list: the legal decision of 2026-12-15 approved it with conditions, recorded in `LEGAL_DECISIONS.md`.
 
 ### 2.3 Commercial profile (F3)
 
@@ -85,23 +85,24 @@ The Studio's inventory now emits SPDX as well as CycloneDX; its SPDX document va
 
 ### 2.5 Ecosystem (F8)
 
-42 checkouts audited: **25 high-risk, 17 gaps, 0 compliant** (a repository with no licence file cannot be
-compliant).
+42 checkouts audited: **2 high-risk, 40 with tooling/SBOM gaps, 0 fully compliant**. The two high-risk verdicts are
+the product checkouts whose fixes are on branches not yet merged (`pinneapple-studio`, `veriphysics`).
+`PINNeAPPle-CFD` left the high-risk list after its `docs/COMPLIANCE.md` and `THIRD_PARTY_NOTICES.md` recorded the
+cadquery/OCCT boundary.
 
-- **23 repositories have no licence file at the root**: `FURIO`, `PINNeAPPle-CFD`, `PINNeAPPle-Labs.github.io`,
-  `PINNeAPPle-OS`, `PINNeAPPle-Research`, `PINNeAPPle-Simr`, `PINNeAPPle-SplashCFD`, `PINNeAPPle-Talk`,
-  `PINNeAPPle-apps`, `PINNeAPPle-arena`, `PINNeAPPle-casos-de-sucesso`, `PINNeAPPle-creator`, `helm`, `liminal`,
-  `physcurator`, `physicsnemo-notes`, `pinneapple-labs-site`, `pinneapple-lead-engine`, `real-physics-challenge`,
-  `reality2physics`, `tempest-nn`, `veriphysics` (fixed on its branch, not yet merged) and `PINNeAPPle/saas`.
-- **Studio / Engineering API**: proprietary licence and notices exist, the CycloneDX SBOM is committed, but its
-  current resolved environment contains **GPL components (`gmsh`, `resdata`) and unreadable metadata**; the
-  inventory gate classifies them as `refuse`/`unknown`. The product declares `gmsh` in its `mesh` extra. This is
-  a real boundary finding: the released image must not install Gmsh in-process. The committed snapshot was left
-  untouched rather than replaced with a failing one; the finding is recorded here and in the ecosystem audit.
-- **Veriphysics**: now has a proprietary `LICENSE`, `THIRD_PARTY_NOTICES.md`, `docs/COMPLIANCE.md` and the
-  License & Provenance Gate on its branch; it still has no committed SBOM.
-- **SaaS (`PINNeAPPle/saas`)**: deliberately untracked in the core checkout, no licence, no notices, no SBOM —
-  high-risk until it is versioned and licensed.
+- **Every checkout now has a licence file at the root.** The 23 that had none received one: Apache-2.0 for the
+  library/domain packages (`PINNeAPPle-CFD`, `PINNeAPPle-Research`, `PINNeAPPle-creator`, `helm`), ISC for `FURIO`,
+  MIT for `pinnaitor`, and a proprietary licence for products, apps, sites, `PINNeAPPle-OS`, `PINNeAPPle-SplashCFD`
+  and the SaaS products. `veriphysics` carries its licence on the gate branch.
+- **Studio / Engineering API**: the branch removes the `mesh` extra and the Gmsh wheel from every image, sets
+  `PINNEAPPLE_GMSH_BACKEND=cli`, removes the undeclared `resdata` chain from the resolved environment, and
+  regenerates both SBOMs. Its gate now reports **124 distributions, 0 refused, 0 unknown** (6 review, all weak
+  copyleft); the SBOM includes the Core at Apache-2.0 and no GPL component. It must be merged before the main
+  checkout shows the same.
+- **Veriphysics**: proprietary `LICENSE`, `THIRD_PARTY_NOTICES.md`, `docs/COMPLIANCE.md`, the License & Provenance
+  Gate, and now SPDX 2.3 + CycloneDX 1.5 SBOMs (108 packages, no GPL).
+- **SaaS (`PINNeAPPle/saas`)**: now its own git repository with a proprietary `LICENSE` and `.gitignore`, committed
+  as `687891f`; it still needs a remote, notices and an SBOM before a release.
 - **`forkes/`**: 5 external clones (PICT, hypy, ras2fim, DMOD, bespokebpv7) are out of scope and were not
   audited; they are third-party work, not PINNeAPPle code.
 - The core's own branch (`wt-compliance-core`) has the full record set and no audit problem; its only gaps are the
@@ -125,8 +126,9 @@ compliant).
 ## 3. Findings that changed the tree
 
 1. **Gmsh is not a separate program.** The Python bindings load `libgmsh` into the process; the wording in
-   `docs/licensing.md` was corrected. The core stays Apache-2.0 because Gmsh is never copied or redistributed and
-   is an optional, lazy, user-installed extra; **no commercial artifact may install it**.
+   `docs/licensing.md` was corrected and the boundary was decided in **ADR-0001**: in-process use is research-only,
+   Gmsh was removed from `cfd`, `fitmesh`, `geom` and `all`, and a commercial deployment uses the out-of-process CLI
+   adapter with a user-installed executable. **No commercial artifact may install the bindings.**
 2. **JAX-Fluids is imported in-process at call time**, not run as a separate executable; same reasoning, with the
    git pin recorded and checked. It is never bundled.
 3. **Noether/AB-UPT are research-only** (ENPL + CC-BY-NC-4.0). The guard, the version pin and the commercial-mode
@@ -158,24 +160,25 @@ compliant).
 
 These are **not** closed by this pass, and each one blocks a commercial distribution until it is:
 
-1. **Legal approval** of the copyleft boundary (Gmsh in-process, JAX-Fluids as an optional dependency, OpenFOAM/
-   CalculiX as separate executables), of the TOST/OpenUSD name use, and of the Noether/AB-UPT terms. The policy
-   records them as conditional/blocked; counsel's decision is a human step.
-2. **Manual proof of origin** for the 12 `documented` scientific implementations (a commit hash or a signed
-   statement) — they stay out of a commercial release until `verified`.
+1. **Legal approval** of the remaining copyleft boundary (JAX-Fluids as an optional dependency, OpenFOAM/CalculiX as
+   separate executables). The Gmsh, TOST/OpenUSD and Noether/AB-UPT decisions of 2026-12-15 are recorded in
+   `LEGAL_DECISIONS.md`; counsel's review of the remaining items is still a human step.
+2. **Manual proof of origin** for the 7 `documented` separate executables (an upstream commit, a signed statement or
+   a recorded artifact hash) — they stay out of a commercial release until `verified`.
 3. **58 declared dependencies with no licence on record.** They are named as unobserved, not assumed permissive;
    the extras that contain them are in review and cannot enter a commercial artifact.
-4. **Studio / Engineering API**: the `gmsh`/`resdata`/unreadable components in the resolved environment must be
-   resolved (remove from the image, isolate as a separate tool, or record an approved exception) before a
-   commercial release; the committed SBOM must be regenerated from the cleared environment.
+4. **Studio / Engineering API**: the branch removes the `mesh` extra and the Gmsh wheel from every image, sets
+   `PINNEAPPLE_GMSH_BACKEND=cli`, removes the undeclared `resdata` chain from the resolved environment, and
+   regenerates both SBOMs (0 refused, 6 review, 0 GPL). It must be merged before the main checkout shows the same.
 5. **This branch's records are not merged yet.** The core's `PINNeAPPle` checkout shows "no committed SBOM" and
    the Veriphysics and Studio main branches still show the pre-branch state until the branches merge.
-6. **23 repositories without a licence file, the untracked SaaS directory, and the absence of SBOMs in all but
-   the Studio and this branch.** The policy now names them; choosing a licence is the rights holder's decision,
-   not a script's.
+6. **Repository licences and the SaaS directory.** The 23 checkouts now have a licence file (Apache-2.0 for the
+   library/domain packages, ISC/MIT where the metadata already said so, proprietary for products, apps, sites and
+   SaaS); the SaaS directory is its own repository under a proprietary licence. The remaining gap is tooling and
+   SBOMs in the smaller checkouts, named in the ecosystem audit.
 7. **No legal opinion is implied by any of these documents.** The scan, the SBOMs and the gates are evidence and
    enforcement of what is machine-checkable; they do not certify compliance.
 
 **Ressalva enforced:** a component whose licence or provenance is not proven stays **blocked for commercial
 distribution**. That is why the commercial profile has 5 blocked components and 43 extras in review, and why the
-release gate refuses `--commercial --extras cfd` today.
+release gate still refuses a commercial release that installs a restricted extra.

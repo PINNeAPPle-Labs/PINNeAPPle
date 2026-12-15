@@ -17,7 +17,8 @@ The checks are the policy of ``docs/compliance/POLICY.md``:
 2. every ledger finding whose status is ``adapted`` points at files that exist and its project is named
    in ``NOTICE``;
 3. every curated implementation has the required provenance fields (source URL, licence, attribution,
-   commit or an explicit reason it is not a commit hash);
+   commit or an explicit reason it is not a commit hash); a package, wheel or executable may instead be
+   verified by its SHA-256 and a named artifact source;
 4. a source whose policy is ``adapt`` and whose licence is strong/network copyleft or non-commercial
    may not have adapted code; a commercial-restriction source with code-level status is a review;
 5. the commercial status of each curated implementation is computed by :mod:`policy` - unknown, review
@@ -50,6 +51,7 @@ SCHEMA = "pinneapple.provenance_registry/1"
 
 _POLICIES = ("adapt", "clean_room", "reference_only")
 _HASH = re.compile(r"^[0-9a-f]{7,40}$")
+_ARTIFACT_HASH = re.compile(r"^[0-9a-f]{64}$")
 _CODE_STATUSES = ("adapted", "reimplemented", "exists")
 
 
@@ -122,13 +124,19 @@ def _curated_records() -> list[dict[str, Any]]:
         decision = policy.decide(licence, usage, own=bool(rec.get("own", False)))
         rec["licence_category"] = decision.category
         rec["commercial"] = decision.as_dict()
-        # a record is verified only when every field a reader needs is present and the commit is a hash
+        # a record is verified when the source commit is a hash, or when the distributed artifact has a
+        # SHA-256 and a named source. Packages, wheels and executables have no git commit of their own.
         missing = [k for k in ("name", "path", "source_project", "source_url", "licence", "attribution")
                    if not rec.get(k)]
         commit = str(rec.get("source_commit") or "")
+        artifact = str(rec.get("artifact_sha256") or "")
+        if artifact and not _ARTIFACT_HASH.match(artifact):
+            missing.append("artifact_sha256")
+        if artifact and not rec.get("artifact_source"):
+            missing.append("artifact_source")
         rec["provenance_status"] = (
             "missing-fields" if missing else
-            "verified" if _HASH.match(commit) else
+            "verified" if (_HASH.match(commit) or (_ARTIFACT_HASH.match(artifact) and rec.get("artifact_source"))) else
             "documented" if rec.get("commit_note") else
             "unverified"
         )
@@ -210,7 +218,15 @@ def build_registry() -> dict[str, Any]:
             problems.append(f"scientific implementation {c['name']}: adapted code missing from NOTICE ({c['path']})")
         if c["provenance_status"] in ("unverified", "missing-fields", "documented"):
             reviews.append(f"scientific implementation {c['name']}: provenance {c['provenance_status']} "
-                           f"(commit {c.get('source_commit') or 'not recorded'})")
+                           f"(commit {c.get('source_commit') or c.get('artifact_source') or 'not recorded'})")
+        review = c.get("legal_review") or {}
+        if review:
+            if review.get("decision") not in ("approved", "approved-with-conditions", "rejected"):
+                problems.append(f"scientific implementation {c['name']}: legal_review decision is not recognised")
+            if not review.get("date") or not review.get("reference"):
+                problems.append(f"scientific implementation {c['name']}: legal_review needs date and reference")
+            if review.get("decision") == "approved-with-conditions" and not review.get("conditions"):
+                problems.append(f"scientific implementation {c['name']}: approved-with-conditions without conditions")
         if c["commercial"]["decision"] == "blocked":
             reviews.append(f"scientific implementation {c['name']}: blocked for commercial distribution "
                            f"({'; '.join(c['commercial']['reasons'][:1])})")

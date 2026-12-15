@@ -82,8 +82,11 @@ LICENCES: dict[str, str] = {
     "LicenseRef-Proprietary": "proprietary", "LicenseRef-Commercial": "proprietary",
     "LicenseRef-NVIDIA-Software": "proprietary",
     "LicenseRef-PINNeAPPle-Proprietary": "proprietary",
-    # restrictive reference-only (OpenUSD's modified Apache licence, TOST)
-    "LicenseRef-TOST-1.0": "commercial-restriction",
+    # OpenUSD's modified Apache licence (TOST). Approved for commercial use with conditions by the
+    # copyright holder on 2026-12-15 (docs/compliance/LEGAL_DECISIONS.md): preserve LICENSE/NOTICE and
+    # attributions, do not misuse third-party marks, do not imply Pixar/OpenUSD endorsement, and verify
+    # assets/extensions/dependencies separately.
+    "LicenseRef-TOST-1.0": "permissive",
 }
 
 #: how a component reaches the product; the same licence is not the same risk bundled or invoked

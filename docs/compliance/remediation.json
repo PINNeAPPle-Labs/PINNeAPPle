@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.remediation/1",
-  "generated_at": "2026-12-15T13:19:21+00:00",
+  "generated_at": "2026-12-15T14:47:44+00:00",
   "profile": "pinneapple-commercial",
   "profile_version": "1.0",
   "components": {
@@ -100,7 +100,6 @@
         "reasons": [
           "smlibpy: review",
           "mapbox-earcut: review",
-          "gmsh: conditional",
           "fast-simplification: review",
           "cadquery: review",
           "numba: review",
@@ -147,12 +146,6 @@
             "licence": "MIT License",
             "category": "permissive",
             "verdict": "allowed"
-          },
-          {
-            "name": "gmsh",
-            "licence": "GNU General Public License v2 or later (GPLv2+)",
-            "category": "strong-copyleft",
-            "verdict": "conditional"
           },
           {
             "name": "fast-simplification",
@@ -374,8 +367,7 @@
         "verdict": "review",
         "reasons": [
           "manifold3d: review",
-          "cadquery: review",
-          "gmsh: conditional"
+          "cadquery: review"
         ],
         "dependencies": [
           {
@@ -395,12 +387,6 @@
             "licence": "",
             "category": "unobserved",
             "verdict": "review"
-          },
-          {
-            "name": "gmsh",
-            "licence": "GNU General Public License v2 or later (GPLv2+)",
-            "category": "strong-copyleft",
-            "verdict": "conditional"
           },
           {
             "name": "trimesh",
@@ -776,8 +762,7 @@
       "fitmesh": {
         "verdict": "review",
         "reasons": [
-          "cadquery: review",
-          "gmsh: conditional"
+          "cadquery: review"
         ],
         "dependencies": [
           {
@@ -785,12 +770,6 @@
             "licence": "",
             "category": "unobserved",
             "verdict": "review"
-          },
-          {
-            "name": "gmsh",
-            "licence": "GNU General Public License v2 or later (GPLv2+)",
-            "category": "strong-copyleft",
-            "verdict": "conditional"
           },
           {
             "name": "trimesh",
@@ -877,10 +856,8 @@
         ]
       },
       "geom": {
-        "verdict": "conditional",
-        "reasons": [
-          "gmsh: conditional"
-        ],
+        "verdict": "allowed",
+        "reasons": [],
         "dependencies": [
           {
             "name": "trimesh",
@@ -893,12 +870,6 @@
             "licence": "MIT License",
             "category": "permissive",
             "verdict": "allowed"
-          },
-          {
-            "name": "gmsh",
-            "licence": "GNU General Public License v2 or later (GPLv2+)",
-            "category": "strong-copyleft",
-            "verdict": "conditional"
           }
         ]
       },
@@ -940,6 +911,20 @@
             "licence": "Apache Software License",
             "category": "permissive",
             "verdict": "allowed"
+          }
+        ]
+      },
+      "gmsh": {
+        "verdict": "conditional",
+        "reasons": [
+          "gmsh: conditional"
+        ],
+        "dependencies": [
+          {
+            "name": "gmsh",
+            "licence": "GNU General Public License v2 or later (GPLv2+)",
+            "category": "strong-copyleft",
+            "verdict": "conditional"
           }
         ]
       },
@@ -1701,6 +1686,7 @@
       "distributed",
       "export",
       "flow",
+      "geom",
       "jax_cfd",
       "julia",
       "onnx",
@@ -1716,7 +1702,7 @@
       "workbench"
     ],
     "conditional": [
-      "geom",
+      "gmsh",
       "jaxfluids"
     ],
     "review": [
@@ -1849,7 +1835,7 @@
       "evidence": [
         "bindings load libgmsh in-process: wording of docs/licensing.md corrected 2026-12-15",
         "no top-level import; no code copied or redistributed",
-        "extras with gmsh classified conditional: geom"
+        "extras with gmsh classified conditional: gmsh"
       ]
     },
     {
@@ -1870,7 +1856,7 @@
       "evidence": [
         "blocked components: emmiai-noether, ab-upt-weights, ansys-fluent, matlab, research-data-and-models",
         "conditional components: gmsh, jaxfluids, asyncua, opencascade-occt, openfoam, calculix",
-        "commercial-ready extras: 18; conditional 2; review 43; blocked 1"
+        "commercial-ready extras: 19; conditional 2; review 43; blocked 1"
       ]
     },
     {

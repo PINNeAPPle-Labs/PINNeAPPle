@@ -23,14 +23,16 @@ Commands (all offline against the committed records):
 
 ```bash
 make compliance                      # the gate: supply chain, scan, provenance, profile, SBOM, registry
-make compliance-commercial EXTRAS=cfd  # the stricter profile before a commercial release
-make compliance-release               # refuse a release with a blocker
+make compliance-commercial EXTRAS=gmsh # the stricter profile before a commercial release (research-only extra)
+make compliance-release                # refuse a release with a blocker
 make compliance-records INVENTORY_PYTHON=...   # regenerate the records
 make compliance-scan SCANCODE_INPUT=...        # normalise a ScanCode run
-make compliance-audit                 # the ecosystem audit
+make compliance-audit                  # the ecosystem audit
 ```
 
 The commercial boundary in one line: **no GPL/AGPL component is bundled or installed by a commercial artifact;
 Noether (ENPL) and the AB-UPT weights (CC-BY-NC) are research-only and blocked in commercial mode; a component
-whose licence or provenance is not proven stays blocked.** Legal approval of the copyleft boundary is a human
+whose licence or provenance is not proven stays blocked.** The decisions of 2026-12-15 for Gmsh, TOST/OpenUSD and
+Noether/AB-UPT are in [`LEGAL_DECISIONS.md`](LEGAL_DECISIONS.md); the Gmsh boundary is
+[`ADR-0001`](../adr/ADR-0001-gmsh-license-boundary.md). Legal approval of anything not covered there remains a human
 step recorded in `exceptions.json`, not something a script assumes.

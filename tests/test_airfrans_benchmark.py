@@ -869,7 +869,8 @@ def test_an_operator_training_record_gets_its_own_methodology_not_the_coordinate
     training = {"parameters": 1000, "depth": 4, "width": 384, "batch": 32768, "per_case": 32768, "points_per_case": 32768, "lr": 1.2e-3,
                 "epochs": 60, "wall_fraction": 0.25, "train_cases": 720, "device": "mps", "seconds": 100.0,
                 "train_points": 720 * 32768, "seed": 0, "weights_sha256": "0" * 64,
-                "panels": 160, "hidden": 192, "heads": 4, "boundary_layers": 3, "wall_layer": 5e-5}
+                "panels": 160, "hidden": 192, "heads": 4, "boundary_layers": 3, "wall_layer": 5e-5,
+                "component_parameters": {"boundary-encoder": 700, "correction-trunk": 300}}
     written = write_entry(str(entry), submission_id="pp-boundary-operator-full-v1",
                           series_id="pp-boundary-operator-full", split_id="full", support_root=str(support),
                           training=training, prediction={"cases": 2, "device": "mps", "seconds": 10.0},
@@ -879,3 +880,19 @@ def test_an_operator_training_record_gets_its_own_methodology_not_the_coordinate
     assert "Boundary-integral neural operator" in architecture["description"]
     assert any(component["id"] == "boundary-encoder" for component in architecture["components"])
     assert not any("coordinate-mlp" in component["id"] for component in architecture["components"])
+    note = config["participant"]["methodology"]["record_note"]
+    assert "Boundary-integral operator" in note and "Coordinate network" not in note
+    counts = {component["id"]: component["parameter_count"] for component in architecture["components"]}
+    assert counts == {"boundary-encoder": 700, "kernel-quadrature": 0, "correction-trunk": 300}
+    assert sum(counts.values()) == architecture["total_parameter_count"]
+
+
+def test_an_operator_record_without_its_component_split_is_refused(tmp_path):
+    """The schema wants an integer per component; a guess would be a false record, so the write stops."""
+    training = {"parameters": 1000, "depth": 4, "width": 384, "batch": 1024, "per_case": 1024,
+                "points_per_case": 1024, "lr": 1e-3, "epochs": 1, "wall_fraction": 0.25, "train_cases": 1,
+                "device": "cpu", "seconds": 1.0, "train_points": 1024, "seed": 0, "weights_sha256": "0" * 64,
+                "panels": 160, "hidden": 192, "heads": 4, "boundary_layers": 3, "wall_layer": 5e-5}
+    from pinneapple_simulation.pipelines.airfrans_benchmark.entry import _operator_architecture
+    with pytest.raises(ValueError, match="component_parameters"):
+        _operator_architecture(training, 1000)

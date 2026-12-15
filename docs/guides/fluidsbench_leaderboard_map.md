@@ -160,9 +160,9 @@ case, one epoch ≈ 5.5 min on MPS.
 
 ### The operator's first official score (2026-12-14, same day)
 
-The chain now runs end to end against the December release — `validate-entry` → `evaluate-entry` (2 956 s for 200
-cases) → `package` → `verify-package` — so the campaign can read its own number from the benchmark's tooling. The first
-operator, fitted on 250 `full_train` cases at 8 192 nodes a step for 30 epochs:
+The chain now runs end to end against the December release — `validate-entry` → `evaluate-entry` → `package` →
+`verify-package` — so the campaign can read its own number from the benchmark's tooling instead of adding the
+components up by hand. The first operator, fitted on 250 `full_train` cases at 8 192 nodes a step for 30 epochs:
 
 | component | value | cap | points earned |
 | --- | ---: | ---: | ---: |
@@ -180,6 +180,42 @@ budget, not the architecture: four of the seven components are *over their cap*,
 field is 3.7× worse than the coordinate network's 3.94 % velocity. The board's caps make a model that is nearly right
 score like one that is not right at all — which is why the next campaign's first gate is a field error under the caps,
 not a better wall read-out.
+
+### The second run: the slope supervision, and the package the toolchain accepted
+
+The 40-case proxy had said which lever mattered (velocity 6.89 %, pressure 10.73 %, surface Cp 16.23 %), so the same
+operator was refitted on **720 cases** — 50 epochs, a 32 768-node pool sampled at 16 384, width 384 and depth 4 with a
+192-wide, 4-head, 3-layer boundary encoder, 1 530 056 parameters, 4 664.5 s on MPS — with the wall store's shear added
+as a read-out target at weight 0.1. The benchmark's own toolchain then read it, and this number is not arithmetic:
+
+| component | value | cap | points earned |
+| --- | ---: | ---: | ---: |
+| velocity | 6.89 % | 12 % | 6.39 |
+| domain pressure | 10.73 % | 15 % | 2.85 |
+| surface Cp | 16.23 % | 15 % | 0 |
+| wall shear | 61.62 % | 20 % | 0 |
+| `cd_r2` | −17.3 | ≥ 0 | 0 |
+| `cl_r2` | 0.984 | — | 9.84 |
+| `velocity_profile_r2` | 0.848 | — | 21.20 |
+| **`overall_score`** | **40.27** | | |
+
+`package` returned `validated_package` and `verify-package` `valid_package` (200 cases, 1 600 series), so the entry is
+publishable, not just evaluable. Model type `boundary_panel_operator`: velocity and pressure are now under their caps,
+the profile correlation went from 0.31 to 0.85, `cl_r2` to 0.984, and the wall shear halved from 89.6 % to 61.6 % — but
+surface Cp sits **1.2 points over** its cap and the wall read-out is 3× over, so both still score zero.
+
+Two conclusions are now measured rather than argued. First, the wall-aware coordinate network (75.44) is still the best
+number this repository has; the operator's contribution is the **input** it can give that network (a case-specific
+inviscid solution instead of a learned one), which is what the GPU campaign in
+[#3590](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3590) puts together. Second, the remaining gap on this
+laptop is small and specific: Cp needs 1.2 points, the wall read-out needs to fall under 20 % — 41 points of headroom
+that no 4 600-second run on 720 cases has moved yet.
+
+The submission's own methodology record had to be rewritten for the operator, and the benchmark's validator is what
+caught it: the first packaged attempt was refused for `predicted_fields` missing `airfoil-curve-native.p`, for
+`training.stages` and `checkpoints` still naming `coordinate-mlp`, and for not binding every parameterized component.
+`entry.py` now writes the operator's own stages, checkpoints, features and fields, with the encoder and trunk parameter
+counts measured from the live model rather than guessed.
 
 
 ### What is left for 2027

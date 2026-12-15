@@ -424,6 +424,15 @@ The wall shear is still the metric that decides the split, and the operator's sl
 error on `s` divided by the case's own median slope — the same median floor the coordinate campaign arrived at after
 measuring five reductions.
 
+Measured end to end against `fluidsbench-dec2026-v1`, the operator scores **16.44** on 250 cases and 30 epochs, and
+**40.27** with the slope supervision on 720 cases and 50 epochs — velocity 6.89 %, pressure 10.73 %, surface Cp 16.23 %,
+wall shear 61.62 %, `cl_r2` 0.984 and profile R² 0.848, packaged as `validated_package` and verified as `valid_package`.
+The second number is the toolchain's own, not a sum of components. Surface Cp is 1.2 points over its cap and the wall
+read-out is 3× over, so both still score zero: the remaining headroom on this machine is specific, and the operator pays
+off as an input to the wall-aware coordinate network rather than as a replacement. `write_entry` records the operator's
+own methodology — stages, checkpoints, features, fields, and the encoder/trunk parameter counts measured from the model —
+because the benchmark's validator refuses a record that still describes the coordinate MLP.
+
 ## What the `dec2026-v1` release changed in the workflow
 
 - The support release moved: the November install is refused with `installed native support changed`, so

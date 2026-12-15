@@ -50,6 +50,13 @@ def _operator_architecture(training: Mapping[str, Any], parameters: int) -> dict
         return {"id": identifier, "component_ids": list(components), "name": name,
                 "value": str(training[key]), "description": description}
 
+    counts = dict(training.get("component_parameters") or {})
+    absent = [name for name in ("boundary-encoder", "correction-trunk") if name not in counts]
+    if absent:
+        raise ValueError(
+            "an operator's training record must carry the parameter count of every learned component, so that the "
+            f"methodology is exact; component_parameters is missing {', '.join(absent)}")
+
     return {
         "description": (
             f"Boundary-integral neural operator, {parameters} trainable parameters. The velocity at any point is the "
@@ -70,7 +77,7 @@ def _operator_architecture(training: Mapping[str, Any], parameters: int) -> dict
              "role": "predicts the source and vortex strength of every panel of the contour",
              "description": (f"{training['boundary_layers']} pre-norm transformer layers of width {training['hidden']} "
                              f"with {training['heads']} heads over {training['panels']} panel tokens"),
-             "parameter_count": None},
+             "parameter_count": int(counts["boundary-encoder"])},
             {"id": "kernel-quadrature", "family": "closed-form panel kernel",
              "role": "evaluates the induced velocity of the sheet at every query point",
              "description": "the constant-strength source and vortex influence coefficients, evaluated in closed form",
@@ -78,7 +85,7 @@ def _operator_architecture(training: Mapping[str, Any], parameters: int) -> dict
             {"id": "correction-trunk", "family": "point-wise multilayer perceptron",
              "role": "viscous correction on top of the inviscid field, and the near-wall slope read-out",
              "description": (f"{training['depth']} hidden layers of width {training['width']} with SiLU activations"),
-             "parameter_count": None},
+             "parameter_count": int(counts["correction-trunk"])},
         ],
         "key_hyperparameters": [
             parameter("panels", "panels on the contour", "panels", "segments the airfoil is resampled onto"),
@@ -122,6 +129,11 @@ def _operator_architecture(training: Mapping[str, Any], parameters: int) -> dict
              "component_ids": ["boundary-encoder", "kernel-quadrature", "correction-trunk"],
              "production": "direct_model_output",
              "description": "Kinematic pressure on every native 2D flow-domain point."},
+            {"field_id": "airfoil-curve-native.p", "domain": "curve", "component_count": 1,
+             "component_ids": ["boundary-encoder", "kernel-quadrature", "correction-trunk"],
+             "production": "derived_from_model_output",
+             "description": ("Curve pressure selected from the domain prediction at the wall nodes, as the "
+                             "methodology contract allows; the evaluator maps it to the curve support.")},
         ],
     }
 
@@ -190,6 +202,21 @@ def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id:
     parameters = int(training["parameters"])
     physics = ("with two differentiable physics terms (wall no-penetration and outer-domain Bernoulli) weighted "
                f"{physics_weight:g}" if physics_weight else "supervised only, no physics term")
+    operator = "panels" in training
+    if operator:
+        record_note = (f"Boundary-integral operator trained only on the "
+                       f"{training_note or 'public AirfRANS training split'}: the per-panel strengths of an inviscid "
+                       f"panel solution are learned, the kernels are the closed-form Hess-Smith influence "
+                       f"coefficients, and the training targets are the native fields of those cases"
+                       f"{' plus the reconstructed wall shear the evaluator will ask for' if training.get('slope_prior') else ''}. "
+                       f"Predictions are made at the native internal points of every official test case, so the "
+                       f"mapping to the domain support is the identity and no interpolation of the benchmark side "
+                       f"occurs.")
+    else:
+        record_note = (f"Coordinate network trained only on the {training_note or 'public AirfRANS training split'}, "
+                       f"{physics}. Predictions are made at the native internal points of every official "
+                       f"test case, so the mapping to the domain support is the identity and no interpolation "
+                       f"of the benchmark side occurs.")
     config = {
         "split_id": split_id, "submission_id": submission_id,
         "result_revision": {"series_id": series_id, "version": 1, "supersedes": None,
@@ -200,11 +227,8 @@ def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id:
             "external_pretraining": False, "pretraining_data": [],
             "methodology": {
                 "format": "fluidsbench-method-v1", "record_kind": "submitter_reported",
-                "record_note": (f"Coordinate network trained only on the {training_note or 'public AirfRANS training split'}, "
-                                f"{physics}. Predictions are made at the native internal points of every official "
-                                f"test case, so the mapping to the domain support is the identity and no interpolation "
-                                f"of the benchmark side occurs."),
-                "architecture": (_operator_architecture(training, parameters) if "panels" in training else {
+                "record_note": record_note,
+                "architecture": (_operator_architecture(training, parameters) if operator else {
                     "description": (f"Point-wise multilayer perceptron: {training['depth']} hidden layers of width "
                                     f"{training['width']} with SiLU activations, {parameters} trainable parameters, "
                                     f"three outputs per point (u/U_inf, v/U_inf, p/U_inf^2)."),
@@ -423,6 +447,19 @@ def write_entry(entry_dir: str, *, submission_id: str, series_id: str, split_id:
             },
         },
     }
+    if operator:
+        # the rest of the methodology is written for the coordinate network; bind it to the operator's own parts
+        methodology = config["participant"]["methodology"]
+        learned = ["boundary-encoder", "correction-trunk"]
+        for stage in methodology["training"]["stages"]:
+            stage["component_ids"] = learned + ["kernel-quadrature"]
+            stage["description"] = (
+                "supervised fit of the panel-strength encoder and the correction trunk on the official training split "
+                "of the public release, against the native fields of those cases; no test data and no external "
+                "pretraining. The panel kernel has no parameters — it is the closed-form influence coefficient, "
+                "evaluated exactly — and is listed because the submitted field is assembled from it.")
+        for checkpoint in methodology["checkpoints"]:
+            checkpoint["component_ids"] = list(learned)
     path = os.path.join(entry_dir, "package-config.json")
     with open(path, "w") as handle:
         json.dump(config, handle, indent=1)

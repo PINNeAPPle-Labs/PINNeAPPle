@@ -85,7 +85,7 @@ The Studio's inventory now emits SPDX as well as CycloneDX; its SPDX document va
 
 ### 2.5 Ecosystem (F8)
 
-42 checkouts audited: **2 high-risk, 40 with tooling/SBOM gaps, 0 fully compliant**. The two high-risk verdicts are
+42 checkouts audited: **2 high-risk, 37 with tooling/SBOM gaps, 3 compliant** (the three compliance worktrees). The two high-risk verdicts are
 the product checkouts whose fixes are on branches not yet merged (`pinneapple-studio`, `veriphysics`).
 `PINNeAPPle-CFD` left the high-risk list after its `docs/COMPLIANCE.md` and `THIRD_PARTY_NOTICES.md` recorded the
 cadquery/OCCT boundary.

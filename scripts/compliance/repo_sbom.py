@@ -28,12 +28,25 @@ import sbom  # noqa: E402
 SCHEMA = "pinneapple.repo_sbom/1"
 
 
-def _licence(project: dict[str, Any]) -> str:
+def _licence(project: dict[str, Any], root: Path) -> str:
     raw = project.get("license", "")
     if isinstance(raw, dict):
         raw = raw.get("text") or raw.get("file") or ""
     raw = str(raw or "").strip()
-    return raw or "LicenseRef-Proprietary"
+    if raw:
+        return raw
+    licence = root / "LICENSE"
+    if licence.is_file():
+        text = licence.read_text(encoding="utf-8", errors="replace")[:2000]
+        if "Apache License" in text:
+            return "Apache-2.0"
+        if "MIT License" in text:
+            return "MIT"
+        if "ISC License" in text:
+            return "ISC"
+        if "All rights reserved" in text:
+            return "LicenseRef-Proprietary"
+    return "LicenseRef-Proprietary"
 
 
 def _git_commit(root: Path) -> str:
@@ -62,7 +75,7 @@ def build(root: Path, python: str | None = None, include: list[str] | None = Non
         "schema": SCHEMA,
         "generated_at": dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat(),
         "repository": {"name": project.get("name", root.name), "version": project.get("version", "0.0.0"),
-                       "licence": _licence(project), "requires_python": project.get("requires-python", ""),
+                       "licence": _licence(project, root), "requires_python": project.get("requires-python", ""),
                        "description": project.get("description", ""), "commit": _git_commit(root),
                        "path": str(root)},
         "direct_dependencies": direct,

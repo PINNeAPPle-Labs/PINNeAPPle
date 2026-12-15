@@ -56,6 +56,17 @@ CHECK_ALIASES: dict[str, tuple[str, ...]] = {
     "stateful_protocol": ("stateful protocol",),
     "finite_outputs": ("finite outputs",),
     "units_declared": ("units declared",),
+    # A steady flow field, checked where it is used: the conservation and momentum operators of ``pinneapple_check``,
+    # the field gates of ``surrogate_gates`` and the domain of ``validated_domain`` report under these names.
+    "mass_conservation": ("conservation/mass_balance",),
+    "continuity": ("conservation/continuity",),
+    "momentum_balance": ("physics/momentum_balance",),
+    "pressure_bounds": ("physics/pressure_bounds",),
+    "wall_condition": ("physics/wall_velocity",),
+    "field_scalar_consistency": ("consistency/field_against_scalars",),
+    "reference_field": ("validation/reference_field",),
+    "reference_drag": ("validation/reference_drag",),
+    "validated_domain": ("applicability/validated_domain",),
     # produced outside a CheckReport, by the history domain and the metamorphic module
     "trajectory_ood": (),
     "material_objectivity": (),

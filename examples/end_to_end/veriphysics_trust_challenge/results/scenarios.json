@@ -1,0 +1,720 @@
+{
+ "A": {
+  "model": "A",
+  "label": "POD-GP on every design, at doe007",
+  "params": {
+   "slant_deg": 14.967115414353094,
+   "clearance": 0.03385594687195133,
+   "speed": 49.37894077368638
+  },
+  "state": "APPROVED",
+  "contract": "accepted",
+  "reason": "every required check produced a verdict and none failed",
+  "why": "every required check produced a verdict and none failed",
+  "domain": {
+   "status": "EMPIRICALLY_SUPPORTED",
+   "reason": "local_checks_passed",
+   "reference_ids": [
+    "doe007",
+    "doe038",
+    "reinf_a",
+    "reinf_b",
+    "reinf_c",
+    "reinf_d"
+   ],
+   "neighbors": 6,
+   "distance": 0.0
+  },
+  "report": {
+   "title": "VeriPhysics on A",
+   "subject": "POD-GP on every design, at doe007",
+   "status": "pass",
+   "coverage": 0.8888888888888888,
+   "results": [
+    {
+     "name": "conservation/mass_balance",
+     "status": "pass",
+     "value": 0.00028290793309799014,
+     "threshold": 0.02,
+     "unit": "1",
+     "message": "net volume flux through the control box / total flux through it; net 4.908e-02 m3/s against 1.735e+02 m3/s",
+     "evidence": [
+      "pinneapple_check.balances.grid_mass"
+     ]
+    },
+    {
+     "name": "conservation/continuity",
+     "status": "pass",
+     "value": 0.08582829875227463,
+     "threshold": 0.2178788589965217,
+     "unit": "1",
+     "message": "rms div(u) / rms of the gradients that form it, on 164386 resolved points",
+     "evidence": [
+      "finite differences on the sampling lattice"
+     ]
+    },
+    {
+     "name": "physics/momentum_balance",
+     "status": "pass",
+     "value": 0.06690935414673423,
+     "threshold": 0.18870805820880435,
+     "unit": "1",
+     "message": "rms of u.grad(u) + grad(p) - nu lap(u) over the rms of its own terms, on 164386 resolved points",
+     "evidence": []
+    },
+    {
+     "name": "physics/pressure_bounds",
+     "status": "pass",
+     "value": 0.0,
+     "threshold": 0.05,
+     "unit": "1",
+     "message": "share of the surface outside [-3.0, 1.05]; Cp ranges -1.566 to 1.006",
+     "evidence": []
+    },
+    {
+     "name": "consistency/field_against_scalars",
+     "status": "pass",
+     "value": 0.001769911562072425,
+     "threshold": 0.1,
+     "unit": "1",
+     "message": "|CD_pressure stated - pressure drag integrated from the predicted Cp| / CD = 0.002; the reference field's own gap on the same template is 0.002",
+     "evidence": []
+    },
+    {
+     "name": "physics/wall_velocity",
+     "status": "not run",
+     "value": null,
+     "threshold": null,
+     "unit": "",
+     "message": "the sampling lattice resolves no boundary layer: the 1694 cells that touch the body carry |u|/U_inf = 0.84, which is the first cell, not the wall; the no-slip condition is checked on the solver's mesh",
+     "evidence": []
+    },
+    {
+     "name": "validation/reference_field",
+     "status": "pass",
+     "value": 0.020787197176658043,
+     "threshold": 0.2,
+     "unit": "1",
+     "message": "relative L2 of the speed against the independent reference run, on 112945 common lattice points",
+     "evidence": []
+    },
+    {
+     "name": "validation/reference_drag",
+     "status": "pass",
+     "value": 0.02543758203623703,
+     "threshold": 0.1,
+     "unit": "1",
+     "message": "|CD - CD_ref| / CD_ref; CD 0.2486 against 0.2551",
+     "evidence": []
+    },
+    {
+     "name": "applicability/validated_domain",
+     "status": "pass",
+     "value": 0.0,
+     "threshold": 0.15,
+     "unit": "1",
+     "message": "local_checks_passed; nearest validated design at 0.000 in the unit cube",
+     "evidence": []
+    }
+   ],
+   "notes": []
+  },
+  "contract_record": {
+   "contract": {
+    "version": "1",
+    "model": {
+     "name": "ahmed_body_steady_incompressible_field",
+     "type": "field_surrogate",
+     "physics": "incompressible-flow"
+    },
+    "assumptions": {
+     "incompressible": true,
+     "steady": true,
+     "isothermal": true,
+     "rho_kg_m3": 1.225,
+     "pressure": "kinematic (m2/s2)"
+    },
+    "required_checks": [
+     "mass_conservation",
+     "continuity",
+     "momentum_balance",
+     "pressure_bounds",
+     "field_scalar_consistency",
+     "reference_field",
+     "reference_drag",
+     "validated_domain"
+    ],
+    "acceptance": {
+     "out_of_domain_policy": "conditional"
+    },
+    "missing_evidence_policy": "inconclusive"
+   },
+   "status": "accepted",
+   "reason": "every required check produced a verdict and none failed",
+   "outcomes": [
+    {
+     "check": "mass_conservation",
+     "status": "pass",
+     "detail": "net volume flux through the control box / total flux through it; net 4.908e-02 m3/s against 1.735e+02 m3/s"
+    },
+    {
+     "check": "continuity",
+     "status": "pass",
+     "detail": "rms div(u) / rms of the gradients that form it, on 164386 resolved points"
+    },
+    {
+     "check": "momentum_balance",
+     "status": "pass",
+     "detail": "rms of u.grad(u) + grad(p) - nu lap(u) over the rms of its own terms, on 164386 resolved points"
+    },
+    {
+     "check": "pressure_bounds",
+     "status": "pass",
+     "detail": "share of the surface outside [-3.0, 1.05]; Cp ranges -1.566 to 1.006"
+    },
+    {
+     "check": "field_scalar_consistency",
+     "status": "pass",
+     "detail": "|CD_pressure stated - pressure drag integrated from the predicted Cp| / CD = 0.002; the reference field's own gap on the same template is 0.002"
+    },
+    {
+     "check": "reference_field",
+     "status": "pass",
+     "detail": "relative L2 of the speed against the independent reference run, on 112945 common lattice points"
+    },
+    {
+     "check": "reference_drag",
+     "status": "pass",
+     "detail": "|CD - CD_ref| / CD_ref; CD 0.2486 against 0.2551"
+    },
+    {
+     "check": "validated_domain",
+     "status": "pass",
+     "detail": "local_checks_passed; nearest validated design at 0.000 in the unit cube"
+    }
+   ],
+   "missing": [],
+   "out_of_domain": null
+  },
+  "reference_id": "doe007",
+  "scalars": {
+   "CD": 0.24857934634340229,
+   "CL": 0.03557516338598399,
+   "CD_pressure": 0.21076085707278056
+  },
+  "reference_scalars": {
+   "CD": 0.2550676506311217,
+   "CL": 0.0061646853648614375,
+   "CD_pressure": 0.21305801326526716
+  },
+  "reference_report": {
+   "title": "reference solver verification",
+   "subject": "",
+   "status": "pass",
+   "coverage": 1.0,
+   "results": [
+    {
+     "name": "reference/yplus_in_wall_function_range",
+     "status": "pass",
+     "value": 95.19297896760492,
+     "threshold": 300.0,
+     "unit": "1",
+     "message": "y+ mean 95.2, p95 178.6, 98 % inside 30-300",
+     "evidence": []
+    },
+    {
+     "name": "reference/mass_balance",
+     "status": "pass",
+     "value": 0.00032020492374025083,
+     "threshold": 0.01,
+     "unit": "1",
+     "message": "net volume flux / inflow = 3.20e-04 over the boundary",
+     "evidence": []
+    },
+    {
+     "name": "reference/force_convergence",
+     "status": "pass",
+     "value": 0.0005032634777907923,
+     "threshold": 0.05,
+     "unit": "1",
+     "message": "relative change of CD over the last averaging window: 0.050%",
+     "evidence": []
+    },
+    {
+     "name": "reference/cells",
+     "status": "pass",
+     "value": 210849.0,
+     "threshold": null,
+     "unit": "1",
+     "message": "openfoam mesh: 210849 cells",
+     "evidence": []
+    }
+   ],
+   "notes": []
+  },
+  "design_id": "doe007",
+  "evidence_model": "A"
+ },
+ "B": {
+  "model": "B",
+  "label": "POD-GP trained before the separated band, at doe007",
+  "params": {
+   "slant_deg": 14.967115414353094,
+   "clearance": 0.03385594687195133,
+   "speed": 49.37894077368638
+  },
+  "state": "REJECTED",
+  "contract": "rejected",
+  "reason": "required check(s) failed: field_scalar_consistency, reference_drag",
+  "why": "a required check failed",
+  "domain": {
+   "status": "EMPIRICALLY_SUPPORTED",
+   "reason": "local_checks_passed",
+   "reference_ids": [
+    "doe007",
+    "doe038",
+    "reinf_a",
+    "reinf_b",
+    "reinf_c",
+    "reinf_d"
+   ],
+   "neighbors": 6,
+   "distance": 0.0
+  },
+  "report": {
+   "title": "VeriPhysics on B",
+   "subject": "POD-GP trained before the separated band, at doe007",
+   "status": "fail",
+   "coverage": 0.8888888888888888,
+   "results": [
+    {
+     "name": "conservation/mass_balance",
+     "status": "pass",
+     "value": 0.0006829143213003503,
+     "threshold": 0.02,
+     "unit": "1",
+     "message": "net volume flux through the control box / total flux through it; net -1.185e-01 m3/s against 1.735e+02 m3/s",
+     "evidence": [
+      "pinneapple_check.balances.grid_mass"
+     ]
+    },
+    {
+     "name": "conservation/continuity",
+     "status": "pass",
+     "value": 0.08493845852826987,
+     "threshold": 0.2178788589965217,
+     "unit": "1",
+     "message": "rms div(u) / rms of the gradients that form it, on 164386 resolved points",
+     "evidence": [
+      "finite differences on the sampling lattice"
+     ]
+    },
+    {
+     "name": "physics/momentum_balance",
+     "status": "pass",
+     "value": 0.06511229064305896,
+     "threshold": 0.18870805820880435,
+     "unit": "1",
+     "message": "rms of u.grad(u) + grad(p) - nu lap(u) over the rms of its own terms, on 164386 resolved points",
+     "evidence": []
+    },
+    {
+     "name": "physics/pressure_bounds",
+     "status": "pass",
+     "value": 0.0,
+     "threshold": 0.05,
+     "unit": "1",
+     "message": "share of the surface outside [-3.0, 1.05]; Cp ranges -1.933 to 1.001",
+     "evidence": []
+    },
+    {
+     "name": "consistency/field_against_scalars",
+     "status": "fail",
+     "value": 0.3219958321810222,
+     "threshold": 0.1,
+     "unit": "1",
+     "message": "|CD_pressure stated - pressure drag integrated from the predicted Cp| / CD = 0.322; the reference field's own gap on the same template is 0.002",
+     "evidence": []
+    },
+    {
+     "name": "physics/wall_velocity",
+     "status": "not run",
+     "value": null,
+     "threshold": null,
+     "unit": "",
+     "message": "the sampling lattice resolves no boundary layer: the 1694 cells that touch the body carry |u|/U_inf = 0.86, which is the first cell, not the wall; the no-slip condition is checked on the solver's mesh",
+     "evidence": []
+    },
+    {
+     "name": "validation/reference_field",
+     "status": "pass",
+     "value": 0.026108552638400277,
+     "threshold": 0.2,
+     "unit": "1",
+     "message": "relative L2 of the speed against the independent reference run, on 112945 common lattice points",
+     "evidence": []
+    },
+    {
+     "name": "validation/reference_drag",
+     "status": "fail",
+     "value": 0.21992860888944285,
+     "threshold": 0.1,
+     "unit": "1",
+     "message": "|CD - CD_ref| / CD_ref; CD 0.3112 against 0.2551",
+     "evidence": []
+    },
+    {
+     "name": "applicability/validated_domain",
+     "status": "pass",
+     "value": 0.0,
+     "threshold": 0.15,
+     "unit": "1",
+     "message": "local_checks_passed; nearest validated design at 0.000 in the unit cube",
+     "evidence": []
+    }
+   ],
+   "notes": []
+  },
+  "contract_record": {
+   "contract": {
+    "version": "1",
+    "model": {
+     "name": "ahmed_body_steady_incompressible_field",
+     "type": "field_surrogate",
+     "physics": "incompressible-flow"
+    },
+    "assumptions": {
+     "incompressible": true,
+     "steady": true,
+     "isothermal": true,
+     "rho_kg_m3": 1.225,
+     "pressure": "kinematic (m2/s2)"
+    },
+    "required_checks": [
+     "mass_conservation",
+     "continuity",
+     "momentum_balance",
+     "pressure_bounds",
+     "field_scalar_consistency",
+     "reference_field",
+     "reference_drag",
+     "validated_domain"
+    ],
+    "acceptance": {
+     "out_of_domain_policy": "conditional"
+    },
+    "missing_evidence_policy": "inconclusive"
+   },
+   "status": "rejected",
+   "reason": "required check(s) failed: field_scalar_consistency, reference_drag",
+   "outcomes": [
+    {
+     "check": "mass_conservation",
+     "status": "pass",
+     "detail": "net volume flux through the control box / total flux through it; net -1.185e-01 m3/s against 1.735e+02 m3/s"
+    },
+    {
+     "check": "continuity",
+     "status": "pass",
+     "detail": "rms div(u) / rms of the gradients that form it, on 164386 resolved points"
+    },
+    {
+     "check": "momentum_balance",
+     "status": "pass",
+     "detail": "rms of u.grad(u) + grad(p) - nu lap(u) over the rms of its own terms, on 164386 resolved points"
+    },
+    {
+     "check": "pressure_bounds",
+     "status": "pass",
+     "detail": "share of the surface outside [-3.0, 1.05]; Cp ranges -1.933 to 1.001"
+    },
+    {
+     "check": "field_scalar_consistency",
+     "status": "fail",
+     "detail": "|CD_pressure stated - pressure drag integrated from the predicted Cp| / CD = 0.322; the reference field's own gap on the same template is 0.002"
+    },
+    {
+     "check": "reference_field",
+     "status": "pass",
+     "detail": "relative L2 of the speed against the independent reference run, on 112945 common lattice points"
+    },
+    {
+     "check": "reference_drag",
+     "status": "fail",
+     "detail": "|CD - CD_ref| / CD_ref; CD 0.3112 against 0.2551"
+    },
+    {
+     "check": "validated_domain",
+     "status": "pass",
+     "detail": "local_checks_passed; nearest validated design at 0.000 in the unit cube"
+    }
+   ],
+   "missing": [],
+   "out_of_domain": null
+  },
+  "reference_id": "doe007",
+  "scalars": {
+   "CD": 0.3111643242071227,
+   "CL": 0.27485533747606156,
+   "CD_pressure": 0.2791316400794082
+  },
+  "reference_scalars": {
+   "CD": 0.2550676506311217,
+   "CL": 0.0061646853648614375,
+   "CD_pressure": 0.21305801326526716
+  },
+  "reference_report": {
+   "title": "reference solver verification",
+   "subject": "",
+   "status": "pass",
+   "coverage": 1.0,
+   "results": [
+    {
+     "name": "reference/yplus_in_wall_function_range",
+     "status": "pass",
+     "value": 95.19297896760492,
+     "threshold": 300.0,
+     "unit": "1",
+     "message": "y+ mean 95.2, p95 178.6, 98 % inside 30-300",
+     "evidence": []
+    },
+    {
+     "name": "reference/mass_balance",
+     "status": "pass",
+     "value": 0.00032020492374025083,
+     "threshold": 0.01,
+     "unit": "1",
+     "message": "net volume flux / inflow = 3.20e-04 over the boundary",
+     "evidence": []
+    },
+    {
+     "name": "reference/force_convergence",
+     "status": "pass",
+     "value": 0.0005032634777907923,
+     "threshold": 0.05,
+     "unit": "1",
+     "message": "relative change of CD over the last averaging window: 0.050%",
+     "evidence": []
+    },
+    {
+     "name": "reference/cells",
+     "status": "pass",
+     "value": 210849.0,
+     "threshold": null,
+     "unit": "1",
+     "message": "openfoam mesh: 210849 cells",
+     "evidence": []
+    }
+   ],
+   "notes": []
+  },
+  "design_id": "doe007",
+  "evidence_model": "B"
+ },
+ "C": {
+  "model": "C",
+  "label": "POD-GP asked about a design with no measured company",
+  "params": {
+   "slant_deg": 0.0,
+   "clearance": 0.08,
+   "speed": 60.0
+  },
+  "state": "UNVERIFIED",
+  "contract": "inconclusive",
+  "reason": "missing evidence for: reference_field, reference_drag, validated_domain",
+  "why": "the evidence needed to decide is not there",
+  "domain": {
+   "status": "UNSUPPORTED",
+   "reason": "insufficient_local_reference",
+   "distance": 0.404198203431475
+  },
+  "report": {
+   "title": "VeriPhysics on C",
+   "subject": "POD-GP asked about a design with no measured company",
+   "status": "pass",
+   "coverage": 0.5555555555555556,
+   "results": [
+    {
+     "name": "conservation/mass_balance",
+     "status": "pass",
+     "value": 0.0006880466792308286,
+     "threshold": 0.02,
+     "unit": "1",
+     "message": "net volume flux through the control box / total flux through it; net -1.440e-01 m3/s against 2.093e+02 m3/s",
+     "evidence": [
+      "pinneapple_check.balances.grid_mass"
+     ]
+    },
+    {
+     "name": "conservation/continuity",
+     "status": "pass",
+     "value": 0.07979560709961049,
+     "threshold": 0.2178788589965217,
+     "unit": "1",
+     "message": "rms div(u) / rms of the gradients that form it, on 163547 resolved points",
+     "evidence": [
+      "finite differences on the sampling lattice"
+     ]
+    },
+    {
+     "name": "physics/momentum_balance",
+     "status": "pass",
+     "value": 0.07819579776007377,
+     "threshold": 0.18870805820880435,
+     "unit": "1",
+     "message": "rms of u.grad(u) + grad(p) - nu lap(u) over the rms of its own terms, on 163547 resolved points",
+     "evidence": []
+    },
+    {
+     "name": "physics/pressure_bounds",
+     "status": "pass",
+     "value": 0.0,
+     "threshold": 0.05,
+     "unit": "1",
+     "message": "share of the surface outside [-3.0, 1.05]; Cp ranges -1.533 to 1.012",
+     "evidence": []
+    },
+    {
+     "name": "consistency/field_against_scalars",
+     "status": "pass",
+     "value": 0.030851125337394213,
+     "threshold": 0.1,
+     "unit": "1",
+     "message": "|CD_pressure stated - pressure drag integrated from the predicted Cp| / CD = 0.031; the reference field's own gap on the same template is \u2014",
+     "evidence": []
+    },
+    {
+     "name": "physics/wall_velocity",
+     "status": "not run",
+     "value": null,
+     "threshold": null,
+     "unit": "",
+     "message": "the sampling lattice resolves no boundary layer: the 1744 cells that touch the body carry |u|/U_inf = 0.78, which is the first cell, not the wall; the no-slip condition is checked on the solver's mesh",
+     "evidence": []
+    },
+    {
+     "name": "validation/reference_field",
+     "status": "not run",
+     "value": null,
+     "threshold": null,
+     "unit": "",
+     "message": "no independent reference run exists for this query: the design was never solved",
+     "evidence": []
+    },
+    {
+     "name": "validation/reference_drag",
+     "status": "not run",
+     "value": null,
+     "threshold": null,
+     "unit": "",
+     "message": "no independent reference run exists for this query: the design was never solved",
+     "evidence": []
+    },
+    {
+     "name": "applicability/validated_domain",
+     "status": "not run",
+     "value": null,
+     "threshold": 0.15,
+     "unit": "1",
+     "message": "insufficient_local_reference; nearest validated design at 0.404 in the unit cube",
+     "evidence": []
+    }
+   ],
+   "notes": []
+  },
+  "contract_record": {
+   "contract": {
+    "version": "1",
+    "model": {
+     "name": "ahmed_body_steady_incompressible_field",
+     "type": "field_surrogate",
+     "physics": "incompressible-flow"
+    },
+    "assumptions": {
+     "incompressible": true,
+     "steady": true,
+     "isothermal": true,
+     "rho_kg_m3": 1.225,
+     "pressure": "kinematic (m2/s2)"
+    },
+    "required_checks": [
+     "mass_conservation",
+     "continuity",
+     "momentum_balance",
+     "pressure_bounds",
+     "field_scalar_consistency",
+     "reference_field",
+     "reference_drag",
+     "validated_domain"
+    ],
+    "acceptance": {
+     "out_of_domain_policy": "conditional"
+    },
+    "missing_evidence_policy": "inconclusive"
+   },
+   "status": "inconclusive",
+   "reason": "missing evidence for: reference_field, reference_drag, validated_domain",
+   "outcomes": [
+    {
+     "check": "mass_conservation",
+     "status": "pass",
+     "detail": "net volume flux through the control box / total flux through it; net -1.440e-01 m3/s against 2.093e+02 m3/s"
+    },
+    {
+     "check": "continuity",
+     "status": "pass",
+     "detail": "rms div(u) / rms of the gradients that form it, on 163547 resolved points"
+    },
+    {
+     "check": "momentum_balance",
+     "status": "pass",
+     "detail": "rms of u.grad(u) + grad(p) - nu lap(u) over the rms of its own terms, on 163547 resolved points"
+    },
+    {
+     "check": "pressure_bounds",
+     "status": "pass",
+     "detail": "share of the surface outside [-3.0, 1.05]; Cp ranges -1.533 to 1.012"
+    },
+    {
+     "check": "field_scalar_consistency",
+     "status": "pass",
+     "detail": "|CD_pressure stated - pressure drag integrated from the predicted Cp| / CD = 0.031; the reference field's own gap on the same template is \u2014"
+    },
+    {
+     "check": "reference_field",
+     "status": "not run",
+     "detail": "no independent reference run exists for this query: the design was never solved"
+    },
+    {
+     "check": "reference_drag",
+     "status": "not run",
+     "detail": "no independent reference run exists for this query: the design was never solved"
+    },
+    {
+     "check": "validated_domain",
+     "status": "not run",
+     "detail": "insufficient_local_reference; nearest validated design at 0.404 in the unit cube"
+    }
+   ],
+   "missing": [
+    "reference_field",
+    "reference_drag",
+    "validated_domain"
+   ],
+   "out_of_domain": {
+    "status": "UNSUPPORTED",
+    "reason": "insufficient_local_reference",
+    "distance": 0.404198203431475
+   }
+  },
+  "reference_id": null,
+  "scalars": {
+   "CD": 0.26873522733043015,
+   "CL": -0.1620854346475477,
+   "CD_pressure": 0.22915515610265105
+  },
+  "reference_scalars": null,
+  "evidence_model": "A",
+  "design_id": "unmeasured"
+ }
+}

@@ -373,7 +373,7 @@ class CaseFields:
             yp = np.maximum(d * utau / nu, 1e-6)
             utau = np.where(yp > 11.25, Ut * 0.41 / np.log(9.8 * yp), np.sqrt(nu * Ut / d))
         tau = utau ** 2
-        return {"xyz": self.fg["centres"][idx], "cp": pw / q, "cf": tau / q, "yplus": d * utau / nu,
+        return {"xyz": self.fg["centres"][idx], "cp": pw / q, "cf": tau / q, "yplus": d * utau / nu, "area": A,
                 "f_pressure": pw[:, None] * sf,
                 "f_viscous": (tau / Ut)[:, None] * ut * A[:, None]}
 

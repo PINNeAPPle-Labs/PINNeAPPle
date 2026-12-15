@@ -28,8 +28,8 @@ from vp_trust import config  # noqa: E402
 
 import pinneapple_lab  # noqa: E402
 
-STATE_COLOR = {"APPROVED": "#2ea043", "REJECTED": "#e8845a", "UNVERIFIED": "#d29922",
-               "APPROVED WITH CONDITIONS": "#d29922"}
+STATE_COLOR = {"APPROVED": "#3ddc84", "REJECTED": "#e9a23d", "UNVERIFIED": "#f4bb6b",
+               "APPROVED WITH CONDITIONS": "#f4bb6b"}
 
 
 def load(name: str) -> dict:
@@ -75,7 +75,7 @@ def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
         state = d["state"]
         return f"""
         <section class="card">
-          <div class="head"><span class="badge" style="color:{STATE_COLOR.get(state, '#e6edf3')};
+          <div class="head"><span class="badge" style="color:{STATE_COLOR.get(state, '#eef2f5')};
             border-color:{STATE_COLOR.get(state, '#243040')}">{state}</span>
             <h3>Model {key} — {d.get('label', '')}</h3></div>
           <p class="why">{d['reason']}</p>
@@ -134,33 +134,33 @@ def html(scen: dict, mj: dict, faults: dict, repro: dict, tol: dict) -> str:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>VeriPhysics — Ahmed body trust challenge</title>
 <style>
- body {{ background:#12161b; color:#e6edf3; font:15px/1.6 -apple-system,BlinkMacSystemFont,"Inter",Arial,sans-serif;
+ body {{ background:#060910; color:#eef2f5; font:15px/1.6 -apple-system,BlinkMacSystemFont,"Inter",Arial,sans-serif;
         margin:0; padding:0 0 80px; }}
  header {{ padding:44px 6vw 20px; border-bottom:1px solid #243040; }}
  h1 {{ font-size:30px; margin:0 0 8px; letter-spacing:-.01em; }}
- .sub {{ color:#8b949e; max-width:70ch; }}
+ .sub {{ color:#8d9aa8; max-width:70ch; }}
  main {{ padding:26px 6vw; max-width:1400px; }}
- h2 {{ font-size:14px; text-transform:uppercase; letter-spacing:.16em; color:#8b949e; margin:44px 0 14px; }}
+ h2 {{ font-size:14px; text-transform:uppercase; letter-spacing:.16em; color:#8d9aa8; margin:44px 0 14px; }}
  .card {{ border:1px solid #243040; border-radius:14px; padding:20px 22px; margin:18px 0; background:#161b22; }}
  .head {{ display:flex; align-items:center; gap:14px; }}
  .badge {{ border:1px solid; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:700;
            letter-spacing:.08em; }}
  h3 {{ font-size:16px; margin:0; }}
  table {{ width:100%; border-collapse:collapse; font-size:13px; margin-top:12px; }}
- th {{ text-align:left; color:#8b949e; font-weight:500; font-size:11px; text-transform:uppercase;
+ th {{ text-align:left; color:#8d9aa8; font-weight:500; font-size:11px; text-transform:uppercase;
        letter-spacing:.08em; padding:6px; border-bottom:1px solid #243040; }}
  td {{ padding:7px 6px; border-bottom:1px solid #1c242e; vertical-align:top; }}
  .v {{ font-variant-numeric:tabular-nums; }}
- .pass {{ color:#2ea043; }} .fail {{ color:#e8845a; }} .warn {{ color:#d29922; }} .notrun {{ color:#8b949e; }}
- .msg {{ color:#8b949e; font-size:12.5px; }}
+ .pass {{ color:#3ddc84; }} .fail {{ color:#e9a23d; }} .warn {{ color:#f4bb6b; }} .notrun {{ color:#8d9aa8; }}
+ .msg {{ color:#8d9aa8; font-size:12.5px; }}
  .kv {{ display:grid; grid-template-columns:150px 1fr; gap:4px 16px; font-size:13.5px; margin:12px 0 4px; }}
- .kv span:nth-child(odd) {{ color:#8b949e; }}
+ .kv span:nth-child(odd) {{ color:#8d9aa8; }}
  figure {{ margin:0 0 18px; }} img {{ width:100%; border-radius:12px; border:1px solid #243040; }}
- figcaption {{ color:#8b949e; font-size:12.5px; padding-top:6px; }}
+ figcaption {{ color:#8d9aa8; font-size:12.5px; padding-top:6px; }}
  .why {{ color:#c9d1d9; }}
  .grid {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(420px,1fr)); gap:18px; }}
- code {{ background:#0d1117; padding:1px 5px; border-radius:4px; font-size:12.5px; }}
- footer {{ color:#8b949e; padding:30px 6vw; font-size:12.5px; }}
+ code {{ background:#0d131b; padding:1px 5px; border-radius:4px; font-size:12.5px; }}
+ footer {{ color:#8d9aa8; padding:30px 6vw; font-size:12.5px; }}
 </style></head><body>
 <header>
   <h1>Looking right doesn't mean being right</h1>

@@ -20,7 +20,7 @@ de velocidade do B está a 2,6 % do campo medido, tão perto quanto o do A. O qu
 | `04b_fallback.py` | resolve o projeto da pergunta C, mede, e volta a decidir | 1 run, 307 s |
 | `05_visuals.py` | 9 figuras 2-D + 13 stills 3-D (corpo com Cp, plano de esteira, linhas de corrente, mapa de erro) | renderizado |
 | `06_dashboard.py` | página local com as três decisões lado a lado e consulta ao vivo | construída |
-| `07_video.py` | filme principal de 79 s, curto, 9:16, 1:1, GIF e miniatura | renderizado |
+| `07_video.py` | filme principal de 73 s, curto, 9:16, 1:1, GIF e miniatura | renderizado |
 | `08_report.py` | `report.html`, `report.md`, `evidence.zip` com SHA-256 e `experiment.json` | gerado |
 
 Testes: 17 passam (`pytest`), `ruff` limpo, 4 commits locais em `feat/veriphysics-trust-challenge` (não enviados).
@@ -134,6 +134,7 @@ possível reproduzir sem solução nova está marcado como "não medido" no rela
 
 O caso de uso está completo e verificado localmente: pipeline real, verificações reais, uma aprovação, uma rejeição,
 uma extrapolação, o fallback executado, visualizações derivadas dos cálculos, filme e materiais de publicação. Não foi
-enviado nem publicado nada, e não houve merge. O que depende de terceiros: a identidade visual final da CHORDIQ (os
-materiais usam a paleta e a tipografia da marca, mas não os ficheiros oficiais de logótipo) e a revisão editorial dos
-textos de publicação.
+enviado nem publicado nada, e não houve merge. O que depende de terceiros: os ficheiros oficiais de logótipo da CHORDIQ
+(os materiais já usam a identidade do site — fundo `#060910`, `--chord #33c8b8`, `--signal #e9a23d` e a tipografia
+Archivo, tudo num só módulo, `vp_trust/brand.py` — mas não redesenham a marca) e a revisão editorial dos textos de
+publicação.

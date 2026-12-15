@@ -194,9 +194,11 @@
  "files": {
   "figures": [
    "results/figures/checks_heatmap.png",
+   "results/figures/checks_matrix_film.png",
    "results/figures/comparison_AB.png",
    "results/figures/comparison_AB_flow.png",
    "results/figures/design_plan.png",
+   "results/figures/domain_film.png",
    "results/figures/domain_map.png",
    "results/figures/errors_held_out.png",
    "results/figures/fault_detection.png",
@@ -222,9 +224,9 @@
  "lab": {},
  "provenance": {
   "source": "experiment()",
-  "git": "d7997dc0b",
-  "created": "2026-12-15T02:09:06Z",
-  "seconds": 0.292,
+  "git": "80005ab2c",
+  "created": "2026-12-15T13:13:28Z",
+  "seconds": 0.103,
   "error": null,
   "environment": {
    "python": "3.11.16",

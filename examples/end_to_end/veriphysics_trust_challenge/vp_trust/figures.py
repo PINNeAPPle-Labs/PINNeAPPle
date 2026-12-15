@@ -3,7 +3,8 @@
 Every figure reads the values the checks produced -- a field, an error, a status -- and draws them; none of them
 computes a result of its own, so a figure beside a verdict is the figure of that verdict and not a second rendering of
 it. The palette is the house one (``#12161b`` ground, ``#0081be`` for what the evidence supports, ``#a23a00`` for what
-it contradicts, amber for what it does not reach).
+it contradicts, amber for what it does not reach). The tokens are the CHORDIQ site's own, taken from ``brand``: the
+near-black ground, the teal accent, the amber signal, and Archivo for every label.
 """
 from __future__ import annotations
 
@@ -18,21 +19,22 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm  # noqa: E402
 
-from . import config, volume  # noqa: E402
+from . import brand, config, volume  # noqa: E402
 
-GROUND, INK, MUTED = "#12161b", "#e6edf3", "#8b949e"
-BLUE, RUST, AMBER, GREEN, GRID = "#0081be", "#a23a00", "#d29922", "#2ea043", "#243040"
+GROUND, INK, MUTED = brand.INK, brand.TEXT, brand.DIM
+BLUE, RUST, AMBER, GREEN, GRID = brand.TEAL, brand.AMBER, brand.AMBER, brand.OK, brand.LINE
 
 __all__ = ["style", "design_plan", "parity", "error_bars", "field_panels", "wake_panels", "residual_panels",
-           "checks_heatmap", "fault_curves", "domain_map", "save", "cmap"]
+           "checks_heatmap", "checks_matrix_film", "domain_film", "fault_curves", "domain_map", "save", "cmap"]
 
 
 def style() -> None:
+    brand.mpl_fonts()
     plt.rcParams.update({
         "figure.facecolor": GROUND, "axes.facecolor": GROUND, "savefig.facecolor": GROUND,
         "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": GRID, "xtick.color": MUTED,
         "ytick.color": MUTED, "grid.color": GRID, "axes.grid": True, "grid.alpha": 0.35,
-        "font.family": "DejaVu Sans", "font.size": 10, "axes.titlesize": 11.5, "axes.titleweight": "bold",
+        "font.size": 10, "axes.titlesize": 11.5, "axes.titleweight": "bold",
         "legend.frameon": False, "legend.fontsize": 9,
     })
 
@@ -47,12 +49,15 @@ def save(fig, name: str) -> str:
 
 def cmap(name: str) -> LinearSegmentedColormap:
     if name == "speed":
-        return LinearSegmentedColormap.from_list("speed", ["#08131f", "#123a5a", BLUE, "#79d0f2", "#eaf8ff"])
+        return LinearSegmentedColormap.from_list("speed", ["#062421", "#0d5a54", BLUE, brand.TEAL_BRIGHT,
+                                                           "#e8fbf8"])
     if name == "vorticity":
-        return LinearSegmentedColormap.from_list("vort", ["#1b4f9c", "#2f6fbf", "#0b1a2a", "#a23a00", "#f0b060"])
+        return LinearSegmentedColormap.from_list("vort", [brand.TEAL, brand.TEAL_BRIGHT, brand.INK3,
+                                                           brand.AMBER, brand.AMBER_BRIGHT])
     if name == "error":
-        return LinearSegmentedColormap.from_list("err", ["#0b1a2a", "#5a2a10", RUST, "#f0a060"])
-    return LinearSegmentedColormap.from_list("cp", ["#1b4f9c", "#5aa9e6", "#e8eef5", "#f0a05a", "#a23a00"])
+        return LinearSegmentedColormap.from_list("err", [brand.INK3, "#5c3a12", RUST, brand.AMBER_BRIGHT])
+    return LinearSegmentedColormap.from_list("cp", [brand.TEAL, brand.TEAL_BRIGHT, brand.TEXT,
+                                                     brand.AMBER_BRIGHT, brand.AMBER])
 
 
 # ── the plan ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -226,6 +231,112 @@ def checks_heatmap(scenarios_json: dict) -> str:
     ax.grid(False)
     ax.set_title("The battery: value / threshold, coloured by status", loc="left")
     return save(fig, "checks_heatmap.png")
+
+
+def checks_matrix_film(scenarios_json: dict, required: Sequence[str] | None = None) -> str:
+    """The battery, cut for a film frame: the checks a decision rests on, two answers, and nothing else.
+
+    ``checks_heatmap`` is the figure of record -- every check, every model, the values and their thresholds. This is
+    the same battery with the *required* checks only, drawn at the size a 1080p frame can read. The rows it leaves out
+    are exactly the ones the contract does not require (they could not run on a prediction at all), so nothing is
+    hidden: a check that did not run belongs in the report, not in a nine-second shot where it reads as a defect.
+    """
+    from matplotlib.patches import FancyBboxPatch
+
+    style()
+    plt.rcParams.update({"font.size": 14})
+    cols = [k for k in ("A", "B") if k in scenarios_json]
+    results = {c: [r for r in scenarios_json[c]["report"]["results"] if r["status"] != "not run"] for c in cols}
+    names = [n for n in (required or [r["name"] for r in results[cols[0]]])]
+    labels = [n.split("/")[-1].replace("_", " ") for n in names]
+
+    fig, ax = plt.subplots(figsize=(12.8, 8.4))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, len(names) + 2.1)
+    ax.axis("off")
+    top = len(names) + 1.15
+    for j, c in enumerate(cols):
+        x = 0.46 + j * 0.27
+        ax.text(x + 0.10, top, f"MODEL {c}", ha="center", va="bottom", fontsize=17, fontweight="bold", color=INK)
+        ax.text(x + 0.10, top - 0.36, scenarios_json[c]["state"], ha="center", va="bottom", fontsize=12.5,
+                color=MUTED)
+    for i, name in enumerate(names):
+        y = len(names) - i - 0.45
+        ax.text(0.015, y + 0.34, labels[i], ha="left", va="center", fontsize=15, color=INK)
+        for j, c in enumerate(cols):
+            r = {x["name"]: x for x in results[c]}.get(name)
+            if r is None:
+                continue
+            st = r["status"]
+            colour = {"pass": BLUE, "warning": AMBER, "fail": RUST}.get(st, GRID)
+            x = 0.46 + j * 0.27
+            ax.add_patch(FancyBboxPatch((x, y), 0.20, 0.68, boxstyle="round,pad=0.0,rounding_size=0.03",
+                                        linewidth=0, facecolor=colour, alpha=0.92 if st != "fail" else 0.96))
+            v, tol = r.get("value"), r.get("threshold")
+            txt = "—" if v is None or not np.isfinite(float(v)) else f"{float(v):.3g}"
+            ax.text(x + 0.10, y + 0.42, txt, ha="center", va="center", fontsize=13, color="#ffffff",
+                    fontweight="bold")
+            if tol is not None:
+                ax.text(x + 0.10, y + 0.16, f"limit {float(tol):.3g}", ha="center", va="center", fontsize=10,
+                        color="#ffffff", alpha=0.78)
+    path = os.path.join(config.FIGURES, "checks_matrix_film.png")
+    os.makedirs(config.FIGURES, exist_ok=True)
+    fig.savefig(path, dpi=170, transparent=True, bbox_inches="tight")   # it floats on the film frame, no card edge
+    plt.close(fig)
+    return path
+
+
+def domain_film(models_json: dict, scenarios_json: dict) -> str:
+    """The domain rule as a film card: how much measured company each answer has, against the minimum the rule asks.
+
+    A check that could not reach the evidence is not a failure of the model, it is the absence of proof -- so the card
+    shows the count and the threshold and says so, in the same three-row voice as the matrix.
+    """
+    from matplotlib.patches import FancyBboxPatch
+
+    style()
+    space = config.load()["design_space"]
+    radius = float(models_json["domain_rule"]["radius"])
+    pts = np.array([[float(v["params"][k]) for k in ("slant_deg", "clearance", "speed")]
+                    for v in models_json["loo"].values()], float)
+    lo = np.array([space[k][0] for k in ("slant_deg", "clearance", "speed")], float)
+    hi = np.array([space[k][1] for k in ("slant_deg", "clearance", "speed")], float)
+    pts = (pts - lo) / (hi - lo)
+
+    cols = [k for k in ("A", "B", "C") if k in scenarios_json]
+    counts, colours = [], []
+    for c in cols:
+        q = np.array([float(scenarios_json[c]["params"][k]) for k in ("slant_deg", "clearance", "speed")])
+        q = (q - lo) / (hi - lo)
+        n = int(np.sum(np.linalg.norm(pts - q, axis=1) <= radius))
+        counts.append(n)
+        colours.append({"APPROVED": BLUE, "REJECTED": RUST}.get(scenarios_json[c]["state"], AMBER))
+
+    fig, ax = plt.subplots(figsize=(12.8, 6.0))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, len(cols) + 0.9)
+    ax.axis("off")
+    ax.text(0.015, len(cols) + 0.42, "measured designs within one design spacing", ha="left", va="bottom",
+            fontsize=15, color=MUTED)
+    ax.text(0.985, len(cols) + 0.42, "the rule asks for 2", ha="right", va="bottom", fontsize=13, color=MUTED)
+    for i, (c, n, colour) in enumerate(zip(cols, counts, colours, strict=False)):
+        y = len(cols) - i - 0.85
+        ax.text(0.015, y + 0.34, f"MODEL {c}", ha="left", va="center", fontsize=17, fontweight="bold", color=INK)
+        ax.text(0.985, y + 0.34, f"{n}", ha="right", va="center", fontsize=30, fontweight="bold", color=colour)
+        ax.add_patch(FancyBboxPatch((0.015, y), 0.97, 0.16, boxstyle="round,pad=0.0,rounding_size=0.02",
+                                    linewidth=0, facecolor=GRID))
+        fill = min(1.0, n / 6.0)
+        if fill > 0:
+            ax.add_patch(FancyBboxPatch((0.015, y), 0.97 * fill, 0.16,
+                                        boxstyle="round,pad=0.0,rounding_size=0.02",
+                                        linewidth=0, facecolor=colour, alpha=0.95))
+        ax.plot([0.015 + 0.97 / 3] * 2, [y - 0.05, y + 0.21], color=INK, lw=2.0)
+        ax.text(0.015 + 0.97 / 3, y + 0.28, "2", ha="center", va="bottom", fontsize=11, color=INK)
+    path = os.path.join(config.FIGURES, "domain_film.png")
+    os.makedirs(config.FIGURES, exist_ok=True)
+    fig.savefig(path, dpi=170, transparent=True, bbox_inches="tight")
+    plt.close(fig)
+    return path
 
 
 def fault_curves(faults: dict) -> str:

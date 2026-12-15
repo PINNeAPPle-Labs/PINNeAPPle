@@ -102,6 +102,8 @@ def main() -> int:
             ("Model B", continuity_residual(lat, cases["B"].U, cases["B"].inside), cases["B"])]
     out["figures"].append(figures.residual_panels(lat, rows))
     out["figures"].append(figures.checks_heatmap(scen))
+    out["figures"].append(figures.checks_matrix_film(scen))   # the same battery, cut for the film: required checks only
+    out["figures"].append(figures.domain_film(payload["models"], scen))
     out["figures"].append(figures.fault_curves(payload["faults"]))
     out["figures"].append(figures.domain_map(payload["models"], scen))
     print("figures:", len(out["figures"]))
@@ -109,7 +111,7 @@ def main() -> int:
     if three_d:
         stills = os.path.join(config.RESULTS, "stills")
         os.makedirs(stills, exist_ok=True)
-        big = (1600, 900)
+        big = (3000, 1688)                    # rendered above the frame it is shown at, so the zoom stays sharp
         # one colour scale for every answer: two pictures with two different bars are not a comparison. The scale is
         # the reference's own range, fixed once and reused for A, B and C.
         sp_ref = volume.speed(refs["ref"].U)
@@ -117,25 +119,22 @@ def main() -> int:
         speed_range = (0.55 * u_inf, 1.02 * u_inf)   # the band that carries the wake, not 0 to U_inf
         om_ref = volume.vorticity(lat, refs["ref"].U)
         vort_scale = float(np.nanpercentile(np.abs(np.asarray(om_ref["wx"], float)), 98)) or 1.0
-        cp_clim = (-1.2, 1.0)
+        cp_clim = (-1.3, 0.9)                 # the surface sits near zero: a wide symmetric range makes a white box
         for key, case in (("reference", refs["ref"]), ("A", cases["A"]), ("B", cases["B"]), ("C", cases["C"])):
-            paths = [render3d.body(case, os.path.join(stills, f"{key}_cp.png"), size=big, clim=cp_clim,
-                                   title=f"{'reference' if key == 'reference' else 'model ' + key}  -  skin pressure"),
+            name = "reference" if key == "reference" else f"model {key}"
+            paths = [render3d.body(case, os.path.join(stills, f"{key}_cp.png"), size=big, clim=cp_clim, title=name),
                      render3d.wake(case, os.path.join(stills, f"{key}_wake.png"), size=big, scale=vort_scale,
-                                   title=f"{'reference' if key == 'reference' else 'model ' + key}  -  wake plane")]
+                                   title=name)]
             if key != "C":                      # C has no reference to be right or wrong against
                 paths.append(render3d.flow(case, os.path.join(stills, f"{key}_flow.png"), size=big,
-                                           speed_range=speed_range,
-                                           title=f"{'reference' if key == 'reference' else 'model ' + key}"
-                                                 f"  -  steady streamlines"))
+                                           speed_range=speed_range, title=name))
             out["stills"] += paths
             print("rendered", key, flush=True)
         err_scale = max(float(np.nanpercentile(np.abs(volume.speed(c.U) - sp_ref), 98))
                         for c in (cases["A"], cases["B"])) or 1.0
         for key, case in (("A", cases["A"]), ("B", cases["B"])):
             out["stills"].append(render3d.error_map(case, refs["ref"], os.path.join(stills, f"{key}_error.png"),
-                                                    size=big, scale=err_scale,
-                                                    title=f"model {key}  -  speed error against the reference"))
+                                                    size=big, scale=err_scale, title=f"model {key}"))
         out["figures"].append(split_screen(os.path.join(stills, "A_cp.png"), os.path.join(stills, "B_cp.png"),
                                            os.path.join(config.FIGURES, "comparison_AB.png"),
                                            sub="same geometry, same conditions, same camera"))

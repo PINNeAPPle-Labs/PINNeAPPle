@@ -99,8 +99,8 @@ magnitude and the minimal detectable magnitude, before and after the round.
 `audit_model(problem, predict)` runs any model through the hardened defence shipped with the library and compares
 each output with the reference solver. `predict(inputs, params)` returns the field on the problem's grid (Darcy
 `a → u` on 32 × 32 cells, Burgers `u0 → u(t, x)`). The result lists the escapes (wrong outputs the defence accepts) and
-the accurate outputs it rejects. This is the hook for the FNO and MeshGraphNet models of the PhysicsNeMo trust
-experiment: wrap their inference as `predict` (PhysicsNeMo is not a dependency of PINNeAPPle, so this is not run in
+the accurate outputs it rejects. This is the hook for the FNO and MeshGraphNet models of the the reference operator framework trust
+experiment: wrap their inference as `predict` (the reference operator framework is not a dependency of PINNeAPPle, so this is not run in
 CI).
 
 ## Scope and limits

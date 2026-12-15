@@ -1,4 +1,4 @@
-# O pipeline ideal do PINNeAPPle, adaptado do da Luminary
+# O pipeline ideal do PINNeAPPle, adaptado do da a commercial physics-AI platform
 
 Escrito em 2026-11-28. A referência é `docs/strategy/LUMINARY_PIPELINE_VS_OURS.md` (o que eles fazem, item a item, com
 as fontes). Aqui a pergunta é outra: **como ter o mesmo pipeline com as nossas tecnologias** — e o que a nossa stack
@@ -8,8 +8,8 @@ construir.
 Três regras de adaptação, declaradas antes para valerem em todos os itens:
 
 1. **Nada que exija capital deles.** Solver CFD GPU-native próprio, cluster de GPU e frota de CAD connectors são a
-   aposta de investimento da Luminary, não a nossa. Onde o item depende disso, a adaptação é *usar* o que existe
-   (OpenFOAM nativo, PhysicsNeMo, CAD via STEP) e *medir* o que se ganha.
+   aposta de investimento da a commercial physics-AI platform, não a nossa. Onde o item depende disso, a adaptação é *usar* o que existe
+   (OpenFOAM nativo, the reference operator framework, CAD via STEP) e *medir* o que se ganha.
 2. **O que já está no repositório entra antes do que é novo.** Temos morfismo, troca de CAD, solvers verificados,
    registry de arquiteturas, cards e o VeriPhysics. Boa parte do pipeline deles existe aqui com outro nome e sem fio
    ligando as pontas.
@@ -34,19 +34,19 @@ menos simulações — que é justamente o que falta quando a referência custa 
 
 ## 2. Geometria por morfismo paramétrico com CAD
 
-**Deles:** morfismo + integrações diretas (Onshape, nTop, Blender, SolidWorks) e formatos de intercâmbio.
+**Deles:** morfismo + integrações diretas (Onshape, nTop, Blender, a commercial CAD platform) e formatos de intercâmbio.
 
 **Temos:** `pinneapple_design/geometry/morph/` com `surface.py`, `rbf.py`, `modes.py`, `lattice.py`, `space.py` e
 **`validity.py`** (a checagem que eles fazem à mão); `pinneapple_design/geometry/io/` com `step.py`, `iges.py`,
 `cadquery_bridge.py`, `meshio_bridge.py`, `trimesh_bridge.py`, `sdf_meshing.py`; `pinneapple_design/geometry/brep/`;
 e `pinneapple_blender` para o caminho Blender.
 
-**Falta:** conector **direto** com Onshape/SolidWorks/nTop (hoje é STEP/CadQuery), e o morfismo não está ligado ao
+**Falta:** conector **direto** com Onshape/a commercial CAD platform/nTop (hoje é STEP/CadQuery), e o morfismo não está ligado ao
 pipeline LPM — cada família desenha seus parâmetros em código.
 
 **Construir:** (a) `morph.space` como a receita geométrica de cada família — base CAD + modos + faixas + `validity` —
 de modo que "amostrar 900 corpos" seja uma chamada, não código novo; (b) conector Onshape primeiro (tem API REST
-pública e é o mesmo caminho que eles usam), depois SolidWorks; (c) o gate de validade roda **antes** de simular:
+pública e é o mesmo caminho que eles usam), depois a commercial CAD platform; (c) o gate de validade roda **antes** de simular:
 corpo aberto, autointersecção e volume negativo não entram no dataset. Custo: (a) dias, (b) 1–2 semanas por CAD.
 
 ## 3. Solver com healing, malha adaptativa e banco versionado
@@ -97,13 +97,13 @@ todo forward — chamado em `lpm.py:313`, dentro de `_members_batch`. Os designs
 **Não** são os 50× deles: o gargalo deles era o carregamento famintos de GPU; o nosso `cdist` é só parte do forward.
 O número é este, não a analogia.
 
-## 6. PhysicsNeMo (DoMINO/GeoTransolver), arquitetura própria, templates, GPU e fine-tune
+## 6. the reference operator framework (DoMINO/GeoTransolver), arquitetura própria, templates, GPU e fine-tune
 
 **Deles:** suportam DoMINO e GeoTransolver, mais a SMART; templates por aplicação; treino em cluster GPU com
 paralelismo de dados e modelo; partem de pesos pré-treinados e fazem fine-tune.
 
-**Temos:** `pinneapple_neural/physicsnemo_bridge/` (os padrões "PhysicsNeMo treina, PINNeAPPle opera/UQ" e
-"PINNeAPPle seleciona por active learning, PhysicsNeMo retreina"), `pinneapple_neural/architectures/` com registry de
+**Temos:** `pinneapple_neural/physicsnemo_bridge/` (os padrões "the reference operator framework treina, PINNeAPPle opera/UQ" e
+"PINNeAPPle seleciona por active learning, the reference operator framework retreina"), `pinneapple_neural/architectures/` com registry de
 arquiteturas, e o nosso backbone de LPM (atenção ponto-a-superfície, Fourier, DeepSets, ensembles) — que já é da mesma
 linhagem metodológica.
 
@@ -116,7 +116,7 @@ de domínio, o nome confunde), paralelismo, e o fluxo de fine-tune.
   é a diferença deles que mais barato se fecha.
 - **templates de hiperparâmetro como dados** (dias): o `lpm_recipes.json` cresce para carregar `model: {backbone, width,
   attn_layers, radii}` e cada família ganha o seu, em vez de constantes no código.
-- **DoMINO pelo bridge** (semanas, depende de GPU): treinar com PhysicsNeMo onde houver GPU (nuvem pontual) e trazer os
+- **DoMINO pelo bridge** (semanas, depende de GPU): treinar com the reference operator framework onde houver GPU (nuvem pontual) e trazer os
   pesos para o nosso pipeline operar, comparar com o nosso backbone no mesmo dataset — a comparação é nossa, o
   benchmark deles é interno.
 - **paralelismo** (só quando houver GPU): no MacBook o honesto é CPU multiprocess por família ou treino pontual em

@@ -1,7 +1,7 @@
 """Transient mesh dynamics on top of :class:`MeshGraphNet`.
 
 Reproduces the training/inference recipe of Pfaff et al. (ICLR 2021) and of
-the PhysicsNeMo ``vortex_shedding_mgn`` example:
+the the reference operator framework ``vortex_shedding_mgn`` example:
 
 * node inputs  = [velocity_t, one-hot node type]   (normalised)
 * edge inputs  = [rel. position, |rel. position|]  (normalised, static)

@@ -1,10 +1,10 @@
-# NVIDIA Warp kernels for the black-hole accretion solver
+# the GPU vendor Warp kernels for the black-hole accretion solver
 
 Issue [#410](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/410). `pinneapple_physics.blackhole.hydro` is a
 vectorised PyTorch finite-volume solver: on a 128 × 64 grid a step is a few hundred small tensor operations and takes
 about 9 ms on one CPU core, which makes a run of the length the black-hole weather paper needs (5 × 10⁵ GM/c³) a
-matter of many hours. `RIAFConfig(backend="warp")` runs the **same scheme** as [NVIDIA
-Warp](https://github.com/NVIDIA/warp) kernels, so the state can live on a GPU and a step can be differentiated through
+matter of many hours. `RIAFConfig(backend="warp")` runs the **same scheme** as [the GPU vendor
+Warp](https://github.com/the GPU vendor/warp) kernels, so the state can live on a GPU and a step can be differentiated through
 `wp.Tape`.
 
 ```bash
@@ -26,7 +26,7 @@ tape_accreted_mass(flow, steps=8, dt=0.05)   # {'mass': ..., 'dmass_dalpha': ...
 
 Warp is optional. Without it this module imports, `warp_status()` says what is missing and how to install it, and only
 a request for the backend raises (`ImportError`, with the install line) — the same contract as
-[NVIDIA Warp as a compute backend](warp_backend.md), which is the general entry point (`warp.fem`, zero-copy tensors,
+[the GPU vendor Warp as a compute backend](warp_backend.md), which is the general entry point (`warp.fem`, zero-copy tensors,
 a differentiable rigid-body step).
 
 ## What was ported
@@ -79,12 +79,12 @@ cost is what a larger grid costs, and the number a run of the paper's size is pl
 
 ## Not measured: GPU
 
-No CUDA device, and `warp-lang` on this machine is a build without CUDA, so the GPU columns of the harness are
+No GPU device, and `warp-lang` on this machine is a build without GPU, so the GPU columns of the harness are
 skipped, in the table, with that reason:
 
 ```
-| warp | cuda | 128 x 64 | - | - | - | - | - | not measured: Warp runs on cpu here (no CUDA build of warp-lang) |
-| torch | cuda | 128 x 64 | - | - | - | - | - | not measured: this machine has no CUDA device for PyTorch |
+| warp | cuda | 128 x 64 | - | - | - | - | - | not measured: Warp runs on cpu here (no GPU build of warp-lang) |
+| torch | cuda | 128 x 64 | - | - | - | - | - | not measured: this machine has no GPU device for PyTorch |
 ```
 
 The kernels are written device-agnostically (the state is a zero-copy view of the torch tensor, and a flow whose

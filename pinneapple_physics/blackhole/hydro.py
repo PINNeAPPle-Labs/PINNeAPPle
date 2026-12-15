@@ -30,7 +30,7 @@ poles. The mass and angular momentum that leave through each radial boundary are
 budgets close (``budget()``), which the tests check.
 
 Backends: this module is the reference. ``RIAFConfig(backend="numba")`` runs the same scheme as fused loops on the
-CPU (:mod:`~pinneapple_physics.blackhole.hydro_numba`) and ``backend="warp"`` as NVIDIA Warp kernels
+CPU (:mod:`~pinneapple_physics.blackhole.hydro_numba`) and ``backend="warp"`` as the GPU vendor Warp kernels
 (:mod:`~pinneapple_physics.blackhole.hydro_warp`), which is also the path that runs on a GPU and behind ``wp.Tape``.
 Both are optional, and the tests check each against this module to round-off.
 """
@@ -61,7 +61,7 @@ class RIAFConfig:
     t_cap: float | None = 2.0      # temperature ceiling c_s^2 <= t_cap |Phi| (None: off)
     outer_bc: str = "outflow"         # "outflow" (no inflow) | "fixed" (ghosts keep their initial state, e.g. Bondi)
     backend: str = "torch"            # "torch" (reference, also spelled "reference") | "numba" (fused loops, CPU)
-                                      # | "warp" (NVIDIA Warp kernels: CPU or GPU, and behind wp.Tape)
+                                      # | "warp" (the GPU vendor Warp kernels: CPU or GPU, and behind wp.Tape)
     # torus (pressure maximum at R_c on the equator, inner edge at R_edge, l = l_c (R / R_c)**a)
     torus_rc: float = 20.0
     torus_edge: float = 12.0                # outer edge ~58 for a = 0

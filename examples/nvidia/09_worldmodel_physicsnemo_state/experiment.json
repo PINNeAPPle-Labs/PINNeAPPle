@@ -1,12 +1,12 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/09_worldmodel_physicsnemo_state",
- "title": "State-space world model: CNN encoder, PhysicsNeMo dynamics, video physics checks",
+ "title": "State-space world model: CNN encoder, the reference operator framework dynamics, video physics checks",
  "description": "",
  "domain": "physical AI",
  "methods": [
   "synthetic video",
-  "FullyConnected (PhysicsNeMo)",
+  "FullyConnected (the reference operator framework)",
   "video physics checks"
  ],
  "modules": [

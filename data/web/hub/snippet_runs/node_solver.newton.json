@@ -7,6 +7,6 @@
  "seconds": 5.5,
  "source": "python -m pinneapple_hub.library run",
  "stderr": "",
- "stdout": "Rigid bodies (NVIDIA Newton) -> pinneapple_flow.wrappers:newton_validate pinneapple_simulation.external_solvers\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {'solver': 'xpbd', 'cases': ['free_fall', 'pendulum_period', 'bounce']}",
+ "stdout": "Rigid bodies (the GPU vendor Newton) -> pinneapple_flow.wrappers:newton_validate pinneapple_simulation.external_solvers\ninputs: []\noutputs: [('result', 'metrics')]\ndefaults: {'solver': 'xpbd', 'cases': ['free_fall', 'pendulum_period', 'bounce']}",
  "timed_out": false
 }

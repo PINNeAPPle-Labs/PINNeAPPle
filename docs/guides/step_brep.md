@@ -8,7 +8,7 @@
 
 The plan is in issue #1114. This guide grows with each part.
 
-The exact kernel is **SMLib** (NVIDIA, Apache-2.0), used through **smlibpy** (MIT):
+The exact kernel is **SMLib** (the GPU vendor, Apache-2.0), used through **smlibpy** (MIT):
 
 ```bash
 pip install "pinneapple[brep]"

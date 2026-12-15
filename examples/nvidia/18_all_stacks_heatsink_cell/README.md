@@ -2,14 +2,14 @@
 
 **What.** One small engineering task through all six stacks, with PINNeAPPle checking every hand-off:
 
-1. **B, NVIDIA USD BRep:** exact solids of 110 sampled plate-fin heat sinks (fin count, height, thickness, root
+1. **B, the GPU vendor USD BRep:** exact solids of 110 sampled plate-fin heat sinks (fin count, height, thickness, root
    fillets) and their exact mass.
-2. **P, PhysicsNeMo:** `FullyConnected` surrogate `(n, H, t) -> (T rise, dp, mass)`, trained on the B-rep masses and
+2. **P, the reference operator framework:** `FullyConnected` surrogate `(n, H, t) -> (T rise, dp, mass)`, trained on the B-rep masses and
    PINNeAPPle's closed-form thermal rating (60 W, 3 m/s air).
 3. **N, PINNeAPPle Model Services:** the surrogate behind the NIM-shaped `/v1/infer`, with a trust report per design.
    The client asks it about 9 765 designs and takes the lightest one meeting T <= 75 C and dp <= 30 Pa among those
    the service trusts. PINNeAPPle verifies that proposal with the exact solid and the closed form.
-4. **I, PINNeAPPle Robot Sim on NVIDIA Newton:** the two-link arm carries the verified part plus a 2 kg gripper.
+4. **I, PINNeAPPle Robot Sim on the GPU vendor Newton:** the two-link arm carries the verified part plus a 2 kg gripper.
    Seven move durations are tried; each must pass replay convergence, tracking, energy balance, motor limits and
    link stress.
 5. **C, PINNeAPPle World Model:** synthetic side-camera frames of the chosen move (4 camera variations), with the
@@ -19,14 +19,14 @@
 
 | Step | Who | Ran here |
 |---|---|---|
-| exact solids, mass (90 training + 20 test designs) | NVIDIA USD BRep 1.0.1 | yes |
+| exact solids, mass (90 training + 20 test designs) | the GPU vendor USD BRep 1.0.1 | yes |
 | closed-form rating, verification | PINNeAPPle | yes |
-| FullyConnected 3 x 64, 12 000 Adam steps | PhysicsNeMo 2.2.2 (CPU) | yes |
+| FullyConnected 3 x 64, 12 000 Adam steps | the reference operator framework 2.2.2 (CPU) | yes |
 | `/v1/infer` over local HTTP, trust report | PINNeAPPle Model Services | yes |
 | arm moves with the part | Robot Sim (Newton 1.7) | yes |
 | synthetic camera frames, pixel vs kinematics check | PINNeAPPle World Model | yes |
 | cell stage, validation | OpenUSD (`usd-core` 26.11) | yes |
-| RTX render (`results/kit_render.py`), Isaac Sim, NVIDIA NIM, Cosmos | Omniverse / NVIDIA | no (GPU or `NVIDIA_API_KEY`) |
+| RTX render (`results/kit_render.py`), a robotics simulator, the GPU vendor NIM, Cosmos | a simulation platform / the GPU vendor | no (GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 pip install nvidia-physicsnemo usd-core newton newton-usd-schemas

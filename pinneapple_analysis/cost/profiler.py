@@ -18,7 +18,7 @@ What is and is not measured (read before trusting a number):
   attention, ...). NumPy / SciPy / pure-Python work reports ``flops=None``, never a guess. Around
   ``torch.autograd.grad`` the flop counter cannot run, so the profiler's matmul/conv count is used and
   ``flops_source="profiler"`` marks it as a lower bound.
-- Peak memory: CUDA via ``torch.cuda.max_memory_allocated``; on CPU the PyTorch profiler's allocation records
+- Peak memory: GPU via ``torch.cuda.max_memory_allocated``; on CPU the PyTorch profiler's allocation records
   (exact for CPU tensors) plus ``tracemalloc`` (exact for Python and NumPy, which reports to it), summed —
   ``mem_source="torch+trace"``. Neither is blind guessing and neither is a sampled lower bound; the limits of
   each method, and why the in-process RSS watermark cannot be reused, are measured in ``memory`` (issue #54).

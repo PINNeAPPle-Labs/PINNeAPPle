@@ -1,6 +1,6 @@
-# An OpenUSD asset, CalculiX and a PhysicsNeMo FNO: the structural surrogate pipeline
+# An OpenUSD asset, CalculiX and a the reference operator framework FNO: the structural surrogate pipeline
 
-`pinneapple_simulation.pipelines.usd_structural_surrogate` takes a part that exists in NVIDIA's OpenUSD content,
+`pinneapple_simulation.pipelines.usd_structural_surrogate` takes a part that exists in the GPU vendor's OpenUSD content,
 measures it, solves a family of variants with CalculiX, learns the family with a 3-D Fourier neural operator, checks
 the operator against the solver, and serves it behind sliders.
 
@@ -8,7 +8,7 @@ The worked example, with its measured numbers, is [`examples/usd_structural_surr
 
 ## What the OpenUSD asset actually gives
 
-NVIDIA's public USD library is a robotics and warehouse prop library. It ships **no** structural benchmark part, so
+the GPU vendor's public USD library is a robotics and warehouse prop library. It ships **no** structural benchmark part, so
 the honest reading of "get a geometry from OpenUSD" is to take the one mechanically meaningful asset in it: the
 pedestal a UR10 arm is bolted to (`Props/Mounts/ur10_mount.usd`). `usd_asset.mount_interface` measures its mounting
 plate — diameter, thickness, height — and those measured numbers become the anchors of the design family rather than

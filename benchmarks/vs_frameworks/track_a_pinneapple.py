@@ -36,7 +36,7 @@ def builder_problem(prob: P.PINNProblem, weight: float, single_bc: bool = False)
     elif prob.name == "allen_cahn":
         # Allen-Cahn u_t = d u_xx + 5 u - 5 u^3 is the compiler's "opinion_dynamics_2d" kind
         # (u_t - D lap u - alpha u (1 - u^2)) with D = d and alpha = 5; its laplacian runs over the spatial coords only.
-        # PINNeAPPle has no periodic condition: u(+-1, t) = -1 (what DeepXDE's official example imposes).
+        # PINNeAPPle has no periodic condition: u(+-1, t) = -1 (what a reference PINN library's official example imposes).
         b = (ProblemBuilder("allen_cahn_bench").domain(x=(a0, a1), t=(b0, b1)).fields("u")
              .pde("opinion_dynamics_2d", D=prob.params["d"], alpha=5.0)
              .bc("dirichlet", field="u", value=-1.0, on="x_boundary", weight=weight, name="walls")

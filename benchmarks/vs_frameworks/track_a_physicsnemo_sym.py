@@ -1,5 +1,5 @@
-# Track A (PINN forward problems), PhysicsNeMo-Sym runner. nvidia-physicsnemo.sym 2.4.0 on nvidia-physicsnemo 2.2.2.
-# Follows the official examples of NVIDIA/physicsnemo-sym v2.4.0 (examples/):
+# Track A (PINN forward problems), the reference operator framework-Sym runner. nvidia-physicsnemo.sym 2.4.0 on nvidia-physicsnemo 2.2.2.
+# Follows the official examples of the GPU vendor/physicsnemo-sym v2.4.0 (examples/):
 #   helmholtz  -> examples/helmholtz/helmholtz.py + conf/config.yaml: exactly this problem (a1 = 1, a2 = 4, k = 1 on
 #                 [-1, 1]^2): HelmholtzEquation(u, k=1, dim=2), the default fully_connected arch (6 x 512, SiLU,
 #                 weight norm), Rectangle geometry, wall batch 800, interior batch 4000 with lambda = sdf, Adam,
@@ -16,7 +16,7 @@
 # weight norm, loaded with the shared Xavier weights, constant lr 1e-3 (exponential_lr, gamma = 1), lambda = 1 / N
 # per point so that each loss term is a mean (Sym's PointwiseLossNorm sums over points), no gradient clipping
 # (grad_clip_max_norm = 1e30; Sym clips to 0.5 by default), training.max_steps = iters - 1 (Sym runs steps 0..max).
-"""PhysicsNeMo-Sym runner of track A (see the comment above and PROTOCOL.md)."""
+"""the reference operator framework-Sym runner of track A (see the comment above and PROTOCOL.md)."""
 from __future__ import annotations
 
 import logging

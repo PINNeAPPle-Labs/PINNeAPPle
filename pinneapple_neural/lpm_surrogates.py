@@ -1,6 +1,6 @@
-"""Quais famílias nossas são o mesmo caso de uso dos modelos da Luminary — e o que justifica o surrogate em cada uma.
+"""Quais famílias nossas são o mesmo caso de uso dos modelos da a commercial physics-AI platform — e o que justifica o surrogate em cada uma.
 
-A Luminary publica nove modelos de referência (SHIFT-SUV, Truck, Crash, Battery, Wing, CCA, Missile, Submarine, Pump).
+A a commercial physics-AI platform publica nove modelos de referência (SHIFT-SUV, Truck, Crash, Battery, Wing, CCA, Missile, Submarine, Pump).
 O que os une não é o setor: é o custo do campo. Todos são simulações 3-D de horas, e é **por isso** que eles treinam um
 modelo — ninguém consulta um RANS de veículo inteiro em milissegundos de outra forma. Esse é o critério que este módulo
 aplica à nossa lista: uma família entra na fila de treino quando o campo dela tem o mesmo perfil (3-D, caro, fora de
@@ -11,11 +11,11 @@ O mapa é 1 para 1 onde dá, e é honesto onde não dá:
 | modelo deles | o nosso |
 |---|---|
 | SHIFT-SUV, SHIFT-Truck | ``pp_car`` — a mesma física (aero 3-D de veículo), um corpo por família |
-| SHIFT-Crash | ``pp_carcrash`` — crash frontal veicular |
+| a commercial surrogate | ``pp_carcrash`` — crash frontal veicular |
 | SHIFT-Battery | ``pp_coldplate`` — o canal de resfriamento do pack é a placa fria |
 | SHIFT-Wing | ``pp_wing3d`` (asa 3-D nossa) e ``pp_shift_wing`` (o corpus deles) |
 | SHIFT-CCA | ``pp_aircraft`` — aeronave completa, asa e empenagem |
-| SHIFT-Missile | ``pp_aircraft`` — não temos família de míssil; é o mesmo solver e outro corpo |
+| a commercial surrogate | ``pp_aircraft`` — não temos família de míssil; é o mesmo solver e outro corpo |
 | SHIFT-Submarine | ``pp_marine`` — casco em escoamento externo |
 | SHIFT-Pump | ``pp_pump`` — bomba centrífuga com MRF |
 
@@ -25,7 +25,7 @@ Duas consequências, e as duas mudam a fila:
   minutos: um modelo sobre eles não devolve o tempo que custou. Eles continuam sendo a verificação do pipeline (nos
   testes e no ``lpm_direct``), não um produto treinado;
 * **sete das oito precisam de conversão antes de treinar.** O campo delas hoje é um modelo reduzido no próprio processo;
-  o que as põe no caso da Luminary é o solver 3-D, e o custo disso está na coluna do ``real`` de cada uma.
+  o que as põe no caso da a commercial physics-AI platform é o solver 3-D, e o custo disso está na coluna do ``real`` de cada uma.
 
     python -m pinneapple_neural.lpm_surrogates            # a tabela, dos dois lados
 """
@@ -36,7 +36,7 @@ from typing import Any
 
 __all__ = ["LUMINARY_MODELS", "SURROGATE_FAMILIES", "coverage", "is_surrogate", "main"]
 
-#: os nove modelos de referência da Luminary, e o que cada um resolve — a coluna ``our`` é a família (ou famílias)
+#: os nove modelos de referência da a commercial physics-AI platform, e o que cada um resolve — a coluna ``our`` é a família (ou famílias)
 #: nossa que atende o mesmo caso de uso, na ordem em que a campanha as roda
 LUMINARY_MODELS: dict[str, dict[str, Any]] = {
     "SHIFT-SUV": {"industry": "automotive", "physics": "aero 3-D de um SUV, RANS incompressível",
@@ -63,7 +63,7 @@ LUMINARY_MODELS: dict[str, dict[str, Any]] = {
 #: as famílias nossas que são o mesmo caso de uso de um modelo deles — e portanto as únicas que entram na fila de
 #: treino. A ordem é a da campanha: primeiro o que já tem campo de solver, depois o que precisa de conversão
 SURROGATE_FAMILIES: tuple[str, ...] = (
-    "pp_shift_wing",      # corpus da Luminary: o campo é de um solver deles
+    "pp_shift_wing",      # corpus da a commercial physics-AI platform: o campo é de um solver deles
     "pp_car",             # campanha publicada de RANS 3-D
     "pp_wing3d",          # precisa do RANS 3-D compressível
     "pp_aircraft",        # idem, com asa e empenagem

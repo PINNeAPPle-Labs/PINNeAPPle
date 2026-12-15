@@ -1,8 +1,8 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia",
- "title": "PINNeAPPle with the NVIDIA stack",
- "description": "Worked examples joining PINNeAPPle (problems, reference solvers, physics checks, trust decision) with NVIDIA PhysicsNeMo, Omniverse (OpenUSD), Isaac Sim, Cosmos and NIM; each run.py writes an architecture figure, result figures, summary.json and run_info.json (what ran here and what needs a GPU or an API key).",
+ "title": "PINNeAPPle with the the GPU vendor stack",
+ "description": "Worked examples joining PINNeAPPle (problems, reference solvers, physics checks, trust decision) with the reference operator framework, a simulation platform (OpenUSD), a robotics simulator, Cosmos and NIM; each run.py writes an architecture figure, result figures, summary.json and run_info.json (what ran here and what needs a GPU or an API key).",
  "domain": "physics AI",
  "methods": [
   "B-rep (SMLib)",
@@ -10,9 +10,9 @@
   "CNN",
   "CNN detector",
   "FEM (CST)",
-  "FNO (PhysicsNeMo)",
+  "FNO (the reference operator framework)",
   "FVM",
-  "FullyConnected (PhysicsNeMo)",
+  "FullyConnected (the reference operator framework)",
   "MOC",
   "Newton Featherstone",
   "OpenUSD",
@@ -372,7 +372,7 @@
    "kind": "physics"
   },
   {
-   "name": "09 State-space world model: CNN encoder, PhysicsNeMo dynamics, : decision APPROVED",
+   "name": "09 State-space world model: CNN encoder, the reference operator framework dynamics, : decision APPROVED",
    "passed": false,
    "value": null,
    "reference": null,
@@ -408,7 +408,7 @@
    "kind": "physics"
   },
   {
-   "name": "18 Heat-sink work cell: B-rep design, PhysicsNeMo surrogate ser: decision APPROVED",
+   "name": "18 Heat-sink work cell: B-rep design, the reference operator framework surrogate ser: decision APPROVED",
    "passed": true,
    "value": null,
    "reference": null,

@@ -5,7 +5,7 @@ loss, ``no_sync``, the broadcast of ``best_val``, the barrier -- and no test eve
 CPU-only and ``ddp_backend`` defaults to ``nccl``. Here the backend is ``gloo`` and there are two real ranks, which is
 what can be proven on this machine.
 
-Two ranks, not two GPUs: the machine has no CUDA (torch 2.15, MPS, 10 cores), so the honest claim is "data-parallel
+Two ranks, not two GPUs: the machine has no GPU (torch 2.15, MPS, 10 cores), so the honest claim is "data-parallel
 training works over gloo on CPU", and the multi-node/GPU claim stays in 2027 where it belongs.
 
 Run it with ``PINNEAPPLE_DDP_SMOKE=1 pytest tests/pinneapple_train/test_trainer_ddp.py`` -- the flag exists because

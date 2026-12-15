@@ -1,4 +1,4 @@
-"""The verified heat sink in Omniverse: exact geometry (NVIDIA USD BRep), surrogate search (PhysicsNeMo), physics and
+"""The verified heat sink in a simulation platform: exact geometry (the GPU vendor USD BRep), surrogate search (the reference operator framework), physics and
 verification (PINNeAPPle), and an OpenUSD scene whose colours are the temperature field the decision rests on.
 
 A shorter version of the design loop of example 10 (60 designs, same duty: 60 W, 40 x 40 mm source, 3 m/s ducted

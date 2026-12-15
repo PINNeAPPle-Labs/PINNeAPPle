@@ -1,8 +1,8 @@
-"""PhysicsNeMo's DoMINO inside the trust layer: does a trust signal fire before the error doubles on an unseen body?
+"""the reference operator framework's DoMINO inside the trust layer: does a trust signal fire before the error doubles on an unseen body?
 
 :mod:`pinneapple_data.ashton.trust` runs this experiment with a ridge regression, because there the question is
 whether the *signals* move with the geometry family and a stochastic model would put its own variance into the
-measurement. Here the model is the thing under test: PhysicsNeMo's DoMINO, trained on one family of the fixture,
+measurement. Here the model is the thing under test: the reference operator framework's DoMINO, trained on one family of the fixture,
 scored on the graded blend towards the other, and wrapped as a member of
 :class:`pinneapple_physics.ensemble.PhysicsEnsemble` next to the constant-field baseline -- the member that
 predicts nothing, which is the honest second expert for an ensemble whose lead should not be trusted out of family.
@@ -50,7 +50,7 @@ from .trust import LEVELS, _blend, embedding_distances
 
 __all__ = ["MemberLevel", "CrossFamilyMemberResult", "cross_family_with_domino", "run_on_fixtures", "MEMBERS"]
 
-#: The ensemble's members, as a row names them: the PhysicsNeMo model and the baseline that predicts nothing.
+#: The ensemble's members, as a row names them: the the reference operator framework model and the baseline that predicts nothing.
 MEMBERS = ("domino", "constant field")
 
 

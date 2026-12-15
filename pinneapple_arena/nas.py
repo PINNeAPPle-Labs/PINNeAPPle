@@ -93,7 +93,7 @@ from .trainer import evaluate_model, train_pinn
 # genuinely different inductive bias each (plain MLP vs. Fourier-embedded
 # MLP vs. sinusoidal activations), so the search is not just re-discovering
 # the same architecture three times. Other registered families (FNO,
-# DeepONet, MeshGraphNet, transformer variants, Noether-equivariant
+# DeepONet, MeshGraphNet, transformer variants, the imported operator framework-equivariant
 # operators, ...) need structurally different training data (grids, graphs,
 # branch/trunk pairs) and were left out of the *default* space rather than
 # forced through a one-size-fits-all trial loop; a caller can still search

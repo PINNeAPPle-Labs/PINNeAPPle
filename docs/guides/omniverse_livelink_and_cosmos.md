@@ -1,7 +1,7 @@
-# The Omniverse live link and the Cosmos plausibility benchmark (#411)
+# The a simulation platform live link and the Cosmos plausibility benchmark (#411)
 
-Two ways the NVIDIA stack meets the library, and what each of them actually needs: a PINNeAPPle forecast driving an
-Omniverse stage, and a judge of physical plausibility for generated video. **Neither Omniverse Kit nor a Cosmos model is
+Two ways the the GPU vendor stack meets the library, and what each of them actually needs: a PINNeAPPle forecast driving an
+a simulation platform stage, and a judge of physical plausibility for generated video. **Neither a simulation platform Kit nor a Cosmos model is
 installed in this environment**, and there is no network, so this page separates what was measured here from what needs
 the extra installed.
 
@@ -83,5 +83,5 @@ consumed by the same trust machinery as any other forecast: the useful lead agai
   `pinneapple_tools.nvidia.testing` already provides.
 - **A real video.** The frames are synthetic renderings of a disc and of channel tracers, which is what makes the
   residuals measurable with a known answer — a real Cosmos clip would need the endpoint above.
-- **Isaac Sim / Isaac Lab.** `pinneapple_tools.nvidia.isaac` builds `UsdPhysics` articulations and their checks; the
+- **a robotics simulator / Isaac Lab.** `pinneapple_tools.nvidia.isaac` builds `UsdPhysics` articulations and their checks; the
   runner needs Isaac installed, and the sim-to-real switching story of #411 stays behind that extra.

@@ -154,7 +154,7 @@
  },
  "pinneapple_worldmodel.robot_perception:arm_camera_sample": {
   "code_hash": "fe132c4cc064872c",
-  "error": "ImportError: PINNeAPPle Robot Sim runs on NVIDIA Newton: pip install newton (CPU works)",
+  "error": "ImportError: PINNeAPPle Robot Sim runs on the GPU vendor Newton: pip install newton (CPU works)",
   "inputs": {},
   "ok": false,
   "recorded": "2026-10-31",

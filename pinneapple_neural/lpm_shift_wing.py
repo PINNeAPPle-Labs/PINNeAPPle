@@ -1,9 +1,9 @@
-"""O problema da Luminary: o CRM da NASA em oitenta e dois variantes paramétricos, e o ``Cp`` que o solver deles escreveu.
+"""O problema da a commercial physics-AI platform: o CRM da NASA em oitenta e dois variantes paramétricos, e o ``Cp`` que o solver deles escreveu.
 
 É a família que responde a pergunta que nenhuma outra do catálogo responde: o pipeline funciona sobre um campo de CFD
 que **não é nosso**? As outras sessenta e sete famílias têm como referência uma forma que este repositório fecha
 (``pp_fin``), um solver nosso (``pp_channelbump``, ``pp_contact2d``, ``pp_cavity_ghia``) ou uma campanha nossa
-(``pp_reservoir_opm``); aqui a referência é o ``SHIFT-Wing`` da Luminary Cloud, resolvido na plataforma deles e
+(``pp_reservoir_opm``); aqui a referência é o ``SHIFT-Wing`` da a commercial physics-AI platform, resolvido na plataforma deles e
 publicado no Hugging Face: oito variantes de fuselagem e asa do *Common Research Model* da NASA, M = 0,5, Re = 26,4
 milhões pela corda média, com a pressão de parede na malha adaptada final.
 
@@ -124,7 +124,7 @@ class ShiftWing(FieldFamily):
     render_view = "iso"
 
     #: a geometria chega ao modelo pela nuvem de pontos; estes três são os números que o corpo tem e a nuvem não diz
-    #: sozinha — e são os que a Luminary varia de propósito
+    #: sozinha — e são os que a a commercial physics-AI platform varia de propósito
     #:
     #: Os limites são os dos oitenta e dois casos compactados, medidos em :meth:`specs`, e não uma tabela à parte: a
     #: caixa declarada é a régua da normalização, do escore de fora da faixa e da cobertura, então um limite que não
@@ -163,7 +163,7 @@ class ShiftWing(FieldFamily):
         non_commercial=True,
     )
 
-    # -- o espaço de projeto: os casos que a Luminary publicou -----------------------------------------------------
+    # -- o espaço de projeto: os casos que a a commercial physics-AI platform publicou -----------------------------------------------------
     def specs(self) -> list[DesignSpec]:
         """Um projeto por caso publicado, com o split sistemático por geometria."""
         data = _load()
@@ -239,7 +239,7 @@ class ShiftWing(FieldFamily):
         n = len(_load()["case_ids"])
         return "" if 0 <= case < n else f"caso {case} fora do dataset (ele guarda {n})"
 
-    # -- a geometria e o campo, do que a Luminary escreveu ---------------------------------------------------------
+    # -- a geometria e o campo, do que a a commercial physics-AI platform escreveu ---------------------------------------------------------
     def points_and_normals(self, spec: DesignSpec) -> tuple[np.ndarray, np.ndarray]:
         """A superfície do variante, amostrada uniformemente em área, em metros, com a normal de face."""
         data = _load()

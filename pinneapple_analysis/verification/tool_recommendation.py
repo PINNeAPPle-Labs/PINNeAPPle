@@ -412,8 +412,8 @@ def get_tools_by_category(category: str, *, catalog: Optional[Dict[str, External
 
 # ═══════════════════════════════════════════════════════════════════════
 # Players (companies/ecosystems) vs. Tools (specific software) -- a
-# deliberate distinction: ANSYS the COMPANY makes both Fluent (CFD) and
-# Mechanical (FEM); recommending "ANSYS" and recommending "ANSYS Fluent"
+# deliberate distinction: ANSYS the COMPANY makes both a commercial CFD solver (CFD) and
+# Mechanical (FEM); recommending "ANSYS" and recommending "ANSYS a commercial CFD solver"
 # are different-grained answers to different questions ("who could I buy
 # a support relationship from" vs. "which specific software solves this
 # PDE"). TOOL_CATALOG/recommend_tools answers the second question;

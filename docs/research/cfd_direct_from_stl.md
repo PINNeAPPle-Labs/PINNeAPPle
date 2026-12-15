@@ -31,7 +31,7 @@ What is already known:
   memory is reported as **not tested**, with the measured reason (the size, the memory or the time at which it was
   stopped).
 - All three methods are Python (NumPy / SciPy / PyTorch) on the same machine. The comparison is between these
-  implementations; it says nothing direct about OpenFOAM, Fluent or a production LBM on a GPU. This limits the
+  implementations; it says nothing direct about OpenFOAM, a commercial CFD solver or a production LBM on a GPU. This limits the
   generalisation and is stated with every verdict.
 
 ## Methods

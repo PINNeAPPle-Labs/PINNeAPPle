@@ -1,4 +1,4 @@
-"""NVIDIA AeroZoo (CC BY 4.0); https://huggingface.co/datasets/nvidia/AeroZoo."""
+"""the GPU vendor AeroZoo (CC BY 4.0); https://huggingface.co/datasets/nvidia/AeroZoo."""
 import hashlib
 import json
 import tarfile

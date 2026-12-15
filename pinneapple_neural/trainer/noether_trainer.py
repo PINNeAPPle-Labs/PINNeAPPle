@@ -1,6 +1,6 @@
-"""Noether surrogate trainer for PINNeAPPle.
+"""the imported operator framework surrogate trainer for PINNeAPPle.
 
-``NoetherSurrogateTrainer`` wraps Noether's ``WeightedLossTrainer`` and
+``NoetherSurrogateTrainer`` wraps the imported operator framework's ``WeightedLossTrainer`` and
 exposes it through an interface compatible with PINNeAPPle's training
 conventions:
   - Accepts a ``NoetherUPT`` / ``NoetherABUPT`` (or any ``_NoetherWrapper``)
@@ -8,9 +8,9 @@ conventions:
     that yields ``{field: tensor}`` batches)
   - Returns a ``NoetherTrainResult`` compatible with PINNeAPPle's reporting
 
-For users who want to stay entirely within the Noether/Hydra ecosystem,
+For users who want to stay entirely within the the imported operator framework/Hydra ecosystem,
 ``build_hydra_trainer`` provides a pass-through that delegates everything to
-the native Noether ``HydraRunner``.
+the native the imported operator framework ``HydraRunner``.
 """
 from __future__ import annotations
 

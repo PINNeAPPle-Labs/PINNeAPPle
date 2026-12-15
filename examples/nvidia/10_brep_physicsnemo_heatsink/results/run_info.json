@@ -4,12 +4,12 @@
  "wall_s": 41.174,
  "steps_s": {
   "designs: network + 3-D base solve": 5.631,
-  "train (PhysicsNeMo FullyConnected)": 23.235,
+  "train (the reference operator framework FullyConnected)": 23.235,
   "verify proposals (network + 3-D solve + USD BRep), lightest first": 0.064
  },
  "components": [
   {
-   "component": "NVIDIA USD BRep",
+   "component": "the GPU vendor USD BRep",
    "ran": false,
    "why": "usd-brep is not installed here (CPython 3.12 wheel): the mass is the closed form's, set PINNEAPPLE_BREP_PYTHON to run it",
    "how": ""
@@ -21,7 +21,7 @@
    "how": "341 solves at 24 and 48 in-plane cells"
   },
   {
-   "component": "PhysicsNeMo FullyConnected",
+   "component": "the reference operator framework FullyConnected",
    "ran": true,
    "why": "",
    "how": "15000 steps on CPU"

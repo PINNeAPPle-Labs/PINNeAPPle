@@ -4,7 +4,7 @@
 
   // Same commands a contributor runs on their own machine, so the container cannot drift from CONTRIBUTING.md:
   // `make setup` creates .venv and installs the package with its test extras (issue #50). The CPU wheel of torch
-  // is installed first, because the default one on Linux is the CUDA build and is several GB.
+  // is installed first, because the default one on Linux is the GPU build and is several GB.
   "postCreateCommand": "make setup TORCH_INDEX=https://download.pytorch.org/whl/cpu",
 
   // The fast suite trains small networks and the full suite trains bigger ones; 2 cores and 8 GB runs `make test`

@@ -1,4 +1,4 @@
-"""ANSYS Fluent live-solver coupling: launches a real ``fluent`` batch-mode
+"""ANSYS a commercial CFD solver live-solver coupling: launches a real ``fluent`` batch-mode
 process against a generated journal file and drives an actual solve, then
 hands the result off to the existing ``cfd_formats.fluent_mesh_reader``
 UPD bridge.
@@ -8,23 +8,23 @@ Mirrors ``external_solvers/openfoam/runner.py``'s shape (a frozen
 executable, explicit failure if the executable isn't found) rather than
 inventing a different structure for this second live-solver integration.
 
-Fluent's batch-mode command line (``fluent <precision> -g -i
-<journal>.jou [-t<nprocs>]``) is Fluent's own public, documented launch
+a commercial CFD solver's batch-mode command line (``fluent <precision> -g -i
+<journal>.jou [-t<nprocs>]``) is a commercial CFD solver's own public, documented launch
 syntax -- ``-g`` (no GUI), ``-i <journal>`` (run a journal file
 non-interactively), ``-t<n>`` (processor count) are all in ANSYS's own
-Fluent User's Guide / Text Command List documentation and used throughout
-publicly published Fluent batch-run tutorials and HPC cluster job
+a commercial CFD solver User's Guide / Text Command List documentation and used throughout
+publicly published a commercial CFD solver batch-run tutorials and HPC cluster job
 scripts.
 
 Honesty note
 ------------
-This environment has no licensed ANSYS Fluent installation (``fluent`` is
+This environment has no licensed ANSYS a commercial CFD solver installation (``fluent`` is
 not on PATH here -- confirmed via ``shutil.which`` at import/use time, not
 assumed). This module has therefore only been exercised, and can only be
 tested in this repository, along two paths:
 
   1. Journal-text generation (``journal_builder.build_journal``) --
-     fully real logic, fully testable with no Fluent install.
+     fully real logic, fully testable with no a commercial CFD solver install.
   2. The "executable not found" error path here -- also fully real and
      testable, and it is the actual path a caller hits in this
      environment.
@@ -155,8 +155,8 @@ def run_fluent_case(
     read_error = None
     if success:
         try:
-            # Reuse the existing Fluent-format reader -- do not reimplement
-            # Fluent file parsing here. Fluent case files use the same
+            # Reuse the existing a commercial CFD solver-format reader -- do not reimplement
+            # a commercial CFD solver file parsing here. a commercial CFD solver case files use the same
             # section-numbered TGrid/Gambit grammar as the .msh files that
             # reader targets (see fluent_mesh_reader module docstring),
             # which is why this reuse is valid rather than coincidental --

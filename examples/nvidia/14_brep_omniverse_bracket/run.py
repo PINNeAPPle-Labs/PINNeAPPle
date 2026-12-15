@@ -1,11 +1,11 @@
-"""Exact CAD into Omniverse: an L bracket built in NVIDIA USD BRep goes to OpenUSD twice, as its native B-rep and as
+"""Exact CAD into a simulation platform: an L bracket built in the GPU vendor USD BRep goes to OpenUSD twice, as its native B-rep and as
 a mesh carrying the exact curvature and the wall thickness, and PINNeAPPle checks both before anyone opens them.
 
 The bracket (6 mm 6061-T6 plate, 5 mm inner fillet, two 9 mm bolt holes, a 12 mm hole in the web) is a recipe of
 B-rep operations. USD BRep builds it, gives its exact volume and mass, exports the native B-rep USD
 (``BrepArray`` prims) and tessellates it. PINNeAPPle checks the exact volume against the closed form, measures the
 mesh's chord error and volume error, reads the exact curvature at every mesh vertex (so the radii in the scene are
-the CAD's, not the mesh's), casts rays for the wall thickness, and writes an OpenUSD stage for Omniverse that
+the CAD's, not the mesh's), casts rays for the wall thickness, and writes an OpenUSD stage for a simulation platform that
 references the native B-rep and carries the mesh with those fields and the trust decision.
 
     PINNEAPPLE_BREP_PYTHON=/opt/brep/bin/python python examples/nvidia/14_brep_omniverse_bracket/run.py   # ~15 s

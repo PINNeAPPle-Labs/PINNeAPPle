@@ -1,6 +1,6 @@
 """Optional WorldParticle trajectory interoperability (upstream MIT).
 
-No upstream model code is vendored. The adapter is importable without CUDA,
+No upstream model code is vendored. The adapter is importable without GPU,
 Open3D, FlashAttention or a local WorldParticle checkout.
 """
 from .adapter import (

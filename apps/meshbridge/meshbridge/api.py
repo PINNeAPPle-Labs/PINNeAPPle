@@ -3,7 +3,7 @@ repaired, optionally simplified triangle surface (STL / OBJ / PLY) back.
 
 All the reading, repair and writing is ``pinneapple_simulation.external_solvers.cfd_formats.convert``; this file
 is the HTTP layer. Which outputs a file allows depends on its format (``GET /v1/formats``): CGNS, Exodus II and
-Fluent meshes give points and fields only (their readers return no element connectivity); Abaqus ``.inp``
+a commercial CFD solver meshes give points and fields only (their readers return no element connectivity); Abaqus ``.inp``
 (triangle shells, tetrahedra), STL, OBJ, PLY and STEP (with cadquery) give surfaces.
 
 Run:  uvicorn meshbridge.api:app --port 8141   (from apps/meshbridge)

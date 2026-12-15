@@ -2,7 +2,7 @@
  "schema": "pinneapple.experiment/1",
  "id": "examples/fno_coldplate",
  "title": "Cold plate with the library's FNO",
- "description": "This is the cold plate of `examples/nvidia/07_omniverse_physicsnemo_coldplate`, with the library's own `FNO2d` in place of PhysicsNeMo's FNO. Nothing outside PINNeAPPle is needed. Independent physical-validation controls and a separate multi-seed held-out FNO study are documented in EXTERNAL_VALIDATION.md; they are not yet a certified result.",
+ "description": "This is the cold plate of `examples/nvidia/07_omniverse_physicsnemo_coldplate`, with the library's own `FNO2d` in place of the reference operator framework's FNO. Nothing outside PINNeAPPle is needed. Independent physical-validation controls and a separate multi-seed held-out FNO study are documented in EXTERNAL_VALIDATION.md; they are not yet a certified result.",
  "domain": "heat transfer",
  "methods": [
   "FNO"

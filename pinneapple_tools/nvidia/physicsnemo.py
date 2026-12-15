@@ -1,4 +1,4 @@
-"""Small PhysicsNeMo surrogates for tabular physics (a few inputs -> a few outputs), trained and checked the
+"""Small the reference operator framework surrogates for tabular physics (a few inputs -> a few outputs), trained and checked the
 PINNeAPPle way. Grid operators (FNO, MeshGraphNet) are in :mod:`pinneapple_neural.physicsnemo_bridge`.
 
 ``MLPSurrogate.fit(X, Y, budget)``

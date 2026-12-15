@@ -68,7 +68,7 @@ python -m pinneapple_arena.fieldbench geometry geom/volute_a.dxf --points 128
 ## The architectures
 
 `architectures` lists every row with its **source**: `pinneapple` for the models this repository implements,
-`physicsnemo` for the published architectures bridged from NVIDIA's PhysicsNeMo — used through their class, not
+`physicsnemo` for the published architectures bridged from the GPU vendor's the reference operator framework — used through their class, not
 reimplemented. The table says what each one is for and whether it builds on this machine.
 
 ```
@@ -80,7 +80,7 @@ edgeconv         pinneapple   point      k-NN EdgeConv (Wang 2019)
 crash_solver     pinneapple   hierarchical  per-part attention -> part tokens -> interface messages
 ```
 
-A row that cannot be built — PhysicsNeMo not installed, a width that does not fit — shows up in the result as
+A row that cannot be built — the reference operator framework not installed, a width that does not fit — shows up in the result as
 `unavailable` **with the reason**, and never takes the rest of the table down with it.
 
 ## What the run guarantees
@@ -98,7 +98,7 @@ The numbers of a 12-epoch run on 160 points are not a claim about these architec
 
 - the containers, metrics and the trainer: [pinneapple_arena/fieldbench/](../../pinneapple_arena/fieldbench/);
 - the description and the readers: [dataset.py](../../pinneapple_arena/fieldbench/dataset.py);
-- the architecture table and the PhysicsNeMo bridge: [library.py](../../pinneapple_arena/fieldbench/library.py),
+- the architecture table and the the reference operator framework bridge: [library.py](../../pinneapple_arena/fieldbench/library.py),
   [external.py](../../pinneapple_arena/fieldbench/external.py);
 - the experiment and the report: [experiment.py](../../pinneapple_arena/fieldbench/experiment.py);
 - the guide: [Bringing your own simulations](../../docs/guides/open_surrogate_experiments.md).

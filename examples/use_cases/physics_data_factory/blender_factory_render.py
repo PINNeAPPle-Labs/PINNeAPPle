@@ -38,7 +38,7 @@ Scene — Industrial pump station with Cycles path-tracing:
 
   Render settings
     Cycles with path tracing
-    Denoiser: Intel Open Image Denoise (OIDN) / NVIDIA Optix if GPU
+    Denoiser: an image denoiser / the GPU vendor Optix if GPU
     Samples: 256 (CPU) or 512 (GPU)
     Resolution: 1920x1080
     Color management: Filmic, High Contrast

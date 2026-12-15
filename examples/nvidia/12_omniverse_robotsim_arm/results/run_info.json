@@ -9,15 +9,15 @@
  },
  "components": [
   {
-   "component": "NVIDIA Newton (robot sim) from USD",
+   "component": "the GPU vendor Newton (robot sim) from USD",
    "ran": true,
    "why": "",
    "how": ""
   },
   {
-   "component": "Omniverse Kit RTX / Isaac Sim replay",
+   "component": "a simulation platform Kit RTX / a robotics simulator replay",
    "ran": false,
-   "why": "need Omniverse / Isaac Sim and an RTX GPU",
+   "why": "need a simulation platform / a robotics simulator and an RTX GPU",
    "how": ""
   }
  ],

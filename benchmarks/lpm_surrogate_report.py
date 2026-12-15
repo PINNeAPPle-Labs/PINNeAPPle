@@ -1,4 +1,4 @@
-"""O documento dos modelos substitutos: os oito casos, o solver de cada um e o benchmarking da Luminary.
+"""O documento dos modelos substitutos: os oito casos, o solver de cada um e o benchmarking da a commercial physics-AI platform.
 
 A regra de produto que este documento segue está no código: **se o campo cabe numa fórmula, não é caso de uso de
 surrogate**. Sobram oito famílias em que o campo custa minutos — ou já custou, numa campanha publicada — e é nessas
@@ -28,7 +28,7 @@ from matplotlib.backends.backend_pdf import PdfPages  # noqa: E402
 from benchmarks.lpm_pdf import BLUE, GREY, INK, Sheet, pipeline_diagram
 from benchmarks.lpm_shift_wing import ROW_FILE
 
-#: as famílias do documento são as que são o mesmo caso de uso de um modelo da Luminary — a lista vive no módulo da
+#: as famílias do documento são as que são o mesmo caso de uso de um modelo da a commercial physics-AI platform — a lista vive no módulo da
 #: biblioteca, para o PDF, a fila e a campanha não divergirem
 from pinneapple_neural.lpm_surrogates import SURROGATE_FAMILIES, coverage  # noqa: E402
 

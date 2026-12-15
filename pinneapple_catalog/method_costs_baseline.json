@@ -2101,7 +2101,7 @@
     },
     "S47": {
       "blocker": "needs_cuda",
-      "reason": "NVIDIA Newton needs the Warp stack and a GPU",
+      "reason": "the GPU vendor Newton needs the Warp stack and a GPU",
       "status": "unmeasured"
     },
     "S48": {
@@ -2111,7 +2111,7 @@
     },
     "S49": {
       "blocker": "needs_cuda",
-      "reason": "PICT needs CUDA",
+      "reason": "PICT needs GPU",
       "status": "unmeasured"
     },
     "S5": {
@@ -2121,7 +2121,7 @@
     },
     "S50": {
       "blocker": "needs_cuda",
-      "reason": "NVIDIA Warp kernels need the warp package and a GPU",
+      "reason": "the GPU vendor Warp kernels need the warp package and a GPU",
       "status": "unmeasured"
     },
     "S6": {
@@ -2343,7 +2343,7 @@
     },
     "T16": {
       "blocker": "needs_input",
-      "reason": "the Noether trainer needs a symmetry declaration and the residual it is applied to",
+      "reason": "the the imported operator framework trainer needs a symmetry declaration and the residual it is applied to",
       "status": "unmeasured"
     },
     "T17": {

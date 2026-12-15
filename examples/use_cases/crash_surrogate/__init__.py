@@ -1,1 +1,1 @@
-"""SHIFT-Crash Inspired — Full-Vehicle Crashworthiness Physics AI Example."""
+"""a commercial surrogate Inspired — Full-Vehicle Crashworthiness Physics AI Example."""

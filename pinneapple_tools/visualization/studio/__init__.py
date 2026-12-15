@@ -2,7 +2,7 @@
 
     import pinneapple as pp
     sc = pp.viz.Scene.from_file("result.frd")          # or an STL, an OpenFOAM case, arrays, a CFD result
-    sc.save("result.glb")                               # glTF with the fields, also .usda (Omniverse) and .stl
+    sc.save("result.glb")                               # glTF with the fields, also .usda (a simulation platform) and .stl
     pp.viz.render(sc, "stress.jpg", field="STRESS")     # Blender Cycles, jet colour scale, colour bar
     pp.viz.render_headless(sc, "stress.png", field="STRESS")   # same, through the Blender binary (no bpy needed)
     pp.viz.export_unreal(sc, "ue/out", field="STRESS")  # folder Unreal imports: glb with the field in COLOR_0 + camera

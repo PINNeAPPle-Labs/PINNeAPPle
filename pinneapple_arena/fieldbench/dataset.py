@@ -11,7 +11,7 @@ So a dataset is a directory and one ``dataset.json``:
     {
       "schema": "pinneapple-open-dataset-v1",
       "name": "centrifugal-pump-2d",
-      "description": "1450 and 3500 rpm, five volutes, Q swept at each — steady RANS, 2-D, COMSOL export",
+      "description": "1450 and 3500 rpm, five volutes, Q swept at each — steady RANS, 2-D, a commercial multiphysics platform export",
       "format": "npz",
       "coordinates": "xy",
       "time": null,

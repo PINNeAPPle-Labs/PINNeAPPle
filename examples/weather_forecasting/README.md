@@ -132,7 +132,7 @@ intensity error by lead, with the horizons marked).
 ## Data and attribution
 
 ERA5 reanalysis (Hersbach et al., 2020) from the Copernicus Climate Change Service (C3S), read through WeatherBench2
-(Rasp et al., 2024) and the ARCO-ERA5 bucket of Google Research. Contains modified Copernicus Climate Change Service
+(Rasp et al., 2024) and the ARCO-ERA5 bucket of an external provider Research. Contains modified Copernicus Climate Change Service
 information; neither the European Commission nor ECMWF is responsible for any use of it. The published forecasts
 (IFS HRES, Pangu-Weather, Keisler, NeuralGCM) are read from WeatherBench2; only their scores are stored here.
 Coastlines: Natural Earth (public domain).

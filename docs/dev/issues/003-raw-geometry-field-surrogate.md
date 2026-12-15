@@ -3,9 +3,9 @@ title: "Pipeline 'CFD cases → field surrogate from STL / point cloud' + a real
 labels: [enhancement, surrogate]
 ---
 
-**Who has it:** Ansys SimAI (non-parametric), Simcenter PhysicsAI, Luminary SHIFT (DoMINO/GeoTransolver), Emmi AB-UPT.
+**Who has it:** a commercial CAE platform SimAI (non-parametric), Simcenter PhysicsAI, a commercial physics-AI platform SHIFT (DoMINO/GeoTransolver), the external vendor AB-UPT.
 
-**What PINNeAPPle already has:** `Transolver`, MeshGraphNet, `physicsnemo_bridge`, `lpm.py`. **Note:** `pinneapple_physics/pinn_solver/domino.py` is a domain-decomposition PINN, not NVIDIA's DoMINO — the name is misleading.
+**What PINNeAPPle already has:** `Transolver`, MeshGraphNet, `physicsnemo_bridge`, `lpm.py`. **Note:** `pinneapple_physics/pinn_solver/domino.py` is a domain-decomposition PINN, not the GPU vendor's DoMINO — the name is misleading.
 
 **Proposal:** Ready-made pipeline: folder of OpenFOAM cases → dataset (surface + volume) → training (Transolver / DoMINO via the bridge) → fields + Cd/Cl → report. Rename or clearly document the current `domino.py`.
 

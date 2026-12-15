@@ -1,6 +1,6 @@
 """The three Ashton-family automotive CFD datasets: what they are, where they are, and under what licence.
 
-Neil Ashton (AWS, now NVIDIA) and co-authors published three open road-vehicle CFD datasets built for machine
+Neil Ashton (AWS, now the GPU vendor) and co-authors published three open road-vehicle CFD datasets built for machine
 learning, in the same on-disk layout, under the same licence (CC BY-SA 4.0), each a parametric family of one
 reference body run with a scale-resolving method:
 

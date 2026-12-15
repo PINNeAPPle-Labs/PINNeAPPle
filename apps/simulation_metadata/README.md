@@ -10,7 +10,7 @@ dozen text formats. This service reads them (it never runs them) and returns one
 |---|---|
 | OpenFOAM case (zip, or loose files): `controlDict`, `fvSchemes`, `fvSolution`, `blockMeshDict`, `constant/*Properties`, `polyMesh/{owner,boundary,points}`, `0/*`, solver / blockMesh / checkMesh logs, `postProcessing` monitors | application and version, steady / transient, physics, turbulence model, pressure-velocity algorithm, cells / faces / points, patches, bounding box, mesh quality, Δt and Courant limit, every BC on every patch, viscosity, inlet velocity, an indicative Reynolds number, schemes, linear solvers, relaxation, residual history |
 | CalculiX / Abaqus `.inp` (with `*INCLUDE`), `.sta`, `.cvg`, `.dat`, solver output | procedure per step, NLGEOM, nodes / elements / element types, sets, materials, supports, loads, increments and Newton iterations, printed results |
-| Residual history table (SU2 `history.csv`, Fluent / STAR-CCM+ exports) | convergence verdict and monitors |
+| Residual history table (SU2 `history.csv`, a commercial CFD solver / a commercial CFD platform exports) | convergence verdict and monitors |
 
 **Convergence verdict:** `converged`, `still_falling` (with an estimate of the extra iterations needed), `stalled`, `diverged`,
 `crashed`, `completed` (transient, with Courant and continuity notes), `failed` (FEA), `incomplete`. Every verdict lists its

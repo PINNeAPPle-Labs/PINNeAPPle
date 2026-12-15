@@ -1,7 +1,7 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/14_brep_omniverse_bracket",
- "title": "L bracket: USD BRep geometry to Omniverse with exact curvature and wall thickness",
+ "title": "L bracket: USD BRep geometry to a simulation platform with exact curvature and wall thickness",
  "description": "",
  "domain": "geometry",
  "methods": [
@@ -161,7 +161,7 @@
    "kind": "sanity"
   },
   {
-   "name": "Omniverse stage valid (with the B-rep referenced)",
+   "name": "a simulation platform stage valid (with the B-rep referenced)",
    "passed": true,
    "value": null,
    "reference": null,

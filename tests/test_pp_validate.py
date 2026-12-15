@@ -103,7 +103,7 @@ def test_decisions_match_the_underlying_checks_run_by_hand(darcy_case):
 
 def test_out_of_range_query_fails_without_ground_truth(darcy_case):
     m, path, data, _ = darcy_case
-    shifted, _ = darcy(4, 7701, high=20.0, low=1.0)               # the PhysicsNeMo contrast shift
+    shifted, _ = darcy(4, 7701, high=20.0, low=1.0)               # the the reference operator framework contrast shift
     for model in (m, path):
         rep = validate(model, "darcy_2d", data={"train": data["train"]}, query=shifted, level="quick")
         assert rep.decision == "fail"

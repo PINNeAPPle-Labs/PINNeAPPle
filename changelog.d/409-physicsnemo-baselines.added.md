@@ -1,4 +1,4 @@
-- `pinneapple_data.ashton.physicsnemo_models` (#409): DoMINO from the installed PhysicsNeMo (2.2.2) as a baseline
+- `pinneapple_data.ashton.physicsnemo_models` (#409): DoMINO from the installed the reference operator framework (2.2.2) as a baseline
   member of the Ashton fixture — the same `Case` objects, the same metrics, the same `benchmark_table` the library's own
   models report into, with the training budget carried in `model_name` so a comparison against it is a comparison.
   `x_meshgraphnet_availability()` and `require_x_meshgraphnet()` fail cleanly naming `torch-geometric` and `torch-scatter`

@@ -1,7 +1,7 @@
-# PhysicsNeMo trains, PINNeAPPle says when to trust
+# the reference operator framework trains, PINNeAPPle says when to trust
 
-PhysicsNeMo trains the models. PINNeAPPle checks whether their predictions can be trusted, without the reference
-solution. The two complement each other: nothing below retrains or replaces a PhysicsNeMo model. The example is
+the reference operator framework trains the models. PINNeAPPle checks whether their predictions can be trusted, without the reference
+solution. The two complement each other: nothing below retrains or replaces a the reference operator framework model. The example is
 [`examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks`](../../examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks/README.md).
 
 ![Reference, FNO and MeshGraphNet predictions with their PDE residual maps and trust verdicts, for the test set and two shifted regimes](../assets/physicsnemo_trust/physicsnemo_darcy_trust.png)
@@ -53,7 +53,7 @@ The badges under each prediction say which use it can serve (`use_verdicts`, lim
 |---|---|
 | Problem | `-div(a grad u) = 1` on the unit square, `u = 0` on the boundary, `a ∈ {3, 12}` (Li et al. 2021) |
 | Data | zoo dataset `darcy_2d_li2021`: 1000 train / 200 test pairs on 128 × 128 cells, each solved on 512² and averaged |
-| Models | PhysicsNeMo 2.2.2 `FNO` (4 layers, 12 modes, width 32, 2.37 M parameters) and `MeshGraphNet` on the 128 × 128 grid graph (15 message-passing steps, hidden 32, 0.15 M parameters; PyTorch Geometric) |
+| Models | the reference operator framework 2.2.2 `FNO` (4 layers, 12 modes, width 32, 2.37 M parameters) and `MeshGraphNet` on the 128 × 128 grid graph (15 message-passing steps, hidden 32, 0.15 M parameters; PyTorch Geometric) |
 | Budget | `ComputeBudget(wall_s=3600)` each, 4 CPU threads (Xeon 2.8 GHz), Adam, cosine learning rate, relative L2 loss |
 | Training reached | FNO 5144 steps = 41 epochs (train loss 0.012); MeshGraphNet 1828 steps = 3.7 epochs (train loss 0.15) |
 | Regimes | test split (100 samples for calibration, 100 for evaluation); **contrast** `a ∈ {1, 20}`; **length scale** 3× shorter (`tau = 9`), 100 samples each, solved with the same reference solver (`operator_datasets.darcy_set`) |
@@ -164,13 +164,13 @@ The `darcy-trust` job of `.github/workflows/physics-check.yml` runs the action o
 With the default tolerances (the fixed limits) every prediction of both models fails PC101 and PC301, as in the
 table above.
 
-## Checking data, not only models: PhysicsNeMo's `Darcy2D` datapipe
+## Checking data, not only models: the reference operator framework's `Darcy2D` datapipe
 
 The same kind of checks can run on training data before anyone trains on them. Two open issues on that datapipe are
-already acknowledged by NVIDIA, with a fix under review in
-[NVIDIA/physicsnemo#2048](https://github.com/NVIDIA/physicsnemo/pull/2048):
-[#2036](https://github.com/NVIDIA/physicsnemo/issues/2036) (the Jacobi kernel divides `grad k · grad u` by `2 dx`
-instead of `4 dx²`) and [#2035](https://github.com/NVIDIA/physicsnemo/issues/2035) (the Fourier coefficients of a
+already acknowledged by the GPU vendor, with a fix under review in
+[the GPU vendor/physicsnemo#2048](https://github.com/the GPU vendor/physicsnemo/pull/2048):
+[#2036](https://github.com/the GPU vendor/physicsnemo/issues/2036) (the Jacobi kernel divides `grad k · grad u` by `2 dx`
+instead of `4 dx²`) and [#2035](https://github.com/the GPU vendor/physicsnemo/issues/2035) (the Fourier coefficients of a
 permeability sample share one random value). The installed version, `nvidia-physicsnemo` 2.2.2, still has the
 `2 dx` denominator, so it does not include that fix.
 
@@ -211,13 +211,13 @@ the use needs, and the kind of evidence. The input check is a precondition of ev
 notes, and the figure above is embedded in the PDF. For the FNO:
 
 ```text
-Scope of use -- PhysicsNeMo FNO, test set
+Scope of use -- the reference operator framework FNO, test set
   use for: interior field; not for: walls and fluxes; preconditions met
   - [USABLE] interior field (99 % of samples): median interior 2.3 % (limit 5 %) [estimated]
   - [NOT USABLE] walls and fluxes (0 % of samples): median wall 31.9 % (limit 5 %), median flux 13.3 % (limit 2 %) [estimated]
   - [MET] inputs (95 % of samples): 95 % of samples OK [input check]
-  note: PhysicsNeMo FNO, contrast a in {1, 20}: not for: interior field, walls and fluxes; precondition not met: inputs
-  note: PhysicsNeMo FNO, 3x shorter length scale (tau 9): use for: interior field; not for: walls and fluxes; precondition not met: inputs
+  note: the reference operator framework FNO, contrast a in {1, 20}: not for: interior field, walls and fluxes; precondition not met: inputs
+  note: the reference operator framework FNO, 3x shorter length scale (tau 9): use for: interior field; not for: walls and fluxes; precondition not met: inputs
 ```
 
 The MeshGraphNet record reads "not for: interior field, walls and fluxes; preconditions met". The use verdicts are
@@ -227,7 +227,7 @@ in the reasoning line (both models REJECT `fields` and `fluxes` on the test set)
 ## Limits
 
 - One problem (2-D Darcy, constant source) and one seed per model. The MeshGraphNet configuration was reduced to
-  fit a CPU budget; at PhysicsNeMo's default width (128) one hour on this CPU gives under one epoch.
+  fit a CPU budget; at the reference operator framework's default width (128) one hour on this CPU gives under one epoch.
 - The bounds are about the discrete 128² problem; the dataset's own averaging leaves a floor (energy bound 0.02 to
   0.09). The certified L2 bound is loose (about 30× the true error for the FNO), so the `fields` profile is strict.
 - The drift limits come from 100 calibration inputs; the length-scale result sits at their edge.

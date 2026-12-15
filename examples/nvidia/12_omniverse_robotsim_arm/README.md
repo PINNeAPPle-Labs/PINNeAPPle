@@ -1,12 +1,12 @@
-# 12 One scene for Omniverse and the robot sim: PINNeAPPle + Omniverse + PINNeAPPle Robot Sim
+# 12 One scene for a simulation platform and the robot sim: PINNeAPPle + a simulation platform + PINNeAPPle Robot Sim
 
 **What.** The arm of example 03, authored once as an OpenUSD stage with `UsdPhysics` (rigid bodies with mass,
 centre of mass and inertia, revolute joints with effort drives, articulation root, physics scene), simulated by the
-robot sim (NVIDIA Newton) *from that file*, and written back to OpenUSD as a timeline: every link's pose per frame,
+robot sim (the GPU vendor Newton) *from that file*, and written back to OpenUSD as a timeline: every link's pose per frame,
 coloured by the link stress PINNeAPPle computes from the joint-torque sensors.
 
-**Why.** A scene shown in Omniverse is only worth as much as its agreement with what was simulated. Here the file
-Omniverse opens is the file Newton ran, and PINNeAPPle checks both ends: the physics stage (parser, validators,
+**Why.** A scene shown in a simulation platform is only worth as much as its agreement with what was simulated. Here the file
+a simulation platform opens is the file Newton ran, and PINNeAPPle checks both ends: the physics stage (parser, validators,
 masses), the simulation (same motion from USD and from URDF, energy balance), and the stresses on the animation.
 
 | Step | Who | Ran here |
@@ -14,7 +14,7 @@ masses), the simulation (same motion from USD and from URDF, energy balance), an
 | arm masses and inertias, planned motion, feedforward, stress checks | PINNeAPPle | yes |
 | UsdPhysics stage, parser + 30 validators; animated timeline stage, read-back GIF | OpenUSD (`usd-core`) | yes |
 | simulation from the `.usda` (Newton `add_usd`) and from the URDF | Robot Sim (Newton 1.7) | yes |
-| RTX render in Omniverse Kit (`results/kit_render.py`), Isaac Sim replay (`results/isaac_replay.py`) | Omniverse / Isaac Sim | **no** (need an RTX GPU) |
+| RTX render in a simulation platform Kit (`results/kit_render.py`), a robotics simulator replay (`results/isaac_replay.py`) | a simulation platform / a robotics simulator | **no** (need an RTX GPU) |
 
 ```bash
 pip install newton newton-usd-schemas usd-core

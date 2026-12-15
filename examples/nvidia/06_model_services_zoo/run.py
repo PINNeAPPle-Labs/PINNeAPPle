@@ -1,4 +1,4 @@
-"""PINNeAPPle Model Services: zoo surrogates served like NVIDIA NIM microservices, every answer with its trust report.
+"""PINNeAPPle Model Services: zoo surrogates served like the GPU vendor NIM microservices, every answer with its trust report.
 
 The server (``pinneapple_tools.model_services``, standard library only) exposes the PINNeAPPle zoo, a physics-check
 service and the intent extractor on NIM's routes (``/v1/health/ready``, ``/v1/models``, ``/v1/infer``,
@@ -6,7 +6,7 @@ service and the intent extractor on NIM's routes (``/v1/health/ready``, ``/v1/mo
 on OpenFOAM RANS) across an angle sweep that leaves the validity range on purpose, and the heat-sink surrogate. Each
 response carries ``pp.zoo.validate``'s trust report for that query: the card's metrics reproduced, the physics checks
 (lift slope against thin-airfoil theory, monotonic lift below stall, symmetric-airfoil zero lift) and whether the
-query is inside the validity range. The same client class talks to NVIDIA NIM (build.nvidia.com) with an API key.
+query is inside the validity range. The same client class talks to the GPU vendor NIM (build.nvidia.com) with an API key.
 
     python examples/nvidia/06_model_services_zoo/run.py           # ~20 s, no GPU, no key
 """

@@ -1,4 +1,4 @@
-- `docs/strategy/LUMINARY_PIPELINE_VS_OURS.md`: the Luminary Cloud pipeline for their Large Physics Models, read from
+- `docs/strategy/LUMINARY_PIPELINE_VS_OURS.md`: the a commercial physics-AI platform pipeline for their Large Physics Models, read from
   their five technical posts, next to ours stage by stage and with file-and-line references, and the differences grouped
   by nature — data scale (400–900 geometries against 700–5 000 high-fidelity simulations), where the data comes from
   (their own GPU solver and parametric CAD against our analytic/FEM/VLM references), architecture, transfer learning

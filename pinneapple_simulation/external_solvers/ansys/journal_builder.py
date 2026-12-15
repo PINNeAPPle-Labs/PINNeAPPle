@@ -1,6 +1,6 @@
-"""ANSYS Fluent batch-mode journal (``.jou``) generation.
+"""ANSYS a commercial CFD solver batch-mode journal (``.jou``) generation.
 
-Fluent has no Python/REST scripting surface used here -- like every other
+a commercial CFD solver has no Python/REST scripting surface used here -- like every other
 "drive a real external solver" integration in this repository
 (``external_solvers/openfoam/runner.py`` shells out to real OpenFOAM
 executables), the only way to actually run it non-interactively is its
@@ -8,17 +8,17 @@ documented Text User Interface (TUI), invoked in batch mode with a journal
 file of TUI commands (``fluent 3ddp -g -i run.jou``). The TUI command set
 used below (``/file/read-case``, ``/solve/initialize/initialize-flow``,
 ``/solve/iterate``, ``/solve/dual-time-iterate``,
-``/file/write-case-data``, ``/file/binary-files``, ``exit``) is Fluent's
+``/file/write-case-data``, ``/file/binary-files``, ``exit``) is a commercial CFD solver's
 own public, documented command-line interface -- the same commands that
-appear throughout ANSYS's own Fluent Text Command List documentation and
-in essentially every publicly published Fluent journal-file tutorial. This
+appear throughout ANSYS's own a commercial CFD solver Text Command List documentation and
+in essentially every publicly published a commercial CFD solver journal-file tutorial. This
 is knowledge of a standard tool's documented CLI (like knowing ``git
 commit -m``), not anything reverse-engineered or proprietary.
 
 Confidence level, command by command
 -------------------------------------
 High confidence (these are the commands used by virtually every public
-Fluent journal example and have been stable across Fluent versions for
+a commercial CFD solver journal example and have been stable across a commercial CFD solver versions for
 decades):
   - ``/file/read-case <path>``
   - ``/file/binary-files no`` (ASCII/text I/O toggle)
@@ -42,7 +42,7 @@ exact prompt sequencing than the commands above):
     <value> quit`` -- this "set" shorthand (zone list, empty parens for
     "no additional zones", field keyword, "no" to skip profile/expression
     input, a literal value, ``quit`` to close the per-zone menu) is the
-    idiom used in numerous public Fluent journal tutorials for setting a
+    idiom used in numerous public a commercial CFD solver journal tutorials for setting a
     single scalar BC value without walking the full interactive panel.
     Deliberately limited to exactly two BC kinds for this reason -- see
     below.
@@ -55,15 +55,15 @@ sure of):
     temperature/heat-flux, turbulence intensity/length-scale, species
     fractions, multiphase BCs). These involve longer, model-dependent
     prompt sequences this module cannot generate reliably without a real
-    Fluent session to verify against.
+    a commercial CFD solver session to verify against.
   - Turbulence/physics model selection (``/define/models/...``) -- the
     input case file is assumed to already have the desired model set up.
   - Mesh quality/adaption commands.
-  - Parallel partitioning TUI commands (processor count is a Fluent
+  - Parallel partitioning TUI commands (processor count is a a commercial CFD solver
     *launch* flag, ``-t<n>``, handled by ``ansys.runner``, not a journal
     command).
 
-None of this has been exercised against a real Fluent installation (see
+None of this has been exercised against a real a commercial CFD solver installation (see
 ``ansys/runner.py`` and ``tests/test_ansys_fluent_runner.py`` for why:
 this environment has no licensed ``fluent`` binary). Only the generated
 journal *text* is tested here, against the documented command syntax
@@ -113,13 +113,13 @@ class FluentCaseConfig:
     # fixed, laminar-flow 4-equation set (continuity + 3 velocity
     # components). This is a narrow, explicit simplification -- a case
     # with energy/turbulence/species active has more residuals than this
-    # covers, and Fluent's actual prompt count/order for those depends on
+    # covers, and a commercial CFD solver's actual prompt count/order for those depends on
     # which models are active (see module docstring "medium confidence").
     # Leave as None (the default) for any non-trivial physics case.
     residual_convergence: float | None = None
 
     # Our downstream reader (cfd_formats.fluent_mesh_reader) only supports
-    # ASCII-encoded Fluent files, so by default we force ASCII output via
+    # ASCII-encoded a commercial CFD solver files, so by default we force ASCII output via
     # "/file/binary-files no" before writing. Only set this False if you
     # will read the output some other way.
     write_ascii: bool = True

@@ -133,6 +133,6 @@ superellipse set the descriptor guardrail is marginally ahead (AUC 1.0000 agains
   represented. Because both sets saturate, the AUCs are an upper bound on what either score would show at a
   realistic distance.
 * **The 3-D half of the issue was not attempted.** It needs a shape dataset and GPU training, and this machine
-  has no CUDA. Only the 2-D `car2d` half is measured.
+  has no GPU. Only the 2-D `car2d` half is measured.
 * **The 0.1-length prism thickness is a modelling choice.** It is identical for every body of both families, so
   it cannot separate them, but the descriptor guardrail's absolute p-values do depend on it.

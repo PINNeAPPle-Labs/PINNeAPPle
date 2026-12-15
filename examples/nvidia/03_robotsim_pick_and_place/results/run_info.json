@@ -9,15 +9,15 @@
  },
  "components": [
   {
-   "component": "NVIDIA Newton (robot sim)",
+   "component": "the GPU vendor Newton (robot sim)",
    "ran": true,
    "why": "",
    "how": "newton 1.7.0, CPU"
   },
   {
-   "component": "Isaac Sim backend",
+   "component": "a robotics simulator backend",
    "ran": false,
-   "why": "needs Isaac Sim and an RTX GPU",
+   "why": "needs a robotics simulator and an RTX GPU",
    "how": ""
   }
  ],

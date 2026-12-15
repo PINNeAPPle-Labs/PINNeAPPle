@@ -2,7 +2,7 @@
 
 A solver whose posterior *mean* is right can still have the wrong posterior: too narrow (the
 classic MC-dropout failure), too wide, or with the wrong spatial texture. PosteriorBench
-(neuraloperator/PosteriorBench, MIT; Wang et al., "PosteriorBench: From Point Estimates to
+(a reference operator library/PosteriorBench, MIT; Wang et al., "PosteriorBench: From Point Estimates to
 Posterior Matching in Evaluating Generative Inverse Solvers", NeurIPS 2026, arXiv:2609.20794)
 compares predicted and reference posterior *ensembles* of 2D fields with:
 

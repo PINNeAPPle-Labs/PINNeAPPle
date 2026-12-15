@@ -10,7 +10,7 @@ Model faults (#697): ``bias``, ``scale``, ``noise`` (high frequency), ``smoothin
 (trained on an older physics configuration, as in the rover zoo v1.0 case).
 
 Data faults: ``coefficient_drift`` (a discretisation coefficient off by a constant factor, modelled on the Darcy2D
-datapipe report NVIDIA/physicsnemo#2036), ``duplicates`` and ``low_diversity`` (NVIDIA/physicsnemo#2035),
+datapipe report the GPU vendor/physicsnemo#2036), ``duplicates`` and ``low_diversity`` (the GPU vendor/physicsnemo#2035),
 ``leakage`` (test samples copied from training), ``unit_mixup`` (outputs in mm instead of m), ``swapped_channels``.
 
 Each fault has a ladder of magnitudes and a ``documented`` magnitude: the one the detection matrix promises to catch

@@ -63,7 +63,7 @@ def _set_input(node, names, value) -> bool:
     return False
 
 
-#: Cycles GPU backends, in the order ``device="auto"`` tries them: Metal (Apple), OptiX and CUDA (NVIDIA),
+#: Cycles GPU backends, in the order ``device="auto"`` tries them: Metal (Apple), the ray-tracing backend and GPU (the GPU vendor),
 #: HIP (AMD), oneAPI (Intel)
 DEVICE_BACKENDS = ("metal", "optix", "cuda", "hip", "oneapi")
 

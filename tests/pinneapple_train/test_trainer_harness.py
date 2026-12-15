@@ -4,7 +4,7 @@ The three things this file holds in place were three different kinds of absence:
 
 * **gradient accumulation** existed only in two parallel trainers (``GradAccumTrainer``, ``DDPPINNTrainer``) that
   lose checkpoints, early stopping and the RNG, so "train properly" and "have a large effective batch" were a choice;
-* **mixed precision** existed only on CUDA, through an API torch has deprecated, and the only test asserted that it
+* **mixed precision** existed only on GPU, through an API torch has deprecated, and the only test asserted that it
   stays *off* on CPU;
 * **the normalizer** had a field in ``Checkpoint`` that nothing ever filled, so a model reloaded elsewhere normalized
   its inputs differently and the weights could not tell.

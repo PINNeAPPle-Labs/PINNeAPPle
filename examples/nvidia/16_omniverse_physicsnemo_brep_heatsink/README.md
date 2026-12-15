@@ -1,4 +1,4 @@
-# 16 Verified heat sink in Omniverse: PINNeAPPle + NVIDIA USD BRep + PhysicsNeMo + Omniverse
+# 16 Verified heat sink in a simulation platform: PINNeAPPle + the GPU vendor USD BRep + the reference operator framework + a simulation platform
 
 **What.** The design loop of example 10, shorter (60 training designs), proposes the lightest heat sink; PINNeAPPle
 verifies it; the accepted design is tessellated by USD BRep and every vertex gets the temperature of the model that
@@ -12,9 +12,9 @@ USD reproduces the rating (its fin average equals the fin efficiency, its root a
 |---|---|---|
 | exact solids, tessellation of the accepted design, native B-rep USD | USD BRep 1.0.1 | yes |
 | closed-form rating, verification, temperature field, field-consistency checks | PINNeAPPle | yes |
-| surrogate and search | PhysicsNeMo 2.2.2 (CPU) | yes |
+| surrogate and search | the reference operator framework 2.2.2 (CPU) | yes |
 | OpenUSD stage, validation, read-back preview | OpenUSD (`usd-core`) | yes |
-| RTX render in Omniverse Kit (`results/kit_render.py`) | Omniverse | **no** (needs an RTX GPU) |
+| RTX render in a simulation platform Kit (`results/kit_render.py`) | a simulation platform | **no** (needs an RTX GPU) |
 
 ```bash
 PINNEAPPLE_BREP_PYTHON=/opt/brep/bin/python python examples/nvidia/16_omniverse_physicsnemo_brep_heatsink/run.py   # ~1 min

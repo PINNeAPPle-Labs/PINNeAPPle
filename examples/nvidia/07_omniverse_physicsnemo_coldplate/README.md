@@ -24,12 +24,12 @@ takes that to 1.1 %. The error is visible because PINNeAPPle measures it, not be
 | Step | Who | Ran here |
 |---|---|---|
 | 250 designs (channel count, slot width, flow, film coefficient), each solved coupled | PINNeAPPle | yes |
-| FNO (2.4 M parameters) on (conductance, coupling, source) -> temperature field | PhysicsNeMo 2.2.2 | yes (CPU) |
-| FullyConnected on the design variables -> hot spot, dp, pumping power | PhysicsNeMo 2.2.2 | yes (CPU) |
+| FNO (2.4 M parameters) on (conductance, coupling, source) -> temperature field | the reference operator framework 2.2.2 | yes (CPU) |
+| FullyConnected on the design variables -> hot spot, dp, pumping power | the reference operator framework 2.2.2 | yes (CPU) |
 | certified residual bounds for the reacting operator, conjugate energy balance, maximum principle, reference, envelope | PINNeAPPle | yes |
 | Monte-Carlo of the plant (flow, film coefficient, duty) on two designs | PINNeAPPle | yes |
 | OpenUSD stage: temperature, conductance, coupling, reference and estimated error as primvars, trust on the prim | OpenUSD (`usd-core`) | yes, validated with `pxr.UsdValidation` |
-| RTX render in Omniverse Kit / USD Composer | Omniverse | **no** (needs Omniverse and an RTX GPU): `results/kit_render.py` |
+| RTX render in a simulation platform Kit / USD Composer | a simulation platform | **no** (needs a simulation platform and an RTX GPU): `results/kit_render.py` |
 
 ```bash
 pip install nvidia-physicsnemo usd-core
@@ -39,7 +39,7 @@ python examples/nvidia/07_omniverse_physicsnemo_coldplate/run.py --smoke   # sec
 
 Two thirds of that is the FNO: 2400 steps of a three-channel operator at 32 x 32 on the CPU.
 
-## Results (this run: macOS arm64, 10 CPU cores, no GPU, PhysicsNeMo 2.2.2, torch 2.15.0, usd-core 26.11)
+## Results (this run: macOS arm64, 10 CPU cores, no GPU, the reference operator framework 2.2.2, torch 2.15.0, usd-core 26.11)
 
 - Every one of the 250 coupled solves closes its energy balance to 1e-14 (heat to the coolant + heat to the walls =
   chip power). The guard ring around the plate keeps the outer walls adiabatic: the rim takes 0.2 % of the power,

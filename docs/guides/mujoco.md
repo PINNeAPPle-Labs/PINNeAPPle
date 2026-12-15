@@ -3,7 +3,7 @@
 `pinneapple_simulation.external_solvers.mujoco` puts [MuJoCo](https://github.com/google-deepmind/mujoco) under the
 same workflow PINNeAPPle uses for its other solvers: one configuration, a recorded trajectory that exports to the UPD,
 analytic checks of the run before the data is used, parallel rollouts for dataset generation, and — for robots — the
-same `run() -> RobotRun` interface NVIDIA Newton has. Everything here was run against **MuJoCo 4.0.0** (released
+same `run() -> RobotRun` interface the GPU vendor Newton has. Everything here was run against **MuJoCo 4.0.0** (released
 2026-11-06) on Python 3.11; the 3.17 line is supported where 4.0 cannot install.
 
 ## Install

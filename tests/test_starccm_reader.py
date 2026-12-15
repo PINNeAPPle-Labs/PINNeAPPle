@@ -4,10 +4,10 @@ Two paths are exercised:
 
 1. The plain-text table/CSV parser (:func:`read_starccm_table` /
    :func:`starccm_table_to_upd`), against a small, hand-constructed
-   synthetic fixture built inline below in STAR-CCM+'s documented
+   synthetic fixture built inline below in a commercial CFD platform's documented
    ``Plot > Export`` / ``Table > Export`` layout (quoted header row with
    unit suffixes, comma-delimited data rows). This is **not** a captured
-   real STAR-CCM+ file -- none was available in this environment -- it is
+   real a commercial CFD platform file -- none was available in this environment -- it is
    a correctly-formatted synthetic fixture matching the documented export
    layout, same caveat as this module's own docstring states.
 
@@ -41,7 +41,7 @@ FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures", "cfd_formats")
 # 1. Plain-text table/CSV export path
 # ---------------------------------------------------------------------------
 
-# A hand-constructed synthetic fixture in STAR-CCM+'s documented
+# A hand-constructed synthetic fixture in a commercial CFD platform's documented
 # "Plot > Export" / "Table > Export" table layout: quoted header row with
 # unit-suffixed column names, then one comma-delimited data row per point.
 # 4 points, X/Y/Z coordinates plus Temperature and Pressure scalar fields.

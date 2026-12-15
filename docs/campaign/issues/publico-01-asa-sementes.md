@@ -1,6 +1,6 @@
 ## What this is
 
-The wing family (`pp_shift_wing`, Luminary SHIFT-Wing corpus) has a training curve measured at five lengths. The
+The wing family (`pp_shift_wing`, a commercial physics-AI platform SHIFT-Wing corpus) has a training curve measured at five lengths. The
 last point overturned the working hypothesis, and the seed spread at 1,200 epochs is the one number still missing.
 
 | epochs | 150 | 300 | 600 | 1,200 | 2,400 |

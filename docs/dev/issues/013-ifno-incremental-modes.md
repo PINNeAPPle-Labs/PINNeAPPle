@@ -3,7 +3,7 @@ title: "Incremental FNO (iFNO): grow Fourier modes during training"
 labels: [enhancement, neural-operators]
 ---
 
-**Who has it:** neuraloperator `IncrementalFNOTrainer` (MIT); George et al., TMLR 2024.
+**Who has it:** a reference operator library `IncrementalFNOTrainer` (MIT); George et al., TMLR 2024.
 
 **What PINNeAPPle already has:** FNO in `architectures/neural_operators/fno.py` with fixed modes.
 
@@ -11,4 +11,4 @@ labels: [enhancement, neural-operators]
 
 **Acceptance (rule D1 — independent reference):** 1-D Burgers: same final accuracy as fixed-mode FNO with fewer training FLOPs (fixed seed).
 
-**Origin:** ledger: neuraloperator
+**Origin:** ledger: a reference operator library

@@ -3,7 +3,7 @@
 
 ## O que este exemplo demonstra
 
-| Capacidade | PINNeAPPle | PhysicsNeMo |
+| Capacidade | PINNeAPPle | the reference operator framework |
 |---|---|---|
 | Residual-based Adaptive Collocation (RAD) | ✅ `pinneapple_data.ResidualBasedAL` | ❌ |
 | Residual-based Adaptive Refinement (RAR) | ✅ `pinneapple_data.ResidualBasedAL` | ❌ |

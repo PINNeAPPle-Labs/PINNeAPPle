@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""SHIFT-Missile Inspired — Supersonic Missile Aerodynamics Physics AI
+"""a commercial surrogate Inspired — Supersonic Missile Aerodynamics Physics AI
 ======================================================================
 
 Demonstrates how PINNeAPPle can replicate the key capabilities of
-physics-informed aerodynamic surrogate systems (e.g. Luminary's SHIFT-Missile):
+physics-informed aerodynamic surrogate systems (e.g. a commercial physics-AI platform's a commercial surrogate):
 
   1. Modified Newtonian Theory + Oblique Shock analytical solver
      → high-fidelity-quality surface pressure distribution Cp(s, M, α, geometry)
@@ -68,7 +68,7 @@ References
   Modified Newtonian Theory: Lees (1956), Gentry et al. (1973) AEROJET
   Van Driest II: White (2006) Viscous Fluid Flow, Ch. 7
   Missile DATCOM: USAF (1979)
-  Luminary Cloud SHIFT-Missile (2024) — physics-AI aerodynamics surrogate
+  a commercial Missile surrogate (2024) — physics-AI aerodynamics surrogate
   Anderson (2003) Modern Compressible Flow, McGraw-Hill
 """
 

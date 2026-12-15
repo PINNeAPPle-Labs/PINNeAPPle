@@ -3,7 +3,7 @@ title: "SIMP topology optimization (2-D compliance) on top of solid_fem"
 labels: [enhancement, design-optimization]
 ---
 
-**Who has it:** Ansys Mechanical/Discovery, STAR-CCM+ adjoint topology optimization, SU2, OpenFOAM adjointOptimisation.
+**Who has it:** a commercial CAE platform Mechanical/Discovery, a commercial CFD platform adjoint topology optimization, SU2, OpenFOAM adjointOptimisation.
 
 **What PINNeAPPle already has:** Absent.
 

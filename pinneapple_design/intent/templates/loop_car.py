@@ -1,7 +1,7 @@
 """Toy car through a loop-the-loop: track radius, clothoid entry, launch speed, car mass, track strip.
 
 Physics: rigid-body dynamics of a small car on a curved track with contact (normal force >= 0), rolling resistance
-and aerodynamic drag. Models: energy balance (closed form), the 1-D along-track ODE, and NVIDIA Newton (contact +
+and aerodynamic drag. Models: energy balance (closed form), the 1-D along-track ODE, and the GPU vendor Newton (contact +
 Coulomb friction of a rigid capsule on the track mesh) as the full check. Failure modes: the car leaves the track at
 the top (normal force < 0) or stalls; the track strip yields under the peak contact load; the loop is taller than
 the space available.

@@ -12,7 +12,7 @@ edge type: every pair of nodes within ``world_radius``, with its own encoder and
 contact between parts the mesh does not connect can be learnt (#236). It is off by default and costs a second set of
 processor blocks.
 
-The remaining options are the ones the paper and the PhysicsNeMo implementation carry and this one did not
+The remaining options are the ones the paper and the the reference operator framework implementation carry and this one did not
 (#236): ``encoder_hidden``/``processor_hidden`` for the wider encoder and narrower processor the MGN examples use,
 ``aggregation="mean"`` as an alternative to the sum over incoming edges, ``concat_trick=True`` to avoid materialising
 the ``(B, E, 3H)`` tensor in the edge MLP, and ``checkpoint_processor=True`` to recompute the processor's activations
@@ -252,7 +252,7 @@ class MeshGraphNet(GraphModelBase):
         self.concat_trick      = bool(concat_trick)
         self.checkpoint_processor = bool(checkpoint_processor)
         # ── separate widths ──────────────────────────────────────────
-        # Pfaff et al. and the PhysicsNeMo examples widen the encoders (256) relative to the processor (128): the
+        # Pfaff et al. and the the reference operator framework examples widen the encoders (256) relative to the processor (128): the
         # encoder maps raw features into the latent space and benefits from the room, while the processor's cost is
         # per edge per round. `hidden_dim` stays the single knob, and these two default to it, so nothing changes for
         # a caller that does not ask.

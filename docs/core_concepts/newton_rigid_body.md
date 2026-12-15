@@ -1,7 +1,7 @@
-# Rigid bodies with NVIDIA Newton
+# Rigid bodies with the GPU vendor Newton
 
 `pinneapple_simulation.external_solvers.newton_physics` runs rigid-body scenes with
-[Newton](https://github.com/newton-physics/newton) (Apache-2.0, built on NVIDIA Warp). Newton runs on CPU or GPU and
+[Newton](https://github.com/newton-physics/newton) (Apache-2.0, built on the GPU vendor Warp). Newton runs on CPU or GPU and
 offers several rigid-body solvers; PINNeAPPle wraps them behind one scene description, records the trajectory in
 SI units and checks a solver setting against closed-form results before it is used in a study.
 

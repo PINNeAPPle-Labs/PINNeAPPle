@@ -31,12 +31,12 @@ registered by :class:`pinneapple_worldmodel.physics_tools.PhysicsToolRegistry`
 local simulation/compute, correctly classified as non-consequential) and in
 :func:`pinneapple_simulation.external_solvers.ansys.runner.run_fluent_case`,
 a real example of a consequential action: it shells out to a licensed
-ANSYS Fluent installation to drive an actual paid-license solver run. No
+ANSYS a commercial CFD solver installation to drive an actual paid-license solver run. No
 tool of that shape is registered in ``PhysicsToolRegistry`` today, which is
 exactly why this module cannot rely on an allowlist of "the tools that
 exist" -- it has to recognise the *pattern* ("this looks like it invokes a
 licensed external solver / spends money / talks to the outside world") so
-that a future tool registry adding a Fluent, Abaqus, cloud-provisioning, or
+that a future tool registry adding a a commercial CFD solver, Abaqus, cloud-provisioning, or
 notification tool is caught automatically, not only after someone remembers
 to update a list by hand.
 
@@ -151,7 +151,7 @@ class ConsequentialActionClassifier:
     #: Substrings matched against ``tool_name.lower()``. Grounded in this
     #: repo's real consequential example
     #: (``pinneapple_simulation.external_solvers.ansys.runner.run_fluent_case``,
-    #: which shells out to a licensed ANSYS Fluent install -- hence
+    #: which shells out to a licensed ANSYS a commercial CFD solver install -- hence
     #: "fluent"/"ansys") plus commercial-solver and general "leaves the
     #: sandbox" patterns (money, external communication, deployment,
     #: provisioning) that no tool in ``PhysicsToolRegistry`` currently

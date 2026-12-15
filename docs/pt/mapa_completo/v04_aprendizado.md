@@ -23,9 +23,9 @@ Arquiteturas e treino de redes (PINN, operadores neurais, grafos), dados e amost
 
 O problema que resolve é dar uma porta única para construir, treinar e usar modelos de física com IA. As arquiteturas cobrem PINNs (vanilla, inverso, bayesiano, X-TFC, XPINN, difusão informada por física), operadores neurais (FNO 1D/2D/3D, DeepONet, U-NO, Transolver, PINO), redes em grafo (MeshGraphNet e dinâmica em malha), modelos de tempo contínuo, séries temporais, computação de reservatório, autoencoders e modelos de ordem reduzida (POD, DMD, OpInf, SINDy e o estudo `rom_study`). Cada família tem um catálogo próprio e se registra no `ModelRegistry` global quando `architectures` é importado; `ModelRegistry.build(nome, **kwargs)` normaliza nomes de argumentos entre famílias.
 
-Os atalhos da raiz (`build_model`, `train_model`, `predict`, `train_and_predict`) encadeiam registro, `Trainer` e inferência em lote. Em volta disso há peças mais novas: `callbacks` leva os checks de `pp.validate` para dentro do treino em Lightning, PhysicsNeMo e Hugging Face; `physicsnemo_bridge` liga modelos treinados no PhysicsNeMo às ferramentas de UQ, gêmeo digital e checagem do PINNeAPPle; `lpm` traz blocos de um modelo para um espaço de projeto inteiro; `workflows` oferece fluxos prontos (FNO3d em volumes densos, versão paramétrica e surrogate híbrido com pós-modelo físico).
+Os atalhos da raiz (`build_model`, `train_model`, `predict`, `train_and_predict`) encadeiam registro, `Trainer` e inferência em lote. Em volta disso há peças mais novas: `callbacks` leva os checks de `pp.validate` para dentro do treino em Lightning, the reference operator framework e Hugging Face; `physicsnemo_bridge` liga modelos treinados no the reference operator framework às ferramentas de UQ, gêmeo digital e checagem do PINNeAPPle; `lpm` traz blocos de um modelo para um espaço de projeto inteiro; `workflows` oferece fluxos prontos (FNO3d em volumes densos, versão paramétrica e surrogate híbrido com pós-modelo físico).
 
-O pacote é usado pelo resto da biblioteca: a fachada `pp.*` e os solvers montam modelos pelo registro, `pinneapple_systems.component_library` e `pinneapple_orchestration` treinam componentes com o mesmo `Trainer`, e os resultados de ROM viram contratos de `pinneapple_data.contracts` para os apps. Integrações com licença restrita (Noether/Emmi AI) são só para pesquisa e bloqueadas em modo comercial por `_licencas`.
+O pacote é usado pelo resto da biblioteca: a fachada `pp.*` e os solvers montam modelos pelo registro, `pinneapple_systems.component_library` e `pinneapple_orchestration` treinam componentes com o mesmo `Trainer`, e os resultados de ROM viram contratos de `pinneapple_data.contracts` para os apps. Integrações com licença restrita (the imported operator framework/an external vendor) são só para pesquisa e bloqueadas em modo comercial por `_licencas`.
 
 O submódulo `pinneapple_neural.trainer` reúne a maquinaria de treino do PINNeAPPle. O centro é o `Trainer` genérico (perdas, métricas, callbacks, checkpoint, auditoria, AMP e DDP), cercado por estratégias específicas de PINN: treino em duas fases, time-marching, treino causal, PINN inverso e gray-box, colocação adaptativa (RAR), balanceamento automático de pesos de perda (`loss_balancer`, `weight_scheduler`), otimizadores especiais (MultiAdam, quase-Newton auto-escalado, L-BFGS multi-rodada), reinícios múltiplos, incerteza heteroscedástica, restrições de monotonicidade e utilitários de paralelismo/HPC (DDP, FSDP, SLURM).
 
@@ -43,9 +43,9 @@ Pasta de testes dedicada: `tests/pinneapple_neural` (36 funções de teste).
 |---|---|---:|---:|---:|
 | `_licencas` | Guardas de licença: avisa quando um componente só para pesquisa é usado e o bloqueia com `PINNEAPPLE_COMMERCIAL_MODE=1`. | 1 | 4 | 20 |
 | `architectures` | Zoológico de arquiteturas por família, com catálogos, adaptadores de batch e o `ModelRegistry` global. | 147 | 270 | 64 |
-| `callbacks` | Checks físicos de `pp.validate` como métricas de treino em Lightning, PhysicsNeMo e Hugging Face. | 1 | 3 | 4 |
+| `callbacks` | Checks físicos de `pp.validate` como métricas de treino em Lightning, the reference operator framework e Hugging Face. | 1 | 3 | 4 |
 | `lpm` | Blocos de um 'Large Physics Model': codificação espacial, código de geometria, ensemble e sinal fora-da-distribuição. | 1 | 6 | 5 |
-| `physicsnemo_bridge` | Cola entre PhysicsNeMo e PINNeAPPle: UQ, gêmeo digital, active learning com retreino e operadores em grade. | 4 | 15 | 19 |
+| `physicsnemo_bridge` | Cola entre the reference operator framework e PINNeAPPle: UQ, gêmeo digital, active learning com retreino e operadores em grade. | 4 | 15 | 19 |
 | `predictor` | Inferência pós-treino em lote e em grade, e gráficos de campos, erros e escoamentos. | 4 | 27 | 0 |
 | `trainer` | Treinadores, perdas, métricas, balanceadores de perda, otimizadores e utilitários de paralelismo/HPC para treinar PINNs e surrogates. | 34 | 132 | 151 |
 | `utils` | Helpers `as_tensor` (tensor de qualquer saída de modelo) e `fit_supervised` (laço Adam mínimo). | 1 | 2 | 5 |
@@ -70,7 +70,7 @@ Raiz do pacote: importa `architectures`, `trainer` e `predictor`, mantém os ape
 
 #### `pinneapple_neural._licencas`
 
-Guardas de licença para integrações de terceiros só para pesquisa (hoje, Noether/Emmi AI): avisa com `ResearchOnlyWarning` e bloqueia com `ResearchOnlyError` quando `PINNEAPPLE_COMMERCIAL_MODE=1`.
+Guardas de licença para integrações de terceiros só para pesquisa (hoje, the imported operator framework/an external vendor): avisa com `ResearchOnlyWarning` e bloqueia com `ResearchOnlyError` quando `PINNEAPPLE_COMMERCIAL_MODE=1`.
 
 <small>`pinneapple_neural/_licencas.py` · 44 linhas · testes: 20</small>
 
@@ -802,7 +802,7 @@ MLP modificado (Wang et al.): embedding de Fourier aleatório e conexões tipo h
 
 #### `pinneapple_neural.architectures.neural_operators`
 
-Família de operadores neurais; reexporta FNO, FNO2d, MLPFNOSurrogate, Transolver e as classes Noether (que ficam `None` se `emmiai-noether` não estiver instalado).
+Família de operadores neurais; reexporta FNO, FNO2d, MLPFNOSurrogate, Transolver e as classes the imported operator framework (que ficam `None` se `emmiai-noether` não estiver instalado).
 
 <small>`pinneapple_neural/architectures/neural_operators/__init__.py` · 51 linhas · testes: 2</small>
 
@@ -881,11 +881,11 @@ DeepONet multiescala: um trunk por escala com coordenadas esticadas (ideia do Ms
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `NoetherModelConfig` | classe | `(model_name, config_kwargs, device)` | Config mínima repassada sem mudanças às classes de config do Noether. |
-| `NoetherUPT` | classe | `(**config_kwargs)` | Wrapper do Universal Physics Transformer do Noether (só pesquisa). |
-| `NoetherABUPT` | classe | `(**config_kwargs)` | Wrapper do AB-UPT do Noether (só pesquisa; pesos CC BY-NC). |
-| `NoetherTransformer` | classe | `(**config_kwargs)` | Wrapper do Transformer simples do Noether (só pesquisa). |
-| `NoetherTransolver` | classe | `(**config_kwargs)` | Wrapper do Transolver do Noether (só pesquisa). |
+| `NoetherModelConfig` | classe | `(model_name, config_kwargs, device)` | Config mínima repassada sem mudanças às classes de config do the imported operator framework. |
+| `NoetherUPT` | classe | `(**config_kwargs)` | Wrapper do Universal Physics Transformer do the imported operator framework (só pesquisa). |
+| `NoetherABUPT` | classe | `(**config_kwargs)` | Wrapper do AB-UPT do the imported operator framework (só pesquisa; pesos CC BY-NC). |
+| `NoetherTransformer` | classe | `(**config_kwargs)` | Wrapper do Transformer simples do the imported operator framework (só pesquisa). |
+| `NoetherTransolver` | classe | `(**config_kwargs)` | Wrapper do Transolver do the imported operator framework (só pesquisa). |
 | `NoetherAeroUPT` | classe | `(**config_kwargs)` | Wrapper do UPT com roteamento superfície/volume para aerodinâmica (só pesquisa). |
 | `NoetherAeroABUPT` | classe | `(**config_kwargs)` | Wrapper do AB-UPT com roteamento superfície/volume (só pesquisa). |
 | `NoetherAeroTransformer` | classe | `(**config_kwargs)` | Wrapper do Transformer para CFD aerodinâmico (só pesquisa). |
@@ -909,7 +909,7 @@ PINO: wrapper que soma perdas físicas a um operador, mais derivadas espectrais/
 
 #### `pinneapple_neural.architectures.neural_operators.registry`
 
-Registro da família `neural_operators` com capacidades por chave (tipo de entrada e chaves esperadas); `transolver` fica reservado para o bridge Noether.
+Registro da família `neural_operators` com capacidades por chave (tipo de entrada e chaves esperadas); `transolver` fica reservado para o bridge the imported operator framework.
 
 <small>`pinneapple_neural/architectures/neural_operators/registry.py` · 123 linhas · testes: 8</small>
 
@@ -1631,7 +1631,7 @@ Encoder Transformer causal para previsão autorregressiva. [sem teste direto]
 
 #### `pinneapple_neural.callbacks`
 
-Roda os checks de `pp.validate` durante o treino em PyTorch Lightning, PhysicsNeMo e Hugging Face: registra métricas a cada N passos, avisa (ou para) quando uma métrica física piora enquanto a perda cai e grava relatório e trust card no fim.
+Roda os checks de `pp.validate` durante o treino em PyTorch Lightning, the reference operator framework e Hugging Face: registra métricas a cada N passos, avisa (ou para) quando uma métrica física piora enquanto a perda cai e grava relatório e trust card no fim.
 
 <small>`pinneapple_neural/callbacks.py` · 274 linhas · testes: 4</small>
 
@@ -1639,7 +1639,7 @@ Roda os checks de `pp.validate` durante o treino em PyTorch Lightning, PhysicsNe
 |---|---|---|---|
 | `PhysicsWarning` | classe | `()` | Aviso: uma métrica física piorou em vários checks seguidos enquanto a perda de treino melhorava. |
 | `PhysicsMonitor` | classe | `(problem, data=None, *, reference=None, query=None, level='quick', every=100, patience=3,…)` | Núcleo sem framework: roda os checks de `pp.validate` a cada `every` passos, acompanha as métricas e avisa ou para após `patience` pioras. |
-| `PhysicsNeMoHook` | classe | `(monitor)` | Gancho para um laço de treino PhysicsNeMo, chamado após cada passo do otimizador. |
+| `the reference operator frameworkHook` | classe | `(monitor)` | Gancho para um laço de treino the reference operator framework, chamado após cada passo do otimizador. |
 
 #### `pinneapple_neural.lpm`
 
@@ -1658,7 +1658,7 @@ Blocos de um 'Large Physics Model': um modelo para um espaço de projeto inteiro
 
 #### `pinneapple_neural.physicsnemo_bridge`
 
-Integração PhysicsNeMo <-> PINNeAPPle, promovida de `examples/vs_physicsnemo/` e `examples/pinneapple_and_physicsnemo/`: adaptadores (UQ, gêmeo digital), laço de active learning + retreino e operadores de campo em grade.
+Integração the reference operator framework <-> PINNeAPPle, promovida de `examples/vs_physicsnemo/` e `examples/pinneapple_and_physicsnemo/`: adaptadores (UQ, gêmeo digital), laço de active learning + retreino e operadores de campo em grade.
 
 <small>`pinneapple_neural/physicsnemo_bridge/__init__.py` · 86 linhas · testes: 19</small>
 
@@ -1677,7 +1677,7 @@ Laço 'active learning seleciona -> retreina -> seleciona' (padrão 2 do README 
 
 #### `pinneapple_neural.physicsnemo_bridge.adapters`
 
-Adaptadores para usar um modelo treinado no PhysicsNeMo em PINNeAPPle: UQ por MC Dropout e `DigitalTwin`; o import de `physicsnemo` é opcional e feito só onde é preciso. [sem teste direto]
+Adaptadores para usar um modelo treinado no the reference operator framework em PINNeAPPle: UQ por MC Dropout e `DigitalTwin`; o import de `physicsnemo` é opcional e feito só onde é preciso. [sem teste direto]
 
 <small>`pinneapple_neural/physicsnemo_bridge/adapters.py` · 254 linhas · **sem teste direto**</small>
 
@@ -1685,23 +1685,23 @@ Adaptadores para usar um modelo treinado no PhysicsNeMo em PINNeAPPle: UQ por MC
 |---|---|---|---|
 | `PhysicsNemoModelAdapter` | classe | `(model, field_names) -> None` | Envolve um modelo para que `forward` devolva um único tensor (junta saídas em dicionário). |
 | `is_physicsnemo_available` | função | `() -> bool` | Diz se `physicsnemo` (ou o nome antigo `modulus`) pode ser importado. |
-| `require_physicsnemo_model` | função | `(model) -> Any` | Confere que o modelo é compatível com PhysicsNeMo; exige o pacote instalado. |
+| `require_physicsnemo_model` | função | `(model) -> Any` | Confere que o modelo é compatível com the reference operator framework; exige o pacote instalado. |
 | `wrap_for_uq` | função | `(model, field_names=None, *, mc_dropout_config=None) -> MCDropoutWrapper` | Envolve um modelo treinado num `MCDropoutWrapper` para quantificar incerteza. |
 | `build_digital_twin_for_model` | função | `(model, field_names, coord_names=None, *, config=None) -> DigitalTwin` | Envolve um modelo treinado num `DigitalTwin`. |
 
 #### `pinneapple_neural.physicsnemo_bridge.field_operators`
 
-Constrói FNO e MeshGraphNet do próprio PhysicsNeMo numa grade n x n, treina sob um `ComputeBudget` e expõe como preditor NumPy `predict(a) -> u` para os checks de PINNeAPPle.
+Constrói FNO e MeshGraphNet do próprio the reference operator framework numa grade n x n, treina sob um `ComputeBudget` e expõe como preditor NumPy `predict(a) -> u` para os checks de PINNeAPPle.
 
 <small>`pinneapple_neural/physicsnemo_bridge/field_operators.py` · 241 linhas · testes: 3</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `GridFieldPredictor` | classe | `(module, config, name)` | Modelo PhysicsNeMo treinado numa grade n x n exposto como preditor NumPy, com normalização, salvar e carregar. |
+| `GridFieldPredictor` | classe | `(module, config, name)` | Modelo the reference operator framework treinado numa grade n x n exposto como preditor NumPy, com normalização, salvar e carregar. |
 | `TrainingResult` | classe | `(run, epochs, final_loss, history)` | O que `train_grid_operator` gastou e alcançou (épocas, perda final, histórico). |
 | `grid_graph` | função | `(n) -> tuple[np.ndarray, np.ndarray]` | Grafo de uma grade n x n centrada nas células: `edge_index` bidirecional e `edge_attr` (dx, dy, \|d\|). |
-| `physicsnemo_fno` | função | `(n, *, latent_channels=32, num_fno_layers=4, num_fno_modes=12, decoder_layers=1, decoder_…)` | Cria um FNO 2D do PhysicsNeMo (coeficiente -> solução) como `GridFieldPredictor`. |
-| `physicsnemo_meshgraphnet` | função | `(n, *, processor_size=15, hidden_dim=64, aggregation='sum', seed=0) -> GridFieldPredictor` | Cria um MeshGraphNet do PhysicsNeMo sobre o grafo da grade. |
+| `physicsnemo_fno` | função | `(n, *, latent_channels=32, num_fno_layers=4, num_fno_modes=12, decoder_layers=1, decoder_…)` | Cria um FNO 2D do the reference operator framework (coeficiente -> solução) como `GridFieldPredictor`. |
+| `physicsnemo_meshgraphnet` | função | `(n, *, processor_size=15, hidden_dim=64, aggregation='sum', seed=0) -> GridFieldPredictor` | Cria um MeshGraphNet do the reference operator framework sobre o grafo da grade. |
 | `train_grid_operator` | função | `(pred, a, u, budget, *, batch_size=8, lr=0.001, weight_decay=1e-05, seed=0, evaluate=None…)` | Treina o preditor em pares (a, u) até gastar o `ComputeBudget`, com perda L2 relativa por amostra. |
 
 #### `pinneapple_neural.predictor`
@@ -1802,9 +1802,9 @@ Auditabilidade: semente global, modo determinístico, impressão digital do ambi
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
 | `RunLogger` | classe | `(out_dir, run_name, flush_every)` | Logger JSONL por execução que também salva a configuração e artefatos no diretório da execução. |
-| `set_seed` | função | `(seed) -> None` | Fixa a semente de `random`, NumPy e PyTorch (incluindo CUDA). |
-| `set_deterministic` | função | `(deterministic=True) -> None` | Liga ou desliga o modo determinístico do PyTorch/cuDNN. |
-| `env_fingerprint` | função | `() -> Dict[str, Any]` | Retorna um dict com versões de Python, plataforma, PyTorch e disponibilidade/versão de CUDA para registrar o ambiente. |
+| `set_seed` | função | `(seed) -> None` | Fixa a semente de `random`, NumPy e PyTorch (incluindo GPU). |
+| `set_deterministic` | função | `(deterministic=True) -> None` | Liga ou desliga o modo determinístico do PyTorch/the GPU kernels. |
+| `env_fingerprint` | função | `() -> Dict[str, Any]` | Retorna um dict com versões de Python, plataforma, PyTorch e disponibilidade/versão de GPU para registrar o ambiente. |
 
 #### `pinneapple_neural.trainer.callbacks`
 
@@ -1908,14 +1908,14 @@ Quantificação de incerteza heteroscedástica: a rede prevê média e log-vari�
 
 #### `pinneapple_neural.trainer.hpc`
 
-Utilitários de HPC: FSDP, ZeRO-1, CUDA graphs, ganchos de compressão de gradiente (PowerSGD, Top-K), geração de comandos `torchrun` e scripts SLURM, profiler e busca de batch máximo. [sem teste]
+Utilitários de HPC: FSDP, ZeRO-1, GPU graphs, ganchos de compressão de gradiente (PowerSGD, Top-K), geração de comandos `torchrun` e scripts SLURM, profiler e busca de batch máximo. [sem teste]
 
 <small>`pinneapple_neural/trainer/hpc.py` · 819 linhas · **sem teste direto**</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
 | `FSDPConfig` | classe | `(sharding_strategy, mixed_precision, min_num_params, activation_checkpointing, cpu_offloa…)` | Configuração do FSDP: estratégia de sharding, precisão mista, tamanho mínimo de módulo, checkpointing de ativações e offload para CPU. |
-| `CUDAGraphModule` | classe | `(module, warmup_steps=3, device='cuda') -> None` | Envolve um módulo para capturar e reexecutar um CUDA graph na inferência com formato de entrada fixo. |
+| `CUDAGraphModule` | classe | `(module, warmup_steps=3, device='cuda') -> None` | Envolve um módulo para capturar e reexecutar um GPU graph na inferência com formato de entrada fixo. |
 | `TorchRunConfig` | classe | `(n_nodes, n_procs_per_node, master_addr, master_port, rdzv_backend, max_restarts)` | Configuração de um lançamento `torchrun` (nós, processos por nó, endereço, porta, rendezvous, reinícios). |
 | `SLURMConfig` | classe | `(job_name, n_nodes, n_gpus_per_node, n_cpus_per_task, time_limit, partition, account, mem…)` | Configuração de um script batch SLURM (nome, nós, GPUs, CPUs, tempo, partição, conta, memória, módulos, ambiente conda). |
 | `ProfilerConfig` | classe | `(trace_dir, record_shapes, profile_memory, with_flops, with_stack, schedule_wait, schedul…)` | Configuração do `PINNeAPPleProfiler`: diretório de traces, o que registrar e agenda de profiling. |
@@ -2060,15 +2060,15 @@ Treino com múltiplos reinícios (sementes diferentes), vigia de NaN e escolha d
 
 #### `pinneapple_neural.trainer.noether_trainer`
 
-Treinador para modelos Noether (UPT, AB-UPT, Transolver) com dados do PINNeAPPle, num loop PyTorch próprio ou delegando ao `HydraRunner` do Noether (dependência opcional).
+Treinador para modelos the imported operator framework (UPT, AB-UPT, Transolver) com dados do PINNeAPPle, num loop PyTorch próprio ou delegando ao `HydraRunner` do the imported operator framework (dependência opcional).
 
 <small>`pinneapple_neural/trainer/noether_trainer.py` · 344 linhas · testes: 5</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `NoetherTrainConfig` | classe | `(epochs, batch_size, lr, weight_decay, field_weights, loss_fn, warmup_steps, grad_clip, d…)` | Configuração do treino Noether: épocas, lote, taxa de aprendizado, decaimento, pesos por campo, aquecimento, clip, rastreador e checkpoints. |
-| `NoetherTrainResult` | classe | `(train_losses, val_losses, best_val_loss, best_epoch, checkpoint_path, extras)` | Resumo do treino Noether: perdas de treino/validação, melhor perda e época, caminho do checkpoint e extras. |
-| `NoetherSurrogateTrainer` | classe | `(model, train_loader, val_loader=None, config=None) -> None` | Treina um modelo Noether (UPT, AB-UPT, Transolver) com DataLoaders do PINNeAPPle; `from_hydra_config` delega tudo ao HydraRunner do Noether. |
+| `NoetherTrainConfig` | classe | `(epochs, batch_size, lr, weight_decay, field_weights, loss_fn, warmup_steps, grad_clip, d…)` | Configuração do treino the imported operator framework: épocas, lote, taxa de aprendizado, decaimento, pesos por campo, aquecimento, clip, rastreador e checkpoints. |
+| `NoetherTrainResult` | classe | `(train_losses, val_losses, best_val_loss, best_epoch, checkpoint_path, extras)` | Resumo do treino the imported operator framework: perdas de treino/validação, melhor perda e época, caminho do checkpoint e extras. |
+| `NoetherSurrogateTrainer` | classe | `(model, train_loader, val_loader=None, config=None) -> None` | Treina um modelo the imported operator framework (UPT, AB-UPT, Transolver) com DataLoaders do PINNeAPPle; `from_hydra_config` delega tudo ao HydraRunner do the imported operator framework. |
 
 #### `pinneapple_neural.trainer.normalizers`
 
@@ -2078,20 +2078,20 @@ Treinador para modelos Noether (UPT, AB-UPT, Transolver) com dados do PINNeAPPle
 
 #### `pinneapple_neural.trainer.parallel`
 
-Paralelismo e otimização de GPU: escolha de dispositivo, AMP, prefetch CUDA, acumulação de gradiente, `torch.compile`, DataParallel, sweep em grade paralelo, checkpointing de gradiente e monitor de throughput. [sem teste]
+Paralelismo e otimização de GPU: escolha de dispositivo, AMP, prefetch GPU, acumulação de gradiente, `torch.compile`, DataParallel, sweep em grade paralelo, checkpointing de gradiente e monitor de throughput. [sem teste]
 
 <small>`pinneapple_neural/trainer/parallel.py` · 508 linhas · **sem teste direto**</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `AMPContext` | classe | `(device='cuda', dtype=torch.bfloat16, enabled=True) -> None` | Context manager de precisão mista (`torch.amp`), que vira no-op fora de CUDA. |
-| `CUDAPrefetcher` | classe | `(loader, device='cuda') -> None` | Pré-carrega o próximo lote para a GPU num stream CUDA separado, sobrepondo cópia e computação. |
+| `AMPContext` | classe | `(device='cuda', dtype=torch.bfloat16, enabled=True) -> None` | Context manager de precisão mista (`torch.amp`), que vira no-op fora de GPU. |
+| `CUDAPrefetcher` | classe | `(loader, device='cuda') -> None` | Pré-carrega o próximo lote para a GPU num stream GPU separado, sobrepondo cópia e computação. |
 | `GradAccumConfig` | classe | `(accumulate_steps, clip_grad_norm)` | Configuração da acumulação de gradiente: número de passos e clip de norma. |
 | `GradAccumTrainer` | classe | `(model, optimizer, cfg=None, amp_ctx=None) -> None` | Acumula gradientes de micro-lotes e dá o passo do otimizador a cada N micro-lotes. |
 | `SweepConfig` | classe | `(param_grid, n_jobs, backend, timeout_per_trial)` | Configuração do sweep em grade: grade de parâmetros, número de jobs, backend (threads/processos) e timeout. |
 | `ThroughputMonitor` | classe | `(device_index=0) -> None` | Mede amostras/s, memória da GPU e utilização (com `pynvml`, se houver) por época. |
-| `best_device` | função | `(prefer_cuda=True, allow_mps=True) -> torch.device` | Retorna o melhor dispositivo disponível: CUDA, depois MPS (se permitido), depois CPU. |
-| `count_gpus` | função | `() -> int` | Retorna o número de GPUs CUDA disponíveis. |
+| `best_device` | função | `(prefer_cuda=True, allow_mps=True) -> torch.device` | Retorna o melhor dispositivo disponível: GPU, depois MPS (se permitido), depois CPU. |
+| `count_gpus` | função | `() -> int` | Retorna o número de GPUs GPU disponíveis. |
 | `gpu_info` | função | `() -> List[Dict[str, Any]]` | Retorna um dict de informações por GPU disponível. |
 | `maybe_compile` | função | `(model, *, mode='default', fullgraph=False, dynamic=False) -> nn.Module` | Aplica `torch.compile` se o PyTorch suportar; caso contrário devolve o modelo original. |
 | `wrap_data_parallel` | função | `(model, device_ids=None) -> nn.Module` | Envolve o modelo em `DataParallel` quando há mais de uma GPU. |
@@ -2282,7 +2282,7 @@ def test_dmd_and_opinf_forecast_a_linear_wave_and_time_interpolation_cannot():
     assert err[("dmd", 4)] > 0.1 and err[("opinf", 2)] > 0.1
 ```
 
-**Checks físicos num laço de treino PhysicsNeMo** — `tests/test_training_callbacks.py`
+**Checks físicos num laço de treino the reference operator framework** — `tests/test_training_callbacks.py`
 
 ```python
 
@@ -2290,7 +2290,7 @@ def physicsnemo_loop(darcy, w, mon, steps=STEPS):
     a, u, RL = darcy
     net = fno(u)
     opt = torch.optim.Adam(net.parameters(), 3e-3)
-    hook, u2, step = PhysicsNeMoHook(mon), float((u[:64] ** 2).mean()), 0
+    hook, u2, step = the reference operator frameworkHook(mon), float((u[:64] ** 2).mean()), 0
     while step < steps:
         for batch in loader(a, u):
             loss = loss_fn(net, batch, RL, w, u2)
@@ -2334,7 +2334,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 | id | método | status | testes contra referência | outros testes |
 |---|---|---|---:|---:|
 | S21 | Digital twin state estimation: KF/EKF/UKF/EnKF, prognostics, signal reconstruction | tested | 2 | 39 |
-| T1 | Base trainer: AMP, gradient accumulation, auto batch size, CUDA graphs, profiler | tested | 0 | 9 |
+| T1 | Base trainer: AMP, gradient accumulation, auto batch size, GPU graphs, profiler | tested | 0 | 9 |
 | T2 | Distributed: DDP, FSDP, SLURM, torchrun, PowerSGD | untested | 0 | 0 |
 | T3 | Causal training | untested | 0 | 0 |
 | T4 | Time marching | untested | 0 | 0 |
@@ -2349,7 +2349,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 | T13 | Uncertainty: heteroscedastic, B-PINN, MC Dropout, deep ensembles | tested | 0 | 20 |
 | T14 | SINDy | tested | 0 | 2 |
 | T15 | Adaptive hyperparameter sweep / architecture search (arena NAS) | untested | 0 | 0 |
-| T16 | Noether trainer (research only) | tested | 0 | 1 |
+| T16 | the imported operator framework trainer (research only) | tested | 0 | 1 |
 | T17 | Post-training advisor / audit | untested | 0 | 0 |
 | T20 | Self-scaled quasi-Newton: BFGS / SSBFGS / SSBroyden (new, 2026-09-24) | validated | 1 | 3 |
 | T22 | Large Physics Model blocks (Fourier encoding, multi-scale neighbourhoods, geometry code, ensemble UQ, OOD score, fine-tuning) | tested | 0 | 1 |
@@ -2359,17 +2359,17 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 
 - Boa parte das arquiteturas não tem teste direto (testes=0 no inventário): famílias inteiras como `recurrent`, `transformers`, `reservoir_computing`, `classical_ts`, `continuous` e `convolutions`, além de `predictor`, `siren`, `hash_grid`, `afno` e `modified_mlp`.
 - Muitos modelos se descrevem como 'MVP' no docstring (filtros de Kalman, ARIMA, Neural ODE/SDE/CDE, GNNs, Koopman); `rom.deep_uq_rom` é explicitamente um esqueleto ('scaffold').
-- Dependências opcionais: `emmiai-noether` (bridge Noether), `physicsnemo` (field_operators e `require_physicsnemo_model`), `tfc` (X-TFC), `torchdiffeq` (métodos `dopri5`/`adams` de `GraphNeuralODE`), `onnxruntime` (`export_onnx`), `scikit-image` (isosuperfícies), `matplotlib` (gráficos), `lightning`/`transformers` (callbacks).
-- O bridge Noether é só para pesquisa: emite `ResearchOnlyWarning` sempre e levanta `ResearchOnlyError` com `PINNEAPPLE_COMMERCIAL_MODE=1`; as classes viram `None` se o pacote não estiver instalado.
+- Dependências opcionais: `emmiai-noether` (bridge the imported operator framework), `physicsnemo` (field_operators e `require_physicsnemo_model`), `tfc` (X-TFC), `torchdiffeq` (métodos `dopri5`/`adams` de `GraphNeuralODE`), `onnxruntime` (`export_onnx`), `scikit-image` (isosuperfícies), `matplotlib` (gráficos), `lightning`/`transformers` (callbacks).
+- O bridge the imported operator framework é só para pesquisa: emite `ResearchOnlyWarning` sempre e levanta `ResearchOnlyError` com `PINNEAPPLE_COMMERCIAL_MODE=1`; as classes viram `None` se o pacote não estiver instalado.
 - `MeshGraphNet` implementa só o tipo de aresta da malha; o conjunto de arestas no espaço do mundo (contato) do artigo original não existe.
 - `register_all` ignora em silêncio (log em debug) famílias cujo import falha, então um modelo pode simplesmente não aparecer no registro.
 - A exportação ONNX de `ReducedModel` só cobre alguns métodos e opções e levanta `NotImplementedError` nos demais (por exemplo, RBF que não seja thin-plate spline).
 - O adaptador padrão de `adapters.base` usa `batch.get('x') or batch.get('x_col')`, o que falha com tensores de mais de um elemento; na prática ele depende de o modelo ter `forward_batch`.
 - Muitos módulos não têm teste direto (por exemplo `causal`, `time_marching`, `two_phase`, `hpc`, `distributed`, `parallel`, `collocation`, `multistart`, `graybox`, `heteroscedastic`).
 - `Metric` e `Metrics` em `metrics.py` são bases abstratas e levantam NotImplementedError.
-- Dependências opcionais: Optuna em `adaptive_sweep` (sem ele cai para busca aleatória), PySR em `distill_to_symbolic`, Noether em `noether_trainer`, matplotlib nos gráficos e `pynvml` no `ThroughputMonitor`.
+- Dependências opcionais: Optuna em `adaptive_sweep` (sem ele cai para busca aleatória), PySR em `distill_to_symbolic`, the imported operator framework em `noether_trainer`, matplotlib nos gráficos e `pynvml` no `ThroughputMonitor`.
 - O docstring de `hpc.py` cita `CUDAGraphContext`, `PowerSGDCompressor` e `TopKGradCompressor`, mas o módulo expõe só `CUDAGraphModule` e as funções `register_powersgd_hook`/`register_topk_hook`; o docstring também fala em estender `pinneapple_train.parallel`.
-- FSDP, ZeRO, CUDA graphs, DDP e ganchos de compressão exigem GPU e grupo de processos inicializado; fora disso há fallback ou nada acontece.
+- FSDP, ZeRO, GPU graphs, DDP e ganchos de compressão exigem GPU e grupo de processos inicializado; fora disso há fallback ou nada acontece.
 - `normalizers.py`, `splits.py` e `viz.py` são shims de compatibilidade que reexportam ou delegam para `pinneapple_data` e `pinneapple_viz`.
 
 ## 2. `pinneapple_data`
@@ -2378,7 +2378,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 
 `pinneapple_data` é a camada de dados do PINNeAPPle. Ela define o formato comum de dados físicos, o UPD (Unified Physical Data), cujo contêiner é `PhysicalSample`: estado (de preferência um `xarray.Dataset`), geometria, esquema das equações, domínio e proveniência. Em volta desse formato há gravação e leitura (`serialization`, `zarr_store` e variantes com cache, shards e prefetch), `DataLoader`s do PyTorch, splits, normalizadores, validação e geração de pontos de colocação e batches para treinar PINNs (`collocation`, `active_learning`, `adapters.pinn_batch_builders`, `upd_types`).
 
-O pacote também concentra os datasets. `datasets` tem um registro de datasets prontos (física gerada analiticamente ou por solver, geometria, séries temporais), carregadores de dados reais da web e clientes de fontes externas; vários destes últimos caem em dados sintéticos quando a fonte não responde. Há ainda leitores de datasets públicos (DeepMind `meshgraphnets`), um amostrador de campos aleatórios gaussianos para benchmarks de operadores, geradores sintéticos (`synth`) e a auditoria física de datasets (`audit`), que verifica se os dados de fato resolvem a EDP declarada antes do treino.
+O pacote também concentra os datasets. `datasets` tem um registro de datasets prontos (física gerada analiticamente ou por solver, geometria, séries temporais), carregadores de dados reais da web e clientes de fontes externas; vários destes últimos caem em dados sintéticos quando a fonte não responde. Há ainda leitores de datasets públicos (an external research lab `meshgraphnets`), um amostrador de campos aleatórios gaussianos para benchmarks de operadores, geradores sintéticos (`synth`) e a auditoria física de datasets (`audit`), que verifica se os dados de fato resolvem a EDP declarada antes do treino.
 
 Uma terceira parte é a camada de dados de engenharia usada pelos apps (`apps/`): leitura de malhas e resultados CAE de OpenFOAM, CalculiX/Abaqus, Gmsh, VTK e STL (`cae`), qualidade de malha, comparação de resultados, pré-voo de simulações (`preflight`), extração de metadados e convergência (`simulation_metadata`), saúde de dados de sensores (`data_health`), padronização de unidades e fontes (`unified`, `physical_units`), snapshots para modelos de ordem reduzida, linhagem de modelos (`lineage`), preenchimento de datasheets e formulários a partir de documentos (`formfill`, `udr1`) e otimização de processo só com dados. Apps como `simulation_preflight`, `mesh_quality`, `data_health` e `model_lineage` importam estes módulos diretamente.
 
@@ -2417,7 +2417,7 @@ Pasta de testes dedicada: `tests/pinneapple_data` (33 funções de teste).
 | `geometry_features` | Nuvem de pontos e grade SDF a partir de malha triangular. | 1 | 3 | 0 |
 | `grf_sampler` | Campos aleatórios gaussianos 1D/2D para funções de entrada de benchmarks de operador. | 1 | 5 | 0 |
 | `lineage` | Linhagem de modelos de engenharia (digital thread) com checagens e exportação PROV. | 3 | 4 | 13 |
-| `noether_dataset` | Ponte entre datasets do Noether e `PhysicalSample`. | 1 | 3 | 5 |
+| `noether_dataset` | Ponte entre datasets do the imported operator framework e `PhysicalSample`. | 1 | 3 | 5 |
 | `parameter_sampling` | Amostragem de espaços de parâmetros (LHS, Sobol, Halton, Saltelli). | 1 | 2 | 5 |
 | `physical_sample` | Contêiner `PhysicalSample` alinhado ao UPD. | 1 | 1 | 28 |
 | `physical_units` | Unidades, conversão para SI e inferência de grandeza física, só com a biblioteca padrão. | 1 | 12 | 52 |
@@ -2905,7 +2905,7 @@ Datasets prontos (física, geometria, séries temporais) num registro único, co
 
 #### `pinneapple_data.datasets.deepmind_mgn`
 
-Datasets `meshgraphnets` da DeepMind (Pfaff et al., ICLR 2021): download parcial de `meta.json` + prefixo do TFRecord, leitura de trajetórias e conversão de `cylinder_flow` para tensores; exige `tfrecord`.
+Datasets `meshgraphnets` da an external research lab (Pfaff et al., ICLR 2021): download parcial de `meta.json` + prefixo do TFRecord, leitura de trajetórias e conversão de `cylinder_flow` para tensores; exige `tfrecord`.
 
 <small>`pinneapple_data/datasets/deepmind_mgn.py` · 116 linhas · testes: 6</small>
 
@@ -3256,13 +3256,13 @@ Grafo de linhagem: artefatos (CAD, malha, simulação, dataset, modelo, prediç�
 
 #### `pinneapple_data.noether_dataset`
 
-Ponte de dados entre o framework Noether e o PINNeAPPle: usa datasets do Noether (como DrivAerML) como `Dataset` do PyTorch e converte listas de `PhysicalSample` para o formato `{campo: tensor}` do Noether.
+Ponte de dados entre o framework the imported operator framework e o PINNeAPPle: usa datasets do the imported operator framework (como DrivAerML) como `Dataset` do PyTorch e converte listas de `PhysicalSample` para o formato `{campo: tensor}` do the imported operator framework.
 
 <small>`pinneapple_data/noether_dataset.py` · 216 linhas · testes: 5</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `NoetherDatasetBridge` | classe | `(noether_dataset, input_fields=None, target_fields=None, transform=None, device=None) -> …)` | Envolve um dataset do Noether (ou qualquer dataset que devolva `{campo: tensor}`) como `torch.utils.data.Dataset` comum, sem Hydra. |
+| `NoetherDatasetBridge` | classe | `(noether_dataset, input_fields=None, target_fields=None, transform=None, device=None) -> …)` | Envolve um dataset do the imported operator framework (ou qualquer dataset que devolva `{campo: tensor}`) como `torch.utils.data.Dataset` comum, sem Hydra. |
 | `PhysicalSampleDataset` | classe | `(samples, input_fields=None, output_fields=None, include_coords=False, transform=None) ->…)` | Dataset PyTorch em que cada `PhysicalSample` vira um item `{campo: tensor}`, com campos e coordenadas expostos. |
 | `split_physical_samples` | função | `(samples, val_fraction=0.1, seed=42, **dataset_kwargs)` | Divide uma lista de `PhysicalSample` em datasets de treino e validação com fração e semente. |
 
@@ -3449,7 +3449,7 @@ Avalia convergência a partir de históricos de resíduos e devolve status (`con
 | `downsample` | função | `(x, series, k=1500) -> Dict[str, Any]` | Reduz séries de resíduos a no máximo `k` pontos (sempre incluindo o último) para exibição. |
 | `assess_steady` | função | `(log, targets) -> Dict[str, Any]` | Avalia uma execução em regime permanente pelos resíduos contra as metas do `fvSolution`. |
 | `assess_transient` | função | `(log, tolerances, max_co, algorithm, reached_end) -> Dict[str, Any]` | Avalia uma execução transiente: se chegou ao fim, falhas, Courant máximo e tolerâncias dos solvers lineares. |
-| `assess_table` | função | `(iters, residuals, is_log10) -> Dict[str, Any]` | Avalia um histórico genérico de resíduos (exportações de Fluent, STAR-CCM+, SU2). |
+| `assess_table` | função | `(iters, residuals, is_log10) -> Dict[str, Any]` | Avalia um histórico genérico de resíduos (exportações de a commercial CFD solver, a commercial CFD platform, SU2). |
 
 #### `pinneapple_data.simulation_metadata.foam_dict`
 
@@ -3875,7 +3875,7 @@ def _run(name):
 ### Limitações conhecidas
 
 - A raiz do pacote importa quase tudo dentro de `try/except Exception: pass`: se uma dependência opcional faltar (xarray, zarr, torch), o nome simplesmente não existe em `pinneapple_data`, sem aviso.
-- Muitas dependências são opcionais e só exigidas pelo módulo que as usa: `trimesh` (geometria, `geometry_features`), `meshio`, `h5py`, `pyarrow`, `pydantic` (contratos), `pypdf`/`pdfplumber`/`reportlab` (formfill), o programa `tesseract` (OCR), `tfrecord` (DeepMind), `cadquery`, `mp-api`, `cdsapi`, e um servidor Ollama local para `formfill.llm`.
+- Muitas dependências são opcionais e só exigidas pelo módulo que as usa: `trimesh` (geometria, `geometry_features`), `meshio`, `h5py`, `pyarrow`, `pydantic` (contratos), `pypdf`/`pdfplumber`/`reportlab` (formfill), o programa `tesseract` (OCR), `tfrecord` (an external research lab), `cadquery`, `mp-api`, `cdsapi`, e um servidor Ollama local para `formfill.llm`.
 - Vários clientes de `datasets.external_sources` e carregadores de `datasets.real_world` devolvem dados sintéticos quando a fonte não está disponível (marcados com `_synthetic` ou `source: synthetic`); alguns datasets de `real_world` são sintéticos por definição. Não use esses dados como medições reais sem conferir a marcação.
 - `dataloaders.build_physical_sample_dataloader` só aceita amostras em grade; amostras em malha ainda não são suportadas.
 - `transforms.Normalizer` é base abstrata: `fit`, `transform` e `inverse` levantam `NotImplementedError` e precisam de subclasse.
@@ -4278,7 +4278,7 @@ O pacote se apoia no resto da biblioteca: os modelos vêm do `ModelRegistry` de 
 
 Além do fluxo padrão (treinar tudo e ordenar por erro relativo), há modos extras: `physics_aware_rank` marca modelos com resíduo de EDP fora do grupo sem reordenar o ranking; o modo de decisão (`decision_mode`) usa `pinneapple_decision` para escolher qual modelo treinar a seguir dentro de um orçamento; `nas` faz busca de arquitetura e hiperparâmetros com Optuna sobre o catálogo existente; `regimes` compara métodos de `pinneapple_analysis.surrogate` por regime de dados; `autoresearch` roda um laço automático de experimentos sobre um único `train.py`; e `custom_builder.define_problem` cria problemas novos a partir de uma EDP em texto.
 
-Dois subpacotes servem aplicativos. `pointwise` contém o protocolo, o catálogo de problemas, os dados de referência, as perdas e os adaptadores do app `apps/pinn_arena` (regressão de campo ponto a ponto). `external` é um catálogo de bibliotecas de terceiros de ML para física (DeepXDE, PINA, NeuralOperator, MACE, etc.): cada entrada é só uma referência (repositório, licença, instalação), e os runners importam a biblioteca real na hora, rodam uma chamada mínima sobre dados sintéticos e informam com honestidade o status (`ok`, `not_installed`, `skipped_heavy`, `manual_install`, `failed`). Nada de código de terceiros é copiado.
+Dois subpacotes servem aplicativos. `pointwise` contém o protocolo, o catálogo de problemas, os dados de referência, as perdas e os adaptadores do app `apps/pinn_arena` (regressão de campo ponto a ponto). `external` é um catálogo de bibliotecas de terceiros de ML para física (a reference PINN library, PINA, a reference operator library, MACE, etc.): cada entrada é só uma referência (repositório, licença, instalação), e os runners importam a biblioteca real na hora, rodam uma chamada mínima sobre dados sintéticos e informam com honestidade o status (`ok`, `not_installed`, `skipped_heavy`, `manual_install`, `failed`). Nada de código de terceiros é copiado.
 
 ### Números do inventário
 
@@ -4521,20 +4521,20 @@ Runners de fine-tune/retreino, um por modelo instalável via pip: modo "finetune
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `finetune_deepxde` | função | `(params) -> ModelResult` | Retreina a FNN do DeepXDE do problema 1D de demonstração por algumas iterações Adam e registra a curva de perda. |
-| `finetune_neuraloperator` | função | `(params) -> ModelResult` | Treina um FNO do NeuralOperator numa tarefa de brinquedo de aprender um operador filtro passa-baixa. |
+| `finetune_deepxde` | função | `(params) -> ModelResult` | Retreina a FNN do a reference PINN library do problema 1D de demonstração por algumas iterações Adam e registra a curva de perda. |
+| `finetune_neuraloperator` | função | `(params) -> ModelResult` | Treina um FNO do a reference operator library numa tarefa de brinquedo de aprender um operador filtro passa-baixa. |
 | `finetune_pina` | função | `(params) -> ModelResult` | Treina a `FeedForward` do PINA numa regressão de brinquedo y=x^2. |
 | `finetune_sciann` | função | `(params) -> ModelResult` | Treina um `Functional` do SciANN numa regressão de brinquedo y=x^2. |
 | `finetune_jax_md` | função | `(params) -> ModelResult` | Roda passos de minimização de energia FIRE do JAX-MD em esferas macias. |
 | `finetune_ceviche` | função | `(params) -> ModelResult` | Otimiza a grade de permissividade do Ceviche por subida de gradiente com autograd. |
 | `finetune_netket` | função | `(params) -> ModelResult` | Roda iterações VMC do NetKet otimizando um estado quântico neural RBM. |
-| `finetune_pinnicle` | função | `(params) -> ModelResult` | Retreina a FNN do PINNICLE (backend DeepXDE) como substituto de um treino real de geleira. |
+| `finetune_pinnicle` | função | `(params) -> ModelResult` | Retreina a FNN do PINNICLE (backend a reference PINN library) como substituto de um treino real de geleira. |
 | `finetune_pybamm` | função | `(params) -> ModelResult` | Re-roda a simulação de descarga SPM do PyBaMM com corrente e duração escolhidas. |
 | `finetune_socialforce` | função | `(params) -> ModelResult` | Re-roda o simulador Social Force com o número de pedestres escolhido. |
 | `finetune_phiflow` | função | `(params) -> ModelResult` | Monta uma grade do PhiFlow e roda passos de relaxação de brinquedo. |
 | `finetune_jax_cfd` | função | `(params) -> ModelResult` | Monta uma grade do JAX-CFD e roda passos de difusão explícita. |
 | `finetune_taichi` | função | `(params) -> ModelResult` | Roda lançamentos de um kernel de difusão num campo Taichi. |
-| `finetune_warp` | função | `(params) -> ModelResult` | Roda lançamentos de kernel de integração Euler explícita sobre partículas no NVIDIA Warp. |
+| `finetune_warp` | função | `(params) -> ModelResult` | Roda lançamentos de kernel de integração Euler explícita sobre partículas no the GPU vendor Warp. |
 | `finetune_devito` | função | `(params) -> ModelResult` | Monta uma grade Devito e roda passos explícitos de diferenças finitas. |
 | `finetune_deepwave` | função | `(params) -> ModelResult` | Propaga uma onda escalar com Deepwave num modelo de velocidade constante. |
 | `finetune_pyroomacoustics` | função | `(params) -> ModelResult` | Reconstrói uma sala ShoeBox com dimensões escolhidas e recalcula a resposta ao impulso. |
@@ -4545,7 +4545,7 @@ Runners de fine-tune/retreino, um por modelo instalável via pip: modo "finetune
 | `finetune_mujoco_mjx` | função | `(params) -> ModelResult` | Roda passos de física MJX num sistema de um corpo com junta livre (pesado: exige `include_heavy`). |
 | `finetune_brax` | função | `(params) -> ModelResult` | Só confirma o import do Brax; a nota explica que um fine-tune real seria treinar uma política de RL. |
 | `finetune_torax` | função | `(params) -> ModelResult` | Só confirma o import do TORAX; um run real exige um CONFIG de transporte completo. |
-| `finetune_physicsnemo` | função | `(params) -> ModelResult` | Treina um FNO do PhysicsNeMo numa tarefa de brinquedo de operador de deslocamento 1D (pesado). |
+| `finetune_physicsnemo` | função | `(params) -> ModelResult` | Treina um FNO do the reference operator framework numa tarefa de brinquedo de operador de deslocamento 1D (pesado). |
 | `finetune_mace` | função | `(params) -> ModelResult` | Para MACE: só faz o import real e devolve uma nota; o fine-tune real precisa de dados rotulados e da CLI/checkpoint da própria biblioteca (pesado). |
 | `finetune_nequip` | função | `(params) -> ModelResult` | Para NequIP: só faz o import real e devolve uma nota; o fine-tune real precisa de dados rotulados e da CLI/checkpoint da própria biblioteca (pesado). |
 | `finetune_deepmd_kit` | função | `(params) -> ModelResult` | Para DeePMD-kit: só faz o import real e devolve uma nota; o fine-tune real precisa de dados rotulados e da CLI/checkpoint da própria biblioteca (pesado). |
@@ -4629,7 +4629,7 @@ Runners de domínios aplicados (acústica, epidemiologia, tráfego, energia elé
 | `infer_pinn_swe_open` | função | `(ds) -> ModelResult` | PINN_SWE_open: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_pinn_corrosion_fatigue` | função | `(ds) -> ModelResult` | PINN for Corrosion-Fatigue Prognosis: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_pinn_wind_bearing` | função | `(ds) -> ModelResult` | PINN for Wind Turbine Main Bearing Fatigue: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
-| `infer_pinnicle` | função | `(ds) -> ModelResult` | PINNICLE: confirma o import com o backend DeepXDE e monta uma FNN pequena sobre dados sintéticos. |
+| `infer_pinnicle` | função | `(ds) -> ModelResult` | PINNICLE: confirma o import com o backend a reference PINN library e monta uma FNN pequena sobre dados sintéticos. |
 | `infer_physnet_thermal` | função | `(ds) -> ModelResult` | PhysNet Thermal Models: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_neuralsolvers` | função | `(ds) -> ModelResult` | NeuralSolvers: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_pinn_multivp` | função | `(ds) -> ModelResult` | PINN-MULTIVP: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
@@ -4688,11 +4688,11 @@ Runners de fluidos e estruturas (simuladores diferenciáveis e redes de grafos d
 | `infer_lesnets` | função | `(ds) -> ModelResult` | LESnets: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_twophasepinn` | função | `(ds) -> ModelResult` | twophasePINN: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_meshgraphnets_pytorch` | função | `(ds) -> ModelResult` | MeshGraphNets (PyTorch port): sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
-| `infer_meshgraphnets_original` | função | `(ds) -> ModelResult` | MeshGraphNets (original, DeepMind): sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
+| `infer_meshgraphnets_original` | função | `(ds) -> ModelResult` | MeshGraphNets (original, an external research lab): sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_gns` | função | `(ds) -> ModelResult` | GNS — Graph Network Simulator: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_graingnn` | função | `(ds) -> ModelResult` | GrainGNN: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_taichi` | função | `(ds) -> ModelResult` | Taichi: preenche um campo 2D com um kernel na CPU. |
-| `infer_warp` | função | `(ds) -> ModelResult` | NVIDIA Warp: lança um kernel que soma 1 a um array na CPU. |
+| `infer_warp` | função | `(ds) -> ModelResult` | the GPU vendor Warp: lança um kernel que soma 1 a um array na CPU. |
 | `infer_dl4to` | função | `(ds) -> ModelResult` | DL4TO: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 
 #### `pinneapple_arena.external.runners.geophysics_energy`
@@ -4747,21 +4747,21 @@ Runners de dinâmica molecular e potenciais interatômicos (JAX-MD, MACE, NequIP
 
 #### `pinneapple_arena.external.runners.pinn_general`
 
-Runners de bibliotecas gerais de PINN e operadores neurais (DeepXDE, PINA, PhysicsNeMo, SciANN, NeuralOperator, DeepONet, PINO). Cada função devolve um `ModelResult`. [sem teste]
+Runners de bibliotecas gerais de PINN e operadores neurais (a reference PINN library, PINA, the reference operator framework, SciANN, a reference operator library, DeepONet, PINO). Cada função devolve um `ModelResult`. [sem teste]
 
 <small>`pinneapple_arena/external/runners/pinn_general.py` · 167 linhas · **sem teste direto**</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `infer_deepxde` | função | `(ds) -> ModelResult` | DeepXDE: monta um problema de Poisson 1D com FNN pequena, compila e faz `predict` (sem treino). |
+| `infer_deepxde` | função | `(ds) -> ModelResult` | a reference PINN library: monta um problema de Poisson 1D com FNN pequena, compila e faz `predict` (sem treino). |
 | `infer_pina` | função | `(ds) -> ModelResult` | PINA: faz uma passada direta de uma `FeedForward` pequena. |
-| `infer_physicsnemo` | função | `(ds, include_heavy=False) -> ModelResult` | NVIDIA PhysicsNeMo: só confirma que a biblioteca importa e devolve a versão; a nota explica o que um run real exigiria. Pesado: pulado sem `include_heavy=True`. |
+| `infer_physicsnemo` | função | `(ds, include_heavy=False) -> ModelResult` | the reference operator framework: só confirma que a biblioteca importa e devolve a versão; a nota explica o que um run real exigiria. Pesado: pulado sem `include_heavy=True`. |
 | `infer_sciann` | função | `(ds) -> ModelResult` | SciANN: monta um `SciModel` pequeno e faz `predict`. |
 | `infer_neuralpde_jl` | função | `(ds) -> ModelResult` | NeuralPDE.jl: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_pinns_torch` | função | `(ds) -> ModelResult` | PINNs-Torch: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_pinns_original` | função | `(ds) -> ModelResult` | PINNs (original reference code): sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_pinn_tfi_hss` | função | `(ds) -> ModelResult` | PINN_TFI-HSS: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
-| `infer_neuraloperator` | função | `(ds) -> ModelResult` | NeuralOperator: faz uma passada direta de um FNO 1D pequeno. |
+| `infer_neuraloperator` | função | `(ds) -> ModelResult` | a reference operator library: faz uma passada direta de um FNO 1D pequeno. |
 | `infer_deeponet_original` | função | `(ds) -> ModelResult` | DeepONet (original): sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_deeponet_fno_benchmark` | função | `(ds) -> ModelResult` | DeepONet-FNO benchmark: sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
 | `infer_pino` | função | `(ds) -> ModelResult` | PINO (Physics-Informed Neural Operator): sem pacote pip utilizável aqui; só devolve `manual_install` com as instruções de instalação, sem executar nada. |
@@ -4980,7 +4980,7 @@ Protocolo de treino e pontuação de uma arquitetura no app: perda de dados mais
 |---|---|---|---|
 | `ArchitectureUnavailable` | classe | `()` | Exceção: o registro não conseguiu construir a arquitetura para os dados deste problema; ela é reportada como falha. |
 | `best_device` | função | `() -> str` | Melhor dispositivo disponível (cuda > mps > cpu) como string. |
-| `device_info` | função | `() -> dict` | Dispositivo de cálculo e, para CUDA, nome, memória e versão. |
+| `device_info` | função | `() -> dict` | Dispositivo de cálculo e, para GPU, nome, memória e versão. |
 | `field_metrics` | função | `(y_pred, y_true) -> dict` | Métricas de erro da previsão contra a referência, agrupadas sobre pontos e campos (`l2_relative`, `l1`, etc.). |
 | `prediction_quality` | função | `(y_pred, y_true, metrics) -> dict` | Heurística que detecta saídas degeneradas (constante, zero, NaN) e dá uma nota de qualidade; não é checagem física. |
 | `problem_in_dim` | função | `(problem_id, parameters=None) -> int` | Número de coordenadas de entrada de um problema. |
@@ -5170,7 +5170,7 @@ A base é simples e roda em CPU: cenários embutidos (`BUILTIN_SCENARIOS`: `burg
 
 Um segundo eixo é a fábrica de dados sintéticos para IA física (`SyntheticDataFactory`, "9 estágios"): cenário a partir de JSON ou de uma frase (`ScenarioGenerator`, extração por palavras-chave), solver (`PhysicsSolverBridge`), renderização em RGB/térmico/profundidade/IR (`PhysicsRenderer`), câmeras virtuais (`CameraSystem`), aleatorização para reduzir a diferença sim-real (`RealityRandomizer`), realce fotorrealista que nunca toca os campos físicos (`PhotorealisticEnhancer`), empacotamento em Zarr/vídeo/JSON (`DatasetPackager`) e datasets prontos para treino (`TrainingHooks`).
 
-Os módulos mais novos e mais testados são `physical_world` (vídeo sintético de uma bola quicando com rótulos exatos, um world model pequeno treinável em CPU e checagens físicas que julgam qualquer vídeo, inclusive de um modelo de fundação como NVIDIA Cosmos via `CosmosAdapter`), `inspection_data` (inspeção térmica sintética com rótulo físico e cenas OpenUSD) e `robot_perception` (movimentos de braço simulados no Robot Sim/Newton, vistos por câmera aleatorizada). Eles são usados pelos exemplos em `examples/nvidia/`. O pacote se apoia em `pinneapple_simulation`, `pinneapple_physics`, `pinneapple_analysis`, `pinneapple_neural`, `pinneapple_adaptation`, `pinneapple_data` e `pinneapple_tools`, quase sempre com import opcional e fallback.
+Os módulos mais novos e mais testados são `physical_world` (vídeo sintético de uma bola quicando com rótulos exatos, um world model pequeno treinável em CPU e checagens físicas que julgam qualquer vídeo, inclusive de um modelo de fundação como the GPU vendor Cosmos via `CosmosAdapter`), `inspection_data` (inspeção térmica sintética com rótulo físico e cenas OpenUSD) e `robot_perception` (movimentos de braço simulados no Robot Sim/Newton, vistos por câmera aleatorizada). Eles são usados pelos exemplos em `examples/nvidia/`. O pacote se apoia em `pinneapple_simulation`, `pinneapple_physics`, `pinneapple_analysis`, `pinneapple_neural`, `pinneapple_adaptation`, `pinneapple_data` e `pinneapple_tools`, quase sempre com import opcional e fallback.
 
 ### Números do inventário
 
@@ -5434,7 +5434,7 @@ Estágio 7: realce de imagens que nunca lê campos físicos; o backend padrão `
 
 #### `pinneapple_worldmodel.physical_world`
 
-Vídeo sintético de bola quicando com física exata e aleatorização de domínio, um world model conv+GRU treinável em CPU, edições não-físicas e checagens físicas a partir dos pixels, além de um adaptador HTTP para NVIDIA Cosmos.
+Vídeo sintético de bola quicando com física exata e aleatorização de domínio, um world model conv+GRU treinável em CPU, edições não-físicas e checagens físicas a partir dos pixels, além de um adaptador HTTP para the GPU vendor Cosmos.
 
 <small>`pinneapple_worldmodel/physical_world.py` · 489 linhas · testes: 39</small>
 
@@ -5443,7 +5443,7 @@ Vídeo sintético de bola quicando com física exata e aleatorização de domín
 | `Video` | classe | `(frames, dt, px_per_m, labels, params)` | Uma cena: quadros `(T, H, W)`, passo de tempo, pixels por metro, rótulos e parâmetros. |
 | `WorldModel` | classe | `(H=64, W=96, latent=32, seed=0)` | Codificador conv, dinâmica latente GRU e decodificador, treinado para prever o próximo quadro; pequeno para CPU. |
 | `StateEncoder` | classe | `(H=64, W=96, seed=0)` | CNN pequena que lê o centro do objeto num quadro, treinada nos rótulos exatos. |
-| `CosmosAdapter` | classe | `(base_url, api_key=None, timeout=600.0)` | Cliente HTTP de um NIM NVIDIA Cosmos: envia prompt (e vídeo opcional) e decodifica o vídeo devolvido em quadros. |
+| `CosmosAdapter` | classe | `(base_url, api_key=None, timeout=600.0)` | Cliente HTTP de um NIM the GPU vendor Cosmos: envia prompt (e vídeo opcional) e decodifica o vídeo devolvido em quadros. |
 | `bouncing_ball_scene` | função | `(*, seed=0, T=48, fps=24.0, H=64, W=96, randomize=True, defect=False, e=None) -> Video` | Bola lançada quicando no chão, renderizada com aleatorização de domínio e rótulos exatos. |
 | `dataset` | função | `(n, *, seed=0, **kw) -> list[Video]` | Gera `n` vídeos de `bouncing_ball_scene` com sementes sucessivas. |
 | `track_object` | função | `(frames) -> dict[str, np.ndarray]` | Centro e área do objeto de maior contraste em cada quadro (NaN quando não há). |
@@ -5514,7 +5514,7 @@ Estágio 6: aplica aumentos de imagem com probabilidade e intensidade configurá
 
 #### `pinneapple_worldmodel.robot_perception`
 
-Movimentos de braço de dois elos simulados no Robot Sim (NVIDIA Newton), gravados como linha do tempo OpenUSD, renderizados por câmera aleatorizada e rotulados com os ângulos exatos, com checagens de percepção.
+Movimentos de braço de dois elos simulados no Robot Sim (the GPU vendor Newton), gravados como linha do tempo OpenUSD, renderizados por câmera aleatorizada e rotulados com os ângulos exatos, com checagens de percepção.
 
 <small>`pinneapple_worldmodel/robot_perception.py` · 283 linhas · testes: 39</small>
 
@@ -5679,7 +5679,7 @@ Estágio 9: datasets PyTorch sobre o dataset empacotado para quatro objetivos (c
 - `PhotorealisticEnhancer`: o backend padrão é identidade, `local_diffusion` exige `diffusers` e `cosmos` é placeholder ainda indisponível; backends ausentes caem para identidade com aviso.
 - `PhysicsSolverBridge` e `PhysicsSimulator` caem para solvers PyTorch embutidos (com aviso) quando OpenFOAM, FEniCS ou checkpoints PINN/FNO não estão disponíveis.
 - `ScenarioGenerator.from_prompt` e o `PhysicsOrchestrator` usam heurísticas: extração por palavras-chave e um plano fixo por tipo de problema, sem modelo de linguagem.
-- `inspection_data` e `robot_perception` precisam de OpenUSD (`pxr`); `robot_perception` precisa do NVIDIA Newton; `CosmosAdapter` precisa de um endpoint NIM Cosmos e de `imageio` com ffmpeg.
+- `inspection_data` e `robot_perception` precisam de OpenUSD (`pxr`); `robot_perception` precisa do the GPU vendor Newton; `CosmosAdapter` precisa de um endpoint NIM Cosmos e de `imageio` com ffmpeg.
 - Em `training_hooks`, `PhysicsDecoderDataset` devolve um embedding zero como placeholder quando os embeddings não foram pré-calculados.
 
 ## 7. `pinneapple_perception`
@@ -5690,7 +5690,7 @@ Estágio 9: datasets PyTorch sobre o dataset empacotado para quatro objetivos (c
 
 As três técnicas centrais dependem só de numpy/scipy. `video_piv` faz PIV por correlação cruzada (a técnica padrão da mecânica dos fluidos experimental), e o resultado (x, y, u, v) entra direto em `solve_pde`/`compile_problem` como restrição de dados, por exemplo num preset de Navier-Stokes incompressível. `image_geometry` extrai contornos de fotos ou scans de seções de peças para `pinneapple_design.geometry`. `audio_modal` encontra frequências de ressonância de um teste de impacto para calibrar presets de dinâmica estrutural.
 
-Há também ferramentas de apoio e um fluxo de sensoriamento remoto: `piv_tools` lê vídeos com ffmpeg e orienta a escolha de parâmetros do PIV; `sentinel2` busca imagens Sentinel-2 no Google Earth Engine e `change_detection` compara datas por banda e por NDVI e gera relatório HTML. Esse fluxo veio de um produto de monitoramento por satélite dos PINNeAPPle-apps, com correções documentadas no docstring.
+Há também ferramentas de apoio e um fluxo de sensoriamento remoto: `piv_tools` lê vídeos com ffmpeg e orienta a escolha de parâmetros do PIV; `sentinel2` busca imagens Sentinel-2 no an external provider Earth Engine e `change_detection` compara datas por banda e por NDVI e gera relatório HTML. Esse fluxo veio de um produto de monitoramento por satélite dos PINNeAPPle-apps, com correções documentadas no docstring.
 
 ### Números do inventário
 
@@ -5706,7 +5706,7 @@ Há também ferramentas de apoio e um fluxo de sensoriamento remoto: `piv_tools`
 | `change_detection` | Detecção de mudança multiespectral (bandas e NDVI) com figura e relatório. | 1 | 10 | 13 |
 | `image_geometry` | Contorno e ajuste de círculo a partir de imagem. | 1 | 2 | 0 |
 | `piv_tools` | Leitura de vídeo, grade, resumo e guia de parâmetros para PIV. | 1 | 6 | 6 |
-| `sentinel2` | Busca de imagens Sentinel-2 no Google Earth Engine. | 1 | 4 | 13 |
+| `sentinel2` | Busca de imagens Sentinel-2 no an external provider Earth Engine. | 1 | 4 | 13 |
 | `video_piv` | PIV por correlação cruzada para campos de velocidade. | 1 | 2 | 6 |
 
 \* maior número de testes que importam um módulo do submódulo.
@@ -5776,7 +5776,7 @@ Utilitários em volta do PIV: decodifica vídeo (ffmpeg/ffprobe) ou arquivos de 
 
 #### `pinneapple_perception.sentinel2`
 
-Busca imagens Sentinel-2 de refletância de superfície de um ponto no Google Earth Engine (bandas B4, B3, B2 e o NIR real B8) para `change_detection`; exige `earthengine-api` e credenciais.
+Busca imagens Sentinel-2 de refletância de superfície de um ponto no an external provider Earth Engine (bandas B4, B3, B2 e o NIR real B8) para `change_detection`; exige `earthengine-api` e credenciais.
 
 <small>`pinneapple_perception/sentinel2.py` · 136 linhas · testes: 13</small>
 

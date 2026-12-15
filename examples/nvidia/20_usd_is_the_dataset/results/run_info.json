@@ -6,7 +6,7 @@
   "solve the scans (PINNeAPPle immersed transient heat)": 29.711,
   "author one OpenUSD stage per scan": 6.745,
   "read the dataset back out of the .usda files": 0.625,
-  "train (PhysicsNeMo FNO, energy -> temperature)": 393.073,
+  "train (the reference operator framework FNO, energy -> temperature)": 393.073,
   "predict, write back, check (held-out scans)": 5.683,
   "validate the stages and draw the results": 0.942
  },
@@ -36,7 +36,7 @@
    "how": "90 pairs, max |file - solver| = 0"
   },
   {
-   "component": "PhysicsNeMo FNO training",
+   "component": "the reference operator framework FNO training",
    "ran": true,
    "why": "",
    "how": "CPU, 1400 steps, 362 s"

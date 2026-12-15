@@ -4,8 +4,8 @@ Este diretório contém scripts executáveis para rodar o MVP de escoamento 2D c
 usando o pipeline:
 
 1) (Opcional) Cosmos → gerar spec e variações de cenário
-2) (Opcional) Omniverse → gerar USD / amostrar pontos / exportar bundle
-3) Local → validar bundle + rodar PINNArena (native e/ou PhysicsNeMo)
+2) (Opcional) a simulation platform → gerar USD / amostrar pontos / exportar bundle
+3) Local → validar bundle + rodar PINNArena (native e/ou the reference operator framework)
 4) Local → gerar leaderboard e sumarizar runs
 
 ## Pré-requisitos (local)
@@ -13,11 +13,11 @@ usando o pipeline:
 - Pacotes do seu repo instalados (venv + `pip install -e .`)
 - `pyarrow` e `pandas` (para ler/escrever parquet)
 - `torch` (para backend nativo)
-- (Opcional) `nvidia-physicsnemo-sym` para backend PhysicsNeMo
+- (Opcional) `nvidia-physicsnemo-sym` para backend the reference operator framework
 
 ## Pré-requisitos (externo)
-### Omniverse
-Scripts em `scripts/omniverse/` rodam DENTRO do Omniverse Kit (Omniverse Code / Isaac Sim).
+### a simulation platform
+Scripts em `scripts/omniverse/` rodam DENTRO do a simulation platform Kit (a simulation platform Code / a robotics simulator).
 Eles dependem do runtime do Kit (USD/omni.*).
 
 ### Cosmos
@@ -27,7 +27,7 @@ ou um gateway interno. O script funciona com um endpoint JSON (ver `scripts/cosm
 > Importante: se você não tiver Cosmos disponível agora, use o spec estático em
 `configs/problemdesign/flow_obstacle_2d_spec_example.yaml` e pule a pasta cosmos.
 
-## Caminho rápido (sem Cosmos e sem Omniverse)
+## Caminho rápido (sem Cosmos e sem a simulation platform)
 1) Garanta que existem:
    - data/bundles/flow_obstacle_2d/v0/bundle/conditions.json
    - data/bundles/flow_obstacle_2d/v0/bundle/manifest.json
@@ -43,12 +43,12 @@ ou um gateway interno. O script funciona com um endpoint JSON (ver `scripts/cosm
 4) Veja leaderboard:
    python scripts/arena/leaderboard.py
 
-## Caminho completo (Cosmos + Omniverse + Arena)
+## Caminho completo (Cosmos + a simulation platform + Arena)
 A) Cosmos:
    python scripts/cosmos/scene_to_spec.py --scene configs/problemdesign/flow_obstacle_2d_prompt.yaml --out data/cache/cosmos_outputs/spec.yaml
    python scripts/cosmos/generate_variations.py --spec data/cache/cosmos_outputs/spec.yaml --out data/cache/cosmos_outputs/variations.json
 
-B) Omniverse (rodar dentro do Kit):
+B) a simulation platform (rodar dentro do Kit):
    - Veja `scripts/omniverse/README.md`
    - Rode `export_bundle_from_stage.py` para produzir o bundle
 

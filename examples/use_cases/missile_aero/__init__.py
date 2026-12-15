@@ -1,1 +1,1 @@
-"""SHIFT-Missile Inspired — Supersonic Missile Aerodynamics Physics AI Example."""
+"""a commercial surrogate Inspired — Supersonic Missile Aerodynamics Physics AI Example."""

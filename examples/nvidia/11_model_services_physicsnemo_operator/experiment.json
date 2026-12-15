@@ -1,11 +1,11 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/11_model_services_physicsnemo_operator",
- "title": "PhysicsNeMo FNO served with per-answer physics checks and solver fallback",
+ "title": "the reference operator framework FNO served with per-answer physics checks and solver fallback",
  "description": "",
  "domain": "heat transfer",
  "methods": [
-  "FNO (PhysicsNeMo)",
+  "FNO (the reference operator framework)",
   "FVM",
   "model serving"
  ],

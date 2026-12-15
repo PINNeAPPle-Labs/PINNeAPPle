@@ -371,7 +371,7 @@ certify complete cross-platform or production validation.
   official code's grids and pseudo-sequences (AdityaLab/pinnsformer@00d790f5) and analytic references, checked
   against their equations in `tests/test_paper_problems.py`. The official convection reference `convection.mat`
   is not exact (relative L2 0.016 against sin(x - 50 t), error growing with t); the analytic one is used.
-- Cross-framework benchmark against PhysicsNeMo / PhysicsNeMo-Sym, DeepXDE and neuraloperator
+- Cross-framework benchmark against the reference operator framework / the reference operator framework-Sym, a reference PINN library and a reference operator library
   (`benchmarks/vs_frameworks/`: protocol, one runner per framework and track, driver, results, report). Its neutral
   parts are a library module, `pinneapple_tools.benchmark_suite.crossframework`: problems with checked references
   (Cole-Hopf Burgers, manufactured Poisson / Helmholtz, a spectral ETDRK4 Allen-Cahn reference), shared point sets
@@ -542,27 +542,27 @@ certify complete cross-platform or production validation.
   inference in the browser (ONNX) or on the server, "Create your own" with sandbox validation and My Hub, light and
   dark themes, phone layout), deployed as `hub` (`HUB_DOMAIN`, port 8116) in `apps/deploy`; docs
   `docs/apps/hub.md`. Flow Studio opens `?example=<flow>` and `?flow=<base64url JSON>` links.
-- PINNeAPPle with the NVIDIA stack (`pinneapple_tools.nvidia`, `examples/nvidia`): OpenUSD stages for Omniverse with
-  the fields as primvars (`FieldStage`: meshes, curves, sensor points, time samples on the Omniverse timeline, trust
+- PINNeAPPle with the the GPU vendor stack (`pinneapple_tools.nvidia`, `examples/nvidia`): OpenUSD stages for a simulation platform with
+  the fields as primvars (`FieldStage`: meshes, curves, sensor points, time samples on the a simulation platform timeline, trust
   decision as `pinneapple:trust:*`), `validate_stage` (topology, primvar sizes, every `pxr.UsdValidation` validator),
-  a read-back preview (`render_stage_png` / `render_stage_gif`) and the Omniverse Kit RTX capture script; code-drawn
+  a read-back preview (`render_stage_png` / `render_stage_gif`) and the a simulation platform Kit RTX capture script; code-drawn
   architecture figures (`diagram.architecture_diagram`, steps that need a GPU or an API key hatched); `RunInfo`
-  (versions, hardware, timings, which NVIDIA components ran). Examples 01 (pump and pipeline water-hammer twin in USD),
-  02 (plume forecast: PhysicsNeMo FNO rollout with `validate_rollout`) and 07 (cold plate: PhysicsNeMo FNO, PINNeAPPle
+  (versions, hardware, timings, which the GPU vendor components ran). Examples 01 (pump and pipeline water-hammer twin in USD),
+  02 (plume forecast: the reference operator framework FNO rollout with `validate_rollout`) and 07 (cold plate: the reference operator framework FNO, PINNeAPPle
   checks, USD scene), numbered by the stack combination they cover, each with its architecture and result figures
   from a recorded CPU run.
-- PINNeAPPle Robot Sim (`pinneapple_simulation.robot_sim`): robots on NVIDIA Newton (CPU) from URDF, MJCF, UsdPhysics
+- PINNeAPPle Robot Sim (`pinneapple_simulation.robot_sim`): robots on the GPU vendor Newton (CPU) from URDF, MJCF, UsdPhysics
   or a plain `ArticulationSpec` (`TwoLinkArm`), effort-limited torque control (`pd_tracking`, `torque_trajectory`),
   recorded joint-torque sensors, body poses, energy, actuator work and an IMU; `convergence_order`; a CEM learning
-  loop on rollouts (`robot_sim.learn.cem`); an `IsaacSimBackend` with the same interface (writes the Isaac Sim script);
+  loop on rollouts (`robot_sim.learn.cem`); an `IsaacSimBackend` with the same interface (writes the a robotics simulator script);
   `robot_sim.checks.arm_pick_and_place` and the Flow Studio nodes `lib.robot.arm_check` and `lib.export.usd_validate`.
-  `pinneapple_tools.nvidia.isaac`: Isaac Sim-ready UsdPhysics articulations and `validate_physics` (UsdPhysics parser,
+  `pinneapple_tools.nvidia.isaac`: a robotics simulator-ready UsdPhysics articulations and `validate_physics` (UsdPhysics parser,
   masses, inertias, joints). `multibody.arm`: fixed-base inverse / forward dynamics, the closed-form two-link
   reference, quintic motions, energy balance, `lumped_link`, `link_root_checks` (yield and fatigue).
-  `pinneapple_tools.nvidia.physicsnemo.MLPSurrogate` (PhysicsNeMo `FullyConnected` with its training box) and
-  `sign_violations`. Examples 03 (arm in the robot sim), 08 (learned dynamics: Newton data, PhysicsNeMo network,
-  PINNeAPPle physics checks) and 12 (one USD scene for Omniverse and the robot sim).
-- NVIDIA USD BRep in PINNeAPPle (`pinneapple_tools.nvidia.brep`): parts as data (`PartRecipe`: boxes, cylinders,
+  `pinneapple_tools.nvidia.physicsnemo.MLPSurrogate` (the reference operator framework `FullyConnected` with its training box) and
+  `sign_violations`. Examples 03 (arm in the robot sim), 08 (learned dynamics: Newton data, the reference operator framework network,
+  PINNeAPPle physics checks) and 12 (one USD scene for a simulation platform and the robot sim).
+- the GPU vendor USD BRep in PINNeAPPle (`pinneapple_tools.nvidia.brep`): parts as data (`PartRecipe`: boxes, cylinders,
   booleans, edge fillets, sweeps), built and measured by the SMLib kernel in a worker process (`usd-brep` is a
   CPython 3.12 wheel; `PINNEAPPLE_BREP_PYTHON`): exact volume, area, mass properties, face curvature, tessellations
   with their measured chord error, exact curvature at mesh vertices, native B-rep USD export; `geometry_checks`,
@@ -570,13 +570,13 @@ certify complete cross-platform or production validation.
   with root fillets, closed-form volumes) and `.heatsink` (designs rated by the closed-form heat-sink model on exact
   solids, verification of surrogate proposals). `numerical_solvers.plane_stress_fem` (constant-strain triangles on any
   mesh, patch test, Heywood's net-section Kt). Examples 05 (B), 10 (B + P), 14 (B + O) and 16 (O + P + B).
-- PINNeAPPle Model Services (`pinneapple_tools.model_services`): PINNeAPPle models as local microservices on NVIDIA
+- PINNeAPPle Model Services (`pinneapple_tools.model_services`): PINNeAPPle models as local microservices on the GPU vendor
   NIM's routes (`/v1/health/ready`, `/v1/models`, `/v1/infer`, `/v1/chat/completions` with `nvext.guided_json`),
   standard library only; every answer carries the trust report of that query. Built-ins: the zoo (trust from
   `pp.zoo.validate`), `pp.trust_card` as a service, and `pinneapple-intent` (the deterministic extractor of
   `pinneapple_design.intent`, values with their quotes). `grid_operator_service` / `darcy_solver_service` serve a field
-  model (e.g. a PhysicsNeMo FNO) and the finite-volume solver with residual-based checks. One `ModelServiceClient` for
-  these services and for NVIDIA NIM. `python -m pinneapple_tools.model_services serve`, `docker/model_services`, the
+  model (e.g. a the reference operator framework FNO) and the finite-volume solver with residual-based checks. One `ModelServiceClient` for
+  these services and for the GPU vendor NIM. `python -m pinneapple_tools.model_services serve`, `docker/model_services`, the
   Flow Studio node `lib.services.infer`. Examples 06 (N), 11 (N + P) and 15 (N + B).
 - PINNeAPPle World Model as the Cosmos alternative (`pinneapple_worldmodel.physical_world`,
   `.inspection_data`, `.robot_perception`): synthetic bouncing-ball videos with exact labels and domain
@@ -691,7 +691,7 @@ certify complete cross-platform or production validation.
     confined to the workspace, with an `ask` / `auto` / `yolo` approval policy.
   - Every event and every model call goes to SQLite or PostgreSQL, with 👍/👎 feedback per turn.
   - Fine-tuning: dataset export (trajectories, rated turns, secrets masked) and LoRA training with MLX on Apple
-    Silicon or TRL/PEFT on CUDA, plus serving the adapter.
+    Silicon or TRL/PEFT on GPU, plus serving the adapter.
   - A model recommendation from the machine's memory, `doctor`, and `eval` (checkable tasks reporting pass/fail,
     time and tokens). Guide: `docs/guides/agent_workbench.md`.
 - The experiments page (`pinneapple_lab.explorer`): every Lab item and every `examples/*` manifest with its A-F
@@ -717,7 +717,7 @@ certify complete cross-platform or production validation.
   `manifest.from_results(folder, rules)` reads the metrics and checks a folder's committed results hold, by rules in
   `pinneapple_lab.results_rules` (a verdict the study recorded, its own check records, or a value against the
   threshold its own test applies, cited `file:line` and verified): flight dynamics, ENSO and the brick builds are
-  now Lab items (B each), the PINNeAPPle-vs-PhysicsNeMo benchmark metrics a D (measured, no check yet); folders whose results a `repo_results` source already grades link to that item
+  now Lab items (B each), the PINNeAPPle-vs-the reference operator framework benchmark metrics a D (measured, no check yet); folders whose results a `repo_results` source already grades link to that item
   (`manifest.lab_items_for`). Next steps that share the same actions are listed once (`next_steps.group`).
 - Lab quality seals for every tier, A to F (`pinneapple_lab.curation`, `pinneapple_lab.seal`). The curation now
   grades on six letters: A flagship and B solid unchanged, C plausible (every check passes, the trust card's model,
@@ -1177,7 +1177,7 @@ certify complete cross-platform or production validation.
     held-out metrics). It needs `pinneapple_data.contracts`.
 - `heat_transfer.run_plate` accepts measured `readings` at `sensors_mm` and an air temperature `t_air`, so the plate
   PINN can be run on given data (the synthetic default is unchanged).
-- PhysicsNeMo trains, PINNeAPPle checks (2-D Darcy):
+- the reference operator framework trains, PINNeAPPle checks (2-D Darcy):
   - `pinneapple_physics.darcy_checks`: physics checks of a predicted Darcy field `-div(a grad u) = f`. They use
     the reference solver's own finite-volume discretisation and need no reference solution. `residual_error_bound`
     turns the residual into a guaranteed bound on the energy-norm error (one fast sine transform). The module also
@@ -1191,10 +1191,10 @@ certify complete cross-platform or production validation.
     serve (interior field; walls and boundary fluxes; inputs), from the residual alone. `darcy_checks`,
     `darcy_trust_report` and `trust_report` give the deploy decision for a batch.
   - `check_nodal_darcy_batch` (and `nodal_darcy_residual`, `solve_nodal_darcy`): the same kind of checks for
-    training data stored at the nodes of a finite-difference grid, such as PhysicsNeMo's `Darcy2D` datapipe. It
+    training data stored at the nodes of a finite-difference grid, such as the reference operator framework's `Darcy2D` datapipe. It
     uses the diversity measures of `pinneapple_data.audit`; the audit's own physics check covers cell-centred data.
   - `pinneapple_neural.physicsnemo_bridge.field_operators`: `physicsnemo_fno` and `physicsnemo_meshgraphnet` (on the
-    grid graph, `grid_graph`) build PhysicsNeMo's own models as NumPy predictors (`GridFieldPredictor`, with
+    grid graph, `grid_graph`) build the reference operator framework's own models as NumPy predictors (`GridFieldPredictor`, with
     save / load). `train_grid_operator` trains them under a `ComputeBudget`.
   - `pinneapple check`: `physics = "darcy"` for cell-centred grid results with fields `a` and `u` (PC301 error
     and L2 bounds, PC101 flux balance, PC201 `u = 0`, PC402 positivity). An `envelope` table checks the coefficient
@@ -1212,11 +1212,11 @@ certify complete cross-platform or production validation.
   certified, estimated, a reference comparison or an input check). Input checks are preconditions, not uses.
   `scope_from_verdicts` and `scope_from_batch` build it from per-use verdicts such as `darcy_checks.use_verdicts`.
   `DecisionRecord.scope_of_use` carries it into the Decision Record and the Evidence Report PDF, which gains a
-  "Where this result can be used" section with the figure. The PhysicsNeMo Darcy example writes one per model
+  "Where this result can be used" section with the figure. The the reference operator framework Darcy example writes one per model
   (`python run.py report`).
 - Validation gallery (`examples/validation/`, #705): 12 CPU examples covering PINN, FNO / DeepONet, MeshGraphNet,
   POD / DMD / OpInf, MLP / Gaussian process / least squares, neural ODE vs Hamiltonian network, a diffusion model and
-  external models (ONNX, PhysicsNeMo), on heat, Darcy, reaction-diffusion, elasticity, a cylinder wake, advection,
+  external models (ONNX, the reference operator framework), on heat, Darcy, reaction-diffusion, elasticity, a cylinder wake, advection,
   molecular dynamics, magnetostatics and cantilever modes. Each ends in `pp.validate`, a trust card and
   `pinneapple check` outputs (`validation.gallery.conclude`), and catches one real failure on a broken variant. CI
   workflow `validation-gallery.yml` runs them at smoke size. Also new: `pp.validate(sampler, {"generative": ...})`
@@ -1226,7 +1226,7 @@ certify complete cross-platform or production validation.
 - Physics checks during training (`pinneapple_neural.callbacks`, #704): `PhysicsMonitor` runs the checks of
   `pp.validate` on a validation batch every N steps, warns or stops when a physics metric worsens for K checks while
   the loss improves, and writes the report and trust card at the end; adapters for PyTorch Lightning
-  (`PhysicsValidationCallback`), PhysicsNeMo training loops (`PhysicsNeMoHook`, `LaunchLogger`) and the Hugging Face
+  (`PhysicsValidationCallback`), the reference operator framework training loops (`the reference operator frameworkHook`, `LaunchLogger`) and the Hugging Face
   Trainer (`PhysicsTrainerCallback`), none of them a dependency. `residual_bound.ResidualLoss`: a differentiable
   physics loss in the reference discretisation. CI workflow `training-callbacks.yml` runs them against the real
   frameworks.
@@ -1274,7 +1274,7 @@ certify complete cross-platform or production validation.
   `scripts/zoo/validation_reports.py build|check`), shown in their Hub cards; the zoo publishing workflow refuses a
   model version that loses a check the stored report passed.
 - `pp.validate(model, problem, data=None, reference=None, level="standard", query=None)` (#696): one validation
-  report for a zoo model, a PyTorch / PhysicsNeMo module, an ONNX file or a callable. It composes the applicability
+  report for a zoo model, a PyTorch / the reference operator framework module, an ONNX file or a callable. It composes the applicability
   envelope, the guaranteed residual bound and the calibrated error bound, flux balance, reference error, spectral
   fidelity, metamorphic relations, the data audit, the zoo gate and robustness; reports pass / warn / fail /
   not-applicable per check, a credibility level per factor (modelled on NASA-STD-7009A and ASME V&V 40) and a deploy
@@ -1619,7 +1619,7 @@ certify complete cross-platform or production validation.
   with an anisotropic Matern kernel, closed-form leave-one-out, marginal-likelihood fit, and greedy sensor placement
   by integrated-variance reduction after Krause, Singh & Guestrin 2008).
 - Library homes for helpers that lived in examples: `pinneapple_neural.utils.as_tensor` (model output ->
-  prediction Tensor); `pinneapple_data.datasets.deepmind_mgn` (DeepMind meshgraphnets partial download over HTTP
+  prediction Tensor); `pinneapple_data.datasets.deepmind_mgn` (an external research lab meshgraphnets partial download over HTTP
   Range, TFRecord reader, `cylinder_flow` conversion) and `train_dynamics` / `eval_rollout` in
   `graphnn.mgn_dynamics`; `pinneapple_systems.excitation` (step, ramp, sinusoid, PRBS, chirp, ... actuator signals and
   rate limit); `NASAPowerClient` and `OpenMeteoClient` in `pinneapple_data.datasets.external_sources`;
@@ -2156,7 +2156,7 @@ certify complete cross-platform or production validation.
   numeric input or a default outside its range is a form problem.
 - Every Studio tool records its outputs (`outputs`: name, type, unit and description of each value) and where they were
   read (`outputs_source`: `declared` from a module's `X_OUTPUTS` or a preset card, `annotation` from a `NamedTuple` /
-  dataclass / plain return type, `docstring` from a numpy or Google `Returns` section with the unit in brackets, or
+  dataclass / plain return type, `docstring` from a numpy or an external provider `Returns` section with the unit in brackets, or
   `none`).
 - 3-D eddy currents and end effects (issue #929, third step).
   - `fem3d.team7`: TEAM workshop problem 7 with its measured tables, gmsh mesh, probes and comparison. Example
@@ -2377,7 +2377,7 @@ certify complete cross-platform or production validation.
   records callables in the provenance by name (a rollout spec with an invariant function could not be saved).
 - Rollout validation: a user invariant named like a built-in (`energy`) is no longer replaced by the built-in or
   scaled like it; the spectral band ignores shells below 1e-6 of the peak energy (round-off, not content).
-- `pp.validate` runs PhysicsNeMo field models given without a channel axis (PhysicsNeMo raises `ValueError`).
+- `pp.validate` runs the reference operator framework field models given without a channel axis (the reference operator framework raises `ValueError`).
 - MC dropout (`pinneapple_analysis.uncertainty.mc_dropout`): `MCDropoutWrapper` applied dropout after every
   `nn.Linear`, including the output layer, so about `p` of the samples were exactly zero and the reported std was
   `|mean| sqrt(p / (1 - p))` whatever the model. Dropout now acts on the input of every `nn.Linear` but the first
@@ -2651,7 +2651,7 @@ certify complete cross-platform or production validation.
   on y (WLS) or on both axes (`TLS_logL`), opt-in `astroML.datasets` loaders, and `validate()`, four synthetic
   offline checks (period recovered to 5e-5, XD means, a step change point, line slopes). The module imports without
   astroML. Optional dependency: `pip install "pinneapple[astroml]"`. Docs: `docs/core_concepts/astroml.md`.
-- NVIDIA Newton rigid-body backend (`pinneapple_simulation.external_solvers.newton_physics`): `RigidScene` (sphere,
+- the GPU vendor Newton rigid-body backend (`pinneapple_simulation.external_solvers.newton_physics`): `RigidScene` (sphere,
   box, capsule, cylinder and mesh bodies, revolute and fixed joints, ground with friction and restitution),
   `simulate()` with the XPBD, semi-implicit, Featherstone or MuJoCo-Warp solvers on CPU or GPU, `RigidTrajectory`
   (energy, UPD export, torch `RigidBodyState`) and `validate()`, six closed-form checks (free fall, Coulomb sliding,
@@ -2906,7 +2906,7 @@ certify complete cross-platform or production validation.
   (#92).
 - MeshGraphNet (`pinneapple_neural.architectures.graphnn`, registered as `mgn`/`meshgraphnet`) and the transient
   recipe `MeshDynamicsMGN` (Pfaff et al. 2021), with examples in `examples/meshgraphnet/` (synthetic diffusion,
-  DeepMind cylinder_flow, PhysicsNeMo parity scripts); `examples/vs_physicsnemo/06` now trains this MGN
+  an external research lab cylinder_flow, the reference operator framework parity scripts); `examples/vs_physicsnemo/06` now trains this MGN
   (#232, #234, #237).
 - 3D studio (`pp.viz`, `pinneapple_tools.visualization.studio`): a `Scene` for any geometry (STL/OBJ, any result
   `pinneapple_data.cae` reads, arrays) with per-vertex fields, streamlines and slice planes; export to glTF (fields as
@@ -3255,7 +3255,7 @@ certify complete cross-platform or production validation.
   in a potential-flow benchmark, with out-of-range designs flagged.
 - `pinneapple_analysis.uncertainty.posterior_metrics`: PosteriorBench metrics (multi-scale-kernel MMD, sliced
   Wasserstein, radially averaged power-spectrum error, mean/std relative L2), ported from
-  neuraloperator/PosteriorBench (MIT).
+  a reference operator library/PosteriorBench (MIT).
 - Twin3D: OpenFOAM case to scene (wall patches and per-face values over time, ASCII and binary polyMesh), OpenUSD export
   with time-sampled fields, scan cleaning and MuJoCo/MJCF import, plus viewer fixes.
 - `pinneapple_systems.digital_twin.conditioning`: causal per-signal telemetry conditioning (Hampel, rate limit,
@@ -3316,7 +3316,7 @@ certify complete cross-platform or production validation.
 - **Behavior:** `AFNOLayer` was rewritten to match Guibas et al. (2022) (block-diagonal weights shared across frequencies
   and frequency-domain soft-shrinkage). Before, it was a per-mode spectral convolution under the AFNO name. Checkpoints
   trained with the old layer do not load.
-- **Behavior:** Noether integrations are marked research-only, behind a license guard (#9).
+- **Behavior:** the imported operator framework integrations are marked research-only, behind a license guard (#9).
 - **Behavior:** `solve_pde()` now fails loudly when tag-based conditions have no real geometry input instead of continuing.
 - CI no longer hides failures with `|| true`.
 - Repository URLs and the citation version were updated after the move to the `PINNeAPPle-Labs` organization, and a dead
@@ -3353,8 +3353,8 @@ adapters listed below.
   useful life in `digital_twin`, OPC-UA and Modbus stream adapters with live simulator tests, and MQTT/Kafka broker
   integration tests.
 - Retrieval: local semantic search over a real corpus, live arXiv search, and `answer_with_context` for grounded RAG answers.
-- Simulation: OpenFOAM binary and polyMesh readers, WALE LES, ANSYS Fluent coupling, IGES import, LBM3D obstacles and LES
-  with a turbulence-model selector, and CGNS/Exodus/Fluent readers checked against real writers.
+- Simulation: OpenFOAM binary and polyMesh readers, WALE LES, ANSYS a commercial CFD solver coupling, IGES import, LBM3D obstacles and LES
+  with a turbulence-model selector, and CGNS/Exodus/a commercial CFD solver readers checked against real writers.
 - Arena: physics-aware model ranking and architecture plus hyperparameter search; `PhysicsCase` as a bridge between
   geometry, physics spec, solver and results; a splash-archive adapter with a dense-volume neural-operator workflow;
   a VLM dataset-curation module.

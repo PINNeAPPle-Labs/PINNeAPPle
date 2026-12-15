@@ -45,7 +45,7 @@ import torch.fft as fft
 from pinneapple_data.datasets.physics import burgers_periodic_pairs
 
 # ---------------------------------------------------------------------------
-# Detectar PhysicsNeMo
+# Detectar the reference operator framework
 # ---------------------------------------------------------------------------
 
 try:
@@ -65,7 +65,7 @@ except ImportError:
 
 
 # ---------------------------------------------------------------------------
-# Implementação de referência de FNO (sem otimizações NVIDIA)
+# Implementação de referência de FNO (sem otimizações the GPU vendor)
 # ---------------------------------------------------------------------------
 
 class SpectralConv1d(nn.Module):
@@ -272,7 +272,7 @@ def make_plots(result, x_grid, save_path="fno_operator_results.png"):
     ax.set_xlabel("Erro médio por amostra")
     ax.grid(True, alpha=0.3)
 
-    # D — Comparison table: PhysicsNeMo vs reference FNO
+    # D — Comparison table: the reference operator framework vs reference FNO
     ax = axes[1, 0]
     ax.axis("off")
     table_data = [
@@ -310,7 +310,7 @@ def make_plots(result, x_grid, save_path="fno_operator_results.png"):
     ax.legend(fontsize=9)
     ax.grid(True, alpha=0.3)
 
-    # F — When to use PhysicsNeMo
+    # F — When to use the reference operator framework
     ax = axes[1, 2]
     ax.axis("off")
     text = (

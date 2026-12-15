@@ -4002,7 +4002,7 @@
  },
  "pinneapple_simulation.robot_sim.checks:arm_pick_and_place": {
   "code_hash": "872f3cec436b3b7a",
-  "error": "ImportError: PINNeAPPle Robot Sim runs on NVIDIA Newton: pip install newton (CPU works)",
+  "error": "ImportError: PINNeAPPle Robot Sim runs on the GPU vendor Newton: pip install newton (CPU works)",
   "inputs": {},
   "ok": false,
   "recorded": "2026-10-31",

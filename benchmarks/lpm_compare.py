@@ -8,7 +8,7 @@ two questions in one table instead.
 card reports, recomputed from the files rather than quoted from the card.
 
 *On somebody else's data* — the same model asked about geometry it never saw, from a corpus solved and published by
-its authors (Luminary's SHIFT datasets, through :mod:`pinneapple_neural.lpm_stages.shift`), under the same gates.
+its authors (a commercial physics-AI platform's SHIFT datasets, through :mod:`pinneapple_neural.lpm_stages.shift`), under the same gates.
 
     python -m benchmarks.lpm_compare --run ~/lpm-campaign/pp_wing3d
     python -m benchmarks.lpm_compare --run ~/lpm-campaign/pp_wing3d \\
@@ -19,7 +19,7 @@ Four gates per row, and the two that matter are the first two: **accuracy** agai
 residual) need a structured bundle with quadrature weights and are reported as not applicable with that reason rather
 than quietly dropped — a point cloud on a body's surface cannot carry them.
 
-What this harness will **not** do is print a number for a model it could not run. PhysicsNeMo's DoMINO, GeoTransolver
+What this harness will **not** do is print a number for a model it could not run. the reference operator framework's DoMINO, GeoTransolver
 and X-MeshGraphNet are available in this environment (see ``pinneapple_data.ashton.physicsnemo_models``), but their
 inputs are a signed-distance grid and a mesh bundle built from an Ashton case, not a point-cloud design, and the
 ashton package already scores them there against the same metric. Their row here says so and names the module that

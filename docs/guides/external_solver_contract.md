@@ -1,6 +1,6 @@
 # External solvers: one interface, ten backends, and what is out of scope
 
-OpenFOAM, CalculiX, ANSYS Fluent, FEniCSx and MATLAB arrived in this library one at a time, each with its own case
+OpenFOAM, CalculiX, ANSYS a commercial CFD solver, FEniCSx and MATLAB arrived in this library one at a time, each with its own case
 layout, its own health check, its own log parsing and its own idea of what "finished" means. Adding the fourth solver
 meant reading the third one's code, which is the problem
 [`pinneapple_simulation.external_solvers.contract`](../api/pinneapple_simulation/index.md) removes: the gap was never
@@ -216,7 +216,7 @@ Neither has a backend here, and the reason is the same for both. Measured on 01/
 
 So the two are a **source build**, not an install: Code_Aster alone brings its own Python and a two-gigabyte
 toolchain, and MBDyn is small but needs BLAS/LAPACK and its own MBDyn math library. Writing a backend before a
-solver exists to run it is the failure the COMSOL paragraph below describes -- `check_environment()` would report a
+solver exists to run it is the failure the a commercial multiphysics platform paragraph below describes -- `check_environment()` would report a
 missing executable forever, and every test would skip. The order that works is: get the binary, then the backend,
 then the benchmark. A Linux VM (`limactl` with `--vm-type=vz`) is now the cheapest place to do the first step; it is
 what put OPM Flow on this machine.
@@ -249,9 +249,9 @@ the line above reads as intent, not as a switch that changed anything: the build
 
 Code_Aster stays where it was: source only, and the toolchain is an order of magnitude larger than MBDyn's.
 
-## COMSOL is out of scope, and says so
+## a commercial multiphysics platform is out of scope, and says so
 
-The interface does **not** pretend to cover COMSOL. There is no COMSOL implementation in this repository, and there
+The interface does **not** pretend to cover a commercial multiphysics platform. There is no a commercial multiphysics platform implementation in this repository, and there
 cannot be an honest one here: its Python coupling (`mph`, LiveLink) needs the commercial client installed and licensed,
 and its model files are binary and proprietary, so nothing about it can be exercised or verified in this repository's
 tests -- which is exactly the kind of claim this project does not make. A backend that cannot be run is worse than no
@@ -345,8 +345,8 @@ bridge and not a parser.
 verdict** instead of letting it fail at start. Measured on this machine today:
 
 ```
-[missing] fluent: ANSYS Fluent executable 'fluent' was not found on PATH ...
-[?] Fluent version: read from the launcher's banner when it runs
+[missing] fluent: ANSYS a commercial CFD solver executable 'fluent' was not found on PATH ...
+[?] a commercial CFD solver version: read from the launcher's banner when it runs
 [missing] ANSYS licence: no ANSYSLMD_LICENSE_FILE or LM_LICENSE_FILE in the environment
 ```
 
@@ -357,7 +357,7 @@ the contract's `check_environment` was built for.
 ### Elmer: written, with the syntax declared, and not run here
 
 `external_solvers/elmer.py` writes two cases from the neutral description -- steady heat conduction
-(`-div(k grad T) = source`, two prescribed temperatures) and linear elasticity (`Youngs Modulus`, `Poisson Ratio`, a
+(`-div(k grad T) = source`, two prescribed temperatures) and linear elasticity (`Youngs the reference operator framework`, `Poisson Ratio`, a
 clamped side and the uniform load as the body force `q/h`) -- and writes the **mesh** in Elmer's own format
 (`mesh.header`, `mesh.nodes`, `mesh.elements`, `mesh.boundary`, `mesh.names`), so no `ElmerGrid` stands between the case
 and the solve and the body/boundary numbering is ours to state. The result comes back from the `SaveLine` solver's
@@ -370,7 +370,7 @@ What is measured and what is declared:
 |---|---|
 | the block structure (`Header` / `Simulation` / `Body` / `Equation` / `Solver` / `Boundary Condition`), `ALL DONE` as the end marker | the Studio's case, which inherited the structure from Elmer's own `fem/tests/mgdyn2D_steady_wire`; `ALL DONE` was **measured** on the run below |
 | the mesh file format (404 = quad, 202 = line), the `SaveLine` column order (three integers, `x y z`, then the fields), `Procedure = "SaveData" "SaveLine"` | **measured** on Elmer 26.2 in the `openeuler/elmer` image on 30/11/2026 by this project's Studio (`pinneapple-studio`, `app/gemeo/elmer.py`, recorded in `benchmarks/lpm_fila.py` item 8) |
-| `HeatSolve`/`HeatSolver`, `Heat Conductivity`, `Heat Source`, `Temperature`; `StressSolve`/`StressSolver`, `Youngs Modulus`, `Poisson Ratio`, `Stress Bodyforce 1`, `Displacement 1` | Elmer's own documentation of those keywords -- **not** confirmed against a run here |
+| `HeatSolve`/`HeatSolver`, `Heat Conductivity`, `Heat Source`, `Temperature`; `StressSolve`/`StressSolver`, `Youngs the reference operator framework`, `Poisson Ratio`, `Stress Bodyforce 1`, `Displacement 1` | Elmer's own documentation of those keywords -- **not** confirmed against a run here |
 
 Why it was not run, measured on 10/12/2026:
 

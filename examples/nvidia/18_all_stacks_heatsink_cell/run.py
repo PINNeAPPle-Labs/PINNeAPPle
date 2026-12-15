@@ -1,17 +1,17 @@
 """A heat-sink work cell with every stack: the part is designed, served, handled by a robot, seen by a camera and put
 in one OpenUSD scene, and PINNeAPPle checks each hand-off.
 
-1. B (NVIDIA USD BRep): exact solids of sampled heat-sink designs (fins, height, thickness, root fillets): exact mass.
-2. P (PhysicsNeMo): a ``FullyConnected`` surrogate ``(n, H, t) -> (T rise, dp, mass)`` trained on the B-rep masses
+1. B (the GPU vendor USD BRep): exact solids of sampled heat-sink designs (fins, height, thickness, root fillets): exact mass.
+2. P (the reference operator framework): a ``FullyConnected`` surrogate ``(n, H, t) -> (T rise, dp, mass)`` trained on the B-rep masses
    and PINNeAPPle's closed-form thermal rating.
 3. N (PINNeAPPle Model Services): the surrogate served behind the NIM-shaped ``/v1/infer`` with a trust report per
    design; the client asks it for the lightest design meeting T <= 75 C and dp <= 30 Pa, and PINNeAPPle verifies the
    proposal with the exact solid and the closed form.
-4. I (PINNeAPPle Robot Sim on NVIDIA Newton): the two-link arm carries the verified part (plus a 2 kg gripper);
+4. I (PINNeAPPle Robot Sim on the GPU vendor Newton): the two-link arm carries the verified part (plus a 2 kg gripper);
    PINNeAPPle finds the shortest move that passes the motor, stress, tracking and energy checks.
 5. C (PINNeAPPle World Model): synthetic side-camera frames of that move, with the check that the part in the pixels
    is where the kinematics put it.
-6. O (Omniverse / OpenUSD): the move with the exact part mesh, the camera and every decision in one validated stage.
+6. O (a simulation platform / OpenUSD): the move with the exact part mesh, the camera and every decision in one validated stage.
 
     python examples/nvidia/18_all_stacks_heatsink_cell/run.py      # ~33 min on 4 CPU cores (31 min of it training)
 """

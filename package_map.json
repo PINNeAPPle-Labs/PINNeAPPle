@@ -21517,7 +21517,7 @@
           {
             "name": "GeminiProvider",
             "bases": [],
-            "doc": "Real Gemini provider using Google Generative AI SDK.\nRequires environment variable: GOOGLE_API_KEY",
+            "doc": "Real Gemini provider using an external provider Generative AI SDK.\nRequires environment variable: GOOGLE_API_KEY",
             "class_vars": [],
             "methods": [
               {

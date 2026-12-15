@@ -2,16 +2,16 @@
 PINNeAPPle Exclusivo — Active Collocation (RAD) + SA-PINN Weights
 ==================================================================
 
-Demonstra duas capacidades que NÃO existem no PhysicsNeMo:
+Demonstra duas capacidades que NÃO existem no the reference operator framework:
 
   1. Residual-based Adaptive Distribution (RAD) — active learning
      para collocação: pontos são amostrados onde o resíduo de PDE
      é maior, concentrando esforço nas regiões difíceis.
-     → PhysicsNeMo usa distribuição fixa de pontos de treinamento.
+     → the reference operator framework usa distribuição fixa de pontos de treinamento.
 
   2. Self-Adaptive PINN weights (SA-PINN) — pesos λ_i aprendíveis
      que crescem onde o modelo tem mais dificuldade (gradiente ascendente).
-     → PhysicsNeMo usa pesos fixos para os termos de perda.
+     → the reference operator framework usa pesos fixos para os termos de perda.
 
 Problema: Equação de Laplace 2D
     u_xx + u_yy = 0,   (x,y) ∈ [0,1]²

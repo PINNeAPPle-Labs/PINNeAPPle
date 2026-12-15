@@ -1,4 +1,4 @@
-# 13 Synthetic inspection data as USD scene variations: PINNeAPPle + Omniverse (OpenUSD) + PINNeAPPle World Model
+# 13 Synthetic inspection data as USD scene variations: PINNeAPPle + a simulation platform (OpenUSD) + PINNeAPPle World Model
 
 **What.** A heated plate has a subsurface void (a disk of low conductivity) and runs hotter above it. PINNeAPPle's
 finite-volume solver gives the temperature field and the **physical label**: the point where the void raises the
@@ -21,8 +21,8 @@ every augmented image must still show it.
 | steady conduction, label, label resolution study | PINNeAPPle | yes |
 | 680 USD stages (primvars, camera, label attributes), validated | OpenUSD (`usd-core` 26.11) | yes |
 | synthetic camera, label check, CNN detector | PINNeAPPle World Model | yes |
-| Omniverse Replicator / RTX render of the same stages | Omniverse | no (needs an RTX GPU) |
-| Cosmos Transfer (photoreal augmentation) | NVIDIA Cosmos | no (needs a GPU or `NVIDIA_API_KEY`) |
+| a simulation platform Replicator / RTX render of the same stages | a simulation platform | no (needs an RTX GPU) |
+| Cosmos Transfer (photoreal augmentation) | the GPU vendor Cosmos | no (needs a GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 pip install usd-core

@@ -142,7 +142,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#519](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/519) MESA and GYRE bridge: stellar evolution and asteroseismology as reference and training data (P2 M)
 - [ ] [#533](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/533) Probability-density dynamics with PINNs: Fokker–Planck and maximum-entropy evolution fitted to data (P3 L)
 - [ ] [#978](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/978) PINN boundary test: at what electrical size does a PINN stop matching PO and a converged reference? (M)
-- [ ] [#1476](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1476) [E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, ANSYS, COMSOL, MATLAB) (P1 L)
+- [ ] [#1476](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1476) [E5] One solver interface for external solvers (OpenFOAM, CalculiX, FEniCSx, ANSYS, a commercial multiphysics platform, MATLAB) (P1 L)
 - [ ] [#1507](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1507) Contato com atrito como capacidade da biblioteca: casos com solução fechada e decks PrePoMax (P1 L)
 - [ ] [#1509](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1509) Contato no solid_fem da biblioteca, para a capacidade rodar sem solver externo (P2 L)
 - [ ] [#1511](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1511) Cartão de material para trabalho estrutural: E, nu, rho e mu por par de materiais (P3 S)
@@ -160,7 +160,7 @@ A checked box means the issue is closed. The priority is the label the project g
 ### surrogates-optimization — 62 issues (61 open)
 
 - [ ] [#74](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/74) [G1] Surrogates in one workflow (P0 L)
-- [ ] [#75](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/75) [G2] Backend per problem (PyTorch, JAX, PhysicsNeMo) (P1 L)
+- [ ] [#75](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/75) [G2] Backend per problem (PyTorch, JAX, the reference operator framework) (P1 L)
 - [x] [#76](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/76) [G3] Checkpoint with resume (P0 M)
 - [ ] [#77](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/77) [G5] Parameter discovery with identifiability (P1 M)
 - [ ] [#78](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/78) [G6] Equation discovery in the Experiment flow (P2 M)
@@ -182,8 +182,8 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#212](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/212) [X28] Model discrepancy decomposition (physics, numerical error, model error, noise) (P2 M)
 - [ ] [#222](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/222) [X35] Design space explorer with physics-regime maps (P2 L)
 - [ ] [#223](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/223) [X36] Physics experiment planner (expected information gain) (P3 M)
-- [ ] [#229](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/229) CANTO (NVIDIA): evaluate integrating the CAD-native transformer operator (P3 L)
-- [ ] [#230](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/230) Port Stokes-MGN physics fine-tuning and vortex_shedding_mesh_reduced from PhysicsNeMo (P2 L)
+- [ ] [#229](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/229) CANTO (the GPU vendor): evaluate integrating the CAD-native transformer operator (P3 L)
+- [ ] [#230](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/230) Port Stokes-MGN physics fine-tuning and vortex_shedding_mesh_reduced from the reference operator framework (P2 L)
 - [ ] [#236](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/236) MeshGraphNet: world-space edges, separate hidden dims and memory optimizations (P2 L)
 - [ ] [#244](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/244) Periodic hills and the McConkey curated dataset: neural turbulence closure on OpenFOAM RANS (P2 L)
 - [ ] [#254](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/254) Coastal water level: tide harmonics plus a learned storm-surge residual from NOAA CO-OPS (P2 M)
@@ -279,7 +279,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#107](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/107) [K8] Adaptive mesh refinement and adaptive point sampling (P2 L)
 - [ ] [#110](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/110) [K11] Mandatory unit layer in the API, with automatic nondimensionalization (P1 M)
 - [ ] [#111](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/111) [K12] Neural operators for arbitrary geometry and mesh (P2 L)
-- [ ] [#112](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/112) [K13] Compression and deployment (quantization, distillation, pruning, TensorRT) (P2 M)
+- [ ] [#112](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/112) [K13] Compression and deployment (quantization, distillation, pruning, an inference runtime) (P2 M)
 - [ ] [#114](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/114) [K15] Model monitoring in production (drift and envelope alarms) (P2 M)
 - [ ] [#115](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/115) [K16] Format interoperability (XDMF, CGNS writer, STEP, SSP) (P2 M)
 - [ ] [#116](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/116) [K17] ParaView plugin and notebook widgets (P3 M)
@@ -301,17 +301,17 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#616](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/616) Public Physics AI challenges with a leaderboard judged by pp.benchmark (P2 L)
 - [ ] [#618](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/618) pp.forecast(lat, lon): wind and solar forecasts with uncertainty for energy and data-centre use (P3 L)
 - [ ] [#619](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/619) Educational series "Under the hood": numerics behind CFD and Physics AI, as notebooks and posts (P2 M)
-- [ ] [#903](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/903) Epic: what PINNeAPPle can take from NVIDIA Cosmos 3 (physics judge, physics data, adapter)
+- [ ] [#903](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/903) Epic: what PINNeAPPle can take from the GPU vendor Cosmos 3 (physics judge, physics data, adapter)
 - [ ] [#1472](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1472) [E1] Plugin contract and lifecycle: what an installed package must implement (P0 M)
 - [ ] [#1473](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1473) [E2] Capability-based plugin lookup: find a component by what it can do (P0 M)
 - [ ] [#1474](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1474) [E3] Plugin diagnostics: list, inspect, doctor, enable, disable (P1 M)
 - [ ] [#1475](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1475) [E4] Plugin trust policy: what loading a plugin does and does not guarantee (P2 S)
-- [ ] [#1477](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1477) [E6] One model provider interface (PyTorch, JAX, ONNX, TorchScript, PhysicsNeMo, Hugging Face) (P1 M)
+- [ ] [#1477](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1477) [E6] One model provider interface (PyTorch, JAX, ONNX, TorchScript, the reference operator framework, Hugging Face) (P1 M)
 - [ ] [#1478](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1478) [E7] One catalogue facade over the five list_models() (P1 M)
 - [ ] [#1479](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1479) [E8] Kubernetes and cloud batch executors behind the existing executor contract (P1 M)
 - [ ] [#1480](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1480) [E9] Reproducible execution from an experiment id (P1 M)
 - [ ] [#1481](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1481) [E10] Workflow and experiment observability: structured run events and pp runs why (P1 M)
-- [ ] [#1506](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1506) NVIDIA use-case index: a verified coverage matrix — what is covered, what is in progress, what is out of scope (P2 M)
+- [ ] [#1506](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1506) the GPU vendor use-case index: a verified coverage matrix — what is covered, what is in progress, what is out of scope (P2 M)
 - [ ] [#1687](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1687) [Reproductions][ice growth] Four of the paper's 290 series need raw chamber files that no archive holds (P3 S)
 - [ ] [#1892](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1892) The optimization stage has no reference dataset: find one with a published optimum and score against it (P2 M)
 - [ ] [#1894](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1894) Promote the ten named tools to wired, one call path at a time (P3 L)
@@ -415,14 +415,14 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#399](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/399) Black-hole weather forecasting: reproduce Duarte, Nemmen & Navarro and add a trust horizon, physics residuals and MHD (P3)
 - [ ] [#400](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/400) From inverse models to equations: distil trained PINNs, neural ODEs and operators into verified symbolic laws (P2)
 - [ ] [#401](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/401) Exoplanet discovery with the Hilbert-Huang transform: adaptive detrending of stellar variability, then a physics transit search (P3)
-- [ ] [#403](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/403) Related work to build on: X-TFC line (Schiassi, De Florio, Furfaro, Mortari), Ashton's open CFD datasets, NVIDIA PhysicsNeMo / Earth-2 (P3)
+- [ ] [#403](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/403) Related work to build on: X-TFC line (Schiassi, De Florio, Furfaro, Mortari), Ashton's open CFD datasets, the reference operator framework / Earth-2 (P3)
 - [ ] [#405](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/405) Pontryagin and Bellman neural networks: physics-informed optimal control and guidance (Schiassi, D'Ambrosio, Furfaro) (P2)
 - [ ] [#406](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/406) Rarefied gas dynamics with PINN-TFC: BGK thermal creep and Poiseuille flow across Knudsen numbers (De Florio et al.) (P3)
 - [ ] [#407](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/407) WindsorML plus one loader and benchmark across Ashton's AhmedML, DrivAerML and WindsorML (P2)
-- [ ] [#408](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/408) NVIDIA Earth-2: score Earth2Studio models (FourCastNet/SFNO, CorrDiff, StormCast) with the PINNeAPPle trust horizon (P3)
-- [ ] [#409](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/409) NVIDIA PhysicsNeMo DoMINO and X-MeshGraphNet as baselines on the Ashton datasets, with the trust layer on top (P3)
-- [ ] [#410](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/410) NVIDIA Warp kernels for the library's finite-volume solvers (GPU and differentiable), starting with the black-hole hydro (P3)
-- [ ] [#411](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/411) NVIDIA Omniverse live link and Cosmos / Isaac: Twin3D scenes in Omniverse, world models and robot training with physics checks (P3)
+- [ ] [#408](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/408) the GPU vendor Earth-2: score Earth2Studio models (FourCastNet/SFNO, CorrDiff, StormCast) with the PINNeAPPle trust horizon (P3)
+- [ ] [#409](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/409) the reference operator framework DoMINO and X-MeshGraphNet as baselines on the Ashton datasets, with the trust layer on top (P3)
+- [ ] [#410](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/410) the GPU vendor Warp kernels for the library's finite-volume solvers (GPU and differentiable), starting with the black-hole hydro (P3)
+- [ ] [#411](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/411) the GPU vendor a simulation platform live link and Cosmos / Isaac: Twin3D scenes in a simulation platform, world models and robot training with physics checks (P3)
 - [ ] [#413](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/413) Vision with physics and trust: classification, clustering and segmentation of images and video (P3)
 - [ ] [#414](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/414) Image classification with calibrated trust: galaxy morphology, steel surface defects, microstructures (P3)
 - [ ] [#415](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/415) Unsupervised clustering of physical regimes in images and video, checked against known regimes (P3)
@@ -464,7 +464,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#462](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/462) Torch MD: thermostats, barostat, restraints and neighbour lists in the differentiable molecular dynamics (P3)
 - [ ] [#464](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/464) Proof graphs: close the ARGUED step of the PT-tetramer theorem, attack N >= 5, export to Lean (P3)
 - [ ] [#465](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/465) More viewers and live twin connectors: Open3D, Polyscope, K3D, Mitsuba, CesiumJS; Orion-LD, BaSyx server, Azure DT, Sparkplug (P3)
-- [ ] [#466](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/466) Multi-cloud interoperability: run and publish PINNeAPPle twins, models and results on Azure, AWS and Google Cloud (P3)
+- [ ] [#466](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/466) Multi-cloud interoperability: run and publish PINNeAPPle twins, models and results on Azure, AWS and an external provider Cloud (P3)
 - [ ] [#467](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/467) List PINNeAPPle in the FMI tools list (fmi-standard.org) (P2)
 - [ ] [#468](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/468) Lab: remaining landing-page cases and the vehicle experiments (road car, Formula car) with Physics AI (P2)
 - [ ] [#469](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/469) Map and prioritise the open issues of every PINNeAPPle-Labs repository (P1)
@@ -477,7 +477,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#543](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/543) identify_pde / suggest_problem_spec and worldmodel from_prompt: model fallback when keywords miss (P2)
 - [ ] [#544](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/544) Arena: draft ArenaConfig (preset, models, training) from a description (P2)
 - [ ] [#545](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/545) physical_units.infer_quantity: model fallback for ambiguous column names, checked by dimension (P2)
-- [ ] [#546](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/546) Solver setup from text: CalculiX FEModel, FEniCS config, OpenFOAM Campaign plans, Fluent cases (P2)
+- [ ] [#546](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/546) Solver setup from text: CalculiX FEModel, FEniCS config, OpenFOAM Campaign plans, a commercial CFD solver cases (P2)
 - [ ] [#547](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/547) Preflight: model-proposed fix per finding, accepted only if re-running preflight clears it (P2)
 - [ ] [#548](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/548) Design: objectives and constraints from text (qualitative preview, design optimizer, heat-sink sizer) (P2)
 - [ ] [#549](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/549) Reports: optional plain-language summary that may only quote numbers from the report (P2)
@@ -498,7 +498,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#572](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/572) Incremental FNO (iFNO): grow Fourier modes during training (P2)
 - [ ] [#574](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/574) MAPDL .rst result reader and a PyFluent driver (P3)
 - [ ] [#575](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/575) In-browser PDE preview (SymbolicPDE → GLSL), VisualPDE-style (P3)
-- [ ] [#576](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/576) PhysicsNeMo models not yet exposed: FIGConvNet, TopoDiff, DLWP-HEALPix (P3)
+- [ ] [#576](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/576) the reference operator framework models not yet exposed: FIGConvNet, TopoDiff, DLWP-HEALPix (P3)
 - [ ] [#577](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/577) REA: native binary analysis (FMUs, solvers) with a Ghidra provider (P3)
 - [ ] [#578](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/578) Adjoint: MMA optimizer and volumetric B-spline parameterization (P2)
 - [ ] [#579](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/579) Design study as a first-class object (Study → Designs → Scenarios + comparison view) (P2)
@@ -512,11 +512,11 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#587](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/587) JAX-Fluids as an optional external solver (GPL: subprocess bridge, no code reuse) (P3)
 - [ ] [#588](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/588) ParaView Catalyst 2 in-situ adaptor for solvers and surrogates (P3)
 - [ ] [#589](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/589) Neural networks inside variational forms (firedrake.ml-style) in the FEniCS bridge (P3)
-- [ ] [#590](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/590) NVIDIA Warp backend: warp.fem weak forms + zero-copy torch interop (P3)
+- [ ] [#590](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/590) the GPU vendor Warp backend: warp.fem weak forms + zero-copy torch interop (P3)
 - [ ] [#591](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/591) RBF / Kriging / EBF approximation models with training-set outlier detection (P2)
 - [ ] [#592](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/592) Onshape connector: sample configuration parameters and export geometry for DOE (P3)
 - [ ] [#593](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/593) Rescale REST connector: run a DOE campaign on Rescale and pull results (P3)
-- [ ] [#594](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/594) COMSOL bridge through MPh (parameter sweeps → dataset) (P3)
+- [ ] [#594](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/594) a commercial multiphysics platform bridge through MPh (parameter sweeps → dataset) (P3)
 - [ ] [#601](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/601) Closure model benchmarking: compare RANS/LES closures for the unresolved scales on reference DNS/LES data (P2)
 - [ ] [#603](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/603) Scale-driven adaptive fidelity: switch between surrogate, RANS and LES by the scales the question needs (P2)
 - [ ] [#604](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/604) Scale-conditioned surrogates: condition models on resolution, filter width or physical scale (P2)
@@ -786,7 +786,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1371](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1371) HARD-LIGHT CONSTRUCTOR: how much force light can actually apply (P3 S)
 - [ ] [#1372](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1372) VORTEX SHIELD: deflecting dust and droplets with a flow instead of a wall (P3 M)
 - [ ] [#1374](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1374) IMPOSSIBLE ROOM: a room that cannot exist in ordinary geometry, and stays consistent (P3 M)
-- [ ] [#1375](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1375) Epic: dam-break VOF surrogate, reproduced in PINNeAPPle and compared with PhysicsNeMo
+- [ ] [#1375](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1375) Epic: dam-break VOF surrogate, reproduced in PINNeAPPle and compared with the reference operator framework
 - [ ] [#1376](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1376) Dam-break benchmark 1/4: parametric interFoam dam-break dataset generated with the library
 - [ ] [#1377](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1377) Dam-break benchmark 2/4: autoregressive FNO with unrolled training on the library's FNO
 - [ ] [#1382](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1382) Benchmark v2 2/8: PINN framework adapters (A+), reused by problems P01, P03, P06, P09–P11, P13
@@ -823,22 +823,22 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1425](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1425) LPM L12: cross-family pretrained backbone versus per-family training (measured)
 - [ ] [#1426](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1426) LPM L13: coupling family LPMs for multiphysics (interfaces, partitioned iteration)
 - [ ] [#1427](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1427) LPM L14: pilot family LPMs built along all the axes (external aero 2-D, conjugate heat, free surface)
-- [ ] [#1428](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1428) Epic: lessons from Emmi AI (AB-UPT, NeuralDEM, multi-fidelity scaling): large-mesh surrogates, CAD-direct inference, CFD–DEM
-- [ ] [#1429](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1429) Emmi 1/8: native anchor-token, branched transformer surrogate (clean-room, under the library licence)
-- [ ] [#1430](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1430) Emmi 2/8: scaling surrogates to very large meshes (memory-bounded training and inference, streaming mesh I/O)
-- [ ] [#1431](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1431) Emmi 3/8: divergence-free and conservative output heads for flow surrogates (measured)
-- [ ] [#1432](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1432) Emmi 4/8: surrogate inference directly from CAD (STEP / B-rep), without a volume mesh
-- [ ] [#1433](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1433) Emmi 5/8: multi-fidelity scaling laws for neural surrogates (budget versus fidelity mix), reproduced on PINNeAPPle data
-- [ ] [#1434](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1434) Emmi 6/8: neural surrogate for CFD–DEM particle-laden and granular flows (NeuralDEM-style)
-- [ ] [#1435](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1435) Emmi 7/8: public automotive and aerospace surrogate benchmarks (DrivAerML, AhmedML, transonic wing) as #1380 problems
-- [ ] [#1436](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1436) Emmi 8/8: Noether bridge upkeep (licence re-check after the Mistral acquisition, version pin, CI, docs)
+- [ ] [#1428](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1428) Epic: lessons from an external vendor (AB-UPT, NeuralDEM, multi-fidelity scaling): large-mesh surrogates, CAD-direct inference, CFD–DEM
+- [ ] [#1429](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1429) the external vendor 1/8: native anchor-token, branched transformer surrogate (clean-room, under the library licence)
+- [ ] [#1430](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1430) the external vendor 2/8: scaling surrogates to very large meshes (memory-bounded training and inference, streaming mesh I/O)
+- [ ] [#1431](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1431) the external vendor 3/8: divergence-free and conservative output heads for flow surrogates (measured)
+- [ ] [#1432](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1432) the external vendor 4/8: surrogate inference directly from CAD (STEP / B-rep), without a volume mesh
+- [ ] [#1433](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1433) the external vendor 5/8: multi-fidelity scaling laws for neural surrogates (budget versus fidelity mix), reproduced on PINNeAPPle data
+- [ ] [#1434](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1434) the external vendor 6/8: neural surrogate for CFD–DEM particle-laden and granular flows (NeuralDEM-style)
+- [ ] [#1435](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1435) the external vendor 7/8: public automotive and aerospace surrogate benchmarks (DrivAerML, AhmedML, transonic wing) as #1380 problems
+- [ ] [#1436](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1436) the external vendor 8/8: the imported operator framework bridge upkeep (licence re-check after the Mistral acquisition, version pin, CI, docs)
 - [ ] [#1437](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1437) LPM L15: component LPMs for complex multiphysics components (per component), starting with electric motors (#967)
 - [ ] [#1441](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1441) Epic: Physics AI in production on live data: shadow-mode pilots that measure whether the models work
 - [ ] [#1443](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1443) Pilots P1: river discharge nowcast on live public USGS data (gray-box + adaptive conformal), the whole loop with no hardware
 - [ ] [#1444](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1444) Pilots P2: thermal virtual sensor on a bench rig (cooled part twin + EnKF), held-out thermocouple and staged faults
 - [ ] [#1445](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1445) Pilots P3: surrogate service with an applicability gate and solver spot checks, the live error feeding the next training data
-- [ ] [#1447](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1447) Run PICT for real on an NVIDIA GPU: layout check, Ghia on the same grids, and a differentiable run
-- [ ] [#1451](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1451) F1: Abaqus and Simcenter STAR-CCM+ campaign drivers (case from parameters, run, results to a dataset), licence-gated
+- [ ] [#1447](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1447) Run PICT for real on an the GPU vendor GPU: layout check, Ghia on the same grids, and a differentiable run
+- [ ] [#1451](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1451) F1: Abaqus and Simcenter a commercial CFD platform campaign drivers (case from parameters, run, results to a dataset), licence-gated
 - [ ] [#1452](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1452) F2: learned multigrid components (smoother, prolongation) inside a geometric multigrid, with measured iteration savings and grid transfer
 - [ ] [#1453](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1453) F3: credibility assessment per context of use (NASA-STD-7009A, ASME V&V 40) as an executable VeriPhysics report
 - [ ] [#1454](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1454) F4: full-waveform inversion workflow (2-D acoustic): differentiable wave solver, neural reparameterisation, OpenFWI benchmark
@@ -857,14 +857,14 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1494](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1494) [PDI 4] Mesh repair: turn the report's suggested fix into an operation, with before and after measured (P1 M)
 - [ ] [#1495](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1495) [PDI 5] Geometry and mesh identity: recognise a mesh you already have, and store a light representation beside it (P2 M)
 - [ ] [#1496](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1496) [PDI 6] Selective simulation storage: keep the snapshots physics needs, and record what was dropped (P2 L)
-- [ ] [#1498](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1498) Epic: NVIDIA's structural-analysis use case, rebuilt end to end in PINNeAPPle — GPU linear solvers, explicit-FEA ingestion, structural surrogates, time-varying visualisation (P1 L)
-- [ ] [#1499](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1499) NVIDIA structural 1/7: GPU sparse linear algebra backends (cuDSS, AmgX, cuSOLVER) behind one factor-and-solve contract (P1 L)
-- [ ] [#1500](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1500) NVIDIA structural 2/7: explicit-FEA ingestion — LS-DYNA and OpenRadioss into one structural run, and the normalisation that makes it a training set (P1 L)
-- [ ] [#1501](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1501) NVIDIA structural 3/7: GeoTransolver, the geometry-aware Transolver, clean-room, benchmarked against Transolver and MeshGraphNet (P2 L)
-- [ ] [#1502](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1502) NVIDIA structural 4/7: contact pressure as a field, and MeshGraphNet vs Transolver vs GeoTransolver on the structural field benchmark (P1 L)
-- [ ] [#1503](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1503) NVIDIA structural 5/7: drop test — gravity, a floor, the sweep and its surrogate (P2 M)
-- [ ] [#1504](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1504) NVIDIA structural 6/7: NVH — modal extraction and harmonic response on the library's own FE meshes, and a surrogate on the FRF (P2 L)
-- [ ] [#1505](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1505) NVIDIA structural 7/7: time-varying structural visualisation — deforming points as USD time samples, each frame traceable to its solver frame (P2 M)
+- [ ] [#1498](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1498) Epic: the GPU vendor's structural-analysis use case, rebuilt end to end in PINNeAPPle — GPU linear solvers, explicit-FEA ingestion, structural surrogates, time-varying visualisation (P1 L)
+- [ ] [#1499](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1499) the GPU vendor structural 1/7: GPU sparse linear algebra backends (cuDSS, AmgX, cuSOLVER) behind one factor-and-solve contract (P1 L)
+- [ ] [#1500](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1500) the GPU vendor structural 2/7: explicit-FEA ingestion — LS-DYNA and OpenRadioss into one structural run, and the normalisation that makes it a training set (P1 L)
+- [ ] [#1501](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1501) the GPU vendor structural 3/7: GeoTransolver, the geometry-aware Transolver, clean-room, benchmarked against Transolver and MeshGraphNet (P2 L)
+- [ ] [#1502](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1502) the GPU vendor structural 4/7: contact pressure as a field, and MeshGraphNet vs Transolver vs GeoTransolver on the structural field benchmark (P1 L)
+- [ ] [#1503](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1503) the GPU vendor structural 5/7: drop test — gravity, a floor, the sweep and its surrogate (P2 M)
+- [ ] [#1504](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1504) the GPU vendor structural 6/7: NVH — modal extraction and harmonic response on the library's own FE meshes, and a surrogate on the FRF (P2 L)
+- [ ] [#1505](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1505) the GPU vendor structural 7/7: time-varying structural visualisation — deforming points as USD time samples, each frame traceable to its solver frame (P2 M)
 - [ ] [#1521](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1521) test(lpm): execute real OpenFOAM, CalculiX and FEniCS campaigns and verify CI
 - [ ] [#1522](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1522) test(lpm): validate approval service against real S3 Object Lock and OIDC
 - [ ] [#1523](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1523) feat(lpm): immutable external audit log and crash-safe approval recovery
@@ -883,23 +883,23 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1538](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1538) [SimulAI gap][P2] Chaos and scientific forecast diagnostics suite
 - [ ] [#1539](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1539) [SimulAI gap][P2] Scientific preprocessing parity: masks, windows, positivity and spectral filters
 - [ ] [#1540](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1540) [SimulAI gap][P2] Scientific numerics utilities: compressed pseudoinverse and meshfree quadratures
-- [ ] [#1541](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1541) [PhysicsNeMo gap][P0] GPU-native mesh discrete calculus and differentiable topology
-- [ ] [#1542](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1542) [PhysicsNeMo gap][P0] True domain-parallel field/mesh ShardTensor abstraction
-- [ ] [#1543](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1543) [PhysicsNeMo gap][P0] PhysicsNeMo-scale CAE datapipes: VTK, Zarr, HDF5, meshes and GPU prefetch
-- [ ] [#1544](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1544) [PhysicsNeMo gap][P1] Diffusion physics toolkit: schedulers, samplers, preconditioners and guidance
-- [ ] [#1545](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1545) [PhysicsNeMo gap][P1] Rectified flow and multi-diffusion tiled field generation
-- [ ] [#1546](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1546) [PhysicsNeMo gap][P1] Conformal predictive intervals for spatially correlated physical fields
-- [ ] [#1547](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1547) [PhysicsNeMo gap][P1] LoRA / PEFT for pretrained physical neural operators and GNNs
-- [ ] [#1548](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1548) [PhysicsNeMo gap][P1] AeroJEPA and GLOBE exploratory geometry representations
-- [ ] [#1549](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1549) [PhysicsNeMo gap][P1] DPOT and autoregressive PDE transformer with stable unrolled rollout
-- [ ] [#1550](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1550) [PhysicsNeMo gap][P1] GPU model parallelism and distributed FFT for neural operators
-- [ ] [#1551](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1551) [PhysicsNeMo gap][P1] Restartable simulation-in-the-loop active learning orchestration
-- [ ] [#1552](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1552) [PhysicsNeMo gap][P2] Mesh geometry repair, remeshing, BVH and differentiable deformation parity
-- [ ] [#1553](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1553) [PhysicsNeMo gap][P2] Physics generative topology design baseline: TopoDiff parity
-- [ ] [#1554](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1554) [PhysicsNeMo gap][P2] Physics AI model lifecycle: metadata, checkpoint migration and architecture contracts
-- [ ] [#1555](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1555) [PhysicsNeMo gap][P2] Spatial OOD guardrails and variational GP uncertainty heads
-- [ ] [#1556](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1556) [PhysicsNeMo gap][P2] Atmospheric graph and HEALPix operators compatibility track
-- [ ] [#1557](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1557) [PhysicsNeMo gap][P2] Structured physics-native profiling and fused GPU kernel benchmark suite
+- [ ] [#1541](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1541) [the reference operator framework gap][P0] GPU-native mesh discrete calculus and differentiable topology
+- [ ] [#1542](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1542) [the reference operator framework gap][P0] True domain-parallel field/mesh ShardTensor abstraction
+- [ ] [#1543](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1543) [the reference operator framework gap][P0] the reference operator framework-scale CAE datapipes: VTK, Zarr, HDF5, meshes and GPU prefetch
+- [ ] [#1544](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1544) [the reference operator framework gap][P1] Diffusion physics toolkit: schedulers, samplers, preconditioners and guidance
+- [ ] [#1545](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1545) [the reference operator framework gap][P1] Rectified flow and multi-diffusion tiled field generation
+- [ ] [#1546](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1546) [the reference operator framework gap][P1] Conformal predictive intervals for spatially correlated physical fields
+- [ ] [#1547](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1547) [the reference operator framework gap][P1] LoRA / PEFT for pretrained physical neural operators and GNNs
+- [ ] [#1548](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1548) [the reference operator framework gap][P1] AeroJEPA and GLOBE exploratory geometry representations
+- [ ] [#1549](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1549) [the reference operator framework gap][P1] DPOT and autoregressive PDE transformer with stable unrolled rollout
+- [ ] [#1550](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1550) [the reference operator framework gap][P1] GPU model parallelism and distributed FFT for neural operators
+- [ ] [#1551](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1551) [the reference operator framework gap][P1] Restartable simulation-in-the-loop active learning orchestration
+- [ ] [#1552](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1552) [the reference operator framework gap][P2] Mesh geometry repair, remeshing, BVH and differentiable deformation parity
+- [ ] [#1553](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1553) [the reference operator framework gap][P2] Physics generative topology design baseline: TopoDiff parity
+- [ ] [#1554](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1554) [the reference operator framework gap][P2] Physics AI model lifecycle: metadata, checkpoint migration and architecture contracts
+- [ ] [#1555](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1555) [the reference operator framework gap][P2] Spatial OOD guardrails and variational GP uncertainty heads
+- [ ] [#1556](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1556) [the reference operator framework gap][P2] Atmospheric graph and HEALPix operators compatibility track
+- [ ] [#1557](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1557) [the reference operator framework gap][P2] Structured physics-native profiling and fused GPU kernel benchmark suite
 - [ ] [#1559](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1559) [External SciML][GraphCast][P1] Multilevel mesh-graph processor with conservative restrict/prolong operators
 - [ ] [#1560](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1560) [External SciML][GraphCast][P1] Long-rollout graph surrogate training with scheduled forcing and spectral drift audit
 - [ ] [#1561](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1561) [External SciML][JAX-CFD][P0] Differentiable finite-volume operators with learned flux/interpolation hooks
@@ -909,11 +909,11 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1565](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1565) [External SciML][MatterGen][P2] Property-conditioned generative design with feasibility projection and solver verification
 - [ ] [#1566](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1566) [External SciML][Graphormer][P1] Graph structure-biased attention for engineering meshes and particle graphs
 - [ ] [#1567](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1567) [External SciML][FAIRChem][P1] Conservative pretrained physical-model adapter with explicit derivative provenance
-- [ ] [#1568](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1568) [External SciML][NeuralOperator][P0] Local integral/spectral hybrid neural operator kernels
-- [ ] [#1569](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1569) [External SciML][NeuralOperator][P1] Neural operator field losses and spectral reliability diagnostics
-- [ ] [#1570](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1570) [External SciML][NeuralOperator][P1] Composable recurrent and U-shaped neural operator mechanisms
-- [ ] [#1571](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1571) [External SciML][DeepXDE][P1] Geometry-aware residual adaptive refinement and anchors in PINN collocation
-- [ ] [#1572](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1572) [External SciML][DeepXDE][P1] Integral/operator and multi-fidelity PDE constraints in PINN factory
+- [ ] [#1568](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1568) [External SciML][a reference operator library][P0] Local integral/spectral hybrid neural operator kernels
+- [ ] [#1569](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1569) [External SciML][a reference operator library][P1] Neural operator field losses and spectral reliability diagnostics
+- [ ] [#1570](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1570) [External SciML][a reference operator library][P1] Composable recurrent and U-shaped neural operator mechanisms
+- [ ] [#1571](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1571) [External SciML][a reference PINN library][P1] Geometry-aware residual adaptive refinement and anchors in PINN collocation
+- [ ] [#1572](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1572) [External SciML][a reference PINN library][P1] Integral/operator and multi-fidelity PDE constraints in PINN factory
 - [ ] [#1573](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1573) [External SciML][PINA][P1] Trainable adaptive activation family for difficult physics landscapes
 - [ ] [#1574](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1574) [External SciML][PINA][P1] Composable physics condition graph and event-based refinement callbacks
 - [ ] [#1575](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1575) [External SciML][PhiFlow][P1] Typed field resampling and backend-neutral geometry-aware interpolation
@@ -1116,11 +1116,11 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1954](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1954) [Arena] Fair cross-family surrogate benchmark and selection
 - [ ] [#1955](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1955) [Research] Hybrid solver + gradient boosting residual surrogates
 - [ ] [#1956](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1956) [Optimization] Gradient-free design optimization and active learning for tree surrogates
-- [ ] [#1957](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1957) [Runtime][P0] Hardware capability probing and explicit CPU/MPS/CUDA execution policies
+- [ ] [#1957](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1957) [Runtime][P0] Hardware capability probing and explicit CPU/MPS/GPU execution policies
 - [ ] [#1958](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1958) [Runtime][P0] Memory-aware adaptive collocation batching and gradient equivalence tests
 - [ ] [#1959](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1959) [Runtime][P1] CPU autodiff performance laboratory and thread policy
 - [ ] [#1960](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1960) [Deployment][P1] ONNX export and cross-runtime parity for physics surrogates
-- [ ] [#1961](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1961) [Interoperability][P1] Optional PhysicsNeMo model and training adapter
+- [ ] [#1961](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1961) [Interoperability][P1] Optional the reference operator framework model and training adapter
 - [ ] [#1962](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1962) [Geometry][P1] Optional USD scene to physics-domain importer
 - [ ] [#1963](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1963) [Dynamics][P2] ODE system identification and physics-constrained control toolkit
 - [ ] [#1965](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1965) [Manufacturing] DFM constraint evaluation and tolerance stack-up engine
@@ -1130,8 +1130,8 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1969](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1969) [Research] Verified continual engineering experiment memory
 - [ ] [#1971](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1971) [Multiphysics] Conservative transient CFD-to-FEA thermal/pressure coupling
 - [ ] [#1972](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1972) [Fatigue] Weld-toe hotspot and thermal cycle assessment
-- [ ] [#1973](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1973) [Luminary-inspired][P0] Standardize interactive parametric field inference contract
-- [ ] [#1974](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1974) [Luminary-inspired][P1] Reference Physics AI demo packs with reproducible model cards
+- [ ] [#1973](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1973) [a commercial physics-AI platform-inspired][P0] Standardize interactive parametric field inference contract
+- [ ] [#1974](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1974) [a commercial physics-AI platform-inspired][P1] Reference Physics AI demo packs with reproducible model cards
 - [ ] [#1975](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1975) [Physics AI][LPM] PINN-Wing — modelo próprio e benchmark reproduzível
 - [ ] [#1976](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1976) [Physics AI][LPM] PINN-ColdPlate — modelo próprio e benchmark reproduzível
 - [ ] [#1977](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1977) [Physics AI][LPM] PINN-Pump — modelo próprio e benchmark reproduzível
@@ -1313,7 +1313,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#178](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/178) [S29] Public industrial surrogate benchmarks in the protocol (P1 M)
 - [ ] [#181](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/181) [S32] Rocket nozzle benchmark with mesh-independence and isentropic checks (P2 M)
 - [ ] [#182](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/182) [S33] Commodity-hardware tier: CPU-first profile with measured time and memory (P1 M)
-- [ ] [#228](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/228) Run the MeshGraphNet vs PhysicsNeMo parity scripts (vortex shedding, Stokes, Lagrangian) (P1 L)
+- [ ] [#228](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/228) Run the MeshGraphNet vs the reference operator framework parity scripts (vortex shedding, Stokes, Lagrangian) (P1 L)
 - [ ] [#233](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/233) Reproduce the MeshGraphNet paper's cylinder_flow at scale (GPU) (P2 L)
 - [ ] [#235](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/235) Literature survey and verification of the MeshGraphNet experiments (P2 M)
 - [ ] [#241](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/241) Ahmed body: validate pp.cfd.ExternalFlow and train a surrogate on AhmedML (P1 M)
@@ -1425,8 +1425,8 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1361](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1361) BIG HERO SWARM: a swarm that loses a fifth of its units and keeps holding the object (P3 L)
 - [ ] [#1373](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1373) CAUSALITY MANIPULATOR: simulate the consequences before choosing the action (P2 M)
 - [ ] [#1378](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1378) Dam-break benchmark 3/4: rollout validation and uncertainty for both surrogates
-- [ ] [#1379](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1379) Dam-break benchmark 4/4: PINNeAPPle vs PhysicsNeMo comparison report (benchmarks/vs_frameworks)
-- [ ] [#1380](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1380) Epic: cross-framework benchmark v2, PINNeAPPle vs PhysicsNeMo and other players
+- [ ] [#1379](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1379) Dam-break benchmark 4/4: PINNeAPPle vs the reference operator framework comparison report (benchmarks/vs_frameworks)
+- [ ] [#1380](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1380) Epic: cross-framework benchmark v2, PINNeAPPle vs the reference operator framework and other players
 - [ ] [#1381](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1381) Benchmark v2 1/8: protocol v2, player matrix, pinned environments and fairness rules
 - [ ] [#1386](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1386) Benchmark v2 6/8: track G, GPU track (throughput, AMP, torch.compile, multi-GPU)
 - [ ] [#1397](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1397) Benchmark problem P01: 1-D viscous Burgers (shock formation)
@@ -1439,7 +1439,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1408](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1408) Benchmark problem P12: external aerodynamics, airfoil RANS (AirfRANS)
 - [ ] [#1409](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1409) Benchmark problem P13: stiff reaction–diffusion (Allen–Cahn, Gray–Scott)
 - [ ] [#1412](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1412) Epic: Large Physics Models, one model per physics family, generic along every axis a user changes
-- [ ] [#1440](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1440) GPU validation pending: Newton, Warp (float32 and float64) and PICT are untested on CUDA
+- [ ] [#1440](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1440) GPU validation pending: Newton, Warp (float32 and float64) and PICT are untested on GPU
 - [ ] [#1442](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1442) Pilots P0: live evaluation ledger (prediction log → truth matching → prequential scores vs baselines, pre-registered promotion and kill rules)
 - [ ] [#1446](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1446) Pilots P4: pump and pipe-loop fault diagnosis on a water loop (physics residuals), scored on staged faults
 - [ ] [#1448](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1448) Pilots P5: champion / challenger update policy (recalibrate parameters vs retrain the residual), promotion decided by the live ledger
@@ -1447,7 +1447,7 @@ A checked box means the issue is closed. The priority is the label the project g
 - [ ] [#1450](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1450) Epic: feature map from the Physics AI job market, round 2 (2026-11-05): what PINNeAPPle has, what to improve, what is missing
 - [ ] [#1455](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1455) F5: interconnect S-parameter surrogates with physics checks (passivity, causality, reciprocity), Touchstone in and out
 - [ ] [#1524](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1524) security(lpm): multi-instance deployment, authorization and concurrency validation
-- [ ] [#1558](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1558) [Epic] External SciML capability gap closure: SimulAI, PhysicsNeMo, Google, Microsoft, Meta and others
+- [ ] [#1558](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1558) [Epic] External SciML capability gap closure: SimulAI, the reference operator framework, an external provider, Microsoft, Meta and others
 - [ ] [#1580](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1580) [Research reproduction] Nine bluff-body turbulent wakes DNS/PIV benchmark (arXiv:2611.09632)
 - [ ] [#1583](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1583) [DNS/PIV] Reproduce published wake statistics and figures
 - [ ] [#1585](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/1585) [DNS/PIV] Optional nekRS reproduction and HPC validation protocol

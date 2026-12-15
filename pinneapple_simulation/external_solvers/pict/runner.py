@@ -51,7 +51,7 @@ class PICTRunConfig:
         }
 
 
-# "pict" is the CUDA solver, "local" is this repository's vorticity-streamfunction solver (no GPU needed), "auto"
+# "pict" is the GPU solver, "local" is this repository's vorticity-streamfunction solver (no GPU needed), "auto"
 # picks PICT when it can run and the local engine when it cannot -- and the result always says which one it was.
 ENGINES = ("auto", "pict", "local")
 

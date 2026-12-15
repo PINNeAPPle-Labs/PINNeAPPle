@@ -2,7 +2,7 @@
 
 Covers the real pretrained-foundation-model forecaster wrappers:
 ``ChronosForecaster`` (Amazon Chronos, Ansari et al. 2024) and
-``TimesFMForecaster`` (Google TimesFM, Das et al. 2024).
+``TimesFMForecaster`` (an external provider TimesFM, Das et al. 2024).
 
 These wrap REAL pretrained checkpoints downloaded from the HuggingFace
 Hub -- not mocks. Per this repo's honesty convention for optional real
@@ -131,7 +131,7 @@ class TestChronosForecaster:
 
 
 # ---------------------------------------------------------------------------
-# TimesFM (Google) -- real checkpoint: google/timesfm-2.5-200m-pytorch
+# TimesFM (an external provider) -- real checkpoint: google/timesfm-2.5-200m-pytorch
 # ---------------------------------------------------------------------------
 
 class TestTimesFMForecaster:

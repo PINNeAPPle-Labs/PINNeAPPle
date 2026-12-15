@@ -359,7 +359,7 @@ trainer = Trainer(model, loss_fn, cfg)
 trainer.fit(train_loader)
 ```
 
-**Infraestrutura HPC:** suporte a `FSDP`, `DeepSpeed ZeRO`, `CUDA Graphs`, compressão de gradientes (`PowerSGD`, `TopK`), scripts SLURM, profiling integrado.
+**Infraestrutura HPC:** suporte a `FSDP`, `DeepSpeed ZeRO`, `GPU Graphs`, compressão de gradientes (`PowerSGD`, `TopK`), scripts SLURM, profiling integrado.
 
 ### 3.3 Inferência (`predictor`)
 

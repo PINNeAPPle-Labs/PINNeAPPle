@@ -1,5 +1,5 @@
-"""One USD scene for Omniverse and the robot sim: the arm is authored once as UsdPhysics, simulated by PINNeAPPle
-Robot Sim (NVIDIA Newton) from that same file, and the recorded motion goes back to OpenUSD for the Omniverse
+"""One USD scene for a simulation platform and the robot sim: the arm is authored once as UsdPhysics, simulated by PINNeAPPle
+Robot Sim (the GPU vendor Newton) from that same file, and the recorded motion goes back to OpenUSD for the a simulation platform
 timeline, with the link stress PINNeAPPle computes from the joint-torque sensors keyed on each link.
 
     python examples/nvidia/12_omniverse_robotsim_arm/run.py           # ~1 min on a CPU
@@ -7,7 +7,7 @@ timeline, with the link stress PINNeAPPle computes from the joint-torque sensors
 Checks: the stage passes the UsdPhysics parser and validators; Newton loads it with the masses, centres of mass and
 inertias PINNeAPPle wrote, and its motion from the USD equals its motion from the URDF of the same arm; the tracked
 motion keeps the energy balance; the link stresses stay below yield / 3; the animated stage validates and reads back.
-The same stage and torque trajectory drive Isaac Sim through ``IsaacSimBackend`` (script written, not run here).
+The same stage and torque trajectory drive a robotics simulator through ``IsaacSimBackend`` (script written, not run here).
 """
 import argparse
 import json

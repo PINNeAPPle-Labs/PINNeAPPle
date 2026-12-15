@@ -1,6 +1,6 @@
 - **Behavior:** the two thermal flagship examples are now conjugate and multi-source. `examples/nvidia/07` solves a
   microchannel cold plate coupled to its coolant (Shah & London / Hausen `h`, Muzychka-Yovanovich `dp`, the coolant's
-  own energy balance closed against the heat the slots take), learns it with a three-channel PhysicsNeMo FNO
+  own energy balance closed against the heat the slots take), learns it with a three-channel the reference operator framework FNO
   (conductance, slot-coupling and source maps), and answers the engineering question with a second surrogate plus a
   Monte-Carlo of the plant. `examples/nvidia/10` rates every heat-sink candidate twice -- the closed-form network and
   a 3-D finite-volume solve of the base with two chips on it -- reports the gap between the two as a check, adds

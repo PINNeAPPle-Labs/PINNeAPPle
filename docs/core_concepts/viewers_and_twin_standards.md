@@ -1,6 +1,6 @@
 # Other 3-D viewers and digital-twin standards
 
-PINNeAPPle already renders with its own three.js viewer, PyVista, Blender Cycles, and USD for Omniverse. The bridges
+PINNeAPPle already renders with its own three.js viewer, PyVista, Blender Cycles, and USD for a simulation platform. The bridges
 below add three more viewers, and the digital-twin exporters publish a twin in the formats industrial platforms read.
 Each library is imported only when used.
 

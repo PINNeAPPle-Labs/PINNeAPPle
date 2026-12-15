@@ -1,4 +1,4 @@
-"""Cold plate with microchannels: PINNeAPPle generates and checks, PhysicsNeMo FNO learns, Omniverse (OpenUSD) shows.
+"""Cold plate with microchannels: PINNeAPPle generates and checks, the reference operator framework FNO learns, a simulation platform (OpenUSD) shows.
 
 A 100 mm x 100 mm copper cold plate with microchannels slot-milled into it, two 110 W chips on the top face and water
 at 40 C through the slots. The problem the example solves, checks and learns is the *conjugate* one: conduction

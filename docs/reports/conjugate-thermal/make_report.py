@@ -1,4 +1,4 @@
-"""Builds the PDF of the session's thermal experiment (NVIDIA examples 07 and 10).
+"""Builds the PDF of the session's thermal experiment (the GPU vendor examples 07 and 10).
 
 Run with the Homebrew Python (reportlab + matplotlib + Pillow):
 

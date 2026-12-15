@@ -1,6 +1,6 @@
 """One interface every external solver is reached through.
 
-The problem: OpenFOAM, CalculiX, Fluent, FEniCSx and MATLAB each arrived with their own case layout, their own health
+The problem: OpenFOAM, CalculiX, a commercial CFD solver, FEniCSx and MATLAB each arrived with their own case layout, their own health
 check, their own log parsing and their own idea of what "finished" means, so wiring a fourth solver meant reading the
 third one's code. The gap was never coverage, it was the contract (PINNeAPPle#1476).
 
@@ -37,12 +37,12 @@ cannot disagree about whether a solver is installed::
 A new backend subclasses :class:`ExternalSolver`, supplies ``_requirements``, ``prepare``, ``_start``, ``_results`` and
 declares its log markers, then registers itself with :func:`register_solver`.
 
-What is *not* here, deliberately: **COMSOL**. This interface does not pretend to cover it. There is no COMSOL
+What is *not* here, deliberately: **a commercial multiphysics platform**. This interface does not pretend to cover it. There is no a commercial multiphysics platform
 implementation in this repository and there cannot be an honest one here -- its Python coupling (``mph``/LiveLink)
 needs the commercial client installed and licensed, and its model files are binary and proprietary, so nothing about it
 could be exercised or verified by this repository's tests. A backend nobody can run is worse than no backend: it moves
 the failure from :meth:`ExternalSolver.check_environment` to the middle of a run, which is the problem this contract
-exists to fix. COMSOL is therefore out of scope until a licensed client can be exercised (see
+exists to fix. a commercial multiphysics platform is therefore out of scope until a licensed client can be exercised (see
 ``docs/guides/external_solver_contract.md``), and adding it later is one class plus :func:`register_solver` --
 ``get_solver("comsol")`` says so today with a ``KeyError`` that names the backends which do exist.
 """

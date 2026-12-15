@@ -44,7 +44,7 @@ múltiplos modelos (PINN, FNO, DeepONet, GNN) e compara acurácia, resíduo
 de PDE, tempo de treino/inferência, memória e generalização OOD — usado
 pelo GenAItor para responder "qual modelo devo usar?". Vive em
 `PINNeAPPle-arena` (backend + frontend + leaderboard); está recebendo o
-catálogo externo de ~94 bibliotecas de terceiros (ver §4, "Noether
+catálogo externo de ~94 bibliotecas de terceiros (ver §4, "the imported operator framework
 Surrogate Benchmark" e a integração `physics-based-references` em
 andamento).
 
@@ -471,24 +471,24 @@ não foi autorizada a fabricar — 4 deles já têm o campo `thermal_bc`
 pronto pro compilador, só falta geometria). Detalhes completos em
 `docs/dev/AUDIT_REPORT.md`.
 
-### PhysicsNeMo Backbone Swap
-**Projeto novo.** Avaliar/trocar o NVIDIA PhysicsNeMo como backbone dos
+### the reference operator framework Backbone Swap
+**Projeto novo.** Avaliar/trocar o the reference operator framework como backbone dos
 surrogates CFD do ChordIQ (mixing-tank, cloramina), comparando contra a
 abordagem PINNeAPPle atual. Já existe um precedente real de comparação
 lado a lado: `portfolio/pinneapple/vs_physicsnemo` (PINNeAPPle 4.4%
-rel-L2/70k params vs. PhysicsNeMo 1.0%/137k params, ver memória
+rel-L2/70k params vs. the reference operator framework 1.0%/137k params, ver memória
 `chordiq_portfolio`) — este item estende essa comparação para os
 surrogates de produção, não só para o card de demonstração.
 
 ### Newton Multibody Data Forge
-**Projeto novo.** Usar o NVIDIA Newton para acelerar simulações
+**Projeto novo.** Usar o the GPU vendor Newton para acelerar simulações
 multibody em GPU e gerar dados sintéticos de treino em escala para os
 surrogates físicos existentes.
 
 ### Multi-Physics Sandbox
 **Projeto novo.** Usar o simulador unificado do Genesis (rigid body + FEM
 + MPM + SPH/PBD, compilador cross-platform Quadrants para
-CUDA/ROCm/Metal/**Vulkan**/x86/ARM64) para gerar dados sintéticos de
+GPU/ROCm/Metal/**Vulkan**/x86/ARM64) para gerar dados sintéticos de
 escoamento/partículas, complementando os dados OpenFOAM que já alimentam
 os twins do ChordIQ. Fonte:
 [Genesis-Embodied-AI/genesis-world](https://github.com/Genesis-Embodied-AI/genesis-world)
@@ -500,16 +500,16 @@ plugável) e `pinneapple_worldmodel` (ambientes para agentes). Conecta
 também com o backend Vulkan do item "LatticePT" (§7) — mesma direção de
 runtime GPU-nativo/multiplataforma.
 
-### Noether Surrogate Benchmark
+### the imported operator framework Surrogate Benchmark
 **Projeto novo.** Framework de transformers pré-construídos para
 CFD/aerodinâmica (ex.: AB-UPT no DrivAerML); usar como benchmark antes de
 investir em arquitetura própria. Fonte:
-[Emmi-AI/noether](https://github.com/Emmi-AI/noether). Alimenta
+[an external vendor/noether](https://github.com/an external vendor/noether). Alimenta
 diretamente o catálogo externo do `PINNeAPPle-arena` (§1).
 
 ### GPU Signal-Prep Kit
 **Projeto novo.** Reaproveitar o padrão de pipeline GPU-first do
-cuPhoton (CuPy/Numba-CUDA) como pré-processamento de sensores de planta
+cuPhoton (CuPy/Numba-GPU) como pré-processamento de sensores de planta
 industrial antes de virar input de um surrogate. Fonte:
 [nvidia/cuPhoton](https://github.com/nvidia/cuPhoton). Módulo relacionado:
 `pinneapple_systems.digital_twin.io` (streams MQTT/Kafka/OPC-UA/Modbus).
@@ -532,8 +532,8 @@ projeto fecha o ciclo com correção automática, não só detecção.
 
 ### Geometry OOD guardrail no trust_gate -- CONCLUÍDO (2026-09-18)
 **Item fechado**, originado de uma investigação cruzada real com o
-PhysicsNeMo (`physicsnemo-notes/insights-to-import-into-pinneapple.md`,
-seção 7a): o PhysicsNeMo tem um guardrail real de OOD geométrico
+the reference operator framework (`physicsnemo-notes/insights-to-import-into-pinneapple.md`,
+seção 7a): o the reference operator framework tem um guardrail real de OOD geométrico
 (`physicsnemo/experimental/guardrails/geometry/`, ~3561 linhas) que
 sinaliza quando uma geometria de entrada foge da distribuição de formas
 vista no treino -- extração de features de forma + modelo de densidade
@@ -610,7 +610,7 @@ natural dessa mesma descoberta. Módulo relacionado:
 backend JAX, onde o Optimistix vive nativamente).
 
 ### `grad_method` pluggável em `SymbolicPDE` (autograd/finite_difference/spectral) (2026-09-17)
-**Já corrigido/implementado.** Insight importado do PhysicsNeMo
+**Já corrigido/implementado.** Insight importado do the reference operator framework
 (`physicsnemo-notes/insights-to-import-into-pinneapple.md`, seções 2-3):
 separar "o que é a PDE" (SymPy, já existia) de "como calcular a derivada
 dado o formato do dado" (autograd vs. grade). `pinneapple_physics/
@@ -643,7 +643,7 @@ Geometria paramétrica via signed distance fields (sem falha topológica ao
 variar parâmetros) + burst de GPU em nuvem, para rodar milhares de
 variantes de reator/tanque automaticamente. Aplicável à otimização do
 misturador no roadmap de cloramina. Fonte: nTop / CoreWeave — NASA 2030
-Grand Challenge in CFD (verificado nesta sessão: 280 GPUs NVIDIA RTX Pro
+Grand Challenge in CFD (verificado nesta sessão: 280 GPUs the GPU vendor RTX Pro
 Blackwell, 2.400 geometrias × 5 ângulos de ataque = 12.000 simulações em
 menos de 24h, zero falhas de geometria, usando LBM sobre grid cartesiano
 fixo — meta que a NASA tinha projetado só para 2030, alcançada 4 anos
@@ -706,9 +706,9 @@ JAX do zero.
 ## 5. World models / robótica
 
 ### Cosmos Synthetic Perception Pretrainer
-**Projeto novo.** Usar os world models do NVIDIA Cosmos (modo Generator)
+**Projeto novo.** Usar os world models do the GPU vendor Cosmos (modo Generator)
 para gerar vídeo+ação sintéticos de processos industriais, pré-treinando
-visão para monitoramento de planta/robótica. Fonte: NVIDIA/Cosmos. Nota:
+visão para monitoramento de planta/robótica. Fonte: the GPU vendor/Cosmos. Nota:
 o modelo de visão da família `nvidia/Cosmos-Reason2-2B` já está em uso
 real no `physcurator` (curadoria de dados sintéticos antes do treino de
 PINN) — este projeto é o mesmo ecossistema Cosmos aplicado à geração
@@ -843,7 +843,7 @@ convecção nas paredes molhadas pelo processo (correlações Kawase-Moo &
 John Thomas) → lado da jaqueta via correlação de Gnielinski → acoplamento
 explícito de condução através dos elementos de casca. Roda localmente no
 Chrome, sem servidor, e é deployável via **Vulkan** em qualquer GPU
-(AMD/Intel/NVIDIA/Apple). Fonte: post do LinkedIn (LATTICEPT, "Reactor
+(AMD/Intel/the GPU vendor/Apple). Fonte: post do LinkedIn (LATTICEPT, "Reactor
 Lab"), construído com Anthropic Fable 5.1 em 4 semanas. Módulos
 relacionados: `pinneapple_simulation.numerical_solvers` (já tem LBM),
 `pinneapple_design.geometry` (SDF/CSG — falta OpenCascade paramétrico),
@@ -869,12 +869,12 @@ trust score) aplicado a hardware/CAD em vez de PDEs — o mecanismo de
 genuinamente novo e vale portar para `pinneapple_analysis.verification
 .evidence_graph`/`provenance`.
 
-### Luminary Cloud — Physics AI Stack (referência competitiva)
+### a commercial physics-AI platform — Physics AI Stack (referência competitiva)
 **Projeto novo** (pesquisa de benchmark, não integração de código).
 Todo o conteúdo relevante em luminary.ai/resources: modelos "Physics AI"
 treinados sobre simulação para acelerar design de engenharia
 (aeroespacial, automotivo, defesa), arquitetura mesh-independent
-("Luminary-SMART"), UQ/validação, cases como "Physics AI Cuts Aircraft
+("a commercial physics-AI platform-SMART"), UQ/validação, cases como "Physics AI Cuts Aircraft
 Design Costs By 80%" (verificado nesta sessão via fetch da página).
 Uso recomendado: benchmark de posicionamento para `pinneapple-apps`
 (especialmente `VerifiedPhysics`/`physics_verification_engine`) e para o
@@ -1231,7 +1231,7 @@ interessante".
 
 ### FluidX3D — LBM em GPU/OpenCL como backend de CFD de altíssima performance
 **Projeto novo.** Solver de Lattice Boltzmann Method (LBM) em C++17,
-OpenCL cross-vendor (NVIDIA/AMD/Intel/Apple/ARM, não só CUDA), com
+OpenCL cross-vendor (the GPU vendor/AMD/Intel/Apple/ARM, não só GPU), com
 D2Q9/D3Q15/D3Q19/D3Q27, 55 bytes/célula (vs. ~344 bytes de abordagens
 tradicionais — ~19 milhões de células por GB de VRAM), multi-GPU,
 free-surface LBM (volume-of-fluid), simulação térmica, tracking de
@@ -1429,7 +1429,7 @@ arquitetura com base só no sinal de journal/ISSN.
   GenAItor antes de abrir os domínios novos de §6.
 - §3 e §4 (infraestrutura/CFD em escala) alimentam diretamente a
   "PINNeAPPle Surrogate Factory" (§1) com peças reais (Genesis, nTop/
-  CoreWeave, Noether) em vez de reinventar cada uma do zero.
+  CoreWeave, the imported operator framework) em vez de reinventar cada uma do zero.
 - §7 é o bucket de referências externas trazidas fora do catálogo
   CoupleTasks nesta sessão — cada uma tem uma conexão explícita com um
   módulo real do PINNeAPPle ou com `veriphysics`/`pinneapple-apps`,
@@ -1474,8 +1474,8 @@ isto, o roadmap corre o risco de otimizar peças que o campo já
 resolveu em outro lugar, ou de não perceber uma peça que ficou
 estrategicamente mais importante do que parecia há um ano.
 
-### "Physical AI" (o termo, cunhado pela NVIDIA) — world models + robótica + simulação, não é sinônimo de "Physics AI"
-**Verificado via fetch direto** da NVIDIA Newsroom: em 2026 a NVIDIA
+### "Physical AI" (o termo, cunhado pela the GPU vendor) — world models + robótica + simulação, não é sinônimo de "Physics AI"
+**Verificado via fetch direto** da the GPU vendor Newsroom: em 2026 a the GPU vendor
 declarou "Physical AI has arrived — every industrial company will become
 a robotics company" (Jensen Huang), lançando **Cosmos Predict 2.5** e
 **Cosmos Transfer 2.5** (world models abertos para geração de dados
@@ -1496,26 +1496,26 @@ Synthetic Perception Pretrainer" (§5) já usam a família Cosmos
 (`nvidia/Cosmos-Reason2-2B`, já em produção real no `physcurator`); o
 "Multi-Physics Sandbox" (§3, Genesis) e o "LatticePT" (§7) já apontavam
 para a mesma direção de simuladores GPU-nativos multiplataforma que a
-NVIDIA está consolidando com Isaac Sim 6.0/Isaac Lab 3.0. Não é
+the GPU vendor está consolidando com a robotics simulator 6.0/Isaac Lab 3.0. Não é
 recomendação para o org virar uma empresa de robótica — é sinal de que a
 infraestrutura de simulação/world-model que a indústria está investindo
-bilhões para construir (Isaac, Cosmos, Omniverse) é reaproveitável como
+bilhões para construir (Isaac, Cosmos, a simulation platform) é reaproveitável como
 backend por baixo do que este org já faz (superfície física/científica,
 não humanoides).
 
 ### Physics AI como categoria de mercado com capital real — mais de US$1B levantado por poucas empresas
-**Verificado via fetch direto** da PhysicsX Newsroom e via busca (dados
+**Verificado via fetch direto** da a commercial physics-AI company Newsroom e via busca (dados
 adicionais não fetchados diretamente, tratados como achado de busca, não
-verificação de primeira mão): **PhysicsX** levantou US$300M em Series C
-em junho de 2026 (avaliação ~US$2,4B, liderada por Temasek, com NVIDIA e
-Siemens entre os investidores) — o CEO descreve a tese como "model
+verificação de primeira mão): **a commercial physics-AI company** levantou US$300M em Series C
+em junho de 2026 (avaliação ~US$2,4B, liderada por Temasek, com the GPU vendor e
+a commercial CAE platform entre os investidores) — o CEO descreve a tese como "model
 architectures and GPU economics now mature enough to support physics AI
 at production scale" e fala em construir "Large Physics Models" (modelos
 físicos pré-treinados maiores, análogo direto ao `pinneapple_worldmodel`
 deste org, em escala comercial). Concorrentes diretos, todos levantando
-capital relevante no mesmo período (achado via busca): **Neural Concept**
+capital relevante no mesmo período (achado via busca): **a commercial geometry-AI company**
 (US$100M Series C, 2025), **Rescale** (US$115M Series D, 2025), e
-**Luminary Cloud** (US$72M Series B, 2025 — já é a entrada "referência
+**a commercial physics-AI platform** (US$72M Series B, 2025 — já é a entrada "referência
 competitiva" existente em §7 deste roadmap; esta pesquisa confirma que
 não é um caso isolado, é uma categoria de mercado inteira em movimento).
 Somados a `nTop`, `Monolith AI`, `BeyondMath` e `DIVE Solutions`, a
@@ -1523,16 +1523,16 @@ categoria "engineering simulation + physics AI" levantou quase US$1B
 combinado.
 
 **Conexão direta**: isto valida e generaliza a nota já existente em §7
-sobre Luminary Cloud ("uso recomendado: benchmark de posicionamento para
+sobre a commercial physics-AI platform ("uso recomendado: benchmark de posicionamento para
 `pinneapple-apps`... e para o `PINNeAPPle-arena`") — o mesmo tratamento
-deveria se aplicar a PhysicsX/Neural Concept/Rescale: claims de
+deveria se aplicar a a commercial physics-AI company/a commercial geometry-AI company/Rescale: claims de
 performance de terceiros (ex.: "segundos em vez de semanas") são claims
 a verificar de forma independente, nunca absorvidas como fato, no mesmo
 espírito anti-fabricação de `tool_recommendation.py`. Para
 `VerifiedPhysics` e `PhysicsCopilot` especificamente, isto confirma que o
 mercado já reconhece o mesmo diferencial que a tese destes produtos
 aposta ("Physics AI + LLM sozinho não é moat, execução mecanicamente
-verificada é") — PhysicsX, com capital 1000x maior, ainda não resolveu a
+verificada é") — a commercial physics-AI company, com capital 1000x maior, ainda não resolveu a
 parte de verificação/trust do jeito que `veriphysics` já implementa
 (Decision Record, trust score com coverage explícito); isto é uma janela
 de diferenciação real, não apenas otimismo.
@@ -1553,9 +1553,9 @@ também, em espírito, o mesmo padrão do "Agentic PDE Debugger" (§3) e do
 "PINNeAPPle Auto-PINN" (§1) já catalogados aqui, agora confirmados como
 tendência de campo, não ideia isolada deste org.
 
-### Differentiable simulation — NVIDIA Warp consolidando como padrão de interoperabilidade
-**Achado via busca**: NVIDIA Warp (Python, diferenciável, interopera
-nativamente com PyTorch, JAX, PhysicsNeMo e Omniverse) está se
+### Differentiable simulation — the GPU vendor Warp consolidando como padrão de interoperabilidade
+**Achado via busca**: the GPU vendor Warp (Python, diferenciável, interopera
+nativamente com PyTorch, JAX, the reference operator framework e a simulation platform) está se
 consolidando como uma camada comum entre simulação física e treino de
 ML — junto com o ecossistema JAX mais amplo (JAX-MD, já catalogado no
 `PINNeAPPle-arena`'s external catalog) e um benchmark dedicado real,
@@ -1572,14 +1572,14 @@ nova.
 `warp.fem` com ordem de convergência medida contra solução manufaturada (Q1 1.97→2.00, Q2 2.91→2.99), tensores
 torch sem cópia por DLPack, e um passo de corpo rígido diferenciável por `wp.Tape` cujos gradientes batem com o
 `torch.autograd` em 1e-16 nas duas dimensões. Warp também passou a ser o motor por baixo do Newton, que já estava
-integrado (`pinneapple_simulation.external_solvers.newton_physics`), e `pp.doctor("gpu")` cobre a pilha NVIDIA.
+integrado (`pinneapple_simulation.external_solvers.newton_physics`), e `pp.doctor("gpu")` cobre a pilha the GPU vendor.
 
 ### AI for Science — descoberta autônoma já produz resultado real e verificável, não só promessa
-**Achado via busca com trechos reais**: o GNoME da DeepMind já descobriu
+**Achado via busca com trechos reais**: o GNoME da an external research lab já descobriu
 2,2 milhões de estruturas cristalinas novas (52 mil condutores de
 lítio-íon), com 736 dessas predições já sintetizadas por pesquisadores
 externos — um resultado real, não um benchmark interno. O modelo de
-clima da DeepMind previu a Furacão Melissa como categoria 5 com dias de
+clima da an external research lab previu a Furacão Melissa como categoria 5 com dias de
 antecedência e estendeu a janela de aviso em ~3 dias sem perder acurácia
 — ganho comparável a uma década de progresso meteorológico tradicional,
 segundo a cobertura. Do lado de agentes autônomos de pesquisa: o "AI
@@ -1616,7 +1616,7 @@ título): "Breakeven complexity: A new perspective on neural partial
 differential equation solvers" ([arXiv:2605.15399](https://arxiv.org/abs/2605.15399),
 Zhang/Roberts/Marwah/Khodak, 2026) e "Fluid Intelligence: A Forward
 Look on AI Foundation Models in Computational Fluid Dynamics"
-([arXiv:2511.20455](https://arxiv.org/abs/2511.20455), Ashton/NVIDIA,
+([arXiv:2511.20455](https://arxiv.org/abs/2511.20455), Ashton/the GPU vendor,
 Brandstetter, Mishra, 2025).
 
 O argumento central, resumido: um surrogate de IA (PINN/FNO/DeepONet/
@@ -1692,7 +1692,7 @@ Registro completo da sessão (pedidos, links, decisões D1–D5): `docs/dev/PEDI
 - **[HamLeT](https://github.com/GretaLupi/hamlet-toolkit)** (GPL-3, **não copiar código**): simular → medir → inferir para Hamiltonianos de spin a partir de STM. Vale a ideia: contrato de modelo, UQ por discordância de ensemble e checagem de compatibilidade dado↔modelo antes da inferência.
 - **Rayane Belbachir (LinkedIn, pipeline industrial de IA, parte 1)**: condicionamento de telemetria em tempo real (outliers, lacunas, filtro por tipo de sinal) e visão SCADA de entrada de controle × resposta. Encaixe: `pinneapple_systems.digital_twin` (pré-processamento de stream) e o painel de sensores do `pinneapple_twin3d`.
 - **Ian McGann (LinkedIn)**: agente operando Simcenter AmeSim/PreScan de ponta a ponta. O engenheiro fica com a pergunta e a decisão. Confirma a direção do `pinneapple_llm`.
-- **Ashutosh Sharma / NVIDIA GTC 2026 (LinkedIn)**: Onshape → Isaac Sim via OpenUSD, com o argumento de "continuidade semântica" (proveniência, montagens, materiais) entre CAD, simulação e twin. Próximo formato de exportação do `pinneapple_twin3d` (hoje glTF).
+- **Ashutosh Sharma / the GPU vendor GTC 2026 (LinkedIn)**: Onshape → a robotics simulator via OpenUSD, com o argumento de "continuidade semântica" (proveniência, montagens, materiais) entre CAD, simulação e twin. Próximo formato de exportação do `pinneapple_twin3d` (hoje glTF).
 - **[Vídeo: esteira de Kármán atrás de um NACA 4412](https://www.youtube.com/watch?v=k9FPxuhFlTo)** (Sarwesh Parbat): candidato a benchmark de LBM (número de Strouhal) para o `numerical_solvers.lbm`.
 - **[Wolfram Community: construção de singularidade de Navier-Stokes da OpenAI](https://community.wolfram.com/t/an-intuitive-exploration-of-openais-navier-stokes-singularity-construction-for-the-1m-millennium-prize-problem/28013)**: só o fio de comentários abriu (o notebook não). Nada a implementar.
 

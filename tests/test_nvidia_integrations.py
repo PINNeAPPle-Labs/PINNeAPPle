@@ -1,4 +1,4 @@
-"""pinneapple_tools.nvidia (diagrams, OpenUSD stages for Omniverse) and the examples in examples/nvidia (smoke)."""
+"""pinneapple_tools.nvidia (diagrams, OpenUSD stages for a simulation platform) and the examples in examples/nvidia (smoke)."""
 import importlib.util
 import os
 import runpy

@@ -27,7 +27,7 @@ Esta parte do mapa cobre o `__init__` do pacote e os submódulos `closed_form`, 
 
 Esta parte cobre quatro submódulos de `pinneapple_physics`. `astro` é um observatório em NumPy próprio (escalas de tempo, efeméride JPL, posições aparentes, fenômenos, satélites, pequenos corpos, estrelas, lentes gravitacionais, fichas bilíngues) com modelos de IA conferidos contra referências independentes. `blackhole` simula acreção em torno de um buraco negro e treina um previsor de 'tempo do buraco negro' com horizonte de confiança. `pde_environment` define a linguagem de problemas do framework (`ProblemSpec`, condições, `ProblemBuilder`) e o catálogo de presets registrados usados por `get_preset` e pelos solvers. `symbolic_pde` compila EDPs escritas em SymPy ou em texto para resíduos PyTorch e condições de contorno, e liga sistemas de texto a um `PINNProblem`.
 
-Esta parte cobre a camada de uso direto do `pinneapple_physics`: a descrição única de um problema (`PhysicalProblem`), a porta de entrada `pp.solve`/`pp.compare` com registro de métodos, `pp.compile` (reuso de derivadas no resíduo), `Experiment` reprodutível com métricas padronizadas e envio a MLflow/W&B, ensembles adaptativos de modelos físicos com aprendizado online, geração de scripts FDM e FEniCS independentes, ponte para o DeepXDE, problemas de artigos (PINNsFormer, X-TFC) e módulos de domínio: térmica de placa de circuito (PCB Hotspot), elasticidade axissimétrica, desgaste de Archard e projeção conservativa.
+Esta parte cobre a camada de uso direto do `pinneapple_physics`: a descrição única de um problema (`PhysicalProblem`), a porta de entrada `pp.solve`/`pp.compare` com registro de métodos, `pp.compile` (reuso de derivadas no resíduo), `Experiment` reprodutível com métricas padronizadas e envio a MLflow/W&B, ensembles adaptativos de modelos físicos com aprendizado online, geração de scripts FDM e FEniCS independentes, ponte para o a reference PINN library, problemas de artigos (PINNsFormer, X-TFC) e módulos de domínio: térmica de placa de circuito (PCB Hotspot), elasticidade axissimétrica, desgaste de Archard e projeção conservativa.
 
 ### Números do inventário
 
@@ -49,7 +49,7 @@ Pasta de testes dedicada: `tests/pinneapple_physics` (48 funções de teste).
 | `compile_api` | `pp.compile`: prepara um problema para resolver mais rápido reaproveitando derivadas dentro de cada avaliação da perda. | 1 | 3 | 5 |
 | `conservation` | Projeção exata que força a integral ponderada da saída de um modelo a um valor conservado. | 1 | 3 | 6 |
 | `darcy_checks` | Verificações físicas sem referência de campos de Darcy 2-D (resíduo de volumes finitos, limites certificados de erro, balanço de fluxo, contorno, envelope de coeficientes) e decisão de implantação. | 1 | 31 | 26 |
-| `deepxde_bridge` | Traduz um `ProblemSpec` em objetos reais do DeepXDE e treina com ele, como backend alternativo. | 2 | 4 | 9 |
+| `deepxde_bridge` | Traduz um `ProblemSpec` em objetos reais do a reference PINN library e treina com ele, como backend alternativo. | 2 | 4 | 9 |
 | `ensemble` | Ensemble adaptativo de modelos físicos (PINN, operadores, GNN, solvers) escolhidos ou combinados online pelo erro observado. | 1 | 9 | 68 |
 | `ensemble_viz` | Gera um GIF animado de uma execução do ensemble adaptativo. | 1 | 1 | 3 |
 | `experiment` | `Experiment`: execução reprodutível de um método num problema, com métricas e proveniência. | 1 | 3 | 0 |
@@ -1041,7 +1041,7 @@ Verificações físicas de campos de Darcy 2-D (`-div(a grad u) = f`, `u = 0` no
 | `darcy_trust_report` | função | `(a, u, f=1.0, *, model='', kinds=…, **kwargs)` | Roda `darcy_checks` e devolve `(TrustReport, checks)`. |
 | `save_darcy_npz` | função | `(path, a, u, **extra)` | Grava um campo de Darcy no formato de grade que `pinneapple check` lê. |
 | `check_config_entry` | função | `(name, path, *, f=1.0, tolerances=None, envelope=None, coefficient='a', solution='u') -> …)` | Gera uma tabela `[[result]]` de `pinneapple-check.toml` para uma previsão de Darcy salva. |
-| `nodal_darcy_residual` | função | `(u, k, f=1.0, dx=1.0, *, cropped=1, cross_denominator=None) -> np.ndarray` | Resíduo da forma nodal (diferenças finitas, layout `Darcy2D` do PhysicsNeMo) nos nós com vizinhos conhecidos. |
+| `nodal_darcy_residual` | função | `(u, k, f=1.0, dx=1.0, *, cropped=1, cross_denominator=None) -> np.ndarray` | Resíduo da forma nodal (diferenças finitas, layout `Darcy2D` do the reference operator framework) nos nós com vizinhos conhecidos. |
 | `nodal_boundary_values` | função | `(u, *, cropped=1) -> np.ndarray` | Valores de contorno extrapolados até os nós fantasmas nulos, no layout nodal. |
 | `nodal_flux_balance` | função | `(u, k, f=1.0, dx=1.0, *, cropped=1) -> np.ndarray` | Desequilíbrio relativo de um balanço de volume de controle em torno dos nós armazenados. |
 | `solve_nodal_darcy` | função | `(k, f=1.0, dx=1.0, *, cross_denominator=None) -> np.ndarray` | Resolve diretamente a forma nodal; serve de referência para `nodal_darcy_residual`. |
@@ -1049,22 +1049,22 @@ Verificações físicas de campos de Darcy 2-D (`-div(a grad u) = f`, `u = 0` no
 
 #### `pinneapple_physics.deepxde_bridge`
 
-Pacote da ponte DeepXDE ↔ PINNeAPPle; reexporta `solve_with_deepxde` e utilitários do `adapter`.
+Pacote da ponte a reference PINN library ↔ PINNeAPPle; reexporta `solve_with_deepxde` e utilitários do `adapter`.
 
 <small>`pinneapple_physics/deepxde_bridge/__init__.py` · 60 linhas · testes: 9</small>
 
 #### `pinneapple_physics.deepxde_bridge.adapter`
 
-Traduz `ProblemSpec` em geometria, dados, rede `FNN` e `dde.Model` reais do DeepXDE e chama o treino do DeepXDE; só `burgers` e `poisson` são traduzidos, o resto levanta `NotImplementedError`. DeepXDE é dependência opcional. [sem teste direto]
+Traduz `ProblemSpec` em geometria, dados, rede `FNN` e `dde.Model` reais do a reference PINN library e chama o treino do a reference PINN library; só `burgers` e `poisson` são traduzidos, o resto levanta `NotImplementedError`. a reference PINN library é dependência opcional. [sem teste direto]
 
 <small>`pinneapple_physics/deepxde_bridge/adapter.py` · 468 linhas · **sem teste direto** · palavras-chave no código (heurística; o texto acima diz o status real): levanta `NotImplementedError` em algum caminho</small>
 
 | nome | tipo | assinatura | o que faz |
 |---|---|---|---|
-| `DeepXDESolveResult` | classe | `(deepxde_model, spec, final_loss, train_time_s)` | Resultado de `solve_with_deepxde`: o modelo DeepXDE, o spec, a perda final e o tempo de treino. |
+| `DeepXDESolveResult` | classe | `(deepxde_model, spec, final_loss, train_time_s)` | Resultado de `solve_with_deepxde`: o modelo a reference PINN library, o spec, a perda final e o tempo de treino. |
 | `require_deepxde` | função | `() -> Any` | Importa `deepxde` ou levanta erro claro se não estiver instalado. |
 | `is_deepxde_available` | função | `() -> bool` | Diz se o `deepxde` pode ser importado. |
-| `solve_with_deepxde` | função | `(spec, *, n_domain=2000, n_boundary=200, n_initial=100, layers=(50, 50, 50, 50), epochs=1…)` | Traduz o `spec` num problema DeepXDE e o treina de verdade com os hiperparâmetros dados. |
+| `solve_with_deepxde` | função | `(spec, *, n_domain=2000, n_boundary=200, n_initial=100, layers=(50, 50, 50, 50), epochs=1…)` | Traduz o `spec` num problema a reference PINN library e o treina de verdade com os hiperparâmetros dados. |
 
 #### `pinneapple_physics.ensemble`
 
@@ -2531,7 +2531,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 - `compile_problem` só aceita os tipos de EDP implementados em `compile.py`/`em_kinds.py`; um tipo desconhecido levanta `ValueError("Unsupported PDE kind")`. Nos tipos eletromagnéticos diferenciais, saltos dos mapas de material não são derivados (interfaces só são impostas pelos tipos integrais).
 - A fábrica SymPy (`pinn_solver.factory`) é caminho legado: `NeuralNetwork`, `PINN` e `SympyBackend` são shims de compatibilidade, e `SympyTorchCompiler` usa `lambdify`, opaco ao autograd.
 - Vários módulos não têm teste direto: `pinn_solver.domino`, `pinn_solver.io`, `pinn_solver.schemas`, `factory.autodiff/signals/sympy_backend`, `compiler.dataset/em_kinds`, `multiscale.consistency/residuals/scales/viz`, `non_hermitian.pt_dimer`, `weather.data/train` e os submódulos de `physics_audit` (testados só via o `__init__`).
-- Dependências opcionais: `multiscale.learned`, `pinn_solver` e `weather` precisam de PyTorch; `weather` e `pinn_solver.io` usam xarray/Zarr e acesso aos buckets públicos do Google Cloud; as figuras usam matplotlib (e scipy em `weather.viz`); `non_hermitian.ep_tuning` usa sympy.
+- Dependências opcionais: `multiscale.learned`, `pinn_solver` e `weather` precisam de PyTorch; `weather` e `pinn_solver.io` usam xarray/Zarr e acesso aos buckets públicos do an external provider Cloud; as figuras usam matplotlib (e scipy em `weather.viz`); `non_hermitian.ep_tuning` usa sympy.
 - `weather` trabalha na grade grossa 64 x 32 do WeatherBench2; as previsões publicadas para comparação existem só nas inicializações 00 e 12 UTC.
 - As correlações de `closed_form` valem nas faixas citadas nos docstrings e emitem avisos fora delas (por exemplo `particle_drag`, `pipe_flow`, `plate_fin_heatsink`); o `__init__` de `closed_form` não importa todos os módulos.
 - As classes de fechamento de `multiscale.closures` herdam de uma base interna cujo `nu_t` levanta `NotImplementedError`; `schema_adapter` declara premissas de MVP no próprio docstring.
@@ -2544,7 +2544,7 @@ Itens do catálogo de métodos (`pinneapple_catalog/method_status.json`) cujo c�
 - `astroml_bridge` está marcado como deprecated no inventário: os periodogramas do astroML delegam ao `astropy` e emitem avisos de depreciação, que o módulo silencia.
 - Aproximações declaradas nos docstrings: magnitude de Saturno sem o termo dos anéis, nutação truncada (IAU 1980, termos acima de 5 mas), brilho do crepúsculo por ajuste linear, correção bolométrica de corpo negro; `capabilities.identify_pde` usa só contagem de palavras-chave.
 - `codegen.fdm_script_generator` cobre só calor 1D, Burgers 1D e Poisson/Laplace 2D; outras formas levantam `NotImplementedError`. O gerador FEniCS escolhe por heurística e cai em difusão por padrão; os scripts FEniCS precisam do dolfinx instalado para rodar.
-- `deepxde_bridge` traduz apenas `burgers` e `poisson`; outros tipos de EDP e condições não suportadas levantam `NotImplementedError`. DeepXDE é dependência opcional e o `adapter` não tem teste direto.
+- `deepxde_bridge` traduz apenas `burgers` e `poisson`; outros tipos de EDP e condições não suportadas levantam `NotImplementedError`. a reference PINN library é dependência opcional e o `adapter` não tem teste direto.
 - `pp.compile` só reaproveita derivadas de primeira ordem; fusão de operadores, batching de kernel e planejamento de memória não são feitos (dito no docstring).
 - O método `reference` de `pp.solve` levanta `MethodNotAvailable` se o solver clássico não devolve campo em grade sobre todas as coordenadas.
 - `tracking` depende de MLflow ou W&B instalados e configurados; são importados só quando usados.
@@ -3070,7 +3070,7 @@ Rascunho de preset assistido por LLM: o LLM propõe uma EDP, ela é convertida e
 
 #### `pinneapple_problemdesign.protocol`
 
-Protocolo `LLMProvider`, mensagens/respostas e o `GeminiProvider` (SDK Google Generative AI).
+Protocolo `LLMProvider`, mensagens/respostas e o `GeminiProvider` (SDK an external provider Generative AI).
 
 <small>`pinneapple_problemdesign/protocol.py` · 100 linhas · testes: 20</small>
 
@@ -3079,7 +3079,7 @@ Protocolo `LLMProvider`, mensagens/respostas e o `GeminiProvider` (SDK Google Ge
 | `LLMMessage` | classe | `(role, content)` | Mensagem de LLM com papel e conteúdo. |
 | `LLMResponse` | classe | `(text, raw)` | Resposta de LLM com texto e objeto bruto. |
 | `LLMProvider` | classe | `()` | Interface única de provedor de LLM (`generate`). |
-| `GeminiProvider` | classe | `(model='gemini-1.5-pro')` | Provedor Gemini via SDK Google Generative AI. |
+| `GeminiProvider` | classe | `(model='gemini-1.5-pro')` | Provedor Gemini via SDK an external provider Generative AI. |
 
 #### `pinneapple_problemdesign.providers`
 
@@ -3231,7 +3231,7 @@ def main():
 
 ### Limitações conhecidas
 
-- O agente depende de um LLM: `GeminiProvider` precisa do SDK Google Generative AI, `CosmosProvider` de um gateway HTTP com `requests`, `draft_preset` usa `anthropic` por padrão.
+- O agente depende de um LLM: `GeminiProvider` precisa do SDK an external provider Generative AI, `CosmosProvider` de um gateway HTTP com `requests`, `draft_preset` usa `anthropic` por padrão.
 - `UnifiedPhysicsAgent` e `AutonomousResearchAgent` dependem de `pinneapple_worldmodel` (e `pinneapple_registry`); se não importarem, o `__init__` simplesmente não os exporta.
 - `method_selection` é uma heurística explícita, não um sistema especialista validado (docstring); `recommend_method_from_spec` devolve None para todo spec atual porque o `ProblemSpec` não tem campos numéricos de velocidade, escala e viscosidade.
 - `preset_authoring` só rascunha presets: o docstring diz que não produz nada confiável para produção, e descoberta automática de física está fora de escopo.

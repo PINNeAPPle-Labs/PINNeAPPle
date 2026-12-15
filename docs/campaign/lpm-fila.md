@@ -20,7 +20,7 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 ## A fila
 
-### 0. Treino da asa (Luminary) — FEITO — **feito**
+### 0. Treino da asa (a commercial physics-AI platform) — FEITO — **feito**
 
 **O que é.** o primeiro modelo da comparação externa: 600 épocas sobre os 81 casos do acervo, em 3,4 horas
 
@@ -118,7 +118,7 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 ### 7. A asa não pode ter sondas — e isso está agora escrito no código — **feito**
 
-**O que é.** o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo índice do caso**, e o campo de referência também: só existe o corpo que a Luminary resolveu, na condição em que resolveu. Inventar um corpo exigiria resolver o caso — o que é exatamente o que o surrogate substitui
+**O que é.** o cartão dizia `0 de 0` e parecia esquecimento; não é. A superfície da asa vem do acervo publicado **pelo índice do caso**, e o campo de referência também: só existe o corpo que a a commercial physics-AI platform resolveu, na condição em que resolveu. Inventar um corpo exigiria resolver o caso — o que é exatamente o que o surrogate substitui
 
 **Por que aqui.** o número que mostra que o papel das sondas está cumprido é outro: os **14** corpos de teste são geometrias que o modelo nunca viu, e o cartão mede quantas o alarme acusa — **5 de 14** tanto na rodada de 600 quanto na de 1.200 épocas, todas com condição de operação fora da faixa. E evita que alguém 'conserte' a pendência com uma sonda de condição: o alvo devolvido para ela seria o Cp da condição original, e a medição de erro compararia com a referência errada
 
@@ -156,7 +156,7 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 ### 10. Converter a asa tridimensional (1ª de 6 conversões) — na fila
 
-**O que é.** geometria paramétrica, malha e campo para a asa 3-D — o modelo da Luminary que mais perto está do que já rodamos
+**O que é.** geometria paramétrica, malha e campo para a asa 3-D — o modelo da a commercial physics-AI platform que mais perto está do que já rodamos
 
 **Por que aqui.** é a conversão que valida o caminho 3-D inteiro; as outras cinco repetem o que ela ensinar
 
@@ -252,9 +252,9 @@ longa das conversões, uma por vez; e por último o que é decisão de gente, n�
 
 ### 17. O que se publica do acervo de uso não comercial — decidido: números sim, pesos não — **feito**
 
-**O que é.** o acervo da Luminary é CC-BY-NC-4.0: serve para medir o método, não para virar produto. Decidido em 30/11/2026 e agora legível por máquina, não por leitura de texto: `Reference.non_commercial` marca o acervo, `_licencas.PUBLICACAO_ACERVO_NAO_COMERCIAL` diz o que sai — números, cartões e figuras **sim**; pesos e dataset derivado **não** — e `require_publishable` recusa o resto em vez de confiar em disciplina
+**O que é.** o acervo da a commercial physics-AI platform é CC-BY-NC-4.0: serve para medir o método, não para virar produto. Decidido em 30/11/2026 e agora legível por máquina, não por leitura de texto: `Reference.non_commercial` marca o acervo, `_licencas.PUBLICACAO_ACERVO_NAO_COMERCIAL` diz o que sai — números, cartões e figuras **sim**; pesos e dataset derivado **não** — e `require_publishable` recusa o resto em vez de confiar em disciplina
 
-**Por que aqui.** sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um dos 81 casos da asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que permite publicar o resultado da asa sem esperar resposta da Luminary
+**Por que aqui.** sem isso a regra existia só como frase no código: qualquer exportação de `model.pt` de um dos 81 casos da asa passaria como publicação legítima, e a decisão de ontem seria reescrita por descuido hoje. É também o que permite publicar o resultado da asa sem esperar resposta da a commercial physics-AI platform
 
 **Quanto custa.** feito (meia hora)
 

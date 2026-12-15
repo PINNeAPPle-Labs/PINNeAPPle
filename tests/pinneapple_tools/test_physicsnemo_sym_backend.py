@@ -1,4 +1,4 @@
-"""benchmark_suite PhysicsNeMo-Sym backend against nvidia-physicsnemo.sym 2.4.0 (cross-framework benchmark, bug 5).
+"""benchmark_suite the reference operator framework-Sym backend against nvidia-physicsnemo.sym 2.4.0 (cross-framework benchmark, bug 5).
 
 It imported ``ModulusConfig``, which 2.4.0 does not have, then reported "physicsnemo.sym is not available" with the
 package installed, and it never returned a predictor.

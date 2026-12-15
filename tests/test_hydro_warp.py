@@ -1,4 +1,4 @@
-"""NVIDIA Warp kernels behind the accretion solver, against the PyTorch reference (issue #410).
+"""the GPU vendor Warp kernels behind the accretion solver, against the PyTorch reference (issue #410).
 
 The reference is :mod:`pinneapple_physics.blackhole.hydro`; every test here holds the Warp path to it -- the
 dispatch, agreement to round-off, the budget, and the derivative of the accreted mass with respect to alpha -- and

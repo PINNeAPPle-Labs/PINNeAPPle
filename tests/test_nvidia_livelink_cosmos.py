@@ -1,6 +1,6 @@
-"""The Omniverse live link and the Cosmos plausibility benchmark, without Kit, Cosmos or a GPU (#411).
+"""The a simulation platform live link and the Cosmos plausibility benchmark, without Kit, Cosmos or a GPU (#411).
 
-Neither Omniverse Kit nor a Cosmos model is installed here, so what these tests pin is the half that does not need
+Neither a simulation platform Kit nor a Cosmos model is installed here, so what these tests pin is the half that does not need
 them: the USD stage the live link writes and reads back (``pxr`` alone), the install extra each missing piece names,
 and the physics benchmark that scores where a generated clip stops being physical. The numbers asserted below were
 measured on this machine; the docs page quotes the same ones.

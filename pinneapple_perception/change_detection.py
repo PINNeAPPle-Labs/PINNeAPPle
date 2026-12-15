@@ -4,7 +4,7 @@ and NDVI change against thresholds, a comparison figure and a self-contained HTM
 Inputs are plain arrays (H, W, 3) in band order red, green, blue (Sentinel-2 B4, B3, B2) and, for NDVI, a real
 near-infrared band (H, W) (B8): no NIR is ever synthesised. Sentinel-2 surface reflectance is stored as
 DN = 10000 x reflectance, so the default ``reflectance_scale`` is 10000; 3000 is only the display stretch of the
-RGB previews. :mod:`pinneapple_perception.sentinel2` fetches such images from Google Earth Engine.
+RGB previews. :mod:`pinneapple_perception.sentinel2` fetches such images from an external provider Earth Engine.
 
 Moved here from the PINNeAPPle-apps ``satellite_change_monitoring`` product (OrbitWatch), which extracted it from
 a notebook with two fixes kept here:

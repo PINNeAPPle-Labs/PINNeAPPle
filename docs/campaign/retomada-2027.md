@@ -24,7 +24,7 @@ python -m benchmarks.lpm_campaign --plan --families <nome> --out <dir>       # o
   O pacote **não está instalado** (`pip install -e .` nunca rodou) — isso é a causa de quatro falhas da suíte geral,
   ver 3.2.
 - **a máquina**: uma família por vez. Medido: dois processos usando a GPU degradam uma das rodadas de 2,4 s/época
-  para 39 s/época. O `--device cpu` é mais lento e mais previsível; use MPS/CUDA só com a máquina dedicada.
+  para 39 s/época. O `--device cpu` é mais lento e mais previsível; use MPS/GPU só com a máquina dedicada.
 - **o protocolo de execução** está travado em `docs/campaign/protocolo-2027.md`; ele não se negocia no meio da rodada.
 
 ## 2. Os números que decidem a próxima rodada
@@ -62,12 +62,12 @@ qualquer das quatro, a pergunta é a mesma: **quem escreveu este número, e sobr
 medido, a folga declarada e a razão; e um portão em `tests/` que recuse família **com cartão** cuja tolerância seja a de
 fábrica e sem nota. Ele não entra agora porque hoje deixaria **18 famílias** em vermelho: é a dívida que o portão mede.
 
-**`pp_shift_wing` — 0,347 contra 0,15.** É a única família de comparação externa (acervo da Luminary, 82 casos). O
+**`pp_shift_wing` — 0,347 contra 0,15.** É a única família de comparação externa (acervo da a commercial physics-AI platform, 82 casos). O
 cartão anterior media 0,318 com **2400 épocas**, um valor que não está em `benchmarks/lpm_recipes.json` — ou seja, o
 número antigo não era reproduzível do repositório e o novo, com as 600 da receita, é. O que se sabe: 14 corpos de
 teste (poucos), a caixa declarada estava errada até 30/11 (corrigida: Reynold e span/mac — ver
 `modelos-verificados.md`) e o alarme passou a acertar os falsos positivos (4 → 0).
-*Primeiro passo:* decidir entre mais dado (o `-sample` da Luminary tem 82 casos; o repositório completo, mais) e mais
+*Primeiro passo:* decidir entre mais dado (o `-sample` da a commercial physics-AI platform tem 82 casos; o repositório completo, mais) e mais
 orçamento (2400 épocas reproduzíveis, com a semente registrada). Sem essa decisão, qualquer trabalho é chute.
 
 **`pp_fin` — 0,204 contra 0,05.** 300 corpos de teste, então o número é robusto. E as quatro representações de

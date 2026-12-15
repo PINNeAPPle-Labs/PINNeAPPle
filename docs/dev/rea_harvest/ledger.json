@@ -45,7 +45,7 @@
       "note": ""
     },
     {
-      "project": "Ansys (Fluent, Mechanical, SimAI, optiSLang)",
+      "project": "a commercial CAE platform (a commercial CFD solver, Mechanical, SimAI, optiSLang)",
       "url": "https://www.ansys.com",
       "commit": "n/a (proprietary)",
       "licenses": [
@@ -103,7 +103,7 @@
       "note": "Out-of-process data source only."
     },
     {
-      "project": "COMSOL Multiphysics",
+      "project": "a commercial multiphysics platform Multiphysics",
       "url": "https://www.comsol.com/release/6.4",
       "commit": "n/a (proprietary)",
       "licenses": [
@@ -248,7 +248,7 @@
       "note": ""
     },
     {
-      "project": "DeepXDE",
+      "project": "a reference PINN library",
       "url": "https://github.com/lululxvi/deepxde",
       "commit": "99b6620386d1",
       "licenses": [
@@ -280,7 +280,7 @@
     },
     {
       "project": "Earth-2 Studio",
-      "url": "https://github.com/NVIDIA/earth2studio",
+      "url": "https://github.com/the GPU vendor/earth2studio",
       "commit": "159298b00fc3",
       "licenses": [
         "Apache-2.0"
@@ -310,7 +310,7 @@
     },
     {
       "project": "Earth2Studio CRPS",
-      "url": "https://github.com/NVIDIA/earth2studio",
+      "url": "https://github.com/the GPU vendor/earth2studio",
       "commit": "see docs (license verified 2026-10-12)",
       "licenses": [
         "Apache-2.0"
@@ -321,7 +321,7 @@
           "title": "Ensemble scoring (CRPS)",
           "summary": "See issue / analysis document.",
           "source_refs": [
-            "https://github.com/NVIDIA/earth2studio"
+            "https://github.com/the GPU vendor/earth2studio"
           ],
           "status": "reimplemented",
           "method": "manual",
@@ -396,7 +396,7 @@
       "note": ""
     },
     {
-      "project": "Godela",
+      "project": "a commercial physics platform",
       "url": "https://www.ycombinator.com/launches/NcV-godela-ai-powered-physics-engine-for-engineers",
       "commit": "n/a (proprietary)",
       "licenses": [
@@ -436,7 +436,7 @@
       "policy": "adapt",
       "findings": [
         {
-          "title": "Robot-learning environments on Isaac Sim",
+          "title": "Robot-learning environments on a robotics simulator",
           "summary": "Source of sim-to-real benchmark tasks for the world model.",
           "source_refs": [
             "source/"
@@ -453,10 +453,10 @@
       "evidence_id": null,
       "subject_sha256": null,
       "studied_on": "2026-10-12",
-      "note": "Repo BSD-3-Clause (+Apache-2.0 Mimic); the PyPI 'isaaclab' package declares NVIDIA proprietary terms and needs Isaac Sim."
+      "note": "Repo BSD-3-Clause (+Apache-2.0 Mimic); the PyPI 'isaaclab' package declares the GPU vendor proprietary terms and needs a robotics simulator."
     },
     {
-      "project": "Isaac Sim",
+      "project": "a robotics simulator",
       "url": "https://github.com/isaac-sim/IsaacSim",
       "commit": "2469084bc328",
       "licenses": [
@@ -465,8 +465,8 @@
       "policy": "adapt",
       "findings": [
         {
-          "title": "Open-source Isaac Sim",
-          "summary": "Repo is Apache-2.0 (bundled Kit/Omniverse runtime keeps its own NVIDIA terms).",
+          "title": "Open-source a robotics simulator",
+          "summary": "Repo is Apache-2.0 (bundled Kit/a simulation platform runtime keeps its own the GPU vendor terms).",
           "source_refs": [
             "LICENSE",
             "licenses/"
@@ -516,7 +516,7 @@
       "note": ""
     },
     {
-      "project": "Luminary Cloud",
+      "project": "a commercial physics-AI platform",
       "url": "https://app.luminarycloud.com/docs/api/",
       "commit": "n/a (proprietary)",
       "licenses": [
@@ -634,8 +634,8 @@
       "note": "Built locally (FMI 2 + FMI 3, 15 FMUs). REA inspect-artifact on VanDerPol.so; deep analysis needs a native provider (Ghidra download blocked in the sandbox). inspect-binary-layout evidence ev_14dd031686922159402f2a24ea7cc29af14c3d9c5e2d763fb619627fd4254ad5 (VanDerPol.so); REA and fmu_inspect agree on the exported set for all 15 binaries."
     },
     {
-      "project": "NVIDIA Warp",
-      "url": "https://github.com/NVIDIA/warp",
+      "project": "the GPU vendor Warp",
+      "url": "https://github.com/the GPU vendor/warp",
       "commit": "9dd7ced34dc1",
       "licenses": [
         "Apache-2.0"
@@ -664,8 +664,8 @@
       "note": ""
     },
     {
-      "project": "NVIDIA Warp (fem)",
-      "url": "https://github.com/NVIDIA/warp",
+      "project": "the GPU vendor Warp (fem)",
+      "url": "https://github.com/the GPU vendor/warp",
       "commit": "see docs (license verified 2026-10-12)",
       "licenses": [
         "Apache-2.0"
@@ -676,7 +676,7 @@
           "title": "warp.fem + zero-copy torch",
           "summary": "See issue / analysis document.",
           "source_refs": [
-            "https://github.com/NVIDIA/warp"
+            "https://github.com/the GPU vendor/warp"
           ],
           "status": "idea",
           "method": "manual",
@@ -751,7 +751,7 @@
       "note": "License and features from public pages; source not fetched."
     },
     {
-      "project": "Neural Concept",
+      "project": "a commercial geometry-AI company",
       "url": "https://www.neuralconcept.com/press-release/neural-concept-ai-design-copilot",
       "commit": "n/a (proprietary)",
       "licenses": [
@@ -839,11 +839,11 @@
       "note": ""
     },
     {
-      "project": "Omniverse Kit (kit-app-template)",
-      "url": "https://github.com/NVIDIA-Omniverse/kit-app-template",
+      "project": "a simulation platform Kit (kit-app-template)",
+      "url": "https://github.com/the GPU vendor-a simulation platform/kit-app-template",
       "commit": "9cc43b764e6d",
       "licenses": [
-        "NVIDIA-Software-License"
+        "the GPU vendor-Software-License"
       ],
       "policy": "reference_only",
       "findings": [
@@ -1087,7 +1087,7 @@
     },
     {
       "project": "PhysX 5",
-      "url": "https://github.com/NVIDIA-Omniverse/PhysX",
+      "url": "https://github.com/the GPU vendor-a simulation platform/PhysX",
       "commit": "6dc53585d7db",
       "licenses": [
         "BSD-3-Clause"
@@ -1115,8 +1115,8 @@
       "note": ""
     },
     {
-      "project": "PhysicsNeMo",
-      "url": "https://github.com/NVIDIA/physicsnemo",
+      "project": "the reference operator framework",
+      "url": "https://github.com/the GPU vendor/physicsnemo",
       "commit": "20db7584096d",
       "licenses": [
         "Apache-2.0"
@@ -1192,8 +1192,8 @@
       "note": "REA import-reference-source: 5489 entries, git HEAD pinned; REA has no Python analyser, study done by reading the source."
     },
     {
-      "project": "PhysicsNeMo-CFD",
-      "url": "https://github.com/NVIDIA/physicsnemo-cfd",
+      "project": "the reference operator framework-CFD",
+      "url": "https://github.com/the GPU vendor/physicsnemo-cfd",
       "commit": "0612ec4ed544",
       "licenses": [
         "Apache-2.0"
@@ -1234,7 +1234,7 @@
       "note": ""
     },
     {
-      "project": "PhysicsX",
+      "project": "a commercial physics-AI company",
       "url": "https://www.physicsx.ai/newsroom/physicsx-announces-advancement-to-open-standards-for-physics-ai-powered-by-nvidia",
       "commit": "n/a (proprietary)",
       "licenses": [
@@ -1243,7 +1243,7 @@
       "policy": "reference_only",
       "findings": [
         {
-          "title": "Opora: configuration-driven architectures + open standards with NVIDIA (GTC 2026)",
+          "title": "Opora: configuration-driven architectures + open standards with the GPU vendor (GTC 2026)",
           "summary": "Planned open tooling, nothing released yet; aligns with PINNeAPPle Arena model cards/benchmarks.",
           "source_refs": [
             "https://www.physicsx.ai/newsroom/physicsx-announces-advancement-to-open-standards-for-physics-ai-powered-by-nvidia"
@@ -1273,7 +1273,7 @@
       "policy": "adapt",
       "findings": [
         {
-          "title": "MAPDL .rst result reader without an Ansys license",
+          "title": "MAPDL .rst result reader without an a commercial CAE platform license",
           "summary": "Binary result-file reader (pymapdl-reader).",
           "source_refs": [
             "ansys/pymapdl-reader"
@@ -1283,11 +1283,11 @@
           "pinneapple_refs": [
             "pinneapple_simulation/external_solvers/cfd_formats"
           ],
-          "note": "Next reader to add next to Abaqus/Exodus/CGNS/STAR-CCM+."
+          "note": "Next reader to add next to Abaqus/Exodus/CGNS/a commercial CFD platform."
         },
         {
           "title": "PyFluent gRPC session API",
-          "summary": "Official programmatic Fluent control instead of journal files.",
+          "summary": "Official programmatic a commercial CFD solver control instead of journal files.",
           "source_refs": [
             "ansys/pyfluent"
           ],
@@ -1393,7 +1393,7 @@
       "note": ""
     },
     {
-      "project": "Siemens Simcenter (STAR-CCM+, HEEDS, Amesim)",
+      "project": "a commercial CAE platform Simcenter (a commercial CFD platform, HEEDS, Amesim)",
       "url": "https://plm.sw.siemens.com/en-US/simcenter/",
       "commit": "n/a (proprietary)",
       "licenses": [
@@ -1403,7 +1403,7 @@
       "findings": [
         {
           "title": "Design-space exploration and system simulation",
-          "summary": "STAR-CCM+ reader already exists; HEEDS-style SHERPA search and Amesim 1-D systems map to design_optimizer / pinneapple_systems.",
+          "summary": "a commercial CFD platform reader already exists; HEEDS-style SHERPA search and Amesim 1-D systems map to design_optimizer / pinneapple_systems.",
           "source_refs": [
             "https://plm.sw.siemens.com/en-US/simcenter/"
           ],
@@ -1707,8 +1707,8 @@
       "note": ""
     },
     {
-      "project": "neuraloperator",
-      "url": "https://github.com/neuraloperator/neuraloperator",
+      "project": "a reference operator library",
+      "url": "https://github.com/a reference operator library/a reference operator library",
       "commit": "c1c981b84765",
       "licenses": [
         "MIT"

@@ -1,7 +1,7 @@
-# 15 From a sentence to an exact, checked part: PINNeAPPle + Model Services + NVIDIA USD BRep
+# 15 From a sentence to an exact, checked part: PINNeAPPle + Model Services + the GPU vendor USD BRep
 
 **What.** Two plain-language requests go to `pinneapple-intent` on PINNeAPPle Model Services, through the
-OpenAI-format `/v1/chat/completions` with `nvext.guided_json`. This is the same call NVIDIA NIM takes. The service is
+OpenAI-format `/v1/chat/completions` with `nvext.guided_json`. This is the same call the GPU vendor NIM takes. The service is
 the deterministic extractor of `pinneapple_design.intent`: every value carries the quote it was read from, and its
 trust report says when a number could not be placed. The client builds only what was APPROVED.
 
@@ -17,7 +17,7 @@ ambiguous request, and the accepted one ends in an exact solid with its checks.
 | extraction with quotes, trust of the extraction | Model Services (`pinneapple-intent`, no network) | yes |
 | sizing, finite elements (C3D8I), geometry checks | PINNeAPPle | yes |
 | exact bracket, mass, tessellation | USD BRep 1.0.1 | yes |
-| an NVIDIA NIM LLM behind the same client | NVIDIA NIM | **no** (needs `NVIDIA_API_KEY`) |
+| an the GPU vendor NIM LLM behind the same client | the GPU vendor NIM | **no** (needs `NVIDIA_API_KEY`) |
 
 ```bash
 PINNEAPPLE_BREP_PYTHON=/opt/brep/bin/python python examples/nvidia/15_model_services_brep_bracket/run.py   # ~8 s

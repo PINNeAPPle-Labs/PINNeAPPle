@@ -295,7 +295,7 @@
    "index": 37,
    "round": 3,
    "slug": "tokamak_magnetic_control",
-   "title": "Tokamak plasma magnetic control (DeepMind/EPFL)",
+   "title": "Tokamak plasma magnetic control (an external research lab/EPFL)",
    "link": "https://doi.org/10.1038/s41586-021-04301-9",
    "note": "simulation only"
   },
@@ -359,8 +359,8 @@
    "index": 45,
    "round": 4,
    "slug": "shift_crash",
-   "title": "SHIFT-Crash",
-   "link": "https://huggingface.co/datasets/luminary-shift/SHIFT-Crash",
+   "title": "a commercial surrogate",
+   "link": "https://huggingface.co/datasets/luminary-shift/a commercial surrogate",
    "note": ""
   },
   {

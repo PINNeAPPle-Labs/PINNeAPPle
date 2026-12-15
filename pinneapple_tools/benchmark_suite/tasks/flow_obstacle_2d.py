@@ -157,7 +157,7 @@ class FlowObstacle2DTask:
         predict_fn = backend_outputs.get("predict_fn", None) if isinstance(backend_outputs, dict) else None
         device = str(backend_outputs.get("device", "cpu")) if isinstance(backend_outputs, dict) else "cpu"
 
-        # Predict_fn mode (DeepXDE, etc.)
+        # Predict_fn mode (a reference PINN library, etc.)
         if model is None and callable(predict_fn):
             out = backend_metrics.copy()
             out.update(self._compute_metrics_predict_fn(bundle, predict_fn))

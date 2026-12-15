@@ -1,4 +1,4 @@
-"""Plate-fin heat-sink designs evaluated several ways at once: the exact solid from NVIDIA USD BRep (volume, area,
+"""Plate-fin heat-sink designs evaluated several ways at once: the exact solid from the GPU vendor USD BRep (volume, area,
 mass), PINNeAPPle's closed-form thermal and hydraulic model (``pinneapple_physics.closed_form.plate_fin_heatsink``:
 Teertstra forced convection, fin efficiency, spreading resistance, pressure drop, and radiation once an emissivity
 and a sky view fraction are given) and, for the questions the network cannot answer -- several chips, a small chip

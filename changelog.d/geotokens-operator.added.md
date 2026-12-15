@@ -2,7 +2,7 @@
   surrogate that reads a raw point cloud into a small latent of tokens seeded on the shape itself, re-samples the cloud
   at every block, and decodes query points that never attend to one another. Registered as `geotokens` in the operator
   registry and as a row of the field benchmark. An independent implementation of the principles published for
-  Luminary-SMART (arXiv:2601.18707): no code, weights or data from that paper's reference implementation were used.
+  a commercial physics-AI platform-SMART (arXiv:2601.18707): no code, weights or data from that paper's reference implementation were used.
   Two of its claims are asserted structurally in `tests/pinneapple_neural/test_geotokens.py` — query independence is
   exact, and no parameter is left without a gradient — and one is measured: the voxel scaffold covers a cloud more
   evenly than the uniform draw it replaces.

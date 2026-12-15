@@ -318,7 +318,7 @@ def test_prismatic_joint_limit_uses_the_translation_dof():
 
 def test_unknown_schemas_and_vendor_attributes_are_preserved(package_dir):
     meta = read_physics(package_dir / "asset.usda")
-    # PhysxSchema is registered by NVIDIA's runtime, not by usd-core: it must still be reported
+    # PhysxSchema is registered by the GPU vendor's runtime, not by usd-core: it must still be reported
     assert meta.unknown_schemas["/World/body"] == ["PhysxSchema:PhysicsRigidBodyAPI"]
     assert meta.unmapped_attributes["/World/body"]["physxRigidBody:linearDamping"] == pytest.approx(0.05)
     # the schemas this module maps are not listed as unknown

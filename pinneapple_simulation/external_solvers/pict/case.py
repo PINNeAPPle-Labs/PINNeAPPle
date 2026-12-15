@@ -1,7 +1,7 @@
 """The case description PICT needs: a wall-refined grid, a lid-driven cavity, and its PISOtorch domain.
 
 Everything here except :func:`build_cavity_domain` runs without PICT installed: the grid is built with numpy and
-checked (spacing monotone, geometric ratio, corners exact), and the case validates itself before any CUDA call.
+checked (spacing monotone, geometric ratio, corners exact), and the case validates itself before any GPU call.
 """
 import importlib.util
 from dataclasses import dataclass

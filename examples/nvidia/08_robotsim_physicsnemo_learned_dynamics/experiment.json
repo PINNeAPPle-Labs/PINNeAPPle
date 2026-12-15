@@ -1,12 +1,12 @@
 {
  "schema": "pinneapple.experiment/1",
  "id": "examples/nvidia/08_robotsim_physicsnemo_learned_dynamics",
- "title": "Learned arm dynamics: Newton data, PhysicsNeMo network, PINNeAPPle checks",
+ "title": "Learned arm dynamics: Newton data, the reference operator framework network, PINNeAPPle checks",
  "description": "",
  "domain": "robotics",
  "methods": [
   "Newton Featherstone",
-  "FullyConnected (PhysicsNeMo)",
+  "FullyConnected (the reference operator framework)",
   "multibody tree"
  ],
  "modules": [
@@ -41,7 +41,7 @@
    "how": "max |q - q_plan| in Newton, dt 1 ms"
   },
   {
-   "name": "tracking_mrad_PD_plus_PhysicsNeMo_feedforward",
+   "name": "tracking_mrad_PD_plus_the reference operator framework_feedforward",
    "value": 4.633960296031803,
    "unit": "mrad",
    "how": "max |q - q_plan| in Newton, dt 1 ms"

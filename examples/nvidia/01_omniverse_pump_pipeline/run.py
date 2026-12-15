@@ -1,11 +1,11 @@
-"""Pump and pipeline digital twin in OpenUSD for Omniverse: valve closure (water hammer) checked by PINNeAPPle.
+"""Pump and pipeline digital twin in OpenUSD for a simulation platform: valve closure (water hammer) checked by PINNeAPPle.
 
 A fixed-speed pump lifts water through a 2 km, DN600 steel main into a tank; a valve at the end closes. PINNeAPPle
 finds the operating point (pump curve = Colebrook friction + valve loss), solves the transient by the method of
 characteristics, verifies the solver (Joukowsky head rise, wave period 4L/a, steady state kept), and rates each
 closure time against the PN16 pipe class. The twin is written as an OpenUSD stage: the pipe as a mesh with the
-pressure keyed over time (the Omniverse timeline plays the surge), pump, valve and three pressure sensors with
-their own time series, and the trust decision on the pipeline prim. No PhysicsNeMo: this is Omniverse only.
+pressure keyed over time (the a simulation platform timeline plays the surge), pump, valve and three pressure sensors with
+their own time series, and the trust decision on the pipeline prim. No the reference operator framework: this is a simulation platform only.
 
     python examples/nvidia/01_omniverse_pump_pipeline/run.py            # about 1 min on a CPU
     python examples/nvidia/01_omniverse_pump_pipeline/run.py --smoke
@@ -130,7 +130,7 @@ def main(smoke=False, base=None):
                       os.path.join(OUT, "transients.png"),
                       suptitle=f"Q0 = {op.flow:.3f} m3/s, V0 = {op.velocity:.2f} m/s, 2L/a = "
                                f"{2 * LINE.length / LINE.wave_speed:.2f} s")
-        # the twin: the 20 s closure (first safe one, else the slowest) keyed on the Omniverse timeline
+        # the twin: the 20 s closure (first safe one, else the slowest) keyed on the a simulation platform timeline
         show = safe[0] if safe else CLOSURES[-1]
         r = runs[show]
         with info.step("OpenUSD twin"):

@@ -1,13 +1,13 @@
 """One problem, three training backends (#75).
 
-The acceptance lines under test: **the same problem trains in PyTorch and JAX, and PhysicsNeMo runs Benchmark case
+The acceptance lines under test: **the same problem trains in PyTorch and JAX, and the reference operator framework runs Benchmark case
 02.** So the tests here do not check that two engines produce the same weights -- they cannot -- but that the same
 :class:`~pinneapple_physics.physical_problem.PhysicalProblem` object goes through ``problem.backend(...)`` on each
 engine, that what comes out is scored against the case's closed-form solution, and that every artifact reloads
 through the one door (``pinneapple_neural.model_provider.load``) with the provenance naming the engine that wrote it.
 
 A backend whose package is not installed is checked for its *refusal* (the message names the package), so the file
-stays meaningful on a machine without JAX or PhysicsNeMo. The budgets are deliberately small: the published protocol
+stays meaningful on a machine without JAX or the reference operator framework. The budgets are deliberately small: the published protocol
 numbers are in ``benchmarks/cases/results.json`` and ``docs/benchmark_cases.md``, not in a unit test.
 """
 from __future__ import annotations
@@ -220,7 +220,7 @@ def test_the_physicsnemo_provider_reads_the_case_02_checkpoint(case_02):
     assert report.notes.startswith("physicsnemo")
     predicted = np.asarray(train.predict(X).mean.detach(), dtype=np.float64)
     error = _score(predicted, exact, in_domain)["in_domain"]["relative_l2"]
-    # the published torch row for this case is 0.022; the same architecture in a PhysicsNeMo container lands there
+    # the published torch row for this case is 0.022; the same architecture in a the reference operator framework container lands there
     assert error < 0.10, f"case 02 in-domain relative L2 {error:.4f} is not a fit"
 
 

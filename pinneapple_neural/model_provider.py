@@ -1,6 +1,6 @@
 """One interface over the doors a trained model reaches the library through (#1477).
 
-A model arrives as a PyTorch checkpoint, a TorchScript file, an ONNX graph, a JAX pytree, a PhysicsNeMo ``.mdlus``
+A model arrives as a PyTorch checkpoint, a TorchScript file, an ONNX graph, a JAX pytree, a the reference operator framework ``.mdlus``
 checkpoint, a Hugging Face repo, or a model this library built itself. Each door has its own loading convention and its
 own way of reporting failure, and a saved file rarely says which door it came through — so a comparison between "the
 same model on two runtimes" is a guess.

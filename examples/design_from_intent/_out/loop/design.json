@@ -224,7 +224,7 @@
    {
     "level": "full",
     "label": "Newton rigid-body contact",
-    "method": "NVIDIA Newton XPBD: the car on the swept 3-D track mesh (rails, helical exit), two time steps",
+    "method": "the GPU vendor Newton XPBD: the car on the swept 3-D track mesh (rails, helical exit), two time steps",
     "available": true,
     "reason": ""
    }
@@ -759,7 +759,7 @@
   ],
   "wall_s": 252.07915568351746,
   "notes": [
-   "NVIDIA Newton 1.7.0, XPBD, 12 iterations: the car is a sphere of the wheel radius (6 mm) on the 3-D track mesh (strip, rails, the exit shifted sideways), launched at the design speed; no air",
+   "the GPU vendor Newton 1.7.0, XPBD, 12 iterations: the car is a sphere of the wheel radius (6 mm) on the 3-D track mesh (strip, rails, the exit shifted sideways), launched at the design speed; no air",
    "Newton loses 5.7 % of the launch energy by the top with no friction at all: XPBD contact dissipation on the curved mesh, which barely changes with the time step or a finer mesh. The run is therefore judged against the worst-case envelope (it must still go round and keep at least the envelope's speed at the top), not for equality.",
    "Friction is not used in the loop run: Newton's Coulomb friction is checked on its analytic flat sliding case, but on the curved track mesh a rolling sphere with friction loses most of its energy (measured while building this template), so the rolling-resistance envelope stays in the 1-D model."
   ]

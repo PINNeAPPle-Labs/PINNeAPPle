@@ -1,18 +1,18 @@
-# Exemplo 04 — FNO Operator Learning (Forças do PhysicsNeMo)
+# Exemplo 04 — FNO Operator Learning (Forças do the reference operator framework)
 
 ## O que este exemplo demonstra
 
-O PhysicsNeMo tem vantagem real quando o objetivo é **throughput máximo em hardware NVIDIA**:
+O the reference operator framework tem vantagem real quando o objetivo é **throughput máximo em hardware the GPU vendor**:
 
-| Feature | PhysicsNeMo FNO | Implementação de referência |
+| Feature | the reference operator framework FNO | Implementação de referência |
 |---|---|---|
 | Arquitetura FNO | Idêntica | Idêntica |
-| cuDNN kernels otimizados | ✅ | ❌ |
-| NVIDIA Transformer Engine | ✅ | ❌ |
+| the GPU kernels kernels otimizados | ✅ | ❌ |
+| the GPU vendor Transformer Engine | ✅ | ❌ |
 | fp16/bf16 automático | ✅ | Manual |
 | Multi-GPU com DDP nativo | ✅ | DataParallel básico |
 | Multi-nó (NCCL) | ✅ | Manual |
-| TensorRT export | ✅ | ❌ |
+| an inference runtime export | ✅ | ❌ |
 | Triton inference server | ✅ | ❌ |
 | Speedup típico | **2–5×** | baseline |
 | UQ integrado | ❌ → usar PINNeAPPle | — |
@@ -31,7 +31,7 @@ FNO:   aprende  G: u₀(x) → u(x,T)  para QUALQUER u₀
 Uma vez treinado, o FNO responde em < 1ms vs horas de simulação numérica.
 ```
 
-## Modelos disponíveis no PhysicsNeMo
+## Modelos disponíveis no the reference operator framework
 
 ```python
 from physicsnemo.models.fno import FNO          # Fourier Neural Operator
@@ -42,10 +42,10 @@ from physicsnemo.models.graphcastnet import GraphCastNet  # Previsão climática
 from physicsnemo.models.dlwp import DLWP        # Deep Learning Weather Prediction
 ```
 
-## Multi-GPU com PhysicsNeMo
+## Multi-GPU com the reference operator framework
 
 ```python
-# PhysicsNeMo abstrai o DDP para você:
+# the reference operator framework abstrai o DDP para você:
 from physicsnemo.distributed import DistributedManager
 
 dist = DistributedManager()
@@ -60,14 +60,14 @@ if dist.distributed:
 ## Instalação
 
 ```bash
-# PhysicsNeMo
+# the reference operator framework
 pip install nvidia-physicsnemo
 
 # Com suporte GPU completo (recomendado)
 pip install nvidia-physicsnemo[all]
 ```
 
-O exemplo detecta automaticamente se PhysicsNeMo está instalado e usa a implementação de referência como fallback.
+O exemplo detecta automaticamente se the reference operator framework está instalado e usa a implementação de referência como fallback.
 
 ## Como executar
 
@@ -78,8 +78,8 @@ python example.py
 
 **Output esperado**:
 ```
-[INFO] PhysicsNeMo não instalado — usando implementação de referência
-       Para usar PhysicsNeMo: pip install nvidia-physicsnemo
+[INFO] the reference operator framework não instalado — usando implementação de referência
+       Para usar the reference operator framework: pip install nvidia-physicsnemo
 
 [1/3] Gerando dataset Burgers (500 pares IC→solução)...
 [2/3] Construindo e treinando FNO operador...

@@ -7,6 +7,6 @@
  "seconds": 1.13,
  "source": "python -m pinneapple_hub.library run",
  "stderr": "",
- "stdout": "Plume forecast: PhysicsNeMo FNO rollout with PINNeAPPle rollout validation | transport | not curated\none_step_rel_l2 0.01804893909474389 \ntrust_horizon_steps 10.0 steps\nmass_drift 0.04480531539697272",
+ "stdout": "Plume forecast: the reference operator framework FNO rollout with PINNeAPPle rollout validation | transport | not curated\none_step_rel_l2 0.01804893909474389 \ntrust_horizon_steps 10.0 steps\nmass_drift 0.04480531539697272",
  "timed_out": false
 }

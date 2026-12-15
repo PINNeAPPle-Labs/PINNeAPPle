@@ -1,6 +1,6 @@
-"""Comparing :class:`~pinneapple_neural.architectures.graphnn.mgn_dynamics.MeshDynamicsMGN` with PhysicsNeMo's MGN (#231).
+"""Comparing :class:`~pinneapple_neural.architectures.graphnn.mgn_dynamics.MeshDynamicsMGN` with the reference operator framework's MGN (#231).
 
-The Dynamics MGN here reproduces the training/inference recipe of Pfaff et al. (ICLR 2021) and of the PhysicsNeMo
+The Dynamics MGN here reproduces the training/inference recipe of Pfaff et al. (ICLR 2021) and of the the reference operator framework
 ``vortex_shedding_mgn`` example. "Reproduces" is a claim, so this module carries the comparison: both models are driven
 through the *same* free-running rollout on the *same* mesh with the *same* field conventions, and the numbers come
 back per model plus the agreement between them.
@@ -16,7 +16,7 @@ free-running rollout       non-NORMAL nodes (walls, inlet, obstacle) clamped eac
 
 ``physicsnemo`` is optional. Everything here works without it: :func:`compare_rollouts` takes the other model as a
 plain step callable, so the comparison runs against any implementation, and :func:`native_mgn_step` is the only entry
-that needs the package — it raises the bridge's actionable ``ImportError`` when it is missing. When PhysicsNeMo is
+that needs the package — it raises the bridge's actionable ``ImportError`` when it is missing. When the reference operator framework is
 absent the comparison still reports the PINNeAPPle side against the reference trajectory, with ``available: False``
 and the reason, so "not installed" is never mistaken for "agrees".
 """

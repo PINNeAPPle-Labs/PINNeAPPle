@@ -1,6 +1,6 @@
 """Cross-backend consistency for SymbolicPDE's pluggable ``grad_method``
 (see ``pinneapple_physics/symbolic_pde/gradient_backends.py`` and the
-insights note this session imports from PhysicsNeMo's architecture:
+insights note this session imports from the reference operator framework's architecture:
 separate "what is the PDE" (the SymPy expression) from "how do we compute a
 derivative given the data's shape" -- ``autograd`` over scattered points vs.
 ``finite_difference``/``spectral`` over a structured grid, reusing

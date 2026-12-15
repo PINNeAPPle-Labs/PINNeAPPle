@@ -1,6 +1,6 @@
 """Cosmos physics-plausibility benchmark: where a generated video stops being physical.
 
-A world foundation model (NVIDIA Cosmos, or any video model) generates a *future* of a scene. No one watching a
+A world foundation model (the GPU vendor Cosmos, or any video model) generates a *future* of a scene. No one watching a
 clip can tell when the generated frames left physics behind, so this module measures it: per-frame residuals of the
 conservation laws the scene obeys, a limit calibrated on clips that *are* physical, and the first frame that breaks
 it -- the **trust horizon of the generated future**, the same idea the trust layer applies to a forecast, with the

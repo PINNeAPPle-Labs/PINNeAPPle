@@ -3,7 +3,7 @@ title: "Parametric RBF morphing of tessellated geometry (no CAD needed)"
 labels: [enhancement, geometry, design-optimization]
 ---
 
-**Who has it:** STAR-CCM+ 2506 Parametric Morphing, SU2 RBF deformation.
+**Who has it:** a commercial CFD platform 2506 Parametric Morphing, SU2 RBF deformation.
 
 **What PINNeAPPle already has:** Absent (optimization needs parametric geometry).
 

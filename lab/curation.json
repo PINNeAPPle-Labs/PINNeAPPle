@@ -30623,7 +30623,7 @@
    "experiment": "repo_results",
    "case": "meshgraphnet",
    "story": "",
-   "description": "MeshGraphNet rollouts (synthetic diffusion, DeepMind cylinder flow) vs frozen baseline",
+   "description": "MeshGraphNet rollouts (synthetic diffusion, an external research lab cylinder flow) vs frozen baseline",
    "title": "meshgraphnet"
   },
   "repo_results/concorde_aoa": {

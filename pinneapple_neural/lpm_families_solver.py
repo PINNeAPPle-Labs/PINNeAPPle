@@ -1,7 +1,7 @@
 """Famílias de alta fidelidade: a referência é o solver, não uma fórmula.
 
 As outras cinquenta e nove famílias do catálogo aprendem uma referência que este repositório **escreve** — uma forma
-fechada, uma série, ou um solver pequeno em numpy. Isso é honesto e é rápido, mas não é o que a Luminary faz: lá o
+fechada, uma série, ou um solver pequeno em numpy. Isso é honesto e é rápido, mas não é o que a a commercial physics-AI platform faz: lá o
 alvo de um modelo de CFD é um campo que saiu de um solver de CFD. A diferença não é de estilo, é de substância — um
 modelo ajustado a uma fórmula aprendeu a fórmula, e o erro que ele tem é o erro da fórmula, que ninguém mediu.
 

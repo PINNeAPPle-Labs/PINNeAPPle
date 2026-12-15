@@ -5,7 +5,7 @@
   1
  ],
  "models": {
-  "PhysicsNeMo FNO": {
+  "the reference operator framework FNO": {
    "parameters": 2366305,
    "n_seeds": 2,
    "rel_l2_in_band": {

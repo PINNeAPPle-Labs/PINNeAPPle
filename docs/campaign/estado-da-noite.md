@@ -110,7 +110,7 @@ recusa o resto, e o cartão carrega o bloco `publication` com o que sai e o que 
   divisão pela regra do treino e só grava se as contagens do cartão baterem e o erro fora da amostra sair idêntico ao
   publicado (diferenças de 1,9e-7 a 3,3e-8 nos quatro).
 - **Item 7 — a asa não pode ter sondas, e agora está escrito.** A superfície dela vem do acervo publicado **pelo
-  índice do caso**, e o campo de referência também: só existe o corpo que a Luminary resolveu, na condição em que
+  índice do caso**, e o campo de referência também: só existe o corpo que a a commercial physics-AI platform resolveu, na condição em que
   resolveu. O papel das sondas é cumprido pelos 14 corpos de teste (5 acusados na rodada de 600 épocas). Uma sonda de
   condição seria pior que nenhuma — o alvo seria o Cp da condição original.
 - **Item 4 — o alarme passou a ver forma.** Decidido por medição, não por opinião: `benchmarks/lpm_probe_error.py`

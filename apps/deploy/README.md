@@ -956,7 +956,7 @@ Set `LAB_USER` / `LAB_PASSWORD` in `.env` to require a login (`/health` stays op
 
 ### MeshBridge (`meshbridge`)
 
-Converts CGNS / Exodus / Fluent / Abaqus / STL / OBJ / PLY / STEP uploads to a portable NPZ point bundle or a repaired, optionally simplified surface (`apps/meshbridge/README.md`). Synchronous; `MBR_UPLOAD_MAX_MB` (200) caps an upload, `MBR_FREE_CONVERSIONS` (200) the free use per caller and month. Logins `MBR_USER` / `MBR_PASSWORD` (or `_PASSWORD_HASH`); data on the `meshbridge_data` volume; port 8141.
+Converts CGNS / Exodus / a commercial CFD solver / Abaqus / STL / OBJ / PLY / STEP uploads to a portable NPZ point bundle or a repaired, optionally simplified surface (`apps/meshbridge/README.md`). Synchronous; `MBR_UPLOAD_MAX_MB` (200) caps an upload, `MBR_FREE_CONVERSIONS` (200) the free use per caller and month. Logins `MBR_USER` / `MBR_PASSWORD` (or `_PASSWORD_HASH`); data on the `meshbridge_data` volume; port 8141.
 
 ### SatScreen (`satscreen`)
 

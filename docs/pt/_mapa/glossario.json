@@ -294,16 +294,16 @@
   "definition": "An optional group of dependencies installed with pip install \"pinneapple[extra]\"."
  },
  {
-  "termo": "OpenUSD / Omniverse",
-  "definicao": "Formato de cena 3-D da Pixar e plataforma da NVIDIA que o usa; o PINNeAPPle exporta campos e decisões de confiança para ele.",
-  "term": "OpenUSD / Omniverse",
-  "definition": "Pixar's 3-D scene format and the NVIDIA platform that uses it; PINNeAPPle exports fields and trust decisions to it."
+  "termo": "OpenUSD / a simulation platform",
+  "definicao": "Formato de cena 3-D da Pixar e plataforma da the GPU vendor que o usa; o PINNeAPPle exporta campos e decisões de confiança para ele.",
+  "term": "OpenUSD / a simulation platform",
+  "definition": "Pixar's 3-D scene format and the the GPU vendor platform that uses it; PINNeAPPle exports fields and trust decisions to it."
  },
  {
-  "termo": "PhysicsNeMo",
-  "definicao": "Framework da NVIDIA para IA física; o PINNeAPPle confere surrogates feitos com ele.",
-  "term": "PhysicsNeMo",
-  "definition": "NVIDIA's framework for physics AI; PINNeAPPle checks surrogates built with it."
+  "termo": "the reference operator framework",
+  "definicao": "Framework da the GPU vendor para IA física; o PINNeAPPle confere surrogates feitos com ele.",
+  "term": "the reference operator framework",
+  "definition": "the GPU vendor's framework for physics AI; PINNeAPPle checks surrogates built with it."
  },
  {
   "termo": "Walk-forward purgado",

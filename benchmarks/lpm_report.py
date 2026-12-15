@@ -1550,7 +1550,7 @@ def build_pdf(document: dict[str, Any], pdf_path: str | Path, *, assets: Path | 
             "(depois − antes)/antes; negativo é melhora, porque o número é erro.", small))
 
     # dois tipos de comparação, e misturá-los é o erro que este relatório não pode cometer: o corpus de fora é dado
-    # que ninguém deste projeto resolveu, e a linha do modelo da Luminary no *nosso* held-out é uma medição interna.
+    # que ninguém deste projeto resolveu, e a linha do modelo da a commercial physics-AI platform no *nosso* held-out é uma medição interna.
     # As duas aparecem, cada uma na sua seção, e cada número leva o protocolo em que foi medido
     external = [c for c in document["comparisons"] if c.get("external")]
     inhouse = [c for c in document["comparisons"] if not c.get("external")]

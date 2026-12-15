@@ -46,7 +46,7 @@ invisible from a stage's point of view.
     >>> [s.id for s in stages.stages()][:4]
     ['problem', 'equations', 'solvers', 'physics_ai']
     >>> [t.name for t in stages.tools(stage_id="physics_ai", integration="wired")][:3]
-    ['PyTorch Geometric', 'PhysicsNeMo', 'PySINDy']
+    ['PyTorch Geometric', 'the reference operator framework', 'PySINDy']
     >>> stages.coverage("solvers")["wired"] >= 3
     True
 """

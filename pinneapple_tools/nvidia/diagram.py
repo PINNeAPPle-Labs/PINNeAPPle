@@ -1,14 +1,14 @@
-"""Architecture diagrams of a PINNeAPPle + NVIDIA pipeline, drawn by code (matplotlib only, no graphviz).
+"""Architecture diagrams of a PINNeAPPle + the GPU vendor pipeline, drawn by code (matplotlib only, no graphviz).
 
     from pinneapple_tools.nvidia.diagram import Block, architecture_diagram
 
     blocks = [Block("data", "Darcy solver\\n(finite volumes)", "pinneapple", col=0),
               Block("fno", "FNO\\nphysicsnemo.models.fno", "physicsnemo", col=1),
               Block("usd", "USD stage\\n(OpenUSD, usd-core)", "omniverse", col=2),
-              Block("kit", "Omniverse Kit / RTX", "omniverse", col=3, ran=False)]
+              Block("kit", "a simulation platform Kit / RTX", "omniverse", col=3, ran=False)]
     architecture_diagram("Cold plate", blocks, [("data", "fno", "a, T pairs"), ("fno", "usd", "T field")], "arch.png")
 
-Each block has an owner (``pinneapple``, an NVIDIA product: ``physicsnemo``, ``omniverse``, ``brep``, ``isaac``,
+Each block has an owner (``pinneapple``, an the GPU vendor product: ``physicsnemo``, ``omniverse``, ``brep``, ``isaac``,
 ``cosmos``, ``nim``, or a PINNeAPPle stack: ``robotsim``, ``services``, ``worldmodel``) that sets its colour, a column (left to right is the data flow) and an optional row. ``ran=False`` draws a
 dashed, hatched block: the step needs a GPU, an API key or a download and was not executed where the figure was made.
 """

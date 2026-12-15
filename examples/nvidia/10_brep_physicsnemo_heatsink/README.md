@@ -1,10 +1,10 @@
-# 10 Heat-sink design from exact geometry: PINNeAPPle + NVIDIA USD BRep + PhysicsNeMo
+# 10 Heat-sink design from exact geometry: PINNeAPPle + the GPU vendor USD BRep + the reference operator framework
 
 **What.** An extruded plate-fin heat sink (100 x 100 mm base, 1 mm fin-root fillets) cools **two** chips: an 80 W
 power module on 40 x 40 mm and a 15 W gate driver on 15 x 15 mm, in 3 m/s air with a partial shroud, so part of the
 array sees the room and radiates. Each candidate (fin count, height, thickness, base thickness, material) is built as
 an exact B-rep, rated by PINNeAPPle's closed-form network *and* by a 3-D finite-volume solve of the base with both
-footprints on it, and a PhysicsNeMo network learns the design space over seven variables -- the five shape ones plus
+footprints on it, and a the reference operator framework network learns the design space over seven variables -- the five shape ones plus
 the film coefficient and the interface resistance, so the study spans the uncertainty an engineer lives with. The
 lightest design with T_source <= 75 C and dp <= 30 Pa is searched on the network and accepted only after verification.
 
@@ -18,7 +18,7 @@ models before accepting it, and reports the gap between those two models as a ch
 | exact solids with root fillets: volume, area, mass | USD BRep 1.0.1 | needs `usd-brep` |
 | network: Teertstra forced convection, fin efficiency, spreading, pressure drop, radiation | PINNeAPPle | yes |
 | 3-D finite volumes of the base: both chips, per-chip hot spot, its own energy balance | PINNeAPPle | yes |
-| FullyConnected 7 x 64, 15 000 steps, (n, H, t, base, k, h, R''_TIM) -> rise, dp, mass | PhysicsNeMo 2.2.2 (CPU) | yes |
+| FullyConnected 7 x 64, 15 000 steps, (n, H, t, base, k, h, R''_TIM) -> rise, dp, mass | the reference operator framework 2.2.2 (CPU) | yes |
 | held-out errors, trend direction across each range, verification of proposals | PINNeAPPle | yes |
 
 ```bash
@@ -32,7 +32,7 @@ fillets to 7e-9 and the fillets add up to ~1 % mass that the closed-form thermal
 need a Linux or Windows machine: the wheel published on PyPI is CPython 3.12 for `manylinux` and `win_amd64` only,
 so `pip install usd-brep` has nothing to install on macOS.
 
-## Results (this run: macOS arm64, 10 CPU cores, no GPU, PhysicsNeMo 2.2.2, torch 2.15.0; `usd-brep` absent, so the
+## Results (this run: macOS arm64, 10 CPU cores, no GPU, the reference operator framework 2.2.2, torch 2.15.0; `usd-brep` absent, so the
 mass in this run is the closed form's)
 
 - **The two physics models agree on every design**: median 0.6 %, p90 1.1 %, worst 5.3 % of the temperature rise.

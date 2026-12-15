@@ -5,7 +5,7 @@
  "description": "",
  "domain": "heat transfer",
  "methods": [
-  "FNO (PhysicsNeMo)",
+  "FNO (the reference operator framework)",
   "immersed finite cell (transient)"
  ],
  "modules": [

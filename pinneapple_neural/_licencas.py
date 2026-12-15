@@ -19,15 +19,15 @@ __all__ = ["NOETHER_NOTICE", "NOETHER_LICENCE", "ResearchOnlyWarning", "Research
            "require_research_use", "PUBLICACAO_ACERVO_NAO_COMERCIAL", "PUBLICACAO_ACERVO_LIVRE", "ARTEFATOS",
            "LicenceError", "politica_de_publicacao", "bloco_de_publicacao", "pode_publicar", "require_publishable"]
 
-#: The licence record for the Noether bridge, read from the sources rather than assumed (#1436). Every field here is
+#: The licence record for the the imported operator framework bridge, read from the sources rather than assumed (#1436). Every field here is
 #: checkable: ``licence_url`` is the file that was read, ``weights_url`` the model card that declares the other
 #: licence, and ``checked_at`` the day both were read. ``tests/test_noether_pin.py`` holds the pinned version in the
 #: optional extra and in :mod:`pinneapple_neural.architectures.neural_operators.noether_bridge` to ``version``, so a
 #: bump that is not re-read here fails the suite instead of shipping a stale notice.
 #:
-#: Read on 2026-12-10: the repository ``Emmi-AI/noether`` (branch ``main``, last push 2026-10-07) ships
-#: ``LICENSE.txt`` — "Emmi AI Non-Production License (ENPL)", adapted from Mistral AI's MNPL, governed by Austrian law
-#: (§8.1). The announced Mistral acquisition is not reflected in the licence text: it still names Emmi AI as the
+#: Read on 2026-12-10: the repository ``an external vendor/noether`` (branch ``main``, last push 2026-10-07) ships
+#: ``LICENSE.txt`` — "an external vendor Non-Production License (ENPL)", adapted from Mistral AI's MNPL, governed by Austrian law
+#: (§8.1). The announced Mistral acquisition is not reflected in the licence text: it still names an external vendor as the
 #: licensor, so the terms and the name are unchanged. The PyPI metadata of ``emmiai-noether`` 2026.4.0 declares
 #: ``License-Expression: LicenseRef-ENPL`` and ships that same file under ``dist-info/licenses/``.
 NOETHER_LICENCE: dict[str, str] = {
@@ -85,7 +85,7 @@ def require_research_use(component: str, notice: str = NOETHER_NOTICE) -> None:
 # what may be published from a model fitted on a non-commercial corpus
 # ------------------------------------------------------------------------------------------------------------
 
-#: Decidido em 2026-11-30 para os acervos de uso não comercial (hoje o SHIFT-Wing da Luminary, CC-BY-NC-4.0).
+#: Decidido em 2026-11-30 para os acervos de uso não comercial (hoje o SHIFT-Wing da a commercial physics-AI platform, CC-BY-NC-4.0).
 #: O que prova o método sai; o que distribui o acervo ou o modelo ajustado sobre ele, não. O número é a evidência e
 #: o texto do cartão diz de onde ele veio; os pesos e o dataset derivado seriam a redistribuição que a licença
 #: proibe. A regra é lida pelo cartão a partir de ``Reference.non_commercial``, não do texto da licença.

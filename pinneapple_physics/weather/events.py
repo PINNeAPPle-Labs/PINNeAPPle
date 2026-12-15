@@ -2,7 +2,7 @@
 
 Events up to 10 January 2023 come from the WeatherBench2 store used for training (out of the training years).
 Later events (e.g. the Rio Grande do Sul floods, 2024) are read from the full-resolution ERA5 of the ARCO bucket
-(Google public data, no account) and averaged onto the model grid: every 0.25-degree point falls in one model
+(an external provider public data, no account) and averaged onto the model grid: every 0.25-degree point falls in one model
 cell and the cell value is the area-weighted mean of its points, close to the conservative regridding WeatherBench2
 uses (checked against it on a date both cover).
 """

@@ -89,7 +89,7 @@ about 1.05, Hoerner), the strip material is the printable PLA with its datasheet
   `kappa = 1 / (R - h)` on the top arc and `N / (m g) = v_top^2 / (g (R - h)) - 1` at the top: 0.49 at the
   worst case (1.023 m/s, R - h = 7.14 cm), not the 0.27 a radius of R would give. Without losses it conserves energy to 0.3 %
   and reproduces the `v0^2 = 5 g R` threshold of a circular loop (tests).
-- *Full*: NVIDIA Newton (XPBD) on the 3-D track mesh with its side rails and the helical exit, at two time steps.
+- *Full*: the GPU vendor Newton (XPBD) on the 3-D track mesh with its side rails and the helical exit, at two time steps.
   Newton's contact dissipates energy on the curved mesh (5.7 % of the launch energy by the top here, with no friction
   at all, and it does not go away with a smaller step or a finer mesh), and its Coulomb friction, correct on its flat
   analytic case (stopping distance 0.5087 vs 0.5097 m), takes most of the energy of a rolling sphere on the curved

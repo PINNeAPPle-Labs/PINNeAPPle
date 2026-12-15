@@ -1,8 +1,8 @@
-"""FNO-2D parity with PhysicsNeMo (#2529): the architecture options, the weight map and what the numbers mean.
+"""FNO-2D parity with the reference operator framework (#2529): the architecture options, the weight map and what the numbers mean.
 
 The measurement itself is ``pinneapple_neural.physicsnemo_bridge.fno_compare``; these tests hold the claims made
 around it: the new options leave the default architecture alone, the transplant refuses to compare two different
-models, the advection-diffusion reference really is the exact propagator, and a missing PhysicsNeMo is reported as
+models, the advection-diffusion reference really is the exact propagator, and a missing the reference operator framework is reported as
 "not compared" rather than as agreement.
 """
 import numpy as np
@@ -177,7 +177,7 @@ def test_a_trained_comparison_without_physicsnemo_reports_no_number(monkeypatch)
     assert "not installed" in report.available["reason"]
 
 
-# --------------------------------------------------------------------------- with PhysicsNeMo installed
+# --------------------------------------------------------------------------- with the reference operator framework installed
 @pytest.mark.skipif(not HAS_PNEMO, reason="physicsnemo is not installed")
 def test_the_weight_map_covers_every_parameter_of_the_parity_configuration():
     native = fc.physicsnemo_fno2d(16, _tiny(), seed=0)

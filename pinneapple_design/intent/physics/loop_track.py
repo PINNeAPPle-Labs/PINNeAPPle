@@ -19,7 +19,7 @@ Three models of the same car on the same track, from cheap to expensive:
     many designs.
 ``newton_check``
     The car as a rigid sphere of the wheel radius in contact with the 3-D track mesh (strip and side rails, the
-    helical exit), integrated by NVIDIA Newton (XPBD). It checks the track geometry, the contact and the loop
+    helical exit), integrated by the GPU vendor Newton (XPBD). It checks the track geometry, the contact and the loop
     dynamics in 3-D; Newton has no air, and its contact dissipates a few per cent of the energy on the curved mesh,
     so the run is judged against the worst-case envelope of the 1-D model rather than for equality.
 """

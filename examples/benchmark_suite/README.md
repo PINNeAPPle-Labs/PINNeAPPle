@@ -3,7 +3,7 @@
 These examples are meant to **show the full potential of `pinneapple_arena`**:
 
 - Run an end-to-end benchmark (bundle → backend → metrics → artifacts → leaderboard)
-- Swap backends (native / DeepXDE / JAX / PhysicsNeMo) without changing the task
+- Swap backends (native / a reference PINN library / JAX / the reference operator framework) without changing the task
 - Add a **custom backend** that only exposes a `predict_fn`
 - Add a **custom task + custom schema + synthetic bundle** (no changes to the core library)
 - Do a small **hyperparameter sweep** and rank results in a leaderboard
@@ -21,7 +21,7 @@ Optional backends:
 ```bash
 pip install deepxde            # for 02_backend_swap_optional.py
 pip install jax jaxlib         # for run_jax configs / JAX backend
-# PhysicsNeMo: follow NVIDIA instructions (optional)
+# the reference operator framework: follow the GPU vendor instructions (optional)
 ```
 
 ## Run

@@ -3,7 +3,7 @@ title: "PINNeAPPle MCP server generated from PhysicsToolRegistry"
 labels: [enhancement, llm, agents]
 ---
 
-**Who has it:** PyAnsys (MCP servers for PyFluent/PyMechanical/PyMAPDL), Luminary SDK (documented MCP server).
+**Who has it:** PyAnsys (MCP servers for PyFluent/PyMechanical/PyMAPDL), a commercial physics-AI platform SDK (documented MCP server).
 
 **What PINNeAPPle already has:** `PhysicsToolRegistry` already carries `input_schema`/`output_schema`; `agent_loop` uses the registry.
 

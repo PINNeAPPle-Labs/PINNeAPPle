@@ -66,7 +66,7 @@ python -m pinneapple_llm.workbench serve --workspace ~/code/my-project --languag
 The browser opens on `http://127.0.0.1:8770`. **New session** picks the folder, the model and the approval policy.
 `pinneapple-workbench` is the same command.
 
-On Linux with an NVIDIA GPU the steps are the same; Ollama uses CUDA.
+On Linux with an the GPU vendor GPU the steps are the same; Ollama uses GPU.
 
 ### Which model
 
@@ -184,7 +184,7 @@ python -m pinneapple_llm.workbench serve --backend openai --base-url http://127.
 python -m pinneapple_llm.workbench eval --backend openai --base-url http://127.0.0.1:8080/v1 --model <same>
 ```
 
-On NVIDIA, `--engine peft` trains with TRL + PEFT instead (`pip install "pinneapple[finetune]" trl`).
+On the GPU vendor, `--engine peft` trains with TRL + PEFT instead (`pip install "pinneapple[finetune]" trl`).
 `--dry-run` prints the training command without running it. Check the exact MLX repository name on
 huggingface.co/mlx-community before a long download.
 

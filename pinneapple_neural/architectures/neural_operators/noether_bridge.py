@@ -201,7 +201,7 @@ class _NoetherWrapper(NeuralOperatorBase):
         elif hasattr(raw, "y"):
             y = raw.y
         elif isinstance(raw, dict):
-            # Noether models sometimes return {field: tensor}
+            # the imported operator framework models sometimes return {field: tensor}
             y = torch.stack(list(raw.values()), dim=-1)
         else:
             y = torch.as_tensor(raw)

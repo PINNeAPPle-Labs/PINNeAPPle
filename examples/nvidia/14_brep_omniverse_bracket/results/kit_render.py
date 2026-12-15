@@ -1,4 +1,4 @@
-# Run inside NVIDIA Omniverse Kit / USD Composer (needs an RTX GPU). Written by pinneapple_tools.nvidia.
+# Run inside the GPU vendor a simulation platform Kit / USD Composer (needs an RTX GPU). Written by pinneapple_tools.nvidia.
 import asyncio
 import os
 

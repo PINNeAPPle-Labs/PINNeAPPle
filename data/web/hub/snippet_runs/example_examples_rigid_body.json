@@ -7,6 +7,6 @@
  "seconds": 0.84,
  "source": "python -m pinneapple_hub.library run",
  "stderr": "",
- "stdout": "Rigid bodies with NVIDIA Newton: check the solver, then run a small scene | system dynamics | not curated",
+ "stdout": "Rigid bodies with the GPU vendor Newton: check the solver, then run a small scene | system dynamics | not curated",
  "timed_out": false
 }

@@ -24,7 +24,7 @@ The 1.0 series is published on [PyPI](https://pypi.org/project/pinneapple/) as *
 What shipped with 1.0.0:
 
 - Install profiles for first studies, CFD, research, and deployment. The [Quickstart](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/GETTING_STARTED.md) has 13 recipes with smoke tests.
-- Reproducible numerical preflight protocols: [1D heat conduction](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-heat1d.md) with a closed-form reference and an independent solver, and a [small CPU Poisson comparison with DeepXDE](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-poisson.md). The published measurements were taken on development code, not the released wheel; they are not evidence of a general speed or accuracy advantage.
+- Reproducible numerical preflight protocols: [1D heat conduction](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-heat1d.md) with a closed-form reference and an independent solver, and a [small CPU Poisson comparison with a reference PINN library](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-poisson.md). The published measurements were taken on development code, not the released wheel; they are not evidence of a general speed or accuracy advantage.
 - An [experimental `PhysicalProblem` study workflow](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/agent_physics_study.md) with seven operations discoverable through MCP and machine-readable evidence.
 
 See the [1.0 changelog](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CHANGELOG.md#100---2026-12-03) and the [migration notes](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/migration/1.0.md). The gallery and roadmap below include research demos and proposed work, not a list of validated release features.
@@ -57,9 +57,9 @@ reference solution that does not exist once a model is used on new cases. PINNeA
 in computational science who train or compare physics-based surrogate models and need to know when those models stop
 being valid. It gives every method one problem description, a comparison interface and a record of each run, and it
 checks each prediction against the physics (equation residuals, conservation, bounds and each model's declared
-assumptions) without needing a reference. It works next to DeepXDE and PhysicsNeMo instead of replacing them:
-`pinneapple_physics.deepxde_bridge` trains a problem description with DeepXDE, and for PhysicsNeMo there are adapters
-for models trained there, but no path from a `pp.PhysicalProblem` to the PhysicsNeMo-Sym solver (what is and is not
+assumptions) without needing a reference. It works next to a reference PINN library and the reference operator framework instead of replacing them:
+`pinneapple_physics.deepxde_bridge` trains a problem description with a reference PINN library, and for the reference operator framework there are adapters
+for models trained there, but no path from a `pp.PhysicalProblem` to the the reference operator framework-Sym solver (what is and is not
 integrated, and a CPU benchmark against both: [`examples/vs_physicsnemo`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/examples/vs_physicsnemo/README.md),
 [`benchmarks/vs_frameworks/REPORT.md`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/benchmarks/vs_frameworks/REPORT.md)). See
 [`paper/paper.md`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/paper/paper.md) for how it relates to other libraries.
@@ -289,7 +289,7 @@ sc.add_field("pipe", "wear_depth", wear, unit="mm")
 sc.add_sensor("PT-101", (0.0, 0.06, 0.3), unit="bar", series=[4.1, 4.0, 3.8], envelope=(3.5, 5.0))
 sc.export("out/pipe_twin")                                          # scene.json + geometry.glb + fields.bin + web viewer
 ```
-Open `out/pipe_twin/index.html`: geometry, the field over time, sensors with their operating envelopes. USD export for Omniverse with `usd=True`.
+Open `out/pipe_twin/index.html`: geometry, the field over time, sensors with their operating envelopes. USD export for a simulation platform with `usd=True`.
 </details>
 
 <details>
@@ -333,7 +333,7 @@ PINNeAPPle
 │
 ├── Models and training
 │   ├── pinneapple_neural         SIREN, FNO, DeepONet, AFNO, MeshGraphNet, transformers, recurrent, reservoir,
-│   │                             ROMs, ...; trainers (DDP, causal, two-phase); predictors; PhysicsNeMo bridge
+│   │                             ROMs, ...; trainers (DDP, causal, two-phase); predictors; the reference operator framework bridge
 │   ├── pinneapple_adaptation     transfer learning and meta-learning (MAML, Reptile) across PDE families
 │   ├── pinneapple_quantum        variational quantum circuits with PDE losses (VQ-PINN), simulators and hardware
 │   └── pinneapple_worldmodel     a physics foundation model trained across domains, synthetic data factory

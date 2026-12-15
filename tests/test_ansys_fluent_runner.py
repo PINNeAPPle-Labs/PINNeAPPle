@@ -1,10 +1,10 @@
-"""Tests for the ANSYS Fluent live-solver coupling
+"""Tests for the ANSYS a commercial CFD solver live-solver coupling
 (``pinneapple_simulation/external_solvers/ansys/``).
 
 Journal-text generation is fully real logic and is tested thoroughly here
-with no Fluent installation required. The actual subprocess-launch path
+with no a commercial CFD solver installation required. The actual subprocess-launch path
 can only be exercised for its error handling in this environment: this
-machine has no licensed ANSYS Fluent installation (confirmed below via
+machine has no licensed ANSYS a commercial CFD solver installation (confirmed below via
 ``shutil.which("fluent") is None`` rather than assumed), so
 ``run_fluent_case`` is only tested along the "executable not found" path.
 If a real ``fluent`` binary is ever available, the guarded test at the
@@ -171,7 +171,7 @@ def test_fluent_case_config_rejects_nonpositive_iterations():
 
 
 # ---------------------------------------------------------------------------
-# runner.run_fluent_case -- error path (no Fluent installed here)
+# runner.run_fluent_case -- error path (no a commercial CFD solver installed here)
 # ---------------------------------------------------------------------------
 
 def test_fluent_not_on_path_in_this_environment():
@@ -229,6 +229,6 @@ def test_run_fluent_case_real_minimal_run(tmp_path):
         iterations=1,
     )
     result = run_fluent_case(cfg, FluentRunConfig(work_dir=str(tmp_path), timeout_s=120))
-    # No strict assertion on `success` -- report-only, since a real Fluent
+    # No strict assertion on `success` -- report-only, since a real a commercial CFD solver
     # run's success depends on licensing/case validity we can't control here.
     assert result.journal_path

@@ -1,6 +1,6 @@
-"""A bundle as the dictionary a PhysicsNeMo training loop consumes, and back. INT-014.
+"""A bundle as the dictionary a the reference operator framework training loop consumes, and back. INT-014.
 
-The contract was read from PhysicsNeMo's own benchmark datapipes rather than guessed: `Darcy2D.__iter__` yields
+The contract was read from the reference operator framework's own benchmark datapipes rather than guessed: `Darcy2D.__iter__` yields
 
     yield {"permeability": self.output_k, "darcy": self.output_p}
 
@@ -8,7 +8,7 @@ The contract was read from PhysicsNeMo's own benchmark datapipes rather than gue
 ``{field name: array}`` plus, when the model wants coordinates, ``"pos"``; and the pointwise/pyTorch-Geometric
 pipelines that do use a schema take ``pos`` and ``fields``, which this bridge can produce with ``schema="pointwise"``.
 
-What this module does **not** do is pretend to run PhysicsNeMo: the package is a multi-gigabyte CUDA-first dependency
+What this module does **not** do is pretend to run the reference operator framework: the package is a multi-gigabyte GPU-first dependency
 and is not required here. It converts the data, exercises the conversion in the tests, and raises a clear
 ``ImportError`` from :func:`to_physicsnemo_dataset` when the package is absent. A user who has it gets an iterable
 their loop can already consume; a user who does not gets the same dictionary.
@@ -27,7 +27,7 @@ import numpy as np
 
 __all__ = ["to_dict", "from_dict", "BundleDictDataset", "to_physicsnemo_dataset"]
 
-#: The key PhysicsNeMo's pointwise pipeline uses for coordinates; the benchmark datapipes carry no coordinates at all.
+#: The key the reference operator framework's pointwise pipeline uses for coordinates; the benchmark datapipes carry no coordinates at all.
 POS = "pos"
 
 
@@ -137,7 +137,7 @@ def to_physicsnemo_dataset(bundles: Iterable[Any], **kwargs: Any):
                           "to_dict and BundleDictDataset need nothing") from exc
     plain = BundleDictDataset(bundles, **kwargs)
 
-    class _BundlePipe(Datapipe):                                     # pragma: no cover - needs PhysicsNeMo
+    class _BundlePipe(Datapipe):                                     # pragma: no cover - needs the reference operator framework
         def __init__(self) -> None:
             super().__init__()
             self.items = plain

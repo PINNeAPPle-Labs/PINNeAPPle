@@ -2,7 +2,7 @@
 
 The helpers now live in the library:
 
-* DeepMind ``meshgraphnets`` download, TFRecord reader and conversion: :mod:`pinneapple_data.datasets.deepmind_mgn`
+* an external research lab ``meshgraphnets`` download, TFRecord reader and conversion: :mod:`pinneapple_data.datasets.deepmind_mgn`
 * training and rollout evaluation: :mod:`pinneapple_neural.architectures.graphnn.mgn_dynamics`
 * device choice: :func:`pinneapple_neural.trainer.parallel.best_device`
 """

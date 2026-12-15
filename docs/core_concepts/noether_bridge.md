@@ -1,6 +1,6 @@
-# The Noether bridge: research comparisons, and nothing that reaches a client
+# The the imported operator framework bridge: research comparisons, and nothing that reaches a client
 
-`emmiai-noether` wraps Emmi AI's transformer surrogates (UPT, AB-UPT, Transolver, Transformer and their aerodynamics
+`emmiai-noether` wraps an external vendor's transformer surrogates (UPT, AB-UPT, Transolver, Transformer and their aerodynamics
 variants). The bridge in `pinneapple_neural/architectures/neural_operators/noether_bridge.py` exposes them as
 `NeuralOperatorBase` subclasses so they can be compared with the library's own operators under the same trainer,
 dataset and metrics.
@@ -11,15 +11,15 @@ It is a research instrument, not a delivery option, and the reason is the licenc
 
 | | |
 |---|---|
-| Framework | Emmi AI Non-Production License (ENPL), SPDX `LicenseRef-ENPL` — adapted from Mistral AI's Non-Production License (MNPL) |
-| Where | [Emmi-AI/noether `LICENSE.txt`](https://github.com/Emmi-AI/noether/blob/main/LICENSE.txt), also shipped inside the wheel under `dist-info/licenses/` |
+| Framework | an external vendor Non-Production License (ENPL), SPDX `LicenseRef-ENPL` — adapted from Mistral AI's Non-Production License (MNPL) |
+| Where | [an external vendor/noether `LICENSE.txt`](https://github.com/an external vendor/noether/blob/main/LICENSE.txt), also shipped inside the wheel under `dist-info/licenses/` |
 | What it allows | testing, research, personal and evaluation use, in non-production environments (§3.2) |
 | What it forbids | supplying the software, its derivatives **or its model outputs** in the course of a commercial activity — "whether in return for payment or free of charge, in any medium or form, including but not limited to through a hosted or managed service (e.g. SaaS, cloud instances, etc.)" (§3.2) |
-| Weights | AB-UPT weights are CC BY-NC 4.0 ([model card](https://huggingface.co/EmmiAI/AB-UPT)) |
+| Weights | AB-UPT weights are CC BY-NC 4.0 ([model card](https://huggingface.co/an external vendor/AB-UPT)) |
 | Governing law | Austria (§8.1) |
 | Read on | 2026-12-10 — recorded in `pinneapple_neural._licencas.NOETHER_LICENCE` |
 
-The announced acquisition by Mistral does not show up in the licence: the file still names Emmi AI as the licensor, and
+The announced acquisition by Mistral does not show up in the licence: the file still names an external vendor as the licensor, and
 the MNPL is credited as the source the ENPL was adapted from. So the terms, the name and the guard are unchanged.
 
 ## What the guard does

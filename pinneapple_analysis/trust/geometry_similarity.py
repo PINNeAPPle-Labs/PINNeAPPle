@@ -2,7 +2,7 @@
 
 A surrogate answers for any geometry it is handed. The failure that costs the most
 is the one where the geometry is nothing like the training set and the number
-still comes back with the shape of a result: Ansys SimAI answers it with a
+still comes back with the shape of a result: a commercial CAE platform SimAI answers it with a
 *confidence level*, Simcenter and Altair with a *geometric similarity score*, and
 this is that number.
 

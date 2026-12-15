@@ -26,7 +26,7 @@ of them to round-off; a surrogate's prediction passes them only as far as it res
 ``boundary_values``
     the value of ``u`` on the boundary, extrapolated linearly from the first two cells (second order).
 ``check_nodal_darcy_batch`` (and ``nodal_*``, ``solve_nodal_darcy``)
-    the same kind of checks for training data stored at the nodes of a finite-difference grid (PhysicsNeMo's
+    the same kind of checks for training data stored at the nodes of a finite-difference grid (the reference operator framework's
     ``Darcy2D`` datapipe layout), before anyone trains on the data: residual of the documented equation in that
     layout, boundary values, a control-volume flux balance, positivity, and the diversity measures of
     ``pinneapple_data.audit``. For cell-centred data in the layout of ``darcy_2d_li2021``, use ``audit_dataset``.
@@ -758,7 +758,7 @@ def check_config_entry(name: str, path: str, *, f: float = 1.0, tolerances: Mapp
 
 # --------------------------------------------------------------------------------------------- node-based data
 # Datasets that store Darcy fields at the nodes of a finite-difference grid (spacing ``dx``) with zero Dirichlet
-# values on ghost nodes outside the stored block, e.g. PhysicsNeMo's ``Darcy2D`` datapipe: ghost at index -1 and,
+# values on ghost nodes outside the stored block, e.g. the reference operator framework's ``Darcy2D`` datapipe: ghost at index -1 and,
 # after its one-node crop, at index n + 1 on the high side (``cropped = 1``). The documented equation
 # -div(k grad u) = f is written as -(k lap u + grad k . grad u) = f with central differences, the form such solvers
 # iterate; ``cross_denominator`` is the denominator of the product of the two central differences in grad k . grad u

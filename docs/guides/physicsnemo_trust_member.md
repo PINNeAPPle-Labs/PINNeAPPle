@@ -1,9 +1,9 @@
-# Putting a PhysicsNeMo model into PINNeAPPle without retraining it (#409)
+# Putting a the reference operator framework model into PINNeAPPle without retraining it (#409)
 
-A PhysicsNeMo surrogate (DoMINO, X-MeshGraphNet) is a strong model with a published recipe and a checkpoint. The
+A the reference operator framework surrogate (DoMINO, X-MeshGraphNet) is a strong model with a published recipe and a checkpoint. The
 library's question is not whether it predicts well in distribution — it does — but **whether the trust layer catches
 it when it leaves the family it was trained on**. This page answers that with numbers on the Ashton fixture, and shows
-the two lines of code that make a PhysicsNeMo model a trust-wrapped member.
+the two lines of code that make a the reference operator framework model a trust-wrapped member.
 
 `physicsnemo` **2.2.2 is installed** in this environment and ships `physicsnemo.models.domino`. `torch_geometric` and
 `torch-scatter` are **not**, so X-MeshGraphNet cannot be built here — `physicsnemo_models.availability()` says so with a
@@ -14,12 +14,12 @@ reason per component and the table row reads `awaiting_data` rather than carryin
 ```python
 from pinneapple_data.ashton import physicsnemo_models as pm
 
-member = pm.DoMINOMember(steps=240)            # untrained head on the installed PhysicsNeMo model
+member = pm.DoMINOMember(steps=240)            # untrained head on the installed the reference operator framework model
 member.fit(cases)                              # a stated budget, visible in the model's own name
 row = member.benchmark_row()                   # the same table the library's models report into
 ```
 
-`member.model_name` carries the budget — `DoMINO (PhysicsNeMo 2.2.2, 240 steps)` — because a baseline whose training
+`member.model_name` carries the budget — `DoMINO (the reference operator framework 2.2.2, 240 steps)` — because a baseline whose training
 budget is invisible invites a comparison that is not one. `member.embedding(case)` returns the six-number embedding
 (three channels, mean and deviation) that the trust layer reads.
 

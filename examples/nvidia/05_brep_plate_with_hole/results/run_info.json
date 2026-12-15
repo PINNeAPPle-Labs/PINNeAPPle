@@ -8,7 +8,7 @@
  },
  "components": [
   {
-   "component": "NVIDIA USD BRep",
+   "component": "the GPU vendor USD BRep",
    "ran": true,
    "why": "",
    "how": "usd-brep 1.0.1 (CPython 3.12 worker)"

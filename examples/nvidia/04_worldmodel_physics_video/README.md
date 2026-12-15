@@ -1,6 +1,6 @@
 # 04 Physics-consistent synthetic video and a world model judged by physics: PINNeAPPle + PINNeAPPle World Model
 
-**What.** PINNeAPPle World Model is the CPU alternative to NVIDIA Cosmos here.
+**What.** PINNeAPPle World Model is the CPU alternative to the GPU vendor Cosmos here.
 
 - **Synthetic videos:** a thrown ball bouncing on the floor, with event-exact bounces. Camera, size, brightness,
   noise, blur and occluders are randomized. Every frame comes with exact labels (position, velocity, bounce times).
@@ -15,14 +15,14 @@
   free-running loss, then judged by the same checks on its reconstructions and its 40-frame rollouts.
 
 **Why.** A world model's video can look right and still break physics. The checks do not care who made the video:
-simulator, this model, or NVIDIA Cosmos through `CosmosAdapter`, the same interface on the Cosmos NIM `/v1/infer`.
+simulator, this model, or the GPU vendor Cosmos through `CosmosAdapter`, the same interface on the Cosmos NIM `/v1/infer`.
 
 | Step | Who | Ran here |
 |---|---|---|
 | synthetic videos with exact labels (200 train, 24 test) | PINNeAPPle World Model | yes |
 | video physics checks, edits, verdicts | PINNeAPPle | yes |
 | world model, 3 000 steps (926 s) | PINNeAPPle World Model (torch, CPU) | yes |
-| the same checks on NVIDIA Cosmos output (`CosmosAdapter`) | Cosmos NIM | no (needs a GPU or `NVIDIA_API_KEY`) |
+| the same checks on the GPU vendor Cosmos output (`CosmosAdapter`) | Cosmos NIM | no (needs a GPU or `NVIDIA_API_KEY`) |
 
 ```bash
 python examples/nvidia/04_worldmodel_physics_video/run.py      # ~16 min on 4 CPU cores

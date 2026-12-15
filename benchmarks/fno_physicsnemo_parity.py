@@ -1,7 +1,7 @@
-"""FNO-2D: PINNeAPPle against PhysicsNeMo, same weights and same problem (#2529).
+"""FNO-2D: PINNeAPPle against the reference operator framework, same weights and same problem (#2529).
 
 Writes ``benchmarks/_out/fno_physicsnemo_parity.json``: the environment, the forward-parity measurement (same weights
-transplanted from PhysicsNeMo into this library's ``FNO2d``, per grid), and the trained comparison against the exact
+transplanted from the reference operator framework into this library's ``FNO2d``, per grid), and the trained comparison against the exact
 solution of the periodic advection-diffusion propagator — once in the parity configuration and once with each
 library's own default architecture.
 

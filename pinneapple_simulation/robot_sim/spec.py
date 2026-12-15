@@ -1,5 +1,5 @@
 """A robot as plain data (links, joints, drives), written out as URDF for any simulator and as UsdPhysics for
-Omniverse / Isaac Sim (``pinneapple_tools.nvidia.isaac.author_articulation``)."""
+a simulation platform / a robotics simulator (``pinneapple_tools.nvidia.isaac.author_articulation``)."""
 from __future__ import annotations
 
 from collections.abc import Sequence

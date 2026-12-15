@@ -41,7 +41,7 @@
   "pinneapple_simulation.numerical_solvers.internal_flow": "Escoamento interno em tubos, curvas e misturadores estáticos Kenics no OpenFOAM numa chamada, com malha O-grid, perda de carga e fator de atrito comparados a correlações. Requer OpenFOAM.",
   "pinneapple_simulation.numerical_solvers.irk_gauss_legendre": "Tabelas de Butcher de Runge-Kutta implícito de Gauss-Legendre (ordem 2q), validação das condições de ordem, cache e um passo IRK com Newton.",
   "pinneapple_simulation.numerical_solvers.isph": "SPH incompressível (ISPH, Cummins & Rudman) por projeção de pressão predição-correção. [sem teste direto]",
-  "pinneapple_simulation.numerical_solvers.jax_cfd_solver": "Adaptador para o jax-cfd do Google: Navier-Stokes 2D incompressível diferenciável, com condições iniciais Taylor-Green ou camada de cisalhamento. Dependência opcional (jax, jax_cfd).",
+  "pinneapple_simulation.numerical_solvers.jax_cfd_solver": "Adaptador para o jax-cfd do an external provider: Navier-Stokes 2D incompressível diferenciável, com condições iniciais Taylor-Green ou camada de cisalhamento. Dependência opcional (jax, jax_cfd).",
   "pinneapple_simulation.numerical_solvers.kuramoto_sivashinsky": "Equação de Kuramoto-Sivashinsky 1D periódica integrada com ETDRK4 (configuração de Kassam & Trefethen, dealiasing 2/3).",
   "pinneapple_simulation.numerical_solvers.lbm": "Lattice Boltzmann D2Q9 e D3Q19 (BGK, Smagorinsky opcional) com máscaras de obstáculo (cilindro, retângulo, aerofólios NACA).",
   "pinneapple_simulation.numerical_solvers.lbm_tunnel": "Túnel de vento 3D por lattice Boltzmann em PyTorch com técnicas popularizadas pelo FluidX3D (D3Q19/D3Q27, SRT/TRT, DDF shifting, armazenamento em 16 bits), voxelização de STL e E/S VTK.",

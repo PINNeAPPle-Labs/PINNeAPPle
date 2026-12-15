@@ -1,7 +1,7 @@
 {
  "schema": "pinneapple-flow/1",
  "id": "example-newton-quickstart",
- "name": "Rigid bodies with NVIDIA Newton",
+ "name": "Rigid bodies with the GPU vendor Newton",
  "description": "The XPBD solver against closed forms (free fall, pendulum period, bounce), then a crate sliding to rest next to a pendulum, against Coulomb's v0^2 / (2 mu g) (examples/rigid_body/newton_quickstart.py).",
  "nodes": [
   {

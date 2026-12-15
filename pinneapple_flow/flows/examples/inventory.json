@@ -118,7 +118,7 @@
  },
  "design_from_intent": {
   "domain": "design",
-  "notes": "the loop's full check needs NVIDIA Newton and the bracket's CalculiX + gmsh; without Newton that verification does not run"
+  "notes": "the loop's full check needs the GPU vendor Newton and the bracket's CalculiX + gmsh; without Newton that verification does not run"
  },
  "digital_twin_end_to_end": {
   "domain": "digital twin",
@@ -257,7 +257,7 @@
  },
  "meshgraphnet": {
   "domain": "neural operators",
-  "notes": "02_cylinder_flow_deepmind: a 400 MB prefix of the DeepMind TFRecords (storage.googleapis.com, needs pip install tfrecord) in the committed configuration of _out/cylinder_flow/metrics.json (3000 steps, hidden 64, 6 layers); the frozen-velocity baseline moved from the script into mgn_dynamics.frozen_ic_rmse; physicsnemo_parity/* were never run (multi-GB datasets, no reference numbers)"
+  "notes": "02_cylinder_flow_deepmind: a 400 MB prefix of the an external research lab TFRecords (storage.googleapis.com, needs pip install tfrecord) in the committed configuration of _out/cylinder_flow/metrics.json (3000 steps, hidden 64, 6 layers); the frozen-velocity baseline moved from the script into mgn_dynamics.frozen_ic_rmse; physicsnemo_parity/* were never run (multi-GB datasets, no reference numbers)"
  },
  "model_zoo": {
   "domain": "validation",
@@ -302,9 +302,9 @@
   "status": "not_convertible"
  },
  "nvidia": {
-  "domain": "NVIDIA stack",
+  "domain": "the GPU vendor stack",
   "needs": "usd-core (pxr), nvidia-physicsnemo and usd-brep",
-  "reason": "01, 07, 12-14 and 16-18 write USD stages (usd-core); 02, 07-11, 16 and 18 train NVIDIA PhysicsNeMo models; 05, 10 and 14-16 build B-rep geometry with usd-brep: none of the three is installed here. 03 (robot sim), 04 (world model physics video) and 06 (model services) run on PINNeAPPle alone, but each study is arranged in its run.py main() (datasets, training, verdict rates) with no library entry point a node could call",
+  "reason": "01, 07, 12-14 and 16-18 write USD stages (usd-core); 02, 07-11, 16 and 18 train the reference operator framework models; 05, 10 and 14-16 build B-rep geometry with usd-brep: none of the three is installed here. 03 (robot sim), 04 (world model physics video) and 06 (model services) run on PINNeAPPle alone, but each study is arranged in its run.py main() (datasets, training, verdict rates) with no library entry point a node could call",
   "status": "needs"
  },
  "openfoam_campaign": {
@@ -370,7 +370,7 @@
  },
  "pinneapple_and_physicsnemo": {
   "domain": "PINN",
-  "reason": "pinneapple/pinneapple.py writes its own sampling, Adam loop, test metrics, PIELM gradient wrapper and output adapter (about 200 lines) around PINNFactory, so no library call reproduces the committed JSON; physicsnemo/ and both/ need NVIDIA PhysicsNeMo-Sym, which is not installed",
+  "reason": "pinneapple/pinneapple.py writes its own sampling, Adam loop, test metrics, PIELM gradient wrapper and output adapter (about 200 lines) around PINNFactory, so no library call reproduces the committed JSON; physicsnemo/ and both/ need the reference operator framework-Sym, which is not installed",
   "status": "not_convertible"
  },
  "pinneapple_benchmark": {
@@ -417,7 +417,7 @@
  },
  "rigid_body": {
   "domain": "multibody",
-  "notes": "NVIDIA Newton 1.7 (warp, CPU) installed with pip here"
+  "notes": "the GPU vendor Newton 1.7 (warp, CPU) installed with pip here"
  },
  "rocket_launch": {
   "domain": "flight dynamics",
@@ -480,7 +480,7 @@
  },
  "usd_structural_surrogate": {
   "domain": "structural mechanics",
-  "reason": "the run is an external-tool campaign, not a data flow: it fetches an asset over the network, meshes it with gmsh, runs one CalculiX job per design for minutes, trains a PhysicsNeMo FNO under a ComputeBudget and then serves a dashboard that keeps the trained operator in memory. No node wraps a campaign of that shape (calculix.deck/solve/results handle one deck), and the dashboard's forward pass is stateful by construction, so there is nothing to convert to a flow without inventing a node the library does not have",
+  "reason": "the run is an external-tool campaign, not a data flow: it fetches an asset over the network, meshes it with gmsh, runs one CalculiX job per design for minutes, trains a the reference operator framework FNO under a ComputeBudget and then serves a dashboard that keeps the trained operator in memory. No node wraps a campaign of that shape (calculix.deck/solve/results handle one deck), and the dashboard's forward pass is stateful by construction, so there is nothing to convert to a flow without inventing a node the library does not have",
   "status": "not_convertible"
  },
  "use_cases": {
@@ -489,7 +489,7 @@
  },
  "validation": {
   "domain": "validation",
-  "notes": "01, 05, 06 and 07 through pp.validate + gallery.conclude (the 05 / 06 ROM steppers moved to pinneapple_neural.architectures.rom.steppers; 06 prints the same output, 05's stepper is bitwise equal to the script's on test snapshots); 05 compared with the guide's |lambda| = 1.008. 02, 03, 04, 08, 09, 10 and 12 build their models, data or wrappers with helpers written in the scripts; 11 needs PhysicsNeMo"
+  "notes": "01, 05, 06 and 07 through pp.validate + gallery.conclude (the 05 / 06 ROM steppers moved to pinneapple_neural.architectures.rom.steppers; 06 prints the same output, 05's stepper is bitwise equal to the script's on test snapshots); 05 compared with the guide's |lambda| = 1.008. 02, 03, 04, 08, 09, 10 and 12 build their models, data or wrappers with helpers written in the scripts; 11 needs the reference operator framework"
  },
  "validation_arena": {
   "domain": "validation",
@@ -507,7 +507,7 @@
  },
  "vs_physicsnemo": {
   "domain": "validation",
-  "notes": "the flow replays 07's committed predictions through pinneapple check against check/expected.json; training (07 run.py train) needs NVIDIA PhysicsNeMo and a dataset download; 01-06 hold their models and training loops in the scripts (02 uses no library call at all)"
+  "notes": "the flow replays 07's committed predictions through pinneapple check against check/expected.json; training (07 run.py train) needs the reference operator framework and a dataset download; 01-06 hold their models and training loops in the scripts (02 uses no library call at all)"
  },
  "weather_forecasting": {
   "domain": "weather",

@@ -1,13 +1,13 @@
-"""``ProblemSpec`` -> real DeepXDE ``dde.Model`` translation and training.
+"""``ProblemSpec`` -> real a reference PINN library ``dde.Model`` translation and training.
 
 Translates a real PINNeAPPle :class:`~pinneapple_physics.pde_environment.spec.ProblemSpec`
 (coords, fields, :class:`~pinneapple_physics.pde_environment.spec.PDETermSpec`,
 and :class:`~pinneapple_physics.pde_environment.conditions.ConditionSpec`
-boundary/initial conditions) into DeepXDE's own real objects -- a
+boundary/initial conditions) into a reference PINN library's own real objects -- a
 ``dde.geometry`` geometry, a ``dde.data.PDE``/``dde.data.TimePDE``, a
-``dde.nn.FNN``, and a ``dde.Model`` -- and actually runs DeepXDE's own
+``dde.nn.FNN``, and a ``dde.Model`` -- and actually runs a reference PINN library's own
 ``.train()`` on it. This is a genuine alternative solving backend, not a
-re-implementation of PINN training: DeepXDE does the sampling, the network,
+re-implementation of PINN training: a reference PINN library does the sampling, the network,
 the optimizer loop, and the loss bookkeeping; this module only does the
 one-time translation at the boundary.
 
@@ -26,7 +26,7 @@ Condition translation (``ConditionSpec`` -> ``dde.icbc.*``) supports
 ``"dirichlet"``, ``"neumann"``, and ``"initial"`` conditions whose
 ``selector_type`` is ``"all"``, ``"callable"``, or ``"tag"`` with
 ``tag == "boundary"`` (the convention used by e.g. ``poisson_2d``'s BC,
-meaning "the geometric domain boundary", which is exactly what DeepXDE's
+meaning "the geometric domain boundary", which is exactly what a reference PINN library's
 own ``geom.on_boundary`` already computes). Other tags, condition kinds
 (``"robin"``, ``"interface"``, ``"data"``), or multi-field conditions raise
 ``NotImplementedError`` rather than being silently dropped.
@@ -50,7 +50,7 @@ import torch
 from pinneapple_physics.pde_environment.conditions import ConditionSpec
 from pinneapple_physics.pde_environment.spec import ProblemSpec
 
-# PDE kinds this bridge can honestly translate into a real DeepXDE residual.
+# PDE kinds this bridge can honestly translate into a real a reference PINN library residual.
 SUPPORTED_PDE_KINDS = ("burgers", "poisson")
 
 

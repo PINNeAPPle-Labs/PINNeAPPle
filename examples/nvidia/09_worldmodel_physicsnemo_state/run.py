@@ -1,8 +1,8 @@
-"""A world model that keeps the physics: PINNeAPPle World Model reads the state from the pixels, PhysicsNeMo learns
+"""A world model that keeps the physics: PINNeAPPle World Model reads the state from the pixels, the reference operator framework learns
 the state dynamics from the simulation's exact labels, and the same video physics checks as example 04 judge it.
 
 Example 04's pixel-space world model fails the physics checks. Here the synthetic videos' exact labels are used for
-what they are worth: a small CNN (``StateEncoder``) reads the ball's position from each frame, a PhysicsNeMo
+what they are worth: a small CNN (``StateEncoder``) reads the ball's position from each frame, a the reference operator framework
 ``FullyConnected`` network learns the one-step state map ``(x, y, vx, vy) -> next`` (flight and bounces) from 9 400
 labelled transitions, and the rollout is rendered with each test video's own camera and appearance. The checks read
 only the rendered pixels, exactly as for any other video.

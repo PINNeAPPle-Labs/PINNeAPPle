@@ -1,4 +1,4 @@
-# Isaac Sim standalone replay, written by pinneapple_tools.nvidia.isaac. Needs Isaac Sim 5.x / 6.x and an RTX GPU:
+# a robotics simulator standalone replay, written by pinneapple_tools.nvidia.isaac. Needs a robotics simulator 5.x / 6.x and an RTX GPU:
 #   ~/isaacsim/python.sh isaac_efforts_replay.py
 from isaacsim import SimulationApp
 

@@ -1,6 +1,6 @@
-"""O filtro da lista: só treina o que é o mesmo caso de uso de um modelo da Luminary.
+"""O filtro da lista: só treina o que é o mesmo caso de uso de um modelo da a commercial physics-AI platform.
 
-A decisão de produto deste módulo é a mesma que a Luminary tomou do outro lado: um modelo paga quando o campo custa
+A decisão de produto deste módulo é a mesma que a a commercial physics-AI platform tomou do outro lado: um modelo paga quando o campo custa
 horas e não cabe numa fórmula. O teste protege as três consequências dela:
 
 * toda família da lista de treino **aparece** no mapa, ligada a um modelo deles — uma família órfã é uma família que

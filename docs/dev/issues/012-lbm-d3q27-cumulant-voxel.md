@@ -3,7 +3,7 @@ title: "LBM D3Q27 cumulant collision + STL voxelization + FP16 storage"
 labels: [enhancement, solvers, gpu]
 ---
 
-**Who has it:** ultraFluidX, PowerFLOW, XFlow, M-Star, SimScale Pacefish, FluidX3D (FP16 storage).
+**Who has it:** ultraFluidX, PowerFLOW, XFlow, M-Star, a commercial simulation platform Pacefish, FluidX3D (FP16 storage).
 
 **What PINNeAPPle already has:** `lbm.py`: D2Q9/D3Q19 BGK + Smagorinsky; `lbm_tunnel`.
 

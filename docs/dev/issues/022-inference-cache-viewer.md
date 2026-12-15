@@ -3,7 +3,7 @@ title: "Viewer with hash-keyed inference cache and surrogate-vs-truth diff"
 labels: [enhancement, frontend, twin3d]
 ---
 
-**Who has it:** NVIDIA Omniverse digital-twins-for-fluid-simulation blueprint (SHA256-keyed .npz cache).
+**Who has it:** the GPU vendor a simulation platform digital-twins-for-fluid-simulation blueprint (SHA256-keyed .npz cache).
 
 **What PINNeAPPle already has:** `twin3d` viewer, `pinneapple_app`.
 

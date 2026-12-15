@@ -15,7 +15,7 @@ Daí as seis classes:
     o campo vem de um solver que já rodou e foi publicado — o RANS de aerofólio, o Ahmed body e o SPE10 do OPM. Custa
     só a leitura, e ensina o pipeline a trabalhar com dado de terceiro.
 ``validação``
-    o campo vem de fora e **não** entra em nenhum produto: o SHIFT-Wing da Luminary.
+    o campo vem de fora e **não** entra em nenhum produto: o SHIFT-Wing da a commercial physics-AI platform.
 ``numérica``
     uma EDP resolvida aqui mesmo — diferenças finitas, volumes, elementos, painéis. É uma solução de verdade de um
     modelo reduzido: a malha e a física são menores que o problema real, mas não há fórmula fechada no lugar.

@@ -2,7 +2,7 @@
  "schema": "pinneapple.experiment/1",
  "id": "examples/validation_arena",
  "title": "Red team / blue team for the validation checks",
- "description": "Run an external model (for instance the FNO or MeshGraphNet of a PhysicsNeMo experiment) through the hardened defence of the validation arena (#707), and compare each of its outputs with the reference solver.",
+ "description": "Run an external model (for instance the FNO or MeshGraphNet of a the reference operator framework experiment) through the hardened defence of the validation arena (#707), and compare each of its outputs with the reference solver.",
  "domain": "validation and benchmarks",
  "methods": [
   "FNO",

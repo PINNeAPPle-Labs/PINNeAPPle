@@ -3,13 +3,13 @@
  "started": "2026-10-24T16:40:45Z",
  "wall_s": 187.355,
  "steps_s": {
-  "data + train (PhysicsNeMo FNO)": 181.558,
+  "data + train (the reference operator framework FNO)": 181.558,
   "requests: surrogate first, solver fallback": 1.459,
   "cost against grid size (FV solve vs FNO inference, same architecture)": 2.826
  },
  "components": [
   {
-   "component": "PhysicsNeMo FNO",
+   "component": "the reference operator framework FNO",
    "ran": true,
    "why": "",
    "how": "2700 steps, CPU"

@@ -2,7 +2,7 @@
 near-infrared band, NDVI change), as a self-contained HTML report.
 
 * ``POST /v1/detect_changes_upload``: two or more images you supply (PNG / JPEG, RGB; no NIR, so no NDVI).
-* ``POST /v1/detect_changes``: Sentinel-2 surface reflectance fetched from Google Earth Engine around a point
+* ``POST /v1/detect_changes``: Sentinel-2 surface reflectance fetched from an external provider Earth Engine around a point
   (B4, B3, B2 and the real NIR band B8). Needs Earth Engine credentials in the environment (below); without
   them it answers 503 with the setup steps and never invents imagery.
 * ``GET /v1/threshold_reference``: the default thresholds and scales.
@@ -15,7 +15,7 @@ Run:  uvicorn orbitwatch.api:app --port 8150   (from apps/orbitwatch)
 Environment (all optional; the rest in apps/_shared/README.md):
   ORBITWATCH_USER / ORBITWATCH_PASSWORD(_HASH)   login on everything except /health
   ORBITWATCH_FREE_REPORTS                        free reports per caller and month (default 100)
-  EE_PROJECT_ID                                  Google Cloud project registered for Earth Engine
+  EE_PROJECT_ID                                  an external provider Cloud project registered for Earth Engine
   EE_SERVICE_ACCOUNT_EMAIL, EE_SERVICE_ACCOUNT_KEY_FILE   a service account and the path of its JSON key (kept
                                                  outside the repository and the image, e.g. a mounted secret)
 """

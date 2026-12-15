@@ -24,7 +24,7 @@
  "tracking_mrad": {
   "PD only": 961.534435280865,
   "PD + rigid-body feedforward": 1.9323260549942711,
-  "PD + PhysicsNeMo feedforward": 4.633960296031803
+  "PD + the reference operator framework feedforward": 4.633960296031803
  },
  "envelope_fraction": 0.9987515605493134,
  "envelope_fraction_fast": 0.9962546816479401,

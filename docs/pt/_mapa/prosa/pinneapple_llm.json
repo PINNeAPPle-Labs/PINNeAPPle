@@ -61,7 +61,7 @@
   "pinneapple_llm.workbench.agents": "Definições dos agentes: um Markdown por agente com front matter e prompt; versões do usuário ou do projeto substituem as embutidas pelo nome.",
   "pinneapple_llm.workbench.backend": "Backends de chat com ferramentas: Ollama, qualquer servidor compatível com OpenAI e um backend roteirizado para testes; `Backend.chat` da base levanta `NotImplementedError`.",
   "pinneapple_llm.workbench.evaluate": "Benchmark pequeno e checável do workbench na sua máquina e modelo: cada tarefa monta um projeto mínimo e confere o resultado mecanicamente.",
-  "pinneapple_llm.workbench.finetune": "Fine-tuning do modelo local nas próprias sessões: exporta trajetórias do banco (com segredos mascarados) e treina LoRA com `mlx_lm` (Apple Silicon) ou TRL + PEFT (CUDA).",
+  "pinneapple_llm.workbench.finetune": "Fine-tuning do modelo local nas próprias sessões: exporta trajetórias do banco (com segredos mascarados) e treina LoRA com `mlx_lm` (Apple Silicon) ou TRL + PEFT (GPU).",
   "pinneapple_llm.workbench.models": "Escolhe o modelo local a partir da memória da máquina.",
   "pinneapple_llm.workbench.runtime": "O laço de agentes: o líder conversa, chama ferramentas, mantém um plano e delega a especialistas; cada passo vira evento armazenado. (A marca de placeholder vem da ferramenta `todo`, não de código incompleto.)",
   "pinneapple_llm.workbench.server": "App web FastAPI sobre `Session` e `Store`, com frontend estático; escuta em 127.0.0.1 por padrão e aceita token de acesso.",

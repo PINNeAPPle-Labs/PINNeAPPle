@@ -1,4 +1,4 @@
-"""The operator: a PhysicsNeMo FNO on the grid, trained on the CalculiX samples, with its own validity envelope.
+"""The operator: a the reference operator framework FNO on the grid, trained on the CalculiX samples, with its own validity envelope.
 
 The map is ``(occupancy, signed distance) -> (u_x, u_y, u_z, von Mises)`` on the fixed grid of
 :mod:`.campaign`. Geometry enters as a field, not as a parameter, so a design the campaign never solved is answered
@@ -35,7 +35,7 @@ from .grid import occupancy as grid_occupancy
 __all__ = ["FIELDS", "features", "GeometryFNO", "Surrogate", "SurrogatePredictor"]
 
 FIELDS = ("ux", "uy", "uz", "vm")            # the four output channels, in this order
-_IN = 2                                      # occupancy, signed distance (PhysicsNeMo adds the coordinates)
+_IN = 2                                      # occupancy, signed distance (the reference operator framework adds the coordinates)
 
 
 def features(occ: np.ndarray, sdf: np.ndarray, grid: GridSpec) -> np.ndarray:

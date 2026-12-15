@@ -89,9 +89,9 @@
  },
  "exemplos": [
   {
-   "titulo": "Escopo de uso e Evidence Report para modelos PhysicsNeMo",
+   "titulo": "Escopo de uso e Evidence Report para modelos the reference operator framework",
    "caminho": "examples/vs_physicsnemo/07_physicsnemo_trains_pinneapple_checks/run.py",
-   "codigo": "    from pinneapple_veriphysics.decision import DecisionRecord\n    from pinneapple_veriphysics.evidence_report import render_evidence_report_pdf\n    from pinneapple_veriphysics.scope import scope_from_batch\n...\n            verdicts = [dc.use_verdicts(data[\"a\"][i], preds[(r, m)][i], DARCY[\"f\"], envelope=envelope)\n                        for i in range(len(data[\"a\"]))]\n            label = {\"in_distribution\": \"test set\"}.get(r, SHIFTS.get(r, {}).get(\"label\", r))\n            scopes[r] = scope_from_batch(f\"PhysicsNeMo {LABEL[m]}, {label}\", verdicts, evidence=evidence)"
+   "codigo": "    from pinneapple_veriphysics.decision import DecisionRecord\n    from pinneapple_veriphysics.evidence_report import render_evidence_report_pdf\n    from pinneapple_veriphysics.scope import scope_from_batch\n...\n            verdicts = [dc.use_verdicts(data[\"a\"][i], preds[(r, m)][i], DARCY[\"f\"], envelope=envelope)\n                        for i in range(len(data[\"a\"]))]\n            label = {\"in_distribution\": \"test set\"}.get(r, SHIFTS.get(r, {}).get(\"label\", r))\n            scopes[r] = scope_from_batch(f\"the reference operator framework {LABEL[m]}, {label}\", verdicts, evidence=evidence)"
   },
   {
    "titulo": "Validation Lab na API do app",

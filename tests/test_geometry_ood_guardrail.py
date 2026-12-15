@@ -2,7 +2,7 @@
 (``GeometryOODGuardrail``/``GeometryOODResult``/``extract_geometry_features``),
 the geometry out-of-distribution guardrail that flags when an input shape is
 not the kind of geometry a model/preset was ever trained or validated on --
-the real gap identified against NVIDIA PhysicsNeMo's experimental geometry
+the real gap identified against the reference operator framework's experimental geometry
 guardrail (see that module's own docstring for the full concept-adaptation
 rationale and its documented diagonal-Mahalanobis scope decision).
 

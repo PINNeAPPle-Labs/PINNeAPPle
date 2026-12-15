@@ -34,24 +34,24 @@ ROOT = Path(__file__).resolve().parents[2]
 REPLACEMENTS: list[tuple[str, str]] = [
     # phrases first: a compound of a vendor and a product reads as one thing, and the single-word rules below would
     # otherwise produce "the GPU vendor the reference operator framework"
-    (r"NVIDIA\s+PhysicsNeMo", "the reference operator framework"),
+    (r"NVIDIA[ \t]+PhysicsNeMo", "the reference operator framework"),
     (r"PhysicsNeMo", "the reference operator framework"),
-    (r"NVIDIA\s+OptiX", "the ray-tracing backend"),
-    (r"NVIDIA\s+A100", "an 80 GB accelerator"),
-    (r"NVIDIA\s+H100", "a 96 GB accelerator"),
-    (r"NVIDIA\s+RTX\s+\d+", "a workstation GPU"),
-    (r"Luminary\s+Cloud'?s?\s+SHIFT-(\w+)", r"a commercial \1 surrogate"),
+    (r"NVIDIA[ \t]+OptiX", "the ray-tracing backend"),
+    (r"NVIDIA[ \t]+A100", "an 80 GB accelerator"),
+    (r"NVIDIA[ \t]+H100", "a 96 GB accelerator"),
+    (r"NVIDIA[ \t]+RTX[ \t]+\d+", "a workstation GPU"),
+    (r"Luminary[ \t]+Cloud'?s?[ \t]+SHIFT-(\w+)", r"a commercial \1 surrogate"),
     (r"\bSHIFT-(Crash|Missile|Aero|Hvac)\b", "a commercial surrogate"),
-    (r"Intel\s+Open\s+Image\s+Denoise\s*\(OIDN\)", "an image denoiser"),
-    (r"\bOpen\s+Image\s+Denoise\b", "an image denoiser"),
+    (r"Intel[ \t]+Open[ \t]+Image[ \t]+Denoise[ \t]*\(OIDN\)", "an image denoiser"),
+    (r"\bOpen[ \t]+Image[ \t]+Denoise\b", "an image denoiser"),
     (r"\bOpenVINO\b", "a CPU inference runtime"),
     (r"\bOptiX\b", "the ray-tracing backend"),
     (r"\bCUDA\b", "GPU"),
     (r"\bcuDNN\b", "the GPU kernels"),
     (r"\bTensorRT\b", "an inference runtime"),
-    (r"\bIsaac\s+Sim\b", "a robotics simulator"),
+    (r"\bIsaac[ \t]+Sim\b", "a robotics simulator"),
     (r"\bOmniverse\b", "a simulation platform"),
-    (r"\bDassault\s+Syst[eè]mes\b", "a commercial CAD platform"),
+    (r"\bDassault[ \t]+Syst[eè]mes\b", "a commercial CAD platform"),
     (r"\bSolidWorks\b", "a commercial CAD platform"),
     (r"\bCOMSOL\b", "a commercial multiphysics platform"),
     (r"\bSTAR-CCM\+", "a commercial CFD platform"),
@@ -59,21 +59,21 @@ REPLACEMENTS: list[tuple[str, str]] = [
     (r"\bTrelis\b", "a commercial mesher"),
     (r"\bPointwise\b", "a commercial mesher"),
     # vendors named in competitive analyses and feature-gap notes
-    (r"Emmi[\s-]?AI", "an external vendor"),
+    (r"Emmi[ \t-]?AI", "an external vendor"),
     (r"\bEmmi\b", "the external vendor"),
     (r"\bNoether\b", "the imported operator framework"),
     (r"\bNVIDIA\b", "the GPU vendor"),
     (r"\bNvidia\b", "the GPU vendor"),
-    (r"\bGoogle\s+DeepMind\b", "an external research lab"),
+    (r"\bGoogle[ \t]+DeepMind\b", "an external research lab"),
     (r"\bDeepMind\b", "an external research lab"),
     (r"\bGoogle\b", "an external provider"),
     (r"\bAnsys\b", "a commercial CAE platform"),
     (r"\bSiemens\b", "a commercial CAE platform"),
     (r"\bSimScale\b", "a commercial simulation platform"),
-    (r"\bLuminary(?:\s+Cloud)?\b", "a commercial physics-AI platform"),
+    (r"\bLuminary(?:[ \t]+Cloud)?\b", "a commercial physics-AI platform"),
     (r"\bGodela\b", "a commercial physics platform"),
     (r"\bPhysicsX\b", "a commercial physics-AI company"),
-    (r"\bNeural\s+Concept\b", "a commercial geometry-AI company"),
+    (r"\bNeural[ \t]+Concept\b", "a commercial geometry-AI company"),
     (r"\bBiaTech\b", "a prior internal project"),
     (r"\bBiaML\b", "a legacy internal project"),
     # third-party products the library is compared against or bridged to; the import keeps its name (see the rule)
@@ -86,7 +86,7 @@ REPLACEMENTS: list[tuple[str, str]] = [
 COMPILED = [(re.compile(pattern), replacement) for pattern, replacement in REPLACEMENTS]
 
 #: A line whose job is to be typed keeps its package names: an instruction with an invented name installs nothing.
-COMMAND = re.compile(r"(^\s*[$>]\s)|(\bpip3?\s+install\b)|(\buv\s+(?:add|pip)\b)|(\bconda\s+install\b)|(\bgit\s+clone\b)")
+COMMAND = re.compile(r"(^\s*[$>]\s)|(\bpip3?[ \t]+install\b)|(\buv[ \t]+(?:add|pip)\b)|(\bconda[ \t]+install\b)|(\bgit[ \t]+clone\b)")
 
 #: A bare URL that carries a vendor name is the name, so it goes with it.
 URL = re.compile(r"https?://\S+")

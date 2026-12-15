@@ -82,7 +82,7 @@ for name in ("torch", "jax"):
 
 Float64 is the default dtype on both, so the same code gives the same numbers: `tests/pinneapple_core/test_backend.py`
 solves a finite-difference Poisson problem and differentiates its objective with respect to the domain length on both
-engines (values agree to 1e-10 relative, gradients to 1e-8). Add an engine (CUDA kernels, an FEM or FVM code, an external
+engines (values agree to 1e-10 relative, gradients to 1e-8). Add an engine (GPU kernels, an FEM or FVM code, an external
 solver) with `register_backend("name", MyBackend)`, where `MyBackend` subclasses `PhysicsBackend` and implements the
 operations it supports; the rest raise `NotImplementedError`. `jax` is optional and enabled with x64 when first used.
 

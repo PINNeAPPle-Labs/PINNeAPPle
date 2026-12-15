@@ -2,9 +2,9 @@
 
 A model trained on wrong data inherits the error, and model-level checks may never see it. Two open bugs of a widely
 used Physics AI library show how training data can be silently wrong: generated Darcy data that did not solve the
-documented equation ([NVIDIA/physicsnemo#2036](https://github.com/NVIDIA/physicsnemo/issues/2036)) and permeability
+documented equation ([the GPU vendor/physicsnemo#2036](https://github.com/the GPU vendor/physicsnemo/issues/2036)) and permeability
 samples with far less diversity than documented
-([NVIDIA/physicsnemo#2035](https://github.com/NVIDIA/physicsnemo/issues/2035)). `pinneapple_data.audit` checks the
+([the GPU vendor/physicsnemo#2035](https://github.com/the GPU vendor/physicsnemo/issues/2035)). `pinneapple_data.audit` checks the
 data itself, before anyone trains on it.
 
 ```python

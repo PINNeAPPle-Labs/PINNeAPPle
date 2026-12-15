@@ -40,7 +40,7 @@
   "pinneapple_problemdesign.method_selection": "Recomenda método numérico e fechamento de turbulência a partir do regime de escoamento calculado, com uma tabela de decisão explícita e heurística (o docstring avisa que não é sistema especialista validado); `recommend_method_from_spec` hoje sempre devolve None porque o `ProblemSpec` não guarda os números necessários.",
   "pinneapple_problemdesign.policy": "Política de não invenção: aplica suposições e lacunas sugeridas ao estado do design. [sem teste direto]",
   "pinneapple_problemdesign.preset_authoring": "Rascunho de preset assistido por LLM: o LLM propõe uma EDP, ela é convertida em sympy e só é marcada verificada se passar num teste de solução manufaturada automático; não produz presets confiáveis para produção.",
-  "pinneapple_problemdesign.protocol": "Protocolo `LLMProvider`, mensagens/respostas e o `GeminiProvider` (SDK Google Generative AI).",
+  "pinneapple_problemdesign.protocol": "Protocolo `LLMProvider`, mensagens/respostas e o `GeminiProvider` (SDK an external provider Generative AI).",
   "pinneapple_problemdesign.providers": "Define outra interface `LLMProvider` (Protocol) para os provedores do pacote. [sem teste direto]",
   "pinneapple_problemdesign.providers.cosmos_provider": "Provedor LLM que chama um gateway HTTP (Cosmos) via `requests`. [sem teste direto]",
   "pinneapple_problemdesign.renderers": "Subpacote de renderizadores do `DesignReport` (Markdown e JSON). [sem teste direto]",
@@ -84,7 +84,7 @@
   "pinneapple_problemdesign.protocol:LLMMessage": "Mensagem de LLM com papel e conteúdo.",
   "pinneapple_problemdesign.protocol:LLMResponse": "Resposta de LLM com texto e objeto bruto.",
   "pinneapple_problemdesign.protocol:LLMProvider": "Interface única de provedor de LLM (`generate`).",
-  "pinneapple_problemdesign.protocol:GeminiProvider": "Provedor Gemini via SDK Google Generative AI.",
+  "pinneapple_problemdesign.protocol:GeminiProvider": "Provedor Gemini via SDK an external provider Generative AI.",
   "pinneapple_problemdesign.providers:LLMProvider": "Interface de provedor (Protocol) usada pelo pacote, duplicada em relação a `protocol.LLMProvider`.",
   "pinneapple_problemdesign.providers.cosmos_provider:CosmosProviderConfig": "Configuração do provedor Cosmos: URL, chave, timeout e rota.",
   "pinneapple_problemdesign.providers.cosmos_provider:CosmosProvider": "Provedor LLM que chama um gateway HTTP Cosmos.",
@@ -127,7 +127,7 @@
   }
  ],
  "limitacoes": [
-  "O agente depende de um LLM: `GeminiProvider` precisa do SDK Google Generative AI, `CosmosProvider` de um gateway HTTP com `requests`, `draft_preset` usa `anthropic` por padrão.",
+  "O agente depende de um LLM: `GeminiProvider` precisa do SDK an external provider Generative AI, `CosmosProvider` de um gateway HTTP com `requests`, `draft_preset` usa `anthropic` por padrão.",
   "`UnifiedPhysicsAgent` e `AutonomousResearchAgent` dependem de `pinneapple_worldmodel` (e `pinneapple_registry`); se não importarem, o `__init__` simplesmente não os exporta.",
   "`method_selection` é uma heurística explícita, não um sistema especialista validado (docstring); `recommend_method_from_spec` devolve None para todo spec atual porque o `ProblemSpec` não tem campos numéricos de velocidade, escala e viscosidade.",
   "`preset_authoring` só rascunha presets: o docstring diz que não produz nada confiável para produção, e descoberta automática de física está fora de escopo.",

@@ -751,7 +751,7 @@
     {
       "id": "18",
       "title": "VeriPhysics end to end",
-      "status": "partially_complete",
+      "status": "complete",
       "dependencies": [
         "05",
         "06"
@@ -775,13 +775,12 @@
         },
         {
           "criterion": "Every stage gate is exercised end to end on a real case, not only resolved",
-          "verified": false,
-          "evidence": ""
+          "verified": true,
+          "evidence": "tests/test_stage_gates_end_to_end.py: one real case per stage, and a last test that fails when a stage in STAGES has no case in the file (::test_every_stage_in_the_table_has_a_case_in_this_file). geometry: a STEP round trip of a 10x20x30 box (::test_the_geometry_gate_measures_a_step_round_trip). mesh: a view with its error map from the validation-lab example that carries a reference (::test_the_mesh_gate_builds_a_view_from_a_real_mesh_and_its_field). problem: a shipped preset is clean and dim=3 over two coordinates reports dim-vs-coords and empty-domain-bound (::test_the_problem_gate_finds_a_contradiction_and_clears_a_clean_spec). solver: trust_card on the harmonic field u = x + 2y, which yields a decision (::test_the_solver_gate_decides_on_a_field_it_can_see_through). dataset: run_gates accepts a real bundle, integrity passed (::test_the_dataset_gate_accepts_a_real_bundle). surrogate: run_surrogate_gates over the same bundle with residual and boundary gates (::test_the_surrogate_gate_judges_a_prediction_against_a_reference). inverse: a pin-fin identifiability study turned into fisher_rank and per-parameter check records (::test_the_inverse_gate_turns_identifiability_into_check_records). uncertainty: a conformal framework assessed and gated into uq.coverage (::test_the_uncertainty_gate_reads_a_measured_assessment). multiphysics: check(), order() and one wiring error (::test_the_multiphysics_gate_checks_the_wiring_before_the_run). twin: validate() answering inside and outside the calibrated envelope with r2 = 1.0 (::test_the_twin_gate_puts_an_operating_point_against_the_calibrated_envelope). deployment: a Darcy solver validated at quick level, which produces checks and a decision (::test_the_deployment_gate_validates_a_solver_against_its_problem)"
         }
       ],
       "remaining": [
-        "Exercised end to end here: the geometry gate (a STEP round trip of a 10x20x30 box, volume and bbox measured before and after), the problem gate (a preset is clean and a spec with dim=3 over two coordinates and an empty axis reports dim-vs-coords and empty-domain-bound) and the multiphysics gate (a wired system orders and checks, an unwired one reports the error). Not exercised here: mesh, solver, dataset, surrogate, inverse, uncertainty, twin and deployment, each of which has its own tests but has not been driven through this table in one pass",
-        "A single end-to-end pass that runs all eleven gates on one case is the missing piece for the second criterion; it is not claimed"
+        "Each stage is exercised on the cheapest real case that produces evidence, not on a production case: the mesh view reads the validation-lab example, the solver card a manufactured harmonic field, the inverse study a one-parameter pin fin. A harder case per stage would test the case, not the gate"
       ],
       "blockers": [],
       "next_actions": [],
@@ -790,11 +789,12 @@
         "The mapping from the program's five words (PASS/REJECT/INCOMPLETE/NOT RUN/ERROR) onto the four the library uses, with ERROR explicitly having no state of its own",
         "A test pinning the blocking rule: a critical check with passed=None keeps the case unvalidated and the reason names the check",
         "pinneapple_veriphysics.stages: numerical_verification / model_validation / application_acceptance as three entry points whose verdicts cannot be substituted one for another, returning StageVerdict in the library's vocabulary",
-        "stage_gates.STAGES: the four stages that were declared absent (geometry, inverse, multiphysics, twin) now name the gate that closes them, since phases 03/23/25/33 are complete; ungated() is empty"
+        "stage_gates.STAGES: the four stages that were declared absent (geometry, inverse, multiphysics, twin) now name the gate that closes them, since phases 03/23/25/33 are complete; ungated() is empty",
+        "tests/test_stage_gates_end_to_end.py: eleven stage gates exercised on real cases, with a test that fails when a stage in the table has no case"
       ],
       "tests": {
-        "executed": 22,
-        "passed": 22,
+        "executed": 12,
+        "passed": 12,
         "failed": 0,
         "skipped": 0
       }

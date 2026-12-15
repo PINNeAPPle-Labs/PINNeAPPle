@@ -10,7 +10,7 @@
 [![Physics check](https://github.com/PINNeAPPle-Labs/PINNeAPPle/actions/workflows/physics-check.yml/badge.svg)](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/physics_checks_in_ci.md)
 [![PyPI](https://img.shields.io/pypi/v/pinneapple.svg)](https://pypi.org/project/pinneapple/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23343062.svg)](https://doi.org/10.5281/zenodo.23343062)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 <img src="https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/main/docs/assets/readme/mosaic.jpg" width="100%" alt="Highlights: global weather forecast, OpenFOAM airliner and Ahmed body, physics ensembles, MeshGraphNet, LBM, qualitative preview, PINNs for electrodynamics and heat, design apps"/>
 </div>
@@ -478,6 +478,27 @@ If you use PINNeAPPle in your research, please cite it. [`CITATION.cff`](https:/
   doi          = {10.5281/zenodo.23343062}
 }
 ```
+
+## Licensing and third-party components
+
+PINNeAPPle Core is **Apache-2.0**. The full policy — including the dependency table, the copyleft decisions and the
+provenance rules — is in [`docs/licensing.md`](docs/licensing.md). The short version:
+
+- **No GPL/AGPL code is copied into this repository.** The idea is not copyrightable; the expression is.
+- **Gmsh** is a research-only extra. Its Python bindings load `libgmsh` in-process, so commercial deployments use a
+  separately installed executable through the out-of-process adapter (`PINNEAPPLE_GMSH_BACKEND=cli`), never the
+  bindings. See [`ADR-0001`](docs/adr/ADR-0001-gmsh-license-boundary.md).
+- **OpenFOAM and CalculiX** are separate executables invoked through files and subprocesses; no solver code is
+  linked into the product.
+- **Noether and AB-UPT** are research-only (`ENPL` / `CC-BY-NC-4.0`) and blocked in commercial mode.
+- **Execution and distribution are different questions.** GPL permits commercial execution; it constrains the
+  distribution of a combined program. The interim policy is in
+  [`docs/compliance/INTERIM_LICENSING_POLICY.md`](docs/compliance/INTERIM_LICENSING_POLICY.md), and the per-component
+  matrix is emitted in `docs/compliance/remediation.json`.
+- Every declared dependency has a recorded licence and every scientific implementation has a provenance record;
+  the SPDX 2.3 and CycloneDX 1.5 SBOMs are in [`docs/compliance/sbom/`](docs/compliance/sbom/).
+
+The compliance gate (`make compliance`) checks the records; the policy is not a legal opinion.
 
 ## Contributing and support
 

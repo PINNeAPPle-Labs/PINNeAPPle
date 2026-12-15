@@ -83,6 +83,11 @@ that is a different fact from "not installed here", and the record keeps the two
 second when it means the first. It is never assumed permissive — a core dependency in `unreadable` fails the gate so
 that the licence gets named by hand, and an extra stays named in the table instead of being filled in.
 
+At the 2026-12-15 record every declared dependency has a licence: 54 were read from PyPI release metadata (because
+no recording environment had them installed) and 4 from their upstream licence files
+(`fenics-dolfinx`, `fmpy`, `genesis-world`, `rerun-sdk`); `unobserved` is empty. Those entries carry a `source` field
+so a reader can tell release metadata from an installed observation.
+
 ### The declared dependencies and their licences
 
 <!-- dependency-licences:start -->
@@ -215,6 +220,36 @@ and two install but say nothing about their licence in their own metadata:
 `pip` resolves an extra as one unit, so the failed `fenics` extra took `mpi4py` down with it; installing `mpi4py` on
 its own worked, and it is in the table. `noether` and `fenics` are the only two extras that cannot be installed on
 this interpreter at all — the record says so rather than dropping them from the declaration.
+
+## Execution and distribution are different questions
+
+A licence that is awkward to redistribute may still permit commercial use. The compliance engine therefore evaluates
+the **operation**, not only the dependency:
+
+| operation | JAX-Fluids (GPL-3.0-only) | OpenFOAM / CalculiX (GPL) |
+|---|---|---|
+| research | allow | allow |
+| internal commercial use | allow | allow |
+| hosted SaaS | conditional | allow |
+| customer-managed installation | conditional | allow |
+| adapter via separate process | conditional | allow |
+| in-process distribution | block | block |
+| independent GPL container | conditional | conditional |
+| dataset generation / surrogate training | allow | allow |
+
+The matrix is in `scripts/compliance/policy.py` (`OPERATIONS`, `operation_decision`) and is emitted per component
+under `operations` in [`docs/compliance/remediation.json`](compliance/remediation.json). JAX-Fluids is the stricter
+case because the current bridge imports it in-process: it may run internally, but a commercial artifact must not
+contain that combined program. OpenFOAM and CalculiX are invoked as separate executables through files and
+subprocesses; the adapters remain usable commercially, while the binaries stay out of the default commercial image.
+Gmsh is research-only in-process and out-of-process in a commercial deployment
+([ADR-0001](adr/ADR-0001-gmsh-license-boundary.md)); Noether and AB-UPT remain research-only.
+
+The policy is recorded in [`docs/compliance/INTERIM_LICENSING_POLICY.md`](compliance/INTERIM_LICENSING_POLICY.md).
+It is an interim engineering position, not a legal opinion; the questions still open for counsel are in
+[`docs/compliance/LEGAL_REVIEW_QUEUE.md`](compliance/LEGAL_REVIEW_QUEUE.md). Generated simulation outputs, datasets,
+surrogates and digital twins are treated as independently licensable assets, provided they do not incorporate
+protected GPL-covered material.
 
 ## Dependencies accepted with a copyleft licence
 

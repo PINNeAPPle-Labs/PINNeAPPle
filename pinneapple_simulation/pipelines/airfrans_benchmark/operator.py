@@ -149,6 +149,29 @@ def source_vortex_velocity(points: torch.Tensor, first: torch.Tensor, second: to
     return (source * sigma[None, :, None]).sum(dim=1) + (vortex * gamma[None, :, None]).sum(dim=1)
 
 
+ENCODER_MODULES = ("embed", "encoder", "strength")
+TRUNK_MODULES = ("trunk", "head", "head_slope", "correction_scale")
+
+
+def component_parameter_counts(model: BoundaryOperator) -> dict[str, int]:
+    """The parameter count of each learned component of the operator, split as the methodology record needs it.
+
+    The submission schema wants an integer per component, and splitting only at record time would be a guess: the
+    encoder (embedding, transformer layers, strength head) and the correction trunk (MLP, field head, slope head,
+    and the correction scale) are counted here from the live model, and an unaccounted module is an error rather
+    than a silent contribution to the total."""
+    counts = {"boundary-encoder": 0, "correction-trunk": 0}
+    for name, tensor in model.named_parameters():
+        root = name.split(".")[0]
+        if root in ENCODER_MODULES:
+            counts["boundary-encoder"] += int(tensor.numel())
+        elif root in TRUNK_MODULES:
+            counts["correction-trunk"] += int(tensor.numel())
+        else:
+            raise ValueError(f"the boundary operator has an unaccounted parameter {name!r}")
+    return counts
+
+
 class BoundaryOperator(nn.Module):
     """Contour in, per-panel strengths out, and the field assembled by the two kernels.
 
@@ -450,6 +473,7 @@ def train_operator(store: str, train_ids: Sequence[str], val_ids: Sequence[str],
                 "targets": ["u/Uinf", "v/Uinf", "p/Uinf2"]}, weights)
     summary = {**spec.as_dict(), "architecture": OPERATOR_ARCHITECTURE, "device": device,
                "parameters": int(sum(p.numel() for p in model.parameters())),
+               "component_parameters": component_parameter_counts(model),
                "train_cases": len(train_ids), "validation_cases": len(val_ids),
                "final_val_mse": history[-1]["val"] if history else float("nan"), "history": history,
                "weights_sha256": hashlib.sha256(open(weights, "rb").read()).hexdigest(),

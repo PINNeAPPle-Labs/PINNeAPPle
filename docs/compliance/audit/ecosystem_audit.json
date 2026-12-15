@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.ecosystem_audit/1",
-  "generated_at": "2026-12-15T15:55:18+00:00",
+  "generated_at": "2026-12-15T16:53:38+00:00",
   "workspace": "pinneapple-labs",
   "repositories": [
     {
@@ -42,8 +42,8 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle.git",
       "branch": "main",
-      "commit": "fa88719e1",
-      "dirty_files": 2,
+      "commit": "7ebf953b9",
+      "dirty_files": 0,
       "licence": {
         "file": "LICENSE",
         "family": "Apache-2.0"
@@ -212,10 +212,8 @@
       },
       "restricted_reviewed": true,
       "problems": [],
-      "gaps": [
-        "2 uncommitted file(s)"
-      ],
-      "verdict": "gaps"
+      "gaps": [],
+      "verdict": "compliant"
     },
     {
       "name": "PINNeAPPle-Aerospace",
@@ -324,7 +322,7 @@
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-CFD.git",
       "branch": "main",
-      "commit": "d97e41f",
+      "commit": "860e103",
       "dirty_files": 0,
       "licence": {
         "file": "LICENSE",
@@ -1359,9 +1357,9 @@
       "category": "product",
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/pinneapple-studio.git",
-      "branch": "media/studio-demo-social",
-      "commit": "7e0b514",
-      "dirty_files": 7,
+      "branch": "main",
+      "commit": "ba6b947",
+      "dirty_files": 0,
       "licence": {
         "file": "LICENSE",
         "family": "Proprietary"
@@ -1371,14 +1369,17 @@
       ],
       "tooling": [
         "scripts/license_inventory.py",
+        "docs/compliance",
         "docs/dev/LICENCIAMENTO.md",
         "docs/dev/SBOM.json"
       ],
       "sboms": [
+        "docs/compliance/sbom/pinneapple-studio-0.1.0.cdx.json",
+        "docs/compliance/sbom/pinneapple-studio-0.1.0.spdx.json",
         "docs/dev/SBOM.json"
       ],
       "dependencies": {
-        "count": 36,
+        "count": 35,
         "names": [
           "Pillow",
           "PyJWT",
@@ -1391,7 +1392,6 @@
           "defusedxml",
           "ezdxf",
           "fastapi",
-          "gmsh",
           "google-cloud-storage",
           "httpx",
           "ifcopenshell",
@@ -1417,25 +1417,16 @@
           "torch",
           "uvicorn"
         ],
-        "restricted": [
-          {
-            "name": "gmsh",
-            "reason": "GPL-2.0-or-later"
-          }
-        ]
+        "restricted": []
       },
       "scan": {
         "scanned_files": 1642,
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "product declares restricted/copyleft components: gmsh (GPL-2.0-or-later)"
-      ],
-      "gaps": [
-        "7 uncommitted file(s)"
-      ],
-      "verdict": "high-risk"
+      "problems": [],
+      "gaps": [],
+      "verdict": "compliant"
     },
     {
       "name": "pinnfactory",
@@ -1770,16 +1761,25 @@
       "category": "product",
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/veriphysics.git",
-      "branch": "fix/stripe-config-before-sdk",
-      "commit": "32cf981",
+      "branch": "main",
+      "commit": "3dde346",
       "dirty_files": 0,
       "licence": {
-        "file": "",
-        "family": "none"
+        "file": "LICENSE",
+        "family": "Proprietary"
       },
-      "notices": [],
-      "tooling": [],
-      "sboms": [],
+      "notices": [
+        "THIRD_PARTY_NOTICES.md"
+      ],
+      "tooling": [
+        "docs/compliance",
+        "docs/COMPLIANCE.md",
+        "docs/LICENSE_PROVENANCE_GATE.md"
+      ],
+      "sboms": [
+        "docs/compliance/sbom/veriphysics-0.1.0.cdx.json",
+        "docs/compliance/sbom/veriphysics-0.1.0.spdx.json"
+      ],
       "dependencies": {
         "count": 12,
         "names": [
@@ -1799,19 +1799,13 @@
         "restricted": []
       },
       "scan": {
-        "scanned_files": 46,
+        "scanned_files": 49,
         "header_hits": [],
         "source": "header scan"
       },
-      "problems": [
-        "no licence file at the repository root"
-      ],
-      "gaps": [
-        "no NOTICE / THIRD_PARTY_NOTICES",
-        "no licence/compliance tooling",
-        "no committed SBOM"
-      ],
-      "verdict": "high-risk"
+      "problems": [],
+      "gaps": [],
+      "verdict": "compliant"
     },
     {
       "name": "wt-compliance-core",
@@ -1819,9 +1813,9 @@
       "category": "core",
       "tracked": true,
       "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle.git",
-      "branch": "chore/compliance-followups",
-      "commit": "6577a9855",
-      "dirty_files": 16,
+      "branch": "chore/interim-licensing",
+      "commit": "6050fef3f",
+      "dirty_files": 14,
       "licence": {
         "file": "LICENSE",
         "family": "Apache-2.0"
@@ -1993,7 +1987,7 @@
       "restricted_reviewed": true,
       "problems": [],
       "gaps": [
-        "16 uncommitted file(s)"
+        "14 uncommitted file(s)"
       ],
       "verdict": "gaps"
     },
@@ -2131,7 +2125,7 @@
       "path": "PINNeAPPle/saas",
       "category": "saas",
       "tracked": false,
-      "remote": "",
+      "remote": "https://github.com/PINNeAPPle-Labs/PINNeAPPle-saas-products.git",
       "branch": "main",
       "commit": "f2e45ae",
       "dirty_files": 0,
@@ -2183,9 +2177,8 @@
   "summary": {
     "repositories": 42,
     "by_verdict": {
-      "gaps": 38,
-      "high-risk": 2,
-      "compliant": 2
+      "gaps": 37,
+      "compliant": 5
     },
     "by_category": {
       "product": 15,
@@ -2196,16 +2189,10 @@
       "tools": 3,
       "saas": 1
     },
-    "no_licence": [
-      "veriphysics"
-    ],
-    "high_risk": [
-      "pinneapple-studio",
-      "veriphysics"
-    ],
+    "no_licence": [],
+    "high_risk": [],
     "gaps": [
       "FURIO",
-      "PINNeAPPle",
       "PINNeAPPle-Aerospace",
       "PINNeAPPle-Automotive",
       "PINNeAPPle-Benchmark",
@@ -2244,6 +2231,9 @@
       "PINNeAPPle/saas"
     ],
     "compliant": [
+      "PINNeAPPle",
+      "pinneapple-studio",
+      "veriphysics",
       "wt-compliance-vp",
       "wt-compliance-studio"
     ],
@@ -2251,6 +2241,7 @@
       "PINNeAPPle",
       "PINNeAPPle-CFD",
       "pinneapple-studio",
+      "veriphysics",
       "wt-compliance-core",
       "wt-compliance-vp",
       "wt-compliance-studio",
@@ -2261,6 +2252,7 @@
       "PINNeAPPle-CFD",
       "pinneapple-studio",
       "pp-aiphysics",
+      "veriphysics",
       "wt-compliance-core",
       "wt-compliance-vp",
       "wt-compliance-studio",

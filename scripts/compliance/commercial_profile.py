@@ -273,6 +273,11 @@ def build(profile: dict[str, Any], root: Path = ROOT, python: str | None = None)
     blocked_components = [c["id"] for c in profile.get("components", []) if c.get("commercial") == "blocked"]
     conditional_components = [c["id"] for c in profile.get("components", []) if c.get("commercial") == "conditional"]
     interfaces = solver_interfaces(root)
+    operations = {
+        c["id"]: {op: policy.operation_decision(c.get("licence", ""), op, component=c["id"]).decision
+                  for op in policy.OPERATIONS}
+        for c in profile.get("components", [])
+    }
 
     actions = [
         {"phase": "F3", "action": "Isolate Noether and AB-UPT weights",
@@ -319,6 +324,7 @@ def build(profile: dict[str, Any], root: Path = ROOT, python: str | None = None)
                       "violations": imports},
         "runtime_probe": probe,
         "extras": extras,
+        "operations": operations,
         "solver_interfaces": interfaces,
         "remediation_actions": actions,
         "problems": problems,

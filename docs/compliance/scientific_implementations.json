@@ -214,8 +214,8 @@
       "path": "pinneapple_simulation/external_solvers/backends.py",
       "source_project": "SU2",
       "source_url": "https://github.com/su2code/SU2",
-      "source_commit": "",
-      "commit_note": "separate executable; ledger records commit as 'see docs (license verified 2026-10-12)'; not distributed",
+      "source_commit": "7048fd35f56d4bf52e586429d6746a36a10255f8",
+      "commit_note": "upstream SU2 v8.6.0 source tag recorded 2026-12-15; the user-installed executable version is read at runtime; no binary is distributed",
       "licence": "LGPL-2.1-only",
       "copyright": "SU2 contributors",
       "attribution": "docs/dev/rea_harvest/ledger.json (SU2, clean_room); backend LICENCE requirement",
@@ -257,8 +257,8 @@
       "path": "pinneapple_simulation/external_solvers/backends.py",
       "source_project": "MOOSE",
       "source_url": "https://github.com/idaholab/moose",
-      "source_commit": "",
-      "commit_note": "ledger records commit as 'see docs (license verified 2026-10-12)'; separate executable, not distributed",
+      "source_commit": "0c645f7e11463143b11a7ac3547be883aebc1174",
+      "commit_note": "upstream MOOSE 2026-09-25 release tag recorded 2026-12-15; the user-installed executable version is read at runtime; no binary is distributed",
       "licence": "LGPL-2.1-only",
       "copyright": "Idaho National Laboratory and MOOSE contributors",
       "attribution": "docs/dev/rea_harvest/ledger.json (MOOSE, clean_room); backend LICENCE requirement",
@@ -280,7 +280,12 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Separate executable invoked as a child process.",
-      "artifact_source": "separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed"
+      "artifact_source": "separate user-installed mbdyn executable; the version is read at runtime and no binary is distributed",
+      "provenance_record": {
+        "kind": "upstream",
+        "reference": "https://www.mbdyn.org",
+        "version_note": "user-installed mbdyn executable; the backend reads the version at runtime and no binary is distributed"
+      }
     },
     {
       "name": "Ansys Fluent backend",
@@ -295,7 +300,12 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Proprietary, licence-gated at runtime; the user must hold an Ansys licence.",
-      "artifact_source": "licensed vendor installation; the backend refuses without a live licence and nothing is distributed"
+      "artifact_source": "licensed vendor installation; the backend refuses without a live licence and nothing is distributed",
+      "provenance_record": {
+        "kind": "vendor-license",
+        "reference": "https://www.ansys.com/products/fluids/ansys-fluent",
+        "version_note": "licensed vendor installation; the backend refuses without a live Ansys licence and nothing is distributed"
+      }
     },
     {
       "name": "MATLAB backend",
@@ -310,7 +320,12 @@
       "usage": "separate-process",
       "requires_notice": false,
       "notes": "Proprietary, licence-gated; the user must hold a MATLAB licence.",
-      "artifact_source": "licensed vendor installation; the launcher checks the licence and nothing is distributed"
+      "artifact_source": "licensed vendor installation; the launcher checks the licence and nothing is distributed",
+      "provenance_record": {
+        "kind": "vendor-license",
+        "reference": "https://www.mathworks.com/products/matlab.html",
+        "version_note": "licensed vendor installation; the launcher checks the MATLAB licence and nothing is distributed"
+      }
     },
     {
       "name": "UsdPhysics schema export",

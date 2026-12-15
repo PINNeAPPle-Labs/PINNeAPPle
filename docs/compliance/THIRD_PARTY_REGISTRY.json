@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.third_party_registry/1",
-  "generated_at": "2026-12-15T15:52:08+00:00",
+  "generated_at": "2026-12-15T16:52:43+00:00",
   "policy": "docs/compliance/POLICY.md",
   "summary": {
     "entries": 185,
@@ -15,9 +15,9 @@
       "transitive-dependency": 1
     },
     "by_commercial": {
-      "allowed": 138,
-      "conditional": 17,
-      "blocked": 30
+      "allowed": 141,
+      "conditional": 18,
+      "blocked": 26
     }
   },
   "entries": [
@@ -347,35 +347,38 @@
     {
       "kind": "dependency",
       "name": "fenics-dolfinx",
-      "version": "",
+      "version": "0.10.0",
       "extras": [
         "fenics"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "LGPL-3.0-or-later",
+      "state": "observed",
+      "category": "weak-copyleft",
+      "commercial": "conditional",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "keep the library unmodified and replaceable",
+        "provide the library's licence text",
+        "allow the recipient to relink/replace the library"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
       "name": "fmpy",
-      "version": "",
+      "version": "0.3.32",
       "extras": [
         "all",
         "fmi"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "BSD-2-Clause",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -397,19 +400,20 @@
     {
       "kind": "dependency",
       "name": "genesis-world",
-      "version": "",
+      "version": "1.6.0",
       "extras": [
         "all",
         "genesis"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -1406,18 +1410,19 @@
     {
       "kind": "dependency",
       "name": "rerun-sdk",
-      "version": "",
+      "version": "0.46.1",
       "extras": [
         "viz3d"
       ],
-      "licence": "unknown",
-      "state": "unobserved",
-      "category": "unknown",
-      "commercial": "blocked",
+      "licence": "Apache-2.0 OR MIT",
+      "state": "observed",
+      "category": "permissive",
+      "commercial": "allowed",
       "obligations": [
-        "keep blocked until the licence is read and classified by hand"
+        "retain copyright notice and licence text",
+        "ship NOTICE for substantial portions"
       ],
-      "provenance": "no recording environment has read it"
+      "provenance": "installed metadata (PEP 639 / trove classifier)"
     },
     {
       "kind": "dependency",
@@ -2327,10 +2332,10 @@
     {
       "kind": "implementation",
       "name": "SU2 external solver backend",
-      "version": "",
+      "version": "7048fd35f56d4bf52e586429d6746a36a10255f8",
       "extras": [],
       "licence": "LGPL-2.1-only",
-      "state": "documented",
+      "state": "verified",
       "category": "weak-copyleft",
       "commercial": "conditional",
       "obligations": [
@@ -2342,7 +2347,7 @@
         "path": "pinneapple_simulation/external_solvers/backends.py",
         "source_project": "SU2",
         "source_url": "https://github.com/su2code/SU2",
-        "source_commit": "",
+        "source_commit": "7048fd35f56d4bf52e586429d6746a36a10255f8",
         "attribution": "docs/dev/rea_harvest/ledger.json (SU2, clean_room); backend LICENCE requirement"
       }
     },
@@ -2392,10 +2397,10 @@
     {
       "kind": "implementation",
       "name": "MOOSE external solver backend",
-      "version": "",
+      "version": "0c645f7e11463143b11a7ac3547be883aebc1174",
       "extras": [],
       "licence": "LGPL-2.1-only",
-      "state": "documented",
+      "state": "verified",
       "category": "weak-copyleft",
       "commercial": "conditional",
       "obligations": [
@@ -2407,7 +2412,7 @@
         "path": "pinneapple_simulation/external_solvers/backends.py",
         "source_project": "MOOSE",
         "source_url": "https://github.com/idaholab/moose",
-        "source_commit": "",
+        "source_commit": "0c645f7e11463143b11a7ac3547be883aebc1174",
         "attribution": "docs/dev/rea_harvest/ledger.json (MOOSE, clean_room); backend LICENCE requirement"
       }
     },
@@ -2417,7 +2422,7 @@
       "version": "",
       "extras": [],
       "licence": "GPL-2.0-or-later",
-      "state": "documented",
+      "state": "verified",
       "category": "strong-copyleft",
       "commercial": "conditional",
       "obligations": [
@@ -2438,7 +2443,7 @@
       "version": "",
       "extras": [],
       "licence": "LicenseRef-Commercial",
-      "state": "documented",
+      "state": "verified",
       "category": "proprietary",
       "commercial": "blocked",
       "obligations": [
@@ -2459,7 +2464,7 @@
       "version": "",
       "extras": [],
       "licence": "LicenseRef-Commercial",
-      "state": "documented",
+      "state": "verified",
       "category": "proprietary",
       "commercial": "blocked",
       "obligations": [

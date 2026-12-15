@@ -134,9 +134,19 @@ def _curated_records() -> list[dict[str, Any]]:
             missing.append("artifact_sha256")
         if artifact and not rec.get("artifact_source"):
             missing.append("artifact_source")
+        record = rec.get("provenance_record") or {}
+        upstream_record = (record.get("kind") in ("upstream", "vendor-license")
+                           and bool(record.get("reference")) and bool(record.get("version_note")))
+        rec["provenance_kind"] = (
+            "source-commit" if _HASH.match(commit) else
+            "artifact-hash" if (_ARTIFACT_HASH.match(artifact) and rec.get("artifact_source")) else
+            "upstream-record" if upstream_record else
+            "note" if rec.get("commit_note") else
+            "none"
+        )
         rec["provenance_status"] = (
             "missing-fields" if missing else
-            "verified" if (_HASH.match(commit) or (_ARTIFACT_HASH.match(artifact) and rec.get("artifact_source"))) else
+            "verified" if rec["provenance_kind"] in ("source-commit", "artifact-hash", "upstream-record") else
             "documented" if rec.get("commit_note") else
             "unverified"
         )

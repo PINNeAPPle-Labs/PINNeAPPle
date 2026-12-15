@@ -5,7 +5,7 @@ component from outside this repository, its licence, where its provenance is rec
 the commercial profile (`docs/compliance/POLICY.md`).
 
 - entries: **185** — adapted-code: 4, dataset: 19, dependency: 108, external-executable: 4, implementation: 26, model: 22, model-weights: 1, transitive-dependency: 1
-- commercial verdicts: allowed: 138, blocked: 30, conditional: 17
+- commercial verdicts: allowed: 141, blocked: 26, conditional: 18
 
 ## What may not ship in a commercial artifact
 
@@ -21,16 +21,12 @@ the commercial profile (`docs/compliance/POLICY.md`).
 | dataset | `research-data-and-models` | LicenseRef-NonCommercial | profile | **blocked** |
 | dependency | `catboost` | Apache License, Version 2.0 | observed | **blocked** |
 | dependency | `emmiai-noether` | LicenseRef-ENPL | observed | **blocked** |
-| dependency | `fenics-dolfinx` | unknown | unobserved | **blocked** |
-| dependency | `fmpy` | unknown | unobserved | **blocked** |
-| dependency | `genesis-world` | unknown | unobserved | **blocked** |
-| dependency | `rerun-sdk` | unknown | unobserved | **blocked** |
 | dependency | `trame` | Apache License 2.0 | observed | **blocked** |
 | external-executable | `ansys-fluent` | LicenseRef-Commercial | profile | **blocked** |
 | external-executable | `matlab` | LicenseRef-Commercial | profile | **blocked** |
 | implementation | `AB-UPT pretrained weights` | CC-BY-NC-4.0 | verified | **blocked** |
-| implementation | `Ansys Fluent backend` | LicenseRef-Commercial | documented | **blocked** |
-| implementation | `MATLAB backend` | LicenseRef-Commercial | documented | **blocked** |
+| implementation | `Ansys Fluent backend` | LicenseRef-Commercial | verified | **blocked** |
+| implementation | `MATLAB backend` | LicenseRef-Commercial | verified | **blocked** |
 | implementation | `Noether model bridge` | LicenseRef-ENPL | verified | **blocked** |
 | implementation | `Noether trainer` | LicenseRef-ENPL | verified | **blocked** |
 | model | `AB-UPT` | CC-BY-NC-4.0 (weights); Noether framework ENPL (non-production) | catalogued | **blocked** |
@@ -42,6 +38,7 @@ the commercial profile (`docs/compliance/POLICY.md`).
 | model | `PINTO (Kovasznay flow)` | other (source repo unlicensed) | catalogued | **blocked** |
 | model-weights | `ab-upt-weights` | CC-BY-NC-4.0 | profile | **blocked** |
 | dependency | `asyncua` | GNU Lesser General Public License v3 or later | observed | **conditional** |
+| dependency | `fenics-dolfinx` | LGPL-3.0-or-later | observed | **conditional** |
 | dependency | `gmsh` | GNU General Public License v2 or later (GPLv2+) | observed | **conditional** |
 | dependency | `jaxfluids` | GNU General Public License v3 (GPLv3) | observed | **conditional** |
 | dependency | `psycopg` | LGPL-3.0-only | observed | **conditional** |
@@ -53,10 +50,10 @@ the commercial profile (`docs/compliance/POLICY.md`).
 | implementation | `FEniCSx / dolfinx backend` | LGPL-3.0-only | verified | **conditional** |
 | implementation | `Gmsh mesher bindings` | GPL-2.0-or-later | verified | **conditional** |
 | implementation | `JAX-Fluids solver bridge` | GPL-3.0-only | verified | **conditional** |
-| implementation | `MBDyn external solver backend` | GPL-2.0-or-later | documented | **conditional** |
-| implementation | `MOOSE external solver backend` | LGPL-2.1-only | documented | **conditional** |
+| implementation | `MBDyn external solver backend` | GPL-2.0-or-later | verified | **conditional** |
+| implementation | `MOOSE external solver backend` | LGPL-2.1-only | verified | **conditional** |
 | implementation | `OpenFOAM external solver backend` | GPL-3.0-only | verified | **conditional** |
-| implementation | `SU2 external solver backend` | LGPL-2.1-only | documented | **conditional** |
+| implementation | `SU2 external solver backend` | LGPL-2.1-only | verified | **conditional** |
 | transitive-dependency | `opencascade-occt` | LGPL-2.1-or-later | profile | **conditional** |
 
 The full machine-readable record, including the allowed components and their obligations, is

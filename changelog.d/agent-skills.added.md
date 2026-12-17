@@ -1,0 +1,1 @@
+- Add 500 reusable PINNeAPPle Agent Skills covering Physics AI workflows, CFD/CAE, model architectures, LPM campaigns and design-space workflows, data, engineering domains, UQ, VeriPhysics, digital twins and deployment, with a searchable catalog, full, category-based and selective Codex and Claude Code project installation and metadata/reference regression checks.

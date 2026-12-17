@@ -12,7 +12,7 @@ from .schema import Campaign, CampaignValidationError
 
 __all__ = [
     "Campaign", "CampaignValidationError", "architectures", "families", "family",
-    "problem", "case", "generate_dataset", "fit", "train", "benchmark", "load", "card", "predict", "campaign",
+    "problem", "case", "solver_adapter", "solver_templates", "devices", "generate_dataset", "fit", "train", "benchmark", "load", "card", "predict", "campaign",
 ]
 
 
@@ -57,7 +57,7 @@ def problem(name, **contract):
     return CustomProblem(name, **contract)
 
 
-def case(spec=None, *, points, normals, query=None, target=None, geometry=None, operating=None, geometry_id=None):
+def case(spec=None, *, points, normals, query=None, target=None, geometry=None, operating=None, geometry_id=None, provenance=None):
     """Supply physical-unit case data or inference inputs; use the same geometry_id for the same body.
 
     Pass the requested spec unchanged inside a simulator callback, or supply geometry, operating and
@@ -71,7 +71,49 @@ def case(spec=None, *, points, normals, query=None, target=None, geometry=None, 
         spec = DesignSpec(dict(geometry or {}), dict(operating or {}), geometry_id)
     elif not isinstance(spec, DesignSpec) or any(x is not None for x in (geometry, operating, geometry_id)):
         raise ValueError("Pass a DesignSpec or its geometry/operating/geometry_id components")
-    return CaseData(spec, points, normals, query, target)
+    return CaseData(spec, points, normals, query, target, provenance)
+
+
+def solver_templates():
+    """List the native solver adapter templates (geometry and BC parameter names)."""
+    from pinneapple_neural.lpm_case.adapter import templates
+
+    return templates()
+
+
+def solver_adapter(backend, *, problem, **options):
+    """Build a simulator callback for a CustomProblem, using native case/mesh/solver stages."""
+    if backend != "openfoam":
+        raise ValueError("Currently only the openfoam solver adapter is implemented")
+    from pinneapple_neural.lpm_case.adapter import OpenFOAMAdapter
+
+    return OpenFOAMAdapter(problem=problem, **options)
+
+
+def devices():
+    """List PyTorch training devices. OpenFOAM GPU execution is configured separately."""
+    import torch
+
+    return {"cpu": True, "cuda": torch.cuda.is_available(),
+            "cuda_devices": [torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
+            "mps": torch.backends.mps.is_available()}
+
+
+def _training_device(value, backbone):
+    import torch
+
+    if value is None or value == "auto":
+        return ("cuda" if torch.cuda.is_available() else "mps"
+                if backbone in ("mlp", "attention") and torch.backends.mps.is_available() else "cpu")
+    device = torch.device(value)
+    if device.type == "cuda" and (not torch.cuda.is_available() or
+                                  (device.index is not None and device.index >= torch.cuda.device_count())):
+        raise RuntimeError(f"Requested training device {device} is unavailable")
+    if device.type == "mps" and not torch.backends.mps.is_available():
+        raise RuntimeError("Requested MPS training device is unavailable")
+    if device.type not in ("cpu", "cuda", "mps"):
+        raise ValueError(f"Unsupported LPM training device: {device}")
+    return str(device)
 
 
 def generate_dataset(name, out_dir, **options):
@@ -113,6 +155,9 @@ def fit(name=None, *, dataset=None, out_dir, architecture="attention", n_geometr
         raise ImportError(f"{backbone} requires a compatible optional PhysicsNeMo installation")
     if not isinstance(epochs, int) or isinstance(epochs, bool) or epochs < 1:
         raise ValueError("epochs must be a positive integer")
+    training["device"] = _training_device(training.get("device"), backbone)
+    if custom and hasattr(simulate, "validate_architecture"):
+        simulate.validate_architecture(backbone)
     out = Path(out_dir)
     if dataset is None:
         if min(n_geometries, conditions_per_geometry) < 1:

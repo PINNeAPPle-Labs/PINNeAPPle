@@ -197,7 +197,7 @@ def dims_unit(dims: str) -> str | None:
     return (".".join(num) or "1") + ("/" + ".".join(den) if den else "")
 
 
-def read_boundary_values(b: bytes, mesh: Mesh, width: int) -> np.ndarray | None:
+def read_boundary_values(b: bytes, mesh: Mesh, width: int, *, strict: bool = False) -> np.ndarray | None:
     """Value on every boundary face (NaN for empty patches), from the boundaryField of a field file: the written
     'value' (uniform or a list), zero for noSlip, the owner-cell value where nothing is written (zeroGradient)."""
     t = _text(b)
@@ -219,7 +219,7 @@ def read_boundary_values(b: bytes, mesh: Mesh, width: int) -> np.ndarray | None:
         m = re.compile(r'(?:^|\s)"?' + re.escape(pt["name"]) + r'"?\s*\{', re.M).search(t, pos)
         own = mesh.cell_data_tmp[p.owner[p.n_internal + a: p.n_internal + a + n]] if hasattr(mesh, "cell_data_tmp") else None
         if not m:
-            if own is not None:
+            if own is not None and not strict:
                 out[a:a + n] = own.reshape(n, width)
             continue
         # the patch block (braces nest only for coded entries; take up to the matching brace)
@@ -247,9 +247,9 @@ def read_boundary_values(b: bytes, mesh: Mesh, width: int) -> np.ndarray | None:
                 if len(arr) == n:
                     out[a:a + n] = arr
             except Exception:                                         # unreadable list: fall back to the cell value
-                if own is not None:
+                if own is not None and not strict:
                     out[a:a + n] = own.reshape(n, width)
-        elif own is not None:                                        # zeroGradient & co: face value = cell value
+        elif own is not None and (not strict or typ == "zeroGradient"):                                        # zeroGradient & co: face value = cell value
             out[a:a + n] = own.reshape(n, width)
     return out
 

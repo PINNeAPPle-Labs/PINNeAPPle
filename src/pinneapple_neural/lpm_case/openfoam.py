@@ -31,6 +31,7 @@ volume do cask do Homebrew) e a mesma forma de chamar (``source <root>/etc/bashr
 from __future__ import annotations
 
 import re
+import shlex
 import shutil
 import subprocess
 import time
@@ -103,19 +104,20 @@ def openfoam_available() -> bool:
 
 def solver_command(root: Path) -> str:
     """O prefixo de shell que carrega o ambiente do OpenFOAM antes de qualquer comando."""
-    return f"source {root / 'etc' / 'bashrc'} > /dev/null 2>&1"
+    return f"source {shlex.quote(str(root / 'etc' / 'bashrc'))} > /dev/null 2>&1"
 
 
-def _run(command: list[str], cwd: Path, *, timeout: float = 3600.0) -> dict[str, Any]:
+def _run(command: list[str], cwd: Path, *, timeout: float = 3600.0, bashrc: Path | None = None) -> dict[str, Any]:
     """Roda um comando do OpenFOAM no diretório do caso e devolve código, saída e tempo — sem levantar por si.
 
     Um ``checkMesh`` que reprova não é uma exceção: é um resultado que o relatório precisa mostrar.
     """
-    root = openfoam_root()
+    root = openfoam_root() if bashrc is None else None
     started = time.monotonic()
-    if root is None:
+    if root is None and bashrc is None:
         raise RuntimeError("OpenFOAM não encontrado: defina FOAM_INST ou instale o cask (brew install gerlero/openfoam)")
-    line = f"{solver_command(root)} && " + " ".join(command)
+    prefix = solver_command(root) if bashrc is None else f"source {shlex.quote(str(bashrc))} > /dev/null 2>&1"
+    line = prefix + " && " + shlex.join(command)
     try:
         process = subprocess.run(["bash", "-lc", line], cwd=str(cwd), capture_output=True, text=True,
                                  timeout=timeout)
@@ -706,7 +708,7 @@ def _fv_schemes(solver: str, *, turbulence: str = "laminar") -> str:
     return _header("dictionary", "fvSchemes", "system") + "\n".join(rows)
 
 
-def _fv_solution(solver: str, *, pressure_reference: bool = False, turbulence: str = "laminar") -> str:
+def _fv_solution(solver: str, *, pressure_reference: bool = False, turbulence: str = "laminar", gpu: bool = False) -> str:
     if solver == "laplacianFoam":
         body = ["solvers", "{", "    T", "    {", "        solver          PCG;",
                 "        preconditioner  DIC;", "        tolerance       1e-12;", "        relTol          0;",
@@ -726,6 +728,14 @@ def _fv_solution(solver: str, *, pressure_reference: bool = False, turbulence: s
             equations.append(f'        "(k|{TURBULENCE_MODELS[turbulence]["extra"]})"      0.7;')
         body += ["}", "", "relaxationFactors", "{", "    equations", "    {", *equations, "    }",
                  "    fields", "    {", "        p               0.7;", "    }", "}", ""]
+    if gpu:
+        # OpenCFD recommends GAMG with the offload-compatible two-stage smoother.
+        body = [line.replace("solver          PCG;", "solver          GAMG;")
+                .replace("solver          smoothSolver;", "solver          GAMG;")
+                .replace("preconditioner  DIC;", "smoother        twoStageGaussSeidel;")
+                .replace("smoother        GaussSeidel;", "smoother        twoStageGaussSeidel;")
+                .replace("smoother        symGaussSeidel;", "smoother        twoStageGaussSeidel;")
+                for line in body]
     return _header("dictionary", "fvSolution", "system") + "\n".join(body)
 
 
@@ -793,7 +803,7 @@ def write_case(case: CaseDefinition, mesh: Mesh, directory: str | Path, *, solve
                thickness_m: float | None = None, end_time: float | None = None, delta_t: float | None = None,
                write_interval: float | None = None, initial_temperature_k: float | None = None,
                p_ref_pa: float = 0.0, turbulence: str = "laminar", turbulence_intensity: float = 0.05,
-               turbulence_length_m: float | None = None) -> dict[str, Any]:
+               turbulence_length_m: float | None = None, gpu: bool = False) -> dict[str, Any]:
     """Escreve o caso completo — polyMesh, dicionários e campos — e devolve o relatório do que foi escrito.
 
     ``end_time``/``delta_t`` em passos: por padrão, 500 iterações de 1 para o ``simpleFoam`` (regime permanente
@@ -898,7 +908,7 @@ def write_case(case: CaseDefinition, mesh: Mesh, directory: str | Path, *, solve
         encoding="utf-8")
     (directory / "system" / "fvSchemes").write_text(_fv_schemes(solver, turbulence=turbulence), encoding="utf-8")
     (directory / "system" / "fvSolution").write_text(
-        _fv_solution(solver, pressure_reference=bool(pressure) and not fixed_pressure, turbulence=turbulence),
+        _fv_solution(solver, pressure_reference=bool(pressure) and not fixed_pressure, turbulence=turbulence, gpu=gpu),
         encoding="utf-8")
     (directory / "constant" / "transportProperties").write_text(_transport_properties(solver, case), encoding="utf-8")
     split: dict[str, Any] | None = None
@@ -1229,7 +1239,7 @@ def _conjugate_control_dict(solver: str, *, end_time: float, delta_t: float, wri
 
 # ----------------------------------------------------------------------------------------------- execução
 def run(directory: str | Path, *, solver: str = "", timeout: float = 3600.0, check: bool = True,
-        regions: Any = None) -> dict[str, Any]:
+        regions: Any = None, bashrc: Path | None = None) -> dict[str, Any]:
     """Roda ``checkMesh`` e o solver no diretório do caso; devolve os dois relatórios e o log do solver.
 
     ``checkMesh`` não é opcional por padrão: é o que separa "o solver rodou" de "o solver resolveu a malha que eu
@@ -1238,6 +1248,7 @@ def run(directory: str | Path, *, solver: str = "", timeout: float = 3600.0, che
     directory = Path(directory)
     wanted = solver or _declared_solver(directory)
     reports: dict[str, Any] = {"directory": str(directory), "solver": wanted}
+    runtime = {"bashrc": bashrc} if bashrc is not None else {}
     if check and regions:
         # o checkMesh de uma região não roda num caso multirregião: o patch mapeado procura a malha da outra
         # região, que o checkMesh não carrega. Quem verifica é o próprio solver, no arranque de cada região
@@ -1250,7 +1261,7 @@ def run(directory: str | Path, *, solver: str = "", timeout: float = 3600.0, che
                     if checked else [["checkMesh", "-allGeometry", "-allTopology"]])
         verdicts: list[str] = []
         for command in commands:
-            mesh_report = _run(command, directory, timeout=timeout)
+            mesh_report = _run(command, directory, timeout=timeout, **runtime)
             label = command[2] if len(command) > 3 else "malha"
             (directory / f"log.checkMesh.{label}").write_text(mesh_report["output"], encoding="utf-8")
             output = mesh_report.pop("output")
@@ -1265,7 +1276,7 @@ def run(directory: str | Path, *, solver: str = "", timeout: float = 3600.0, che
                 raise RuntimeError(f"checkMesh reprovou a malha escrita em {directory} (veja log.checkMesh.{label}): "
                                    f"{mesh_report['verdict']}; {', '.join(mesh_report['improvised']) or 'sem detalhe'}")
         reports["check_mesh_verdict"] = "ok" if all(verdict == "ok" for verdict in verdicts) else verdicts
-    solve_report = _run([wanted], directory, timeout=timeout)
+    solve_report = _run([wanted], directory, timeout=timeout, **runtime)
     (directory / f"log.{wanted}").write_text(solve_report["output"], encoding="utf-8")
     output = solve_report.pop("output")
     reports["solver_report"] = solve_report

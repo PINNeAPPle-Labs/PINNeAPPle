@@ -117,6 +117,8 @@ def _write_design(family: Any, spec: Any, designs_dir: Path, radii: tuple[float,
               "n_points": int(design.points.shape[0]), "n_query_points": int(design.query.shape[0]),
               "n_fields": int(design.target.shape[1]),
               "design_gate": gate.get("metrics") or {}}
+    if design.provenance is not None:
+        record["provenance"] = json.loads(json.dumps(design.provenance, allow_nan=False))
     if gate.get("notes"):
         # o que o portão viu e não recusou: uma nuvem que é uma curva, normais nulas, pontos repetidos na costura. Vai
         # escrito porque um dataset cujo defeito conhecido está no manifesto é diferente de um que esconde o defeito

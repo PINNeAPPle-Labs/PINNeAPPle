@@ -11,7 +11,7 @@ the ensemble spread, the calibrated confidence, and the out-of-distribution repo
 the panels read.
 
 The registry of design spaces lives in :mod:`pinneapple_neural.lpm_pipeline`, which re-exports this module, so the
-import back happens inside :func:`_family`.
+import back happens inside :func:`train`.
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ import numpy as np
 import torch
 
 from .._licencas import bloco_de_publicacao
-from ..lpm import Design, LargePhysicsModel, fit
+from ..lpm import Design, LargePhysicsModel, canonical_backbone, fit
 from .card import _commit as current_commit
 from .card import dataset_id
 from .dataset import _progress, _solver_versions, load_dataset
@@ -168,6 +168,8 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         attn_heads=int(config["attn_heads"]), attn_layers=int(config["attn_layers"]),
         # um ``model.pt`` anterior a esta versão não registra a representação, e a dele era a DeepSets
         encoder=str(config.get("encoder", "deepsets")),
+        smart_latent_tokens=int(config.get("smart_latent_tokens", 64)),
+        smart_sample_points=int(config.get("smart_sample_points", 128)),
     )
     state = payload["state_dict"]
     if "train_codes" in state:
@@ -175,9 +177,10 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         # sized from the checkpoint before the state is copied into it
         model.train_codes = state["train_codes"].clone()
     _adopt_buffer_shapes(model, state)
-    model.load_state_dict(_complete_state(model, state))
-    model = model.to(torch.device(device) if device is not None else torch.device(
-        "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))
+    model.load_state_dict(_complete_state(model, state) if model.backbone in ("mlp", "attention") else state)
+    default_device = ("cuda" if torch.cuda.is_available() else "cpu") if model.backbone not in ("mlp", "attention") else (
+        "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
+    model = model.to(torch.device(device or default_device))
     model.eval()
     return model
 
@@ -190,6 +193,8 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
     before any error is computed, so a reported number can be compared with the reference's own units.
     """
     scales = torch.tensor(family.scales, dtype=torch.float32)
+    field_error = torch.zeros(len(scales), dtype=torch.float64)
+    field_normal = torch.zeros_like(field_error)
     rows, squared_error, squared_normal, base_error, base_normal = [], 0.0, 0.0, 0.0, 0.0
     pares: list[tuple[float, float]] = []
     spreads: list[float] = []
@@ -212,6 +217,8 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
         norm = float(torch.linalg.vector_norm(target))
         squared_error += error ** 2
         squared_normal += norm ** 2
+        field_error += (pred.double() - target.double()).square().sum(dim=0)
+        field_normal += target.double().square().sum(dim=0)
         pares.append((error, norm))
         if envelope is not None:
             dentro = bool(((design.params >= envelope[0]) & (design.params <= envelope[1])).all())
@@ -245,6 +252,8 @@ def evaluate(model: LargePhysicsModel, family: FieldFamily, designs: list[Design
         "n_designs": len(designs),
         "n_points": sum(int(d.query.shape[0]) for d in designs),
         "relative_l2": math.sqrt(squared_error / squared_normal) if squared_normal > 0 else None,
+        "per_field_relative_l2": {name: (math.sqrt(float(e / n)) if n > 0 else None)
+                                  for name, e, n in zip(family.field_names, field_error, field_normal, strict=True)},
         "relative_l2_p90": errors[min(int(0.9 * (len(errors) - 1)), len(errors) - 1)] if errors else None,
         #: A mesma cauda na escala do conjunto — o erro de cada desenho sobre o alvo RMS de **todos** eles. Não
         #: substitui o de cima (os cartões anteriores só têm aquele) e responde melhor quando os alvos têm tamanhos
@@ -458,6 +467,8 @@ def _view(*, family_info: dict[str, Any], manifest: dict[str, Any], designs: lis
         target = (design.target * scales).numpy()
         q = design.query.detach().cpu().numpy()
         pts = design.points.detach().cpu().numpy()
+        if family_info.get("kind") == "custom":
+            q, pts = q * family_info["characteristic_length_m"], pts * family_info["characteristic_length_m"]
         keep_q, keep_p = _stride(len(q), 240), _stride(len(pts), 240)
         same = bool(q.shape == pts.shape and np.allclose(q, pts))
         samples.append({
@@ -492,16 +503,6 @@ def _view(*, family_info: dict[str, Any], manifest: dict[str, Any], designs: lis
     }
 
 
-def _family(name: str) -> Any:
-    """The registered design space by name.
-
-    The registry lives in :mod:`pinneapple_neural.lpm_pipeline`, which re-exports this module, so the import happens
-    here rather than at the top: a module that needs its own importer at import time is a cycle.
-    """
-    from ..lpm_pipeline import _family_by_name
-    return _family_by_name(name)
-
-
 def _replicates(family: Any, train_designs: list[Design], hold_designs: list[Design], *, seed: int, epochs: int,
                 lr: float, batch_designs: int, device: str, count: int, config: dict[str, Any],
                 first: dict[str, Any]) -> dict[str, Any] | None:
@@ -517,6 +518,7 @@ def _replicates(family: Any, train_designs: list[Design], hold_designs: list[Des
     baselines = [first["constant_field_baseline_relative_l2"]]
     seeds = [int(seed)]
     for extra in range(1, int(count)):
+        torch.manual_seed(int(seed) + extra)
         other = LargePhysicsModel(**config).to(device)
         fit(other, train_designs, epochs=epochs, lr=lr, seed=int(seed) + extra,
             batch_designs=min(batch_designs, len(train_designs)), device=torch.device(device))
@@ -554,6 +556,8 @@ def _evidence(model: LargePhysicsModel, family: Any, pairs: list[tuple[Design, d
         predicted = (reported["mean"].detach().cpu() * scales).numpy()
         reference = (design.target * scales).numpy()
         points = design.query.numpy() if design.query is not None else design.points.numpy()
+        if family.describe().get("kind") == "custom":
+            points = points * family.characteristic_length_m
         spec = DesignSpec(geometry=dict(record["geometry"]), operating=dict(record["operating"]),
                           geometry_id=int(record["geometry_id"]), label=record.get("label", ""))
         sampled += 1
@@ -589,7 +593,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
           device: str | None = None, verbose: bool = False, progress_every_s: float = 0.0,
           resume: bool = False, init_from: str | Path | None = None, locked_fraction: float = 0.0,
           replicates: int = 1, evidence_designs: int = 4, loss: str = "mse",
-          weight_decay: float = 0.0, encoder: str = "deepsets") -> dict[str, Any]:
+          weight_decay: float = 0.0, encoder: str = "deepsets", smart_latent_tokens: int = 64,
+          smart_sample_points: int = 128, problem=None) -> dict[str, Any]:
     """Fit an LPM on a dataset and write the model and its card.
 
     The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
@@ -615,6 +620,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     across them in the card: one seed is a number without an error bar, and the bar is what makes a comparison between
     two families mean anything.
     """
+    backbone = canonical_backbone(backbone)
     designs, manifest = load_dataset(dataset_dir)
     # the dataset caches the neighbourhood features for the radii it was written with; fitting with other radii would
     # make that cache unusable and pay the distance matrix again on every step, so the manifest wins.
@@ -622,8 +628,15 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     if cached and tuple(radii) != cached:
         radii = cached
     family_info = manifest["family"]
+    from ..lpm_pipeline import family_from_description
+    family = family_from_description(family_info) if problem is None else problem
+    if problem is not None and (family_info.get("kind") != "custom" or problem.describe() != family_info):
+        raise ValueError("Supplied custom problem does not match the dataset contract")
+    if backbone.startswith("physicsnemo_") and any(d.points.shape != d.query.shape or
+                                                    not torch.equal(d.points, d.query) for d in designs):
+        raise ValueError("PhysicsNeMo LPM backbones require queries identical to surface points")
     dataset_solvers = dict((manifest.get("environment") or {}).get("solvers") or {})
-    published = _family(family_info["name"]).published_split(manifest["designs"])
+    published = family.published_split(manifest["designs"])
     train_idx, hold_idx = published if published is not None else _split_by_geometry(
         manifest, holdout_fraction, seed)
     locked_idx: list[int] = []
@@ -635,14 +648,16 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     train_designs = [designs[i] for i in train_idx]
     hold_designs = [designs[i] for i in hold_idx]
     locked_designs = [designs[i] for i in locked_idx]
-    dev = torch.device(device) if device is not None else torch.device(
+    default_device = ("cuda" if torch.cuda.is_available() else "cpu") if backbone not in ("mlp", "attention") else (
         "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
+    dev = torch.device(device or default_device)
+    torch.manual_seed(int(seed))
     model = LargePhysicsModel(
         dim=int(family_info["dim"]), n_fields=len(family_info["field_names"]),
         n_params=len(family_info["operating_params"]) + len(family_info.get("geometry_features", {})),
         radii=radii, n_freq=n_freq, width=width, code=code,
         n_heads=n_heads, backbone=backbone, attn_heads=attn_heads, attn_layers=attn_layers,
-        encoder=encoder,
+        encoder=encoder, smart_latent_tokens=smart_latent_tokens, smart_sample_points=smart_sample_points,
     ).to(dev)
     if init_from is not None:
         _warm_start(model, Path(init_from), expected={"dim": int(family_info["dim"]),
@@ -683,6 +698,9 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   checkpoint_dir=(Path(out_dir) / "model") if resume else None, loss=loss,
                   weight_decay=weight_decay)
     seconds = time.monotonic() - started
+    if backbone.startswith("physicsnemo_"):
+        model._external_member.budget = f"{epochs} LPM epochs, one optimizer update per epoch"
+        model._external_member.trained_on = f"{len(train_designs)} design(s)"
     if progress_every_s > 0:
         _progress(progress_path, kind="fit", family=family_info["name"], started_at=started_at, started=started,
                   done=epochs, total=epochs, finished=True,
@@ -692,13 +710,13 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     model.eval()
     # o limiar do alarme é escolhido na validação, antes de medir: um limite fixo ou grita com o normal ou nunca toca
     model.calibrate_ood(hold_designs)
-    held = evaluate(model, _family(family_info["name"]), hold_designs, train_designs)
+    held = evaluate(model, family, hold_designs, train_designs)
     # o erro no próprio treino, medido e não deduzido da perda: a perda é a do objetivo (com a escala do alvo e o
     # bootstrap), e a diferença treino−teste é uma afirmação sobre generalização que só se faz comparando a mesma
     # conta nos dois conjuntos. Uma amostra do treino basta para a ordem de grandeza e não custa o fit de novo.
     sample_idx = _stride(len(train_designs), min(len(train_designs), max(8, evidence_designs * 6)))
     sample = [train_designs[i] for i in sample_idx] or train_designs
-    train_report = evaluate(model, _family(family_info["name"]), sample, None)
+    train_report = evaluate(model, family, sample, None)
     generalization = {
         "train_relative_l2": train_report["relative_l2"],
         "held_out_relative_l2": held["relative_l2"],
@@ -708,7 +726,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         "note": "a mesma conta nos dois conjuntos; a perda de treino não serve para isto, porque carrega a escala do "
                 "alvo e o peso do bootstrap",
     }
-    ood = _ood_report(model, _family(family_info["name"]), hold_designs)
+    ood = _ood_report(model, family, hold_designs)
     tolerance = float(family_info.get("tolerance", 0.05))
     # a tolerância é uma afirmação sobre interpolação; quando parte do conjunto de teste cai fora do envelope de
     # operação do treino (o caso do carro, cujos quatro corpos a 60 m/s extrapolam), quem responde por ela é o
@@ -728,8 +746,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     within = veredicto["within_tolerance"]
     # o teste travado é medido porque medir é de graça; o que ele *não* faz é voltar para nenhuma decisão deste
     # pipeline, e o cartão carrega isso escrito para que ninguém o use como validação sem saber
-    locked = evaluate(model, _family(family_info["name"]), locked_designs, train_designs) if locked_designs else None
-    evidence = _evidence(model, _family(family_info["name"]),
+    locked = evaluate(model, family, locked_designs, train_designs) if locked_designs else None
+    evidence = _evidence(model, family,
                          [(designs[i], manifest["designs"][i]) for i in hold_idx],
                          tolerance=tolerance, limit=evidence_designs)
 
@@ -737,7 +755,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     (out / "model").mkdir(parents=True, exist_ok=True)
     view = _view(family_info=family_info, manifest=manifest, designs=designs, train_idx=train_idx,
                  hold_idx=hold_idx, locked_idx=locked_idx, history=history, held=held, model=model,
-                 scales=torch.tensor(_family(family_info["name"]).scales, dtype=torch.float32),
+                 scales=torch.tensor(family.scales, dtype=torch.float32),
                  tolerance=tolerance)
     (out / "model" / "view.json").write_text(json.dumps(view), encoding="utf-8")
     config = {"dim": int(family_info["dim"]), "n_fields": len(family_info["field_names"]),
@@ -745,9 +763,11 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                            + len(family_info.get("geometry_features", {}))), "radii": list(radii), "n_freq": n_freq,
               "width": width, "code": code, "n_heads": n_heads, "backbone": backbone,
               "attn_heads": attn_heads, "attn_layers": attn_layers, "encoder": encoder}
+    if backbone == "geotokens":
+        config.update(smart_latent_tokens=smart_latent_tokens, smart_sample_points=smart_sample_points)
     torch.save({"schema": CARD_SCHEMA, "config": config, "state_dict": model.state_dict()},
                out / "model" / "model.pt")
-    repetitions = _replicates(_family(family_info["name"]), train_designs, hold_designs, seed=int(seed),
+    repetitions = _replicates(family, train_designs, hold_designs, seed=int(seed),
                               epochs=epochs, lr=lr, batch_designs=batch_designs, device=str(dev),
                               count=int(replicates), config=config, first=held)
     card = {
@@ -797,14 +817,17 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                                     "no locked split: the whole held-out is a validation set, and is read by the "
                                     "refinement round")},
         "model": {"class": "LargePhysicsModel", "config": config,
-                  "parameters": sum(p.numel() for p in model.parameters())},
+                  "parameters": sum(p.numel() for p in model.parameters()),
+                  **({"operator": model._external_member.describe(),
+                      "integration": "PhysicsNeMo surface operator with PINNeAPPle ensemble heads and OOD signature"}
+                     if backbone.startswith("physicsnemo_") else {})},
         "training": {"epochs": epochs, "lr": lr, "seed": seed, "batch_designs": min(batch_designs, len(train_designs)),
                      "loss_first": history[0] if history else None, "loss_last": history[-1] if history else None,
                      "loss": loss, "weight_decay": float(weight_decay or 0.0), "encoder": encoder,
                      "seconds": round(seconds, 3), "device": str(dev)},
         "generalization": generalization,
         "held_out": {**{k: held[k] for k in ("relative_l2", "relative_l2_p90", "relative_l2_p90_shared_scale",
-                                             "absolute_error_p90", "max_abs_error",
+                                             "per_field_relative_l2", "absolute_error_p90", "max_abs_error",
                                              "constant_field_baseline_relative_l2", "n_designs", "n_points")},
                      "per_design": held["per_design"], "tolerance": tolerance, "within_tolerance": within,
                      "tolerance_scope": escopo,
@@ -820,7 +843,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         # o número que conta, e que nenhuma decisão leu; ausente quando não há split travado
         "locked_test": (None if locked is None else
                         {**{k: locked[k] for k in ("relative_l2", "relative_l2_p90", "relative_l2_p90_shared_scale",
-                                                   "absolute_error_p90", "max_abs_error",
+                                                   "per_field_relative_l2", "absolute_error_p90", "max_abs_error",
                                                    "constant_field_baseline_relative_l2", "n_designs", "n_points")},
                          "tolerance": tolerance, "used_for_selection": False,
                          "note": "medido uma vez no fim; a rodada de refinamento e qualquer escolha desta campanha "
@@ -861,7 +884,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     }
     (out / "model" / "card.json").write_text(json.dumps(card, indent=2), encoding="utf-8")
     summary = {
-        "family": family_info["name"], "field_names": family_info["field_names"],
+        "family": family_info["name"], "field_names": family_info["field_names"], "architecture": backbone,
         "held_out_relative_l2": held["relative_l2"], "held_out_relative_l2_p90": held["relative_l2_p90"],
         "constant_field_baseline_relative_l2": held["constant_field_baseline_relative_l2"],
         "locked_test_relative_l2": (locked or {}).get("relative_l2"),

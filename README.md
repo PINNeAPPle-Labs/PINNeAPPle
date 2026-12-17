@@ -25,6 +25,7 @@ New to PINNeAPPle? Pick your next step:
 | Use the library | [Install and solve a first problem](#use-pinneapple) |
 | Follow a practical engineering workflow | [10-step guide: drawing to digital twin](docs/program/walkthrough/README.md) · [PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf) · [Download Python scripts](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true) |
 | Find runnable examples and API recipes | [13 quickstart recipes](GETTING_STARTED.md) · [Quickstart scripts](examples/quickstart/) · [44 use cases](docs/program/usage/README.md) |
+| Train Large Physics Models over a design space (native, SMART-inspired, PhysicsNeMo) | [High-level LPM training](docs/guides/lpm_pipeline.md#train-an-lpm-with-the-high-level-api) |
 | Learn interactively | [Colab notebooks](notebooks/colab/README.md) |
 | Work with a coding agent | [506 PINNeAPPle Agent Skills](.agents/skills/README.md) · [Skill catalog](.agents/skills/CATALOG.md) · [MCP server](docs/guides/mcp_server.md) |
 | Contribute code, docs or examples | [Contributor quickstart](#contribute) · [Open issues](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) |

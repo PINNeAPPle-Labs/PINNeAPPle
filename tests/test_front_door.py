@@ -47,6 +47,7 @@ FRONT_DOOR = (
     "mesh",
     "dataset",
     "surrogate",
+    "lpm",
     "veriphysics",
     "uq",
     "twin",

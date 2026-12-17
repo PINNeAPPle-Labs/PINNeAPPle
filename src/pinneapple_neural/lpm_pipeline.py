@@ -58,6 +58,8 @@ __all__ = [
     "TRUST",
     "VIEW_SCHEMA",
     "DesignSpec",
+    "CaseData",
+    "CustomProblem",
     "FieldFamily",
     "Reference",
     "build",
@@ -403,6 +405,138 @@ class FieldFamily:
         }
 
 
+class CustomProblem(FieldFamily):
+    """Serializable contract for caller-provided 2-D/3-D field data, not a solver.
+
+    Bounds and scales are explicit, so inference is portable without importing the user's simulator.
+    All geometry parameters also condition the model. Physical gate hooks can be overridden by a
+    subclass and supplied explicitly at fit time; data alone does not establish conservation or a PDE.
+    """
+
+    def __init__(self, name: str, *, dim: int, fields: dict[str, str],
+                 reference: dict[str, Any], geometry_params: dict[str, tuple[float, float]] | None = None,
+                 operating_params: dict[str, tuple[float, float]] | None = None,
+                 field_scale: tuple[float, ...] | None = None, characteristic_length_m: float = 1.0,
+                 tolerance: float = 0.05, tolerance_note: str = "user-defined research target",
+                 title: str = "", domain: str = "custom", equations: tuple[str, ...] = ()):
+        if not isinstance(name, str) or not name or dim not in (2, 3):
+            raise ValueError("A custom problem needs a name and dim=2 or dim=3")
+        if not fields or any(not isinstance(k, str) or not k or not isinstance(v, str) or not v
+                             for k, v in fields.items()):
+            raise ValueError("Declare fields as ordered name: unit pairs (use '1' for dimensionless)")
+        self.name, self.title, self.domain, self.dim = name, title or name, domain, dim
+        self.field_names, self.field_units = tuple(fields), tuple(fields.values())
+        self.geometry_params = self._bounds(geometry_params or {})
+        self.operating_params = self._bounds(operating_params or {})
+        if self.geometry_params.keys() & self.operating_params.keys():
+            raise ValueError("Geometry and operating parameter names must be distinct")
+        self.geometry_features = self.geometry_params.copy()
+        self.field_scale = tuple(float(v) for v in (field_scale if field_scale is not None else [1.] * len(fields)))
+        self.characteristic_length_m = float(characteristic_length_m)
+        self.tolerance, self.tolerance_note = float(tolerance), tolerance_note
+        self.equations = tuple(equations)
+        if (len(self.field_scale) != len(fields) or any(not np.isfinite(v) or v <= 0 for v in
+                (*self.field_scale, self.characteristic_length_m, self.tolerance))):
+            raise ValueError("Field scales, characteristic length and tolerance must be finite and positive")
+        if not all(isinstance(reference.get(k), str) and reference[k].strip() for k in
+                   ("name", "implements", "provenance", "licence")):
+            raise ValueError("Declare reference name, implements, provenance and licence explicitly")
+        self.reference = Reference(**{**reference, "citation": reference.get("citation", ""),
+                                      "assumptions": tuple(reference.get("assumptions", ()))})
+
+    @staticmethod
+    def _bounds(values):
+        out = {}
+        for key, bounds in values.items():
+            lo, hi = map(float, bounds)
+            if not isinstance(key, str) or not key or not np.isfinite([lo, hi]).all() or lo >= hi:
+                raise ValueError(f"Invalid parameter bounds for {key!r}: expected finite lo < hi")
+            out[key] = (lo, hi)
+        return out
+
+    def describe(self):
+        return {**super().describe(), "n_points": None, "kind": "custom", "problem_schema": "pinneapple.lpm.problem/1",
+                "equations": list(self.equations)}
+
+    @classmethod
+    def from_description(cls, info):
+        if info.get("problem_schema") != "pinneapple.lpm.problem/1":
+            raise ValueError("Unsupported custom LPM problem schema")
+        return cls(info["name"], dim=info["dim"], fields=dict(zip(info["field_names"], info["field_units"], strict=True)),
+                   reference=info["reference"], geometry_params=info["geometry_params"],
+                   operating_params=info["operating_params"], field_scale=info["field_scale"],
+                   characteristic_length_m=info["characteristic_length_m"], tolerance=info["tolerance"],
+                   tolerance_note=info["tolerance_note"], title=info["title"], domain=info["domain"],
+                   equations=info.get("equations", ()))
+
+    def geometry_feature_values(self, spec):
+        return spec.geometry
+
+    def extrapolation_probes(self, margin=0.25):
+        # Metadata is portable, a user's geometry generator is not. Do not fabricate a probe.
+        return []
+
+    def ood_blind_spots(self):
+        return [{"name": "custom geometry/physics", "note": "No independent OOD probes are available from metadata; "
+                 "remeshed duplicates and unrepresented physical inputs must be audited by the dataset owner."}]
+
+    def validate_parameters(self, spec, *, within_bounds=True):
+        for values, bounds in ((spec.geometry, self.geometry_params), (spec.operating, self.operating_params)):
+            if set(values) != set(bounds):
+                raise ValueError(f"Parameter keys must match the custom problem: expected {list(bounds)}, got {list(values)}")
+            for name, (lo, hi) in bounds.items():
+                v = float(values[name])
+                if not np.isfinite(v) or (within_bounds and not lo <= v <= hi):
+                    raise ValueError(f"Parameter {name!r} is non-finite or outside declared bounds")
+
+
+@dataclass(frozen=True)
+class CaseData:
+    """One geometry/condition with outward normals, independent queries and physical-unit targets.
+
+    ``spec`` is a DesignSpec; the same physical body must keep its geometry_id across operating points
+    and meshes. ``target=None`` is permitted only for inference. Points and queries are in metres.
+    """
+
+    spec: DesignSpec
+    points: Any
+    normals: Any
+    query: Any = None
+    target: Any = None
+
+    def design(self, problem: CustomProblem, *, inference=False) -> Design:
+        problem.validate_parameters(self.spec, within_bounds=not inference)
+        length = problem.characteristic_length_m
+        points, normals = np.asarray(self.points, dtype=float), np.asarray(self.normals, dtype=float)
+        query = points if self.query is None else np.asarray(self.query, dtype=float)
+        for label, a in (("points", points), ("normals", normals), ("query", query)):
+            if a.ndim != 2 or a.shape[1] != problem.dim or len(a) == 0 or not np.isfinite(a).all():
+                raise ValueError(f"{label} must be nonempty finite (N, {problem.dim}) data")
+        if normals.shape != points.shape or not np.allclose(np.linalg.norm(normals, axis=1), 1., atol=1e-3):
+            raise ValueError("Each point needs a finite outward unit normal")
+        target = None if self.target is None else np.asarray(self.target, dtype=float)
+        if target is None and not inference:
+            raise ValueError("Training cases require target values")
+        if target is not None and (target.shape != (len(query), problem.n_fields) or not np.isfinite(target).all()):
+            raise ValueError(f"target must be finite ({len(query)}, {problem.n_fields}) data in physical units")
+        result = Design(points=torch.tensor(points / length, dtype=torch.float32),
+                        normals=torch.tensor(normals, dtype=torch.float32),
+                        query=torch.tensor(query / length, dtype=torch.float32),
+                        params=torch.tensor(problem.normalize_conditioning(self.spec), dtype=torch.float32),
+                        target=None if target is None else torch.tensor(target / problem.scales, dtype=torch.float32))
+        if any(not torch.isfinite(a).all() for a in (result.points, result.normals, result.query, result.params,
+                                                     result.target) if a is not None):
+            raise ValueError("Custom case exceeds the model's finite float32 range after normalization")
+        return result
+
+
+def family_from_description(info: dict[str, Any]) -> FieldFamily:
+    """Restore registered or custom data contracts, without executing user code from a manifest."""
+    if info.get("kind") == "custom":
+        return CustomProblem.from_description(info)
+    return _family_by_name(info["name"])
+
+
 # --------------------------------------------------------------------------------------------------- stages 1 and 2
 
 
@@ -559,11 +693,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--conditions", type=int, default=3)
     parser.add_argument("--epochs", type=int, default=400)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--backbone", choices=("attention", "mlp"), default="attention")
+    from .lpm import canonical_backbone
+    parser.add_argument("--backbone", type=canonical_backbone, default="attention")
     parser.add_argument("--dataset-only", action="store_true", help="generate the dataset, do not fit")
     args = parser.parse_args(argv)
 
-    fam = families()[args.family]
+    fam = _family_by_name(args.family)
     out = Path(args.out or Path(__file__).resolve().parent.parent.parent / "benchmarks" / "_out" / f"lpm_{args.family}")
     if args.dataset_only:
         manifest = generate_dataset(fam, out / "dataset", n_geometries=args.geometries,
@@ -575,9 +710,6 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(summary, indent=2))
     return 0
 
-
-if __name__ == "__main__":  # pragma: no cover - exercised through the CLI test
-    raise SystemExit(main())
 
 # ----------------------------------------------------------------------------------------------- stages 3, 4 and 5
 # The writing and the fitting live in ``lpm_stages``; these names are what this module has always exported, and a
@@ -605,3 +737,6 @@ from .lpm_stages.fit import (  # noqa: E402, F401  (re-exported: the pipeline's 
     load_model,
     train,
 )
+
+if __name__ == "__main__":  # pragma: no cover - exercised through the CLI test
+    raise SystemExit(main())

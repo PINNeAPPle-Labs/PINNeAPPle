@@ -52,6 +52,27 @@ is this page as a Colab notebook — the same thirteen recipes, every cell execu
 
 ---
 
+## Train a Large Physics Model
+
+Use the development checkout's `pp.lpm` namespace to fit one model across many
+geometries and operating conditions, select native or SMART-inspired backbones,
+or use a compatible optional NVIDIA PhysicsNeMo operator:
+
+```python
+import pinneapple as pp
+
+print(pp.lpm.architectures())
+result = pp.lpm.fit("pp_airfoil", architecture="smart", out_dir="runs/airfoil",
+                    n_geometries=24, conditions_per_geometry=2, epochs=20)
+print(result["gates"], result["within_tolerance"])
+```
+
+The small budget above is a research example, not a validated model. See the
+[LPM training guide](docs/guides/lpm_pipeline.md#train-an-lpm-with-the-high-level-api)
+for dataset reuse, PhysicsNeMo, comparison, checkpoints and evidence. For your own problem,
+use [`pp.lpm.problem`, `pp.lpm.case` and a simulator callback or imported cases](docs/guides/lpm_pipeline.md#train-an-lpm-on-your-own-physical-problem).
+
+
 ## 01 — First look
 
 ```python

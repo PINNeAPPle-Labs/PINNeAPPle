@@ -46,6 +46,7 @@ RESOLVES = (
     # target map said "missing" for a name that had been resolving for months
     "physics",
     "surrogate",
+    "lpm",
     "analysis",
 )
 

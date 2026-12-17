@@ -3,6 +3,10 @@
 Guide for coding agents (Gemini CLI, Antigravity, Claude Code, Codex, Cursor, ...) working with or on PINNeAPPle.
 Every Python block in this file is run by `tests/test_agents_md.py`; keep them short and correct.
 
+For task-specific workflows (including model discovery, CFD/surrogate training and VeriPhysics), see the
+[PINNeAPPle Agent Skills](.agents/skills/README.md). Load the relevant skill and confirm its paths and API against
+the current checkout/installed version; use the MCP server if configured and the task calls for actual execution.
+
 ## What PINNeAPPle is
 
 A Physics AI library: one problem description (`pp.PhysicalProblem`) solved by physics-informed networks, neural

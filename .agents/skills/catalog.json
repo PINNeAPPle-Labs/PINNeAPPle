@@ -1,0 +1,1402 @@
+{
+  "schema": "pinneapple-agent-skills/v1",
+  "source_ref": "21d4b1a02597fac31c978ee70f9324eca37b5d20",
+  "skills": [
+    {
+      "name": "pinneapple-discover",
+      "category": "foundation",
+      "description": "Discover supported Physics AI workflows in PINNeAPPle and choose a solver, pretrained model, architecture, dataset, or reference example. Use for new engineering problems, CFD surrogate selection, model/data shape routing, or questions about what the installed library supports.",
+      "source_kind": "foundation",
+      "references": [
+        "AGENTS.md",
+        "START_HERE.md",
+        "docs/guides/choosing_a_method.md",
+        "docs/guides/neural_operators.md",
+        "docs/guides/mcp_server.md",
+        "docs/api_stability.md",
+        "src/pinneapple/__init__.py"
+      ]
+    },
+    {
+      "name": "pinneapple-data",
+      "category": "foundation",
+      "description": "Audit, ingest, pair and split simulation, CAE, CFD, sensor, mesh or field data for PINNeAPPle training. Use for CSV, NPZ, VTK, OpenFOAM, HDF5, dataset manifests, unit/mesh alignment, data readiness and leakage prevention.",
+      "source_kind": "foundation",
+      "references": [
+        "src/pinneapple/dataset.py",
+        "src/pinneapple/case_discovery.py",
+        "src/pinneapple/case_manifest.py",
+        "src/pinneapple_data/splits.py",
+        "src/pinneapple_data/leakage.py",
+        "docs/dev/PHYSICS_AI_INTEROP.md",
+        "docs/guides/dataset_audit.md",
+        "docs/guides/surrogate_factory.md",
+        "examples/physics_data_schema/01_pdebench_bundle.py"
+      ]
+    },
+    {
+      "name": "pinneapple-surrogate",
+      "category": "foundation",
+      "description": "Train, benchmark, export and query PINNeAPPle surrogate models for CFD, structural, thermal and other simulation data. Use for parametric regression, neural operators (FNO, DeepONet), mesh/point models (MeshGraphNet, Transolver), simulation-to-model pipelines, and verified predictions.",
+      "source_kind": "foundation",
+      "references": [
+        "docs/guides/surrogate_factory.md",
+        "docs/guides/surrogate_pipeline.md",
+        "docs/guides/neural_operators.md",
+        "src/pinneapple/surrogate.py",
+        "src/pinneapple_pipeline/pipeline.py",
+        "examples/surrogate_pipeline/01_parametric_surrogate.py",
+        "examples/surrogate_pipeline/02_physics_only_pinn.py",
+        "docs/program/walkthrough/code/05_surrogate.py",
+        "examples/validation/02_fno_darcy_onnx.py"
+      ]
+    },
+    {
+      "name": "pinneapple-pinn",
+      "category": "foundation",
+      "description": "Formulate and solve PDEs with physics-informed neural networks in PINNeAPPle. Use for custom PDEs, initial and boundary conditions, collocation, physics-only training, inverse coefficients, PINN failure diagnostics, and comparison with exact or classical solvers.",
+      "source_kind": "foundation",
+      "references": [
+        "GETTING_STARTED.md",
+        "examples/quickstart/02_solve_and_compare.py",
+        "examples/quickstart/04_own_problem_and_data.py",
+        "docs/guides/choosing_a_method.md",
+        "docs/guides/pinn_validation.md",
+        "examples/surrogate_pipeline/02_physics_only_pinn.py",
+        "examples/quickstart/08_uncertainty_and_validation.py"
+      ]
+    },
+    {
+      "name": "pinneapple-cfd",
+      "category": "foundation",
+      "description": "Plan and run checked CFD/CAE solver workflows and simulation campaigns for PINNeAPPle surrogate training. Use for OpenFOAM, CAD-to-mesh and parameter sweeps, CFD reference data, aerodynamic fields, heat transfer, native or external solver availability, and FEM structural references.",
+      "source_kind": "foundation",
+      "references": [
+        "docs/guides/freecad_openfoam_pipelines.md",
+        "docs/core_concepts/openfoam_campaigns.md",
+        "examples/openfoam_campaign/README.md",
+        "docs/large-physics-models.md",
+        "docs/guides/crash_and_surface_benchmarks.md",
+        "docs/program/walkthrough/README.md",
+        "docs/guides/physics_checks_in_ci.md"
+      ]
+    },
+    {
+      "name": "pinneapple-veriphysics",
+      "category": "foundation",
+      "description": "Verify and validate physics simulations, PINNs, surrogate models, external predictions and digital twins with VeriPhysics, trust cards, uncertainty quantification, applicability/OOD and evidence dossiers. Use before interpreting predictions, deployment, optimization, engineering decisions or client deliverables.",
+      "source_kind": "foundation",
+      "references": [
+        "docs/guides/pp_validate.md",
+        "docs/guides/validation_loop.md",
+        "src/pinneapple_veriphysics/README.md",
+        "docs/guides/physics_checks_in_ci.md",
+        "docs/guides/rollout_validation.md",
+        "examples/quickstart/03_trust_card.py",
+        "examples/quickstart/08_uncertainty_and_validation.py",
+        "docs/program/walkthrough/code/06_uncertainty.py",
+        "docs/program/walkthrough/code/07_veriphysics.py"
+      ]
+    },
+    {
+      "name": "pinneapple-digital-twin",
+      "category": "foundation",
+      "description": "Build and test an evidence-aware PINNeAPPle digital twin with state, sensor streams, surrogate or process models, observation updates, drift/anomaly monitoring, replay, and deployment boundaries. Use for dynamic engineering assets, live telemetry, state estimation and operational monitoring.",
+      "source_kind": "foundation",
+      "references": [
+        "src/pinneapple/twin.py",
+        "src/pinneapple_systems/README.md",
+        "docs/guides/digital_twin_end_to_end.md",
+        "examples/quickstart/10_digital_twin.py",
+        "examples/digital_twin_end_to_end/twin_on_real_sensors.py",
+        "docs/program/walkthrough/code/08_digital_twin.py",
+        "docs/program/walkthrough/README.md",
+        "docs/guides/rollout_validation.md"
+      ]
+    },
+    {
+      "name": "pinneapple-program-audit",
+      "category": "platform",
+      "description": "Audit PINNeAPPle implementation status, phase acceptance evidence, and blockers before roadmap or release decisions.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/01-infrastructure-audit.md",
+        "scripts/program_status.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-domain-frames",
+      "category": "geometry",
+      "description": "Construct domains, coordinate frames and tagged interfaces for multiphysics problems before meshing or sampling.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/02-unified-domain-api.md",
+        "src/pinneapple/domain.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-cad-drawing-check",
+      "category": "geometry",
+      "description": "Read, generate and independently check CAD geometry, DXF drawings and STEP solids.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/03-unified-geometry-api-cad.md",
+        "src/pinneapple_design/drawing_checks.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-mesh-quality",
+      "category": "geometry",
+      "description": "Generate, import, convert and inspect structured or unstructured meshes with quality and mesh operator checks.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/04-unified-mesh-api.md",
+        "src/pinneapple/mesh.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-problem-specification",
+      "category": "geometry",
+      "description": "Create well-posed and dimensionally consistent physical problem specifications and verify PDE/BC/IC consistency.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/05-unified-problem-specification.md",
+        "src/pinneapple/problem.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-solver-result-contract",
+      "category": "simulation",
+      "description": "Consume and compare PINNeAPPle Solution objects, result contracts, execution budgets and cancellation.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/06-unified-solver-api.md",
+        "src/pinneapple_physics/solving.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-native-solver-bridges",
+      "category": "simulation",
+      "description": "Prepare, run and read native OpenFOAM, FEniCSx, CalculiX, SU2 or other registered external solver backends through the SolverCase contract.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/07-openfoam-fenicsx-calculix-end-to-end.md",
+        "src/pinneapple_simulation/external_solvers/contract.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-numerical-linear-algebra",
+      "category": "simulation",
+      "description": "Select and assess linear algebra, iterative solvers, spectral/modal reduction and classical numerical method families.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/08-numerical-and-algebraic-methods.md",
+        "src/pinneapple_analysis/linalg.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-automatic-solver-selection",
+      "category": "simulation",
+      "description": "Use the PINNeAPPle solver selector to produce a reasoned solver choice or refuse an unsupported case.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/09-automatic-solver-selection.md",
+        "src/pinneapple_physics/solver_selection.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-parametric-simulation-factory",
+      "category": "data",
+      "description": "Build a reproducible reference simulation campaign with design of experiments, geometry, solver, dataset and QC.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/11-parametric-simulation-factory.md",
+        "src/pinneapple_autolab/factory/factory.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-direct-surrogate-api",
+      "category": "models",
+      "description": "Construct, train and persist a supported model directly through pp.surrogate using its representation contract.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/12-unified-surrogate-api.md",
+        "src/pinneapple_neural/surrogate_interface.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-architecture-capabilities",
+      "category": "models",
+      "description": "Screen model architectures by input kinds, dimensions, topology, physics loss and measured cost.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/13-architecture-capability-registry.md",
+        "src/pinneapple_neural/architectures/capabilities.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-field-benchmark",
+      "category": "models",
+      "description": "Benchmark field architectures on the same independent data, seeds, scoring support and compute budget.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/14-multi-architecture-benchmark.md",
+        "src/pinneapple_arena/fieldbench/experiment.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-autosurrogate-hpo",
+      "category": "models",
+      "description": "Screen model candidates and run bounded hyperparameter search with AutoSurrogate.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/15-autosurrogate-and-hpo.md",
+        "src/pinneapple_neural/auto_surrogate.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-physics-loss-diagnostics",
+      "category": "models",
+      "description": "Diagnose PINN and hybrid physics loss term imbalance, gradients and weighting strategies.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/16-loss-factory.md",
+        "src/pinneapple/losses.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-split-generalization-audit",
+      "category": "data",
+      "description": "Audit group, temporal, parameter-band and fidelity splits for leakage and out-of-domain evidence.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/17-data-splitting-and-generalization.md",
+        "src/pinneapple_data/leakage.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-external-model-adapter",
+      "category": "trust",
+      "description": "Adapt external callable, Torch, scikit-learn, XGBoost, Keras, JAX or ONNX models for VeriPhysics checks.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/19-universal-external-model-adapter.md",
+        "src/pinneapple_veriphysics/model_adapter.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-uncertainty-method-selection",
+      "category": "trust",
+      "description": "Select UQ estimators for epistemic, aleatoric, propagation or external-model uncertainty.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/20-uncertainty-quantification-engine.md",
+        "src/pinneapple_analysis/uncertainty/inventory.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-interval-calibration",
+      "category": "trust",
+      "description": "Calibrate and compare prediction intervals, propagate an uncertainty budget and assess coverage.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/21-uncertainty-calibration-and-propagation.md",
+        "src/pinneapple_analysis/uncertainty/gum.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-inverse-problem-builder",
+      "category": "design",
+      "description": "Build inverse problems from solver results, PINNs, surrogate artifacts or callables and actual measurements.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/22-unified-inverse-api.md",
+        "src/pinneapple_analysis/inverse_problems/selection.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-inverse-method-selection",
+      "category": "design",
+      "description": "Choose an inverse estimator after testing structural and practical identifiability.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/23-automatic-inverse-method-selection.md",
+        "src/pinneapple_analysis/inverse_problems/selection.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-verified-inverse-design",
+      "category": "design",
+      "description": "Generate constrained candidate designs with surrogates and verify higher-fidelity feasibility and manufacturability.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/24-inverse-design-and-optimization.md",
+        "src/pinneapple_design/design_optimizer/study.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-sensor-assimilation",
+      "category": "twins",
+      "description": "Align sensor streams and validate state estimation/filter updates against independent reference trajectories.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/26-data-assimilation-and-sensor-integration.md",
+        "src/pinneapple_analysis/state_estimation/reference.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-hierarchical-twins",
+      "category": "twins",
+      "description": "Compose multi-rate digital twin components through typed ports with retained evidence.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/27-hierarchical-and-multiphysics-twins.md",
+        "src/pinneapple_simulation/multiphysics/components.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-field-visualization",
+      "category": "visualization",
+      "description": "Render scalar/vector/tensor fields and trajectories and verify exported data-backed visualization artifacts.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/28-unified-visualization-api.md",
+        "src/pinneapple_tools/visualization/fields.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-blender-threejs",
+      "category": "visualization",
+      "description": "Export physics fields and trajectories to Three.js, Blender, GLB/PLY or supported Unity workflows.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/29-blender-and-three-js-integration.md",
+        "src/pinneapple_tools/visualization/studio/web.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-evidence-bound-report",
+      "category": "platform",
+      "description": "Generate engineering reports whose claims are constrained by measured evidence and available writers.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/30-automated-report-engine.md",
+        "src/pinneapple/report.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-model-card-inference",
+      "category": "platform",
+      "description": "Load versioned model registry artifacts and inspect digest, model cards, schema and query applicability.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/31-model-registry-and-inference-api.md",
+        "src/pinneapple_core/model_card.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-studio-flow-editing",
+      "category": "platform",
+      "description": "Compose and validate typed PINNeAPPle Flow Studio graphs programmatically without duplicating scientific code.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/32-pinneapple-studio-integration.md",
+        "src/pinneapple_flow/schema.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-conservative-coupling",
+      "category": "simulation",
+      "description": "Transfer fields between nonmatching discretizations and test coupled multiphysics convergence.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/33-multiphysics-coupling-engine.md",
+        "src/pinneapple_simulation/multiphysics/transfer.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-materials-equations",
+      "category": "geometry",
+      "description": "Retrieve sourced material properties and compile dimensionally consistent equations for a study.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/34-engineering-knowledge-engine.md",
+        "src/pinneapple_data/materials.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-design-space-exploration",
+      "category": "design",
+      "description": "Explore design space with DOE, global sensitivity, Pareto feasibility and objective constraints.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/35-design-space-exploration.md",
+        "src/pinneapple_analysis/design_study/spec.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-active-learning",
+      "category": "data",
+      "description": "Choose next expensive simulations using adaptive acquisitions, stop rules and multi-fidelity evidence.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/36-active-learning-and-multi-fidelity.md",
+        "src/pinneapple_data/adaptive_sampling.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-workflow-orchestration",
+      "category": "platform",
+      "description": "Build restartable typed execution DAGs with caching, retry, cancellation and provenance.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/37-workflow-orchestration.md",
+        "src/pinneapple_core/workflows/dag.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-distributed-compute",
+      "category": "platform",
+      "description": "Probe local or remote compute targets and array backends before distributing Physics AI work.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/38-distributed-computing.md",
+        "src/pinneapple_tools/remote.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-continual-learning",
+      "category": "platform",
+      "description": "Assess catastrophic forgetting, drift and version replacement using independent evidence.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/39-continual-learning-and-model-lifecycle.md",
+        "src/pinneapple_core/model_lifecycle.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-guarded-serving",
+      "category": "platform",
+      "description": "Export validated models and design a serving boundary that checks schema, units, applicability and fallback.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/40-deployment-and-serving.md",
+        "src/pinneapple_tools/serving.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-engineering-asset-registry",
+      "category": "platform",
+      "description": "Save and retrieve versioned engineering artifacts with content hashes and traceable dependency graph.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/41-engineering-asset-registry.md",
+        "src/pinneapple_core/artifact.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-component-library",
+      "category": "twins",
+      "description": "Select engineering components and connect validated process elements with typed ports.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/42-engineering-component-library.md",
+        "src/pinneapple_systems/process_components/catalog.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-experimental-metrology",
+      "category": "trust",
+      "description": "Compare real measurements and model results with instrument calibration and uncertainty budgets.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/43-experimental-validation-and-metrology.md",
+        "src/pinneapple_veriphysics/metrology.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-scientific-discovery",
+      "category": "research",
+      "description": "Fit candidate governing equations with SINDy/PDE-FIND and test dimensional consistency and held-out generalization.",
+      "source_kind": "program",
+      "references": [
+        "docs/program/usage/44-scientific-discovery.md",
+        "src/pinneapple_analysis/inverse_problems/discovery.py",
+        "docs/program/status.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-ahmed-body-surrogate",
+      "category": "simulation",
+      "description": "Run an Ahmed-body external-flow surrogate study from slant-angle geometry to checked CFD, drag and pressure predictions.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/ahmed_body_end_to_end.md",
+        "src/pinneapple_flow/flows/ahmed_body_end_to_end.json",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-airfrans-submission",
+      "category": "benchmarks",
+      "description": "Run a reproducible AirfRANS model campaign for official FluidsBench scoring and packaging.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/airfrans_fluidsbench.md",
+        "src/pinneapple_simulation/pipelines/airfrans_benchmark/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-vivaldi-antenna",
+      "category": "engineering",
+      "description": "Evaluate parametric Vivaldi antenna designs with external electromagnetic FEM, surrogate and verified design constraints.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/antenna_design.md",
+        "examples/use_cases/antennas/vivaldi_2to4ghz.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-astronomy-fits",
+      "category": "data",
+      "description": "Import/export FITS astronomy fields with sky coordinates, units, time and provenance.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/astropy_fits.md",
+        "src/pinneapple_data/astro/fits.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-autonomous-physics-lab",
+      "category": "research",
+      "description": "Plan a scientific loop over a costly reference simulator with a fixed mission, evidence and experiment budget.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/autonomous_lab.md",
+        "src/pinneapple_autolab/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-bayesian-optimization",
+      "category": "design",
+      "description": "Optimize expensive engineering objectives with bounded Bayesian optimization and measured reference-call budget.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/bayesian_optimization.md",
+        "src/pinneapple_analysis/bayesopt.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-boundary-observation-operator",
+      "category": "design",
+      "description": "Map field models to Dirichlet values and Neumann normal derivatives at measured boundary sensors.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/boundary_observations.md",
+        "docs/guides/identifiability_calibration_inversion.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-calculix-axisymmetric",
+      "category": "engineering",
+      "description": "Generate and check CalculiX axisymmetric radial/axial meshes and CAX4/CAX8 structural decks.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/calculix_axisymmetric.md",
+        "src/pinneapple_simulation/external_solvers/calculix/contact/deck.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-doe-campaign-planning",
+      "category": "data",
+      "description": "Plan simulations to cover an admissible parameter space while avoiding duplicate completed runs.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/campaign_planner.md",
+        "src/pinneapple_data/doe/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-engineering-reasoning",
+      "category": "design",
+      "description": "Trace engineering requirements to computed failure modes, countermeasures and checked design decisions.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/chain_of_whys.md",
+        "src/pinneapple_reason/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-compact-range-reflector",
+      "category": "engineering",
+      "description": "Evaluate compact antenna range quiet-zone amplitude/phase performance and reflector/feed tradeoffs.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/compact_range.md",
+        "src/pinneapple_simulation/electromagnetics/reflector/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-control-simulation",
+      "category": "twins",
+      "description": "Analyze and tune simulated feedback loops using stability, controllability, margins and reference trajectories.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/control_engineering.md",
+        "src/pinneapple_systems/control/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-vehicle-crash-field-benchmark",
+      "category": "benchmarks",
+      "description": "Benchmark vehicle surface-pressure and structural crash dynamics field surrogates with geometry holdouts.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/crash_and_surface_benchmarks.md",
+        "docs/guides/structural_dynamics.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-digital-oilfield",
+      "category": "engineering",
+      "description": "Use the illustrative digital oil field workflow for production trajectories and ESP anomaly checks.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/digital_oil_field.md",
+        "examples/digital_oil_field_pinneapple.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-dimensional-consistency",
+      "category": "trust",
+      "description": "Check equation terms, declared dimensions and units before physical model training or inference.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/dimensional_check.md",
+        "src/pinneapple/equations.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-maxwell-field-verification",
+      "category": "engineering",
+      "description": "Select electromagnetic solver references and assess E/H fields against Maxwell equations.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/electromagnetics.md",
+        "src/pinneapple_simulation/electromagnetics/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-embedded-onnx-inference",
+      "category": "platform",
+      "description": "Export a physics-aware ONNX inference graph and measure its runtime and residual flags on a target device.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/embedded_inference.md",
+        "examples/embedded/embedded_inference.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-enso-forecasting",
+      "category": "engineering",
+      "description": "Compare physical, neural and hybrid ENSO/SST forecasts on fixed lead-time and temporal holdouts.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/enso_forecasting.md",
+        "src/pinneapple_systems/time_series/enso/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-tabular-estimators",
+      "category": "models",
+      "description": "Train classical tabular engineering regressors and feature pipelines for scalar quantities of interest.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/estimators.md",
+        "src/pinneapple_estimators/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-evidence-ledger",
+      "category": "trust",
+      "description": "Seal check results and input identities in an auditable VeriPhysics evidence ledger.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/evidence_ledger.md",
+        "src/pinneapple_veriphysics/ledger.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-zoo-finetuning",
+      "category": "models",
+      "description": "Evaluate fine-tuning a published zoo model against unchanged and from-scratch baselines.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/finetune_recipe.md",
+        "docs/guides/model_zoo.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-flight-dynamics",
+      "category": "engineering",
+      "description": "Simulate civilian aircraft flight dynamics, trim, gust response and compare reference stability derivatives.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/flight_dynamics.md",
+        "src/pinneapple_simulation/flight/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-fluidsbench-scoring",
+      "category": "benchmarks",
+      "description": "Map native CFD-surrogate outputs to official FluidsBench scoring support and build validated result packages.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/fluidsbench.md",
+        "src/pinneapple_arena/fluidsbench/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-fmu-modelica",
+      "category": "simulation",
+      "description": "Import or test FMI/FMUs in a compatible runtime for simulation and training data generation.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/fmi_compatibility.md",
+        "examples/modelica/fmi_compatibility.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-generative-cad",
+      "category": "geometry",
+      "description": "Turn mechanical requirements into a validated geometry intermediate representation and measured CAD solid.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/generative_cad.md",
+        "src/pinneapple_design/generative/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-geometry-conditioned-surrogate",
+      "category": "models",
+      "description": "Assess field surrogate generalization to unseen shapes and out-of-range geometry parameters.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/geometry_conditioned_surrogate.md",
+        "benchmarks/geometry_conditioned_surrogate.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-parametric-geometry-constraints",
+      "category": "geometry",
+      "description": "Generate physically admissible geometry variants using declared parametric constraints and reproducible hashes.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/geometry_constraints.md",
+        "src/pinneapple_design/geometry_library/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-geometry-library",
+      "category": "geometry",
+      "description": "Discover and regenerate documented geometry-library parts and choose appropriate detail level.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/geometry_library.md",
+        "src/pinneapple_design/geometry_library/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-surface-morphing",
+      "category": "geometry",
+      "description": "Deform arbitrary surface meshes into a parameterized design space while rejecting invalid bodies.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/geometry_morphing.md",
+        "docs/guides/geometry_constraints.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-geometry-token-operator",
+      "category": "models",
+      "description": "Build and compare raw point-cloud geometry token operators for spatial field queries.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/geotokens.md",
+        "src/pinneapple_neural/architectures/neural_operators/geotokens.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-hull-resistance",
+      "category": "engineering",
+      "description": "Plan verified hull resistance and field surrogate studies over ship geometries.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/hull_resistance_surrogate.md",
+        "src/pinneapple_simulation/naval/ship_resistance.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-hybrid-deeponet",
+      "category": "models",
+      "description": "Compare hybrid DeepONet branch/trunk architecture options and real-data transfer calibration.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/hybrid_deeponet_real_data.md",
+        "src/pinneapple_analysis/surrogate/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-immersed-geometry-analysis",
+      "category": "simulation",
+      "description": "Solve heat or elasticity on SDF/voxel/STL geometry with immersed finite-cell methods.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/immersed_analysis.md",
+        "src/pinneapple_simulation/immersed/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-industrial-closed-loop",
+      "category": "platform",
+      "description": "Compose a verified industrial optimization/surrogate workflow from catalog and trusted reference solver.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/industrial_closed_loop.md",
+        "src/pinneapple_core/workflows/industrial.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-integral-equation-solver",
+      "category": "models",
+      "description": "Solve Fredholm or Volterra equations with supported PINNeAPPle compiler and independent quadrature references.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/integral_equations.md",
+        "src/pinneapple_physics/pinn_solver/compiler/integral_kinds.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-jaxfluids-bridge",
+      "category": "simulation",
+      "description": "Probe JAX-Fluids integration for differentiable compressible cases and verify gradients.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/jaxfluids.md",
+        "src/pinneapple_simulation/external_solvers/jaxfluids.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-les-subgrid-closures",
+      "category": "simulation",
+      "description": "Compare documented Smagorinsky, dynamic Smagorinsky and WALE subgrid closure residual formulations.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/les_closures.md",
+        "docs/guides/openfoam_numerical_limits.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-case-pipeline",
+      "category": "data",
+      "description": "Build geometry/mesh/DOE/solver case pipelines for native Large Physics Model campaigns.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/lpm_case_pipeline.md",
+        "src/pinneapple_neural/lpm_case/case.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-electric-motor-multiphysics",
+      "category": "engineering",
+      "description": "Explore 3D electric motor thermal/electromagnetic surrogate design optimization and verify selected front.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/motor3d_surrogate.md",
+        "src/pinneapple_simulation/electromagnetics/machines/motor3d/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-mujoco-robot-rollouts",
+      "category": "simulation",
+      "description": "Generate checked offline MuJoCo robot/physical-system trajectories for Physical AI data.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/mujoco.md",
+        "src/pinneapple_simulation/external_solvers/mujoco/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-multirotor-fault-detection",
+      "category": "engineering",
+      "description": "Simulate civilian multirotor dynamics and evaluate sensor/physical fault detection offline.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/multirotor_flight.md",
+        "src/pinneapple_physics/multirotor/sim.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-modal-nvh",
+      "category": "engineering",
+      "description": "Analyze structural vibration modes and harmonic response, damping and validated modal surrogate sweeps.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/nvh.md",
+        "src/pinneapple_simulation/numerical_solvers/modal_fem.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-openfoam-numerical-preflight",
+      "category": "simulation",
+      "description": "Inspect known OpenFOAM connector numerical limits before running a campaign.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/openfoam_numerical_limits.md",
+        "src/pinneapple_data/preflight/limits.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-physicsnemo-verification",
+      "category": "trust",
+      "description": "Validate PhysicsNeMo or other external operator-model predictions using PINNeAPPle without retraining the external model.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/physicsnemo_trust.md",
+        "examples/validation/02_fno_darcy_onnx.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-residual-error-bounds",
+      "category": "trust",
+      "description": "Estimate error from a physics residual using supported guaranteed elliptic bounds or calibrated empirical bounds.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/residual_error_bound.md",
+        "src/pinneapple_analysis/uncertainty/residual_bound.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-autoregressive-rollout",
+      "category": "trust",
+      "description": "Verify long-horizon surrogate rollout stability and define measured trustworthy horizon.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/rollout_validation.md",
+        "src/pinneapple_analysis/validation/rollout.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-rom-meshless-study",
+      "category": "models",
+      "description": "Compare reduced-order models and meshless solvers on held-out snapshots or known PDE references.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/rom_and_meshless_studies.md",
+        "src/pinneapple_neural/architectures/rom/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-structural-dynamics",
+      "category": "engineering",
+      "description": "Verify transient mass-spring-damper or modal response from numerical, learned and measured references.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/structural_dynamics.md",
+        "src/pinneapple_veriphysics/structural_dynamics.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-topology-optimization",
+      "category": "design",
+      "description": "Run constrained SIMP density topology optimization with filtering/projection and verified sensitivities.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/topology_optimization.md",
+        "src/pinneapple_design/topology/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-periodic-em-unit-cell",
+      "category": "engineering",
+      "description": "Benchmark periodic EM unit-cell frequency/scan surrogate and equal-reference-budget optimization.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/unit_cell_benchmark.md",
+        "src/pinneapple_simulation/electromagnetics/periodic/tcda.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-usd-structural-surrogate",
+      "category": "engineering",
+      "description": "Probe OpenUSD assets and use checked structural simulation plus grid-FNO for variant fields.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/usd_structural_surrogate.md",
+        "src/pinneapple_simulation/pipelines/usd_structural_surrogate/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-wind-farm-scada",
+      "category": "engineering",
+      "description": "Assess wind-power curves and analytical wake models against chronological public or provided SCADA data.",
+      "source_kind": "domain-guide",
+      "references": [
+        "docs/guides/wind_power.md",
+        "src/pinneapple_systems/wind/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-fno-grid-fields",
+      "category": "models",
+      "description": "Train and verify Fourier neural operators on regular-grid PDE field mappings, including Burgers and Darcy data.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/19_fno_neural_operator.py",
+        "examples/validation/02_fno_darcy_onnx.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-meshgraphnet-fields",
+      "category": "models",
+      "description": "Train MeshGraphNet graph surrogates on mesh-based CFD or elasticity field data.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/25_gnn_mesh.py",
+        "examples/validation/04_meshgraphnet_elasticity.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-transolver-point-fields",
+      "category": "models",
+      "description": "Train point-feature and geometry-aware Transolver field models with verified spatial and geometry inputs.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "docs/guides/neural_operators.md",
+        "docs/guides/surrogate_factory.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-deeponet-time-stepper",
+      "category": "models",
+      "description": "Compare DeepONet and FNO step operators on reaction-diffusion trajectories.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "examples/validation/03_deeponet_fno_reaction_diffusion.py",
+        "docs/guides/rollout_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-pod-dmd-wake",
+      "category": "models",
+      "description": "Fit POD/DMD reduced flow models on cylinder wake snapshots and check modal stability.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "examples/validation/05_pod_dmd_cylinder_wake.py",
+        "docs/guides/rollout_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-operator-inference",
+      "category": "models",
+      "description": "Fit a reduced operator-inference time stepper and verify conservation and fine-scale fidelity.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "examples/validation/06_opinf_weather_advection.py",
+        "docs/guides/spectral_fidelity.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-gaussian-process-thermal",
+      "category": "models",
+      "description": "Build and verify a GP surrogate for thermal convection or heat-sink scalar temperature rise.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "examples/validation/08_gaussian_process_fin_convection.py",
+        "docs/guides/estimators.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-hamiltonian-neural-ode",
+      "category": "models",
+      "description": "Compare Hamiltonian and plain Neural ODE dynamics against conserved-energy reference trajectories.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "examples/validation/09_neural_ode_molecular_dynamics.py",
+        "docs/guides/rollout_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-physics-diffusion",
+      "category": "models",
+      "description": "Generate physics-aware Darcy field samples and check physical realism, diversity and memorization.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "examples/validation/10_diffusion_darcy_generative.py",
+        "docs/guides/dataset_audit.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-modal-regression",
+      "category": "models",
+      "description": "Train tabular structural natural-frequency models with dimensional and metamorphic physics checks.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "examples/validation/12_regression_cantilever_modal.py",
+        "docs/guides/dimensional_check.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-symbolic-hard-boundaries",
+      "category": "models",
+      "description": "Compile symbolic differential residuals and enforce hard versus soft boundary conditions in PINNs.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/02_symbolic_pde.py",
+        "docs/guides/pinn_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-domain-decomposition-pinn",
+      "category": "models",
+      "description": "Use domain-decomposition PINNs with overlapping subdomains and checked interface continuity.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/04_domain_decomposition.py",
+        "docs/guides/pinn_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-causal-pinn-training",
+      "category": "models",
+      "description": "Train temporal PINNs with causal time chunks and validate early-to-late propagation.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/05_causal_training.py",
+        "docs/guides/pinn_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-ddp-pinn-training",
+      "category": "platform",
+      "description": "Configure distributed data-parallel PINN training while preserving comparable physics checks.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/07_ddp_distributed.py",
+        "docs/program/usage/38-distributed-computing.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-meta-learning-pde",
+      "category": "models",
+      "description": "Evaluate meta-learning initialization and few-shot adaptation across PDE parameter families.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/12_meta_learning.py",
+        "docs/guides/pinn_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-pinn-transfer-learning",
+      "category": "models",
+      "description": "Fine-tune PINNs across different physical parameter regimes and compare from-scratch results.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/17_transfer_learning.py",
+        "docs/program/usage/39-continual-learning-and-model-lifecycle.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-physics-world-model",
+      "category": "research",
+      "description": "Prepare physics-consistent frame datasets and assess world-model or sim-to-real adapter outputs.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/13_world_model.py",
+        "docs/guides/rollout_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-material-point-method",
+      "category": "simulation",
+      "description": "Simulate offline particle/continuum dynamics with MPM material models and checked coupling.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/15_mpm_simulation.py",
+        "docs/guides/choosing_a_method.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-koopman-latent-dynamics",
+      "category": "models",
+      "description": "Train Koopman autoencoders for nonlinear trajectories and validate latent multi-step dynamics.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "templates/29_koopman_autoencoder.py",
+        "docs/guides/rollout_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-training-physics-monitor",
+      "category": "trust",
+      "description": "Attach physics validation callbacks to supported training frameworks and detect deteriorating physical metrics during training.",
+      "source_kind": "architecture-recipe",
+      "references": [
+        "docs/guides/training_callbacks.md",
+        "docs/guides/pp_validate.md",
+        "AGENTS.md"
+      ]
+    }
+  ]
+}

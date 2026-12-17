@@ -1,6 +1,6 @@
 # PINNeAPPle Agent Skills
 
-**500 native PINNeAPPle workflows** for Physics AI and scientific computing. Reusable skills for coding agents, built on the open [Agent Skills specification](https://agentskills.io/specification).
+**506 native PINNeAPPle workflows** for Physics AI and scientific computing. Reusable skills for coding agents, built on the open [Agent Skills specification](https://agentskills.io/specification).
 Each skill has a discoverable `SKILL.md` with a name, task description, operating instructions, evidence requirements and references to real PINNeAPPle code.
 
 These complement [AGENTS.md](../../AGENTS.md) (repository conventions) and the [MCP server](../../docs/guides/mcp_server.md) (optional executable tools). The skills do not implement new solvers, bundle datasets, install dependencies, train models, or certify results merely by being loaded.
@@ -19,7 +19,20 @@ The internal [external mechanical-skills manifest](../../src/pinneapple_llm/agen
 | [pinneapple-veriphysics](pinneapple-veriphysics/SKILL.md) | Check physical validity, UQ, applicability and deployment readiness | "Can I use this model beyond its validated parameter range?" |
 | [pinneapple-digital-twin](pinneapple-digital-twin/SKILL.md) | Build a stateful twin, replay telemetry and monitor drift | "Create an offline twin demo with a mock sensor and detect an injected anomaly." |
 
-The seven foundational skills above are starting points. The remaining **493** cover narrower workflows in 13 categories: program-phase recipes, domain and technical guides, architecture and training recipes, and source-grounded LPM/VeriPhysics implementation workflows. Browse the [complete catalog](CATALOG.md) or machine-readable [catalog.json](catalog.json). These are distinct task instructions; the count does not imply 500 independently validated engineering products.
+The seven foundational skills above are the method-level starting points. Beside them sit six **general** skills that apply whatever the physics or the model family — the work around the science rather than one method:
+
+| Skill | Use it when |
+|---|---|
+| [pinneapple-setup](pinneapple-setup/SKILL.md) | the environment is in question: install, extras, device, an optional dependency that will not import |
+| [pinneapple-navigate](pinneapple-navigate/SKILL.md) | you need to find where a capability lives, or whether a name is public, before writing code |
+| [pinneapple-debug](pinneapple-debug/SKILL.md) | something runs but does not work: a failure, a NaN, an out-of-memory, a segfault with no traceback |
+| [pinneapple-report](pinneapple-report/SKILL.md) | a finished run has to become a report where every number has a file behind it |
+| [pinneapple-reproduce](pinneapple-reproduce/SKILL.md) | a published or earlier claimed number has to be re-earned |
+| [pinneapple-review](pinneapple-review/SKILL.md) | someone hands you a model, a notebook or a claim to trust before it leaves the team |
+
+The remaining **493** cover narrower workflows in 13 specialist categories: program-phase recipes, domain and technical guides, architecture and training recipes, and source-grounded LPM/VeriPhysics implementation workflows. Browse the [complete catalog](CATALOG.md) or machine-readable [catalog.json](catalog.json). These are distinct task instructions; the count does not imply 506 independently validated engineering products.
+
+Every skill states its own routing line (`**Route** — ...`) so that an agent that loaded one still knows which skill to hand off to, and carries the same four evidence rules; the full policy lives in `AGENTS.md`.
 
 For a Large Physics Model design-space study, start with `pinneapple-lpm-design-space-training`; for fixed-topology solver campaigns, use `pinneapple-lpm-campaign-schema`, `pinneapple-lpm-parameter-sampling`, the matching solver adapter skill, and `pinneapple-lpm-native-trainer` or `pinneapple-lpm-reference-training`. Use `pinneapple-lpm-native-validation` and `pinneapple-lpm-stage-gates` before engineering use. These describe two existing implementation routes, not a new unified runtime or a general foundation-model trainer.
 
@@ -50,13 +63,19 @@ This copies only the PINNeAPPle skill folders into the project's `.claude/skills
 python scripts/install_agent_skills.py --agent both --project /path/to/your/project
 ```
 
-With 500 skills, prefer a focused install for a project or agent task. Select categories (`--category`, repeatable) and/or specific skills (`--skill`, repeatable); the selections are combined as a union. Full installation remains available as shown above:
+With 506 skills, prefer a focused install for a project or agent task. Select categories (`--category`, repeatable) and/or specific skills (`--skill`, repeatable); the selections are combined as a union. Full installation remains available as shown above:
 
 ```bash
 python scripts/install_agent_skills.py --agent both --skill pinneapple-discover --skill pinneapple-surrogate --skill pinneapple-veriphysics
 python scripts/install_agent_skills.py --list
 python scripts/install_agent_skills.py --list --category trust
 python scripts/install_agent_skills.py --agent both --category models --category trust --skill pinneapple-discover
+```
+
+A sensible default for a project that will use the library for more than one task is the general and foundational layers — thirteen skills, no specialist workflow, nothing to keep in sync by hand:
+
+```bash
+python scripts/install_agent_skills.py --agent both --category general --category foundation
 ```
 
 Alternatively, invoke the script by its full path while working in the target project. It uses only Python's standard library, performs no network call, does not configure MCP or install Python packages, skips identical copies, and refuses to overwrite modified skills. To update a conflicting installed copy, review/back up that copy and remove or rename it before reinstalling. The canonical source in this repository is `.agents/skills/`; do not commit generated Claude copies back here.

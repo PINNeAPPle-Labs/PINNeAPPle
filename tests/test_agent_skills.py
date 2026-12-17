@@ -30,7 +30,7 @@ class AgentSkillsTest(unittest.TestCase):
         self.assertEqual(set(skills), EXPECTED)
         self.assertEqual(CATALOG["schema"], "pinneapple-agent-skills/v1")
         self.assertEqual(len(EXPECTED), len(CATALOG["skills"]))
-        self.assertGreaterEqual(len(EXPECTED), 500)
+        self.assertGreaterEqual(len(EXPECTED), 506)
         self.assertEqual(len({skill["description"] for skill in CATALOG["skills"]}), len(EXPECTED))
         for name, path in skills.items():
             with self.subTest(skill=name):
@@ -44,7 +44,7 @@ class AgentSkillsTest(unittest.TestCase):
                 self.assertTrue(0 < len(values["description"]) <= 1024)
                 self.assertEqual(values["license"], "Apache-2.0")
                 self.assertEqual(values["description"], BY_NAME[name]["description"])
-                self.assertIn("## Ground every claim", raw)
+                self.assertIn("## Evidence rules", raw)
                 self.assertIn("## Deliver", raw)
                 refs = raw.split("## Repository references\n", 1)[1]
                 paths = re.findall(r"^- `([^`]+)` —", refs, re.M)
@@ -137,6 +137,49 @@ class AgentSkillsTest(unittest.TestCase):
                 {p.name for p in (project / ".agents" / "skills").iterdir()},
                 expected,
             )
+
+    def test_every_skill_shares_one_evidence_block_and_routes_forward(self):
+        # The form is the contract: one evidence block, written once, and a routing line
+        # that tells an agent which skill to hand off to when this one is not the answer.
+        blocks, routes, retired = set(), {}, {
+            "related implementation or package entry point.",
+            "supporting scope, evidence or repository convention.",
+            "related implementation or companion workflow.",
+        }
+        for name in sorted(EXPECTED):
+            raw = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=name):
+                block = re.search(r"## Evidence rules\n.*?(?=\n## )", raw, re.S)
+                self.assertIsNotNone(block)
+                blocks.add(block.group(0))
+                route = re.search(r"^\*\*Route\*\* — (.+)$", raw, re.M)
+                self.assertIsNotNone(route, "no routing line")
+                self.assertRegex(route.group(1), r"`pinneapple-[a-z0-9-]+`|`AGENTS\.md`")
+                routes[name] = route.group(1)
+                annotations = set(re.findall(r"^- `[^`]+` — (.+)$", raw, re.M))
+                self.assertFalse(annotations & retired, annotations & retired)
+                self.assertNotIn("related implementation or", raw)
+        self.assertEqual(len(blocks), 1, "the evidence block has drifted between skills")
+        # A routing line that only names itself routes nowhere.
+        for name, route in routes.items():
+            named = set(re.findall(r"`(pinneapple-[a-z0-9-]+)`", route)) - {name}
+            self.assertTrue(named or "`AGENTS.md`" in route, route)
+        self.assertGreaterEqual(len(set(routes.values())), 10, "routing lines should follow the category")
+
+    def test_general_skills_are_a_layer_of_their_own(self):
+        general = {skill["name"] for skill in CATALOG["skills"] if skill["category"] == "general"}
+        self.assertGreaterEqual(len(general), 6)
+        self.assertLess(len(general), 25, "a general skill earns its place by being cross-cutting")
+        known = {skill["name"] for skill in CATALOG["skills"]}
+        for name in general:
+            raw = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=name):
+                steps = re.findall(r"^\d+\. ", raw.split("## Workflow\n", 1)[1].split("\n## ", 1)[0], re.M)
+                self.assertGreaterEqual(len(steps), 4, "a general skill has to be a procedure, not a pointer")
+                for other in re.findall(r"`(pinneapple-[a-z0-9-]+)`", raw):
+                    self.assertIn(other, known, other)
+        catalog_md = (SKILLS / "CATALOG.md").read_text(encoding="utf-8")
+        self.assertIn("## General workflows", catalog_md)
 
     def test_markdown_catalog_links_match_json(self):
         raw = (SKILLS / "CATALOG.md").read_text(encoding="utf-8")

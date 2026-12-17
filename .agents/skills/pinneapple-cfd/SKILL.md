@@ -6,12 +6,17 @@ license: Apache-2.0
 
 # pinneapple-cfd
 
-## Ground every claim
+**Route** — the other foundational skills are `pinneapple-data`, `pinneapple-cfd`, `pinneapple-surrogate`, `pinneapple-pinn`, `pinneapple-veriphysics` and `pinneapple-digital-twin`.
 
-- Identify the installed PINNeAPPle version (e.g. `python -m pip show pinneapple`) and, if available, the source checkout and its commit (`git rev-parse HEAD`). The published wheel and development branch may differ.
-- The paths below are discovery candidates relative to the **PINNeAPPle repository**, not the user's project or this installed skill folder. Locate the checkout (ask for its location if necessary); list/check each path with `git ls-files` or `test -f` and open it before citing it. For remote-only work, check the path at the corresponding Git ref using a repository tool. Never assert a path from memory.
-- Read the current API signature, example and dependency requirements; confirm against the installed version with introspection or a bounded smoke run when possible. If the sources or runtime are unavailable, state what is unverified. Do not guess a method ID, model, data format, command, or result.
-- Use the library's APIs and existing examples before writing new physics or training code. Do not run installations, downloads, external solvers, large training or live equipment actions without the user's authorization and appropriate resources. Report a blocker or out-of-scope request instead of silently substituting physics.
+## Evidence rules
+
+1. Confirm the installed version and the checkout/ref before describing behaviour: the wheel and the branch may differ.
+2. Resolve every path below against a PINNeAPPle checkout, open it, and never cite a path, symbol or configuration from memory.
+3. Prefer existing implementations; a smoke run, a tutorial or a catalog entry is not a validated result.
+4. Get the user's authorization before downloads, external solvers, large training, paid compute or live equipment.
+5. Report the blocker when a dependency, input or piece of evidence is missing; never substitute physics or fabricate output.
+
+The full evidence policy is `AGENTS.md` in a PINNeAPPle checkout (sections *Tests and lint* and *Never do*).
 
 ## Workflow
 

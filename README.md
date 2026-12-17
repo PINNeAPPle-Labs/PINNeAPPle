@@ -26,7 +26,7 @@ New to PINNeAPPle? Pick your next step:
 | Follow a practical engineering workflow | [10-step guide: drawing to digital twin](docs/program/walkthrough/README.md) · [PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf) · [Download Python scripts](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true) |
 | Find runnable examples and API recipes | [13 quickstart recipes](GETTING_STARTED.md) · [Quickstart scripts](examples/quickstart/) · [44 use cases](docs/program/usage/README.md) |
 | Learn interactively | [Colab notebooks](notebooks/colab/README.md) |
-| Work with a coding agent | [500 PINNeAPPle Agent Skills](.agents/skills/README.md) · [Skill catalog](.agents/skills/CATALOG.md) · [MCP server](docs/guides/mcp_server.md) |
+| Work with a coding agent | [506 PINNeAPPle Agent Skills](.agents/skills/README.md) · [Skill catalog](.agents/skills/CATALOG.md) · [MCP server](docs/guides/mcp_server.md) |
 | Contribute code, docs or examples | [Contributor quickstart](#contribute) · [Open issues](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) |
 
 ### Use PINNeAPPle

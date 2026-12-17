@@ -6,12 +6,17 @@ license: Apache-2.0
 
 # pinneapple-cht-boundary-heat-duty
 
-## Ground every claim
+**Route** — training a surrogate on the campaign output: `pinneapple-surrogate`; qualifying the result: `pinneapple-veriphysics`.
 
-- Confirm the PINNeAPPle version, checkout/ref, required optional dependencies and actual device/runtime availability.
-- Resolve the reference paths below relative to the PINNeAPPle checkout. Verify each path with `git ls-files`, `test -f` or a remote repository tool at the relevant ref, and open it before citing it. Inspect actual signatures, public exports and examples; never invent a path, method or configuration.
-- Prefer existing implementations. If a dependency, capability, input, authorization or evidence is missing, state the blocker or out of scope. Do not infer that a tutorial, experimental implementation or successful smoke test is an approved engineering result.
-- Confirm authorization and budget before downloading restricted or large data, executing external solvers, running remote/paid compute, modifying assets or accessing live equipment. Preserve originals and failures, and distinguish plans from executed work.
+## Evidence rules
+
+1. Confirm the installed version and the checkout/ref before describing behaviour: the wheel and the branch may differ.
+2. Resolve every path below against a PINNeAPPle checkout, open it, and never cite a path, symbol or configuration from memory.
+3. Prefer existing implementations; a smoke run, a tutorial or a catalog entry is not a validated result.
+4. Get the user's authorization before downloads, external solvers, large training, paid compute or live equipment.
+5. Report the blocker when a dependency, input or piece of evidence is missing; never substitute physics or fabricate output.
+
+The full evidence policy is `AGENTS.md` in a PINNeAPPle checkout (sections *Tests and lint* and *Never do*).
 
 ## Workflow
 
@@ -27,5 +32,5 @@ Provide the configured task, checked assumptions and inputs, exact source/versio
 ## Repository references
 
 - `src/pinneapple_systems/process_components/cht_postprocess.py` — primary implementation and contract.
-- `src/pinneapple_systems/README.md` — related implementation or package entry point.
+- `src/pinneapple_systems/README.md` — package entry point: what it exposes and in what order to read it.
 - `AGENTS.md` — repository conventions and evidence requirements.

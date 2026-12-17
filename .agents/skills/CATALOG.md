@@ -1,6 +1,17 @@
 # PINNeAPPle Agent Skills catalog
 
-500 skills in 13 categories. Each is a distinct workflow with a groundable API or worked recipe. Skills are instructions, not a certificate of runtime availability or physical validity. Inspect the referenced source and verify installed capabilities before execution. For installation see [README](README.md). The [JSON catalog](catalog.json) records the source ref and reference paths.
+506 skills in 14 categories (6 general, 7 foundational, 493 specialist workflows). Each is a distinct workflow with a groundable API or worked recipe. Skills are instructions, not a certificate of runtime availability or physical validity. Inspect the referenced source and verify installed capabilities before execution. For installation see [README](README.md). The [JSON catalog](catalog.json) records the category and the reference paths of each skill.
+
+## General workflows (6)
+
+Cross-cutting skills that apply whatever the physics or the model family. Start here when the task is about the work around the science — the environment, finding a capability, a failure, a report, a reproduction, a review — rather than about one method.
+
+- [pinneapple-setup](pinneapple-setup/SKILL.md) — Check that a machine is actually ready for PINNeAPPle and install only the extras the task needs. Use for a new environment, a missing optional dependency, a device or backend question, or when an agent has to state what it could not run here.
+- [pinneapple-navigate](pinneapple-navigate/SKILL.md) — Find where a capability lives in the 52 packages before writing code: the module map, the layer rules, the public surface and the guides index. Use for "where is this implemented", "is this public", "which package owns this", or before an agent guesses an import path.
+- [pinneapple-debug](pinneapple-debug/SKILL.md) — Diagnose a PINNeAPPle failure before changing the physics: import errors, missing extras, shape and unit mismatches, NaN losses, out-of-memory, missing solver prerequisites and the macOS OpenMP segfault. Use when something runs but does not work, or stops without a traceback.
+- [pinneapple-report](pinneapple-report/SKILL.md) — Turn a finished run into a report where every number has a file behind it, separating what was executed from what was planned. Use for a technical report, a client deliverable, a benchmark table or a status document.
+- [pinneapple-reproduce](pinneapple-reproduce/SKILL.md) — Reproduce a published or previously claimed result and state the gap honestly. Use for a paper reproduction, a leaderboard entry, a regression against an earlier campaign, or when a number from a document has to be re-earned.
+- [pinneapple-review](pinneapple-review/SKILL.md) — Review a physics-AI script, notebook or claim against the checks that catch the usual failures: leakage, units, envelope, baseline, independent test set and evidence of execution. Use before a result leaves the team, or when someone hands you a model to trust.
 
 ## Foundational routing (7)
 

@@ -6,6 +6,9 @@ Every Python block in this file is run by `tests/test_agents_md.py`; keep them s
 For task-specific workflows (including model discovery, CFD/surrogate training and VeriPhysics), see the
 [PINNeAPPle Agent Skills](.agents/skills/README.md). Load the relevant skill and confirm its paths and API against
 the current checkout/installed version; use the MCP server if configured and the task calls for actual execution.
+Six of them are general — setup, navigation, debugging, reporting, reproduction and review — and apply whatever the
+physics; the rest are specialist. Every skill carries the same four evidence rules and a `**Route**` line naming the
+skills to hand off to, and `tests/test_agent_skills.py` fails if either drifts.
 
 ## What PINNeAPPle is
 

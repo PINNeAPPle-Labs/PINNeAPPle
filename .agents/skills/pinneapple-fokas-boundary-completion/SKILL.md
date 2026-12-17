@@ -6,12 +6,17 @@ license: Apache-2.0
 
 # pinneapple-fokas-boundary-completion
 
-## Ground every claim
+**Route** — choosing which architecture fits the data: `pinneapple-discover`; auditing the data first: `pinneapple-data`; qualifying the trained model: `pinneapple-veriphysics`.
 
-- Confirm the PINNeAPPle installation version and, where available, the checkout/ref. The wheel and development branch may differ.
-- Treat the repository paths below as candidates: resolve them relative to the PINNeAPPle checkout (not the user's project), use `git ls-files` / `test -f` or a remote repository tool at the relevant ref, and open each file before citing it. Inspect actual API signatures and examples; never invent a path or claim availability from memory.
-- Use existing library implementations. If a capability, version, input, required dependency, physical evidence or permission is missing, report the blocker or out of scope. Do not assume a smoke run, tutorial, catalog entry or visual output is validated.
-- Confirm budget and authorization before downloading assets, invoking paid/remote compute, large training, live equipment, or external solvers. Keep originals intact, preserve failures, and report actual run/test status.
+## Evidence rules
+
+1. Confirm the installed version and the checkout/ref before describing behaviour: the wheel and the branch may differ.
+2. Resolve every path below against a PINNeAPPle checkout, open it, and never cite a path, symbol or configuration from memory.
+3. Prefer existing implementations; a smoke run, a tutorial or a catalog entry is not a validated result.
+4. Get the user's authorization before downloads, external solvers, large training, paid compute or live equipment.
+5. Report the blocker when a dependency, input or piece of evidence is missing; never substitute physics or fabricate output.
+
+The full evidence policy is `AGENTS.md` in a PINNeAPPle checkout (sections *Tests and lint* and *Never do*).
 
 ## Workflow
 
@@ -26,5 +31,5 @@ Boundary completion evaluation and unsupported cases. Include the installed vers
 ## Repository references
 
 - `docs/guides/fokasnets.md` — primary workflow and evidence.
-- `src/pinneapple_physics/fokasnets/neural.py` — related implementation or companion workflow.
+- `src/pinneapple_physics/fokasnets/neural.py` — implementation to read before citing it; check its public exports.
 - `AGENTS.md` — repository conventions, evidence requirements and public API routing.

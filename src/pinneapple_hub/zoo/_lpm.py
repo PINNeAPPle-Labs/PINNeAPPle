@@ -134,6 +134,8 @@ class LPMFamilyModel(ZooModel):
             n_heads=int(a["n_heads"]), backbone=str(a.get("backbone", "mlp")),
             attn_heads=int(a.get("attn_heads", 4)), attn_layers=int(a.get("attn_layers", 2)),
             encoder=str(a.get("encoder", "deepsets")),
+            smart_latent_tokens=int(a.get("smart_latent_tokens", 64)),
+            smart_sample_points=int(a.get("smart_sample_points", 128)),
         )
         return model
 

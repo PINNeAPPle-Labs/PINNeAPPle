@@ -4,6 +4,111 @@ An LPM is *one trained model for a whole design space*. `pinneapple_neural.lpm` 
 parametric family of bodies into the dataset it is trained on, fits it, and reports what the fit measured.
 `pinneapple_neural.lpm_pipeline` is the pipeline, `pinneapple_neural.lpm_families` the five families that ship with it.
 
+
+## Train an LPM with the high-level API
+
+The Python front door is now `pp.lpm` (from a development checkout, until this API is
+included in a PyPI release). One model learns a **design space**, not just one simulation.
+
+```python
+import pinneapple as pp
+
+print(pp.lpm.families().keys())
+print(pp.lpm.family("pp_airfoil"))     # ranges, field units, reference and tolerance
+print(pp.lpm.architectures())         # supported backbones and optional dependency availability
+
+result = pp.lpm.fit(
+    "pp_airfoil",
+    architecture="smart",
+    n_geometries=80,
+    conditions_per_geometry=3,
+    epochs=100,
+    batch_designs=8,
+    out_dir="runs/airfoil-smart",
+)
+print(result["held_out_relative_l2"], result["gates"], result["ood_probes_flagged"])
+print(pp.lpm.card("runs/airfoil-smart")["trust"])
+```
+
+| `architecture=` | Model | Query contract |
+|---|---|---|
+| `mlp` | Native geometry-conditioned MLP | independent points |
+| `attention` (default) | Native geometry-aware attention | independent points |
+| `smart` / `geotokens` | Native GeometryTokenOperator inspired by SMART | independent points, separate surface cloud |
+| `physicsnemo_domino` / `domino` | NVIDIA PhysicsNeMo DoMINO surface operator | same points/order as the surface |
+| `physicsnemo_geotransolver` / `geotransolver` | NVIDIA PhysicsNeMo GeoTransolver surface operator | same points/order as the surface |
+
+SMART is *not* an external proprietary model or weights. It uses the repository's
+[geometry-token implementation](geotokens.md), surface normals, operating conditions and
+the learned geometry code. It keeps the shared LPM ensemble heads and OOD signature.
+Set `width`, `attn_heads`, `attn_layers`, `smart_latent_tokens` and
+`smart_sample_points` to tune capacity. Resampling is seeded per training epoch;
+inference uses a fixed seed, independent query points and the original geometry.
+
+PhysicsNeMo backbones are optional; install a compatible version in the training
+environment (the existing LPM adapters were written against 2.2.2, package
+`nvidia-physicsnemo`). They reuse the repository's DoMINO and GeoTransolver input
+adapters, with the actual external operator trained end to end through PINNeAPPle's
+heads and OOD geometry encoder. This is a hybrid integration, not the upstream
+training recipe: DoMINO approximates areas uniformly from point clouds and uses a
+signed-distance grid. Both external options are currently **surface only**, not the
+volume branch of DoMINO, and do not promise arbitrary independent query sets.
+Missing dependencies cause an explicit error; no substitute is trained. Device
+defaults to CUDA if available, otherwise CPU for operator backbones; choose
+`device="cuda"` explicitly on a supported GPU. Confirm compatibility on your hardware.
+
+### Generate once, train and compare
+
+```python
+pp.lpm.generate_dataset("pp_airfoil", "runs/airfoil-data",
+                        n_geometries=80, conditions_per_geometry=3)
+
+result = pp.lpm.fit(dataset="runs/airfoil-data", architecture="physicsnemo_geotransolver",
+                    epochs=100, out_dir="runs/airfoil-nemo")
+reports = pp.lpm.benchmark(
+    "runs/airfoil-data",
+    architectures=["attention", "smart", "physicsnemo_geotransolver", "physicsnemo_domino"],
+    out_dir="runs/airfoil-comparison",
+    epochs=100, seed=42, batch_designs=8,
+)
+```
+
+The comparison reuses the same geometry-disjoint split and seed, saves each candidate
+separately, and returns its report; equal epochs do **not** mean equal compute.
+For a family without a published split, set `locked_fraction` to reserve a portion
+of the held-out bodies as a locked test; do not select models using those scores.
+For published campaigns the publisher's split is honored. For those requiring
+external data or solvers, install the appropriate prerequisites first.
+
+`pp.lpm.fit` also accepts native training settings, including `lr`, `device`,
+`loss`, `replicates`, `resume` and `init_from`. To resume an interrupted fit,
+pass the existing dataset directory, the original training settings and
+`resume=True` to the same output directory. Use a new output directory for an
+independent experiment. An existing dataset manifest is never overwritten by this API.
+The other design-space encoders (DeepSets, profile, spectral, graph) are still selectable
+via `encoder=`.
+
+### Load and inspect a result
+
+```python
+model = pp.lpm.load("runs/airfoil-smart", device="cpu")
+description = pp.lpm.family("pp_airfoil")
+parameters = {k: (lo + hi) / 2 for k, (lo, hi) in
+              {**description["geometry_params"], **description["operating_params"]}.items()}
+prediction = pp.lpm.predict("runs/airfoil-smart", device="cpu", **parameters)
+print(prediction["fields"], prediction["units"], prediction["ood"], prediction["trust"])
+```
+
+The result includes the physical-unit field, ensemble spread (not a calibrated
+prediction interval), OOD report and the training card's trust verdict. The model
+checkpoint, geometry-separated evaluation, baseline, engineering evidence and
+VeriPhysics-related gates remain the native pipeline's artifacts. A low reference
+error does not certify physical accuracy or production readiness. Only load
+checkpoints you trust. The separate original solver campaign system (cavity /
+cantilever) keeps its existing interface via `pp.lpm.campaign(config, out_dir, stage=...)`.
+
+### Existing lower-level API
+
 ```python
 from pinneapple_neural.lpm_pipeline import run, families
 

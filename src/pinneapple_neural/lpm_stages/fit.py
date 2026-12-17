@@ -28,7 +28,7 @@ import numpy as np
 import torch
 
 from .._licencas import bloco_de_publicacao
-from ..lpm import Design, LargePhysicsModel, fit
+from ..lpm import Design, LargePhysicsModel, canonical_backbone, fit
 from .card import _commit as current_commit
 from .card import dataset_id
 from .dataset import _progress, _solver_versions, load_dataset
@@ -168,6 +168,8 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         attn_heads=int(config["attn_heads"]), attn_layers=int(config["attn_layers"]),
         # um ``model.pt`` anterior a esta versão não registra a representação, e a dele era a DeepSets
         encoder=str(config.get("encoder", "deepsets")),
+        smart_latent_tokens=int(config.get("smart_latent_tokens", 64)),
+        smart_sample_points=int(config.get("smart_sample_points", 128)),
     )
     state = payload["state_dict"]
     if "train_codes" in state:
@@ -175,9 +177,10 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         # sized from the checkpoint before the state is copied into it
         model.train_codes = state["train_codes"].clone()
     _adopt_buffer_shapes(model, state)
-    model.load_state_dict(_complete_state(model, state))
-    model = model.to(torch.device(device) if device is not None else torch.device(
-        "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"))
+    model.load_state_dict(_complete_state(model, state) if model.backbone in ("mlp", "attention") else state)
+    default_device = ("cuda" if torch.cuda.is_available() else "cpu") if model.backbone not in ("mlp", "attention") else (
+        "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
+    model = model.to(torch.device(device or default_device))
     model.eval()
     return model
 
@@ -517,6 +520,7 @@ def _replicates(family: Any, train_designs: list[Design], hold_designs: list[Des
     baselines = [first["constant_field_baseline_relative_l2"]]
     seeds = [int(seed)]
     for extra in range(1, int(count)):
+        torch.manual_seed(int(seed) + extra)
         other = LargePhysicsModel(**config).to(device)
         fit(other, train_designs, epochs=epochs, lr=lr, seed=int(seed) + extra,
             batch_designs=min(batch_designs, len(train_designs)), device=torch.device(device))
@@ -589,7 +593,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
           device: str | None = None, verbose: bool = False, progress_every_s: float = 0.0,
           resume: bool = False, init_from: str | Path | None = None, locked_fraction: float = 0.0,
           replicates: int = 1, evidence_designs: int = 4, loss: str = "mse",
-          weight_decay: float = 0.0, encoder: str = "deepsets") -> dict[str, Any]:
+          weight_decay: float = 0.0, encoder: str = "deepsets", smart_latent_tokens: int = 64,
+          smart_sample_points: int = 128) -> dict[str, Any]:
     """Fit an LPM on a dataset and write the model and its card.
 
     The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
@@ -615,6 +620,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     across them in the card: one seed is a number without an error bar, and the bar is what makes a comparison between
     two families mean anything.
     """
+    backbone = canonical_backbone(backbone)
     designs, manifest = load_dataset(dataset_dir)
     # the dataset caches the neighbourhood features for the radii it was written with; fitting with other radii would
     # make that cache unusable and pay the distance matrix again on every step, so the manifest wins.
@@ -635,14 +641,16 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     train_designs = [designs[i] for i in train_idx]
     hold_designs = [designs[i] for i in hold_idx]
     locked_designs = [designs[i] for i in locked_idx]
-    dev = torch.device(device) if device is not None else torch.device(
+    default_device = ("cuda" if torch.cuda.is_available() else "cpu") if backbone not in ("mlp", "attention") else (
         "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu")
+    dev = torch.device(device or default_device)
+    torch.manual_seed(int(seed))
     model = LargePhysicsModel(
         dim=int(family_info["dim"]), n_fields=len(family_info["field_names"]),
         n_params=len(family_info["operating_params"]) + len(family_info.get("geometry_features", {})),
         radii=radii, n_freq=n_freq, width=width, code=code,
         n_heads=n_heads, backbone=backbone, attn_heads=attn_heads, attn_layers=attn_layers,
-        encoder=encoder,
+        encoder=encoder, smart_latent_tokens=smart_latent_tokens, smart_sample_points=smart_sample_points,
     ).to(dev)
     if init_from is not None:
         _warm_start(model, Path(init_from), expected={"dim": int(family_info["dim"]),
@@ -683,6 +691,9 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   checkpoint_dir=(Path(out_dir) / "model") if resume else None, loss=loss,
                   weight_decay=weight_decay)
     seconds = time.monotonic() - started
+    if backbone.startswith("physicsnemo_"):
+        model._external_member.budget = f"{epochs} LPM epochs, one optimizer update per epoch"
+        model._external_member.trained_on = f"{len(train_designs)} design(s)"
     if progress_every_s > 0:
         _progress(progress_path, kind="fit", family=family_info["name"], started_at=started_at, started=started,
                   done=epochs, total=epochs, finished=True,
@@ -745,6 +756,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                            + len(family_info.get("geometry_features", {}))), "radii": list(radii), "n_freq": n_freq,
               "width": width, "code": code, "n_heads": n_heads, "backbone": backbone,
               "attn_heads": attn_heads, "attn_layers": attn_layers, "encoder": encoder}
+    if backbone == "geotokens":
+        config.update(smart_latent_tokens=smart_latent_tokens, smart_sample_points=smart_sample_points)
     torch.save({"schema": CARD_SCHEMA, "config": config, "state_dict": model.state_dict()},
                out / "model" / "model.pt")
     repetitions = _replicates(_family(family_info["name"]), train_designs, hold_designs, seed=int(seed),
@@ -797,7 +810,10 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                                     "no locked split: the whole held-out is a validation set, and is read by the "
                                     "refinement round")},
         "model": {"class": "LargePhysicsModel", "config": config,
-                  "parameters": sum(p.numel() for p in model.parameters())},
+                  "parameters": sum(p.numel() for p in model.parameters()),
+                  **({"operator": model._external_member.describe(),
+                      "integration": "PhysicsNeMo surface operator with PINNeAPPle ensemble heads and OOD signature"}
+                     if backbone.startswith("physicsnemo_") else {})},
         "training": {"epochs": epochs, "lr": lr, "seed": seed, "batch_designs": min(batch_designs, len(train_designs)),
                      "loss_first": history[0] if history else None, "loss_last": history[-1] if history else None,
                      "loss": loss, "weight_decay": float(weight_decay or 0.0), "encoder": encoder,
@@ -861,7 +877,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
     }
     (out / "model" / "card.json").write_text(json.dumps(card, indent=2), encoding="utf-8")
     summary = {
-        "family": family_info["name"], "field_names": family_info["field_names"],
+        "family": family_info["name"], "field_names": family_info["field_names"], "architecture": backbone,
         "held_out_relative_l2": held["relative_l2"], "held_out_relative_l2_p90": held["relative_l2_p90"],
         "constant_field_baseline_relative_l2": held["constant_field_baseline_relative_l2"],
         "locked_test_relative_l2": (locked or {}).get("relative_l2"),

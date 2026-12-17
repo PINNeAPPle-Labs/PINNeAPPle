@@ -26,14 +26,14 @@ decided to train a neural network.
 
 ## The front door, as built (2026-12-15)
 
-`pp.__all__` is 45 names: the first screen of the README (`doctor`, `recommend`, `new`, `card`,
+`pp.__all__` is 46 names: the first screen of the README (`doctor`, `recommend`, `new`, `card`,
 `trust_card`, `quickstart`), a problem and its verbs (`get_preset` … `MethodNotAvailable`),
 `build_model`/`list_models`/`load_checkpoint`, the ten namespaces the platform is made of plus the
-ones the guides open with (`problem`, `geometry`, `mesh`, `dataset`, `surrogate`, `veriphysics`,
+ones the guides open with (`problem`, `geometry`, `mesh`, `dataset`, `surrogate`, `lpm`, `veriphysics`,
 `uq`, `twin`, `deploy`, `zoo`, `presets`, `data`, `models`, `solvers`, `design`, `viz`, `decision`,
 `validate`), the symbolic PDE and its boundaries, and `advanced`.
 
-It was 298. Nothing was removed from `pp`: the other 253 names still answer, and the 99 lazy
+It was 298. Nothing was removed from `pp`: the legacy names still answer, and the lazy
 submodules are the same objects under `pp.advanced` (`pp.advanced.cfd is pp.cfd`). What changed is
 what the package *claims*: `from pinneapple import *` and ``dir(pp)`` now show the
 doorway instead of an inventory, including after lazy modules have been opened. Editors that use
@@ -62,6 +62,7 @@ drawers are where they were.
 | `pp.problem` | The declarative specification: domain, fields, materials, parameters, equations, conditions | Exists: the thirteen models of `pinneapple_core.ontology` (#204), with `extra="forbid"` and a unit on every quantity. A *before-execution* consistency check is still missing (phase 05) |
 | `pp.solver` | Classical solvers (FEM/FVM/FDM/LBM/SPH) and external adapters | Missing under that name: `pp.solvers` → `pinneapple_solvers` |
 | `pp.surrogate` | Operator networks, GNNs, ROMs, hybrid surrogates | Resolves to `pinneapple/surrogate.py`: `pipeline`, `fit`, `benchmark`, `load`, `uncertainty`, `calibrate` over `pinneapple_pipeline`. The operator/GNN/ROM families themselves stay in `pinneapple_neural` and `pp.benchmark` |
+| `pp.lpm` | Design-space models and LPM training | Public: `families`, `architectures`, `generate_dataset`, `fit`, `benchmark`, `load`, `predict`, `card` over the native LPM pipeline (including the geometry-token and optional PhysicsNeMo backbones) |
 | `pp.viz` | Field rendering, viewers, exports for figures and 3D | Exists, but points at `pinneapple_tools.visualization.studio` (the Studio scene builder), not the figure style |
 | `pp.analysis` | Validation, verification, uncertainty, sensitivity, cost | Resolves to `pinneapple_core.analysis` — the analysis contract (`analysis`, `analyses`, `run_analysis`, `analysis_card`). Validation, uncertainty and sensitivity stay in `pp.uncertainty`, `pp.sensitivity`, `pp.inverse` |
 | `pp.decision` | What to run next, never the physical result | Exists: `pp.decision` and `pp.decide` |

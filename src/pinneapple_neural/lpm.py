@@ -13,7 +13,7 @@ Models gain spatial context") that means:
      NeurIPS 2020, arXiv:2006.10739);
 2. **a geometry code** shared by all points of a design (permutation-invariant pooling, DeepSets:
    Zaheer et al., NeurIPS 2017, arXiv:1703.06114) and conditioning on operating parameters;
-3. **query independence**: the prediction at a point does not depend on batching or order;
+3. **query independence** for native point-query backbones; external surface operators have their own query contract;
 4. **uncertainty and out-of-distribution flags on every prediction** (deep-ensemble heads,
    Lakshminarayanan et al. 2017, arXiv:1612.01474; distance of the geometry code to the
    training designs);
@@ -24,7 +24,9 @@ release. ``"attention"`` adds cross-attention from every query to the surface po
 design (:class:`PointAttention`) — the geometry-aware transformer of the production LPMs
 (Transolver: Wu et al., ICML 2024, arXiv:2402.02366; GeoTransolver: Herde et al., 2025,
 arXiv:2507.13822; AB-UPT: 2025, arXiv:2505.18781), at a cost quadratic in the surface samples.
-Both backbones train either one design at a time (:func:`fit`) or in padded batches
+The native geometry-token backbone (``geotokens``, alias ``smart``) and optional PhysicsNeMo surface backbones
+(``physicsnemo_domino``, ``physicsnemo_geotransolver``) use the same heads, fitting and OOD interface.
+The backbones train either one design at a time (:func:`fit`) or in padded batches
 (:func:`stack_designs` + ``fit(..., batch_designs=N)``), which is what makes a design space of
 ~1000 simulations trainable; :func:`ellipse_design_space` builds such a space with the exact
 potential-flow answer, so scaling can be measured without a solver.
@@ -46,6 +48,8 @@ __all__ = [
     "FourierEncoding",
     "GeometryEncoder",
     "LargePhysicsModel",
+    "LPM_BACKBONES",
+    "canonical_backbone",
     "PointAttention",
     "design_space",
     "ellipse_design_space",
@@ -58,6 +62,18 @@ __all__ = [
 #: Tag of the mid-fit checkpoint ``fit`` writes when it is given a ``checkpoint_dir``; it identifies the file's shape,
 #: not a published artefact.
 CHECKPOINT_SCHEMA = "pinneapple.lpm.fit_checkpoint/1"
+
+LPM_BACKBONES = ("mlp", "attention", "geotokens", "physicsnemo_domino", "physicsnemo_geotransolver")
+_BACKBONE_ALIASES = {"smart": "geotokens", "domino": "physicsnemo_domino",
+                     "geotransolver": "physicsnemo_geotransolver"}
+
+
+def canonical_backbone(name: str) -> str:
+    """Resolve documented architecture aliases; never silently select a different model."""
+    name = _BACKBONE_ALIASES.get(name, name)
+    if name not in LPM_BACKBONES:
+        raise ValueError(f"unknown LPM backbone {name!r}; choose from {LPM_BACKBONES} (or 'smart')")
+    return name
 
 
 def shape_profile(points, normals, bins: int = 16, n_pontos: int = 64) -> torch.Tensor:
@@ -361,11 +377,13 @@ class LargePhysicsModel(nn.Module):
     def __init__(self, dim: int, n_fields: int, n_params: int = 0, radii: Sequence[float] = (0.1, 0.4, 1.2),
                  n_freq: int = 6, width: int = 128, code: int = 32, n_heads: int = 5,
                  backbone: str = "mlp", attn_heads: int = 4, attn_layers: int = 2,
-                 encoder: str = "deepsets"):
+                 encoder: str = "deepsets", smart_latent_tokens: int = 64, smart_sample_points: int = 128):
         super().__init__()
-        if backbone not in ("mlp", "attention"):
-            raise ValueError(f"backbone must be 'mlp' or 'attention', got {backbone!r}")
+        backbone = canonical_backbone(backbone)
         self.backbone = backbone
+        self.smart_latent_tokens = smart_latent_tokens
+        self.smart_sample_points = smart_sample_points
+        self._smart_seed = None
         #: a representação da nuvem de pontos: ``deepsets`` (a de produção), ``profile``, ``spectral`` ou ``graph``
         self.encoder = encoder
         self.radii = tuple(radii)
@@ -373,11 +391,51 @@ class LargePhysicsModel(nn.Module):
         from .lpm_encoders import build_encoder
 
         self.geo = build_encoder(encoder, dim, code=code)
-        local = self.enc.out_dim(dim) + len(self.radii) * (2 * dim + 1)
-        self.trunk = nn.Sequential(nn.Linear(local + code + n_params, width), nn.GELU(),
-                                   nn.Linear(width, width), nn.GELU())
-        self.blocks = nn.ModuleList(
-            [PointAttention(dim, width, attn_heads) for _ in range(attn_layers if backbone == "attention" else 0)])
+        if backbone in ("mlp", "attention"):
+            local = self.enc.out_dim(dim) + len(self.radii) * (2 * dim + 1)
+            self.trunk = nn.Sequential(nn.Linear(local + code + n_params, width), nn.GELU(),
+                                       nn.Linear(width, width), nn.GELU())
+            self.blocks = nn.ModuleList(
+                [PointAttention(dim, width, attn_heads)
+                 for _ in range(attn_layers if backbone == "attention" else 0)])
+        else:
+            if dim not in (2, 3):
+                raise ValueError(f"{backbone} requires 2-D or 3-D geometry")
+            if attn_layers < 1 or attn_heads < 1 or width % attn_heads:
+                raise ValueError("operator backbones require positive layers/heads and width divisible by heads")
+            if backbone == "geotokens":
+                from .architectures.neural_operators.geotokens import GeometryTokenOperator
+
+                if min(smart_latent_tokens, smart_sample_points) < 1:
+                    raise ValueError("Smart token and sample counts must be positive")
+                # The geometry code is part of the conditioning so it remains learned for the OOD signature.
+                self.smart = GeometryTokenOperator(
+                    out_dim=width, dim=width, blocks=attn_layers, heads=attn_heads,
+                    latent_tokens=smart_latent_tokens, sample_points=smart_sample_points,
+                    n_params=n_params + code, node_features=3,
+                )
+            else:
+                from .lpm_stages.training import DoMINOMember, GeoTransolverMember
+
+                # These adapters already own PhysicsNeMo's input contracts. The operator is registered as a
+                # torch child module, so gradients, optimizer, device placement and checkpoints use the LPM fit.
+                # Their constructor seeds torch; isolate that from initialization of the other ensemble layers.
+                with torch.random.fork_rng(devices=[]):
+                    try:
+                        if backbone == "physicsnemo_domino":
+                            member = DoMINOMember(n_params=n_params, n_fields=width, width=width,
+                                                  seed=torch.initial_seed(), device_name="cpu")
+                        else:
+                            member = GeoTransolverMember(n_params=n_params, n_fields=width, n_hidden=width,
+                                                       n_layers=attn_layers, n_head=attn_heads,
+                                                       seed=torch.initial_seed(), device_name="cpu")
+                    except ImportError as exc:
+                        raise ImportError(
+                            f"{backbone} requires the compatible optional PhysicsNeMo installation"
+                        ) from exc
+                self.external = member.model
+                self._external_member = member
+                self.external_geo = nn.Linear(code, width)
         self.heads = nn.ModuleList([nn.Sequential(nn.Linear(width, width), nn.GELU(), nn.Linear(width, n_fields))
                                     for _ in range(n_heads)])
         self.register_buffer("train_codes", torch.zeros(0, code))
@@ -401,6 +459,9 @@ class LargePhysicsModel(nn.Module):
         """Ensemble members for a padded batch: (H, B, Q, f)."""
         Q = b.query.shape[1]
         g = self.geo(b.points, b.normals, b.point_mask)  # (B, code)
+        if self.backbone not in ("mlp", "attention"):
+            h = self._operator_features(b, g)
+            return torch.stack([hd(h) for hd in self.heads])
         # the neighbourhood features are cached when the dataset was written with the same radii as this model; a
         # cache of another width is not this model's features and is recomputed rather than trusted
         width = len(self.radii) * (2 * b.query.shape[-1] + 1)
@@ -415,6 +476,45 @@ class LargePhysicsModel(nn.Module):
         for blk in self.blocks:
             h = blk(h, b.points, b.normals, b.point_mask)
         return torch.stack([hd(h) for hd in self.heads])  # (H, B, Q, f)
+
+    def _operator_features(self, b: DesignBatch, codes: torch.Tensor) -> torch.Tensor:
+        """Feed real (unpadded) geometry to each operator, then pad its field for the shared loss.
+
+        GeoTokens accepts separate query points and geometry. PhysicsNeMo's existing LPM
+        surface adapters only accept queries on the supplied surface in its original order;
+        refuse other queries rather than returning an incorrectly aligned field.
+        """
+        features = []
+        for i in range(b.batch_size):
+            points = b.points[i, b.point_mask[i]]
+            normals = b.normals[i, b.point_mask[i]]
+            query = b.query[i, b.query_mask[i]]
+            params = b.params[i]
+            if self.backbone == "geotokens":
+                def as3d(x):
+                    return torch.nn.functional.pad(x, (0, 3 - x.shape[-1]))
+
+                # Training re-samples each block; evaluation is reproducible independently of batch padding.
+                self.smart.seed = self._smart_seed if self.training else 0
+                h = self.smart(as3d(query)[None], geometry=as3d(points)[None],
+                               geometry_features=as3d(normals)[None],
+                               params=torch.cat([params, codes[i]])[None]).y[0]
+            else:
+                if points.shape != query.shape or not torch.equal(points, query):
+                    raise ValueError(f"{self.backbone} currently requires queries equal to the surface points")
+                if self.backbone == "physicsnemo_domino" and len(points) <= self._external_member.neighbors:
+                    raise ValueError("DoMINO requires more surface points than its neighbor count")
+                design = Design(points, normals, query, params)
+                bundle = {k: v.to(points.device) for k, v in self._external_member.bundle(design).items()}
+                if self.backbone == "physicsnemo_domino":
+                    _, field = self.external(bundle)
+                else:
+                    field = self.external(**bundle)
+                h = field[0] + self.external_geo(codes[i])
+            if h.shape != (len(query), self.heads[0][0].in_features):
+                raise ValueError(f"{self.backbone} returned an unexpected field shape: {tuple(h.shape)}")
+            features.append(torch.nn.functional.pad(h, (0, 0, 0, b.query.shape[1] - len(query))))
+        return torch.stack(features)
 
     def _on_device(self, x: Design) -> Design:
         """The design on the model's device (a CPU probe evaluated on an MPS/CUDA model)."""
@@ -662,6 +762,9 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
     g = torch.Generator().manual_seed(seed)
     if loss not in ("mse", "relative"):
         raise ValueError(f"loss must be 'mse' or 'relative', not {loss!r}")
+    if freeze_geometry and model.backbone not in ("mlp", "attention"):
+        raise ValueError("freeze_geometry is not defined for the operator backbones; use a full fine-tune")
+    model.train()
     for p in model.geo.parameters():
         p.requires_grad_(not freeze_geometry)
     opt = torch.optim.Adam([p for p in model.parameters() if p.requires_grad], lr=lr,
@@ -678,6 +781,9 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
     chunks = [list(range(i, min(i + size, n))) for i in range(0, n, size)]
     recipe = {"n_designs": n, "epochs": int(epochs), "batch_designs": size, "lr": float(lr), "seed": int(seed),
               "freeze_geometry": bool(freeze_geometry), "loss": loss, "weight_decay": float(weight_decay or 0.0)}
+    if model.backbone not in ("mlp", "attention"):
+        recipe.update(backbone=model.backbone, smart_latent_tokens=model.smart_latent_tokens,
+                      smart_sample_points=model.smart_sample_points)
     state_path = None if checkpoint_dir is None else Path(checkpoint_dir) / "fit.pt"
     hist: list[float] = []
     first = 1
@@ -704,6 +810,9 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
 
     last_save = time.monotonic()
     for epoch in range(first, epochs + 1):
+        if model.backbone == "geotokens":
+            # A fresh subset per epoch and block, reproducible after an interrupted fit resumes.
+            model._smart_seed = int(seed) + epoch
         opt.zero_grad()
         total = 0.0
         for idx in chunks:

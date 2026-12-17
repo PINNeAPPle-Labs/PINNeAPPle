@@ -559,11 +559,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--conditions", type=int, default=3)
     parser.add_argument("--epochs", type=int, default=400)
     parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--backbone", choices=("attention", "mlp"), default="attention")
+    from .lpm import canonical_backbone
+    parser.add_argument("--backbone", type=canonical_backbone, default="attention")
     parser.add_argument("--dataset-only", action="store_true", help="generate the dataset, do not fit")
     args = parser.parse_args(argv)
 
-    fam = families()[args.family]
+    fam = _family_by_name(args.family)
     out = Path(args.out or Path(__file__).resolve().parent.parent.parent / "benchmarks" / "_out" / f"lpm_{args.family}")
     if args.dataset_only:
         manifest = generate_dataset(fam, out / "dataset", n_geometries=args.geometries,
@@ -575,9 +576,6 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(summary, indent=2))
     return 0
 
-
-if __name__ == "__main__":  # pragma: no cover - exercised through the CLI test
-    raise SystemExit(main())
 
 # ----------------------------------------------------------------------------------------------- stages 3, 4 and 5
 # The writing and the fitting live in ``lpm_stages``; these names are what this module has always exported, and a
@@ -605,3 +603,6 @@ from .lpm_stages.fit import (  # noqa: E402, F401  (re-exported: the pipeline's 
     load_model,
     train,
 )
+
+if __name__ == "__main__":  # pragma: no cover - exercised through the CLI test
+    raise SystemExit(main())

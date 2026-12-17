@@ -777,6 +777,7 @@ _SUBMODULES = {
     # the surrogate-model pipeline: problem -> data -> model -> verification -> export (pinneapple_pipeline)
     "pipeline": "pinneapple.pipeline",
     "surrogate": "pinneapple.surrogate",
+    "lpm": "pinneapple.lpm",
     # the unified namespaces, each a door onto one implementation rather than a second one
     # (docs/program/ROADMAP.md): the region a problem is posed on, the shape whose boundary is
     # named, the discretisation of it, and the declarative specification of the case
@@ -1068,6 +1069,7 @@ __all__ = [
     "mesh",
     "dataset",
     "surrogate",
+    "lpm",
     "veriphysics",
     "uq",
     "twin",

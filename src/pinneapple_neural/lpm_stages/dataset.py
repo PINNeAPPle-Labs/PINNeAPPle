@@ -90,12 +90,12 @@ def _gate_of(exc: BaseException) -> str:
 
 
 def _write_design(family: Any, spec: Any, designs_dir: Path, radii: tuple[float, ...],
-                  cache_local: bool) -> tuple[dict[str, Any], int, int]:
+                  cache_local: bool, design: Design | None = None) -> tuple[dict[str, Any], int, int]:
     """Build one design, write it as an ``.npz``, and return its manifest record with the value and point counts."""
     from ..lpm_pipeline import build  # the second stage, which is where a design is made
     from .validity import require as require_design_gate
 
-    design = build(family, spec)
+    design = build(family, spec) if design is None else design
     # o portão da geometria, antes de qualquer coisa ir para o disco: a nuvem (e a malha, quando a família escreve uma,
     # e a malha do solver, quando ele sabe dizê-lo) tem de ser um corpo. Ele recebe os pontos em metros — o `build`
     # normalizou pelo comprimento da família, então aqui eles voltam, e a ida e volta em float32 não move nenhum
@@ -114,7 +114,8 @@ def _write_design(family: Any, spec: Any, designs_dir: Path, radii: tuple[float,
              params=design.params.numpy(), target=design.target.numpy(),
              **({"local": design.local.numpy()} if design.local is not None else {}))
     record = {**spec.as_dict(), "file": f"designs/{name}", "sha256": _sha256(path),
-              "n_points": int(design.points.shape[0]), "n_fields": int(design.target.shape[1]),
+              "n_points": int(design.points.shape[0]), "n_query_points": int(design.query.shape[0]),
+              "n_fields": int(design.target.shape[1]),
               "design_gate": gate.get("metrics") or {}}
     if gate.get("notes"):
         # o que o portão viu e não recusou: uma nuvem que é uma curva, normais nulas, pontos repetidos na costura. Vai
@@ -136,7 +137,8 @@ def _solver_versions() -> dict[str, str]:
 def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32,
                      conditions_per_geometry: int = 3, seed: int = 0, verbose: bool = False,
                      progress_every_s: float = 0.0, radii: tuple[float, ...] = (0.1, 0.4, 1.2),
-                     cache_local: bool = True, specs: list[DesignSpec] | None = None) -> dict[str, Any]:
+                     cache_local: bool = True, specs: list[DesignSpec] | None = None,
+                     case_builder=None, strict: bool = False) -> dict[str, Any]:
     """Run the family's reference on a drawn design space and write it as a dataset.
 
     The dataset is what the next stages read: one ``.npz`` per design (points, normals, query, params, target) and a
@@ -172,8 +174,11 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
     per_geometry: dict[int, int] = {}
     for position, spec in enumerate(specs, start=1):
         try:
-            record, values, points = _write_design(family, spec, designs_dir, radii, cache_local)
+            design = case_builder(spec) if case_builder is not None else None
+            record, values, points = _write_design(family, spec, designs_dir, radii, cache_local, design)
         except Exception as exc:                       # noqa: BLE001
+            if strict:
+                raise
             # um projeto que a referência não resolve não derruba os outros 959: ele entra no manifesto como falha,
             # com a razão, e o dataset é o que sobrou — que é a verdade. Sem isso, uma família cujo solver reprova
             # 2% dos casos perde a campanha inteira (ou, pior, grava o campo reprovado)
@@ -200,7 +205,9 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
         "family": family.describe(),
         "seed": int(seed),
         "n_geometries": len(per_geometry),
-        "conditions_per_geometry": int(conditions_per_geometry),
+        "conditions_per_geometry": (next(iter(per_geometry.values())) if len(set(per_geometry.values())) == 1
+                                    else None) if case_builder is not None else int(conditions_per_geometry),
+        **({"conditions_by_geometry": per_geometry, "source": "custom field cases"} if case_builder is not None else {}),
         "n_designs": len(records),
         "n_failed": len(failed),
         "failed": failed,
@@ -211,7 +218,9 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
         "seconds": round(time.monotonic() - started, 3),
         "designs": records,
         "local": {"radii": list(radii), "cached": bool(cache_local)},
-        "note": ("every field in this dataset was produced by the family's own reference (see "
+        "note": ("Caller-supplied reference fields; cloud geometry checked, solver convergence and physical validity "
+                 "are not established by this import. Group IDs identify physical bodies." if case_builder is not None else
+                 "every field in this dataset was produced by the family's own reference (see "
                  "family.reference); no solver was run unless that reference says implements=solver. Every design "
                  "passed the geometry gate first (design_gate: the point cloud, the family's mesh when it writes one, "
                  "and the solver's own mesh verdict); a design a gate refused is listed in `failed` with the gate that "
@@ -222,6 +231,69 @@ def generate_dataset(family: Any, out_dir: str | Path, *, n_geometries: int = 32
         _progress(progress_path, kind="dataset", family=family.name, started_at=started_at, started=started,
                   done=len(records), total=len(records), finished=True)
     return manifest
+
+
+def generate_custom_dataset(problem, out_dir, *, cases=None, simulate=None, n_geometries=32,
+                            conditions_per_geometry=3, seed=0, **options):
+    """Import cases or call a simulator for each sampled design, using the native dataset format.
+
+    Input failures are fatal (no complete manifest is emitted); users can inspect/retry their solver
+    externally. Group identity across different meshes is the caller's responsibility; identical
+    point clouds with conflicting IDs or inconsistent geometry parameters are rejected.
+    """
+    from ..lpm_pipeline import CaseData, DesignSpec, draw
+
+    if (cases is None) == (simulate is None):
+        raise ValueError("Provide exactly one of cases= or simulate=")
+    root = Path(out_dir)
+    if (root / "manifest.json").exists():
+        raise FileExistsError("Dataset manifest already exists")
+    supplied = {}
+    if cases is not None:
+        specs = []
+        for i, case in enumerate(cases):
+            if not isinstance(case, CaseData):
+                raise TypeError("cases= must contain pp.lpm.case() objects")
+            spec = case.spec
+            # Internal labels are stable and safe as filenames, regardless of external case IDs.
+            safe = DesignSpec(dict(spec.geometry), dict(spec.operating), spec.geometry_id, f"custom-{i:07d}")
+            specs.append(safe)
+            supplied[safe.label] = case
+    else:
+        if not callable(simulate):
+            raise TypeError("simulate= must be callable")
+        specs = draw(problem, n_geometries, conditions_per_geometry, seed)
+        # User names may contain path separators. Do not use them as filenames.
+        specs = [DesignSpec(s.geometry, s.operating, s.geometry_id, f"custom-{i:07d}") for i, s in enumerate(specs)]
+    if any(type(s.geometry_id) is not int or s.geometry_id < 0 for s in specs):
+        raise ValueError("Custom geometry_id must be a nonnegative integer")
+    if len({s.geometry_id for s in specs}) < 2:
+        raise ValueError("At least two distinct geometry groups are required for a held-out split")
+    groups, clouds = {}, {}
+    for spec in specs:
+        problem.validate_parameters(spec)
+        if groups.setdefault(spec.geometry_id, spec.geometry) != spec.geometry:
+            raise ValueError("One geometry_id cannot have inconsistent geometry parameters")
+    def build_case(spec):
+        case = supplied[spec.label] if cases is not None else simulate(spec)
+        if not isinstance(case, CaseData):
+            raise TypeError("simulate(spec) must return a pp.lpm.case() object")
+        if (case.spec.geometry_id != spec.geometry_id or case.spec.geometry != spec.geometry or
+                case.spec.operating != spec.operating):
+            raise ValueError("The simulator changed the requested DesignSpec")
+        if case.spec.split:
+            raise ValueError("Custom imports use the native geometry split, not case-level split markers")
+        design = case.design(problem)
+        points = np.unique(design.points.numpy(), axis=0)
+        # Normalize signed zero as well as row order before hashing an exact represented cloud.
+        points[points == 0] = 0
+        digest = hashlib.sha256(points.tobytes()).hexdigest()
+        if clouds.setdefault(digest, spec.geometry_id) != spec.geometry_id:
+            raise ValueError("Identical point clouds must share the same geometry_id")
+        return design
+    return generate_dataset(problem, root, specs=specs, n_geometries=n_geometries,
+                            conditions_per_geometry=conditions_per_geometry, seed=seed,
+                            case_builder=build_case, strict=True, **options)
 
 
 def extend_dataset(family: Any, dataset_dir: str | Path, specs: list[Any], *,
@@ -296,7 +368,11 @@ def load_dataset(dataset_dir: str | Path) -> tuple[list[Design], dict[str, Any]]
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     designs = []
     for record in manifest["designs"]:
-        with np.load(root / record["file"]) as data:
+        path = root / record["file"]
+        if manifest["family"].get("kind") == "custom":
+            if not path.resolve().is_relative_to(root.resolve()) or _sha256(path) != record["sha256"]:
+                raise ValueError(f"Custom LPM case failed dataset integrity check: {record['label']}")
+        with np.load(path) as data:
             designs.append(Design(
                 points=torch.tensor(data["points"], dtype=torch.float32),
                 normals=torch.tensor(data["normals"], dtype=torch.float32),

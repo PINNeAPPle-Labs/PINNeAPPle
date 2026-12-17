@@ -12,7 +12,7 @@ from .schema import Campaign, CampaignValidationError
 
 __all__ = [
     "Campaign", "CampaignValidationError", "architectures", "families", "family",
-    "generate_dataset", "fit", "train", "benchmark", "load", "card", "predict", "campaign",
+    "problem", "case", "generate_dataset", "fit", "train", "benchmark", "load", "card", "predict", "campaign",
 ]
 
 
@@ -50,19 +50,46 @@ def family(name):
     return _family_by_name(name).describe()
 
 
+def problem(name, **contract):
+    """Define a portable custom field problem with bounds, units, scales and reference provenance."""
+    from pinneapple_neural.lpm_pipeline import CustomProblem
+
+    return CustomProblem(name, **contract)
+
+
+def case(spec=None, *, points, normals, query=None, target=None, geometry=None, operating=None, geometry_id=None):
+    """Supply physical-unit case data or inference inputs; use the same geometry_id for the same body.
+
+    Pass the requested spec unchanged inside a simulator callback, or supply geometry, operating and
+    an integer geometry_id when importing data. Queries default to the surface points.
+    """
+    from pinneapple_neural.lpm_pipeline import CaseData, DesignSpec
+
+    if spec is None:
+        if type(geometry_id) is not int or geometry_id < 0:
+            raise ValueError("Specify a nonnegative integer geometry_id")
+        spec = DesignSpec(dict(geometry or {}), dict(operating or {}), geometry_id)
+    elif not isinstance(spec, DesignSpec) or any(x is not None for x in (geometry, operating, geometry_id)):
+        raise ValueError("Pass a DesignSpec or its geometry/operating/geometry_id components")
+    return CaseData(spec, points, normals, query, target)
+
+
 def generate_dataset(name, out_dir, **options):
-    """Generate a native LPM dataset/manifest from a registered family, without fitting a model."""
-    from pinneapple_neural.lpm_pipeline import _family_by_name
+    """Generate a native LPM dataset from a registered family, custom cases or a simulator."""
+    from pinneapple_neural.lpm_pipeline import CustomProblem, _family_by_name
     from pinneapple_neural.lpm_pipeline import generate_dataset as generate
+    from pinneapple_neural.lpm_stages.dataset import generate_custom_dataset
 
     if (Path(out_dir) / "manifest.json").exists():
         raise FileExistsError("Dataset manifest already exists; pass dataset= to fit or choose a new directory")
+    if isinstance(name, CustomProblem):
+        return generate_custom_dataset(name, out_dir, **options)
     return generate(_family_by_name(name), out_dir, **options)
 
 
 def fit(name=None, *, dataset=None, out_dir, architecture="attention", n_geometries=32,
-        conditions_per_geometry=3, epochs=400, seed=0, **training):
-    """Fit one LPM from a registered design space or a previously generated LPM dataset directory.
+        conditions_per_geometry=3, epochs=400, seed=0, cases=None, simulate=None, **training):
+    """Fit one LPM from a registered family, a custom problem or an existing dataset.
 
     For generated families the number of designs is geometries times conditions. Real-data
     families use their published cases/splits. Training/evidence options are passed to the
@@ -71,10 +98,14 @@ def fit(name=None, *, dataset=None, out_dir, architecture="attention", n_geometr
     never overwritten here; use dataset= to reuse them, including when resuming training.
     """
     from pinneapple_neural.lpm import canonical_backbone
+    from pinneapple_neural.lpm_pipeline import CustomProblem
     from pinneapple_neural.lpm_pipeline import train as fit_dataset
 
     if (name is None) == (dataset is None):
-        raise ValueError("Pass a registered family name or dataset=, not both")
+        raise ValueError("Pass a registered family name, a custom problem, or dataset=, not both")
+    custom = isinstance(name, CustomProblem)
+    if not custom and (cases is not None or simulate is not None):
+        raise ValueError("cases= and simulate= require a custom problem, not a registered family or dataset")
     backbone = canonical_backbone(architecture)
     if "backbone" in training:
         raise TypeError("Use architecture= to select the LPM backbone")
@@ -90,7 +121,10 @@ def fit(name=None, *, dataset=None, out_dir, architecture="attention", n_geometr
         generate_dataset(name, dataset, n_geometries=n_geometries,
                          conditions_per_geometry=conditions_per_geometry, seed=seed,
                          cache_local=backbone in ("mlp", "attention"),
-                         progress_every_s=training.get("progress_every_s", 0.0))
+                         progress_every_s=training.get("progress_every_s", 0.0),
+                         **({"cases": cases, "simulate": simulate} if custom else {}))
+        if custom:
+            training["problem"] = name
     elif not (Path(dataset) / "manifest.json").is_file():
         raise FileNotFoundError(f"No native LPM dataset manifest in {dataset}")
     summary = fit_dataset(dataset, out, backbone=backbone, epochs=epochs, seed=seed, **training)
@@ -132,8 +166,8 @@ def card(run):
     return json.loads((Path(run) / "model" / "card.json").read_text(encoding="utf-8"))
 
 
-def predict(run, *, device=None, **parameters):
-    """Predict on a registered family's surface in physical units, with OOD, spread and trust status.
+def predict(run, *, device=None, case=None, **parameters):
+    """Predict on a registered or custom field problem in physical units, with OOD, spread and trust status.
 
     Parameter names and units are those returned by family(). This is a research
     prediction, not a deployment authorization; independently check the reference and gates.
@@ -141,17 +175,24 @@ def predict(run, *, device=None, **parameters):
     import numpy as np
 
     from pinneapple_hub.zoo._lpm import build_design
-    from pinneapple_neural.lpm_pipeline import _family_by_name
+    from pinneapple_neural.lpm_pipeline import CaseData, CustomProblem, family_from_description
 
     report_card = card(run)
-    fam = _family_by_name(report_card["family"]["name"])
-    keys = set(fam.geometry_params) | set(fam.operating_params)
-    if keys != set(parameters):
-        raise ValueError(f"Missing parameters: {sorted(keys - set(parameters))}; "
-                         f"unknown parameters: {sorted(set(parameters) - keys)}")
-    if not np.isfinite([float(v) for v in parameters.values()]).all():
-        raise ValueError("Design parameters must be finite")
-    design = build_design(fam, parameters)
+    fam = family_from_description(report_card["family"])
+    if isinstance(fam, CustomProblem):
+        if not isinstance(case, CaseData) or parameters:
+            raise ValueError("Custom prediction requires case=pp.lpm.case(...) with geometry, normals and query")
+        design = case.design(fam, inference=True)
+    elif case is not None:
+        raise ValueError("Registered family prediction uses named parameters, not case=")
+    else:
+        keys = set(fam.geometry_params) | set(fam.operating_params)
+        if keys != set(parameters):
+            raise ValueError(f"Missing parameters: {sorted(keys - set(parameters))}; "
+                             f"unknown parameters: {sorted(set(parameters) - keys)}")
+        if not np.isfinite([float(v) for v in parameters.values()]).all():
+            raise ValueError("Design parameters must be finite")
+        design = build_design(fam, parameters)
     report = load(run, device=device).predict(design)
     mean = report["mean"].detach().cpu().numpy() * fam.scales
     std = report["std"].detach().cpu().numpy() * fam.scales

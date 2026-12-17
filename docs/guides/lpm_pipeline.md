@@ -1115,3 +1115,88 @@ runs, with the command that would run it.
   validates a model against a solver run or a test. That is an independent review, and the card's
   `trust.not_measured` says so. `pinneapple_neural.lpm_fidelity` names, for each of them, what would make it a real
   solution and what that costs.
+
+## Train an LPM on your own physical problem
+
+The same pipeline can now learn a caller-defined design space without adding a registered family.
+The portable problem contract records the coordinate dimension, parameter bounds, named field units,
+field scales, characteristic length, reference source/licence, and the target tolerance. Inference
+and refitting require no original simulator code. A case supplies surface points and outward unit
+normals in metres, queries in metres (surface or distinct points), and field targets in the declared
+physical units. The library normalises those internally. All geometry parameters and operating
+parameters condition the model; explicitly represent any additional physical input that changes the field.
+
+### Example: manufactured temperature field on circular domains
+
+This is a deliberately inexpensive synthetic example, **not a validated heat-transfer solver**.
+Replace `simulate` with a callback that builds and meshes your geometry, calls your numerical solver,
+checks its convergence, and extracts the requested field.
+
+```python
+import numpy as np
+import pinneapple as pp
+
+problem = pp.lpm.problem(
+    "custom_thermal", dim=2, fields={"temperature": "K"},
+    geometry_params={"radius": (0.5, 1.5)},
+    operating_params={"heater_temperature": (290., 350.)},
+    characteristic_length_m=1.0, field_scale=(300.,), tolerance=0.05,
+    reference={"name": "Manufactured linear field", "implements": "analytic",
+               "provenance": "Example T(x,y)=heater_temperature+x", "licence": "Apache-2.0"},
+)
+
+def simulate(spec):
+    angles = np.linspace(0, 2*np.pi, 32, endpoint=False)
+    normals = np.column_stack((np.cos(angles), np.sin(angles)))
+    points = spec.geometry["radius"] * normals
+    query = points[::2] * 0.5
+    target = (spec.operating["heater_temperature"] + query[:, 0])[:, None]
+    return pp.lpm.case(spec, points=points, normals=normals, query=query, target=target)
+
+result = pp.lpm.fit(problem, simulate=simulate, architecture="smart", out_dir="runs/custom",
+                    n_geometries=40, conditions_per_geometry=3, epochs=100,
+                    holdout_fraction=0.25, locked_fraction=0.5)
+print(result["gates"], pp.lpm.card("runs/custom")["trust"])
+```
+
+`simulate(spec)` receives the requested geometry, operating conditions, and geometry group ID;
+return the same spec and the resulting arrays. No solver is inferred or executed automatically.
+DoMINO and GeoTransolver require `query=points` in this integration (same order and shape);
+MLP, attention and SMART accept the independent query points above.
+
+### Import an existing dataset or connect an external solver
+
+When your CFD, FEA, experimental, or other data are already available, assemble cases with
+`pp.lpm.case(geometry_id=..., geometry={...}, operating={...}, points=..., normals=..., query=..., target=...)`.
+Every case of a physical body must have the **same integer geometry ID**, including remeshed versions.
+Pass an iterable of those cases and fit multiple candidates without regenerating the fields:
+
+```python
+# cases is an iterable of pp.lpm.case objects prepared from your own data
+pp.lpm.generate_dataset(problem, "runs/custom-data", cases=cases)
+pp.lpm.fit(dataset="runs/custom-data", architecture="attention", out_dir="runs/custom-attention")
+pp.lpm.benchmark("runs/custom-data", architectures=["attention", "smart"],
+                 out_dir="runs/custom-comparison", seed=0)
+```
+
+To predict, create a case with the new geometry, operating parameters, surface, normals and queries;
+leave `target` out, then call `pp.lpm.predict("runs/custom", case=new_case)`. Predictions return physical
+units, ensemble spread (not calibrated uncertainty), OOD and the original research trust card.
+For custom imports, malformed values or failed simulations abort dataset creation rather than silently
+substituting data. Native cloud gates, per-case SHA-256 verification on reload, and geometry-disjoint
+splits are provided; identical represented point clouds cannot be assigned conflicting IDs. The data
+owner must still group geometries represented by different meshes and check independent solver/experiment
+provenance. The held-out card includes relative L2 per field; the pooled physical-unit L2 mixes unlike
+units when fields differ, so inspect each field separately. A schema v1 problem is metadata, not executable code.
+
+### Extending the contract
+
+A specialist can subclass `pinneapple_neural.lpm_pipeline.CustomProblem` to implement the native
+`field_integral`, `field_boundaries`, `field_residual` and `engineering_metrics` hooks (physical-unit
+points and values). Pass the instantiated subclass to `fit`, or `problem=instance` alongside an existing
+custom dataset; it must match the stored contract exactly. Only metadata is saved, so a later fit without
+that instance cannot perform those domain-specific checks. Undeclared checks report **not run**, not pass;
+the model card remains research evidence rather than certification. Independent OOD probes are not
+fabricated for a custom problem. Future adapters can map `PhysicsDataBundle`, CAD/mesh and solver outputs
+into this contract, add time/state inputs and boundary-condition fields, and support volume-based external
+operators, dataset streaming and distributed pretraining. They are not automatic features of this first contract.

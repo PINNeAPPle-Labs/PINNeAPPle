@@ -156,3 +156,117 @@ def test_real_physicsnemo_pipeline_checkpoint_and_evidence(tmp_path, architectur
     assert "PhysicsNeMo" in card["model"]["integration"]
     assert card["trust"]["not_measured"]
     assert pp.lpm.load(tmp_path, device="cpu").backbone == architecture
+
+
+def _custom_problem():
+    return pp.lpm.problem("custom_heat", dim=2, fields={"temperature": "K"},
+                          geometry_params={"radius": (0.5, 1.5)}, operating_params={"heater": (290., 350.)},
+                          field_scale=(300.,), characteristic_length_m=2.,
+                          reference={"name": "manufactured linear field", "implements": "analytic",
+                                     "provenance": "test-only manufactured field", "licence": "Apache-2.0"})
+
+
+def _heat_data(spec, *, surface=False):
+    theta = np.linspace(0, 2 * np.pi, 24, endpoint=False)
+    normals = np.stack([np.cos(theta), np.sin(theta)], axis=1)
+    points = spec.geometry["radius"] * normals
+    query = points if surface else points[::3] * 0.5
+    target = (spec.operating["heater"] + query[:, 0])[:, None]
+    return pp.lpm.case(spec, points=points, normals=normals, query=query, target=target)
+
+
+def test_custom_problem_solver_callback_and_portable_inference(tmp_path):
+    problem = _custom_problem()
+    result = pp.lpm.fit(problem, simulate=_heat_data, out_dir=tmp_path, architecture="smart",
+                        n_geometries=8, conditions_per_geometry=2, epochs=2, width=16, code=8, n_heads=2,
+                        attn_layers=1, smart_latent_tokens=8, smart_sample_points=12,
+                        holdout_fraction=0.5, locked_fraction=0.5, evidence_designs=1, device="cpu")
+    assert result["architecture"] == "geotokens"
+    assert np.isfinite(result["held_out_relative_l2"])
+    card = pp.lpm.card(tmp_path)
+    assert card["family"]["kind"] == "custom"
+    assert np.isfinite(card["held_out"]["per_field_relative_l2"]["temperature"])
+    assert card["split"]["n_train_geometries"] == 4 and card["split"]["n_holdout_geometries"] == 2
+    assert card["split"]["n_locked_designs"] == 4
+    assert card["evidence"]["gates"]["residual"]["status"] == "not run"
+    assert card["ood"]["extrapolation_probes_total"] == 0
+    import json
+    view = json.loads((tmp_path / "model" / "view.json").read_text())
+    groups = {}
+    for row in view["designs"]:
+        assert groups.setdefault(row["geometry_id"], row["split"]) == row["split"]
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+    data = _heat_data(DesignSpec({"radius": 1.}, {"heater": 320.}, 99))
+    inference = pp.lpm.case(data.spec, points=data.points, normals=data.normals, query=data.query)
+    prediction = pp.lpm.predict(tmp_path, case=inference, device="cpu")
+    assert prediction["mean"].shape == (len(data.query), 1)
+    np.testing.assert_allclose(prediction["points_m"], data.query, atol=1e-6)
+    assert prediction["units"] == ["K"]
+    # Refit persisted data, without the simulator or a custom problem object.
+    other = pp.lpm.fit(dataset=tmp_path / "dataset", out_dir=tmp_path / "refit", architecture="attention",
+                       epochs=1, width=16, code=8, n_heads=2, attn_layers=1, device="cpu")
+    assert other["family"] == "custom_heat"
+
+
+def test_custom_import_validates_geometry_groups_and_data(tmp_path):
+    from pinneapple_neural.lpm_pipeline import DesignSpec
+    a = _heat_data(DesignSpec({"radius": 1.}, {"heater": 300.}, 0))
+    b = _heat_data(DesignSpec({"radius": 1.2}, {"heater": 310.}, 1))
+    manifest = pp.lpm.generate_dataset(_custom_problem(), tmp_path / "valid", cases=[a, b])
+    assert manifest["n_geometries"] == 2 and manifest["n_designs"] == 2
+    assert manifest["family"]["reference"]["provenance"] == "test-only manufactured field"
+    wrong_id = pp.lpm.case(geometry={"radius": 1.}, operating={"heater": 310.}, geometry_id=1,
+                           points=a.points, normals=a.normals, query=a.query, target=a.target)
+    with pytest.raises(ValueError, match="Identical point clouds"):
+        pp.lpm.generate_dataset(_custom_problem(), tmp_path / "leak", cases=[a, wrong_id])
+    assert not (tmp_path / "leak" / "manifest.json").exists()
+    invalid = pp.lpm.case(b.spec, points=b.points, normals=b.normals, query=b.query,
+                          target=np.full_like(b.target, np.nan))
+    with pytest.raises(ValueError, match="target must be finite"):
+        pp.lpm.generate_dataset(_custom_problem(), tmp_path / "invalid", cases=[a, invalid])
+    path = tmp_path / "valid" / manifest["designs"][0]["file"]
+    with path.open("ab") as f:
+        f.write(b"changed")
+    with pytest.raises(ValueError, match="integrity"):
+        pp.lpm.fit(dataset=tmp_path / "valid", out_dir=tmp_path / "tampered", epochs=1)
+
+
+@pytest.mark.skipif(os.environ.get("PINNEAPPLE_TEST_PHYSICSNEMO_LPM") != "1",
+                    reason="opt-in: requires compatible PhysicsNeMo runtime")
+@pytest.mark.parametrize("architecture", ["physicsnemo_domino", "physicsnemo_geotransolver"])
+def test_custom_problem_physicsnemo_surface_and_volume_rejection(tmp_path, architecture):
+    pytest.importorskip("physicsnemo")
+    result = pp.lpm.fit(_custom_problem(), simulate=lambda spec: _heat_data(spec, surface=True),
+                        architecture=architecture, out_dir=tmp_path / "surface", n_geometries=4,
+                        conditions_per_geometry=1, epochs=1, width=16, code=8, n_heads=2,
+                        evidence_designs=1, batch_designs=1, device="cpu")
+    assert result["architecture"] == architecture and np.isfinite(result["held_out_relative_l2"])
+    with pytest.raises(ValueError, match="queries identical to surface points"):
+        pp.lpm.fit(_custom_problem(), simulate=_heat_data, architecture=architecture,
+                   out_dir=tmp_path / "interior", n_geometries=4, conditions_per_geometry=1, epochs=1)
+
+
+def test_custom_physics_hook_uses_physical_query_coordinates(tmp_path):
+    from pinneapple_neural.lpm_pipeline import CustomProblem
+
+    observed_residuals = []
+
+    class HeatProblem(CustomProblem):
+        def field_residual(self, spec, points, field):
+            # Manufactured relation, not a general PDE. The exact field has zero residual
+            # only if the points are passed in metres, not normalized coordinates.
+            residual = (field[:, 0] - spec.operating["heater"] - points[:, 0]) / 300.
+            observed_residuals.append(float(np.abs(residual).max()))
+            return residual
+
+    desc = _custom_problem().describe()
+    problem = HeatProblem.from_description(desc)
+    run = pp.lpm.fit(problem, simulate=_heat_data, out_dir=tmp_path, epochs=1,
+                     n_geometries=4, conditions_per_geometry=1, width=16, code=8,
+                     n_heads=2, attn_layers=1, evidence_designs=1, device="cpu")
+    assert run["gates"]["residual"] in ("passed", "failed")
+    assert min(observed_residuals) < 1e-6
+    assert run["gates"]["conservation"] == "not run"
+    restored = pp.lpm.fit(dataset=tmp_path / "dataset", out_dir=tmp_path / "metadata-only", epochs=1,
+                          width=16, code=8, n_heads=2, attn_layers=1, evidence_designs=1, device="cpu")
+    assert restored["gates"]["residual"] == "not run"

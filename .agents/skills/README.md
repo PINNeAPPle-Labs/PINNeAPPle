@@ -1,6 +1,6 @@
 # PINNeAPPle Agent Skills
 
-**120 native PINNeAPPle workflows** for Physics AI and scientific computing. Reusable skills for coding agents, built on the open [Agent Skills specification](https://agentskills.io/specification).
+**250 native PINNeAPPle workflows** for Physics AI and scientific computing. Reusable skills for coding agents, built on the open [Agent Skills specification](https://agentskills.io/specification).
 Each skill has a discoverable `SKILL.md` with a name, task description, operating instructions, evidence requirements and references to real PINNeAPPle code.
 
 These complement [AGENTS.md](../../AGENTS.md) (repository conventions) and the [MCP server](../../docs/guides/mcp_server.md) (optional executable tools). The skills do not implement new solvers, bundle datasets, install dependencies, train models, or certify results merely by being loaded.
@@ -19,7 +19,9 @@ The internal [external mechanical-skills manifest](../../src/pinneapple_llm/agen
 | [pinneapple-veriphysics](pinneapple-veriphysics/SKILL.md) | Check physical validity, UQ, applicability and deployment readiness | "Can I use this model beyond its validated parameter range?" |
 | [pinneapple-digital-twin](pinneapple-digital-twin/SKILL.md) | Build a stateful twin, replay telemetry and monitor drift | "Create an offline twin demo with a mock sensor and detect an injected anomaly." |
 
-The seven foundational skills above are starting points. The remaining **113** are narrower workflows: 41 map to distinct program-phase recipes, 52 to worked domain/technical guides, and 20 to architecture and training recipes. Browse the [complete catalog](CATALOG.md) or machine-readable [catalog.json](catalog.json). These are distinct task instructions; the count does not imply 120 independently validated engineering products.
+The seven foundational skills above are starting points. The remaining **243** cover narrower workflows in 13 categories: program-phase recipes, domain and technical guides, architecture and training recipes, and source-grounded LPM/VeriPhysics implementation workflows. Browse the [complete catalog](CATALOG.md) or machine-readable [catalog.json](catalog.json). These are distinct task instructions; the count does not imply 250 independently validated engineering products.
+
+For a Large Physics Model design-space study, start with `pinneapple-lpm-design-space-training`; for fixed-topology solver campaigns, use `pinneapple-lpm-campaign-schema`, `pinneapple-lpm-parameter-sampling`, the matching solver adapter skill, and `pinneapple-lpm-native-trainer` or `pinneapple-lpm-reference-training`. Use `pinneapple-lpm-native-validation` and `pinneapple-lpm-stage-gates` before engineering use. These describe two existing implementation routes, not a new unified runtime or a general foundation-model trainer.
 
 A typical surrogate workflow goes from discover → data (or CFD first) → surrogate → VeriPhysics. Add the digital-twin skill only when the use case includes state and observations.
 

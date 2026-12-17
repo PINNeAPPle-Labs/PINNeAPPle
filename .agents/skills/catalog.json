@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple-agent-skills/v1",
-  "source_ref": "21d4b1a02597fac31c978ee70f9324eca37b5d20",
+  "source_ref": "98ddbe6919e21c83effabf929936b71eb82ed268",
   "skills": [
     {
       "name": "pinneapple-discover",
@@ -1395,6 +1395,1436 @@
       "references": [
         "docs/guides/training_callbacks.md",
         "docs/guides/pp_validate.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-experiment-contribution",
+      "category": "engineering",
+      "description": "Add a reproducible experiment to the library.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/adding_an_experiment.md",
+        "src/pinneapple_lab/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-agent-physics-study",
+      "category": "engineering",
+      "description": "Turn an agent request into a bounded physics study.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/agent_physics_study.md",
+        "src/pinneapple_mcp/study.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-agent-workbench",
+      "category": "platform",
+      "description": "Operate the agent workbench for an engineering task.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/agent_workbench.md",
+        "src/pinneapple_llm/workbench/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-ashton-dataset-intake",
+      "category": "data",
+      "description": "Inspect and prepare ASHTON dataset cases.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/ashton_datasets.md",
+        "src/pinneapple_data/ashton/loader.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-backend-selection",
+      "category": "platform",
+      "description": "Choose between PyTorch and JAX training backends.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/backends.md",
+        "docs/guides/choosing_a_method.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-bio-informed-modeling",
+      "category": "models",
+      "description": "Investigate a biology-informed modeling workflow.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/bio_informed.md",
+        "src/pinneapple_physics/biology/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-check-power",
+      "category": "trust",
+      "description": "Quantify whether physics checks detect meaningful errors.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/check_power.md",
+        "src/pinneapple_analysis/validation/fault_injection/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-check-power-matrix",
+      "category": "trust",
+      "description": "Evaluate coverage of multiple checks against defect classes.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/check_power_matrix.md",
+        "docs/guides/check_power.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-ci-without-actions",
+      "category": "engineering",
+      "description": "Run repository validation when hosted Actions is unavailable.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/ci_without_actions.md",
+        "docs/guides/physics_checks_in_ci.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-cinematic-flow",
+      "category": "visualization",
+      "description": "Render a reproducible scientific flow animation.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/cinematic_flow.md",
+        "docs/guides/headless_rendering.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-colab-reproduction",
+      "category": "engineering",
+      "description": "Run a documented Colab example reproducibly.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/colab_notebooks.md",
+        "docs/guides/reproducing_a_run.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-dataset-physics-audit",
+      "category": "data",
+      "description": "Audit whether a dataset satisfies its claimed PDE and physical regime.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/dataset_audit.md",
+        "src/pinneapple_data/audit.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-dataset-factory",
+      "category": "data",
+      "description": "Produce curated datasets using the documented factory.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/dataset_factory.md",
+        "src/pinneapple_data/factory/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-potential-derivative-trees",
+      "category": "models",
+      "description": "Evaluate physical properties derived from a common potential.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/derivative_trees.md",
+        "src/pinneapple_physics/potential/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-intent-to-design",
+      "category": "design",
+      "description": "Convert a design intent into explicit variables and constraints.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/design_from_intent.md",
+        "src/pinneapple_design/intent/templates/example_spring.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-design-report",
+      "category": "engineering",
+      "description": "Assemble a traceable engineering design report.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/design_report.md",
+        "src/pinneapple_tools/reporting/datasheet.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-design-study-comparison",
+      "category": "design",
+      "description": "Compare distinct engineering design study approaches.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/design_studies.md",
+        "src/pinneapple_design/design_optimizer/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-twin-commissioning",
+      "category": "twins",
+      "description": "Commission an end-to-end digital twin workflow.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/digital_twin_end_to_end.md",
+        "src/pinneapple_systems/digital_twin/end_to_end.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-twin-library-selection",
+      "category": "twins",
+      "description": "Find an appropriate reusable digital twin template.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/digital_twin_library.md",
+        "src/pinneapple_systems/digital_twin/library/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-dimensionless-dynamics",
+      "category": "models",
+      "description": "Non-dimensionalize a dynamical model.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/dynamics_dimensional.md",
+        "src/pinneapple_analysis/dynamics/dimensional.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-dynamics-early-warning",
+      "category": "trust",
+      "description": "Evaluate early-warning indicators for regime changes.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/dynamics_early_warning.md",
+        "src/pinneapple_analysis/dynamics/early_warning.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-first-passage-time",
+      "category": "models",
+      "description": "Estimate first-passage times in dynamical trajectories.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/dynamics_first_passage.md",
+        "src/pinneapple_analysis/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-fisher-information",
+      "category": "design",
+      "description": "Evaluate parameter information in dynamical observations.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/dynamics_fisher.md",
+        "src/pinneapple_analysis/dynamics/fisher.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-dynamics-toolkit-selection",
+      "category": "models",
+      "description": "Choose a dynamical-system analysis method.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/dynamics_toolkit.md",
+        "src/pinneapple_analysis/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-engineering-design-optimization",
+      "category": "design",
+      "description": "Optimize a parameterized engineering design.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/engineering_design_optimizer.md",
+        "src/pinneapple_design/design_optimizer/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-engineering-gui-workflow",
+      "category": "platform",
+      "description": "Use the engineering GUI agent without bypassing review.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/engineering_gui_agent.md",
+        "src/pinneapple_tools/automation/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-engineering-problem-contract",
+      "category": "engineering",
+      "description": "Formalize an engineering problem contract.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/engineering_problem.md",
+        "src/pinneapple_intent/engineering.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-requirement-verification",
+      "category": "trust",
+      "description": "Verify engineering requirements against explicit evidence.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/engineering_requirement_verification.md",
+        "src/pinneapple_physics/engineering_verification.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-example-discovery",
+      "category": "platform",
+      "description": "Find a runnable example relevant to a new problem.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/example_catalog.md",
+        "docs/guides/running_a_benchmark.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-external-solver-interchange",
+      "category": "simulation",
+      "description": "Exchange data with an external solver using explicit contracts.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/external_solver_contract.md",
+        "src/pinneapple_simulation/external_solvers/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-flow-schema-validation",
+      "category": "platform",
+      "description": "Validate a computational workflow graph schema.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/flow_schema.md",
+        "src/pinneapple_flow/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-fluidsbench-dataset-selection",
+      "category": "data",
+      "description": "Select and audit a FluidsBench dataset.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/fluidsbench_datasets.md",
+        "docs/guides/fluidsbench_leaderboard_map.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-fluidsbench-leaderboard-mapping",
+      "category": "benchmarks",
+      "description": "Map local evaluation results to benchmark leaderboard definitions.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/fluidsbench_leaderboard_map.md",
+        "docs/guides/fluidsbench_datasets.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-fokas-boundary-completion",
+      "category": "models",
+      "description": "Evaluate Global Relation constraints for missing-boundary PINN data.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/fokasnets.md",
+        "src/pinneapple_physics/fokasnets/neural.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-football-flow-analysis",
+      "category": "simulation",
+      "description": "Reproduce sports-ball flight and compare physics baselines on public tracking data.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/football_physics.md",
+        "docs/guides/near_random_forecasting.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-scientific-entrypoint",
+      "category": "platform",
+      "description": "Route a scientific request through supported entry points.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/front_door.md",
+        "docs/guides/solve_a_problem.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-futures-lab-study",
+      "category": "research",
+      "description": "Structure a hypothetical scientific investigation.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/futures_lab.md",
+        "docs/guides/science.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-spatial-sampling-compatibility",
+      "category": "trust",
+      "description": "Guard scientific comparisons against incompatible spatial sampling protocols.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/generic_simulation_spatial_guard.md",
+        "src/pinneapple_analysis/spatial_sampling.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-geometry-latent-codes",
+      "category": "geometry",
+      "description": "Construct and audit geometry latent representations.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/geometry_latent_codes.md",
+        "src/pinneapple_design/geometry/shape_code/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-geometry-surrogate-selection",
+      "category": "models",
+      "description": "Compare surrogate families for varying geometries.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/geometry_surrogate_families.md",
+        "src/pinneapple_analysis/surrogate/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-geotokens-result-reproduction",
+      "category": "benchmarks",
+      "description": "Reproduce reported geometry-token benchmark results.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/geotokens_results.md",
+        "docs/guides/geometry_surrogate_families.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-physics-ai-atlas",
+      "category": "research",
+      "description": "Navigate the Physics AI atlas for engineering research.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/global_physics_ai_atlas_quickstart.md",
+        "docs/guides/science.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-headless-rendering",
+      "category": "visualization",
+      "description": "Render scientific assets without an interactive display.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/headless_rendering.md",
+        "docs/guides/rendering_fields.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-hemodynamics-4dflow",
+      "category": "simulation",
+      "description": "Analyze 4D flow datasets for research.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/hemodynamics_4dflow.md",
+        "src/pinneapple_physics/hemodynamics.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-identifiability-analysis",
+      "category": "research",
+      "description": "Test identifiability before inverse calibration.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/identifiability_calibration_inversion.md",
+        "docs/guides/parameter_recovery.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-industrial-preset-selection",
+      "category": "engineering",
+      "description": "Select a supported industrial workflow preset.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/industrial_presets.md",
+        "docs/guides/design_studies.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-intent-to-study",
+      "category": "engineering",
+      "description": "Convert problem intent into a reproducible study.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/intent_to_study.md",
+        "src/pinneapple_intent/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-interlocking-components",
+      "category": "geometry",
+      "description": "Analyze parametric interlocking component geometry.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/interlocking_bricks.md",
+        "src/pinneapple_design/bricks/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-julia-solver-bridge",
+      "category": "simulation",
+      "description": "Integrate supported Julia computations.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/julia_bridge.md",
+        "src/pinneapple_simulation/julia/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-latent-physics",
+      "category": "models",
+      "description": "Evaluate learning dynamics in a reduced latent space.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/latent_physics.md",
+        "src/pinneapple_neural/architectures/latent_physics/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-maritime-operability",
+      "category": "simulation",
+      "description": "Estimate marine operability for specified conditions.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/maritime_operability.md",
+        "src/pinneapple_physics/maritime/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-mcp-tool-integration",
+      "category": "platform",
+      "description": "Connect an engineering agent to documented MCP tools.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/mcp_server.md",
+        "src/pinneapple_mcp/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-mesh-generation",
+      "category": "geometry",
+      "description": "Generate and inspect a simulation mesh.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/mesh_generation.md",
+        "src/pinneapple_design/geometry/mesh/generate.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-metamorphic-physics-testing",
+      "category": "trust",
+      "description": "Test physical invariance with transformed inputs.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/metamorphic_tests.md",
+        "src/pinneapple_analysis/validation/metamorphic.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-model-library-discovery",
+      "category": "models",
+      "description": "Select a released model from the library by evidence tier.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/model_library.md",
+        "docs/guides/model_zoo.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-model-zoo-evaluation",
+      "category": "models",
+      "description": "Run the model-zoo load, predict, reference and validation sequence.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/model_zoo.md",
+        "docs/guides/model_library.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-near-random-forecasting",
+      "category": "benchmarks",
+      "description": "Check forecast performance against near-random baselines.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/near_random_forecasting.md",
+        "src/pinneapple_systems/time_series/predictability.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-observatory-reproduction",
+      "category": "research",
+      "description": "Reproduce the documented astronomical observatory view and orbit-surrogate checks.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/observatory.md",
+        "docs/guides/reproducing_a_run.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-omniverse-simready-integration",
+      "category": "visualization",
+      "description": "Assess the USD live-link integration and Cosmos plausibility checks.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/omniverse_livelink_and_cosmos.md",
+        "src/pinneapple_tools/nvidia/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-bring-own-surrogate-experiment",
+      "category": "benchmarks",
+      "description": "Create a filed open surrogate experiment from your own simulations.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/open_surrogate_experiments.md",
+        "src/pinneapple_arena/fieldbench/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-parameter-recovery",
+      "category": "models",
+      "description": "Recover unknown physical parameters from observations.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/parameter_recovery.md",
+        "src/pinneapple_analysis/inverse_problems/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-physics-checks-ci",
+      "category": "trust",
+      "description": "Run physics regression tests alongside software CI.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/physics_checks_in_ci.md",
+        "docs/guides/check_power.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-gradient-aware-design-comparison",
+      "category": "design",
+      "description": "Compare gradient, evolutionary and Bayesian design methods on equal budgets.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/physics_design_optimizer.md",
+        "src/pinneapple_design/design_optimizer/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-physics-library-discovery",
+      "category": "research",
+      "description": "Discover governing equations and physical reference models.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/physics_library.md",
+        "src/pinneapple_physics/library.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-pinn-solution-validation",
+      "category": "trust",
+      "description": "Validate a trained PINN beyond training residual.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/pinn_validation.md",
+        "src/pinneapple_analysis/validation/pinn.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-llm-pipeline-quality",
+      "category": "platform",
+      "description": "Assess quality of an LLM-assisted engineering pipeline.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/pinneapple_llm_quality_pipeline.md",
+        "src/pinneapple_llm/qa/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-pipeline-advisor",
+      "category": "platform",
+      "description": "Select a workflow pipeline using documented advice.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/pipeline_advisor.md",
+        "src/pinneapple_advisor/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-pipeline-architecture",
+      "category": "platform",
+      "description": "Plan a modular engineering pipeline DAG without claiming execution.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/pipeline_architect.md",
+        "docs/guides/pipeline_advisor.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-pipeline-leak-monitoring",
+      "category": "trust",
+      "description": "Evaluate leak detection and localization in crude-oil pipeline transients.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/pipeline_leak.md",
+        "src/pinneapple_physics/pipeline_leak.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-optimal-control-pde",
+      "category": "models",
+      "description": "Compare Pontryagin and Bellman optimal-control formulations.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/pontryagin_bellman.md",
+        "src/pinneapple_systems/control/optimal.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-postprocessing-gallery",
+      "category": "visualization",
+      "description": "Select scientific postprocessing for a result field.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/postprocessing_gallery.md",
+        "docs/guides/rendering_fields.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-pretrained-expert-routing",
+      "category": "models",
+      "description": "Route a problem to an appropriate pretrained expert.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/pretrained_experts.md",
+        "src/pinneapple_physics/pretrained.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-quality-diversity-search",
+      "category": "design",
+      "description": "Explore diverse feasible engineering solutions.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/quality_diversity.md",
+        "src/pinneapple_design/design_optimizer/quality_diversity.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-wear-twin-reproduction",
+      "category": "twins",
+      "description": "Recreate a wear-monitoring digital twin from reference data.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/recreate_a_wear_twin.md",
+        "src/pinneapple_twin3d/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-related-work-reproduction",
+      "category": "research",
+      "description": "Reproduce physics AI results from related work.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/related_work_reproduction.md",
+        "docs/guides/reproducing_a_run.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-field-rendering",
+      "category": "visualization",
+      "description": "Render scalar and vector scientific fields faithfully.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/rendering_fields.md",
+        "docs/guides/postprocessing_gallery.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-run-reproduction",
+      "category": "engineering",
+      "description": "Reproduce an earlier simulation or training run.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/reproducing_a_run.md",
+        "docs/guides/adding_an_experiment.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-rover-terrain-modeling",
+      "category": "simulation",
+      "description": "Evaluate a rover terrain interaction model.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/rover_learns_the_planet.md",
+        "src/pinneapple_simulation/rover/autolab/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-ramp-campaign",
+      "category": "simulation",
+      "description": "Execute a simulation ramp campaign under checked conditions.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/runner_ramp_campaign.md",
+        "src/pinneapple_simulation/pipelines/runner_ramp_campaign.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-benchmark-execution",
+      "category": "benchmarks",
+      "description": "Run a published library benchmark reproducibly.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/running_a_benchmark.md",
+        "docs/guides/reproducing_a_run.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-scale-aware-ensembles",
+      "category": "models",
+      "description": "Assess scale-aware ensemble predictions.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/scale_aware_ensembles.md",
+        "src/pinneapple_physics/multiscale/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-scientific-workflow",
+      "category": "research",
+      "description": "Structure a scientific analysis using supported library tools.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/science.md",
+        "src/pinneapple_science/em/fdtd_study.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-sensitivity-lab",
+      "category": "design",
+      "description": "Screen and freeze input parameters using the sensitivity lab.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/sensitivity_lab.md",
+        "docs/guides/uncertainty_and_sensitivity.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-signed-trust-report",
+      "category": "trust",
+      "description": "Create and verify a signed trust report.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/signed_trust_report.md",
+        "src/pinneapple_analysis/trust/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-problem-solving-route",
+      "category": "platform",
+      "description": "Select a documented problem-solving route.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/solve_a_problem.md",
+        "src/pinneapple_physics/pde_environment/builder.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-solver-contract-check",
+      "category": "trust",
+      "description": "Check solver input and result contracts.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/solver_contract.md",
+        "src/pinneapple_simulation/external_solvers/generic_contract.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-spectral-fidelity",
+      "category": "trust",
+      "description": "Assess field predictions in spectral space.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/spectral_fidelity.md",
+        "src/pinneapple_analysis/validation/spectral.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-step-brep-intake",
+      "category": "geometry",
+      "description": "Import and validate STEP boundary representations.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/step_brep.md",
+        "src/pinneapple_design/geometry/brep/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-stirred-reactor-twin",
+      "category": "twins",
+      "description": "Build a research stirred-reactor twin workflow.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/stirred_reactor_twin.md",
+        "src/pinneapple_systems/digital_twin/stirred_reactor/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-structural-data-ingestion",
+      "category": "simulation",
+      "description": "Ingest structural simulation data with mesh and load metadata.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/structural_ingestion.md",
+        "src/pinneapple_data/cae/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-suspension-kinematics",
+      "category": "simulation",
+      "description": "Assess suspension elastokinematics under specified load cases.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/suspension_elastokinematics.md",
+        "src/pinneapple_design/suspension/verification.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-surrogate-pipeline",
+      "category": "models",
+      "description": "Execute a staged surrogate pipeline reproducibly.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/surrogate_pipeline.md",
+        "docs/guides/dataset_factory.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-surrogates-arena-regime-study",
+      "category": "benchmarks",
+      "description": "Compare surrogate performance by physical regime via the documented arena gateway.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/surrogates_arena_gateway.md",
+        "src/pinneapple_arena/regimes.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-symbolic-distillation",
+      "category": "models",
+      "description": "Distill a learned model into a symbolic approximation.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/symbolic_distillation.md",
+        "src/pinneapple_analysis/inverse_problems/symbolic_distillation.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-trust-object",
+      "category": "trust",
+      "description": "Collect trust evidence into the canonical object.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/trust_as_one_object.md",
+        "src/pinneapple_analysis/trust/adapters.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-trust-policy",
+      "category": "trust",
+      "description": "Apply a declared trust policy to an engineering case.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/trust_policy.md",
+        "docs/guides/validation_loop.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-trusted-latent-surrogate",
+      "category": "models",
+      "description": "Validate a surrogate using latent geometry and trust evidence.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/trusted_latent_surrogate.md",
+        "src/pinneapple_neural/architectures/rom/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-twin-browser-assets",
+      "category": "visualization",
+      "description": "Prepare 3D twin assets for browser display.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/twin3d_browser_assets.md",
+        "src/pinneapple_twin3d/lod.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-twin-simready-assets",
+      "category": "visualization",
+      "description": "Prepare simulation-ready digital twin assets.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/twin3d_simready.md",
+        "src/pinneapple_twin3d/simready.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-uncertainty-sensitivity-study",
+      "category": "trust",
+      "description": "Combine uncertainty propagation and sensitivity analysis.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/uncertainty_and_sensitivity.md",
+        "src/pinneapple_analysis/uncertainty/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-uncertainty-lab",
+      "category": "trust",
+      "description": "Calibrate prediction intervals and route uncertain cases to reference solvers.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/uncertainty_lab.md",
+        "docs/guides/uncertainty_and_sensitivity.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-validation-check-arena",
+      "category": "benchmarks",
+      "description": "Evaluate validation checks against controlled physical defects.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/validation_arena.md",
+        "docs/guides/check_power_matrix.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-validation-gallery",
+      "category": "benchmarks",
+      "description": "Reproduce selected validation-gallery cases.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/validation_gallery.md",
+        "docs/guides/pinn_validation.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-validation-loop",
+      "category": "trust",
+      "description": "Iterate validation failures into corrective experiments.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/validation_loop.md",
+        "src/pinneapple_veriphysics/validation_case.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-external-field-certificate",
+      "category": "trust",
+      "description": "Create a physics certificate for an external prediction field.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/verification_service.md",
+        "src/pinneapple_analysis/trust/certificate.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-scalar-surrogate-twin",
+      "category": "twins",
+      "description": "Verify scalar surrogate predictions and expose a restricted twin page.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/verify_and_scalar_twin.md",
+        "src/pinneapple_autolab/study/verify.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-vortex-domain-modeling",
+      "category": "simulation",
+      "description": "Evaluate vortex-domain simulation or analysis.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/vortex_domains.md",
+        "src/pinneapple_simulation/vortex_domains/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-workflow-runner",
+      "category": "platform",
+      "description": "Run a documented workflow with explicit stage outcomes.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/workflow_runner.md",
+        "src/pinneapple_core/workflows/__init__.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-design-space-training",
+      "category": "models",
+      "description": "Train one geometry-conditioned Large Physics Model across a supported design space.",
+      "source_kind": "guide",
+      "references": [
+        "docs/guides/lpm_pipeline.md",
+        "src/pinneapple_neural/lpm_pipeline.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-campaign-schema",
+      "category": "models",
+      "description": "Validate a strict LPM campaign configuration.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/schema.py",
+        "src/pinneapple/lpm/README.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-reference-training",
+      "category": "models",
+      "description": "Train the fixed-topology LPM campaign reference surrogate.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/training.py",
+        "src/pinneapple/lpm/models.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-native-trainer",
+      "category": "models",
+      "description": "Connect LPM campaign records to the native PINNeAPPle Trainer.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/native_training.py",
+        "src/pinneapple/lpm/models.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-native-validation",
+      "category": "trust",
+      "description": "Create a native VeriPhysics validation case for an LPM campaign.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/native_validation.py",
+        "src/pinneapple/lpm/gates.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-solver-execution",
+      "category": "platform",
+      "description": "Run authorized external LPM solver commands with logs and timeout.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/execution.py",
+        "src/pinneapple/lpm/pipeline.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-evidence-store",
+      "category": "trust",
+      "description": "Preserve evidence artifacts from LPM training and validation.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/evidence_store.py",
+        "src/pinneapple/lpm/approval_service.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-stage-gates",
+      "category": "trust",
+      "description": "Evaluate fail-closed LPM campaign data, holdout and publication gates.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/gates.py",
+        "src/pinneapple/lpm/native_validation.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-evidence-approval",
+      "category": "trust",
+      "description": "Review LPM evidence approvals using the supported service contract.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/approval_service.py",
+        "src/pinneapple/lpm/evidence_store.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-parameter-sampling",
+      "category": "data",
+      "description": "Sample and fingerprint LPM campaign parameter points reproducibly.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/sampling.py",
+        "src/pinneapple/lpm/schema.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-openfoam-generation",
+      "category": "simulation",
+      "description": "Generate fixed-topology lid-driven cavity data for LPM training with OpenFOAM.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/openfoam.py",
+        "src/pinneapple/lpm/schema.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-calculix-generation",
+      "category": "simulation",
+      "description": "Generate linear-elastic C3D8 cantilever data for LPM training with CalculiX.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/calculix.py",
+        "src/pinneapple/lpm/schema.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-fenics-generation",
+      "category": "simulation",
+      "description": "Generate linear-elastic cantilever data for LPM training with legacy FEniCS.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple/lpm/fenics.py",
+        "src/pinneapple/lpm/schema.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-dataset-staging",
+      "category": "data",
+      "description": "Stage LPM datasets for downstream fitting.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_neural/lpm_stages/dataset.py",
+        "src/pinneapple_neural/lpm_stages/validity.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-fit-stage",
+      "category": "models",
+      "description": "Inspect supported LPM fitting stage and diagnostics.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_neural/lpm_stages/fit.py",
+        "src/pinneapple_neural/lpm_stages/dataset.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-distribution-shift",
+      "category": "trust",
+      "description": "Assess LPM external distribution shift using validation-only SHIFT corpora.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_neural/lpm_stages/shift.py",
+        "src/pinneapple_neural/lpm_stages/card.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-geometry-validity",
+      "category": "trust",
+      "description": "Reject invalid generated geometry before LPM dataset creation.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_neural/lpm_stages/validity.py",
+        "src/pinneapple_neural/lpm_stages/dataset.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-lpm-model-card",
+      "category": "models",
+      "description": "Create an evidence-linked LPM model card.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_neural/lpm_stages/card.py",
+        "src/pinneapple_neural/lpm_stages/fit.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-evidence-graph",
+      "category": "trust",
+      "description": "Construct a VeriPhysics evidence graph for engineering claims.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_veriphysics/evidence_graph.py",
+        "src/pinneapple_veriphysics/README.md",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-constitutive-j2-oracle",
+      "category": "trust",
+      "description": "Compare history-dependent material behavior to a J2 reference oracle.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_veriphysics/constitutive_reference.py",
+        "src/pinneapple_veriphysics/constitutive.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-history-domain-expansion",
+      "category": "trust",
+      "description": "Plan evidence-backed expansion of a history-aware validated domain.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_veriphysics/domain_expansion.py",
+        "src/pinneapple_veriphysics/history_domain.py",
+        "AGENTS.md"
+      ]
+    },
+    {
+      "name": "pinneapple-uncertainty-gate",
+      "category": "trust",
+      "description": "Translate measured uncertainty assessments into VeriPhysics evidence.",
+      "source_kind": "implementation",
+      "references": [
+        "src/pinneapple_veriphysics/uncertainty_gate.py",
+        "docs/guides/uncertainty_and_sensitivity.md",
         "AGENTS.md"
       ]
     }

@@ -30,7 +30,7 @@ class AgentSkillsTest(unittest.TestCase):
         self.assertEqual(set(skills), EXPECTED)
         self.assertEqual(CATALOG["schema"], "pinneapple-agent-skills/v1")
         self.assertEqual(len(EXPECTED), len(CATALOG["skills"]))
-        self.assertGreaterEqual(len(EXPECTED), 120)
+        self.assertGreaterEqual(len(EXPECTED), 250)
         self.assertEqual(len({skill["description"] for skill in CATALOG["skills"]}), len(EXPECTED))
         for name, path in skills.items():
             with self.subTest(skill=name):

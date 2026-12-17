@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 from shutil import copytree
 
@@ -77,21 +78,49 @@ def install(project: Path, agent: str, selected: list[str] | None = None) -> lis
     return messages
 
 
+def selected_names(skills: list[str] | None, categories: list[str] | None) -> list[str] | None:
+    """Resolve a union of explicit names and catalog categories; validate before copying."""
+    if not skills and not categories:
+        return None
+    available = {
+        path.parent.name for path in SOURCE.glob("pinneapple-*/SKILL.md")
+        if path.is_file()
+    }
+    names = set(skills or [])
+    if categories:
+        catalog = json.loads((SOURCE / "catalog.json").read_text(encoding="utf-8"))
+        entries = catalog["skills"]
+        known_categories = {entry["category"] for entry in entries}
+        unknown_categories = sorted(set(categories) - known_categories)
+        if unknown_categories:
+            raise ValueError("Unknown categories: " + ", ".join(unknown_categories))
+        names.update(entry["name"] for entry in entries if entry["category"] in categories)
+    unknown = sorted(names - available)
+    if unknown:
+        raise ValueError("Unknown skills: " + ", ".join(unknown))
+    if not names:
+        raise ValueError("No skills selected")
+    return sorted(names)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--agent", choices=("codex", "claude", "both"), default="both")
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="Existing target project directory")
     parser.add_argument("--skill", action="append", help="Install only this skill; repeat to select several")
-    parser.add_argument("--list", action="store_true", help="List the canonical skills without installing")
+    parser.add_argument("--category", action="append", help="Select a catalog category; repeat to combine categories and skills")
+    parser.add_argument("--list", action="store_true", help="List the selected canonical skills without installing")
     args = parser.parse_args()
-    if args.list:
-        for path in sorted(SOURCE.glob("pinneapple-*/SKILL.md")):
-            print(path.parent.name)
-        return 0
     try:
-        for message in install(args.project, args.agent, args.skill):
+        selected = selected_names(args.skill, args.category)
+        if args.list:
+            for path in sorted(SOURCE.glob("pinneapple-*/SKILL.md")):
+                if selected is None or path.parent.name in selected:
+                    print(path.parent.name)
+            return 0
+        for message in install(args.project, args.agent, selected):
             print(message)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.exit(1, f"Skill installation failed: {exc}\n")
     return 0
 

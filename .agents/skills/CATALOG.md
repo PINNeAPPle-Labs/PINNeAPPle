@@ -1,6 +1,6 @@
 # PINNeAPPle Agent Skills catalog
 
-250 skills in 13 categories. Each is a distinct workflow with a groundable API or worked recipe. Skills are instructions, not a certificate of runtime availability or physical validity. Inspect the referenced source and verify installed capabilities before execution. For installation see [README](README.md). The [JSON catalog](catalog.json) records the source ref and reference paths.
+500 skills in 13 categories. Each is a distinct workflow with a groundable API or worked recipe. Skills are instructions, not a certificate of runtime availability or physical validity. Inspect the referenced source and verify installed capabilities before execution. For installation see [README](README.md). The [JSON catalog](catalog.json) records the source ref and reference paths.
 
 ## Foundational routing (7)
 
@@ -12,7 +12,7 @@
 - [pinneapple-veriphysics](pinneapple-veriphysics/SKILL.md) — Verify and validate physics simulations, PINNs, surrogate models, external predictions and digital twins with VeriPhysics, trust cards, uncertainty quantification, applicability/OOD and evidence dossiers. Use before interpreting predictions, deployment, optimization, engineering decisions or client deliverables.
 - [pinneapple-digital-twin](pinneapple-digital-twin/SKILL.md) — Build and test an evidence-aware PINNeAPPle digital twin with state, sensor streams, surrogate or process models, observation updates, drift/anomaly monitoring, replay, and deployment boundaries. Use for dynamic engineering assets, live telemetry, state estimation and operational monitoring.
 
-## Platform, deployment and operations (25)
+## Platform, deployment and operations (29)
 
 - [pinneapple-program-audit](pinneapple-program-audit/SKILL.md) — Audit PINNeAPPle implementation status, phase acceptance evidence, and blockers before roadmap or release decisions.
 - [pinneapple-evidence-bound-report](pinneapple-evidence-bound-report/SKILL.md) — Generate engineering reports whose claims are constrained by measured evidence and available writers.
@@ -39,8 +39,12 @@
 - [pinneapple-problem-solving-route](pinneapple-problem-solving-route/SKILL.md) — Select a documented problem-solving route.
 - [pinneapple-workflow-runner](pinneapple-workflow-runner/SKILL.md) — Run a documented workflow with explicit stage outcomes.
 - [pinneapple-lpm-solver-execution](pinneapple-lpm-solver-execution/SKILL.md) — Run authorized external LPM solver commands with logs and timeout.
+- [pinneapple-fno-onnx-export](pinneapple-fno-onnx-export/SKILL.md) — Export FNO spectral layers to ONNX-compatible real arithmetic.
+- [pinneapple-lpm-calculator-solver-routing](pinneapple-lpm-calculator-solver-routing/SKILL.md) — Route a design question to the supported calculator, solver or surrogate.
+- [pinneapple-lpm-local-card-registry](pinneapple-lpm-local-card-registry/SKILL.md) — Discover runnable LPM artifacts from local model cards.
+- [pinneapple-cosim-port-connection](pinneapple-cosim-port-connection/SKILL.md) — Validate port connections in co-simulation graphs.
 
-## Problem definition, geometry and meshing (13)
+## Problem definition, geometry and meshing (20)
 
 - [pinneapple-domain-frames](pinneapple-domain-frames/SKILL.md) — Construct domains, coordinate frames and tagged interfaces for multiphysics problems before meshing or sampling.
 - [pinneapple-cad-drawing-check](pinneapple-cad-drawing-check/SKILL.md) — Read, generate and independently check CAD geometry, DXF drawings and STEP solids.
@@ -55,8 +59,15 @@
 - [pinneapple-interlocking-components](pinneapple-interlocking-components/SKILL.md) — Analyze parametric interlocking component geometry.
 - [pinneapple-mesh-generation](pinneapple-mesh-generation/SKILL.md) — Generate and inspect a simulation mesh.
 - [pinneapple-step-brep-intake](pinneapple-step-brep-intake/SKILL.md) — Import and validate STEP boundary representations.
+- [pinneapple-lpm-morphed-mesh-family](pinneapple-lpm-morphed-mesh-family/SKILL.md) — Construct LPM design variants from a supplied base mesh.
+- [pinneapple-cad-circular-pattern-discovery](pinneapple-cad-circular-pattern-discovery/SKILL.md) — Recognize candidate equally spaced circular CAD arrangements.
+- [pinneapple-cad-industrial-parameter-intake](pinneapple-cad-industrial-parameter-intake/SKILL.md) — Inspect imported STEP bodies for conservative parameter discovery.
+- [pinneapple-cad-parameter-candidate-ranking](pinneapple-cad-parameter-candidate-ranking/SKILL.md) — Rank candidate CAD parameters by geometric sensitivity.
+- [pinneapple-cad-cae-setup-transfer](pinneapple-cad-cae-setup-transfer/SKILL.md) — Transfer face-associated simulation setup to changed CAD.
+- [pinneapple-cad-tessellation-tag-transfer](pinneapple-cad-tessellation-tag-transfer/SKILL.md) — Transfer CAD face tags onto tessellated boundaries.
+- [pinneapple-openfoam-local-refinement](pinneapple-openfoam-local-refinement/SKILL.md) — Refine a local region of an existing OpenFOAM mesh.
 
-## Simulation and numerical methods (26)
+## Simulation and numerical methods (57)
 
 - [pinneapple-solver-result-contract](pinneapple-solver-result-contract/SKILL.md) — Consume and compare PINNeAPPle Solution objects, result contracts, execution budgets and cancellation.
 - [pinneapple-native-solver-bridges](pinneapple-native-solver-bridges/SKILL.md) — Prepare, run and read native OpenFOAM, FEniCSx, CalculiX, SU2 or other registered external solver backends through the SolverCase contract.
@@ -84,8 +95,39 @@
 - [pinneapple-lpm-openfoam-generation](pinneapple-lpm-openfoam-generation/SKILL.md) — Generate fixed-topology lid-driven cavity data for LPM training with OpenFOAM.
 - [pinneapple-lpm-calculix-generation](pinneapple-lpm-calculix-generation/SKILL.md) — Generate linear-elastic C3D8 cantilever data for LPM training with CalculiX.
 - [pinneapple-lpm-fenics-generation](pinneapple-lpm-fenics-generation/SKILL.md) — Generate linear-elastic cantilever data for LPM training with legacy FEniCS.
+- [pinneapple-lpm-high-fidelity-family-preflight](pinneapple-lpm-high-fidelity-family-preflight/SKILL.md) — Assess solver-backed design-space families and their dependencies.
+- [pinneapple-lpm-reference-direct-run](pinneapple-lpm-reference-direct-run/SKILL.md) — Evaluate the reference physics of one LPM design without a learned surrogate.
+- [pinneapple-observed-numerical-order](pinneapple-observed-numerical-order/SKILL.md) — Measure observed convergence order instead of assuming formal accuracy.
+- [pinneapple-floating-point-conditioning](pinneapple-floating-point-conditioning/SKILL.md) — Investigate loss of precision in numerical physics computations.
+- [pinneapple-quadrature-derivative-study](pinneapple-quadrature-derivative-study/SKILL.md) — Compare numerical quadrature and differentiation rules.
+- [pinneapple-nonlinear-root-convergence](pinneapple-nonlinear-root-convergence/SKILL.md) — Solve and validate scalar or nonlinear-system root finding.
+- [pinneapple-openfoam-pressure-warm-start](pinneapple-openfoam-pressure-warm-start/SKILL.md) — Evaluate POD or projection warm starts for pressure-system solves.
+- [pinneapple-openfoam-ldu-matrix-ingestion](pinneapple-openfoam-ldu-matrix-ingestion/SKILL.md) — Read OpenFOAM LDU matrix systems into Python.
+- [pinneapple-fdtd-maxwell-grid](pinneapple-fdtd-maxwell-grid/SKILL.md) — Simulate Maxwell fields on a Yee grid.
+- [pinneapple-time-harmonic-eddy-current](pinneapple-time-harmonic-eddy-current/SKILL.md) — Solve linear time-harmonic eddy-current fields in 2D.
+- [pinneapple-triangle-electrostatics](pinneapple-triangle-electrostatics/SKILL.md) — Solve triangular electrostatics and estimate capacitance.
+- [pinneapple-nedelec-edge-elements](pinneapple-nedelec-edge-elements/SKILL.md) — Inspect 3D electromagnetic Whitney edge-element representation and gauge.
+- [pinneapple-immersed-stokes-flow](pinneapple-immersed-stokes-flow/SKILL.md) — Solve flow around immersed geometry.
+- [pinneapple-immersed-steady-heat](pinneapple-immersed-steady-heat/SKILL.md) — Evaluate steady heat conduction on immersed geometry.
+- [pinneapple-immersed-transient-heat](pinneapple-immersed-transient-heat/SKILL.md) — Solve transient immersed heat conduction with theta integration.
+- [pinneapple-hermite-beam-fem](pinneapple-hermite-beam-fem/SKILL.md) — Solve Euler-Bernoulli beam statics and modes with Hermite elements.
+- [pinneapple-compressible-finite-volume](pinneapple-compressible-finite-volume/SKILL.md) — Evaluate Cartesian compressible Euler or Navier-Stokes solver.
+- [pinneapple-darcy-fvm-reference](pinneapple-darcy-fvm-reference/SKILL.md) — Solve heterogeneous 2D Darcy reference on unit square.
+- [pinneapple-q4-plane-stress-reference](pinneapple-q4-plane-stress-reference/SKILL.md) — Solve structured rectangular plane-stress elasticity with Q4 elements.
+- [pinneapple-lennard-jones-dynamics](pinneapple-lennard-jones-dynamics/SKILL.md) — Benchmark Lennard-Jones dynamics using velocity-Verlet.
+- [pinneapple-underground-gas-storage-reference](pinneapple-underground-gas-storage-reference/SKILL.md) — Run single-phase porous gas-storage reference model.
+- [pinneapple-oil-water-darcy-displacement](pinneapple-oil-water-darcy-displacement/SKILL.md) — Evaluate one-dimensional incompressible oil-water displacement.
+- [pinneapple-serial-arm-dynamics](pinneapple-serial-arm-dynamics/SKILL.md) — Compute fixed-base arm forward and inverse dynamics.
+- [pinneapple-wong-reece-wheel-soil](pinneapple-wong-reece-wheel-soil/SKILL.md) — Evaluate rigid-wheel interaction with deformable soil.
+- [pinneapple-richards-unsaturated-flow](pinneapple-richards-unsaturated-flow/SKILL.md) — Solve one-dimensional unsaturated soil flow.
+- [pinneapple-axisymmetric-cht-reference](pinneapple-axisymmetric-cht-reference/SKILL.md) — Solve steady axisymmetric conjugate heat transfer with prescribed plug flow.
+- [pinneapple-radial-thermoelastic-reference](pinneapple-radial-thermoelastic-reference/SKILL.md) — Solve linear radial axisymmetric thermoelasticity.
+- [pinneapple-geometrically-nonlinear-beam](pinneapple-geometrically-nonlinear-beam/SKILL.md) — Evaluate von Karman Euler-Bernoulli nonlinear beam.
+- [pinneapple-cht-boundary-heat-duty](pinneapple-cht-boundary-heat-duty/SKILL.md) — Reduce exported CHT boundary arrays into exchanger quantities.
+- [pinneapple-independent-exchanger-fv-reference](pinneapple-independent-exchanger-fv-reference/SKILL.md) — Evaluate finite-volume exchanger reference and annular pressure drop.
+- [pinneapple-jensen-gaussian-wake-comparison](pinneapple-jensen-gaussian-wake-comparison/SKILL.md) — Compare Jensen and Gaussian wind-farm wake models.
 
-## Data and simulation campaigns (12)
+## Data and simulation campaigns (34)
 
 - [pinneapple-parametric-simulation-factory](pinneapple-parametric-simulation-factory/SKILL.md) — Build a reproducible reference simulation campaign with design of experiments, geometry, solver, dataset and QC.
 - [pinneapple-split-generalization-audit](pinneapple-split-generalization-audit/SKILL.md) — Audit group, temporal, parameter-band and fidelity splits for leakage and out-of-domain evidence.
@@ -99,8 +141,30 @@
 - [pinneapple-fluidsbench-dataset-selection](pinneapple-fluidsbench-dataset-selection/SKILL.md) — Select and audit a FluidsBench dataset.
 - [pinneapple-lpm-parameter-sampling](pinneapple-lpm-parameter-sampling/SKILL.md) — Sample and fingerprint LPM campaign parameter points reproducibly.
 - [pinneapple-lpm-dataset-staging](pinneapple-lpm-dataset-staging/SKILL.md) — Stage LPM datasets for downstream fitting.
+- [pinneapple-training-preprocess-contract](pinneapple-training-preprocess-contract/SKILL.md) — Compose batch preprocessing without test leakage.
+- [pinneapple-lpm-published-rans-airfoil](pinneapple-lpm-published-rans-airfoil/SKILL.md) — Prepare published RANS airfoil simulation fields for LPM evaluation.
+- [pinneapple-lpm-spe10-reference-fields](pinneapple-lpm-spe10-reference-fields/SKILL.md) — Use SPE10 OPM-derived reservoir reference fields in a design-space study.
+- [pinneapple-lpm-design-space-refinement](pinneapple-lpm-design-space-refinement/SKILL.md) — Sample and refine geometry plus operating-condition ranges.
+- [pinneapple-lpm-dataset-model-linkage](pinneapple-lpm-dataset-model-linkage/SKILL.md) — Link LPM dataset manifests to trained model cards by identity.
+- [pinneapple-extreme-value-sampling](pinneapple-extreme-value-sampling/SKILL.md) — Extract suitable extremes from observed time series.
+- [pinneapple-cgns-flow-ingestion](pinneapple-cgns-flow-ingestion/SKILL.md) — Read CGNS HDF5 meshes and fields with correct entity association.
+- [pinneapple-pdebench-hdf5-intake](pinneapple-pdebench-hdf5-intake/SKILL.md) — Read PDEBench into universal physics dataset schema.
+- [pinneapple-the-well-trajectory-intake](pinneapple-the-well-trajectory-intake/SKILL.md) — Load The Well spatiotemporal trajectories with correct metadata.
+- [pinneapple-spe10-permeability-porosity](pinneapple-spe10-permeability-porosity/SKILL.md) — Prepare SPE10 Model 2 permeability and porosity for flow modeling.
+- [pinneapple-meshgraphnets-tfrecord-intake](pinneapple-meshgraphnets-tfrecord-intake/SKILL.md) — Convert authorized DeepMind MeshGraphNets trajectories to tensors.
+- [pinneapple-range-read-hdf5](pinneapple-range-read-hdf5/SKILL.md) — Inspect remote HDF5 data using HTTP Range reads.
+- [pinneapple-lsdyna-ascii-intake](pinneapple-lsdyna-ascii-intake/SKILL.md) — Inspect open ASCII LS-DYNA keyword and nodout data.
+- [pinneapple-calculix-frd-fields](pinneapple-calculix-frd-fields/SKILL.md) — Parse CalculiX ASCII FRD result blocks.
+- [pinneapple-legacy-vtk-trajectory-intake](pinneapple-legacy-vtk-trajectory-intake/SKILL.md) — Load structural legacy-VTK frames as a time series.
+- [pinneapple-xdmf-roundtrip](pinneapple-xdmf-roundtrip/SKILL.md) — Roundtrip a CAE field mesh through XDMF.
+- [pinneapple-physics-data-bundle](pinneapple-physics-data-bundle/SKILL.md) — Create and re-open a universal physics data bundle.
+- [pinneapple-physicsnemo-dataset-interchange](pinneapple-physicsnemo-dataset-interchange/SKILL.md) — Convert a physics bundle to and from PhysicsNeMo dictionaries.
+- [pinneapple-engineering-artifact-lineage](pinneapple-engineering-artifact-lineage/SKILL.md) — Trace engineering artifact derivations.
+- [pinneapple-variable-mesh-identity](pinneapple-variable-mesh-identity/SKILL.md) — Preserve geometry identity in variable-mesh datasets.
+- [pinneapple-noether-physics-data-bridge](pinneapple-noether-physics-data-bridge/SKILL.md) — Evaluate Noether dataset bridge and its licensing boundary.
+- [pinneapple-multifidelity-learning-curve](pinneapple-multifidelity-learning-curve/SKILL.md) — Measure benefit of cheap and expensive supervised data levels.
 
-## Models, operators and training (51)
+## Models, operators and training (118)
 
 - [pinneapple-direct-surrogate-api](pinneapple-direct-surrogate-api/SKILL.md) — Construct, train and persist a supported model directly through pp.surrogate using its representation contract.
 - [pinneapple-architecture-capabilities](pinneapple-architecture-capabilities/SKILL.md) — Screen model architectures by input kinds, dimensions, topology, physics loss and measured cost.
@@ -153,8 +217,75 @@
 - [pinneapple-lpm-native-trainer](pinneapple-lpm-native-trainer/SKILL.md) — Connect LPM campaign records to the native PINNeAPPle Trainer.
 - [pinneapple-lpm-fit-stage](pinneapple-lpm-fit-stage/SKILL.md) — Inspect supported LPM fitting stage and diagnostics.
 - [pinneapple-lpm-model-card](pinneapple-lpm-model-card/SKILL.md) — Create an evidence-linked LPM model card.
+- [pinneapple-afno-token-grid](pinneapple-afno-token-grid/SKILL.md) — Train an adaptive Fourier token mixer on a regular field grid.
+- [pinneapple-conservative-latent-rom](pinneapple-conservative-latent-rom/SKILL.md) — Encode a conserved quantity in the latent coordinates of a ROM.
+- [pinneapple-variational-field-autoencoder](pinneapple-variational-field-autoencoder/SKILL.md) — Fit a variational autoencoder to physical fields.
+- [pinneapple-physics-koopman-autoencoder](pinneapple-physics-koopman-autoencoder/SKILL.md) — Train a physics-informed Koopman autoencoder for field dynamics.
+- [pinneapple-extended-kalman-baseline](pinneapple-extended-kalman-baseline/SKILL.md) — Evaluate an extended Kalman filter on nonlinear observations.
+- [pinneapple-ensemble-kalman-baseline](pinneapple-ensemble-kalman-baseline/SKILL.md) — Estimate high-dimensional states with an ensemble Kalman filter.
+- [pinneapple-unscented-kalman-baseline](pinneapple-unscented-kalman-baseline/SKILL.md) — Evaluate sigma-point filtering for nonlinear state estimation.
+- [pinneapple-latent-ode-irregular-observations](pinneapple-latent-ode-irregular-observations/SKILL.md) — Fit latent ODE dynamics to irregularly sampled series.
+- [pinneapple-neural-cde-control-path](pinneapple-neural-cde-control-path/SKILL.md) — Learn continuous dynamics driven by observed control paths.
+- [pinneapple-neural-sde-trajectories](pinneapple-neural-sde-trajectories/SKILL.md) — Model stochastic continuous-time trajectories.
+- [pinneapple-symplectic-ode-rollout](pinneapple-symplectic-ode-rollout/SKILL.md) — Fit structure-preserving ODE dynamics with symplectic architecture.
+- [pinneapple-equivariant-graph-fields](pinneapple-equivariant-graph-fields/SKILL.md) — Train a graph model with declared geometric equivariance.
+- [pinneapple-graph-neural-ode](pinneapple-graph-neural-ode/SKILL.md) — Predict continuous-time graph dynamics using a GNN-ODE.
+- [pinneapple-spatiotemporal-graph-forecast](pinneapple-spatiotemporal-graph-forecast/SKILL.md) — Forecast time-dependent quantities on a graph.
+- [pinneapple-chebyshev-operator](pinneapple-chebyshev-operator/SKILL.md) — Compare polynomial and modulated Chebyshev neural operators.
+- [pinneapple-geo-transolver-neighborhood](pinneapple-geo-transolver-neighborhood/SKILL.md) — Configure geometry-aware Transolver neighborhoods on point clouds.
+- [pinneapple-galerkin-neural-operator](pinneapple-galerkin-neural-operator/SKILL.md) — Evaluate Galerkin neural operator for spatial field learning.
+- [pinneapple-multiscale-deeponet](pinneapple-multiscale-deeponet/SKILL.md) — Train a multi-scale DeepONet for fields with separated frequencies.
+- [pinneapple-pino-grid-residual](pinneapple-pino-grid-residual/SKILL.md) — Add physically defined residual losses to a neural operator.
+- [pinneapple-uno-multiresolution-fields](pinneapple-uno-multiresolution-fields/SKILL.md) — Evaluate U-shaped neural operators across field resolutions.
+- [pinneapple-bayesian-pinn-vi](pinneapple-bayesian-pinn-vi/SKILL.md) — Train a variational Bayesian PINN and assess posterior uncertainty.
+- [pinneapple-pielm-linear-readout](pinneapple-pielm-linear-readout/SKILL.md) — Use the physics-informed extreme-learning machine for rapid PDE fitting.
+- [pinneapple-pinnsformer-sequence-pde](pinneapple-pinnsformer-sequence-pde/SKILL.md) — Evaluate transformer PINN time sequences for a PDE.
+- [pinneapple-variational-pinn-weak-form](pinneapple-variational-pinn-weak-form/SKILL.md) — Solve a PDE with a variational PINN weak-form representation.
+- [pinneapple-xtfc-hard-constraints](pinneapple-xtfc-hard-constraints/SKILL.md) — Use constrained expressions for exactly imposed conditions.
+- [pinneapple-echo-state-forecast](pinneapple-echo-state-forecast/SKILL.md) — Fit a leaky echo state reservoir for sequential forecasts.
+- [pinneapple-havok-delay-dynamics](pinneapple-havok-delay-dynamics/SKILL.md) — Analyze dynamical data with Hankel-coordinate HAVOK.
+- [pinneapple-sindy-equation-discovery](pinneapple-sindy-equation-discovery/SKILL.md) — Discover sparse equations from dynamical state observations.
+- [pinneapple-deep-uq-reduced-order](pinneapple-deep-uq-reduced-order/SKILL.md) — Assess a reduced-order model with predictive uncertainty.
+- [pinneapple-siren-implicit-field](pinneapple-siren-implicit-field/SKILL.md) — Fit sinusoidal implicit neural representations to spatial fields.
+- [pinneapple-hash-grid-implicit-field](pinneapple-hash-grid-implicit-field/SKILL.md) — Evaluate hash-grid encoding for coordinate-field regression.
+- [pinneapple-fourier-gated-mlp](pinneapple-fourier-gated-mlp/SKILL.md) — Compare Fourier embeddings and gated modified MLPs for physics learning.
+- [pinneapple-autoformer-seasonal-forecast](pinneapple-autoformer-seasonal-forecast/SKILL.md) — Evaluate decomposition and autocorrelation forecasting for periodic physics series.
+- [pinneapple-fedformer-frequency-baseline](pinneapple-fedformer-frequency-baseline/SKILL.md) — Evaluate the FEDformer-inspired frequency forecast baseline.
+- [pinneapple-informer-long-series-baseline](pinneapple-informer-long-series-baseline/SKILL.md) — Evaluate the Informer-like efficient encoder baseline.
+- [pinneapple-tft-multivariate-forecast](pinneapple-tft-multivariate-forecast/SKILL.md) — Fit a TFT-lite model with grouped covariates and temporal attention.
+- [pinneapple-timesnet-periodic-dynamics](pinneapple-timesnet-periodic-dynamics/SKILL.md) — Assess multi-period representation of field time series.
+- [pinneapple-adaptive-hyperparameter-sweep](pinneapple-adaptive-hyperparameter-sweep/SKILL.md) — Search hyperparameters adaptively under a training budget.
+- [pinneapple-residual-adaptive-collocation](pinneapple-residual-adaptive-collocation/SKILL.md) — Allocate PINN collocation points according to residual.
+- [pinneapple-graybox-unknown-physics](pinneapple-graybox-unknown-physics/SKILL.md) — Learn unknown functional physics terms jointly with state variables.
+- [pinneapple-heteroscedastic-noise-head](pinneapple-heteroscedastic-noise-head/SKILL.md) — Fit input-dependent predictive variance for physical data.
+- [pinneapple-resampled-lbfgs](pinneapple-resampled-lbfgs/SKILL.md) — Polish PINN solutions with multi-round resampled L-BFGS.
+- [pinneapple-relobralo-softadapt](pinneapple-relobralo-softadapt/SKILL.md) — Compare adaptive PINN loss balancing methods.
+- [pinneapple-monotonic-surrogate-training](pinneapple-monotonic-surrogate-training/SKILL.md) — Enforce declared monotonic response directions in a surrogate.
+- [pinneapple-multiadam-loss-scaling](pinneapple-multiadam-loss-scaling/SKILL.md) — Use per-loss Adam moments for multi-objective PINN training.
+- [pinneapple-pinn-multirestart](pinneapple-pinn-multirestart/SKILL.md) — Manage seed-sensitive PINN runs with a NaN watchdog.
+- [pinneapple-noether-operator-trainer](pinneapple-noether-operator-trainer/SKILL.md) — Inspect Noether surrogate training integration and license restrictions.
+- [pinneapple-scipy-bound-quasinewton](pinneapple-scipy-bound-quasinewton/SKILL.md) — Apply SciPy L-BFGS-B to a PyTorch model.
+- [pinneapple-self-scaled-quasinewton](pinneapple-self-scaled-quasinewton/SKILL.md) — Compare self-scaled BFGS and Broyden optimization for small PINNs.
+- [pinneapple-windowed-pinn-time-marching](pinneapple-windowed-pinn-time-marching/SKILL.md) — Train PDE solutions sequentially in time windows.
+- [pinneapple-supervised-then-physics](pinneapple-supervised-then-physics/SKILL.md) — Fine-tune a supervised model with physics constraints.
+- [pinneapple-autodiff-engine-check](pinneapple-autodiff-engine-check/SKILL.md) — Choose and test a shared residual differentiation engine.
+- [pinneapple-physicsnemo-active-retraining](pinneapple-physicsnemo-active-retraining/SKILL.md) — Link PINNeAPPle active-learning sampling with PhysicsNeMo retraining.
+- [pinneapple-physicsnemo-structured-field-bridge](pinneapple-physicsnemo-structured-field-bridge/SKILL.md) — Adapt structured-grid PhysicsNeMo operators to PINNeAPPle field predictors.
+- [pinneapple-lpm-3d-family-selection](pinneapple-lpm-3d-family-selection/SKILL.md) — Select a three-dimensional LPM design-space family.
+- [pinneapple-lpm-multiphysics-families](pinneapple-lpm-multiphysics-families/SKILL.md) — Select coupled LPM families and verify modeled interactions.
+- [pinneapple-lpm-geometry-encoder-selection](pinneapple-lpm-geometry-encoder-selection/SKILL.md) — Compare profile, spectral and graph encoders for LPM geometry conditioning.
+- [pinneapple-dense-volume-fno-rollout](pinneapple-dense-volume-fno-rollout/SKILL.md) — Train an FNO3D on dense-in-time volumetric fields.
+- [pinneapple-multi-case-volume-operator](pinneapple-multi-case-volume-operator/SKILL.md) — Train a parametric FNO3D across distinct dense volume simulations.
+- [pinneapple-reservoir-field-surrogate](pinneapple-reservoir-field-surrogate/SKILL.md) — Fit parameter-to-field surrogates for reservoir waterflood scenarios.
+- [pinneapple-last-layer-laplace-uq](pinneapple-last-layer-laplace-uq/SKILL.md) — Fit a Laplace approximation on an already-trained model.
+- [pinneapple-monte-carlo-dropout-uq](pinneapple-monte-carlo-dropout-uq/SKILL.md) — Estimate stochastic prediction spread using MC dropout.
+- [pinneapple-heat-sink-monotonicity-audit](pinneapple-heat-sink-monotonicity-audit/SKILL.md) — Train and audit monotonic heat-sink surrogate.
+- [pinneapple-cosimulation-graph-training](pinneapple-cosimulation-graph-training/SKILL.md) — Train learnable co-simulation components.
+- [pinneapple-continual-gp-regression-check](pinneapple-continual-gp-regression-check/SKILL.md) — Compare successive GP fits on reserved evaluation set.
+- [pinneapple-bounded-exchanger-ridge-surrogate](pinneapple-bounded-exchanger-ridge-surrogate/SKILL.md) — Train polynomial ridge exchanger baseline with strict box guard.
+- [pinneapple-smart-principles-architecture-audit](pinneapple-smart-principles-architecture-audit/SKILL.md) — Assess use of the native geometry-token architecture inspired by published SMART principles.
 
-## Verification, validation and uncertainty (38)
+## Verification, validation and uncertainty (89)
 
 - [pinneapple-external-model-adapter](pinneapple-external-model-adapter/SKILL.md) — Adapt external callable, Torch, scikit-learn, XGBoost, Keras, JAX or ONNX models for VeriPhysics checks.
 - [pinneapple-uncertainty-method-selection](pinneapple-uncertainty-method-selection/SKILL.md) — Select UQ estimators for epistemic, aleatoric, propagation or external-model uncertainty.
@@ -194,8 +325,59 @@
 - [pinneapple-constitutive-j2-oracle](pinneapple-constitutive-j2-oracle/SKILL.md) — Compare history-dependent material behavior to a J2 reference oracle.
 - [pinneapple-history-domain-expansion](pinneapple-history-domain-expansion/SKILL.md) — Plan evidence-backed expansion of a history-aware validated domain.
 - [pinneapple-uncertainty-gate](pinneapple-uncertainty-gate/SKILL.md) — Translate measured uncertainty assessments into VeriPhysics evidence.
+- [pinneapple-lpm-reference-fidelity-inventory](pinneapple-lpm-reference-fidelity-inventory/SKILL.md) — Classify the fidelity of each LPM design-space reference.
+- [pinneapple-lpm-independent-measurement-anchors](pinneapple-lpm-independent-measurement-anchors/SKILL.md) — Use independent physical measurements as LPM validation anchors.
+- [pinneapple-lpm-heldout-confidence-gates](pinneapple-lpm-heldout-confidence-gates/SKILL.md) — Calibrate LPM held-out confidence and apply point-level gates.
+- [pinneapple-adaptive-regime-candidate-gate](pinneapple-adaptive-regime-candidate-gate/SKILL.md) — Handle new operating regimes through a fail-closed candidate lifecycle.
+- [pinneapple-external-applicability-evidence](pinneapple-external-applicability-evidence/SKILL.md) — Attach external applicability evidence without inventing qualification.
+- [pinneapple-physical-check-record](pinneapple-physical-check-record/SKILL.md) — Record test outcomes with native check vocabulary.
+- [pinneapple-constitutive-path-probes](pinneapple-constitutive-path-probes/SKILL.md) — Interrogate history-dependent constitutive models using path probes.
+- [pinneapple-reference-blind-design-evaluation](pinneapple-reference-blind-design-evaluation/SKILL.md) — Compare design-selection arms using frozen reference-blind candidates.
+- [pinneapple-design-evidence-harness](pinneapple-design-evidence-harness/SKILL.md) — Adjudicate candidate designs using independent reference evidence.
+- [pinneapple-exchanger-numerical-gates](pinneapple-exchanger-numerical-gates/SKILL.md) — Verify numerical consistency of heat-exchanger calculations.
+- [pinneapple-exchanger-cfd-screening](pinneapple-exchanger-cfd-screening/SKILL.md) — Screen heat-exchanger CFD results and compare heat duty.
+- [pinneapple-exchanger-evidence-seal](pinneapple-exchanger-evidence-seal/SKILL.md) — Seal executed exchanger gate reports in the evidence ledger.
+- [pinneapple-formamech-independent-comparison](pinneapple-formamech-independent-comparison/SKILL.md) — Compare external FormaMech predictions with independent mechanics fields.
+- [pinneapple-formamech-3d-qualification](pinneapple-formamech-3d-qualification/SKILL.md) — Evaluate 3D mechanics qualification prerequisites.
+- [pinneapple-history-aware-applicability](pinneapple-history-aware-applicability/SKILL.md) — Evaluate applicability of models with loading history.
+- [pinneapple-lsdyna-experimental-crash-gates](pinneapple-lsdyna-experimental-crash-gates/SKILL.md) — Compare structural crash simulations with independent test evidence.
+- [pinneapple-evidence-maturity-assessment](pinneapple-evidence-maturity-assessment/SKILL.md) — Assess evidence maturity on independent axes.
+- [pinneapple-external-field-model-grade](pinneapple-external-field-model-grade/SKILL.md) — Grade an external PINN or operator on declared physics checks.
+- [pinneapple-hill-mandel-multiscale-check](pinneapple-hill-mandel-multiscale-check/SKILL.md) — Check micro-macro energy consistency and homogenization bounds.
+- [pinneapple-multivariate-regime-monitoring](pinneapple-multivariate-regime-monitoring/SKILL.md) — Detect multivariate operating-regime shifts with Bayesian change-point evidence.
+- [pinneapple-scalar-online-regime-monitor](pinneapple-scalar-online-regime-monitor/SKILL.md) — Track scalar regime changes through Bayesian online monitoring.
+- [pinneapple-veriphysics-robustness-studies](pinneapple-veriphysics-robustness-studies/SKILL.md) — Measure robustness before expanding applicability claims.
+- [pinneapple-scientific-intent-gates](pinneapple-scientific-intent-gates/SKILL.md) — Map scientific acceptance intent to measured verification gates.
+- [pinneapple-scope-of-use-decision](pinneapple-scope-of-use-decision/SKILL.md) — Derive a restricted engineering scope of use from observed verdicts.
+- [pinneapple-pipeline-gate-coverage](pinneapple-pipeline-gate-coverage/SKILL.md) — Audit coverage of verification across pipeline stages.
+- [pinneapple-structural-response-gates](pinneapple-structural-response-gates/SKILL.md) — Check a structural response against equation of motion and physical energy criteria.
+- [pinneapple-surrogate-pde-gate-suite](pinneapple-surrogate-pde-gate-suite/SKILL.md) — Apply field-surrogate PDE, boundary and conservation gates.
+- [pinneapple-tabular-physical-gates](pinneapple-tabular-physical-gates/SKILL.md) — Verify tabular regressors with physical bounds and training envelope checks.
+- [pinneapple-thermodynamic-law-gates](pinneapple-thermodynamic-law-gates/SKILL.md) — Check thermodynamic first-law and entropy production criteria.
+- [pinneapple-joint-parameter-domain-evidence](pinneapple-joint-parameter-domain-evidence/SKILL.md) — Build a conservative joint parameter and geometry applicability envelope.
+- [pinneapple-sobol-surrogate-uncertainty](pinneapple-sobol-surrogate-uncertainty/SKILL.md) — Propagate surrogate error into sensitivity rankings.
+- [pinneapple-group-conditional-conformal](pinneapple-group-conditional-conformal/SKILL.md) — Calibrate prediction intervals separately for declared regions.
+- [pinneapple-predictive-variance-decomposition](pinneapple-predictive-variance-decomposition/SKILL.md) — Separate modeled aleatoric and epistemic variance contributions.
+- [pinneapple-measurement-uncertainty-budget](pinneapple-measurement-uncertainty-budget/SKILL.md) — Assemble a declared measurement uncertainty budget.
+- [pinneapple-predictive-interval-recalibration](pinneapple-predictive-interval-recalibration/SKILL.md) — Recalibrate under- or over-covering predictive standard deviations.
+- [pinneapple-mesh-resolution-adequacy](pinneapple-mesh-resolution-adequacy/SKILL.md) — Determine whether a claimed CFD quantity has adequate mesh resolution.
+- [pinneapple-pinn-symmetry-verification](pinneapple-pinn-symmetry-verification/SKILL.md) — Check a PINN solution under physical reflection or rotation symmetries.
+- [pinneapple-vv20-validation-comparison](pinneapple-vv20-validation-comparison/SKILL.md) — Calculate validation error relative to uncertainty using documented V&V20-inspired routines.
+- [pinneapple-controlled-discrepancy-intervention](pinneapple-controlled-discrepancy-intervention/SKILL.md) — Investigate discrepancies with controlled model interventions.
+- [pinneapple-local-field-applicability](pinneapple-local-field-applicability/SKILL.md) — Assess local field applicability and discrete topology evidence.
+- [pinneapple-geometry-feature-ood](pinneapple-geometry-feature-ood/SKILL.md) — Detect geometric extrapolation with explicit feature-based guardrails.
+- [pinneapple-mesh-family-gci](pinneapple-mesh-family-gci/SKILL.md) — Estimate grid convergence index for a case-specific quantity.
+- [pinneapple-nozzle-reference-crosscheck](pinneapple-nozzle-reference-crosscheck/SKILL.md) — Compare a nozzle PINN against an independent ideal isentropic reference.
+- [pinneapple-numerical-case-admission](pinneapple-numerical-case-admission/SKILL.md) — Decide whether a solver result is numerically admissible for a specific case.
+- [pinneapple-labeled-residual-drift](pinneapple-labeled-residual-drift/SKILL.md) — Monitor prediction-error drift when new labels are available.
+- [pinneapple-pcb-cooling-independent-check](pinneapple-pcb-cooling-independent-check/SKILL.md) — Verify board cooling against independent physics evaluation.
+- [pinneapple-calculix-contact-verification](pinneapple-calculix-contact-verification/SKILL.md) — Compare contact simulation with Hertz and Coulomb assumptions.
+- [pinneapple-solver-mesh-independence](pinneapple-solver-mesh-independence/SKILL.md) — Audit a solver quantity across alternative mesh sizes.
+- [pinneapple-robot-arm-sim-check](pinneapple-robot-arm-sim-check/SKILL.md) — Run a simulated arm pick-and-place check.
+- [pinneapple-cht-interface-contract](pinneapple-cht-interface-contract/SKILL.md) — Verify OpenFOAM conjugate-heat-transfer boundary mapping.
+- [pinneapple-trusted-dataset-audit-admission](pinneapple-trusted-dataset-audit-admission/SKILL.md) — Admit dataset audit evidence bound to exact artifact.
 
-## Inverse problems and optimization (15)
+## Inverse problems and optimization (32)
 
 - [pinneapple-inverse-problem-builder](pinneapple-inverse-problem-builder/SKILL.md) — Build inverse problems from solver results, PINNs, surrogate artifacts or callables and actual measurements.
 - [pinneapple-inverse-method-selection](pinneapple-inverse-method-selection/SKILL.md) — Choose an inverse estimator after testing structural and practical identifiability.
@@ -212,8 +394,25 @@
 - [pinneapple-gradient-aware-design-comparison](pinneapple-gradient-aware-design-comparison/SKILL.md) — Compare gradient, evolutionary and Bayesian design methods on equal budgets.
 - [pinneapple-quality-diversity-search](pinneapple-quality-diversity-search/SKILL.md) — Explore diverse feasible engineering solutions.
 - [pinneapple-sensitivity-lab](pinneapple-sensitivity-lab/SKILL.md) — Screen and freeze input parameters using the sensitivity lab.
+- [pinneapple-gp-sensor-placement](pinneapple-gp-sensor-placement/SKILL.md) — Select additional sensors for field reconstruction with a Gaussian process.
+- [pinneapple-amortized-posterior-inference](pinneapple-amortized-posterior-inference/SKILL.md) — Fit a mixture-density network for repeated inverse problems.
+- [pinneapple-inverse-heat-diffusivity](pinneapple-inverse-heat-diffusivity/SKILL.md) — Recover 1D heat diffusivity from noisy measurements.
+- [pinneapple-inverse-convection-coefficient](pinneapple-inverse-convection-coefficient/SKILL.md) — Estimate convection coefficient from fin or heat-spreader temperatures.
+- [pinneapple-inverse-noise-model-selection](pinneapple-inverse-noise-model-selection/SKILL.md) — Select robust data-misfit likelihood for inverse modeling.
+- [pinneapple-inverse-regularization-selection](pinneapple-inverse-regularization-selection/SKILL.md) — Choose inverse-problem regularization by trade-off evidence.
+- [pinneapple-morris-parameter-screening](pinneapple-morris-parameter-screening/SKILL.md) — Screen physical parameters using Morris elementary effects.
+- [pinneapple-sobol-saltelli-study](pinneapple-sobol-saltelli-study/SKILL.md) — Estimate first and total Sobol sensitivity with Saltelli sampling.
+- [pinneapple-polynomial-chaos-propagation](pinneapple-polynomial-chaos-propagation/SKILL.md) — Propagate independent uncertain inputs using polynomial chaos regression.
+- [pinneapple-manufacturing-tolerance-propagation](pinneapple-manufacturing-tolerance-propagation/SKILL.md) — Propagate manufacturing and operating tolerances through a model.
+- [pinneapple-airframe-pareto-search](pinneapple-airframe-pareto-search/SKILL.md) — Optimize airframe planform and airfoil variables with 3D evaluator.
+- [pinneapple-continuous-adjoint-shape](pinneapple-continuous-adjoint-shape/SKILL.md) — Check continuous adjoint sensitivity for shape optimization.
+- [pinneapple-manufacturing-constraint-check](pinneapple-manufacturing-constraint-check/SKILL.md) — Encode manufacturing restrictions as explicit design constraints.
+- [pinneapple-robust-pareto-optimization](pinneapple-robust-pareto-optimization/SKILL.md) — Search designs under surrogate uncertainty and reliability constraints.
+- [pinneapple-heat-sink-inverse-geometry](pinneapple-heat-sink-inverse-geometry/SKILL.md) — Recover fin geometry for a temperature or resistance target.
+- [pinneapple-gas-storage-deliverability-study](pinneapple-gas-storage-deliverability-study/SKILL.md) — Compare storage-season deliverability allocations in reference model.
+- [pinneapple-wind-farm-curtailment-study](pinneapple-wind-farm-curtailment-study/SKILL.md) — Compare farm-level curtailment scenarios in wake model.
 
-## Digital twins and control (9)
+## Digital twins and control (24)
 
 - [pinneapple-sensor-assimilation](pinneapple-sensor-assimilation/SKILL.md) — Align sensor streams and validate state estimation/filter updates against independent reference trajectories.
 - [pinneapple-hierarchical-twins](pinneapple-hierarchical-twins/SKILL.md) — Compose multi-rate digital twin components through typed ports with retained evidence.
@@ -224,8 +423,23 @@
 - [pinneapple-wear-twin-reproduction](pinneapple-wear-twin-reproduction/SKILL.md) — Recreate a wear-monitoring digital twin from reference data.
 - [pinneapple-stirred-reactor-twin](pinneapple-stirred-reactor-twin/SKILL.md) — Build a research stirred-reactor twin workflow.
 - [pinneapple-scalar-surrogate-twin](pinneapple-scalar-surrogate-twin/SKILL.md) — Verify scalar surrogate predictions and expose a restricted twin page.
+- [pinneapple-physicsnemo-twin-uq-adapter](pinneapple-physicsnemo-twin-uq-adapter/SKILL.md) — Wrap a compatible PhysicsNeMo model for PINNeAPPle uncertainty and twin workflows.
+- [pinneapple-variational-data-assimilation](pinneapple-variational-data-assimilation/SKILL.md) — Estimate initial state with strong-constraint 4D-Var.
+- [pinneapple-granular-liner-wear-calibration](pinneapple-granular-liner-wear-calibration/SKILL.md) — Calibrate granular impulse-wear model to scan data.
+- [pinneapple-causal-telemetry-conditioning](pinneapple-causal-telemetry-conditioning/SKILL.md) — Condition twin telemetry sample-by-sample without future leakage.
+- [pinneapple-twin-sensor-time-alignment](pinneapple-twin-sensor-time-alignment/SKILL.md) — Align irregular historical sensor signals to twin observations.
+- [pinneapple-mqtt-demo-broker](pinneapple-mqtt-demo-broker/SKILL.md) — Run embedded MQTT broker for offline or authorized demos.
+- [pinneapple-twin-stream-adapters](pinneapple-twin-stream-adapters/SKILL.md) — Integrate supported file-watch or MQTT observation streams.
+- [pinneapple-blast-furnace-balance-twin](pinneapple-blast-furnace-balance-twin/SKILL.md) — Evaluate modeled blast-furnace mass and thermal balances.
+- [pinneapple-amine-capture-twin](pinneapple-amine-capture-twin/SKILL.md) — Model amine carbon-capture balances.
+- [pinneapple-gas-compression-twin](pinneapple-gas-compression-twin/SKILL.md) — Evaluate multistage gas-compression model with intercooling.
+- [pinneapple-data-center-cooling-twin](pinneapple-data-center-cooling-twin/SKILL.md) — Analyze data-center cooling load and modeled PUE.
+- [pinneapple-reverse-osmosis-twin](pinneapple-reverse-osmosis-twin/SKILL.md) — Evaluate modeled reverse-osmosis salt and energy balance.
+- [pinneapple-electrolyzer-balance-twin](pinneapple-electrolyzer-balance-twin/SKILL.md) — Analyze modeled electrolyzer hydrogen and electricity balances.
+- [pinneapple-conservation-anomaly-monitor](pinneapple-conservation-anomaly-monitor/SKILL.md) — Monitor sensor anomalies using physical balance residuals.
+- [pinneapple-fouling-exchanger-twin](pinneapple-fouling-exchanger-twin/SKILL.md) — Replay counterflow water-water exchanger with fouling state.
 
-## Visualization (9)
+## Visualization (10)
 
 - [pinneapple-field-visualization](pinneapple-field-visualization/SKILL.md) — Render scalar/vector/tensor fields and trajectories and verify exported data-backed visualization artifacts.
 - [pinneapple-blender-threejs](pinneapple-blender-threejs/SKILL.md) — Export physics fields and trajectories to Three.js, Blender, GLB/PLY or supported Unity workflows.
@@ -236,8 +450,9 @@
 - [pinneapple-field-rendering](pinneapple-field-rendering/SKILL.md) — Render scalar and vector scientific fields faithfully.
 - [pinneapple-twin-browser-assets](pinneapple-twin-browser-assets/SKILL.md) — Prepare 3D twin assets for browser display.
 - [pinneapple-twin-simready-assets](pinneapple-twin-simready-assets/SKILL.md) — Prepare simulation-ready digital twin assets.
+- [pinneapple-validation-mesh-views](pinneapple-validation-mesh-views/SKILL.md) — Render 3D meshes showing reference and prediction differences.
 
-## Scientific research (10)
+## Scientific research (17)
 
 - [pinneapple-scientific-discovery](pinneapple-scientific-discovery/SKILL.md) — Fit candidate governing equations with SINDy/PDE-FIND and test dimensional consistency and held-out generalization.
 - [pinneapple-autonomous-physics-lab](pinneapple-autonomous-physics-lab/SKILL.md) — Plan a scientific loop over a costly reference simulator with a fixed mission, evidence and experiment budget.
@@ -249,8 +464,15 @@
 - [pinneapple-physics-library-discovery](pinneapple-physics-library-discovery/SKILL.md) — Discover governing equations and physical reference models.
 - [pinneapple-related-work-reproduction](pinneapple-related-work-reproduction/SKILL.md) — Reproduce physics AI results from related work.
 - [pinneapple-scientific-workflow](pinneapple-scientific-workflow/SKILL.md) — Structure a scientific analysis using supported library tools.
+- [pinneapple-lpm-advanced-family-readiness](pinneapple-lpm-advanced-family-readiness/SKILL.md) — Assess readiness of advanced LPM design-space families.
+- [pinneapple-lpm-reference-equation-audit](pinneapple-lpm-reference-equation-audit/SKILL.md) — Audit equations stated for LPM design-space families.
+- [pinneapple-compound-event-copula](pinneapple-compound-event-copula/SKILL.md) — Model joint exceedances with fitted Gaussian or Gumbel copulas.
+- [pinneapple-eikonal-activation-research](pinneapple-eikonal-activation-research/SKILL.md) — Assess research cardiac activation mapping from sparse observations.
+- [pinneapple-sparse-missing-term-identification](pinneapple-sparse-missing-term-identification/SKILL.md) — Identify a missing term in a partially known physical equation.
+- [pinneapple-systems-biology-parameter-inference](pinneapple-systems-biology-parameter-inference/SKILL.md) — Evaluate hidden-state and parameter inference for ODE systems biology.
+- [pinneapple-windkessel-outlet-research](pinneapple-windkessel-outlet-research/SKILL.md) — Evaluate research RCR flow-outlet assumptions.
 
-## Benchmark protocols (11)
+## Benchmark protocols (24)
 
 - [pinneapple-airfrans-submission](pinneapple-airfrans-submission/SKILL.md) — Run a reproducible AirfRANS model campaign for official FluidsBench scoring and packaging.
 - [pinneapple-vehicle-crash-field-benchmark](pinneapple-vehicle-crash-field-benchmark/SKILL.md) — Benchmark vehicle surface-pressure and structural crash dynamics field surrogates with geometry holdouts.
@@ -263,8 +485,21 @@
 - [pinneapple-surrogates-arena-regime-study](pinneapple-surrogates-arena-regime-study/SKILL.md) — Compare surrogate performance by physical regime via the documented arena gateway.
 - [pinneapple-validation-check-arena](pinneapple-validation-check-arena/SKILL.md) — Evaluate validation checks against controlled physical defects.
 - [pinneapple-validation-gallery](pinneapple-validation-gallery/SKILL.md) — Reproduce selected validation-gallery cases.
+- [pinneapple-torch-jax-residual-parity](pinneapple-torch-jax-residual-parity/SKILL.md) — Measure identical-weight residual parity between Torch and JAX.
+- [pinneapple-physicsnemo-fno-weight-parity](pinneapple-physicsnemo-fno-weight-parity/SKILL.md) — Compare matched PhysicsNeMo and PINNeAPPle FNO2D implementations.
+- [pinneapple-physicsnemo-mgn-rollout-comparison](pinneapple-physicsnemo-mgn-rollout-comparison/SKILL.md) — Compare MeshGraphNet dynamics rollouts with PhysicsNeMo.
+- [pinneapple-lpm-crm-wing-external-evaluation](pinneapple-lpm-crm-wing-external-evaluation/SKILL.md) — Evaluate an LPM against a published CRM wing field dataset where permitted.
+- [pinneapple-equal-compute-method-comparison](pinneapple-equal-compute-method-comparison/SKILL.md) — Compare scientific learning methods at equal compute budgets.
+- [pinneapple-computational-scaling-audit](pinneapple-computational-scaling-audit/SKILL.md) — Measure operation scaling and detect performance regressions.
+- [pinneapple-manufactured-solution-verification](pinneapple-manufactured-solution-verification/SKILL.md) — Verify a numerical solver using a manufactured solution.
+- [pinneapple-ghia-cavity-validation](pinneapple-ghia-cavity-validation/SKILL.md) — Reproduce Ghia lid-driven cavity benchmark.
+- [pinneapple-tmr-flat-plate-grid-study](pinneapple-tmr-flat-plate-grid-study/SKILL.md) — Reproduce NASA turbulence-modeling flat-plate grid study.
+- [pinneapple-cylinder-lbm-wake](pinneapple-cylinder-lbm-wake/SKILL.md) — Reproduce confined cylinder-wake lattice-Boltzmann reference.
+- [pinneapple-bundle-pinn-fno-comparison](pinneapple-bundle-pinn-fno-comparison/SKILL.md) — Benchmark PINN and FNO from common dataset bundle at equal budget.
+- [pinneapple-torch-onnx-latency-benchmark](pinneapple-torch-onnx-latency-benchmark/SKILL.md) — Benchmark surrogate latency in Torch and ONNX on equivalent payloads.
+- [pinneapple-field-model-memory-audit](pinneapple-field-model-memory-audit/SKILL.md) — Measure peak memory used during field-model benchmark trials.
 
-## Engineering domain workflows (24)
+## Engineering domain workflows (39)
 
 - [pinneapple-vivaldi-antenna](pinneapple-vivaldi-antenna/SKILL.md) — Evaluate parametric Vivaldi antenna designs with external electromagnetic FEM, surrogate and verified design constraints.
 - [pinneapple-calculix-axisymmetric](pinneapple-calculix-axisymmetric/SKILL.md) — Generate and check CalculiX axisymmetric radial/axial meshes and CAX4/CAX8 structural decks.
@@ -290,3 +525,18 @@
 - [pinneapple-industrial-preset-selection](pinneapple-industrial-preset-selection/SKILL.md) — Select a supported industrial workflow preset.
 - [pinneapple-intent-to-study](pinneapple-intent-to-study/SKILL.md) — Convert problem intent into a reproducible study.
 - [pinneapple-run-reproduction](pinneapple-run-reproduction/SKILL.md) — Reproduce an earlier simulation or training run.
+- [pinneapple-lpm-industrial-family-selection](pinneapple-lpm-industrial-family-selection/SKILL.md) — Select an industrial LPM family by physical observable and reference.
+- [pinneapple-lpm-programme-reference-selection](pinneapple-lpm-programme-reference-selection/SKILL.md) — Choose a programme LPM reference from implemented closed-form or small-solver families.
+- [pinneapple-reproducible-evidence-package](pinneapple-reproducible-evidence-package/SKILL.md) — Package engineering experiment and simulation evidence for reproducible review.
+- [pinneapple-analysis-provenance-record](pinneapple-analysis-provenance-record/SKILL.md) — Record exact provenance for an engineering analysis run.
+- [pinneapple-whole-aircraft-aero-reference](pinneapple-whole-aircraft-aero-reference/SKILL.md) — Assess whole-aircraft aerodynamics with vortex lattice and section drag.
+- [pinneapple-chip-floorplan-model](pinneapple-chip-floorplan-model/SKILL.md) — Evaluate block placement with thermal and interconnect constraints.
+- [pinneapple-chip-power-grid-analysis](pinneapple-chip-power-grid-analysis/SKILL.md) — Assess resistive grid IR drop and modeled electromigration indicators.
+- [pinneapple-heat-sink-rating](pinneapple-heat-sink-rating/SKILL.md) — Calculate plate-fin heat-sink rating and thermal quantities.
+- [pinneapple-brake-rotor-thermal-screen](pinneapple-brake-rotor-thermal-screen/SKILL.md) — Screen vented brake-rotor thermal tradeoffs with fin-array approximation.
+- [pinneapple-ship-initial-stability](pinneapple-ship-initial-stability/SKILL.md) — Calculate small-angle hydrostatic stability quantities for modeled hull.
+- [pinneapple-underground-gas-pvt](pinneapple-underground-gas-pvt/SKILL.md) — Evaluate real-gas PVT correlations for storage modeling.
+- [pinneapple-control-valve-sizing-model](pinneapple-control-valve-sizing-model/SKILL.md) — Evaluate documented compressible and incompressible valve sizing equations.
+- [pinneapple-distributed-counterflow-profile](pinneapple-distributed-counterflow-profile/SKILL.md) — Compute constant-property counterflow profiles.
+- [pinneapple-density-corrected-power-curve](pinneapple-density-corrected-power-curve/SKILL.md) — Assess turbine power curve with atmospheric density correction.
+- [pinneapple-effectiveness-ntu-rating](pinneapple-effectiveness-ntu-rating/SKILL.md) — Rate heat exchangers using effectiveness-NTU and LMTD correction.

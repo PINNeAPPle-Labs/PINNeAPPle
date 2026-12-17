@@ -1,6 +1,6 @@
 # PINNeAPPle Agent Skills
 
-**250 native PINNeAPPle workflows** for Physics AI and scientific computing. Reusable skills for coding agents, built on the open [Agent Skills specification](https://agentskills.io/specification).
+**500 native PINNeAPPle workflows** for Physics AI and scientific computing. Reusable skills for coding agents, built on the open [Agent Skills specification](https://agentskills.io/specification).
 Each skill has a discoverable `SKILL.md` with a name, task description, operating instructions, evidence requirements and references to real PINNeAPPle code.
 
 These complement [AGENTS.md](../../AGENTS.md) (repository conventions) and the [MCP server](../../docs/guides/mcp_server.md) (optional executable tools). The skills do not implement new solvers, bundle datasets, install dependencies, train models, or certify results merely by being loaded.
@@ -19,9 +19,16 @@ The internal [external mechanical-skills manifest](../../src/pinneapple_llm/agen
 | [pinneapple-veriphysics](pinneapple-veriphysics/SKILL.md) | Check physical validity, UQ, applicability and deployment readiness | "Can I use this model beyond its validated parameter range?" |
 | [pinneapple-digital-twin](pinneapple-digital-twin/SKILL.md) | Build a stateful twin, replay telemetry and monitor drift | "Create an offline twin demo with a mock sensor and detect an injected anomaly." |
 
-The seven foundational skills above are starting points. The remaining **243** cover narrower workflows in 13 categories: program-phase recipes, domain and technical guides, architecture and training recipes, and source-grounded LPM/VeriPhysics implementation workflows. Browse the [complete catalog](CATALOG.md) or machine-readable [catalog.json](catalog.json). These are distinct task instructions; the count does not imply 250 independently validated engineering products.
+The seven foundational skills above are starting points. The remaining **493** cover narrower workflows in 13 categories: program-phase recipes, domain and technical guides, architecture and training recipes, and source-grounded LPM/VeriPhysics implementation workflows. Browse the [complete catalog](CATALOG.md) or machine-readable [catalog.json](catalog.json). These are distinct task instructions; the count does not imply 500 independently validated engineering products.
 
 For a Large Physics Model design-space study, start with `pinneapple-lpm-design-space-training`; for fixed-topology solver campaigns, use `pinneapple-lpm-campaign-schema`, `pinneapple-lpm-parameter-sampling`, the matching solver adapter skill, and `pinneapple-lpm-native-trainer` or `pinneapple-lpm-reference-training`. Use `pinneapple-lpm-native-validation` and `pinneapple-lpm-stage-gates` before engineering use. These describe two existing implementation routes, not a new unified runtime or a general foundation-model trainer.
+
+### Specialized routes
+
+- **SMART-inspired geometry-conditioned modeling:** [architecture audit](pinneapple-smart-principles-architecture-audit/SKILL.md) and [geometry-token operator](pinneapple-geometry-token-operator/SKILL.md). The native implementation follows published principles; it is not proprietary SMART code or weights.
+- **PhysicsNeMo:** [structured fields](pinneapple-physicsnemo-structured-field-bridge/SKILL.md), [FNO weight parity](pinneapple-physicsnemo-fno-weight-parity/SKILL.md), [MGN rollout comparison](pinneapple-physicsnemo-mgn-rollout-comparison/SKILL.md), [active retraining](pinneapple-physicsnemo-active-retraining/SKILL.md), [twin/UQ adapter](pinneapple-physicsnemo-twin-uq-adapter/SKILL.md) and [dataset interchange](pinneapple-physicsnemo-dataset-interchange/SKILL.md). Check installed dependencies, licenses and matching shapes before running.
+- **LPM:** [reference fidelity inventory](pinneapple-lpm-reference-fidelity-inventory/SKILL.md), [direct reference evaluation](pinneapple-lpm-reference-direct-run/SKILL.md), [route selection](pinneapple-lpm-calculator-solver-routing/SKILL.md), [independent validation anchors](pinneapple-lpm-independent-measurement-anchors/SKILL.md) and [confidence gates](pinneapple-lpm-heldout-confidence-gates/SKILL.md).
+- **Trust:** [joint applicability](pinneapple-joint-parameter-domain-evidence/SKILL.md), [scope-of-use](pinneapple-scope-of-use-decision/SKILL.md), [evidence maturity](pinneapple-evidence-maturity-assessment/SKILL.md) and [VeriPhysics robustness studies](pinneapple-veriphysics-robustness-studies/SKILL.md). An implementation is not approval for an engineering decision.
 
 A typical surrogate workflow goes from discover → data (or CFD first) → surrogate → VeriPhysics. Add the digital-twin skill only when the use case includes state and observations.
 
@@ -43,11 +50,13 @@ This copies only the PINNeAPPle skill folders into the project's `.claude/skills
 python scripts/install_agent_skills.py --agent both --project /path/to/your/project
 ```
 
-For a focused workflow, install only the skills you need (repeat `--skill`):
+With 500 skills, prefer a focused install for a project or agent task. Select categories (`--category`, repeatable) and/or specific skills (`--skill`, repeatable); the selections are combined as a union. Full installation remains available as shown above:
 
 ```bash
 python scripts/install_agent_skills.py --agent both --skill pinneapple-discover --skill pinneapple-surrogate --skill pinneapple-veriphysics
 python scripts/install_agent_skills.py --list
+python scripts/install_agent_skills.py --list --category trust
+python scripts/install_agent_skills.py --agent both --category models --category trust --skill pinneapple-discover
 ```
 
 Alternatively, invoke the script by its full path while working in the target project. It uses only Python's standard library, performs no network call, does not configure MCP or install Python packages, skips identical copies, and refuses to overwrite modified skills. To update a conflicting installed copy, review/back up that copy and remove or rename it before reinstalling. The canonical source in this repository is `.agents/skills/`; do not commit generated Claude copies back here.

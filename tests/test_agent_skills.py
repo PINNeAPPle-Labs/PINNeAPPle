@@ -30,7 +30,7 @@ class AgentSkillsTest(unittest.TestCase):
         self.assertEqual(set(skills), EXPECTED)
         self.assertEqual(CATALOG["schema"], "pinneapple-agent-skills/v1")
         self.assertEqual(len(EXPECTED), len(CATALOG["skills"]))
-        self.assertGreaterEqual(len(EXPECTED), 250)
+        self.assertGreaterEqual(len(EXPECTED), 500)
         self.assertEqual(len({skill["description"] for skill in CATALOG["skills"]}), len(EXPECTED))
         for name, path in skills.items():
             with self.subTest(skill=name):
@@ -108,6 +108,42 @@ class AgentSkillsTest(unittest.TestCase):
             )
             self.assertEqual(listed.returncode, 0, listed.stderr)
             self.assertEqual(set(listed.stdout.splitlines()), EXPECTED)
+
+    def test_category_install_and_list(self):
+        expected = {
+            item["name"]
+            for item in CATALOG["skills"]
+            if item["category"] in {"trust", "models"}
+        } | {"pinneapple-discover"}
+        options = (
+            "--category", "trust", "--category", "models",
+            "--skill", "pinneapple-discover",
+        )
+        listed = subprocess.run(
+            [sys.executable, str(INSTALLER), "--list", *options],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(listed.returncode, 0, listed.stderr)
+        self.assertEqual(set(listed.stdout.splitlines()), expected)
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            unknown = invoke(project, "codex", INSTALLER, "--category", "invented")
+            self.assertNotEqual(unknown.returncode, 0)
+            self.assertIn("Unknown categories", unknown.stderr)
+            self.assertFalse((project / ".agents").exists())
+            result = invoke(project, "codex", INSTALLER, *options)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(
+                {p.name for p in (project / ".agents" / "skills").iterdir()},
+                expected,
+            )
+
+    def test_markdown_catalog_links_match_json(self):
+        raw = (SKILLS / "CATALOG.md").read_text(encoding="utf-8")
+        linked = re.findall(r"^- \[(pinneapple-[a-z0-9-]+)\]\((pinneapple-[a-z0-9-]+)/SKILL\.md\)", raw, re.M)
+        self.assertEqual(len(linked), len(EXPECTED))
+        self.assertEqual({name for name, target in linked}, EXPECTED)
+        self.assertTrue(all(name == target for name, target in linked))
 
     def test_existing_codex_source_is_not_copied_over_itself(self):
         # Fixture models a PINNeAPPle checkout without mutating this checkout.

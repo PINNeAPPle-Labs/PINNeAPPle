@@ -177,6 +177,8 @@ class Surrogate:
         lr: float = 1e-3,
         seed: int = 0,
         loss_fn: Any = None,
+        weight_decay: float = 0.0,
+        budget_seconds: float | None = None,
     ) -> list[float]:
         """Fit on an iterable of batch dicts, returning the mean loss per epoch.
 
@@ -190,6 +192,7 @@ class Surrogate:
         because reporting a number per epoch for a step that has no epochs would be inventing one. A model with
         neither a parameter nor a ``fit`` — a Kalman filter — is refused with that reason instead.
         """
+        import time
         import torch
 
         torch.manual_seed(seed)
@@ -211,11 +214,12 @@ class Surrogate:
                 _call(self.model, batch, "fit")
             return []
         try:
-            optimizer = torch.optim.Adam(self.model.parameters(), lr=lr)
+            optimizer = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=weight_decay)
         except ValueError:
             return self._fit_instead(rows, "the model has no trainable parameters")
         history: list[float] = []
         self.model.train()
+        started = time.perf_counter()
         for _ in range(int(epochs)):
             total = 0.0
             for batch in rows:
@@ -228,6 +232,8 @@ class Surrogate:
                 optimizer.step()
                 total += float(loss.detach())
             history.append(total / len(rows))
+            if budget_seconds is not None and time.perf_counter() - started >= budget_seconds:
+                break
         return history
 
     def _fit_instead(self, rows: list[Any], why: str) -> list[float]:

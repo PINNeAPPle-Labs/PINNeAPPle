@@ -193,7 +193,10 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
             seen += len(ids)
         sched.step()
         tr = running / max(seen, 1)
-        va = loss_of(val_ids) if val_ids else float("nan")
+        model.eval()
+        # Score cases independently to avoid padding-dependent predictions and a
+        # single giant validation batch. Each geometry contributes equally.
+        va = float(np.mean([loss_of([i]) for i in val_ids])) if val_ids else float("nan")
         history["train"].append(tr)
         history["val"].append(va)
         if val_ids and va < best["val"]:

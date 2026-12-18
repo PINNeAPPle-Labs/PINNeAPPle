@@ -55,6 +55,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
+import torch
 import torch.nn as nn
 
 from pinneapple_neural.architectures import ModelRegistry
@@ -267,6 +268,95 @@ class NASResult:
 
 # ── the search loop ─────────────────────────────────────────────────────
 
+def _prepare_problem(problem, *, n_train, n_bc, n_col, grid_n, seed):
+    # One fixed reference grid and collocation set for the entire campaign.
+    xy_int, _, xy_bc, y_bc, xy_eval, y_eval, fields = problem.supervised_data(
+        n_train=n_train, n_bc=n_bc, grid_n=grid_n)
+    rng = np.random.default_rng(seed if seed is not None else 0)
+    xy_col = rng.uniform(xy_int.min(axis=0), xy_int.max(axis=0), (n_col, problem.input_dim))
+    return xy_col, xy_bc, y_bc, xy_eval, y_eval, fields
+
+
+def _fit_candidate(problem, prepared, candidate, params, training, *, epochs, seed, device, physics_aware, lam):
+    xy_col, xy_bc, y_bc, xy_eval, y_eval, fields = prepared
+    if seed is not None:
+        torch.manual_seed(seed)
+    kwargs = candidate.build_kwargs_fn(params, problem.input_dim, problem.output_dim)
+    model = ModelRegistry.build(candidate.name, **kwargs)
+    tc = dict(training)
+    if seed is not None:
+        tc["seed"] = seed
+    cfg = ModelConfig(name=f"nas__{candidate.name}", type=candidate.name, network=NetworkConfig(),
+                      training=TrainingConfig(epochs=epochs, **tc))
+    result = train_pinn(model, cfg, pinn_residuals_fn=problem.pinn_residuals,
+                        xy_int=xy_col, xy_bc=xy_bc, uv_bc=y_bc, problem_params={}, device=device)
+    evaluated = evaluate_model(result, cfg, xy_eval, y_eval, fields, device=device)
+    score, accuracy = _score(evaluated, fields, result.physics_residual, physics_aware, lam)
+    if not np.isfinite(score):
+        raise ValueError("non-finite validation score")
+    return score, accuracy, result, evaluated["metrics"]
+
+
+def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=None,
+                    search_space=None, training_space=None, physics_aware=False, lam=1.0,
+                    n_train=64, n_bc=32, n_col=128, grid_n=12, device="cpu", **train_kwargs):
+    """Arena PDE adapter for the same bounded campaign as AutoSurrogate and FieldBench.
+
+    Uses the existing NAS conditional parameter samplers and Arena PINN trainer.
+    The reference grid is validation; an independent final grid is not generated
+    or scored automatically. The legacy search_architecture retains its Optuna API.
+    """
+    from pinneapple_neural.auto_surrogate import Budget, _campaign, _grid
+
+    budget = budget or Budget(max_trials=20, epochs_per_trial=300, lr=1e-3)
+    if search_space is not None and architectures is not None:
+        raise ValueError("pass architectures or search_space, not both")
+    if isinstance(architectures, str):
+        raise TypeError("architectures must be a sequence of names")
+    names = list(DEFAULT_CANDIDATES if architectures is None else architectures)
+    if search_space is None and (not names or len(set(names)) != len(names)):
+        raise ValueError("provide distinct architecture names")
+    space = search_space or ArchitectureSearchSpace(candidates={n: DEFAULT_CANDIDATES[n] for n in names})
+    if not space.candidates:
+        raise ValueError("empty Arena search space")
+    allowed = set(TrainingConfig.__dataclass_fields__) - {"epochs", "seed"}
+    fixed = dict(train_kwargs)
+    if set(fixed) - allowed or set(training_space or {}) - allowed:
+        raise ValueError("unsupported Arena training option")
+    rows = _grid(training_space or {})
+    rng = random.Random(seed)
+    prepared = _prepare_problem(problem, n_train=n_train, n_bc=n_bc, n_col=n_col, grid_n=grid_n, seed=seed)
+
+    def candidates():
+        # Sample only parameters of the chosen family, with round-robin coverage.
+        for i in range(budget.max_trials + 1):
+            name = list(space.candidates)[i % len(space.candidates)]
+            cand = space.candidates[name]
+            params = {key: _suggest_random(rng, key, spec) for key, spec in cand.param_space.items()}
+            lr = _suggest_random(rng, "lr", space.lr_param_space)
+            yield name, params, {"lr": lr, **fixed, **rows[i % len(rows)]}
+
+    def evaluate(name, settings, training, epochs, run_seed, remaining):
+        score, accuracy, result, metrics = _fit_candidate(
+            problem, prepared, space.candidates[name], settings, training, epochs=epochs, seed=run_seed,
+            device=device, physics_aware=physics_aware, lam=lam)
+        if physics_aware and result.physics_residual is None:
+            raise ValueError("physics-aware ranking requires a measured physics residual")
+        result.model.to("cpu")
+        return score, result.model, result.train_losses, {
+            "accuracy": accuracy, "physics_residual": result.physics_residual, "metrics": metrics,
+            "params": sum(p.numel() for p in result.model.parameters()), "epochs_run": len(result.train_losses),
+            "train_seconds": result.train_time,
+        }
+
+    return _campaign(candidates(), evaluate, budget=budget, seeds=(seed,) if seeds is None else seeds, rejected={},
+                     metadata={"backend": "arena", "metric": "validation_grid_accuracy"
+                               + ("_plus_physics_residual" if physics_aware else ""),
+                               "physics_aware": physics_aware, "lambda": lam, "grid_n": grid_n,
+                               "n_train": n_train, "n_bc": n_bc, "n_col": n_col,
+                               "test_evaluated": False, "time_limit": "between Arena fits"})
+
+
 def search_architecture(
     problem: ArenaProblem,
     search_space: ArchitectureSearchSpace | None = None,
@@ -338,15 +428,7 @@ def search_architecture(
     tc_kwargs = {k: v for k, v in train_kwargs.items()
                 if k in TrainingConfig.__dataclass_fields__ and k not in ("epochs", "lr")}
 
-    # Data is architecture/hyperparameter-independent — built once, reused
-    # by every trial (mirrors Arena's own `_prepare_data`: dense PINN
-    # collocation points sampled separately from the supervised (X, Y)
-    # points, over the same bounding box).
-    xy_int, _Y_int, xy_bc, Y_bc, xy_eval, Y_eval, field_names = problem.supervised_data(
-        n_train=n_train, n_bc=n_bc, grid_n=grid_n)
-    data_rng = np.random.default_rng(seed if seed is not None else 0)
-    lo, hi = xy_int.min(axis=0), xy_int.max(axis=0)
-    xy_col = data_rng.uniform(lo, hi, (n_col, problem.input_dim))
+    prepared = _prepare_problem(problem, n_train=n_train, n_bc=n_bc, n_col=n_col, grid_n=grid_n, seed=seed)
 
     all_trials: list[dict[str, Any]] = []
 
@@ -358,21 +440,9 @@ def search_architecture(
         record: dict[str, Any] = {"architecture": arch_name,
                                   "hyperparams": dict(arch_params, lr=lr)}
         try:
-            build_kwargs = cand.build_kwargs_fn(arch_params, problem.input_dim, problem.output_dim)
-            model = ModelRegistry.build(arch_name, **build_kwargs)
-            mcfg = ModelConfig(
-                name=f"nas__{arch_name}", type=arch_name,
-                network=NetworkConfig(),
-                training=TrainingConfig(epochs=epochs_per_trial, lr=lr, **tc_kwargs),
-            )
-            result = train_pinn(
-                model, mcfg,
-                pinn_residuals_fn=problem.pinn_residuals,
-                xy_int=xy_col, xy_bc=xy_bc, uv_bc=Y_bc,
-                problem_params={}, device=device,
-            )
-            eval_out = evaluate_model(result, mcfg, xy_eval, Y_eval, field_names, device=device)
-            score, accuracy = _score(eval_out, field_names, result.physics_residual, physics_aware, lam)
+            score, accuracy, result, _ = _fit_candidate(
+                problem, prepared, cand, arch_params, {"lr": lr, **tc_kwargs}, epochs=epochs_per_trial,
+                seed=seed, device=device, physics_aware=physics_aware, lam=lam)
         except Exception as e:
             record["score"] = None
             record["error"] = str(e)
@@ -444,3 +514,4 @@ def _run_random_search(objective_fn: Callable[[dict[str, Any]], float],
             objective_fn(params)
         except Exception:
             continue
+

@@ -1,54 +1,131 @@
-# 15 — AutoSurrogate and HPO
+# 15 — Unified surrogate experiments and HPO
 
-`pinneapple_neural.auto_surrogate` chooses a surrogate for you: it screens the registry by what the data is,
-searches a small explicit grid on the **validation** set within a trial and time budget, and reports the best point it
-visited. Three things make that honest, and the module does all three or it does not run: the filter runs before any
-trial and records why each candidate was removed; `search` has no test-set parameter at all, so it cannot tune against
-the set the result is quoted on; and the winner is called *best observed*, never optimal. Reach for it when you have
-data and no strong prior about which family should fit it.
+Use `pp.surrogate.auto` to choose architectures, dimensions and training settings together rather than hand-tuning one MLP. It uses existing registry, Arena and FieldBench model builders, trainers and metrics. The same campaign result records attempts, failures and runtime. Search uses validation, not the competition test score.
 
-## Screening, then searching
+## Field benchmarks (existing FieldDataset or OpenDatasetSpec)
 
 ```python
-import torch
+import pinneapple as pp
+from pinneapple_arena.fieldbench import FieldDataset
 
-from pinneapple_neural.auto_surrogate import Budget, screen, search
-from pinneapple_neural.surrogate_interface import Representation
-
-rep = Representation("2d", "structured_grid", ("u", "v"))
-generator = torch.Generator().manual_seed(0)
-train = [{"x": torch.randn(2, 2, 8, 8, generator=generator), "y": torch.randn(2, 1, 8, 8, generator=generator)}]
-validate = [{"x": torch.randn(2, 2, 8, 8, generator=generator),
-             "y": torch.randn(2, 1, 8, 8, generator=generator)}]
-
-kept, rejected = screen(rep, ["fno2d", "unet", "vanilla_pinn", "mesh_graph_net"])
-print("kept:", kept)
-print("rejected:", {name: reason[:40] for name, reason in rejected.items()})
-
-result = search(rep, train, validate, architectures=["fno2d", "conv2d", "mesh_graph_net"],
-                budget=Budget(max_trials=4, epochs_per_trial=1, max_seconds=20))
-print(result.claim)
-for trial in result.trials:
-    print(" ", trial.describe())
-print("screened out before the search:", list(result.screened_out))
+data = FieldDataset.load("my_fields.npz")
+result = pp.surrogate.auto(
+    data,
+    architectures=["pointnet", "transolver", "geo_transolver", "deeponet"],
+    space={
+        "pointnet": {"dim": [64, 128, 256], "depth": [2, 4, 6],
+                     "dropout": [0.0, 0.1]},
+        "transolver": {"dim": [64, 128, 256], "depth": [3, 5, 7],
+                       "heads": [4, 8], "slices": [16, 32]},
+        "geo_transolver": {"dim": [64, 128], "depth": [3, 5],
+                          "heads": [4, 8], "slices": [16, 32]},
+        "deeponet": {"hidden": [64, 128, 256], "depth": [2, 3, 4],
+                     "modes": [32, 64, 128]},
+    },
+    training_space={"lr": [3e-4, 1e-3, 3e-3],
+                    "weight_decay": [0.0, 1e-5, 1e-4],
+                    "batch_size": [1], "grad_clip": [0.5, 1.0]},
+    budget=pp.surrogate.budget(max_trials=48, rungs=(10, 40, 150),
+                               reduction_factor=3, max_seconds=7200),
+    seeds=(0, 1, 2),
+    device="cuda",
+)
+print(result.describe())
+result.save_report("reports/search.json")
+if result.best is not None:
+    print(result.best.settings, result.best.training)
+    print(result.metadata["baseline_train_mean"])
+    # Freeze selection and evaluate the untouched test ONCE for reporting.
+    print(result.evaluate(data))
 ```
 
-**What to expect.** `kept: ['fno2d', 'unet']`, and the two rejected architectures carrying the reason the capability
-table gives — `vanilla_pinn takes point_cloud, not structured_grid`, `mesh_graph_net takes mesh_graph, not
-structured_grid`. Then the claim, which never says optimal: `best observed within the budget: fno2d at validation
-1.0467, from 4 trial(s) in 0.7s, stopped by trials. This is the best point visited, not a global optimum: the space
-was not searched exhaustively.` (the 0.7 s is wall clock and moves between runs). Below it, one line per trial with
-its settings, its validation loss and its own runtime — for a synthetic random target the losses sit near 1.0 and
-differ in the third decimal, which is the honest size of the signal. `stopped_by` is `trials` when the trial count
-binds and `seconds` when the clock does; whichever binds is named.
+This is a configuration example, not an accuracy claim. Choose `device="cpu"` for a
+small study. Set `metric="relative_l2"` to match FieldBench's competition headline;
+the default normalized RMSE balances channels and geometries using training-only RMS
+scales. Report both metrics and compare the training-mean baseline. A winner that
+fails the baseline is not a useful model.
+
+- An initial configuration is a combination of one architecture's model settings
+  and shared training settings; families are visited round-robin. The first row
+  of each grid is deterministic and exploration thereafter is seeded.
+- Each successive-halving stage retrains survivors **from scratch** at the stated
+  epoch budget. A promotion requires complete, finite results across all seeds.
+  The winner is ranked at the highest stage with a completed candidate, not against
+  scores from shorter stages. The kept model is the first declared seed, not
+  a post-hoc choice of the luckiest seed. `Result.evaluate(data)` reports that seed's test score.
+- `max_trials` caps distinct initial configurations, not promotions or seed
+  repeats; `max_seconds` is a **soft** total limit at fit/epoch boundaries,
+  not a hard interrupt. Arena PDE training checks time between whole fits.
+- FieldDataset requires nonempty disjoint train/val/test IDs and defaults to
+  holding whole geometries out, checking declared geometry IDs and rounded point
+  fingerprints. Provide true geometry group IDs when available; remeshed or
+  transformed copies cannot always be identified from points. For a planned
+  fixed-geometry interpolation study only, use `split_by="case"`.
+- Field targets and extra input normalization are fitted only on training cases.
+  Do not globally normalize a corpus before splitting. Ragged clouds currently
+  require batch size one in the campaign because some existing rows ignore masks.
+  Equal-size clouds may sweep batch size. Optional `validation_gate(validation,
+  predictions)` must return True; it sees only validation cases. No gate provided
+  means physics is not verified.
+- External/reference rows are subject to existing availability and license policy;
+  their model options cannot be overridden until their adapter supports them.
+
+`pp.surrogate.benchmark(data, architectures=[...], workflow={"epochs": 60})`
+uses the same campaign with a fixed default model configuration per family and
+one training setting per parameter. Its ranking is validation-only. Existing
+direct `fieldbench.run_experiment` remains an explicit legacy fixed-comparison
+protocol; do not tune from its test leaderboard.
+
+## Registry batches, including PINNs and grid operators
+
+```python
+rep = pp.surrogate.representation("2d", "structured_grid", ("u",))
+result = pp.surrogate.auto(
+    rep, train_batches, validation_batches,
+    architectures=["fno2d"],
+    model_kwargs={"fno2d": {"in_channels": 2, "out_channels": 1, "modes1": 4, "modes2": 4}},
+    space={"fno2d": {"width": [16, 32, 64]}},
+    training_space={"lr": [1e-4, 1e-3], "weight_decay": [0.0, 1e-5]},
+    budget=pp.surrogate.budget(max_trials=6, rungs=(10, 50)),
+    seeds=(0, 1),
+)
+# Existing Surrogate checkpoint format:
+if result.best_model is not None:
+    result.best_model.save("winner.pt")
+```
+
+Pass real data dimensions explicitly in `model_kwargs`. Legacy input-kind grids
+and probe constructor defaults remain for compatibility, not for dimension inference.
+An explicit architecture grid fails on unsupported constructor options rather than
+silently ignoring them. Registry batches are caller-prepared (including split,
+normalization and device placement); tune batch size when assembling the batches.
+
+## Arena analytical PDE problems
+
+```python
+problem = pp.arena.get_problem("burgers_1d")  # use any compatible registered ArenaProblem
+result = pp.surrogate.auto(
+    problem,
+    architectures=["vanilla_pinn", "modified_mlp", "siren"],
+    training_space={"optimizer": ["adam", "adamw"], "weight_decay": [0.0, 1e-5]},
+    budget=pp.surrogate.budget(max_trials=18, rungs=(100, 400, 1000)),
+    arena_options={"physics_aware": True, "lam": 0.1, "grid_n": 32},
+    seeds=(0, 1, 2),
+)
+print(result.describe())
+```
+
+Arena reuses its existing conditional `ArchitectureSearchSpace` sampler and
+PINN trainer. The fixed evaluation grid is validation, not an independent final
+test. Legacy `pp.arena.search_architecture` retains its Optuna interface;
+the unified campaign uses round-robin seeded sampling and halving rather than TPE.
+An independent reference grid, physical tests and uncertainty calibration
+remain required for a verified engineering claim.
 
 ## Where it lives
 
-- `pinneapple_neural/auto_surrogate.py` — `Budget`, `Trial`, `Result` (with `claim` and `describe`), `SPACE`,
-  `screen`, `search`, `_input_kind`.
-- The space is a size grid per `input_kind`, and the required constructor arguments come from
-  `pinneapple_neural.surrogate_interface.synthetic`, so a search cannot drift from what the probe measured.
-- Underlying HPO: `pinneapple_tools.hpo_experiments`, `scripts/benchmark_bayesopt.py`,
-  `pinneapple_autolab.study.benchmark.Board.select`.
-- Tests: `tests/test_auto_surrogate.py` — including `::test_the_search_has_no_parameter_for_a_test_set` and
-  `::test_the_claim_never_says_optimal`.
+- `pinneapple.surrogate.auto` — public dispatch.
+- `pinneapple_neural.auto_surrogate` — shared Budget, Trial, Result and campaign scheduler.
+- `pinneapple_arena.nas` — Arena candidate adapter and existing trainer.
+- `pinneapple_arena.fieldbench.tuning` — FieldBench candidate adapter; existing trainers and metrics.
+- `tests/test_surrogate_campaign.py` and `tests/test_surrogate_campaign_training.py`.

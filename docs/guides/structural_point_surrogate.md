@@ -87,10 +87,17 @@ report = pp.surrogate.benchmark(
 )
 ```
 
-All rows use the existing Arena training/benchmarking contract. The run
-is NOT_EVALUATED by physics until the relevant evidence is supplied. Do not
-interpret the mixed-unit aggregate as a structural qualification; verify
+All rows use the unified validation-first surrogate campaign and the existing
+Arena field trainer. Test evaluation is explicit (`report.evaluate(data)` after
+selection); no test score chooses the winner. The run is not physically
+qualified until the relevant independent evidence is supplied. Verify
 displacement and stress independently.
+
+Use `pp.surrogate.auto` for a hyperparameter campaign instead of a fixed
+comparison. For example, pass
+`space={"serialized_point_regressor": {"width": [32, 64, 128], "depth": [2, 4], "heads": [4, 8], "patch_size": [32, 64]}}`
+and a `pp.surrogate.budget(max_trials=12, rungs=(10, 40, 100))`. These are
+candidate settings, not measured performance recommendations.
 
 ## 4. Verify with the existing VeriPhysics check report
 
@@ -130,3 +137,4 @@ references, multi-seed held-out geometry/load benchmarks, local stress hot
 spots, latency/memory, OOD and calibrated uncertainty. Keep private inputs,
 statistics, model checkpoints and reports within the authorised environment;
 publish only reviewed generic algorithms and public/synthetic tests.
+

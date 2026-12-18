@@ -1,4 +1,4 @@
-"""Generic FieldDataset orchestration behind pp.surrogate.fit/benchmark."""
+"""Generic FieldDataset orchestration behind pp.surrogate.fit."""
 from __future__ import annotations
 
 import numpy as np
@@ -47,19 +47,3 @@ def fit_field_dataset(data, *, architecture, workflow, seed, budget_seconds):
                              if k in data.samples[0].meta}
     return handle
 
-
-def benchmark_field_dataset(data, *, architectures, workflow, seeds, budget_seconds):
-    """Use the same Arena model rows, trainer and score contract for every geometry."""
-    from pinneapple_arena.fieldbench import resolve_architectures, run_benchmark
-
-    channels, extra = _dimensions(data)
-    options = dict(workflow or {})
-    scale = options.pop("scale", "small")
-    specs = resolve_architectures(architectures, in_dim=3, out_dim=channels, extra_dim=extra, scale=scale)
-    seeds = tuple(seeds)
-    if not seeds or len(set(seeds)) != len(seeds):
-        raise ValueError("unique nonempty seeds required")
-    return {"dataset": data.name, "runs": {
-        int(seed): run_benchmark(specs, data, seed=seed, budget_seconds=budget_seconds, **options)
-        for seed in seeds
-    }, "verification_status": "NOT_EVALUATED"}

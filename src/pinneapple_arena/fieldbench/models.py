@@ -121,7 +121,8 @@ class OperatorSetAdapter(nn.Module):
 
 
 def build_model_specs(*, in_dim: int = 3, out_dim: int = 1, transient: bool = False, n_frames: int = 8,
-                      n_parts: int = 8, scale: str = "small", extra_dim: int = 0) -> list[dict]:
+                      n_parts: int = 8, scale: str = "small", extra_dim: int = 0,
+                      model_options: dict | None = None) -> list[dict]:
     """The model rows of a benchmark, one spec per architecture (``{"name", "family", "build", "notes"}``).
 
     ``scale="small"`` keeps every model trainable on a laptop-sized corpus; ``scale="paper"`` uses the widths the
@@ -133,6 +134,15 @@ def build_model_specs(*, in_dim: int = 3, out_dim: int = 1, transient: bool = Fa
     big = scale == "paper"
     dim = 384 if big else 128
     specs: list[dict] = []
+    model_options = model_options or {}
+    protected = {"in_dim", "out_dim", "extra_dim", "transient", "n_frames", "n_parts", "n_classes"}
+
+    def configured(name, **defaults):
+        options = dict(model_options.get(name, {}))
+        invalid = set(options) - (set(defaults) - protected)
+        if invalid:
+            raise ValueError(f"{name}: unsupported or data-derived model options: {sorted(invalid)}")
+        return {**defaults, **options}
 
     def add(name, family, build, notes):
         specs.append({"name": name, "family": family, "build": build, "notes": notes,
@@ -145,83 +155,84 @@ def build_model_specs(*, in_dim: int = 3, out_dim: int = 1, transient: bool = Fa
         from pinneapple_neural.architectures.registry import ModelRegistry
 
         add("serialized_point_regressor", "point",
-            lambda: ModelRegistry.build("serialized_point_regressor", extra_dim=extra_dim, out_dim=out_dim,
-                                        width=128 if big else 64, heads=4, depth=4 if big else 2),
+            lambda: ModelRegistry.build("serialized_point_regressor", **configured(
+                "serialized_point_regressor", extra_dim=extra_dim, out_dim=out_dim, width=128 if big else 64,
+                heads=4, depth=4 if big else 2, patch_size=64, voxel_size=0.01, pool_stride=4)),
             "independent PTv3-inspired static point regression; not official checkpoint-compatible")
 
     time_dim = 8                                                               # Fourier features of the time channel
     # coordinates + extra channels + tau, plus the time encoding when the field is transient
     op_in = in_dim + 1 + extra_dim + (time_dim if transient else 0)
     add("transolver", "operator",
-        lambda: OperatorSetAdapter(Transolver(in_dim=op_in, out_dim=out_dim, dim=dim, depth=5, heads=8, slices=32),
+        lambda: OperatorSetAdapter(Transolver(**configured('transolver', in_dim=op_in, out_dim=out_dim, dim=dim, depth=5, heads=8, slices=32)),
                                    out_dim=out_dim, in_dim=op_in, time_dim=time_dim),
         "physics-attention slices over the whole point set (Wu et al., ICML 2024), time as an input channel")
     add("transolver_lite", "operator",
-        lambda: OperatorSetAdapter(TransolverLite(in_dim=op_in, out_dim=out_dim, d_model=64 if not big else 128,
-                                                  n_slices=8), out_dim=out_dim, in_dim=op_in),
+        lambda: OperatorSetAdapter(TransolverLite(**configured('transolver_lite', in_dim=op_in, out_dim=out_dim, d_model=64 if not big else 128,
+                                                  n_slices=8)), out_dim=out_dim, in_dim=op_in),
         "the simplified slice-attention variant kept in the library for reproduction studies")
     add("geo_transolver", "operator",
-        lambda: GeometrySetAdapter(GeoTransolver(in_dim=op_in, out_dim=out_dim, dim=dim, depth=4 if not big else 6,
+        lambda: GeometrySetAdapter(GeoTransolver(**configured('geo_transolver', in_dim=op_in, out_dim=out_dim, dim=dim, depth=4 if not big else 6,
                                                  heads=8, slices=32, radius="auto", scales=(1.0, 2.0),
-                                                 max_neighbours=16),
+                                                 max_neighbours=16)),
                                    out_dim=out_dim, time_dim=time_dim),
         "geometry-aware slice attention: the physics tokens also read a ball query around every node, and a local "
         "membership path attends over it (#1501, this repository's clean-room GeoTransolver); the radius is the "
         "mesh's own k-th neighbour distance, which is part of what the row costs")
     if big:
         add("transolver_large", "operator",
-            lambda: OperatorSetAdapter(Transolver(in_dim=op_in, out_dim=out_dim, dim=384, depth=7, heads=12,
-                                                  slices=48), out_dim=out_dim, in_dim=op_in, time_dim=time_dim),
+            lambda: OperatorSetAdapter(Transolver(**configured('transolver_large', in_dim=op_in, out_dim=out_dim, dim=384, depth=7, heads=12,
+                                                  slices=48)), out_dim=out_dim, in_dim=op_in, time_dim=time_dim),
             "the wider Transolver of the vehicle-aerodynamics benchmark (48 slices, 384 latent)")
     add("pointnet", "point",
-        lambda: _PointRow(PointNetSurrogate(in_dim=op_in, out_dim=out_dim,
-                                            dim=1024 if big else 128, residual=False), time_dim=time_dim),
+        lambda: _PointRow(PointNetSurrogate(**configured('pointnet', in_dim=op_in, out_dim=out_dim,
+                                            dim=1024 if big else 128, residual=False, depth=3, dropout=0.3)), time_dim=time_dim),
         "shared point MLP + global max pool (Qi et al., CVPR 2017)")
     add("pointnet_wide", "point",
-        lambda: _PointRow(PointNetSurrogate(in_dim=op_in, out_dim=out_dim, dim=1024, residual=True), time_dim=time_dim),
+        lambda: _PointRow(PointNetSurrogate(**configured('pointnet_wide', in_dim=op_in, out_dim=out_dim, dim=1024, residual=True, depth=3, dropout=0.3)), time_dim=time_dim),
         "wide residual point model: our stand-in for the PointNetLarge row of the vehicle benchmark, not its weights")
     add("edgeconv", "point",
-        lambda: _PointRow(EdgeConvSurrogate(in_dim=op_in, out_dim=out_dim, dim=256 if not big else 512, k=16),
+        lambda: _PointRow(EdgeConvSurrogate(**configured('edgeconv', in_dim=op_in, out_dim=out_dim, dim=256 if not big else 512, k=16, blocks=3, dynamic=True)),
                                time_dim=time_dim),
         "k-NN EdgeConv graph rebuilt every layer (Wang et al., TOG 2019)")
     add("part_pointnet", "point+part",
-        lambda: _PointRow(PartPointNetSurrogate(in_dim=op_in, out_dim=out_dim, dim=256 if not big else 1024,
-                                               n_parts=max(n_parts, 1)), time_dim=time_dim),
+        lambda: _PointRow(PartPointNetSurrogate(**configured('part_pointnet', in_dim=op_in, out_dim=out_dim, dim=256 if not big else 1024,
+                                               n_parts=max(n_parts, 1))), time_dim=time_dim),
         "PointNet with a learned embedding per semantic part")
     add("geotokens", "geometry-token",
-        lambda: GeometryTokenRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+        lambda: GeometryTokenRow(**configured('geotokens', out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
                                  dim=96 if not big else 192, blocks=4 if not big else 6, heads=4,
                                  latent_tokens=128 if not big else 512,
-                                 sample_points=512 if not big else 2048),
+                                 sample_points=512 if not big else 2048)),
         "a coarse scaffold of the raw cloud as the latent, re-grounded every block, read by query-independent "
         "decoders (this repository's implementation of the principles published for Luminary-SMART)")
     add("geotokens_tuned", "geometry-token",
-        lambda: GeometryTokenRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+        lambda: GeometryTokenRow(**configured('geotokens_tuned', out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
                                  dim=96 if not big else 192, blocks=1, heads=4,
                                  latent_tokens=128 if not big else 512,
-                                 sample_points=512 if not big else 2048, modulated_encoding=False),
+                                 sample_points=512 if not big else 2048, modulated_encoding=False)),
         "the same operator at the configuration its own ablation selects — one block and plain positional bands — "
         "which is a *cheaper* model, not a wider one: the cross-layer link and the condition-modulated encoding are "
         "the two pieces that ablation says cost accuracy at this scale (#3491)")
     add("fno", "spectral",
-        lambda: FourierRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
-                           width=96 if not big else 192, modes=24, layers=4),
+        lambda: FourierRow(**configured('fno', out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                           width=96 if not big else 192, modes=24, layers=4)),
         "Fourier neural operator over the cloud linearised by a Morton curve — a spectral model needs an order, and "
         "this row's error includes that compromise (Li et al., ICLR 2021)")
     add("gno", "galerkin",
-        lambda: GalerkinRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
-                            basis_dim=64 if not big else 128),
+        lambda: GalerkinRow(**configured('gno', out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                            basis_dim=64 if not big else 128)),
         "global Galerkin/POD projection of the point features onto a learned basis, operator in coefficient space — "
         "not the graph-kernel GNO of Li et al. 2020; the graph family here is edgeconv")
     add("deeponet", "branch-trunk",
-        lambda: DeepONetRow(out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
-                            modes=64 if not big else 128, hidden=128 if not big else 256, depth=2),
+        lambda: DeepONetRow(**configured('deeponet', out_dim=out_dim, extra_dim=extra_dim, transient=transient, n_frames=n_frames,
+                            modes=64 if not big else 128, hidden=128 if not big else 256, depth=2)),
         "branch/trunk operator whose branch reads a descriptor of the cloud (mean, spread, min, max) and whose trunk "
         "reads the query point — a cloud has no fixed sensor set (Lu et al., Nat. Mach. Intell. 2021)")
     add("crash_solver", "hierarchical",
-        lambda: CrashSolverModel(in_dim=in_dim - 3 + extra_dim, out_dim=out_dim, hidden=96 if not big else 128,
+        lambda: CrashSolverModel(**configured('crash_solver', in_dim=in_dim - 3 + extra_dim, out_dim=out_dim, hidden=96 if not big else 128,
                                  local_slices=32, global_layers=2 if not big else 3, n_frames=n_frames if transient else 1,
-                                 n_classes=max(n_parts, 2)),
+                                 n_classes=max(n_parts, 2))),
         "per-part physics attention -> part-token transformer -> interface message passing -> temporal decoder "
         "(the hierarchical design of the crash benchmark)")
     return specs

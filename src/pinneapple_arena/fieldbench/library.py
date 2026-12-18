@@ -133,7 +133,8 @@ def catalog(*, in_dim: int = 3, out_dim: int = 1, extra_dim: int = 0, transient:
 
 
 def resolve(names: list[str] | tuple[str, ...] | None, *, in_dim: int = 3, out_dim: int = 1, extra_dim: int = 0,
-            transient: bool = False, scale: str = "small") -> list[dict[str, Any]]:
+            transient: bool = False, scale: str = "small", n_frames: int = 8, n_parts: int = 8,
+            model_options: dict | None = None) -> list[dict[str, Any]]:
     """The specs for the requested names (``None`` = every row), in the order the caller asked for.
 
     An unknown name raises with the list of the ones that exist — a typo must not silently train nothing."""
@@ -145,7 +146,8 @@ def resolve(names: list[str] | tuple[str, ...] | None, *, in_dim: int = 3, out_d
     available = {s["name"]: dict(s, source=s.get("source", "pinneapple"),
                                  paper=s.get("paper") or NATIVE_META.get(s["name"], {}).get("paper", ""))
                  for s in build_model_specs(in_dim=in_dim, out_dim=out_dim, transient=transient,
-                                            scale=scale, extra_dim=extra_dim)}
+                                            scale=scale, extra_dim=extra_dim, n_frames=n_frames, n_parts=n_parts,
+                                            model_options=model_options)}
     available.update({s["name"]: dict(s, source=s.get("source", "physicsnemo"),
                                       paper=s.get("paper") or NATIVE_META.get(s["name"], {}).get("paper", ""))
                       for s in build_external_specs(in_dim=in_dim, out_dim=out_dim,

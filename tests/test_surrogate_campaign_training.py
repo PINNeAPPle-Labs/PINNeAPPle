@@ -88,3 +88,19 @@ def test_arena_problem_uses_shared_campaign():
     assert result.best is not None, result.describe()
     assert result.best.epochs == 2
     assert result.best.details[0]["physics_residual"] is not None
+
+
+def test_serialized_structural_row_participates_in_campaign():
+    data = _data()
+    result = pp.surrogate.auto(
+        data, architectures=["serialized_point_regressor"],
+        space={"serialized_point_regressor": {"width": [8, 16], "heads": [2],
+                                              "depth": [1], "patch_size": [4]}},
+        training_space={}, device="cpu",
+        budget=pp.surrogate.budget(max_trials=2, epochs_per_trial=1),
+    )
+    assert result.best is not None, result.describe()
+    successful = [row for row in result.trials if row.status == "completed"]
+    assert len(successful) == 2
+    assert len({row.details[0]["params_m"] for row in successful}) == 2
+    assert result.evaluate(data)["split"] == "test"

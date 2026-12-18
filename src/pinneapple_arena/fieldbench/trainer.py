@@ -277,3 +277,40 @@ def predict_field_model(model, dataset, ids, *, device: str = "cpu", uses_parts:
                                  f"{p.shape[-1]}: the row was built for another field")
             out.append(p[..., 0] if p.shape[-1] == 1 else p)
     return out
+
+
+def predict_field_batch(model, batch):
+    """Physical-unit inference on a raw batch, using the field trainer's saved statistics.
+
+    This is also the generic Surrogate.predict path after training on FieldDataset.
+    No target or fitted normalizer from an inference case is needed.
+    """
+    if not hasattr(model, "_pinneapple_standardize"):
+        raise ValueError("Field model training statistics are missing")
+    stats = model._pinneapple_standardize
+    param = next(model.parameters())
+    keys = ("x", "extra", "mask", "part", "part_id", "thickness", "time")
+    inputs = {k: torch.as_tensor(v, device=param.device) for k, v in batch.items() if k in keys and v is not None}
+    for k in ("x", "extra", "thickness", "time"):
+        if k in inputs:
+            inputs[k] = inputs[k].to(param.dtype)
+    if stats and "extra_mean" in stats:
+        if "extra" not in inputs:
+            raise ValueError("The model was trained with per-point conditioning")
+        extra = inputs["extra"]
+        mean = torch.as_tensor(stats["extra_mean"], dtype=extra.dtype, device=extra.device)
+        std = torch.as_tensor(stats["extra_std"], dtype=extra.dtype, device=extra.device)
+        inputs["extra"] = (extra - mean) / std
+        if "mask" in inputs:
+            inputs["extra"] = inputs["extra"].masked_fill(~inputs["mask"][..., None], 0)
+    out = model(**inputs)
+    if stats:
+        mean = torch.as_tensor(stats["mean"], dtype=out.dtype, device=out.device)
+        std = torch.as_tensor(stats["std"], dtype=out.dtype, device=out.device)
+        out = out * std + mean
+    if "mask" in inputs:
+        mask = inputs["mask"]
+        if out.ndim == 4:
+            mask = mask[:, None, :]
+        out = out.masked_fill(~mask[..., None], 0)
+    return out

@@ -78,6 +78,44 @@ class FieldDataset:
     normalized: bool = False                          # coordinates already mapped to the unit box
 
     # ---------------------------------------------------------------- access
+    def validate_grouped_splits(self) -> None:
+        """Strict high-level workflow split gate; every row declares its geometry family."""
+        from pinneapple_data.geometry_identity import GeometryIdentity
+        from pinneapple_data.leakage import audit
+
+        ids = [sample.id for sample in self.samples]
+        if len(set(ids)) != len(ids) or set(self.splits) != {"train", "val", "test"}:
+            raise ValueError("expected unique case ids and train/val/test splits")
+        assigned = [cid for group in self.splits.values() for cid in group]
+        if len(assigned) != len(ids) or set(assigned) != set(ids) or any(not group for group in self.splits.values()):
+            raise ValueError("splits must cover every case exactly once and be nonempty")
+        records = {}
+        contract = {k: self.samples[0].meta.get(k) for k in ("fields", "units", "extra_channels")}
+        for sample in self.samples:
+            if any(sample.meta.get(k) != value for k, value in contract.items()):
+                raise ValueError("field names, units and conditioning channels must agree across cases")
+            family = sample.meta.get("geometry_id")
+            if not isinstance(family, str) or not family:
+                raise ValueError("each case needs a geometry_id in its metadata")
+            points = np.asarray(sample.points, dtype=float)
+            values = np.asarray(sample.values, dtype=float)
+            if (points.ndim != 2 or points.shape[1] != 3 or not len(points)
+                    or not np.isfinite(points).all() or values.ndim != 2
+                    or values.shape[0] != len(points) or not values.shape[1] or not np.isfinite(values).all()):
+                raise ValueError("expected finite static 3D points and aligned nodal field values")
+            if sample.extra is not None:
+                extra = np.asarray(sample.extra)
+                if extra.ndim != 2 or extra.shape[0] != len(points) or not np.isfinite(extra).all():
+                    raise ValueError("extra must contain finite aligned per-node channels")
+            identity = GeometryIdentity.from_points(points[np.lexsort(points.T)], name=family)
+            records[sample.id] = {"geometry_id": family, "point_digest": identity.digest}
+        groups = [[records[cid] for cid in self.splits[name]] for name in ("train", "val", "test")]
+        for i in range(3):
+            for j in range(i + 1, 3):
+                for key in ("geometry_id", "point_digest"):
+                    if audit(groups[i], groups[j], by=key):
+                        raise ValueError(f"geometry leakage across splits ({key})")
+
     def __post_init__(self):
         self._by_id = {s.id: s for s in self.samples}
         self._check_shape_consistency()

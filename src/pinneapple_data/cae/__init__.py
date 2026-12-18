@@ -16,6 +16,21 @@ directory, or from the ASCII half of an LS-DYNA run (``read_lsdyna_directory``: 
 it introduces, unit conversion, non-dimensionalisation and a split that holds out whole geometry families.
 """
 from . import repair
+
+
+def structural_inputs(mesh, material=None):
+    """Prepare raw point-field inputs from a CAE mesh."""
+    from .static_fields import structural_inputs as prepare
+
+    return prepare(mesh, material)
+
+
+def structural_field_sample(mesh, *, case_id, geometry_id, material=None):
+    """Adapt a CAE mesh with nodal structural fields to the shared FieldSample contract."""
+    from .static_fields import structural_field_sample as prepare
+
+    return prepare(mesh, case_id=case_id, geometry_id=geometry_id, material=material)
+
 from .ccx import (
     FINISHED,
     GIVE_UP,
@@ -60,7 +75,7 @@ from .structural import Part, StructuralRun
 from .training_set import TrainingSet, build_training_set
 from .vtk_series import read_vtk_frame, read_vtk_series, write_vtk_frame, write_vtk_series
 
-__all__ = ["FormatError", "kind_of", "read_any", "read_meshio", "read_points", "read_stl", "CellBlock", "Mesh",
+__all__ = ["structural_inputs", "structural_field_sample", "FormatError", "kind_of", "read_any", "read_meshio", "read_points", "read_stl", "CellBlock", "Mesh",
            "PolyMesh", "METRICS", "element_metrics", "fv_metrics", "surface_checks", "mesh_report", "view_payload",
            "courant_number", "wall_distance", "mesh_courant_number", "mesh_wall_distance",
            "repair", "RepairResult", "RepairPlan", "surface_summary", "merge_vertices", "drop_degenerate_faces",

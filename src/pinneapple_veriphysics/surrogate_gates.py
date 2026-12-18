@@ -47,7 +47,7 @@ from typing import Any
 
 import numpy as np
 
-__all__ = ["SurrogateGateResult", "SurrogateGateReport", "run_surrogate_gates", "RESIDUALS",
+__all__ = ["SurrogateGateResult", "SurrogateGateReport", "run_surrogate_gates", "run_structural_gates", "RESIDUALS",
            "advection_residual", "burgers_residual", "conduction_residual", "diffusion_residual", "relative_l2"]
 
 
@@ -392,3 +392,44 @@ def run_surrogate_gates(predicted: Any, *, reference: Any = None, field: str, mo
             result = SurrogateGateResult(gate, None, None, None, str(exc))
         report.results.append(result)
     return report
+
+
+def run_structural_gates(mesh, prediction, *, material=None, reference=None,
+                         bc_atol_m, equilibrium_rtol, constitutive_rtol,
+                         displacement_rtol=None, stress_rtol=None, subject=""):
+    """Static 3D structural verification on the same CAE mesh and field channels.
+
+    Prediction and optional reference may be N-by-9 SI values (ux,uy,uz,
+    xx,yy,zz,xy,yz,xz) or an aligned CAE result Mesh with explicit units and order.
+    Returns the shared CheckReport; coverage and NOT RUN checks must be read,
+    not just status. No applicability or engineering approval is implied.
+    """
+    from pinneapple_data.cae.static_fields import _from_mesh, _StructuralResult
+    from pinneapple_physics.solid.static_field_checks import measure_static
+    from .check_record import CheckReport, CheckResult
+    from .findings import FAIL, NOT_RUN, PASS
+
+    case = _from_mesh(mesh, material)
+
+    def result(value):
+        if hasattr(value, "point_data"):
+            return case.result_from_mesh(value, stress_order=tuple(value.source.get("stress_components", ())))
+        return _StructuralResult.from_channels(value)
+
+    measured = measure_static(case, result(prediction),
+                              reference=None if reference is None else result(reference))
+    tolerances = (bc_atol_m, equilibrium_rtol, constitutive_rtol, displacement_rtol, stress_rtol)
+    checks = []
+    for (name, value), limit in zip(measured.items(), tolerances, strict=True):
+        required = name in ("prescribed_displacement_m", "free_dof_equilibrium_relative", "constitutive_relative")
+        if (required or value is not None) and (limit is None or not np.isfinite(limit) or limit < 0):
+            raise ValueError(f"explicit finite nonnegative tolerance required for {name}")
+        unit = "m" if name == "prescribed_displacement_m" else "1"
+        if value is None:
+            checks.append(CheckResult(name, NOT_RUN, unit=unit, message="required support or reference is absent"))
+        else:
+            status = PASS if np.isfinite(value) and value <= limit else FAIL
+            checks.append(CheckResult(name, status, value, limit, unit=unit))
+    return CheckReport.of("Static structural surrogate", checks, subject=subject,
+                          notes=("No OOD/applicability, uncertainty or engineering certification assessed.",
+                                 "Inspect check coverage and NOT RUN records before relying on a status."))

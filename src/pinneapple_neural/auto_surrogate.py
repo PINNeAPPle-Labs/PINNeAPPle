@@ -47,6 +47,7 @@ SPACE: dict[str, tuple[dict[str, Any], ...]] = {
     "grid": ({"hidden_channels": 8}, {"hidden_channels": 16}),
     "pointwise_coords": ({"hidden_dim": 16, "n_layers": 2}, {"hidden_dim": 32, "n_layers": 3}),
     "point_cloud": ({"hidden_dim": 16, "n_layers": 2},),
+    "point_cloud_3d": ({"width": 32, "depth": 2}, {"width": 64, "depth": 2}),
     "point_cloud_geometry": ({"hidden_dim": 16, "n_layers": 2},),
     "point_operator": ({"hidden_dim": 16},),
     "operator_branch_trunk": ({"hidden": 16, "basis_dim": 8},),

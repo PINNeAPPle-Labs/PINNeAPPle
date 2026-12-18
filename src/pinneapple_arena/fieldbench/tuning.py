@@ -10,6 +10,8 @@ from pinneapple_neural.auto_surrogate import Budget, _campaign, _candidates
 
 # Small first row = existing default, then architecture-conditional grids.
 FIELD_SPACE = {
+    "serialized_point_regressor": ({}, {"width": 32, "depth": 2, "heads": 4, "patch_size": 32},
+                                   {"width": 128, "depth": 4, "heads": 8, "patch_size": 64}),
     "pointnet": ({}, {"dim": 64, "depth": 2, "dropout": 0.0}, {"dim": 256, "depth": 4, "dropout": 0.1}),
     "pointnet_wide": ({}, {"dim": 256, "depth": 4, "dropout": 0.1}, {"dim": 512, "depth": 5, "dropout": 0.2}),
     "transolver": ({}, {"dim": 64, "depth": 3, "heads": 4, "slices": 16},
@@ -44,6 +46,13 @@ def validate_splits(dataset, *, split_by="geometry"):
     ids = [s.id for s in dataset.samples]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate sample IDs in dataset")
+    if set(dataset.splits) != {"train", "val", "test"}:
+        raise ValueError("expected exactly train/val/test splits")
+    if not ids:
+        raise ValueError("empty field dataset")
+    contract = {k: dataset.samples[0].meta.get(k) for k in ("fields", "units", "extra_channels")}
+    if any(s.meta.get(k) != v for s in dataset.samples for k, v in contract.items()):
+        raise ValueError("field names, units and conditioning channels must agree across cases")
     seen_ids, seen_groups = {}, {}
     for split in ("train", "val", "test"):
         members = dataset.splits.get(split, [])
@@ -67,6 +76,8 @@ def validate_splits(dataset, *, split_by="geometry"):
                     if key in seen_groups and seen_groups[key] != split:
                         raise ValueError(f"geometry leakage across splits at sample {ident!r}")
                     seen_groups[key] = split
+    if set(seen_ids) != set(ids):
+        raise ValueError("splits must cover every case exactly once")
     return {"split_by": split_by, "sizes": {k: len(dataset.splits[k]) for k in ("train", "val", "test")},
             "geometry_audit": "group IDs when supplied and rounded point-cloud fingerprints"
             if split_by == "geometry" else "case IDs only; no unseen-geometry claim"}

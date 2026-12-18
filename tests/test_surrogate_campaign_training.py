@@ -1,0 +1,90 @@
+"""Real PyTorch integrations: exercise the existing registry, Arena and FieldBench trainers."""
+import numpy as np
+import torch
+
+import pinneapple as pp
+from pinneapple_arena.fieldbench import FieldDataset, FieldSample
+
+
+def _data():
+    samples = []
+    for i in range(5):
+        points = np.stack([np.linspace(0, 1, 12), np.full(12, i / 5), np.zeros(12)], axis=-1)
+        values = (points[:, :1] + points[:, 1:2]).astype(np.float32)
+        samples.append(FieldSample(str(i), points.astype(np.float32), values))
+    return FieldDataset("analytic", samples, {"train": ["0", "1", "2"], "val": ["3"], "test": ["4"]})
+
+
+def test_field_auto_trains_actual_rows_and_explicitly_scores_test():
+    data = _data()
+    result = pp.surrogate.auto(
+        data, architectures=["pointnet", "deeponet"],
+        space={"pointnet": {"dim": [8, 16], "depth": [1], "dropout": [0.0]},
+               "deeponet": {"hidden": [8], "modes": [4], "depth": [1]}},
+        training_space={"lr": [1e-3], "batch_size": [1]}, device="cpu",
+        budget=pp.surrogate.budget(max_trials=3, rungs=(1, 2), reduction_factor=2),
+    )
+    assert result.best is not None, result.describe()
+    assert result.best.epochs == 2
+    assert {t.architecture for t in result.trials if t.status == "completed"} == {"pointnet", "deeponet"}
+    pointnet = [t for t in result.trials if t.architecture == "pointnet" and t.epochs == 1]
+    assert len({t.details[0]["params_m"] for t in pointnet}) == 2
+    assert not result.metadata["test_evaluated"]
+    assert result.evaluate(data)["split"] == "test"
+
+
+def test_explicit_registry_dimensions_and_grid():
+    rep = pp.surrogate.representation("2d", "structured_grid", ("u",))
+    generator = torch.Generator().manual_seed(1)
+    x = torch.randn(1, 2, 8, 8, generator=generator)
+    y = x[:, :1].clone()
+    val = x * 2
+    result = pp.surrogate.auto(
+        rep, [{"x": x, "y": y}], [{"x": val, "y": val[:, :1]}],
+        architectures=["fno2d"], space={"fno2d": {"width": [8, 16]}},
+        model_kwargs={"fno2d": {"in_channels": 2, "out_channels": 1, "modes1": 4, "modes2": 4}},
+        training_space={"lr": [1e-3], "weight_decay": [0.0]},
+        budget=pp.surrogate.budget(max_trials=2, epochs_per_trial=1),
+    )
+    assert result.best_model is not None, result.describe()
+    assert len({t.details[0]["params"] for t in result.trials if t.status == "completed"}) == 2
+
+
+def test_field_gate_rejects_candidate_and_cannot_see_test():
+    seen = []
+
+    def reject(validation, predictions):
+        seen.extend(v.id for v in validation.samples)
+        return False
+
+    result = pp.surrogate.auto(
+        _data(), architectures=["pointnet"], space={"pointnet": {"dim": [8], "depth": [1]}},
+        training_space={}, device="cpu", validation_gate=reject,
+        budget=pp.surrogate.budget(max_trials=1, epochs_per_trial=1),
+    )
+    assert seen == ["3"]
+    assert result.best is None
+    assert "physics gate rejected" in result.trials[0].error
+
+
+def test_field_benchmark_routes_to_same_result():
+    from pinneapple_neural.auto_surrogate import Result
+    result = pp.surrogate.benchmark(_data(), architectures=["pointnet"], seeds=(0,),
+                                    workflow={"epochs": 1, "device": "cpu"}, budget_seconds=60)
+    assert isinstance(result, Result)
+    assert result.metadata["backend"] == "fieldbench"
+    assert not result.metadata["test_evaluated"]
+
+
+def test_arena_problem_uses_shared_campaign():
+    from pinneapple_neural.auto_surrogate import Result
+    problem = pp.arena.get_problem("poisson_2d")
+    result = pp.surrogate.auto(
+        problem, architectures=["vanilla_pinn"],
+        budget=pp.surrogate.budget(max_trials=1, rungs=(1, 2)), seeds=(0,),
+        arena_options={"n_train": 8, "n_bc": 8, "n_col": 8, "grid_n": 4, "physics_aware": True},
+    )
+    assert isinstance(result, Result)
+    assert result.best is not None, result.describe()
+    assert result.best.epochs == 2
+    assert result.best.details[0]["physics_residual"] is not None

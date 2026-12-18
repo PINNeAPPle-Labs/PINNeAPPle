@@ -8,11 +8,11 @@ questions that remain open. It is not a legal opinion.
 
 ## 1. JAX-Fluids — GPL-3.0-only
 
-**How it reaches the process.** Optional git extra `jaxfluids`, pinned to `b9774a1` in `pyproject.toml`; the import
+**How it reaches the process.** Optional separate research install pinned to `b9774a1` in `constraints/jaxfluids-research.txt`; the import
 is inside the backend function, never at module import. When a user calls the backend, the package is imported into
 the same Python process as PINNeAPPle.
 
-**Current control.** Commercial profile: `conditional`; the extra is never installed by a commercial artifact and
+**Current control.** Commercial profile: `conditional`; the solver is never installed by a commercial artifact and
 the release gate refuses an artifact that pulls it. No JAX-Fluids code is copied or vendored.
 
 **Questions for counsel.**

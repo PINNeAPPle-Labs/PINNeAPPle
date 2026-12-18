@@ -69,10 +69,10 @@
       "usage": "optional-dependency",
       "commercial": "conditional",
       "bundled": false,
-      "pinned": {"git": "b9774a1", "url": "https://github.com/tumaer/JAXFLUIDS.git"},
+      "pinned": {"git": "b9774a1", "url": "https://github.com/tumaer/JAXFLUIDS.git", "path": "constraints/jaxfluids-research.txt"},
       "reason": "Reviewed 2026-12-15: GPL-3.0 solver installed from git at commit b9774a1; no upstream source copied or redistributed; imported at call time only; the user installs it separately and combines it under GPL-3.0 terms. Never bundled or installed by a commercial artifact.",
-      "controls": ["pin matches pyproject", "no top-level import", "tests/test_jaxfluids_bridge.py runs with the GPL package absent", "extra blocked from commercial profile"],
-      "isolation": "optional git extra, lazy import inside functions only"
+      "controls": ["pin matches separate research requirement", "no top-level import", "tests/test_jaxfluids_bridge.py runs with the GPL package absent", "extra blocked from commercial profile"],
+      "isolation": "separate research requirement, empty compatibility extra, lazy import inside functions only"
     },
     {
       "id": "asyncua",
@@ -157,17 +157,18 @@
   "controls": {
     "forbidden_top_level_imports": ["gmsh", "jaxfluids", "noether"],
     "guard_checks": [
-      {"path": "pinneapple_neural/architectures/neural_operators/noether_bridge.py", "tokens": ["from ..._licencas import require_research_use", "PINNED_NOETHER_VERSION = \"2026.4.0\"", "require_research_use(f\"Noether model"]},
-      {"path": "pinneapple_neural/trainer/noether_trainer.py", "tokens": ["require_research_use(\"NoetherSurrogateTrainer\")"]},
-      {"path": "pinneapple_neural/_licencas.py", "tokens": ["\"spdx\": \"LicenseRef-ENPL\"", "\"version\": \"2026.4.0\"", "commercial_mode()"]},
+      {"path": "src/pinneapple_neural/architectures/neural_operators/noether_bridge.py", "tokens": ["from ..._licencas import require_research_use", "PINNED_NOETHER_VERSION = \"2026.4.0\"", "require_research_use(f\"Noether model"]},
+      {"path": "src/pinneapple_neural/trainer/noether_trainer.py", "tokens": ["require_research_use(\"NoetherSurrogateTrainer\")"]},
+      {"path": "src/pinneapple_neural/_licencas.py", "tokens": ["\"spdx\": \"LicenseRef-ENPL\"", "\"version\": \"2026.4.0\"", "commercial_mode()"]},
       {"path": "pinneapple_catalog/resources.py", "tokens": ["require_research_use(res.name, res.license_notice())", "def require_allowed"]}
     ],
     "pin_checks": [
-      {"path": "pyproject.toml", "tokens": ["jaxfluids @ git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1", "emmiai-noether>=2026.4.0,<2026.5"]}
+      {"path": "pyproject.toml", "tokens": ["jaxfluids = []", "emmiai-noether>=2026.4.0,<2026.5"]},
+      {"path": "constraints/jaxfluids-research.txt", "tokens": ["jaxfluids @ git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1"]}
     ],
     "required_files": [
       "LICENSE", "NOTICE", "docs/licensing.md", "docs/compliance/POLICY.md",
-      "tests/test_noether_research_only.py", "tests/test_noether_pin.py", "tests/test_jaxfluids_bridge.py"
+      "tests/test_noether_research_only.py", "tests/test_noether_pin.py", "tests/test_jaxfluids_bridge.py", "constraints/jaxfluids-research.txt"
     ],
     "commercial_env_probe": true
   }

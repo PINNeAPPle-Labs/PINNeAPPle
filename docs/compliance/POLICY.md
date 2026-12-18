@@ -72,7 +72,7 @@ The automated profile (`scripts/compliance/commercial_profile.py --check`) verif
   the bindings load `libgmsh` in-process, so no commercial artifact may install it; commercial deployments use the
   out-of-process CLI adapter (`PINNEAPPLE_GMSH_BACKEND=cli`) with a separately installed executable
   ([ADR-0001](../adr/ADR-0001-gmsh-license-boundary.md));
-* **JAX-Fluids (GPL-3.0-only)**: optional git extra pinned to `b9774a1`, lazy import, no code copied, never
+* **JAX-Fluids (GPL-3.0-only)**: optional separate research install pinned to `b9774a1` in `constraints/jaxfluids-research.txt`, lazy import, no code copied, never
   bundled;
 * **extras**: every optional extra is classified commercial-ready, conditional, review (a dependency whose licence
   was never observed) or blocked (pulls Noether, JAX-Fluids or a non-commercial component). Only

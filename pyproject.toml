@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pinneapple"
-version = "1.0.2"
+version = "1.1.0"
 description = "PINNeAPPle: Physics-Informed Neural Networks platform — PDE problem design, PINN/operator/GNN models, UQ, digital twins, meta-learning, active learning, validation, and REST serving."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -248,14 +248,10 @@ jax_cfd = [
   "jax-cfd>=0.2.0",
 ]
 
-# JAX-Fluids, the differentiable compressible solver (pinneapple_simulation.external_solvers.jaxfluids).
-# It is NOT on PyPI -- `pip install jaxfluids` resolves nothing -- so this extra points at the git repository, and it
-# is GPL-3.0: the bridge calls it as an optional install and never copies, vendors or redistributes it. Pinned to the
-# version and the commit the reader, the case schema and `_feed_forward` were measured against (0.2.1, b9774a1);
-# tests/test_jaxfluids_bridge.py is the re-check point, not a free upgrade.
-jaxfluids = [
-  "jaxfluids @ git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1",
-]
+# JAX-Fluids is not distributed on PyPI. Keep the extra name as a compatibility
+# marker; the solver is a separately installed, research-only pinned dependency.
+# See constraints/jaxfluids-research.txt and docs/guides/jaxfluids.md.
+jaxfluids = []
 
 # FEniCS / DOLFINx (axisymmetric FEM, rotary couplings, etc.)
 fenics = [
@@ -538,10 +534,6 @@ Changelog = "https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/CHANGELOG.m
 # Removed rather than shipping a broken command; re-add once
 # pinneapple_pdb/cli.py with a real main() exists.
 
-[tool.hatch.metadata]
-# The direct JAX-Fluids reference is an existing optional research extra.
-allow-direct-references = true
-
 [tool.hatch.build.targets.wheel]
 packages = [
   # ── core ──────────────────────────────────────────────────────────────────
@@ -671,6 +663,7 @@ include = [
   "NOTICE",
   "README.md",
   "CHANGELOG.md",
+  "constraints/jaxfluids-research.txt",
 ]
 exclude = [
   "**/__pycache__",

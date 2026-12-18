@@ -28,7 +28,7 @@ sys.path.insert(0, ROOT)
 def _load_methods():
     """src/pinneapple_catalog/methods.py on its own: the package __init__ pulls in torch, the catalog needs nothing."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("_catalog_methods", os.path.join(ROOT, "pinneapple_catalog", "methods.py"))
+    spec = importlib.util.spec_from_file_location("_catalog_methods", os.path.join(ROOT, "src", "pinneapple_catalog", "methods.py"))
     mod = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = mod                       # dataclasses resolve the module by name
     spec.loader.exec_module(mod)
@@ -133,7 +133,7 @@ def scan() -> dict:
     return payload
 
 
-STATUS_PATH = os.path.join(ROOT, "pinneapple_catalog", "method_status.json")
+STATUS_PATH = os.path.join(ROOT, "src", "pinneapple_catalog", "method_status.json")
 
 
 def write_status(payload: dict | None = None) -> str:
@@ -339,5 +339,5 @@ if __name__ == "__main__" and "--check-public" in sys.argv:
     with open(PUBLIC_PAGE) as _f:
         if _f.read() != render_public_page():
             sys.exit("docs/validation_status.md is out of date: run python scripts/build_method_status.py --public --markdown")
-    with open(os.path.join(ROOT, "pinneapple_catalog", "method_status.json")) as _f:
+    with open(os.path.join(ROOT, "src", "pinneapple_catalog", "method_status.json")) as _f:
         print("validation status page in sync with the scan of", json.load(_f)["generated_on"])

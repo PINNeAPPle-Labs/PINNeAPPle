@@ -215,6 +215,7 @@ def test_availability_answers_instead_of_raising():
 def test_the_install_hint_names_the_git_url_because_there_is_no_wheel():
     """``jaxfluids`` is not on PyPI, so an install hint that says ``pip install jaxfluids`` sends a user nowhere."""
     assert jaxfluids.GIT_URL == "git+https://github.com/tumaer/JAXFLUIDS.git"
+    assert f"{jaxfluids.GIT_URL}@{jaxfluids.PINNED_COMMIT}" in jaxfluids.INSTALL_HINT
     assert "pip install jaxfluids" not in jaxfluids.INSTALL_HINT
     assert jaxfluids.LICENCE == "GPL-3.0"
 

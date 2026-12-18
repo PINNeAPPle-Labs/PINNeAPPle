@@ -1,2 +1,0 @@
-- Add the public `pp.lpm` training API for registered design spaces and native LPM datasets: discover, generate, fit, compare, load and predict with the existing evidence card.
-- Train the independent SMART-inspired `geotokens` backbone and optional NVIDIA PhysicsNeMo DoMINO/GeoTransolver surface operators through the native LPM fitting, ensemble and OOD pipeline. Unsupported dependencies and query layouts are refused explicitly; this is not production validation.

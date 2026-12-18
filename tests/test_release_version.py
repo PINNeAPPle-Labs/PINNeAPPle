@@ -75,3 +75,15 @@ def test_a_clean_archive_pair_is_accepted(tmp_path):
     with zipfile.ZipFile(tmp_path / "pinneapple-1.0.2-py3-none-any.whl", "w") as z:
         z.writestr("pinneapple/__init__.py", "")
     assert [p for p in dist.check_contents(str(tmp_path), ["pinneapple"]) if "virtual environment" in p] == []
+
+def test_pypi_metadata_rejects_direct_dependencies_in_optional_extras(tmp_path):
+    manifest = tmp_path / "pyproject.toml"
+    manifest.write_text(
+        '[project]\nname = "example"\ndependencies = ["numpy>=1"]\n'
+        '[project.optional-dependencies]\nresearch = ["solver @ git+https://example.org/repo.git@abcdef"]\n',
+        encoding="utf-8",
+    )
+    assert crv.check_pypi_dependencies(manifest) == [
+        "PyPI does not accept direct URL dependency in research: solver @ git+https://example.org/repo.git@abcdef"
+    ]
+    assert crv.check_pypi_dependencies(ROOT / "pyproject.toml") == []

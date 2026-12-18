@@ -278,15 +278,15 @@ what the dependency is, why it is acceptable next to an Apache-2.0 package, and 
   the LGPL asks for. A user who does install it inherits LGPL-3.0+ for that component, and for nothing else. The
   alternative was to vendor an OPC UA implementation, which would have put LGPL-derived code inside an Apache-2.0
   package — worse for everyone.
-- `jaxfluids` — the JAX-Fluids compressible solver (GPL-3.0-only), in the `jaxfluids` extra, and **not on PyPI**: the
-  extra installs it from `git+https://github.com/tumaer/JAXFLUIDS.git` at commit `b9774a1` (the commit the bridge was
+- `jaxfluids` — the JAX-Fluids compressible solver (GPL-3.0-only), **not on PyPI**: separately installed in a research environment from
+  `constraints/jaxfluids-research.txt` at commit `b9774a1` (the commit the bridge was
   measured against; the pin is checked by the compliance gate). **Re-checked on 2026-12-15:** the bridge imports the
   `jaxfluids` Python package inside the function that runs a case — never at module import — so it runs in the same
   interpreter as the caller, not as a separate executable. What keeps the distribution clean is that no JAX-Fluids
   source is copied, ported, paraphrased or vendored here and none of it is redistributed in a wheel: the user installs
   it separately from its own git repository, and by doing so combines it with their copy of PINNeAPPle under GPL-3.0
-  terms for that component. No commercial release artifact may install or bundle the `jaxfluids` extra — the
-  commercial profile blocks it. The reference the Sod measurement is judged against is this repository's own exact
+  terms for that component. No commercial release artifact may install or bundle JAX-Fluids — the
+  commercial profile still restricts the empty `jaxfluids` compatibility extra and the external solver. The reference the Sod measurement is judged against is this repository's own exact
   Riemann solution, written here and tested with the GPL package absent, so the acceptance test does not need it. A
   user who does not install it never touches it. The alternative — a differentiable compressible solver written from
   scratch — was a research project, not an adapter.

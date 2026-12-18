@@ -21,7 +21,7 @@ def test_public_page_is_in_sync_with_method_status_json():
 
 def test_public_page_counts_every_catalog_item():
     from pinneapple_catalog.methods import list_methods
-    with open(os.path.join(ROOT, "pinneapple_catalog", "method_status.json")) as f:
+    with open(os.path.join(ROOT, "src", "pinneapple_catalog", "method_status.json")) as f:
         status = json.load(f)["methods"]
     page = _script().render_public_page()
     n_validated = sum(1 for m in list_methods() if status.get(m.id, {}).get("status") == "validated")

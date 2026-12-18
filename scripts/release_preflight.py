@@ -67,7 +67,7 @@ def versions() -> dict[str, str]:
     """The version each file claims, under the names a reader recognises."""
     pyproject = _text("pyproject.toml")
     citation = _text("CITATION.cff")
-    init = _text("pinneapple", "__init__.py")
+    init = _text("src", "pinneapple", "__init__.py")
     found = {}
     for name, pattern, text in (
             ("pyproject.toml", r'^version\s*=\s*"([^"]+)"', pyproject),

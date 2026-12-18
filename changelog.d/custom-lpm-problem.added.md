@@ -1,1 +1,0 @@
-Add `pp.lpm.problem` and `pp.lpm.case` for custom, unit-aware 2-D/3-D design spaces. Train from imported cases or a user-supplied simulator, persist the problem contract with native datasets, refit without simulator code, and predict on explicit queries. Geometry-group validation and checksum verification protect data reuse; absent physical checks are reported as not run.

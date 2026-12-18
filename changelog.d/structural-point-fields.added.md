@@ -1,1 +1,1 @@
-Add an experimental static structural facade, an independent PTv3-inspired per-node regressor, geometry-disjoint field benchmarks and linear-tetrahedral physics checks. No pretrained weights or external data are included.
+Integrate a native PTv3-inspired static point-field model with the shared registry, FieldDataset, surrogate training/checkpoints, CAE/CalculiX adapters and VeriPhysics checks, without a separate structural namespace or restricted weights.

@@ -100,3 +100,19 @@ Skips are the declared optional backends: `onnx` export extra, `physicsnemo` twi
 - The full repository suite; this is the surrogate/structural/benchmark surface.
 - GPU, Linux and Windows runs, and a clean install of the artifacts.
 - No benchmark accuracy or competition claim: these are regressions.
+
+## Rebased onto main, and run again
+
+Rebased `feat/adaptive-surrogate-campaign-and-check-evidence` onto main `134fdd5c6` (three commits, no conflicts), then
+added one lint-only commit: `ruff` reported `I001` import ordering in `pinneapple_arena/fieldbench/tuning.py` and
+`pinneapple_neural/auto_surrogate.py`, which made the repository's pre-push gate fail. Branch head is now
+`bf13d36fd`.
+
+Same command, same environment:
+
+```
+173 passed, 5 skipped in 17.99s
+```
+
+Zero failures — the `lpm_shift_wing` failure above is gone, which confirms it came from the branch's stale base and not
+from anything the PR does. The five skips are still the declared optional backends.

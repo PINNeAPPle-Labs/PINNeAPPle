@@ -83,6 +83,7 @@ class Budget:
     lr: float = 1e-2
     rungs: tuple[int, ...] = ()
     reduction_factor: int = 3
+    sampler: str = "grid"
 
     def __post_init__(self) -> None:
         if type(self.max_trials) is not int or self.max_trials < 1:
@@ -95,6 +96,8 @@ class Budget:
             raise ValueError("lr must be finite and positive")
         if type(self.reduction_factor) is not int or self.reduction_factor < 2:
             raise ValueError("reduction_factor must be at least 2")
+        if self.sampler not in ("grid", "random", "tpe"):
+            raise ValueError("sampler must be grid, random or tpe")
         if self.rungs and (any(type(x) is not int or x < 1 for x in self.rungs)
                            or tuple(sorted(set(self.rungs))) != tuple(self.rungs)):
             raise ValueError("rungs must be strictly increasing positive epoch budgets")
@@ -142,20 +145,26 @@ class Result:
     best_model: Any = field(default=None, repr=False, compare=False)
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def evaluate(self, data, **kwargs):
-        """Explicit evaluation of the frozen winner (never invoked by search)."""
+    def evaluate(self, data, *, report_path=None, **kwargs):
+        """Explicit evaluation of the frozen winner; optionally attach to its trial report."""
         if self.best_model is None:
             raise ValueError("no completed model to evaluate")
         if self.metadata.get("backend") == "fieldbench":
             from pinneapple_arena.fieldbench.tuning import evaluate_fields
 
-            return evaluate_fields(self, data, **kwargs)
-        if self.metadata.get("backend") == "arena":
-            raise ValueError("Arena winner: evaluate on an independent reference grid with Arena.evaluate_model")
-        return self.best_model.evaluate(data, **kwargs)
+            evaluation = evaluate_fields(self, data, **kwargs)
+        elif self.metadata.get("backend") == "arena":
+            from pinneapple_arena.nas import evaluate_campaign_winner
 
-    def save_report(self, path):
-        """Persist trial settings, seeds, scores and failures, not model weights."""
+            evaluation = evaluate_campaign_winner(self, data, **kwargs)
+        else:
+            evaluation = self.best_model.evaluate(data, **kwargs)
+        if report_path is not None:
+            self.save_report(report_path, evaluation=evaluation)
+        return evaluation
+
+    def save_report(self, path, *, evaluation=None):
+        """Persist trial settings, seeds, scores, failures and optional explicit evaluation."""
         target = Path(path)
         payload = {
             "best": asdict(self.best) if self.best else None,
@@ -164,6 +173,9 @@ class Result:
             "stopped_by": self.stopped_by, "seconds": self.seconds,
             "metadata": self.metadata, "claim": self.claim,
         }
+
+        if evaluation is not None:
+            payload["frozen_winner_evaluation"] = evaluation
 
         def safe(value):
             if isinstance(value, float) and not math.isfinite(value):
@@ -238,6 +250,9 @@ def _grid(options):
         choices = [options[k] for k in keys]
         if any(isinstance(v, (str, bytes)) or not isinstance(v, Sequence) or not v for v in choices):
             raise ValueError("each grid parameter needs a nonempty sequence of choices")
+        if any(isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], str)
+               and v[0] in ("float", "int", "categorical") for v in choices):
+            raise ValueError("ParamSpec ranges require sampler='random' or sampler='tpe'")
         # Bound materialization: a typo must not allocate billions of configurations.
         if math.prod(len(v) for v in choices) > 100_000:
             raise ValueError("grid exceeds 100,000 combinations; narrow the ranges")
@@ -272,6 +287,25 @@ def _candidates(names, spaces, training_space, *, seed, defaults):
         queue = remaining
 
 
+def _proposal_source(names, spaces, training_space, *, seed, defaults, budget, force_adaptive=False):
+    """One proposal selection path for all campaign adapters."""
+    if budget.sampler == "grid" and not force_adaptive:
+        return _candidates(names, spaces, training_space, seed=seed, defaults=defaults)
+    from pinneapple_neural._campaign_sampling import AdaptiveCandidates
+
+    sampler = "random" if budget.sampler == "grid" else budget.sampler
+    return AdaptiveCandidates(names, spaces, training_space, seed=seed, defaults=defaults,
+                              sampler=sampler, requested=budget.sampler)
+
+
+class CandidateRejected(ValueError):
+    """A measured candidate rejected by a gate; keep the evidence in Trial.details."""
+
+    def __init__(self, message, details):
+        super().__init__(message)
+        self.details = dict(details)
+
+
 def _campaign(candidates, evaluate, *, budget, seeds, rejected, metadata=None):
     """One scheduling policy for registry and FieldBench trainers.
 
@@ -283,21 +317,46 @@ def _campaign(candidates, evaluate, *, budget, seeds, rejected, metadata=None):
     if not seeds or len(set(seeds)) != len(seeds) or any(type(s) is not int or s < 0 for s in seeds):
         raise ValueError("seeds must be distinct nonnegative integers")
     started = time.perf_counter()
-    entries = list(itertools.islice(candidates, budget.max_trials + 1))
-    stopped = "trials" if len(entries) > budget.max_trials else "exhausted"
-    active = list(enumerate(entries[:budget.max_trials]))
+    source = iter(candidates)
+    observer = getattr(candidates, "observe", None)
+    stopped = "exhausted"
+    active = []
     trials = []
     best = best_model = None
 
     def remaining():
         return None if budget.max_seconds is None else budget.max_seconds - (time.perf_counter() - started)
 
-    for epochs in budget.stages:
-        stage = []
-        stage_best = stage_model = None
-        for config_id, (name, settings, training) in active:
+    def initial():
+        nonlocal stopped
+        for config_id in range(budget.max_trials):
             if remaining() is not None and remaining() <= 0:
                 stopped = "seconds"
+                return
+            try:
+                item = next(source)
+            except StopIteration:
+                return
+            entry = (config_id, item)
+            active.append(entry)
+            yield entry
+        if stopped != "seconds":
+            stopped = "trials"
+
+    for stage_index, epochs in enumerate(budget.stages):
+        stage = []
+        stage_best = stage_model = None
+        entries = initial() if stage_index == 0 else active
+        for config_id, (name, settings, training) in entries:
+            if remaining() is not None and remaining() <= 0:
+                stopped = "seconds"
+                if stage_index == 0:
+                    trial = Trial(name, dict(settings), math.inf, 0., training=dict(training),
+                                  config_id=config_id, epochs=epochs, seeds=seeds, status="incomplete",
+                                  error="time budget after proposal")
+                    trials.append(trial)
+                    if observer is not None:
+                        observer(trial)
                 break
             t0 = time.perf_counter()
             scores, details, history = [], [], ()
@@ -320,6 +379,10 @@ def _campaign(candidates, evaluate, *, budget, seeds, rejected, metadata=None):
                         break
                     if representative is None:
                         representative, history = model, tuple(hist)
+                except CandidateRejected as exc:
+                    details.append(exc.details)
+                    status, error = "rejected", str(exc)
+                    break
                 except Exception as exc:  # individual failed trials must not kill the campaign
                     status, error = "failed", f"{type(exc).__name__}: {exc}"
                     break
@@ -329,6 +392,8 @@ def _campaign(candidates, evaluate, *, budget, seeds, rejected, metadata=None):
                           time.perf_counter() - t0, history, dict(training), config_id, epochs,
                           seeds, tuple(scores), status, error, tuple(details))
             trials.append(trial)
+            if stage_index == 0 and observer is not None:
+                observer(trial)
             if status == "completed":
                 stage.append(trial)
                 if stage_best is None or trial.score < stage_best.score:
@@ -343,9 +408,12 @@ def _campaign(candidates, evaluate, *, budget, seeds, rejected, metadata=None):
         keep = max(1, math.ceil(len(ranked) / budget.reduction_factor))
         promoted = {t.config_id for t in ranked[:keep]}
         active = [x for x in active if x[0] in promoted]
+    sampler_meta = (candidates.report() if hasattr(candidates, "report")
+                    else {"sampler_requested": budget.sampler, "sampler_used": "grid", "sampler_fallback": False})
     return Result(best=best, trials=tuple(trials), screened_out=rejected, budget=budget,
                   stopped_by=stopped, seconds=time.perf_counter() - started, best_model=best_model,
-                  metadata={**(metadata or {}), "strategy": "successive_halving" if len(budget.stages) > 1 else "grid",
+                  metadata={**(metadata or {}), **sampler_meta,
+                            "strategy": "successive_halving" if len(budget.stages) > 1 else sampler_meta["sampler_used"],
                             "seeds": list(seeds), "epochs": list(budget.stages),
                             "selection": "mean validation score at highest completed rung"})
 
@@ -370,6 +438,7 @@ def search(
     The validation set alone determines promotion and selection.
     """
     import torch
+
     from pinneapple_neural.architectures.instantiate import instantiate
     from pinneapple_neural.architectures.registry import ModelRegistry
     from pinneapple_neural.surrogate_interface import Surrogate, synthetic
@@ -416,8 +485,8 @@ def search(
                 "budget_hit": bool(history and len(history) < epochs)}
         return score, surrogate, history, info
 
-    candidates = _candidates(kept, space, training_space, seed=seed,
-                             defaults=lambda name: ({},) if name in explicit else space.get(_input_kind(name), ({},)))
+    candidates = _proposal_source(kept, space, training_space, seed=seed, budget=budget,
+                                  defaults=lambda name: ({},) if name in explicit else space.get(_input_kind(name), ({},)))
     return _campaign(candidates, evaluate, budget=budget, seeds=(seed,) if seeds is None else seeds,
                      rejected=rejected, metadata={"metric": "validation_loss", "explicit_dimensions": sorted(explicit)})
 

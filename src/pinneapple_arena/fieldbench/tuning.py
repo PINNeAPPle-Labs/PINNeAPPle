@@ -6,7 +6,7 @@ import math
 import numpy as np
 
 from pinneapple_data.geometry_identity import GeometryIdentity
-from pinneapple_neural.auto_surrogate import Budget, _campaign, _candidates
+from pinneapple_neural.auto_surrogate import Budget, CandidateRejected, _campaign, _proposal_source
 
 # Small first row = existing default, then architecture-conditional grids.
 FIELD_SPACE = {
@@ -116,11 +116,51 @@ def field_metrics(predictions, truths, scale):
             "relative_l2": mean_relative_l2(predictions, truths)}
 
 
+def _required_checks(required):
+    if isinstance(required, str):
+        raise TypeError("required_checks must be a sequence of check names")
+    required = tuple(required)
+    if (any(not isinstance(name, str) or not name for name in required)
+            or len(set(required)) != len(required)):
+        raise ValueError("required check names must be nonempty and distinct")
+    return required
+
+
+def _gate_evidence(value, required=()):
+    """Convert the existing CheckReport into a strict gate decision.
+
+    Legacy boolean hooks remain supported but cannot attest named checks.
+    CheckReport.status alone is insufficient: a report containing PASS and
+    NOT_RUN can have aggregate PASS. Require all supplied checks to pass,
+    finite measured values, unique names and all explicitly required checks.
+    """
+    from pinneapple_veriphysics.check_record import CheckReport
+    from pinneapple_veriphysics.findings import PASS
+
+    if type(value) is bool:
+        passed = value and not required
+        return {"passed": passed, "kind": "boolean_hook",
+                "qualification": "NOT_ASSESSED", "required": list(required),
+                "missing": list(required)}
+    if not isinstance(value, CheckReport):
+        raise TypeError("gate must return bool or VeriPhysics CheckReport")
+    names = [record.name for record in value.results]
+    missing = sorted(set(required) - set(names))
+    invalid = [record.name for record in value.results
+               if record.status != PASS or record.value is None or not math.isfinite(record.value)
+               or (record.threshold is not None and not math.isfinite(record.threshold))]
+    passed = bool(names and len(set(names)) == len(names) and not missing and not invalid)
+    return {"passed": passed, "kind": "CheckReport", "required": list(required),
+            "missing": missing, "invalid": invalid, "duplicate_names": len(set(names)) != len(names),
+            "report": value.to_dict(), "qualification": "NOT_ASSESSED"}
+
+
 def search_fields(source, *, budget=None, architectures=None, space=None, training_space=None,
                   seed=0, seeds=None, device=None, metric="normalized_rmse", split_by="geometry",
-                  scale="small", validation_gate=None):
+                  scale="small", validation_gate=None, required_checks=()):
     """Use the existing Arena model rows, trainer and metrics; never train on test."""
     import torch
+
     from .experiment import _dataset_of
     from .library import resolve
     from .protocol import FieldDataset
@@ -128,6 +168,9 @@ def search_fields(source, *, budget=None, architectures=None, space=None, traini
 
     if metric not in ("normalized_rmse", "relative_l2"):
         raise ValueError("metric must be normalized_rmse or relative_l2")
+    required_checks = _required_checks(required_checks)
+    if required_checks and validation_gate is None:
+        raise ValueError("required_checks need a validation_gate returning CheckReport")
     budget = budget or Budget(max_trials=24, lr=1e-3, rungs=(10, 40, 100))
     original, manifest = _dataset_of(source)
     audit = validate_splits(original, split_by=split_by)
@@ -178,32 +221,41 @@ def search_fields(source, *, budget=None, architectures=None, space=None, traini
                                  seed=run_seed, budget_seconds=remaining, device=device, **config, **flags)
         preds = predict_field_model(model, data, va, device=hist["device"], batch_size=1, **flags)
         scores = field_metrics(preds, truths, target_scale)
-        if validation_gate is not None and validation_gate(validation, preds) is not True:
-            raise ValueError("validation physics gate rejected the candidate")
-        model.to("cpu")
         info = {**scores, **flags, "source": sources[name], "params_m": hist["params_m"],
                 "epochs_run": hist["epochs_run"], "budget_hit": hist["budget_hit"],
                 "latency_ms": hist["latency_ms"], "train_seconds": hist["train_seconds"]}
+        if validation_gate is not None:
+            evidence = _gate_evidence(validation_gate(validation, preds), required_checks)
+            info["validation_gate"] = evidence
+            if not evidence["passed"]:
+                raise CandidateRejected("validation physics gate rejected the candidate", info)
+        model.to("cpu")
         return scores[metric], model, hist["history"]["val"], info
 
-    return _campaign(_candidates(names, spaces, training_space, seed=seed, defaults=lambda _: ({},)),
+    return _campaign(_proposal_source(names, spaces, training_space, seed=seed,
+                                      defaults=lambda _: ({},), budget=budget),
                      evaluate, budget=budget, seeds=(seed,) if seeds is None else seeds, rejected={},
                      metadata={"backend": "fieldbench", "dataset": manifest, "split_audit": audit, "metric": metric,
                                "split_ids": {k: list(original.splits[k]) for k in ("train", "val", "test")},
                                "baseline_train_mean": baseline, "training_channel_scale": target_scale.tolist(),
-                               "physics_gate_requested": validation_gate is not None,
+                               "physics_gate_requested": validation_gate is not None, "required_validation_checks": list(required_checks),
+                               "qualification": "NOT_ASSESSED",
                                "test_evaluated": False, "build_args": build_args})
 
 
-def evaluate_fields(result, source, *, device="cpu"):
+def evaluate_fields(result, source, *, device="cpu", verification_gate=None, required_checks=()):
     """Score the first declared seed of the frozen winning configuration on test.
 
     Repeat calls are useful for reproducibility; do not feed the scores back
     into search. The selection statistic remains the validation seed mean.
     """
     from .experiment import _dataset_of
+    from .protocol import FieldDataset
     from .trainer import predict_field_model
 
+    required_checks = _required_checks(required_checks)
+    if required_checks and verification_gate is None:
+        raise ValueError("required_checks need a verification_gate returning CheckReport")
     data, manifest = _dataset_of(source)
     validate_splits(data, split_by=result.metadata["split_audit"]["split_by"])
     if any(list(data.splits[k]) != ids for k, ids in result.metadata["split_ids"].items()):
@@ -216,6 +268,18 @@ def evaluate_fields(result, source, *, device="cpu"):
     predictions = predict_field_model(result.best_model, data, ids, device=device, batch_size=1, **flags)
     scale = np.asarray(result.metadata["training_channel_scale"])
     metrics = field_metrics(predictions, [data[i].target() for i in ids], scale)
-    return {**metrics, "split": "test", "architecture": result.best.architecture,
-            "seed": result.best.seeds[0], "n_cases": len(ids),
-            "selection_metric": result.metadata["metric"]}
+    evaluation = {**metrics, "split": "test", "architecture": result.best.architecture,
+                  "seed": result.best.seeds[0], "n_cases": len(ids), "qualification": "NOT_ASSESSED",
+                  "verification_status": "NOT_ASSESSED", "selection_metric": result.metadata["metric"]}
+    if verification_gate is not None:
+        test = FieldDataset(data.name + "/test", [data[i] for i in ids], {"test": list(ids)},
+                            normalized=data.normalized)
+        evidence = _gate_evidence(verification_gate(test, predictions), required_checks)
+        evaluation["verification_gate"] = evidence
+        # A boolean cannot establish physical evidence. A complete CheckReport
+        # may establish that the requested checks passed, NOT industrial qualification.
+        evaluation["verification_status"] = (
+            "REJECTED" if not evidence["passed"]
+            else "CHECKS_PASSED" if evidence["kind"] == "CheckReport"
+            else "NOT_ASSESSED")
+    return evaluation

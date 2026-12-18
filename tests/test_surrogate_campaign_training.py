@@ -1,5 +1,6 @@
 """Real PyTorch integrations: exercise the existing registry, Arena and FieldBench trainers."""
 import numpy as np
+import pytest
 import torch
 
 import pinneapple as pp
@@ -76,7 +77,7 @@ def test_field_benchmark_routes_to_same_result():
     assert not result.metadata["test_evaluated"]
 
 
-def test_arena_problem_uses_shared_campaign():
+def test_arena_problem_uses_shared_campaign(tmp_path):
     from pinneapple_neural.auto_surrogate import Result
     problem = pp.arena.get_problem("poisson_2d")
     result = pp.surrogate.auto(
@@ -88,6 +89,20 @@ def test_arena_problem_uses_shared_campaign():
     assert result.best is not None, result.describe()
     assert result.best.epochs == 2
     assert result.best.details[0]["physics_residual"] is not None
+    points = np.array([[0.17, 0.23], [0.41, 0.76], [0.39, 0.81]])
+    ref = problem.analytical(points[:, 0], points[:, 1])["u"]
+    report_path = tmp_path / "arena_frozen.json"
+    assessed = result.evaluate({"points": points, "reference": ref, "field_names": ["u"],
+                                "reference_origin": "analytic Poisson fixture"},
+                               report_path=report_path)
+    assert assessed["split"] == "caller_reference"
+    assert np.isfinite(assessed["accuracy"])
+    assert assessed["qualification"] == "NOT_ASSESSED"
+    assert report_path.is_file()
+    _, _, _, _, selection_points, selection_values, fields = problem.supervised_data(8, 8, 4)
+    with pytest.raises(ValueError, match="repeats"):
+        result.evaluate({"points": selection_points[::-1], "reference": selection_values[::-1],
+                         "field_names": fields})
 
 
 def test_serialized_structural_row_participates_in_campaign():
@@ -104,3 +119,38 @@ def test_serialized_structural_row_participates_in_campaign():
     assert len(successful) == 2
     assert len({row.details[0]["params_m"] for row in successful}) == 2
     assert result.evaluate(data)["split"] == "test"
+
+
+def test_adaptive_field_search_with_measured_gate_and_frozen_test():
+    from pinneapple_veriphysics.check_record import CheckReport, CheckResult
+
+    validation_ids = []
+    test_ids = []
+
+    def finite_gate(dataset, predictions, seen):
+        seen.extend(s.id for s in dataset.samples)
+        # A measured software-test fixture, not a PDE or engineering qualification.
+        nonfinite = sum(int((~np.isfinite(p)).sum()) for p in predictions)
+        return CheckReport.of("finite-output fixture", [
+            CheckResult("finite_output", "pass" if nonfinite == 0 else "fail",
+                        float(nonfinite), 0.0)])
+
+    data = _data()
+    result = pp.surrogate.auto(
+        data, architectures=["pointnet"],
+        space={"pointnet": {"dim": [8, 16], "depth": [1]}},
+        training_space={"lr": ("float", (1e-4, 1e-3, "log"))},
+        budget=pp.surrogate.budget(max_trials=2, epochs_per_trial=1, sampler="random"),
+        validation_gate=lambda d, p: finite_gate(d, p, validation_ids),
+        required_checks=("finite_output",), device="cpu",
+    )
+    assert result.best is not None, result.describe()
+    assert set(validation_ids) == {"3"}
+    assert result.metadata["qualification"] == "NOT_ASSESSED"
+    assert result.best.details[0]["validation_gate"]["passed"]
+    evaluated = result.evaluate(
+        data, verification_gate=lambda d, p: finite_gate(d, p, test_ids),
+        required_checks=("finite_output",))
+    assert test_ids == ["4"]
+    assert evaluated["verification_status"] == "CHECKS_PASSED"
+    assert evaluated["qualification"] == "NOT_ASSESSED"

@@ -70,7 +70,11 @@ def _suggest_random(rng: random.Random, name: str, spec: ParamSpec):
             return math.exp(rng.uniform(math.log(lo), math.log(hi)))
         return rng.uniform(lo, hi)
     if kind == "int":
-        return rng.randint(int(args[0]), int(args[1]))
+        lo, hi = int(args[0]), int(args[1])
+        if len(args) > 2 and args[2] == "log":
+            import math
+            return max(lo, min(hi, round(math.exp(rng.uniform(math.log(lo), math.log(hi))))))
+        return rng.randint(lo, hi)
     if kind == "categorical":
         choices = args[0] if len(args) == 1 else list(args)
         return rng.choice(list(choices))

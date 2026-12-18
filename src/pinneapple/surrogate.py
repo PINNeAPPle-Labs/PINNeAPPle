@@ -226,7 +226,7 @@ def probe(name):
 def auto(representation, train=None, validate=None, *, budget=None, architectures=None, seed=0,
          seeds=None, space=None, training_space=None, model_kwargs=None, loss_fn=None,
          device=None, metric="normalized_rmse", split_by="geometry", scale="small",
-         validation_gate=None, arena_options=None):
+         validation_gate=None, required_checks=(), arena_options=None):
     """One search entry point for registry batches, Arena field datasets and Arena PDE problems.
 
     Field datasets use the existing FieldBench trainer and metrics, and share
@@ -243,13 +243,14 @@ def auto(representation, train=None, validate=None, *, budget=None, architecture
 
             return search_fields(representation, budget=budget, architectures=architectures, space=space,
                                  training_space=training_space, seed=seed, seeds=seeds, device=device,
-                                 metric=metric, split_by=split_by, scale=scale, validation_gate=validation_gate)
+                                 metric=metric, split_by=split_by, scale=scale, validation_gate=validation_gate,
+                                 required_checks=required_checks)
 
         from pinneapple_arena.problems import ArenaProblem
         if isinstance(representation, ArenaProblem):
             from pinneapple_arena.nas import search_campaign
 
-            if any(x is not None for x in (space, model_kwargs, loss_fn, validation_gate)):
+            if required_checks or any(x is not None for x in (space, model_kwargs, loss_fn, validation_gate)):
                 raise ValueError("ArenaProblem uses arena_options.search_space and training_space")
             return search_campaign(representation, budget=budget, architectures=architectures,
                                    seed=seed, seeds=seeds, training_space=training_space,
@@ -258,7 +259,7 @@ def auto(representation, train=None, validate=None, *, budget=None, architecture
 
     if train is None or validate is None:
         raise ValueError("registry search requires both train and validate")
-    if device is not None or validation_gate is not None or arena_options is not None:
+    if required_checks or device is not None or validation_gate is not None or arena_options is not None:
         raise ValueError("registry search uses caller-prepared batches, loss_fn and model_kwargs")
     from pinneapple_neural.auto_surrogate import search
 
@@ -274,11 +275,11 @@ def screen(representation, architectures=None):
     return _screen(representation, architectures)
 
 
-def budget(max_trials=8, max_seconds=None, epochs_per_trial=2, lr=1e-2, *, rungs=(), reduction_factor=3):
+def budget(max_trials=8, max_seconds=None, epochs_per_trial=2, lr=1e-2, *, rungs=(), reduction_factor=3, sampler="grid"):
     """What a search is allowed to spend; whichever limit binds is reported in the result."""
     from pinneapple_neural.auto_surrogate import Budget
 
     return Budget(
         max_trials=max_trials, max_seconds=max_seconds, epochs_per_trial=epochs_per_trial, lr=lr,
-        rungs=tuple(rungs), reduction_factor=reduction_factor,
+        rungs=tuple(rungs), reduction_factor=reduction_factor, sampler=sampler,
     )

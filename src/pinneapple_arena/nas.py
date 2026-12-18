@@ -67,7 +67,7 @@ from pinneapple_neural.trainer.adaptive_sweep import (
 
 from .config import ModelConfig, NetworkConfig, TrainingConfig
 from .problems import ArenaProblem
-from .trainer import evaluate_model, train_pinn
+from .trainer import TrainResult, evaluate_model, train_pinn
 
 # ── per-architecture hyperparameter search spaces ──────────────────────────
 #
@@ -297,6 +297,65 @@ def _fit_candidate(problem, prepared, candidate, params, training, *, epochs, se
     return score, accuracy, result, evaluated["metrics"]
 
 
+def _grid_fingerprint(points):
+    """Reuse the mesh identity digest for an order-independent reference grid."""
+    from pinneapple_data.geometry_identity import GeometryIdentity
+
+    points = np.asarray(points, dtype=np.float64)
+    if points.ndim != 2 or not len(points) or not np.isfinite(points).all():
+        raise ValueError("reference coordinates must be a finite nonempty matrix")
+    points = np.round(points, 9)
+    points[points == 0] = 0.0
+    points = points[np.lexsort(points.T[::-1])]
+    return GeometryIdentity.from_points(points, name="reference_grid").digest
+
+
+def evaluate_campaign_winner(result, data, *, device="cpu"):
+    """Score the frozen first-seed Arena model on a caller-provided reference.
+
+    Refuse exact reuse (including reordered rows) of the selection grid or
+    complete collocation/boundary grids. The caller remains responsible for
+    genuinely independent reference provenance, including partial overlap.
+    """
+    if not isinstance(data, dict) or not {"points", "reference", "field_names"} <= data.keys():
+        raise ValueError("Arena evaluation expects points, reference and field_names")
+    points = np.asarray(data["points"])
+    ref = np.asarray(data["reference"])
+    fields = list(data["field_names"])
+    metadata = result.metadata
+    if fields != metadata["field_names"]:
+        raise ValueError("reference field names must match the campaign")
+    if points.ndim != 2 or points.shape[1] != metadata["input_dim"]:
+        raise ValueError("reference input dimensions differ from campaign")
+    digest = _grid_fingerprint(points)
+    if digest in metadata["used_grid_fingerprints"]:
+        raise ValueError("reference grid repeats a training or validation grid")
+    if ref.ndim == 1 and len(fields) == 1:
+        ref = ref[:, None]
+    if ref.shape != (len(points), len(fields)) or not np.isfinite(ref).all():
+        raise ValueError("reference values must be finite and aligned with points and fields")
+    name = result.best.architecture
+    cfg = ModelConfig(name=f"frozen__{name}", type=name, network=NetworkConfig(), training=TrainingConfig())
+    model = result.best_model.to(device)
+    try:
+        fitted = TrainResult(name=name, model=model, train_losses=[], train_time=0.)
+        assessed = evaluate_model(fitted, cfg, points, ref, fields, device=device)
+        pred = np.asarray(assessed["pred"])
+        if pred.shape != ref.shape or not np.isfinite(pred).all():
+            raise ValueError("frozen prediction must be finite and match the reference shape")
+        metrics = assessed["metrics"]
+        if not all(np.isfinite(float(v)) for v in metrics.values()):
+            raise ValueError("non-finite frozen evaluation metric")
+        accuracy = _accuracy_score(assessed, fields)
+    finally:
+        model.to("cpu")
+    return {"split": "caller_reference", "architecture": name, "seed": result.best.seeds[0],
+            "n_points": len(points), "reference_grid_fingerprint": digest,
+            "reference_origin": data.get("reference_origin"), "metrics": metrics,
+            "accuracy": accuracy, "qualification": "NOT_ASSESSED",
+            "independence": "caller-declared; exact training/validation grid reuse refused"}
+
+
 def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=None,
                     search_space=None, training_space=None, physics_aware=False, lam=1.0,
                     n_train=64, n_bc=32, n_col=128, grid_n=12, device="cpu", **train_kwargs):
@@ -306,7 +365,7 @@ def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=N
     The reference grid is validation; an independent final grid is not generated
     or scored automatically. The legacy search_architecture retains its Optuna API.
     """
-    from pinneapple_neural.auto_surrogate import Budget, _campaign, _grid
+    from pinneapple_neural.auto_surrogate import Budget, _campaign, _proposal_source
 
     budget = budget or Budget(max_trials=20, epochs_per_trial=300, lr=1e-3)
     if search_space is not None and architectures is not None:
@@ -323,18 +382,13 @@ def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=N
     fixed = dict(train_kwargs)
     if set(fixed) - allowed or set(training_space or {}) - allowed:
         raise ValueError("unsupported Arena training option")
-    rows = _grid(training_space or {})
-    rng = random.Random(seed)
+    train_space = {"lr": space.lr_param_space, **{k: [v] for k, v in fixed.items()},
+                   **(training_space or {})}
     prepared = _prepare_problem(problem, n_train=n_train, n_bc=n_bc, n_col=n_col, grid_n=grid_n, seed=seed)
-
-    def candidates():
-        # Sample only parameters of the chosen family, with round-robin coverage.
-        for i in range(budget.max_trials + 1):
-            name = list(space.candidates)[i % len(space.candidates)]
-            cand = space.candidates[name]
-            params = {key: _suggest_random(rng, key, spec) for key, spec in cand.param_space.items()}
-            lr = _suggest_random(rng, "lr", space.lr_param_space)
-            yield name, params, {"lr": lr, **fixed, **rows[i % len(rows)]}
+    candidates = _proposal_source(list(space.candidates),
+                                  {name: cand.param_space for name, cand in space.candidates.items()},
+                                  train_space, seed=seed, defaults=lambda _: {}, budget=budget,
+                                  force_adaptive=True)
 
     def evaluate(name, settings, training, epochs, run_seed, remaining):
         score, accuracy, result, metrics = _fit_candidate(
@@ -349,11 +403,13 @@ def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=N
             "train_seconds": result.train_time,
         }
 
-    return _campaign(candidates(), evaluate, budget=budget, seeds=(seed,) if seeds is None else seeds, rejected={},
+    return _campaign(candidates, evaluate, budget=budget, seeds=(seed,) if seeds is None else seeds, rejected={},
                      metadata={"backend": "arena", "metric": "validation_grid_accuracy"
                                + ("_plus_physics_residual" if physics_aware else ""),
                                "physics_aware": physics_aware, "lambda": lam, "grid_n": grid_n,
                                "n_train": n_train, "n_bc": n_bc, "n_col": n_col,
+                               "field_names": list(prepared[-1]), "input_dim": problem.input_dim,
+                               "used_grid_fingerprints": [_grid_fingerprint(prepared[i]) for i in (0, 1, 3)],
                                "test_evaluated": False, "time_limit": "between Arena fits"})
 
 

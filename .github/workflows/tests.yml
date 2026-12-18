@@ -30,6 +30,14 @@ jobs:
           # installs the same package for the CalculiX bridge.
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb calculix-ccx
 
+      - name: Unified surrogate, structural and adaptive campaign regression (must pass)
+        run: |
+          pip install -e ".[tuning]"
+          python -c "import torch, optuna; print(torch.__version__, optuna.__version__)"
+          pytest tests/test_auto_surrogate.py tests/test_arena_nas.py tests/test_fieldbench.py tests/test_fieldbench_experiment.py -q
+          pytest tests/test_surrogate_campaign.py tests/test_surrogate_campaign_sampling.py tests/test_surrogate_campaign_verification.py tests/test_surrogate_campaign_training.py -q
+          pytest tests/pinneapple_data/test_structural_case.py tests/pinneapple_neural/test_serialized_point.py tests/test_structural_integration.py -q
+
       - name: App runtime and data contracts (must pass)
         run: |
           pip install fastapi httpx python-multipart pyarrow h5py

@@ -28,8 +28,6 @@ import json
 import os
 from dataclasses import dataclass
 
-from pinneapple_core.errors import UnknownName
-
 CATEGORIES = {"S": "solver", "T": "training", "E": "equation", "P": "problem"}
 
 
@@ -648,6 +646,8 @@ def get_method(method_id: str) -> Method:
         return _BY_ID[method_id]
     except KeyError:
         near = [i for i in _BY_ID if str(method_id).upper() in i] or sorted(_BY_ID)[:8]
+        from pinneapple_core.errors import UnknownName
+
         raise UnknownName(f"unknown method {method_id!r}: no entry with that id in the catalog",
                           fix=f"call list_methods(category) and use one of its ids; the closest entries are {near}"
                           ) from None

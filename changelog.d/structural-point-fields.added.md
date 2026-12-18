@@ -1,1 +1,0 @@
-Integrate a native PTv3-inspired static point-field model with the shared registry, FieldDataset, surrogate training/checkpoints, CAE/CalculiX adapters and VeriPhysics checks, without a separate structural namespace or restricted weights.

@@ -22,11 +22,11 @@ spec.loader.exec_module(preflight_tool)
 def _tree(tmp_path: Path, version: str = "0.9.0", unreleased: str = "", heading: str | None = None,
           fragments: int = 0) -> Path:
     """A minimal repository: the four files the preflight reads, and as many fragments as asked for."""
-    (tmp_path / "pinneapple").mkdir(parents=True)
+    (tmp_path / "src" / "pinneapple").mkdir(parents=True)
     (tmp_path / "changelog.d").mkdir()
     (tmp_path / "pyproject.toml").write_text(f'[project]\nversion = "{version}"\n', encoding="utf-8")
     (tmp_path / "CITATION.cff").write_text(f'version: "{version}"\n', encoding="utf-8")
-    (tmp_path / "pinneapple" / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
+    (tmp_path / "src" / "pinneapple" / "__init__.py").write_text(f'__version__ = "{version}"\n', encoding="utf-8")
     body = "## [Unreleased]\n" + unreleased + "\n"
     if heading:
         body += f"## [{heading}] - 2026-11-01\n\n- shipped\n"

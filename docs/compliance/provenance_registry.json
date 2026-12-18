@@ -2104,7 +2104,7 @@
       "attribution": "module docstring; docs/guides/jaxfluids.md; docs/licensing.md (GPL-3.0 decision)",
       "usage": "optional-dependency",
       "requires_notice": false,
-      "notes": "Optional git extra pinned to b9774a1; imports jaxfluids inside functions only; no upstream code copied or redistributed. GPL component stays in its own distribution.",
+      "notes": "Separate optional research install pinned to b9774a1; imports jaxfluids inside functions only; no upstream code copied or redistributed. GPL component stays in its own distribution.",
       "licence_category": "strong-copyleft",
       "commercial": {
         "decision": "conditional",

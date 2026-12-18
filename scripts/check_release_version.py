@@ -9,6 +9,11 @@ import re
 import sys
 from pathlib import Path
 
+try:
+    import tomllib
+except ImportError:  # Python 3.10
+    import tomli as tomllib
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -24,9 +29,21 @@ def versions(tag: str) -> dict[str, str]:
             "src/pinneapple/__init__.py": m_init.group(1) if m_init else "?"}
 
 
+def check_pypi_dependencies(pyproject: Path) -> list[str]:
+    """Public PyPI rejects direct URL requirements, including optional extras."""
+    project = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]
+    groups = {"core": project.get("dependencies", []), **project.get("optional-dependencies", {})}
+    return [
+        f"PyPI does not accept direct URL dependency in {group}: {req}"
+        for group, requirements in groups.items()
+        for req in requirements
+        if "@" in req.split(";", 1)[0]
+    ]
+
+
 def check(tag: str) -> list[str]:
     found = versions(tag)
-    problems = []
+    problems = check_pypi_dependencies(ROOT / "pyproject.toml")
     if len(set(found.values())) != 1:
         problems.append("version mismatch: " + ", ".join(f"{k}={v}" for k, v in found.items()))
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")

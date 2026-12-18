@@ -129,10 +129,11 @@ def check_pins(profile: dict[str, Any], root: Path) -> list[str]:
     for c in profile.get("components", []):
         pin = c.get("pinned") or {}
         if "git" in pin and "url" in pin:
-            text = PYPROJECT.read_text(encoding="utf-8")
+            path = root / pin.get("path", "pyproject.toml")
+            text = path.read_text(encoding="utf-8") if path.is_file() else ""
             needle = f"{pin['url']}@{pin['git']}"
             if needle not in text:
-                problems.append(f"component {c['id']}: git pin {needle} not found in pyproject.toml")
+                problems.append(f"component {c['id']}: git pin {needle} not found in {path.relative_to(root)}")
         if "version" in pin and c["id"] == "emmiai-noether":
             text = (root / "src" / "pinneapple_neural" / "_licencas.py").read_text(encoding="utf-8")
             if f'"{pin["version"]}"' not in text:
@@ -295,7 +296,7 @@ def build(profile: dict[str, Any], root: Path = ROOT, python: str | None = None)
                       + ", ".join(e for e in extras["conditional"] if "gmsh" in e or e in ("cfd", "geometry", "fitmesh", "geom", "all"))]},
         {"phase": "F3", "action": "Review JAX-Fluids",
          "status": "done" if not any(v["module"] == "jaxfluids" for v in imports) else "open",
-         "evidence": ["git pin b9774a1 matches pyproject and profile", "no top-level import",
+         "evidence": ["git pin b9774a1 matches separate research requirement and profile", "no top-level import",
                       f"extra 'jaxfluids' classified {extras['extras'].get('jaxfluids', {}).get('verdict', 'absent')}",
                       "acceptance test runs without the GPL package installed"]},
         {"phase": "F3", "action": "Block incompatible components",

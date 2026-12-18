@@ -29,7 +29,7 @@ The GPL-3.0 boundary, and why calling it is safe
 JAX-Fluids is distributed under GPL-3.0 and **is not on PyPI** (``pip install jaxfluids`` downloads nothing: the
 name is not there), so it is installed from its git repository:
 
-    pip install "git+https://github.com/tumaer/JAXFLUIDS.git"        # or pip install "pinneapple[jaxfluids]"
+    pip install "git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1"
 
 Nothing from that repository is copied, ported or paraphrased here. This module imports the installed package at
 call time (never at import time), hands it two dictionaries of numbers, and reads the HDF5 it writes; the GPL code
@@ -37,7 +37,7 @@ stays in its own distribution, is not linked into this library and is not redist
 an Apache-2.0 project able to offer an optional adapter to a GPL-3.0 program. The exact Riemann solution the Sod
 acceptance test is judged against is this repository's own
 (:func:`pinneapple_physics.pde_environment.presets.astrophysics.sod_exact_solution`, Toro's construction), not
-JAX-Fluids'. Installing the extra is therefore an explicit opt-in GPL-3.0 install, and the base install never touches
+JAX-Fluids'. Installing the solver separately is therefore an explicit opt-in GPL-3.0 install, and the base install never touches
 it. See ``docs/guides/jaxfluids.md``.
 
 What is measured
@@ -89,11 +89,8 @@ __all__ = [
     "forward_and_tangent", "finite_difference",
 ]
 
-#: Where the optional dependency comes from. It is not on PyPI, so the extra points at the git repository.
+#: Where the optional dependency comes from. It is not on PyPI; install separately from the pinned git repository.
 GIT_URL = "git+https://github.com/tumaer/JAXFLUIDS.git"
-
-#: The one command that installs the backend, quoted verbatim in the error the bridge raises when it is missing.
-INSTALL_HINT = f'pip install "{GIT_URL}"    # or: pip install "pinneapple[jaxfluids]"'
 
 #: The licence of the optional package. Named because the boundary it draws is the reason this module only calls it.
 LICENCE = "GPL-3.0"
@@ -101,6 +98,9 @@ LICENCE = "GPL-3.0"
 #: The version the reader, the case schema and the ``_feed_forward`` signature were measured against, and the commit.
 PINNED_VERSION = "0.2.1"
 PINNED_COMMIT = "b9774a1"
+
+#: Explicit research-only installation; public package metadata cannot declare direct URLs.
+INSTALL_HINT = f'pip install "{GIT_URL}@{PINNED_COMMIT}"'
 
 #: The order of the parameters :func:`initial_condition` takes: the two states of the 1-D Riemann problem, as
 #: ``(density, velocity, pressure)`` on each side, flattened.

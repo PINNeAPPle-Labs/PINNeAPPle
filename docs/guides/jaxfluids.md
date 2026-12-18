@@ -19,11 +19,11 @@ CPU, double precision. The tables and the commands that regenerate them are in
 ## Install
 
 **JAX-Fluids is not on PyPI.** `pip install jaxfluids` resolves nothing: there is no wheel, and a pinned version is
-not available from an index. It installs from its git repository, which is also where the extra points:
+not available from an index. Install the tested commit separately in an authorised research environment. PyPI does not accept direct URL dependencies in package metadata:
 
 ```bash
-pip install "git+https://github.com/tumaer/JAXFLUIDS.git"     # what the bridge needs
-pip install "pinneapple[jaxfluids]"                            # the same thing, as an extra
+pip install "git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1"
+# Or, from a source checkout: pip install -r constraints/jaxfluids-research.txt
 ```
 
 It is optional and imported at call time, so the base library works on a machine that has never heard of it:
@@ -56,7 +56,7 @@ the distribution, not at the import:
   code rejects them) are not used.
 
 If you are distributing a product, the install command is the place the licence question is settled: `pinneapple`
-alone has no GPL dependency, and `pinneapple[jaxfluids]` is you choosing to install one.
+alone does not install this GPL solver. The `pinneapple[jaxfluids]` extra is now an empty compatibility marker; use the pinned research install above. Commercial artifacts must not install or bundle JAX-Fluids.
 
 ## Write the case
 

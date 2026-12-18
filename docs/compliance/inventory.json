@@ -799,14 +799,7 @@
         "url": ""
       }
     ],
-    "jaxfluids": [
-      {
-        "name": "jaxfluids",
-        "specifier": "",
-        "marker": "",
-        "url": "git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1"
-      }
-    ],
+    "jaxfluids": [],
     "julia": [
       {
         "name": "juliacall",

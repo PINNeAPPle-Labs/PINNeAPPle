@@ -76,6 +76,61 @@ one training setting per parameter. Its ranking is validation-only. Existing
 direct `fieldbench.run_experiment` remains an explicit legacy fixed-comparison
 protocol; do not tune from its test leaderboard.
 
+## Conditional random and Bayesian search
+
+Choose the sampler within the same campaign budget rather than invoking a
+different trainer:
+
+```python
+result = pp.surrogate.auto(
+    data,
+    architectures=["pointnet", "transolver"],
+    space={
+        "pointnet": {"dim": [64, 128, 256], "depth": ("int", (2, 6))},
+        "transolver": {"dim": [64, 128, 256], "depth": ("int", (2, 6)),
+                       "heads": [4, 8]},
+    },
+    training_space={
+        "lr": ("float", (1e-5, 5e-3, "log")),
+        "weight_decay": ("float", (1e-7, 1e-3, "log")),
+        "batch_size": [1],
+    },
+    budget=pp.surrogate.budget(max_trials=48, rungs=(10, 40, 150), sampler="tpe"),
+    seeds=(0, 1, 2),
+)
+print(result.metadata["sampler_used"])
+```
+
+`sampler="grid"` preserves explicit finite grids; `"random"` and `"tpe"`
+accept the existing adaptive-sweep ParamSpec format: `("int", (lo, hi))`,
+`("float", (lo, hi, "log"))`, and categorical choices. TPE requires the
+optional `tuning` extra; otherwise the runner explicitly records a seeded
+random fallback. Each architecture has its own study with round-robin coverage,
+and feedback is the mean validation loss at the initial, matched epoch budget.
+Duplicate proposals are not trained again. The shared successive-halving stage
+still promotes only completed candidates at matched fidelity; no Optuna
+pruning is applied within a fit. No test score reaches the sampler.
+Arena PDE ranges use the same adaptive source (seeded random with the default
+grid budget setting, or explicit TPE).
+
+## Measured verification gates
+
+A field validation hook may return an existing VeriPhysics `CheckReport`
+rather than a boolean. Supply `required_checks=("boundary", "residual")`
+(or the actual declared check names) alongside `validation_gate=your_hook`.
+The campaign rejects missing, duplicate, failed, warning, not-run or nonfinite
+check evidence and records the underlying report in the rejected trial. With
+a named policy, a boolean cannot substitute for the required records.
+
+For the frozen model, `result.evaluate(data, verification_gate=your_hook,
+required_checks=("boundary", "residual"))` explicitly evaluates the test
+partition. The callback only receives test cases for this step; its evidence
+cannot change selection. A result may state CHECKS_PASSED, REJECTED or
+NOT_ASSESSED. Passing these configured checks is not a complete qualification
+decision: independent reference, applicability, uncertainty and expert review
+must still be supplied to the VeriPhysics validation case. Passing synthetic
+test fixtures is not engineering validation.
+
 ## Registry batches, including PINNs and grid operators
 
 ```python

@@ -306,7 +306,7 @@ def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=N
     The reference grid is validation; an independent final grid is not generated
     or scored automatically. The legacy search_architecture retains its Optuna API.
     """
-    from pinneapple_neural.auto_surrogate import Budget, _campaign, _grid
+    from pinneapple_neural.auto_surrogate import Budget, _campaign, _proposal_source
 
     budget = budget or Budget(max_trials=20, epochs_per_trial=300, lr=1e-3)
     if search_space is not None and architectures is not None:
@@ -323,18 +323,13 @@ def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=N
     fixed = dict(train_kwargs)
     if set(fixed) - allowed or set(training_space or {}) - allowed:
         raise ValueError("unsupported Arena training option")
-    rows = _grid(training_space or {})
-    rng = random.Random(seed)
+    train_space = {"lr": space.lr_param_space, **{k: [v] for k, v in fixed.items()},
+                   **(training_space or {})}
     prepared = _prepare_problem(problem, n_train=n_train, n_bc=n_bc, n_col=n_col, grid_n=grid_n, seed=seed)
-
-    def candidates():
-        # Sample only parameters of the chosen family, with round-robin coverage.
-        for i in range(budget.max_trials + 1):
-            name = list(space.candidates)[i % len(space.candidates)]
-            cand = space.candidates[name]
-            params = {key: _suggest_random(rng, key, spec) for key, spec in cand.param_space.items()}
-            lr = _suggest_random(rng, "lr", space.lr_param_space)
-            yield name, params, {"lr": lr, **fixed, **rows[i % len(rows)]}
+    candidates = _proposal_source(list(space.candidates),
+                                  {name: cand.param_space for name, cand in space.candidates.items()},
+                                  train_space, seed=seed, defaults=lambda _: {}, budget=budget,
+                                  force_adaptive=True)
 
     def evaluate(name, settings, training, epochs, run_seed, remaining):
         score, accuracy, result, metrics = _fit_candidate(
@@ -349,7 +344,7 @@ def search_campaign(problem, *, budget=None, architectures=None, seed=0, seeds=N
             "train_seconds": result.train_time,
         }
 
-    return _campaign(candidates(), evaluate, budget=budget, seeds=(seed,) if seeds is None else seeds, rejected={},
+    return _campaign(candidates, evaluate, budget=budget, seeds=(seed,) if seeds is None else seeds, rejected={},
                      metadata={"backend": "arena", "metric": "validation_grid_accuracy"
                                + ("_plus_physics_residual" if physics_aware else ""),
                                "physics_aware": physics_aware, "lambda": lam, "grid_n": grid_n,

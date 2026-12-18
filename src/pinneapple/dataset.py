@@ -44,6 +44,8 @@ __all__ = [
     # a dataset whose samples do not share one shape: the geometry is a property of the sample
     "GeometryIdentity",
     "VariableMeshDataset",
+    "FieldSample",
+    "FieldDataset",
 ]
 
 _EXPORTS = {
@@ -56,6 +58,8 @@ _EXPORTS = {
     "AxisSpec": ("pinneapple_data.schema", "AxisSpec"),
     "GeometryIdentity": ("pinneapple_data.geometry_identity", "GeometryIdentity"),
     "VariableMeshDataset": ("pinneapple_data.geometry_identity", "VariableMeshDataset"),
+    "FieldSample": ("pinneapple_arena.fieldbench", "FieldSample"),
+    "FieldDataset": ("pinneapple_arena.fieldbench", "FieldDataset"),
 }
 
 #: format -> the importable package that reads it, or ``""`` when the core dependencies already can.

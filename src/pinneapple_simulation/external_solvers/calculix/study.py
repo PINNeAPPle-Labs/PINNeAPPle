@@ -567,3 +567,68 @@ Physical Volume("part") = {{8}};
 Mesh.CharacteristicLengthFromCurvature = 1;
 Mesh.MinimumElementsPerTwoPi = 24;
 """
+
+
+def to_cae(model: FEModel, step: Static, result: Result | None = None, *, units: str):
+    """Bridge the existing FEModel/Static/Result into the common CAE Mesh.
+
+    Initial scope is explicitly SI C3D4 small-strain isotropic statics with
+    prescribed displacements and equivalent nodal point loads. Do not silently
+    discard an unsupported pressure, gravity or nonlinear load.
+    """
+    from pinneapple_core.ontology import Material as PhysicalMaterial
+    from pinneapple_data.cae.model import CellBlock, Mesh
+
+    if units != "SI":
+        raise ValueError("explicit SI solver units are required")
+    if model.element.upper() != "C3D4" or not isinstance(step, Static):
+        raise ValueError("initial structural field adapter supports only C3D4 Static")
+    if step.pressure or step.gravity is not None or step.nlgeom or step.increments or model.material.plastic:
+        raise ValueError("unsupported pressure/gravity/nonlinear load; supply verified equivalent nodal forces")
+    material = PhysicalMaterial(name=model.material.name,
+                                properties={"young_modulus": model.material.E, "poisson_ratio": model.material.nu},
+                                units={"young_modulus": "Pa", "poisson_ratio": "1"})
+    n = len(model.nodes)
+    fixed = np.zeros((n, 3), dtype=bool)
+    prescribed = np.zeros((n, 3))
+    force = np.zeros((n, 3))
+
+    def nodes_of(nodes):
+        ids = np.atleast_1d(nodes)
+        if (ids.ndim != 1 or not ids.size or not np.issubdtype(ids.dtype, np.integer)
+                or ids.min() < 0 or ids.max() >= n or len(np.unique(ids)) != len(ids)):
+            raise ValueError("node selection must contain unique valid zero-based integer node indices")
+        return ids
+
+    for nodes, dofs in _sel(step.fix):
+        ids = nodes_of(nodes)
+        for dof in np.atleast_1d(dofs):
+            if dof not in (1, 2, 3):
+                raise ValueError("only translational DOFs 1/2/3 are supported")
+            fixed[ids, int(dof)-1] = True
+    for nodes, dof, value in _sel(step.prescribed):
+        ids = nodes_of(nodes)
+        if dof not in (1, 2, 3) or not np.isfinite(value):
+            raise ValueError("invalid prescribed displacement")
+        idx = int(dof)-1
+        if np.any(fixed[ids, idx] & (prescribed[ids, idx] != value)):
+            raise ValueError("conflicting prescribed displacement")
+        fixed[ids, idx] = True
+        prescribed[ids, idx] = value
+    for nodes, load in _sel(step.loads):
+        ids = nodes_of(nodes)
+        load = np.asarray(load, dtype=float)
+        if load.shape != (3,) or not np.isfinite(load).all():
+            raise ValueError("load must be a finite 3-vector")
+        force[ids] += load / len(ids)
+    point_data = {"fixed_dofs": fixed, "prescribed_displacement": prescribed, "nodal_force": force}
+    field_units = {"coordinates": "m", "fixed_dofs": "1", "prescribed_displacement": "m", "nodal_force": "N"}
+    source = {"format": "calculix", "material": material.model_dump(),
+              "stress_components": ["xx", "yy", "zz", "xy", "yz", "xz"]}
+    if result is not None:
+        if result.model is not model or result.u is None or result.stress is None:
+            raise ValueError("result must be aligned with the same FEModel and carry nodal displacement/stress")
+        point_data.update(displacement=np.asarray(result.u), stress=np.asarray(result.stress))
+        field_units.update(displacement="m", stress="Pa")
+    return Mesh(np.asarray(model.nodes, dtype=float), [CellBlock("tetra", np.asarray(model.elements))],
+                point_data=point_data, units=field_units, source=source)

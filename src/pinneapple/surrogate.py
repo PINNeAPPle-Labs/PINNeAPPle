@@ -34,8 +34,18 @@ def fit(config, *, architecture=None, workflow=None, seed=0, budget_seconds=60.0
         return runner.fit(
             config, architecture=architecture, seed=seed, budget_seconds=budget_seconds
         )
+    if not isinstance(config, (Mapping, str, Path)):
+        from pinneapple_arena.fieldbench import FieldDataset
+
+        if isinstance(config, FieldDataset):
+            if architecture is None:
+                raise ValueError("FieldDataset requires an explicit registered architecture")
+            from .field_workflow import fit_field_dataset
+
+            return fit_field_dataset(config, architecture=architecture, workflow=workflow,
+                                     seed=seed, budget_seconds=budget_seconds)
     if workflow is not None:
-        raise ValueError("workflow is only supported for case datasets")
+        raise ValueError("workflow is only supported for case or field datasets")
     if architecture is not None:
         if not isinstance(config, Mapping):
             raise TypeError("Architecture overrides require a mapping configuration")
@@ -78,6 +88,16 @@ def benchmark(
             required_gates=required_gates,
             verification_options=verification_options,
         )
+    if not isinstance(config, (Mapping, str, Path)):
+        from pinneapple_arena.fieldbench import FieldDataset
+
+        if isinstance(config, FieldDataset):
+            if verification_cases is not None or verification_options is not None:
+                raise ValueError("FieldDataset predictions must be verified with the appropriate VeriPhysics checks")
+            from .field_workflow import benchmark_field_dataset
+
+            return benchmark_field_dataset(config, architectures=candidates, workflow=workflow,
+                                           seeds=seeds, budget_seconds=budget_seconds)
     if workflow is not None or verification_cases is not None:
         raise ValueError("Case workflow options require a case dataset")
     if not isinstance(config, Mapping):

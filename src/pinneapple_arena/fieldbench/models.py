@@ -141,6 +141,14 @@ def build_model_specs(*, in_dim: int = 3, out_dim: int = 1, transient: bool = Fa
                       # geometry-only ablation reads the same dataset as the parametric row
                       "uses_extra": extra_dim > 0})
 
+    if not transient and in_dim == 3:
+        from pinneapple_neural.architectures.registry import ModelRegistry
+
+        add("serialized_point_regressor", "point",
+            lambda: ModelRegistry.build("serialized_point_regressor", extra_dim=extra_dim, out_dim=out_dim,
+                                        width=128 if big else 64, heads=4, depth=4 if big else 2),
+            "independent PTv3-inspired static point regression; not official checkpoint-compatible")
+
     time_dim = 8                                                               # Fourier features of the time channel
     # coordinates + extra channels + tau, plus the time encoding when the field is transient
     op_in = in_dim + 1 + extra_dim + (time_dim if transient else 0)

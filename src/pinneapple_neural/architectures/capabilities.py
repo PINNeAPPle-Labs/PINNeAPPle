@@ -34,6 +34,7 @@ _INPUT_KINDS: dict[str, tuple[str, str]] = {
     # PINNs and operators that take coordinates directly: the dimension is the caller's choice
     "pointwise_coords": ("1d/2d/3d", "point_cloud"),
     "point_cloud": ("any", "point_cloud"),
+    "point_cloud_3d": ("3d", "point_cloud"),
     "point_cloud_geometry": ("any", "point_cloud_with_geometry"),
     "point_operator": ("any", "point_cloud"),
     # structured grids, one entry per dimensionality the model was built for

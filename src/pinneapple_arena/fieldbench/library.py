@@ -55,6 +55,8 @@ POLICY_ROWS: tuple[dict[str, Any], ...] = (
 #: What the library adds to a row it did not write: what the architecture is for, and the paper to read. The rows
 #: themselves come from ``models.build_model_specs`` / ``external.build_external_specs``.
 NATIVE_META: dict[str, dict[str, str]] = {
+    "serialized_point_regressor": {"best_for": "static 3D nodal fields with local and coarse point context",
+                                   "paper": "Independent PTv3-inspired; Wu et al., CVPR 2024, arXiv:2312.10035"},
     "transolver": {"best_for": "smooth fields over large unstructured point sets; the default strong baseline",
                    "paper": "Wu et al. (2024) — Transolver, ICML 2024, arXiv:2402.02366"},
     "transolver_lite": {"best_for": "cheap ablation of the slice attention when a full run does not fit",

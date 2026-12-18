@@ -497,8 +497,8 @@
      "bundled": "models/lpm_shift_wing/config.json"
     },
     "model_card.json": {
-     "sha256": "9d6bbccb9b30f9392808c6df895737f72e97f60207fb4efac6a58201fa80d8e9",
-     "size": 10124,
+     "sha256": "1b9a510daa829e59a4a96c789cc3c9d5edcec6643dbcbc8c366c670760c0fac0",
+     "size": 10290,
      "bundled": "models/lpm_shift_wing/model_card.json"
     }
    },

@@ -69,6 +69,10 @@ checksum error. Anything else that loads that card offline fails the same way.
 
 This is a content defect in the 1.1.0 tree, not a property of this environment.
 
+**Status (2026-12-18):** reconciled. The card's prose was rewritten in `787d68145` without the manifest being updated;
+the manifest entry now carries the size and SHA-256 of the shipped bytes (`1b9a510d…`, 10290), and a sweep of all 62
+zoo files finds no other divergence. The record above is left as it was measured.
+
 ## What this run does not cover
 
 - No GPU smoke (`mps`/`cuda`); CPU only.

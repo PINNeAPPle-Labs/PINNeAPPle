@@ -765,8 +765,6 @@ _SUBMODULES = {
     "fokasnets": "pinneapple_physics.fokasnets",
     # structural dynamics alone: pa.structure.MassSpringDamper (one DOF) and ChainSystem (n DOF)
     "structure": "pinneapple_physics.mechanical",
-    # Static mesh-conditioned structural surrogates (experimental, separate from dynamics).
-    "structural": "pinneapple.structural",
     "dt": "pinneapple_systems.digital_twin",
     "arena": "pinneapple_arena",
     # the surrogate factory: pp.surrogates.SurrogateFactory(...).data(...).architectures(...).run()

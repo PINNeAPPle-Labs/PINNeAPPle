@@ -1,0 +1,2 @@
+34195b9ada898721df365434f4e940a19e998bc32f2b239c7c850c717c19ba31  pinneapple-1.1.0-py3-none-any.whl
+6a4946ea260c66bd6819ae40af6acfd6ec5bf6aa1275cd45e95bd3882848baf6  pinneapple-1.1.0.tar.gz

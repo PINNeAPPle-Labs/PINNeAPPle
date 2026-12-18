@@ -1,0 +1,1 @@
+Extend the common campaign Result.evaluate to caller-provided independent Arena reference grids through the existing trainer evaluator, refusing exact reuse of known grids, and optionally attach explicit frozen-model evaluation to the common JSON trial report.

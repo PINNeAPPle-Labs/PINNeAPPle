@@ -145,20 +145,26 @@ class Result:
     best_model: Any = field(default=None, repr=False, compare=False)
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def evaluate(self, data, **kwargs):
-        """Explicit evaluation of the frozen winner (never invoked by search)."""
+    def evaluate(self, data, *, report_path=None, **kwargs):
+        """Explicit evaluation of the frozen winner; optionally attach to its trial report."""
         if self.best_model is None:
             raise ValueError("no completed model to evaluate")
         if self.metadata.get("backend") == "fieldbench":
             from pinneapple_arena.fieldbench.tuning import evaluate_fields
 
-            return evaluate_fields(self, data, **kwargs)
-        if self.metadata.get("backend") == "arena":
-            raise ValueError("Arena winner: evaluate on an independent reference grid with Arena.evaluate_model")
-        return self.best_model.evaluate(data, **kwargs)
+            evaluation = evaluate_fields(self, data, **kwargs)
+        elif self.metadata.get("backend") == "arena":
+            from pinneapple_arena.nas import evaluate_campaign_winner
 
-    def save_report(self, path):
-        """Persist trial settings, seeds, scores and failures, not model weights."""
+            evaluation = evaluate_campaign_winner(self, data, **kwargs)
+        else:
+            evaluation = self.best_model.evaluate(data, **kwargs)
+        if report_path is not None:
+            self.save_report(report_path, evaluation=evaluation)
+        return evaluation
+
+    def save_report(self, path, *, evaluation=None):
+        """Persist trial settings, seeds, scores, failures and optional explicit evaluation."""
         target = Path(path)
         payload = {
             "best": asdict(self.best) if self.best else None,
@@ -167,6 +173,9 @@ class Result:
             "stopped_by": self.stopped_by, "seconds": self.seconds,
             "metadata": self.metadata, "claim": self.claim,
         }
+
+        if evaluation is not None:
+            payload["frozen_winner_evaluation"] = evaluation
 
         def safe(value):
             if isinstance(value, float) and not math.isfinite(value):

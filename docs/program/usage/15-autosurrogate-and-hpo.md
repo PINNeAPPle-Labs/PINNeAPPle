@@ -174,8 +174,20 @@ Arena reuses its existing conditional `ArchitectureSearchSpace` sampler and
 PINN trainer. The fixed evaluation grid is validation, not an independent final
 test. Legacy `pp.arena.search_architecture` retains its Optuna interface;
 the unified campaign uses round-robin seeded sampling and halving rather than TPE.
-An independent reference grid, physical tests and uncertainty calibration
-remain required for a verified engineering claim.
+Evaluate an explicitly independent reference grid after selection:
+```python
+test_metrics = result.evaluate(
+    {"points": independent_points, "reference": independent_values,
+     "field_names": ["u"], "reference_origin": "declared reference source"},
+    report_path="reports/frozen-evaluation.json",
+)
+```
+The common `report_path` option attaches frozen-winner metrics to the
+campaign's JSON report without changing its selected configuration. Exact
+reuse of the Arena collocation, boundary or selection grid (even in another
+row order) is refused. The caller still must substantiate independent
+reference provenance and avoid partial overlap; physical tests and uncertainty
+calibration remain required for a verified engineering claim.
 
 ## Where it lives
 

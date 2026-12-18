@@ -58,6 +58,20 @@ class CampaignTests(unittest.TestCase):
         self.assertIsNone(result.best)
         self.assertEqual(result.stopped_by, "seconds")
 
+    def test_explicit_evaluation_can_be_attached_to_campaign_report(self):
+        class Model:
+            def evaluate(self, data):
+                return {"loss": float(data)}
+
+        result = _campaign([("a", {}, {})], lambda *args: (0.5, Model(), (), {}),
+                           budget=Budget(max_trials=1), seeds=(0,), rejected={})
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "evaluation.json"
+            self.assertEqual(result.evaluate(0.75, report_path=path)["loss"], 0.75)
+            report = json.loads(path.read_text())
+            self.assertEqual(report["frozen_winner_evaluation"]["loss"], 0.75)
+            self.assertEqual(report["best"]["score"], 0.5)
+
     def test_seconds_budget_prevents_starting_another_fit(self):
         def never(*args):
             self.fail("time budget had already expired")

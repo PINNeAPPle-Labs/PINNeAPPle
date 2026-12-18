@@ -1,5 +1,6 @@
 """Real PyTorch integrations: exercise the existing registry, Arena and FieldBench trainers."""
 import numpy as np
+import pytest
 import torch
 
 import pinneapple as pp
@@ -76,7 +77,7 @@ def test_field_benchmark_routes_to_same_result():
     assert not result.metadata["test_evaluated"]
 
 
-def test_arena_problem_uses_shared_campaign():
+def test_arena_problem_uses_shared_campaign(tmp_path):
     from pinneapple_neural.auto_surrogate import Result
     problem = pp.arena.get_problem("poisson_2d")
     result = pp.surrogate.auto(
@@ -88,6 +89,20 @@ def test_arena_problem_uses_shared_campaign():
     assert result.best is not None, result.describe()
     assert result.best.epochs == 2
     assert result.best.details[0]["physics_residual"] is not None
+    points = np.array([[0.17, 0.23], [0.41, 0.76], [0.39, 0.81]])
+    ref = problem.analytical(points[:, 0], points[:, 1])["u"]
+    report_path = tmp_path / "arena_frozen.json"
+    assessed = result.evaluate({"points": points, "reference": ref, "field_names": ["u"],
+                                "reference_origin": "analytic Poisson fixture"},
+                               report_path=report_path)
+    assert assessed["split"] == "caller_reference"
+    assert np.isfinite(assessed["accuracy"])
+    assert assessed["qualification"] == "NOT_ASSESSED"
+    assert report_path.is_file()
+    _, _, _, _, selection_points, selection_values, fields = problem.supervised_data(8, 8, 4)
+    with pytest.raises(ValueError, match="repeats"):
+        result.evaluate({"points": selection_points[::-1], "reference": selection_values[::-1],
+                         "field_names": fields})
 
 
 def test_serialized_structural_row_participates_in_campaign():

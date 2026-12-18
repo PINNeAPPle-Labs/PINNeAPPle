@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from pinneapple_neural.auto_surrogate import Budget, _campaign, _proposal_source
 
@@ -58,6 +58,14 @@ class SamplingTests(unittest.TestCase):
         self.assertEqual(len(result.trials), 2)
         self.assertEqual({tuple(t.settings["hidden"]) for t in result.trials}, {(8, 8), (16, 16)})
         self.assertGreater(result.metadata["sampler_duplicate_proposals"], 0)
+
+    def test_log_integer_fallback_uses_log_space(self):
+        from pinneapple_neural.trainer.adaptive_sweep import _suggest_random
+
+        rng = Mock()
+        rng.uniform.side_effect = lambda low, high: (low + high) / 2
+        self.assertEqual(_suggest_random(rng, "width", ("int", (1, 100, "log"))), 10)
+        rng.randint.assert_not_called()
 
     def test_invalid_ranges_and_grid_refusal(self):
         for value in [("float", (0., 1., "log")), ("int", (2.5, 4)), ("float", (2., 1.))]:

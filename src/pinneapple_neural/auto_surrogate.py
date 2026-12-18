@@ -438,6 +438,7 @@ def search(
     The validation set alone determines promotion and selection.
     """
     import torch
+
     from pinneapple_neural.architectures.instantiate import instantiate
     from pinneapple_neural.architectures.registry import ModelRegistry
     from pinneapple_neural.surrogate_interface import Surrogate, synthetic

@@ -160,6 +160,7 @@ def search_fields(source, *, budget=None, architectures=None, space=None, traini
                   scale="small", validation_gate=None, required_checks=()):
     """Use the existing Arena model rows, trainer and metrics; never train on test."""
     import torch
+
     from .experiment import _dataset_of
     from .library import resolve
     from .protocol import FieldDataset
@@ -249,9 +250,8 @@ def evaluate_fields(result, source, *, device="cpu", verification_gate=None, req
     into search. The selection statistic remains the validation seed mean.
     """
     from .experiment import _dataset_of
-    from .trainer import predict_field_model
-
     from .protocol import FieldDataset
+    from .trainer import predict_field_model
 
     required_checks = _required_checks(required_checks)
     if required_checks and verification_gate is None:

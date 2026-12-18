@@ -9,6 +9,9 @@ from __future__ import annotations
 import torch
 from torch import nn
 
+from .base import BaseModel
+from .registry import ModelRegistry
+
 
 def _grid(points, size):
     # 20 bits per axis fit safely in a signed int64 Morton key.
@@ -60,7 +63,7 @@ class _PatchBlock(nn.Module):
         return seq.reshape(-1, width)[:n][torch.argsort(order)]
 
 
-class SerializedPointRegressor(nn.Module):
+class SerializedPointRegressor(BaseModel):
     """Morton-order patch attention, a voxel hierarchy and per-point decoder.
 
     Compatible with Arena fieldbench's mask-aware set-to-set interface:
@@ -68,7 +71,7 @@ class SerializedPointRegressor(nn.Module):
     Training may standardise target/features through the existing trainer.
     """
 
-    def __init__(self, *, extra_dim=11, out_dim=9, width=64, heads=4, patch_size=64,
+    def __init__(self, *, extra_dim=0, out_dim=1, width=64, heads=4, patch_size=64,
                  voxel_size=0.01, pool_stride=4, depth=2):
         super().__init__()
         if (extra_dim < 0 or out_dim < 1 or width < 1 or heads < 1 or width % heads or
@@ -124,3 +127,15 @@ class SerializedPointRegressor(nn.Module):
             valid = self._cloud(p[m], e[m])
             outputs.append(valid.new_zeros((len(p), self.out_dim)).index_copy(0, m.nonzero().flatten(), valid))
         return torch.stack(outputs)
+
+    def forward_batch(self, batch):
+        return self(batch["x"], extra=batch.get("extra"), mask=batch.get("mask"),
+                    time=batch.get("time"))
+
+
+def register_into_global():
+    ModelRegistry.register(name="serialized_point_regressor", family="point_surrogates",
+                           description="PTv3-inspired serialized 3D point-field regression",
+                           tags=["point_cloud", "surrogate", "ptv3-inspired"],
+                           input_kind="point_cloud_3d", expects=["x"], predicts=["field"])(
+                               SerializedPointRegressor)

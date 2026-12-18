@@ -9,7 +9,7 @@ from pinneapple_neural.architectures.serialized_point import SerializedPointRegr
 class TestSerializedPoint(unittest.TestCase):
     def test_per_point_mask_permutation_gradient(self):
         torch.manual_seed(7)
-        model = SerializedPointRegressor(width=16, heads=4, patch_size=4, depth=1, voxel_size=.25)
+        model = SerializedPointRegressor(extra_dim=11, out_dim=9, width=16, heads=4, patch_size=4, depth=1, voxel_size=.25)
         x = torch.rand(2, 11, 3)
         extra = torch.randn(2, 11, 11)
         mask = torch.ones(2, 11, dtype=torch.bool)

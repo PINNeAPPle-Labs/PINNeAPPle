@@ -15,6 +15,19 @@ fragments to `changelog.d/`, which a release folds in here. The entries for
 ## [Unreleased]
 
 
+## [1.1.1] - 2026-12-18
+
+PINNeAPPle remains **Beta**. This patch fixes a defect in the published 1.1.0 artifacts: the bundled
+`lpm_shift_wing` model card did not match the hash in the zoo manifest, so the card could not be read offline and the
+data registry listed the model without a licence. No public API changes.
+
+### Fixed
+
+- The zoo manifest now records the size and SHA-256 of `models/lpm_shift_wing/model_card.json` as it ships. The prose
+  repair in `787d68145` rewrote the card without updating the manifest, so reading the card offline raised
+  `ChecksumMismatchError`, `pinneapple_data.registry` listed `lpm_shift_wing` with an empty licence, and
+  `tests/test_data_registry.py` failed on the repository's own tree.
+
 ## [1.1.0] - 2026-12-18
 
 PINNeAPPle remains **Beta**. This release consolidates the accumulated changelog
@@ -9042,7 +9055,8 @@ Development before the first PyPI release is not itemized. In short: the initial
 PINN Arena and benchmark suite, the refactor into the current mega-modules (2026-05-06), the rename from `pinneaple` to
 `pinneapple` (2026-05-18), and the Physics Synthetic Data Factory and the 9-stage pipeline (2026-06-04).
 
-[Unreleased]: https://github.com/PINNeAPPle-Labs/PINNeAPPle/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/PINNeAPPle-Labs/PINNeAPPle/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/PINNeAPPle-Labs/PINNeAPPle/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/PINNeAPPle-Labs/PINNeAPPle/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/PINNeAPPle-Labs/PINNeAPPle/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/PINNeAPPle-Labs/PINNeAPPle/compare/v1.0.0...v1.0.1

@@ -1,117 +1,132 @@
-# Static structural point-field surrogate (experimental)
+# Structural field surrogates through the shared PINNeAPPle APIs
 
-This first slice of a unified structural API is intentionally separate from
-`pp.structure` (dynamics). No client dataset, geometry, checkpoint, statistics,
-or calibration is included; use the caller's authorised environment.
+No separate structural namespace, model registry, material model, mesh format,
+training loop or checkpoint format is introduced. This example composes
+`pp.fea`, `pp.cae`, `pp.problem`, `pp.dataset`, `pp.surrogate`,
+`pp.arena` and `pp.veriphysics`. The existing `pp.structure` (dynamics)
+is unchanged.
 
-## Contract
+## 1. Ingest or solve
 
-- `pp.structural.Mesh` is the existing CAE Mesh (not a duplicate mesh type).
-  The first slice accepts 3-D linear tetrahedral meshes only, with undeformed
-  points and explicitly declared length units.
-- `Material` is the existing ontology material with `young_modulus`
-  and `poisson_ratio` and their units. Initial model: homogeneous isotropic,
-  small-strain linear elasticity.
-- `fixed` is an (N,3) boolean mask of prescribed displacement components,
-  `prescribed` is (N,3) in metres, and `forces` is (N,3) in newtons
-  (assembled equivalent nodal loads, including body/surface loads if applicable).
-  These must be provided by the caller; there is no pressure-to-force guess.
-- Result fields are nodal displacement (m) and Cauchy stress (Pa), with
-  component order xx, yy, zz, xy, yz, xz. Elemental fields require an explicit,
-  independently verified projection; the adapter refuses to invent one.
-  Geometry must use the same undeformed node order.
-- Shells, beams, multiple materials, contacts, plasticity, large deformation,
-  dynamics and remeshing adapters are outside this initial implementation.
+Use the existing `pp.fea.FEModel`, `pp.fea.Static` and `pp.fea.solve`
+for a CalculiX study. The new adapter `pp.fea.to_cae(model, step, result, units="SI")`
+returns the standard `pp.cae.Mesh`. It does not run a solver or guess units.
+When result is absent the same adapter returns inputs only, for inference.
 
-## Usage
+The CAE mesh is also the interchange contract for other solvers: undeformed
+points, FE connectivity, nodal `fixed_dofs` (N,3 bool),
+`prescribed_displacement` (N,3), `nodal_force` (N,3) with declared units,
+and optionally target `displacement` (N,3), `stress` (N,6).
+Declare `source["stress_components"]` as a permutation of
+xx, yy, zz, xy, yz, xz. Supply the existing `pp.problem.Material` with
+`young_modulus` and `poisson_ratio` and their units or record its
+`model_dump()` in `mesh.source["material"]`. No duplicate material vocabulary.
+
+Initial scope: homogeneous isotropic small-strain linear tetrahedra (C3D4),
+explicit component displacement constraints and equivalent nodal forces.
+The CalculiX bridge refuses pressure, gravity, nonlinear steps and unsupported
+elements rather than discarding loads. Elemental stresses, shells, beams,
+other elements, multiple materials, contacts, plasticity and dynamics require
+verified adapters. The underlying existing solver APIs remain available.
+
+## 2. Dataset and registered model
 
 ```python
-import numpy as np
 import pinneapple as pp
 
-s = pp.structural
-points = np.array([[0., 0., 0.], [1., 0., 0.], [0., 1., 0.], [0., 0., 1.]])
-mesh = s.Mesh(points, [s.CellBlock("tetra", np.array([[0, 1, 2, 3]]))])
-material = s.Material(name="synthetic", properties={"young_modulus": 2., "poisson_ratio": .25},
-                      units={"young_modulus": "GPa", "poisson_ratio": "1"})
-fixed = np.broadcast_to(points[:, :1] == 0, points.shape).copy()
-u = points * np.array([.001, -.00025, -.00025])
-force = np.zeros((4, 3))
-force[1, 0] = 2e6 / 6
-case = s.StructuralCase("example", "geometry_a", mesh, "m", material, fixed,
-                        np.where(fixed, u, 0.), force)
-truth = s.StructuralResult(u, np.tile([2e6, 0, 0, 0, 0, 0], (4, 1)))
-audit = s.validate_static(case, truth, reference=truth, bc_atol_m=1e-12,
-                          equilibrium_rtol=1e-10, constitutive_rtol=1e-10,
-                          displacement_rtol=1e-10, stress_rtol=1e-10)
-assert audit["decision"] == "CHECKS_PASSED"
-assert not audit["certified"]
+# meshes are aligned, authorised CAE meshes with reference fields.
+# case_ids and geometry_ids are supplied by the caller.
+samples = [
+    pp.cae.structural_field_sample(mesh, case_id=cid, geometry_id=gid)
+    for mesh, cid, gid in zip(meshes, case_ids, geometry_ids, strict=True)
+]
+data = pp.dataset.FieldDataset("elasticity", samples, splits)
+data.validate_grouped_splits()
+assert "serialized_point_regressor" in pp.list_models()
 ```
 
-For a corpus, provide a list of cases, a mapping `results[case.id]` with
-aligned references and explicit `splits = {"train": [...], "val": [...], "test": [...]}`.
-All load cases/remeshes of one geometry must share its geometry_id; the split
-validator refuses duplicate cases, unknown IDs, omitted cases, and cross-split
-geometry IDs and identical unordered SI point clouds. Reliable group IDs for remeshes
-and related designs still require provenance control.
+The data is exactly the existing Arena FieldDataset/FieldSample. The strict
+workflow requires nonempty explicit train/val/test splits covering each case
+once. It reuses GeometryIdentity and the leakage audit to reject cross-split
+geometry groups and equal unordered point clouds. The caller must assign
+related designs/remeshes the same group ID; equal coordinate fingerprints do
+not detect every geometrically related case.
+
+The model is registered in ModelRegistry and declares the 3D point-cloud
+capability, so it can also be instantiated by `pp.build_model` and
+`pp.surrogate.build`. The backbone is not restricted to structural fields:
+output and conditioning widths are configurable.
+
+## 3. Train, benchmark and persist using pp.surrogate
 
 ```python
-# cases, results, splits supplied by the caller
-net, history = s.fit(cases, results, splits, epochs=30, seed=42,
-                     model_options={"voxel_size": .01, "patch_size": 64})
-prediction = s.predict(net, cases[0])
+model = pp.surrogate.fit(
+    data, architecture="serialized_point_regressor", seed=42,
+    budget_seconds=30, workflow={"epochs": 20, "device": "cpu",
+        "model_options": {"voxel_size": .01, "patch_size": 64}},
+)
+# Existing Surrogate handle: raw point-field inputs, physical-unit output.
+prediction = model.predict(pp.cae.structural_inputs(meshes[0]))
+model.save("private-run/model.pt")
+restored = pp.surrogate.load("private-run/model.pt")
 ```
 
-Use the same held-out geometries, training budgets and explicit physical
-tolerances for `s.benchmark(..., tolerances=..., budget_seconds=...)`.
-It includes PointNet and Transolver through Arena's existing trainer.
-The generic Arena mixed-unit aggregate is diagnostic only; the returned
-`structural_checks` contains separate displacement and stress error gates plus
-physical checks per held-out case. Benchmark multiple seeds before drawing conclusions.
-Persist the model architecture, weights, exact fieldbench standardisation
-statistics and data provenance together in a private registry. There is
-currently no standalone serialization API in this facade.
+The generic FieldDataset route uses the existing mask-aware FieldBench
+trainer (including target/conditioning statistics from the training split),
+and preserves those statistics and field contract in the existing Surrogate
+checkpoint. A FieldDataset-trained handle expects raw batches; low-level
+untrained models still follow their own raw network contract. Raw network
+TorchScript export is refused for this fitted path until preprocessing can
+travel with it. The new generic fit route accepts registered batched 3D
+set-to-set models (initially the serialized point regressor).
 
-## Model and evidence
+```python
+report = pp.surrogate.benchmark(
+    data, architectures=["serialized_point_regressor", "pointnet", "transolver"],
+    seeds=(0, 1, 2), budget_seconds=30, workflow={"epochs": 20, "device": "cpu"},
+)
+```
 
-The native PyTorch backbone draws on the publication *Point Transformer V3:
-Simpler, Faster, Stronger* (Wu et al., CVPR 2024,
-https://arxiv.org/abs/2312.10035): Morton-like spatial serialization,
-alternating axis orders, bounded patch self-attention, voxel pooling and skip
-decoding to original point order. It processes each valid cloud separately,
-excluding padded tokens. The head emits nine continuous field channels rather
-than labels. It does **not** reproduce official PTv3 exactly (no Hilbert,
-sparse convolution, official pooling or official checkpoint compatibility);
-the voxel_size is a physical length in metres and must fit the mesh scale.
-Exact coincident points have an input-order-dependent tie break; handle
-coincident mesh interfaces explicitly in a future topology-aware adapter.
-The attention positional term and the pooling/decoder are independent
-implementation choices, not official PTv3 code.
+All rows use the existing Arena training/benchmarking contract. The run
+is NOT_EVALUATED by physics until the relevant evidence is supplied. Do not
+interpret the mixed-unit aggregate as a structural qualification; verify
+displacement and stress independently.
 
-No Pointcept code or weights are bundled/downloaded. Check the code's separate
-license and notice (https://github.com/Pointcept/PointTransformerV3), and the
-Utonia weights' CC BY-NC 4.0 terms (https://huggingface.co/Pointcept/Utonia).
-An optional Utonia benchmark is a separate, explicitly authorised research
-task using properly permitted data; it is not part of a commercial workflow.
+## 4. Verify with the existing VeriPhysics check report
 
-The synthetic affine test has an analytic uniaxial reference. It checks
-prescribed-component displacement, weak nodal force balance on free DOFs,
-volume-weighted constitutive agreement and separate relative L2 for each field.
-With no reference or unassessable checks the result is REVIEW, not a pass;
-even CHECKS_PASSED does not assess OOD, mesh convergence, uncertainty, stress
-hot spots, material validity, or engineering fitness for service.
+```python
+# For each held-out case; all limits must be supplied by the engineering team.
+report = pp.veriphysics.surrogate_gates.run_structural_gates(
+    mesh, prediction.detach().cpu().numpy()[0], reference=mesh,
+    bc_atol_m=bc_tolerance, equilibrium_rtol=equilibrium_tolerance,
+    constitutive_rtol=constitutive_tolerance,
+    displacement_rtol=displacement_tolerance, stress_rtol=stress_tolerance,
+)
+print(report.render())
+```
 
-## Private validation before promotion
+Returns the same CheckReport/CheckResult types used by structural dynamics
+and other physics audits: displacement BC, free-DOF force equilibrium,
+constitutive agreement, separate displacement and stress relative L2.
+The stress tensor is nodal and cell means are used in the weak equilibrium
+check. Missing checks are NOT RUN and reduce coverage; inspect coverage,
+not just status. No applicability, uncertainty or engineering certification
+is implied.
 
-1. Authorised data inventory: element types, units, material regions,
-   stress component/association, force assembly, load and mesh families;
-   reject unsupported cases rather than silently converting them.
-2. Establish mesh convergence and trustworthy solver references; freeze
-   geometry-family/load-regime holdouts and all preprocessing from training only.
-3. Compare independent backbone, PointNet and Transolver at matched budgets
-   across seeds, record fieldwise relative L2, peak and local hot-spot errors,
-   latency/memory and physics gates. Set acceptance thresholds with the
-   engineering team, including OOD and uncertainty requirements.
-4. Only after an independent review promote generic improvements. Do not
-   publish client data, filenames, derived statistics, checkpoints or reports.
-   The public prototype is experimental, and has no claim of industrial validation.
+## Implementation provenance and qualification
+
+This is an independent PTv3-inspired implementation (Wu et al., CVPR 2024,
+https://arxiv.org/abs/2312.10035), with Morton ordering, alternating axis
+orders, local patch attention, voxel pooling and skip decoding. It is not
+the official PTv3 or its checkpoint format. Exact coincident nodes need
+topology-aware treatment; full PTv3 parity and LPM independent-query
+integration are future work (query-set dependent attention cannot be
+silently used as a query-independent operator). No upstream code or weights
+are included. Utonia weights require a separate license-approved research
+protocol (https://huggingface.co/Pointcept/Utonia).
+
+Before promotion run dependency-enabled tests, independently converged solver
+references, multi-seed held-out geometry/load benchmarks, local stress hot
+spots, latency/memory, OOD and calibrated uncertainty. Keep private inputs,
+statistics, model checkpoints and reports within the authorised environment;
+publish only reviewed generic algorithms and public/synthetic tests.

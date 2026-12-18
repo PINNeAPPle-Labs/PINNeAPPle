@@ -73,6 +73,16 @@ This is a content defect in the 1.1.0 tree, not a property of this environment.
 the manifest entry now carries the size and SHA-256 of the shipped bytes (`1b9a510d…`, 10290), and a sweep of all 62
 zoo files finds no other divergence. The record above is left as it was measured.
 
+## Re-run after the fix
+
+Same command, same environment, on `07d61c34f`:
+
+```
+162 passed, 5 skipped in 21.74s
+```
+
+No failures. The five skips are the same optional-backend ones listed above.
+
 ## What this run does not cover
 
 - No GPU smoke (`mps`/`cuda`); CPU only.

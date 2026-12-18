@@ -17,6 +17,7 @@ def register_all() -> None:
     _REGISTERED = True
 
     _FAMILIES = [
+        ("pinneapple_neural.architectures.serialized_point", "register_into_global"),
         ("pinneapple_neural.architectures.autoencoders.registry",        "register_into_global"),
         ("pinneapple_neural.architectures.classical_ts.registry",        "register_into_global"),
         ("pinneapple_neural.architectures.continuous.registry",          "register_into_global"),

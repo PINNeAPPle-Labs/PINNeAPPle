@@ -192,6 +192,8 @@ class Surrogate:
         """
         import torch
 
+        if hasattr(self.model, "_pinneapple_standardize"):
+            raise ValueError("Use pp.surrogate.fit on a FieldDataset to refit a field-trained surrogate")
         torch.manual_seed(seed)
         rows = list(batches)
         if not rows:
@@ -255,6 +257,12 @@ class Surrogate:
         one: the eight families that inherit their own base (``ContinuousModelBase``, ``AEBase``, ``ClassicalTSBase``,
         ``RCBase``, ``RecurrentModelBase``, ``PhysicsAwareBase`` and a few plain ``Module``s) do not.
         """
+        if hasattr(self.model, "_pinneapple_standardize"):
+            if len(args) != 1 or not isinstance(args[0], dict) or kwargs:
+                raise TypeError("FieldDataset-trained surrogates predict from a batch dict (x, extra, mask)")
+            from pinneapple_arena.fieldbench.trainer import predict_field_batch
+
+            return predict_field_batch(self.model, args[0])
         if len(args) == 1 and isinstance(args[0], dict) and not kwargs:
             return self._as_tensor(_call(self.model, args[0]))
         native = getattr(self.model, "predict", None)
@@ -299,7 +307,7 @@ class Surrogate:
         context = torch.enable_grad() if grad else torch.no_grad()
         with context:
             for batch in rows:
-                out = self._as_tensor(_call(self.model, _differentiable(batch) if grad else batch))
+                out = self.predict(_differentiable(batch) if grad else batch)
                 total += float(loss_fn(out, batch))
         return total
 
@@ -322,6 +330,10 @@ class Surrogate:
             "fitted": bool(getattr(self.model, "_fitted", False)),
             **(metadata or {}),
         }
+        if hasattr(self.model, "_pinneapple_standardize"):
+            stats = self.model._pinneapple_standardize
+            recorded["fieldbench_standardize"] = None if stats is None else {k: v.tolist() for k, v in stats.items()}
+            recorded["fieldbench_contract"] = getattr(self, "field_metadata", {})
         native = getattr(self.model, "save_checkpoint", None)
         if callable(native):
             native(str(target), metadata=recorded)
@@ -383,6 +395,14 @@ class Surrogate:
                     f"{path} carries tensors this build of {name} cannot hold (unplaced: {unplaced[:5]}, "
                     f"wrong shape: {resized[:5]}); the checkpoint and the constructor kwargs disagree"
                 ) from None
+        if "fieldbench_standardize" in metadata:
+            import numpy as np
+
+            stats = metadata["fieldbench_standardize"]
+            surrogate.model._pinneapple_standardize = (
+                None if stats is None else {k: np.asarray(v, dtype=np.float32) for k, v in stats.items()}
+            )
+            surrogate.field_metadata = metadata.get("fieldbench_contract", {})
         return surrogate
 
     def export(self, path: str | Path) -> Path:
@@ -394,6 +414,8 @@ class Surrogate:
         """
         import torch
 
+        if hasattr(self.model, "_pinneapple_standardize"):
+            raise IncompatibleRepresentation("FieldDataset checkpoints include preprocessing; use save/load, not raw network export")
         if self.representation.geometry not in ("structured_grid", "function_space", "point_cloud",
                                                 "point_cloud_with_geometry"):
             raise IncompatibleRepresentation(
@@ -665,6 +687,11 @@ def _synthetic(kind: str) -> tuple[Representation, dict[str, Any], dict[str, Any
             Representation("2d", "point_cloud"),
             {"in_dim": 2, "out_dim": 1, "hidden_dim": 8, "n_layers": 2, "dim": 2, "state_dim": 2},
             {"x": t(3, 2)},
+        ),
+        "point_cloud_3d": (
+            Representation("3d", "point_cloud"),
+            {"extra_dim": 0, "out_dim": 1, "width": 16, "heads": 4, "patch_size": 4, "depth": 1},
+            {"x": torch.rand(1, 7, 3)},
         ),
         "point_cloud": (
             Representation("2d", "point_cloud"),

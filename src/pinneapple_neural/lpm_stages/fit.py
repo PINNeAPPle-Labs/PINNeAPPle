@@ -170,6 +170,7 @@ def load_model(out_dir: str | Path, device: str | None = None) -> LargePhysicsMo
         encoder=str(config.get("encoder", "deepsets")),
         smart_latent_tokens=int(config.get("smart_latent_tokens", 64)),
         smart_sample_points=int(config.get("smart_sample_points", 128)),
+        smart_surface=config.get("smart_surface", False),
     )
     state = payload["state_dict"]
     if "train_codes" in state:
@@ -594,8 +595,12 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
           resume: bool = False, init_from: str | Path | None = None, locked_fraction: float = 0.0,
           replicates: int = 1, evidence_designs: int = 4, loss: str = "mse",
           weight_decay: float = 0.0, encoder: str = "deepsets", smart_latent_tokens: int = 64,
-          smart_sample_points: int = 128, problem=None) -> dict[str, Any]:
+          smart_sample_points: int = 128, smart_surface: bool = False, problem=None) -> dict[str, Any]:
     """Fit an LPM on a dataset and write the model and its card.
+
+    With the SMART backbone, pass smart_surface=True for fields on a surface. This centers
+    the operator coordinates, scales them by the longest box extent and supplies nearest
+    normals to the decoder. Use the default for volume queries or ambiguous surface normals.
 
     The split is by geometry (see :func:`_split_by_geometry`); the reported error is therefore on bodies the model
     never saw, at operating points it never saw. Nothing here decides that the model is good: it measures it and
@@ -658,6 +663,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         radii=radii, n_freq=n_freq, width=width, code=code,
         n_heads=n_heads, backbone=backbone, attn_heads=attn_heads, attn_layers=attn_layers,
         encoder=encoder, smart_latent_tokens=smart_latent_tokens, smart_sample_points=smart_sample_points,
+        smart_surface=smart_surface,
     ).to(dev)
     if init_from is not None:
         _warm_start(model, Path(init_from), expected={"dim": int(family_info["dim"]),
@@ -764,7 +770,8 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
               "width": width, "code": code, "n_heads": n_heads, "backbone": backbone,
               "attn_heads": attn_heads, "attn_layers": attn_layers, "encoder": encoder}
     if backbone == "geotokens":
-        config.update(smart_latent_tokens=smart_latent_tokens, smart_sample_points=smart_sample_points)
+        config.update(smart_latent_tokens=smart_latent_tokens, smart_sample_points=smart_sample_points,
+                      smart_surface=smart_surface)
     torch.save({"schema": CARD_SCHEMA, "config": config, "state_dict": model.state_dict()},
                out / "model" / "model.pt")
     repetitions = _replicates(family, train_designs, hold_designs, seed=int(seed),

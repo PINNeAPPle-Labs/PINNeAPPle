@@ -103,6 +103,15 @@ def test_zoo_tools(cfg):
 
 
 # ---------------------------------------------------------------------- jobs
+def test_poisson_preset_fem_job(cfg):
+    st = tools.solve({"preset": "poisson_2d"}, "fem", {"n": 8}, grid_points_per_axis=9, wait_seconds=180)
+    assert st["status"] == "done", st
+    result = st["result"]
+    assert result["metadata"]["info"]["n_dirichlet_nodes"] == 32
+    with np.load(result["files"]["prediction"]) as data:
+        np.testing.assert_allclose(data["u"], 0, atol=1e-12)
+
+
 def test_solve_job_fem_with_checks(cfg):
     st = tools.solve(PLATE, "fem", {"n": 24}, grid_points_per_axis=25, wait_seconds=180)
     assert st["status"] == "done", st

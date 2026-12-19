@@ -394,7 +394,7 @@ def _fem(problem: PhysicalProblem, *, n: int | Sequence[int] | None = None, ctx:
 
     ``n`` is the number of cells per axis (default 32 in 1D/2D, 12 in 3D). Dense linear algebra: refuses more than
     ``max_dofs`` unknowns. Conditions must be ``dirichlet`` with callable selectors (``on="x_min"``, ``("x", "max")``,
-    a function of the points, ...); ``tag`` selectors name regions of a real mesh and are refused, as in the PINN.
+    a function of the points, ...), ``all``, or the ``boundary`` tag for the entire exterior of the box.
     """
     import torch
 
@@ -422,9 +422,10 @@ def _fem(problem: PhysicalProblem, *, n: int | Sequence[int] | None = None, ctx:
     others = [c.name for c in problem.conditions if c.kind != "dirichlet"]
     if others:
         raise MethodNotAvailable(f"method 'fem' supports Dirichlet conditions only; got {others}")
-    bad = [c.name for c in dirichlet if c.selector_type not in ("callable", "all")]
+    bad = [c.name for c in dirichlet if c.selector_type not in ("callable", "all")
+           and not (c.selector_type == "tag" and c.selector == {"tag": "boundary"})]
     if bad:
-        raise MethodNotAvailable(f"conditions {bad} use tag selectors, which need a real mesh; select the faces "
+        raise MethodNotAvailable(f"conditions {bad} use unsupported tag selectors; select the faces "
                                  f"with on='x_min', ('x', 'max'), or a function of the points")
     if not dirichlet:
         raise MethodNotAvailable("method 'fem' needs at least one Dirichlet condition")
@@ -433,7 +434,13 @@ def _fem(problem: PhysicalProblem, *, n: int | Sequence[int] | None = None, ctx:
     pts = mesh.points
     vals = np.full(mesh.n_points, np.nan)
     for c in dirichlet:
-        mask = np.ones(len(pts), dtype=bool) if c.selector_type == "all" else np.asarray(c.selector(pts, ctx_d), dtype=bool)
+        if c.selector_type == "tag":  # Only the whole boundary passed validation above.
+            mask = np.zeros(mesh.n_points, dtype=bool)
+            mask[mesh.boundary_nodes()] = True
+        elif c.selector_type == "all":
+            mask = np.ones(mesh.n_points, dtype=bool)
+        else:
+            mask = np.asarray(c.selector(pts, ctx_d), dtype=bool)
         if mask.any():
             v = np.asarray(c.value_fn(pts[mask], ctx_d), dtype=np.float64)
             vals[mask] = v.reshape(v.shape[0], -1)[:, 0]

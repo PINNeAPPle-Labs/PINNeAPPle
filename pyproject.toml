@@ -58,6 +58,7 @@ pinneapple-workbench = "pinneapple_llm.workbench.__main__:main"
 pinneapple = "pinneapple_check.cli:main"
 
 [project.optional-dependencies]
+formamech = ["formamech[fem,runtime]==0.4.0"]
 # The base is sufficient for the first study. This extra gives it a consistent profile name.
 start = []
 # Classical and gradient-boosted surrogates behind the estimator contract (#1951). `hist` needs

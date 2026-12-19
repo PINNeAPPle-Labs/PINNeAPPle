@@ -125,7 +125,7 @@ centres (`patchwise`).
 
 Named explicitly, so no table row is a stand-in:
 
-- **GeoTransolver**, **FIGConvUNet**, **PointMAE**, **PointTransformer**, **TripNet**, **AB-UPT** and the voxel FNO of the
+- **GeoTransolver**, **FIGConvUNet**, **PointMAE**, **TripNet**, **AB-UPT** and the voxel FNO of the
   aerodynamic benchmark have no implementation in this repository. The operator and point rows that do exist
   (`transolver`, `transolver_lite`, `transolver_large`, `pointnet`, `pointnet_wide`, `edgeconv`, `part_pointnet`,
   `crash_solver`) carry their own names.

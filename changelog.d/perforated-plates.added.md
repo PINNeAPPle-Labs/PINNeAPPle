@@ -1,0 +1,1 @@
+- `pinneapple_simulation.pipelines.perforated_plate`: a static structural dataset whose geometry changes from design to design (plates with one to three holes of varying outline, displacement and von Mises stress from `SolidFEM`), for the point-cloud surrogates of fieldbench. `benchmarks/perforated_plates.py` makes the data, trains the chosen rows and prints the table (#1753).

@@ -265,7 +265,10 @@ from .pict import (
     wall_refined_grid,
 )
 
+from .formamech import FormaMechBackend
+
 __all__ = [
+    "FormaMechBackend",
     # The solver contract and its backends
     "SolverCase", "conduction_profile", "SolverState", "SolverStatus", "SolverResults", "RunHandle",
     "EnvironmentReport", "Requirement",

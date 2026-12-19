@@ -3,8 +3,9 @@
     python benchmarks/perforated_plates.py runs/plates --models ptv3 ptv3_light serialized_point_regressor transolver
 
 The first call simulates the 500 plates into the folder (about 30 minutes with four processes). Every model is then
-trained once per seed with the benchmark's own trainer and scored on the 51 test plates. A run that has its result
-file is not repeated, so the command can be stopped and started again.
+trained once per seed with the benchmark's own trainer and scored on the 51 test plates. A finished run is not repeated,
+so the command can be stopped and started again. A result is reused only if the dataset file, the device, the training
+settings and the torch version are the same; otherwise the model is trained again and both results are kept.
 
 Displacement and von Mises stress are scored apart, as relative L2 per plate, because they do not share a unit. Peak
 stress is the relative error of the highest von Mises stress more than 20 mm from the clamp: the corners of the clamp
@@ -17,6 +18,7 @@ deterministic, so expect scores near the published ones, not equal to them, and 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -29,6 +31,8 @@ from pinneapple_arena.fieldbench.metrics import bootstrap_ci, relative_l2_per_ge
 from pinneapple_arena.fieldbench.trainer import predict_field_model, train_field_model
 from pinneapple_simulation.pipelines.perforated_plate import build_perforated_plate_dataset
 
+NODES, SCALE = 2048, "small"
+TRAINING = {"batch_size": 1, "lr": 1e-3, "patience": 15}
 MODELS = ["ptv3", "ptv3_light", "geo_transolver", "transolver", "serialized_point_regressor", "edgeconv", "pointnet"]
 
 
@@ -44,17 +48,34 @@ def scores(preds, samples) -> dict[str, list[float]]:
             "peak_stress": peak}
 
 
-def run(spec: dict, data: FieldDataset, seed: int, epochs: int, device: str) -> dict:
+def run_config(path: Path, epochs: int, device: str) -> dict:
+    """Everything apart from the model and the seed that a score depends on. The dataset is identified by its content,
+    which includes the split."""
+    return {"dataset_sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "nodes": NODES, "scale": SCALE,
+            "epochs": epochs, **TRAINING, "device": device, "torch": torch.__version__}
+
+
+def cached(record: Path, config: dict, model: str, seed: int) -> dict | None:
+    """The result in ``record`` if it belongs to this model, seed and configuration, else ``None``."""
+    if not record.exists():
+        return None
+    result = json.loads(record.read_text(encoding="utf-8"))
+    same = (result.get("model"), result.get("seed"), result.get("config")) == (model, seed, config)
+    return result if same else None
+
+
+def run(spec: dict, data: FieldDataset, seed: int, config: dict) -> dict:
     """Train one row with one seed and score it on the test plates."""
+    device = config["device"]
     torch.manual_seed(seed)
     np.random.seed(seed)
     model = spec["build"]()
     inputs = {"uses_parts": spec["uses_parts"], "uses_extra": spec["uses_extra"]}
-    history = train_field_model(model, data, train_ids=data.splits["train"], val_ids=data.splits["val"], epochs=epochs,
-                                batch_size=1, lr=1e-3, device=device, patience=15, seed=seed, verbose=True, **inputs)
+    history = train_field_model(model, data, train_ids=data.splits["train"], val_ids=data.splits["val"],
+                                epochs=config["epochs"], device=device, seed=seed, verbose=True, **TRAINING, **inputs)
     preds = predict_field_model(model, data, data.splits["test"], device=device, batch_size=1, **inputs)
-    return {"model": spec["name"], "seed": seed, "epochs": epochs, "params_m": history["params_m"],
-            "train_seconds": history["train_seconds"], "device": device, "torch": torch.__version__,
+    return {"model": spec["name"], "seed": seed, "config": config, "params_m": history["params_m"],
+            "train_seconds": history["train_seconds"],
             "scores": scores(preds, [data[i] for i in data.splits["test"]])}
 
 
@@ -87,22 +108,26 @@ def main(argv: list[str] | None = None) -> None:
     path = args.folder / "perforated_plates.npz"
     if not path.exists():
         build_perforated_plate_dataset(args.designs, str(args.folder), parallel=args.parallel)
-    data = subsample_nodes(FieldDataset.load(str(path)), 2048)                # a dataset that kept its full meshes
+    data = subsample_nodes(FieldDataset.load(str(path)), NODES)               # a dataset that kept its full meshes
     if len(data.samples) != args.designs:
         raise SystemExit(f"{path} holds {len(data.samples)} plates, not {args.designs}: use another folder")
-    specs = resolve(args.models, in_dim=3, out_dim=4, extra_dim=data.samples[0].extra.shape[-1], scale="small")
+    specs = resolve(args.models, in_dim=3, out_dim=4, extra_dim=data.samples[0].extra.shape[-1], scale=SCALE)
     for spec in specs:
         spec["build"]()                                                       # a missing dependency shows up now
 
+    config = run_config(path, args.epochs, args.device)
+    key = hashlib.sha256(json.dumps(config, sort_keys=True).encode()).hexdigest()[:12]
     results = []
     for seed in args.seeds:                                                   # every model once before any one twice
         for spec in specs:
-            record = args.folder / "results" / f"{spec['name']}__seed{seed}__{args.epochs}epochs.json"
-            if not record.exists():
+            record = args.folder / "results" / f"{spec['name']}__seed{seed}__{key}.json"
+            result = cached(record, config, spec["name"], seed)
+            if result is None:
                 print(f"{spec['name']}, seed {seed}", flush=True)
+                result = run(spec, data, seed, config)
                 record.parent.mkdir(parents=True, exist_ok=True)
-                record.write_text(json.dumps(run(spec, data, seed, args.epochs, args.device)), encoding="utf-8")
-            results.append(json.loads(record.read_text(encoding="utf-8")))
+                record.write_text(json.dumps(result), encoding="utf-8")
+            results.append(result)
     print(table(results))
 
 

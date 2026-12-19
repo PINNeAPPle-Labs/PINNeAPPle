@@ -27,7 +27,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-__all__ = ["PLATE_BOUNDS", "HOLE_BOUNDS", "EXTRA_CHANNELS", "FIELDS", "sample_plates", "split_plates", "plate_mesh",
+__all__ = ["PLATE_BOUNDS", "HOLE_BOUNDS", "EXTRA_CHANNELS", "FIELDS", "UNITS", "sample_plates", "split_plates", "plate_mesh",
            "solve_plate", "build_perforated_plate_dataset"]
 
 LENGTH = 0.24                                   # m, the same for every plate
@@ -45,6 +45,10 @@ HOLE_BOUNDS = {"radius": (0.10, 0.22), "x": (-0.06, 0.06), "y": (-0.06, 0.06), "
 
 EXTRA_CHANNELS = ("clamped", "loaded", "tension", "bending")
 FIELDS = ("ux", "uy", "uz", "von_mises")
+
+#: Units of the stored arrays, written into the metadata of every sample. The stored coordinates are normalised, so
+#: they have no unit; ``points * coord_scale + coord_shift`` is in ``coordinate_unit``, which is metres.
+UNITS = {"coordinates": "-", "ux": "m", "uy": "m", "uz": "m", "von_mises": "Pa"}
 
 
 def sample_plates(n: int, seed: int = 0) -> list[dict]:
@@ -66,8 +70,8 @@ def sample_plates(n: int, seed: int = 0) -> list[dict]:
 
 def split_plates(n: int, seed: int = 0) -> dict[str, list[str]]:
     """Sample ids of the 80 / 10 / 10 split. The designs cycle through 1, 2 and 3 holes, so whole blocks of three keep
-    the hole counts balanced in every split."""
-    block = np.random.default_rng(seed).permutation(n // 3 + 1)
+    the hole counts balanced in every split. An incomplete last block goes to the training set."""
+    block = sorted(np.random.default_rng(seed).permutation((n + 2) // 3), key=lambda b: b == n // 3)
     tenth = max(1, round(len(block) / 10))
     part = {int(b): "test" if k < tenth else "val" if k < 2 * tenth else "train" for k, b in enumerate(block)}
     splits: dict[str, list[str]] = {"train": [], "val": [], "test": []}
@@ -161,7 +165,8 @@ def _worker(design: dict, refine: float) -> dict:
 def build_perforated_plate_dataset(n_designs: int, out_dir: str, *, seed: int = 0, parallel: int = 1,
                                    refine: float = 1.0, max_nodes: int | None = 2048, verbose: bool = True) -> dict:
     """Solve ``n_designs`` plates and write ``perforated_plates.npz`` (a ``FieldDataset``, split by
-    :func:`split_plates`) and ``campaign.json``. Returns the summary.
+    :func:`split_plates`) and ``campaign.json``. Returns the summary. Raises ``RuntimeError``, and writes nothing, if
+    the designs that failed to solve leave a split empty.
 
     ``max_nodes`` nodes of every mesh are kept, drawn at random but reproducibly; ``None`` keeps the full meshes."""
     from pinneapple_arena.fieldbench.protocol import (
@@ -191,7 +196,8 @@ def build_perforated_plate_dataset(n_designs: int, out_dir: str, *, seed: int = 
             category=f"{len(r['design']['holes'])} hole(s)", extra=r["extra"].astype(np.float32),
             thickness=np.full(len(r["points"]), r["design"]["thickness"] / 0.01, np.float32),
             meta={"design": r["design"], "geometry_id": f"plate{i:04d}", "fields": list(FIELDS),
-                  "extra_channels": list(EXTRA_CHANNELS), "force_balance": r["force_balance"]}))
+                  "units": dict(UNITS), "coordinate_unit": "m", "extra_channels": list(EXTRA_CHANNELS),
+                  "force_balance": r["force_balance"]}))
     if not samples:
         raise RuntimeError(f"no design was solved: {failures[:3]}")
     solved = {s.id for s in samples}
@@ -200,6 +206,10 @@ def build_perforated_plate_dataset(n_designs: int, out_dir: str, *, seed: int = 
                                               splits=splits))
     if max_nodes is not None:
         dataset = subsample_nodes(dataset, max_nodes)
+    empty = [k for k, ids in splits.items() if not ids]
+    if empty:
+        raise RuntimeError(f"no solved design is left in {', '.join(empty)}: {failures[:3]}")
+    dataset.validate_grouped_splits()
     path = os.path.join(out_dir, "perforated_plates.npz")
     dataset.save(path)
     nodes = [s.n_points for s in samples]

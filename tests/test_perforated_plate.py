@@ -1,4 +1,5 @@
 """The perforated-plate dataset: independent variables, a sound mesh, and stresses checked against the literature."""
+import importlib.util
 import json
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import pytest
 
 from pinneapple_arena.aiphysics.plate import howland_kt
 from pinneapple_arena.fieldbench import FieldDataset
+from pinneapple_simulation.pipelines import perforated_plate
 from pinneapple_simulation.pipelines.perforated_plate import (
     HOLE_BOUNDS,
     NOMINAL_STRESS,
@@ -18,7 +20,8 @@ from pinneapple_simulation.pipelines.perforated_plate import (
     split_plates,
 )
 
-BENCHMARK = Path(__file__).resolve().parents[1] / "data" / "benchmark" / "perforated_plates_500"
+ROOT = Path(__file__).resolve().parents[1]
+BENCHMARK = ROOT / "data" / "benchmark" / "perforated_plates_500"
 
 
 def _round_hole(radius=0.15, width=0.1):
@@ -86,6 +89,68 @@ def test_a_small_campaign_round_trips_and_balances_the_hole_counts(tmp_path):
     assert data.splits == split_plates(30, seed=0)
     for ids in data.splits.values():
         assert len({data[i].category for i in ids}) == 3
+    for sample in data.samples:                                               # as they come back from the file
+        assert sample.meta["units"] == {"coordinates": "-", "ux": "m", "uy": "m", "uz": "m", "von_mises": "Pa"}
+        assert sample.meta["coordinate_unit"] == "m"
+    x = np.concatenate([s.points[:, 0] * s.meta["coord_scale"] + s.meta["coord_shift"][0] for s in data.samples])
+    assert [x.min(), x.max()] == pytest.approx([0.0, 0.24], abs=1e-6)         # metres, the length of the plate
+
+
+@pytest.mark.parametrize("n", [30, 31, 32, 33, 60, 500])
+def test_no_split_is_empty_or_misses_a_hole_count(n):
+    for seed in range(50):
+        splits = split_plates(n, seed)
+        assert sorted(i for ids in splits.values() for i in ids) == [f"plate{i:04d}" for i in range(n)]
+        for ids in splits.values():
+            assert {int(i[5:]) % 3 for i in ids} == {0, 1, 2}
+
+
+def test_failed_designs_that_empty_a_split_stop_the_campaign(tmp_path, monkeypatch):
+    lost = [int(i[5:]) for i in split_plates(30)["val"]]
+    angles = {sample_plates(30)[i]["load_angle"] for i in lost}
+    solve = perforated_plate.solve_plate
+
+    def fails_on_val(design, refine):
+        if design["load_angle"] in angles:
+            raise ArithmeticError("singular")
+        return solve(design, refine)
+
+    monkeypatch.setattr(perforated_plate, "solve_plate", fails_on_val)
+    with pytest.raises(RuntimeError, match="left in val"):
+        build_perforated_plate_dataset(30, str(tmp_path), refine=0.25, max_nodes=100, verbose=False)
+    assert not list(tmp_path.iterdir())
+
+
+def test_the_benchmark_script_reuses_only_results_of_the_same_run(tmp_path, monkeypatch, capsys):
+    spec = importlib.util.spec_from_file_location("perforated_plates", ROOT / "benchmarks" / "perforated_plates.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    trained = []
+
+    def no_training(row, data, seed, config):
+        trained.append(config)
+        return {"model": row["name"], "seed": seed, "config": config, "params_m": 0.1, "train_seconds": 1.0,
+                "scores": dict.fromkeys(("stress", "peak_stress", "displacement"), [0.1, 0.2, 0.3])}
+
+    def call(device="cpu", epochs="1"):
+        before = len(trained)
+        script.main([str(tmp_path), "--models", "pointnet", "--seeds", "0", "--designs", "30", "--epochs", epochs,
+                     "--device", device])
+        return len(trained) - before
+
+    monkeypatch.setattr(script, "run", no_training)
+    build_perforated_plate_dataset(30, str(tmp_path), refine=0.25, max_nodes=100, verbose=False)
+    assert call() == 1 and call() == 0                                        # the second call reuses the result
+    assert call(device="cuda") == 1 and call(epochs="2") == 1
+    path = tmp_path / "perforated_plates.npz"
+    data = FieldDataset.load(str(path))
+    data.splits = split_plates(30, seed=1)
+    data.save(str(path))                                                      # as many plates, another split
+    assert call() == 1 and call() == 0
+    record = next((tmp_path / "results").glob("*.json"))
+    result = json.loads(record.read_text(encoding="utf-8"))
+    assert script.cached(record, result["config"], "pointnet", 0) == result
+    assert script.cached(record, {**result["config"], "device": "other"}, "pointnet", 0) is None
 
 
 def test_the_generator_gives_the_designs_and_the_split_of_the_committed_benchmark():

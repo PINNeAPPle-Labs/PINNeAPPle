@@ -21,7 +21,7 @@ python benchmarks/perforated_plates.py runs/plates --models ptv3_light serialize
 ```
 
 The designs, the nodes and the split are the same everywhere. The training is seeded but not deterministic on a GPU, so
-expect scores near the published ones and compare the mean over the seeds.
+expect scores near those in [RESULTS.md](RESULTS.md) and compare the mean over the seeds.
 
 `campaign.json` in this folder records the solver, the settings, the split by sample id and the variables of every
 design in SI units; a test checks that the generator still gives those designs and that split. Every design keeps
@@ -30,10 +30,13 @@ design in SI units; a test checks that the generator still gives those designs a
 
 | Array | Channels |
 |---|---|
-| `points` | normalised coordinates; metres are `points * meta["coord_scale"] + meta["coord_shift"]` |
+| `points` | normalised coordinates, without a unit; metres are `points * meta["coord_scale"] + meta["coord_shift"]` |
 | `values` | `ux, uy, uz` in metres, von Mises stress in pascals |
 | `extra` | flags of the clamped and the loaded face, then the tension and bending parts of the load (cosine and sine of the load angle) |
 | `thickness` | plate thickness divided by 10 mm |
+
+Every sample carries these units in the file: `meta["units"]` for the stored arrays, and `meta["coordinate_unit"]` for
+the coordinates after that transform.
 
 ## Checks
 

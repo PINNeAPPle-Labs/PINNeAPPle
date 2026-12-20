@@ -26,3 +26,18 @@ pinneapple_simulation/external_solvers/modelica/fmu_inspect.py
   Required FMI function names taken from the FMI standard headers
   (fmi2FunctionTypes.h, fmi3FunctionTypes.h), Copyright (C) 2011 MODELISAR
   consortium, 2012-2023 Modelica Association Project "FMI", BSD 2-Clause License.
+
+src/pinneapple_neural/architectures/_vendor/point_transformer_v3/model.py
+  Adapted from Point Transformer V3 (https://github.com/Pointcept/PointTransformerV3),
+  commit 3229e9b7de1770c8ad17c316f8e349982de509f8, Copyright (c) 2023 Pointcept,
+  MIT License (LICENSE in that folder). Later upstream commits carry other terms
+  and are not used.
+
+src/pinneapple_neural/architectures/_vendor/point_transformer_v3/serialization/z_order.py
+  Code taken from Point Transformer V3 (above), which took it from OCNN,
+  Copyright (c) 2022 Peng-Shuai Wang, MIT License.
+
+src/pinneapple_neural/architectures/_vendor/point_transformer_v3/serialization/hilbert.py
+  Code taken from Point Transformer V3 (above), which adapted it from
+  PrincetonLIPS/numpy-hilbert-curve, Copyright (c) 2020 Princeton Laboratory for
+  Intelligent Probabilistic Systems, MIT License.

@@ -156,17 +156,60 @@ def solver_stage(solve, *, source, outputs, fields, axes=None, extract=None):
     return stage
 
 
-def run_exchange(bundle, *stages):
-    """Compose bundle-to-bundle steps. Stop at the first error; retain the full trace."""
-    if not isinstance(bundle, PhysicsDataBundle):
-        raise TypeError("Expected a PhysicsDataBundle input")
-    trace = [bundle]
-    for index, stage in enumerate(stages):
-        result = stage(trace[-1])
-        if not isinstance(result, PhysicsDataBundle):
-            raise TypeError(f"Stage {index} did not return a PhysicsDataBundle")
-        trace.append(result)
-    return tuple(trace)
+class ExchangeTrace(tuple):
+    """Tuple-compatible stage history with corresponding VeriPhysics reports."""
+
+    def __new__(cls, bundles, reports):
+        obj = super().__new__(cls, bundles)
+        obj.reports = tuple(reports)
+        return obj
+
+
+class ExchangeRejected(ValueError):
+    def __init__(self, index, report, blocked):
+        self.index = index
+        self.report = report
+        super().__init__(f"Exchange step {index} blocked by {sorted(blocked)}")
+
+
+def run_exchange(bundle, *stages, checks=None):
+    """Check input (0) and every output (1..N) before allowing downstream use."""
+    from pinneapple_veriphysics.check_record import CheckReport, CheckResult
+    from pinneapple_veriphysics.findings import FAIL, NOT_RUN, PASS
+
+    from .gates import run_gates
+
+    checks = checks or {}
+    if set(checks) - set(range(len(stages) + 1)):
+        raise ValueError("Verification step outside the exchange")
+    trace, reports = [], []
+    for i, stage in enumerate((None, *stages)):
+        if i:
+            bundle = stage(trace[-1])
+        if not isinstance(bundle, PhysicsDataBundle):
+            raise TypeError(f"Step {i} did not return a PhysicsDataBundle")
+        options = dict(checks.get(i, {}))
+        required = {"integrity", "units", "location", *options.pop("require", ())}
+        if "reference" in options or "reference_field" in options:
+            required.add("reference")
+        if "conserved" in options:
+            required.add("conservation")
+        if "gates" in options:
+            raise ValueError("Cannot disable exchange gates")
+        gates = run_gates(bundle, **options)
+        results = []
+        for r in gates.results:
+            status = NOT_RUN if r.passed is None else PASS if r.passed else FAIL
+            if r.value is not None and not np.isfinite(r.value):
+                status = FAIL
+            results.append(CheckResult(r.check_id, status, r.value, r.tolerance, r.unit, r.detail))
+        report = CheckReport.of(f"Exchange step {i}", results, subject=gates.bundle_digest)
+        blocked = required - {r.name for r in results if r.status == PASS}
+        if blocked:
+            raise ExchangeRejected(i, report, blocked)
+        trace.append(bundle)
+        reports.append(report)
+    return ExchangeTrace(trace, reports)
 
 
 def torch_predictor(model, *, device=None, dtype=None):

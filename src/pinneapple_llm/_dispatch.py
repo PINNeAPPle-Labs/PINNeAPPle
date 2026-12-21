@@ -14,7 +14,9 @@ from __future__ import annotations
 import json
 from typing import Any
 
-_PROVIDERS = ("anthropic", "openai", "openai_compatible", "ollama")
+from ._hosted import HOSTED, options, resolve
+
+_PROVIDERS = ("anthropic", "openai", "openai_compatible", "ollama", *HOSTED)
 
 
 def call_llm(
@@ -91,7 +93,15 @@ def call_llm(
                 raise ValueError("Anthropic did not return a valid JSON object.")
             response = json.dumps(result)
 
-    elif provider in ("openai", "openai_compatible"):
+    elif provider in ("openai", "openai_compatible", *HOSTED):
+        if provider in HOSTED:
+            model, api_key, base_url = resolve(provider, model, api_key, base_url)
+            if options(provider):
+                generation_options["extra_body"] = options(provider)
+            if provider == "kimi":
+                generation_options.pop("temperature", None)
+            if json_mode:
+                system = (system or "") + "\nReturn only a valid JSON object."
         if provider == "openai_compatible" and not base_url:
             raise ValueError("provider 'openai_compatible' needs base_url (e.g. http://localhost:8000/v1)")
         import openai
@@ -105,7 +115,7 @@ def call_llm(
         elif json_mode:
             generation_options["response_format"] = {"type": "json_object"}
         if max_tokens is not None:
-            generation_options["max_tokens"] = int(max_tokens)
+            generation_options["max_completion_tokens" if provider == "kimi" else "max_tokens"] = int(max_tokens)
         resp = client.chat.completions.create(
             model=model or "gpt-4o",
             messages=[

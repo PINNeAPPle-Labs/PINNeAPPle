@@ -34,6 +34,7 @@ Accept existing VeriPhysics CheckReport validation and frozen-test gates in Fiel
 
 ### Fixed
 
+- Register FormaMech in the shared backend catalog so class discovery and solver lookup agree.
 - Resolve the structured FEM whole-boundary tag and reject unrecognized tags, including the Poisson solve path exercised through MCP (#3741).
 
 ### Known issues

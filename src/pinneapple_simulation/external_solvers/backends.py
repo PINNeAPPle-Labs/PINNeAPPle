@@ -1452,13 +1452,14 @@ def _is_number(s: str) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------- registry
+from .formamech import FormaMechBackend  # noqa: E402
 from .remmers import DawnBackend, PyFEMBackend  # noqa: E402
 from .lsdyna import LSDynaBackend  # noqa: E402
 
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
                                                      AnsysFluentBackend, MatlabBackend, SolidFEMBackend,
                                                      SU2Backend, MBDynBackend, ElmerBackend, MooseBackend,
-                                                     LSDynaBackend, DawnBackend, PyFEMBackend)
+                                                     LSDynaBackend, DawnBackend, PyFEMBackend, FormaMechBackend)
 
 for _cls in BACKEND_CLASSES:
     register_solver(_cls, key=_cls.kind)

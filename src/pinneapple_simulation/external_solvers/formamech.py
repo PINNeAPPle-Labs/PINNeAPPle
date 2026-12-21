@@ -6,7 +6,7 @@ from time import monotonic
 
 from .contract import (
     MODULE, OPAQUE, CaseUnsupported, ExternalSolver, RunHandle,
-    SolverCase, SolverResults, classify_run, register_solver,
+    SolverCase, SolverResults, classify_run,
 )
 
 
@@ -73,7 +73,6 @@ def _convert(request, result, installed):
     )
 
 
-@register_solver
 class FormaMechBackend(ExternalSolver):
     """Synchronous finite-strain FEM. The ledger records numerical checks only."""
 

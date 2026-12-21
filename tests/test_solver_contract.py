@@ -101,7 +101,7 @@ def _no_solvers(monkeypatch, tmp_path) -> None:
 # ---------------------------------------------------------------------------------------------- the interface itself
 def test_every_registered_backend_answers_the_same_six_questions():
     assert solver_names() == sorted(BACKENDS)
-    assert set(solver_names()) == {"ansys-fluent", "calculix", "dawn", "elmer", "fenicsx", "lsdyna", "matlab", "mbdyn",
+    assert set(solver_names()) == {"ansys-fluent", "calculix", "dawn", "elmer", "fenicsx", "formamech", "lsdyna", "matlab", "mbdyn",
                                    "moose", "openfoam", "pyfem", "solid-fem", "su2"}
     for name in solver_names():
         solver = get_solver(name)

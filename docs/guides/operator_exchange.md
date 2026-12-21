@@ -80,3 +80,37 @@ reordered nodes. These stages assume fixed geometry and point ordering. A solver
 that remeshes must return its own new bundle through a custom stage.
 pipeline_stage checks scalar names and calls predict_array. Domain and verification
 checks remain separate. This API does not run training or replace the pipeline state.
+
+## Change meshes and inspect VeriPhysics reports
+
+```python
+from pinneapple_data.schema.exchange import run_exchange
+from pinneapple_data.schema.transfer import on_mesh
+
+trace = run_exchange(
+    solution,
+    on_mesh(target, fields={"p": "Pa"}),
+    checks={1: {"reference": pressure_reference, "reference_field": "p",
+                "tolerances": {"reference": 0.01}}},
+)
+print(trace.reports[1].render())
+```
+
+The target defines sampling points and topology. Pass a reference on those points
+in the same order and unit. The source determines interpolation automatically.
+Static rectilinear grids use multilinear interpolation. Linear triangles and
+tetrahedra use barycentric weights on actual cells. This reference implementation
+scans cells against query points and is intended for small meshes. XY and zero-padded
+XYZ planar CAE coordinates interoperate. Supply a common coordinate frame and units.
+No extrapolation, time interpolation, cell-to-node projection or conservative
+remapping is implied. Discontinuities and integral quantities need independent checks.
+
+run_exchange checks input 0 and each output 1..N. Every trace.reports entry is a
+VeriPhysics CheckReport bound to the bundle digest. Integrity, units and location
+must pass. Frame and provenance are reported by default. To block on provenance,
+use checks={1: {"require": ["provenance"]}}. Supplying reference or conserved
+automatically requires the corresponding check. Missing required evidence raises
+ExchangeRejected with index and report before the next step. Conservation here
+measures temporal drift within a bundle, not conservation across mesh transfer.
+Unconfigured physics tests are not evidence of accuracy. Direct stage calls
+outside run_exchange do not trigger reports.

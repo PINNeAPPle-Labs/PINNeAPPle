@@ -253,10 +253,10 @@ class Session:
                     if blocked:
                         status = "REJECT" if any(v["status"] == "REJECT" for v in blocked) else "REVIEW" if any(v["status"] == "REVIEW" for v in blocked) else "NOT VERIFIED"
                         reply.content = status + ": " + json.dumps(blocked, ensure_ascii=False) + "\nNo verified engineering recommendation can be issued."
-                messages.append({"role": "assistant", "content": reply.content})
+                messages.append({**(reply.raw_message or {}), "role": "assistant", "content": reply.content})
                 self._emit({"type": "message", "agent": agent.name, "depth": depth, "content": reply.content})
                 return reply.content
-            messages.append({"role": "assistant", "content": reply.content, "tool_calls": [
+            messages.append(reply.raw_message or {"role": "assistant", "content": reply.content, "tool_calls": [
                 {"id": c.id, "type": "function", "function": {"name": c.name, "arguments": json.dumps(c.arguments)}}
                 for c in reply.tool_calls]})
             if reply.content.strip():

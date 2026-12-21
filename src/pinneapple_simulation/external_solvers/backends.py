@@ -55,7 +55,7 @@ from .contract import (
 )
 
 __all__ = ["BackendMissing", "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend",
-           "MatlabBackend", "SolidFEMBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "BACKENDS",
+           "MatlabBackend", "SolidFEMBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "PyFEMBackend", "DawnBackend", "BACKENDS",
            "BACKEND_CLASSES"]
 
 
@@ -1452,12 +1452,13 @@ def _is_number(s: str) -> bool:
 
 
 # ---------------------------------------------------------------------------------------------- registry
+from .remmers import DawnBackend, PyFEMBackend  # noqa: E402
 from .lsdyna import LSDynaBackend  # noqa: E402
 
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
                                                      AnsysFluentBackend, MatlabBackend, SolidFEMBackend,
                                                      SU2Backend, MBDynBackend, ElmerBackend, MooseBackend,
-                                                     LSDynaBackend)
+                                                     LSDynaBackend, DawnBackend, PyFEMBackend)
 
 for _cls in BACKEND_CLASSES:
     register_solver(_cls, key=_cls.kind)

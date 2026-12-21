@@ -13,7 +13,7 @@ newton_physics — the GPU vendor Newton rigid-body solvers (XPBD, Featherstone,
 pict      — PICT (tum-pbs), a differentiable multi-block PISO solver on GPU: cavity case, runner, Ghia checks
 
 contract  — one interface every external solver is reached through (``check_environment``, ``prepare``, ``run``,
-            ``status``, ``results``, ``cancel``) and ``backends``: the ten implementations of it (OpenFOAM, CalculiX,
+            ``status``, ``results``, ``cancel``) and ``backends``: the registered implementations of it (OpenFOAM, CalculiX,
             FEniCSx, a commercial CAE platform, a numerical-computing environment, the in-process hexahedral FEM, MBDyn, SU2, Elmer and MOOSE), so a solver is
             added by writing one class instead of reading the previous one's case layout. See :mod:`.contract`.
 
@@ -220,7 +220,9 @@ from .backends import (
     CalculiXBackend,
     ElmerBackend,
     FEniCSxBackend,
+    DawnBackend,
     LSDynaBackend,
+    PyFEMBackend,
     MatlabBackend,
     MBDynBackend,
     MooseBackend,
@@ -275,7 +277,7 @@ __all__ = [
     "ExternalSolver", "SolverError", "SolverUnavailable", "CaseUnsupported", "RunUnusable", "classify_run",
     "SOLVERS", "register_solver", "solver_names", "get_solver", "check_all",
     "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend", "MatlabBackend", "SolidFEMBackend",
-    "MBDynBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "LSDynaBackend",
+    "MBDynBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "LSDynaBackend", "PyFEMBackend", "DawnBackend",
     "BACKENDS", "BACKEND_CLASSES",
     # OpenFOAM
     "OpenFOAMCaseTemplate",

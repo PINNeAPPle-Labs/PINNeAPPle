@@ -70,7 +70,7 @@ def grid_forward(model, fields, case_params, mask=None):
     return model(inputs=fields, case_params=case_params, mask=mask)["preds"]
 
 
-def pdeformer_grid(model, dag, *, t, x, y=(0.,), z=(0.,), inference=None):
+def pdeformer_grid(model, dag, *, t, x, y=(0.,), z=(0.,), inference=None, chunk_size=8192):
     """Use an already configured MindSpore model and equation DAG."""
     import numpy as np
 
@@ -78,8 +78,10 @@ def pdeformer_grid(model, dag, *, t, x, y=(0.,), z=(0.,), inference=None):
     if any(a.ndim != 1 or not a.size or not np.isfinite(a).all() for a in axes):
         raise ValueError("Expected four nonempty finite coordinate vectors")
     if inference is None:
-        from src.inference import inference_cartesian as inference
-    result = np.asarray(inference(model, dag, *axes))
+        from .bridges import cartesian
+        result = cartesian(model, dag, *axes, chunk_size=chunk_size)
+    else:
+        result = np.asarray(inference(model, dag, *axes))
     if result.ndim != 5 or result.shape[:4] != tuple(map(len, axes)) or not np.isfinite(result).all():
         raise ValueError("Expected finite [t, x, y, z, variable] predictions")
     return result

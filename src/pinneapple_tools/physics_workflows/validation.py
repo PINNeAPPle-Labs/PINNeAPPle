@@ -26,7 +26,7 @@ def checked_run(spec, *, solve, validate, revise, attempts=3):
     return {"accepted": False, "result": None, "history": history}
 
 
-def pareto_search(candidates, evaluate, *, trials=12, seed=0):
+def pareto_search(candidates, evaluate, *, trials=12, seed=0, storage=None, study_name=None):
     """Select named factories by validation error and physical residual, both minimized.
 
     evaluate(factory, trial) trains the selected model and returns two scalar metrics.
@@ -37,10 +37,22 @@ def pareto_search(candidates, evaluate, *, trials=12, seed=0):
     if not candidates or trials < len(candidates):
         raise ValueError("Budget at least one trial per candidate")
     names = sorted(candidates)
-    study = optuna.create_study(directions=["minimize", "minimize"],
-                                sampler=optuna.samplers.TPESampler(seed=seed))
+    if storage is not None and not study_name:
+        raise ValueError("A persistent campaign needs a unique study_name")
+    study = optuna.create_study(storage=storage, study_name=study_name, load_if_exists=storage is not None,
+                               directions=["minimize", "minimize"],
+                               sampler=optuna.samplers.TPESampler(seed=seed))
+    if [d.name for d in study.directions] != ["MINIMIZE", "MINIMIZE"]:
+        raise ValueError("Incompatible objectives")
+    signature = {"names": names, "seed": seed, "metrics": ["error", "residual"]}
+    key = "pinneapple_search"
+    if key not in study.user_attrs and not study.trials:
+        study.set_user_attr(key, signature)
+    if study.user_attrs.get(key) != signature:
+        raise ValueError("Incompatible study configuration")
+    completed = sum(t.state == optuna.trial.TrialState.COMPLETE for t in study.trials)
     for name in names:
-        study.enqueue_trial({"architecture": name})
+        study.enqueue_trial({"architecture": name}, skip_if_exists=True)
 
     def objective(trial):
         name = trial.suggest_categorical("architecture", names)
@@ -49,5 +61,5 @@ def pareto_search(candidates, evaluate, *, trials=12, seed=0):
             raise ValueError("Metrics must be finite and nonnegative")
         return error, residual
 
-    study.optimize(objective, n_trials=trials)
+    study.optimize(objective, n_trials=max(0, trials - completed))
     return study

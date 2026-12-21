@@ -12,6 +12,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .agents import USER_DIR, load_agents, parse_agent
+from .._hosted import HOSTED
 from .backend import Backend, make_backend
 from .models import detect_machine, recommend
 from .runtime import Session, SessionSettings
@@ -131,7 +132,7 @@ def create_app(*, backend: str = "ollama", model: str = "", host: str = "", base
     from fastapi.staticfiles import StaticFiles
 
     rec = recommend()
-    default_model = model or rec.model
+    default_model = model or (HOSTED[backend][0] if backend in HOSTED else rec.model)
     num_ctx = rec.context
 
     def factory(m: str | None = None) -> Backend:

@@ -1,1 +1,0 @@
-Accept existing VeriPhysics CheckReport validation and frozen-test gates in FieldBench campaigns, require declared check names and finite complete pass records, retain rejected-trial evidence, and keep engineering qualification distinct from search and test scores.

@@ -1,1 +1,0 @@
-Add optional conditional TPE and seeded random sampling to the unified surrogate campaign, with numeric/logarithmic ranges, categorical constructor choices, duplicate proposal detection, honest missing-Optuna fallback, and validation feedback at matched initial fidelity. Extend core CI regression coverage to the merged structural and surrogate workflows.

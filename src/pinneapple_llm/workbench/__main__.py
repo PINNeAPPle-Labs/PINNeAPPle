@@ -20,6 +20,7 @@ from pathlib import Path
 
 
 def _backend(args):
+    from .._hosted import HOSTED
     from .backend import make_backend
     from .models import recommend
 
@@ -29,11 +30,11 @@ def _backend(args):
         kw["host"] = args.host
     if args.base_url:
         kw["base_url"] = args.base_url
-    return make_backend(args.backend, args.model or rec.model, **kw)
+    return make_backend(args.backend, args.model or (HOSTED[args.backend][0] if args.backend in HOSTED else rec.model), **kw)
 
 
 def _common(p):
-    p.add_argument("--backend", default="ollama", help="ollama, or openai for any OpenAI-compatible server "
+    p.add_argument("--backend", default="ollama", help="ollama, qwen, deepseek, kimi, or openai for any OpenAI-compatible server "
                    "(LM Studio, llama.cpp, mlx_lm.server, vLLM)")
     p.add_argument("--model", default="", help="model name; default: the recommendation for this machine")
     p.add_argument("--host", default="", help="Ollama URL (default http://127.0.0.1:11434)")

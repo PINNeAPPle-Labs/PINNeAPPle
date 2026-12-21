@@ -40,3 +40,43 @@ Output bundles retain geometry, mesh, physics and a parent digest. Prior verific
 does not apply to new fields. Check units, residuals, boundary conditions, conservation
 and reference error on the new solution before engineering use. No automatic
 remeshing, unit conversion, DAG synthesis or physical validation occurs.
+
+## Common stages for solvers, models and surrogate pipelines
+
+The reusable API lives in pinneapple_data.schema.exchange. Each step takes one
+PhysicsDataBundle and returns another. Only declared outputs become fields of
+the next step. run_exchange returns the initial bundle and every result for
+inspection. Use direct stage calls to avoid retaining intermediate bundles.
+
+For example, given an x,y grid in metres with spacings 1 and 0.5, a unit forcing
+field f in inverse square metres, zero Dirichlet boundaries, an eval-mode
+single-channel module and a fitted pipeline trained on v to predict w:
+
+```python
+import torch
+from pinneapple_data.schema.exchange import (
+    pipeline_stage, point_stage, run_exchange, solver_stage, torch_predictor,
+)
+from pinneapple_simulation.numerical_solvers.fdm import FDMSolver
+
+solver = FDMSolver()
+solve = solver_stage(
+    lambda b: solver.solve(torch.tensor(b["f"]), dx=1., dy=.5),
+    source="fdm", fields={"f": "1/m^2"}, axes={"x": "m", "y": "m"}, outputs={"u": "1"},
+)
+model = point_stage(torch_predictor(module), source="module", coordinates={},
+                    fields={"u": "1"}, outputs={"v": "1"})
+predict = pipeline_stage(pipeline, source="surrogate", coordinates={},
+                         fields={"v": "1"}, outputs={"w": "1"})
+initial, solution, features, prediction = run_exchange(domain, solve, model, predict)
+```
+
+Use grid_stage for unbatched structured fields, with channel_axis=0 or -1.
+Wrap networks requiring a batch axis in a callable that adds and removes it.
+solver_stage reads SolverOutput.result by default. Use extract for other formats.
+The caller must bind solver-specific arguments, boundary conditions and spacing,
+check convergence and retain diagnostics separately. Equal shapes cannot detect
+reordered nodes. These stages assume fixed geometry and point ordering. A solver
+that remeshes must return its own new bundle through a custom stage.
+pipeline_stage checks scalar names and calls predict_array. Domain and verification
+checks remain separate. This API does not run training or replace the pipeline state.

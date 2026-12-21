@@ -14,6 +14,8 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from .._hosted import HOSTED, options, resolve
+
 __all__ = ["ToolCall", "Reply", "Backend", "OllamaBackend", "OpenAIBackend", "ScriptedBackend", "make_backend",
            "parse_json_tool_call"]
 
@@ -27,6 +29,7 @@ class ToolCall:
 
 @dataclass
 class Reply:
+    raw_message: dict | None = field(default=None, repr=False, kw_only=True)
     content: str = ""
     tool_calls: list[ToolCall] = field(default_factory=list)
     usage: dict = field(default_factory=dict)       # prompt_tokens, completion_tokens when the server reports them
@@ -193,6 +196,8 @@ class OpenAIBackend(Backend):
     """``/v1/chat/completions`` of any OpenAI-compatible server: LM Studio, llama.cpp ``llama-server``, vLLM,
     ``mlx_lm.server``, or a hosted endpoint."""
 
+    provider = "openai"
+
     def __init__(self, model: str, base_url: str = "http://127.0.0.1:1234/v1", api_key: str = "local", *,
                  temperature: float = 0.2, tool_mode: str = "native", timeout: float = 900):
         self.model, self.base_url, self.api_key = model, base_url.rstrip("/"), api_key
@@ -206,12 +211,20 @@ class OpenAIBackend(Backend):
                 "messages": messages if native or not tools else _with_json_tools(messages, tools)}
         if native:
             body["tools"] = tools
+        body.update(options(self.provider))
+        if self.provider == "kimi":
+            body.pop("temperature", None)
         r = requests.post(f"{self.base_url}/chat/completions", json=body, timeout=self.timeout,
                           headers={"Authorization": f"Bearer {self.api_key}"})
         r.raise_for_status()
         data = r.json()
         msg = data["choices"][0]["message"]
         usage = data.get("usage") or {}
+        if self.provider == "kimi" and not msg.get("tool_calls"):
+            reply = _json_reply(msg.get("content") or "", tools, usage) if tools else Reply(msg.get("content") or "", usage=usage)
+            if not reply.tool_calls:
+                reply.raw_message = msg
+            return reply
         if not native:
             return _json_reply(msg.get("content") or "", tools, usage) if tools else Reply(msg.get("content") or "",
                                                                                          usage=usage)
@@ -220,7 +233,8 @@ class OpenAIBackend(Backend):
                  for c in msg.get("tool_calls") or []]
         if not calls:
             return _json_reply(msg.get("content") or "", tools, usage)
-        return Reply(content=msg.get("content") or "", tool_calls=calls, usage=usage)
+        return Reply(content=msg.get("content") or "", tool_calls=calls, usage=usage,
+                     raw_message=msg if self.provider == "kimi" else None)
 
     def models(self):
         import requests
@@ -255,7 +269,12 @@ def make_backend(kind: str = "ollama", model: str = "", **kw) -> Backend:
     if kind == "ollama":
         return OllamaBackend(model, **{k: v for k, v in kw.items() if k in ("host", "num_ctx", "temperature",
                                                                              "tool_mode", "timeout")})
+    if kind in HOSTED:
+        model, key, url = resolve(kind, model, kw.get("api_key"), kw.get("base_url"))
+        backend = OpenAIBackend(model, url, key, **{k: kw[k] for k in ("temperature", "tool_mode", "timeout") if k in kw})
+        backend.provider = kind
+        return backend
     if kind in ("openai", "lmstudio", "llamacpp", "vllm", "mlx"):
         return OpenAIBackend(model, **{k: v for k, v in kw.items() if k in ("base_url", "api_key", "temperature",
                                                                              "tool_mode", "timeout")})
-    raise ValueError(f"unknown backend {kind!r}: use 'ollama' or 'openai' (any OpenAI-compatible server)")
+    raise ValueError(f"unknown backend {kind!r}: use 'qwen', 'deepseek', 'kimi', 'ollama' or 'openai' (any OpenAI-compatible server)")

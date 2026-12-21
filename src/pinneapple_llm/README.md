@@ -58,3 +58,33 @@ This is a source navigation guide, not a guarantee that every API is stable or t
 
 See the [test guide](../../tests/README.md) for commands and dependency requirements.
 Related test paths (by name): [`pinneapple_llm`](../../tests/pinneapple_llm).
+
+## Hosted chat providers
+
+Install `openai` for generation or `requests` for Workbench. Set the selected
+provider's key in the process environment. Hosted calls send prompts and
+potentially workspace tool results to that provider and may incur charges.
+
+| Provider | Default model | API key | Optional endpoint override |
+| --- | --- | --- | --- |
+| qwen | qwen-plus | DASHSCOPE_API_KEY | QWEN_BASE_URL |
+| deepseek | deepseek-flash | DEEPSEEK_API_KEY | DEEPSEEK_BASE_URL |
+| kimi | kimi-k3 | MOONSHOT_API_KEY | KIMI_BASE_URL |
+
+For Qwen, use QWEN_BASE_URL for a regional or workspace-specific compatible-mode/v1 endpoint.
+Only configure trusted endpoints. A custom base_url argument requires an explicit api_key.
+
+```python
+from pinneapple_llm import call_llm
+from pinneapple_llm.workbench import make_backend
+
+print(call_llm("List boundary conditions for a heated pipe.", provider="qwen"))
+backend = make_backend("deepseek")
+```
+
+```bash
+python -m pinneapple_llm.workbench run --backend kimi "Explain the heat equation"
+```
+
+Override the model with model= or --model. Kimi K3 controls its own temperature.
+DeepSeek and Qwen use non-thinking mode. JSON schema support depends on the model.

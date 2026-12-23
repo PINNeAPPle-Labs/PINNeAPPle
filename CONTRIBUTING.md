@@ -4,10 +4,16 @@ Thanks for taking the time to contribute!
 
 **First visit?** Start with the [10-step walkthrough](docs/program/walkthrough/README.md)
 ([PDF](docs/program/walkthrough/PINNeAPPle-walkthrough.pdf), [Python scripts](docs/program/walkthrough/PINNeAPPle-walkthrough-code.zip?raw=true)).
-Then pick an [open issue](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues), fork the repository,
-and follow the [development setup](#development-setup). The [module map](docs/architecture/module_map.md)
+Then use the [Contributor Hub](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3759) to find a small task, read and comment on the original issue before starting, fork the repository,
+and follow the [development setup](#development-setup). The [full issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) remains available for the complete roadmap. The [module map](docs/architecture/module_map.md)
 and [src/](src/) explain where to find the code. For a small first local check, run
 `python -m pytest -q tests/test_walkthrough_assets.py tests/test_module_map.py` after installation.
+
+## Finding your place in the repository
+
+- **New to the library?** Use the Contributor Hub rather than scanning the entire backlog. The hub has a curated selection, links by topic and tasks that already have contributors working on them.
+- **Ready to contribute?** Work in a fork from current `main` and open PRs against `main`. Check the original issue's current conversation and PR links; a good-first-issue label is not a reservation.
+- **Looking at old branches?** The [branch inventory](docs/community/BRANCH_INVENTORY.md) explains the historical branch families and records a snapshot of their ancestry relative to main. No historical branch needs to be cloned to make a first contribution. Use the live [branch list](https://github.com/PINNeAPPle-Labs/PINNeAPPle/branches) for current refs.
 
 ## Reporting bugs and requesting features
 Open an issue in the [issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) using the bug report or

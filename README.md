@@ -28,7 +28,7 @@ New to PINNeAPPle? Pick your next step:
 | Train Large Physics Models over a design space (native, SMART-inspired, PhysicsNeMo) | [High-level LPM training](docs/guides/lpm_pipeline.md#train-an-lpm-with-the-high-level-api) |
 | Learn interactively | [Colab notebooks](notebooks/colab/README.md) |
 | Work with a coding agent | [506 PINNeAPPle Agent Skills](.agents/skills/README.md) · [Skill catalog](.agents/skills/CATALOG.md) · [MCP server](docs/guides/mcp_server.md) |
-| Contribute code, docs or examples | [Contributor quickstart](#contribute) · [Open issues](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) |
+| Contribute code, docs or examples | [Contributor Hub: find your first issue](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3759) · [Contributor quickstart](#contribute) · [Full issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) |
 
 ### Use PINNeAPPle
 
@@ -45,8 +45,8 @@ and [Python quickstart](QUICKSTART.md) explain what to do next.
 
 ### Contribute
 
-1. Read the [contribution guide](CONTRIBUTING.md) and pick an [open issue](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues), or propose a small fix.
-2. Fork the repository and clone **your fork**. From its root, create a branch and run:
+1. Read the [contribution guide](CONTRIBUTING.md) and choose a scoped task from the [Contributor Hub](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3759); comment on the original issue before starting to avoid duplicate work.
+2. Fork the repository and clone **your fork**. Start from the current `main` branch, not a historical branch. From its root, create a focused branch and run:
 
    ```bash
    git switch -c my-first-contribution

@@ -10,7 +10,9 @@ def _design(n, seed=0):
 
 @pytest.mark.parametrize("kernel", ["thin_plate_spline", "multiquadric"])
 def test_rbf_reproduces_linear_tail(kernel):
-    f = lambda x: 2 + 3 * x[:, 0] - x[:, 1]
+    def f(x):
+        return 2 + 3 * x[:, 0] - x[:, 1]
+
     x, q = _design(20), _design(50, seed=1)
     model = RBFSurrogate(x, f(x), kernel=kernel, degree=1)
     np.testing.assert_allclose(model.predict(q), f(q), atol=1e-8)

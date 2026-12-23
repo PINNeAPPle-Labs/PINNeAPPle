@@ -1,0 +1,1 @@
+- `audit_dataset` no longer fails `diversity.effective` on every dataset with two input columns: with no generator, the `min_effective` floor is capped at halfway between one pattern and the most the effective sample count can reach, `min(n - 1, columns)`, and the check is not applicable when that is 1 (#3646).

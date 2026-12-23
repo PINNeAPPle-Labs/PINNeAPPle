@@ -55,7 +55,9 @@ PASS, WARN, FAIL, NA = "pass", "warn", "fail", "not-applicable"
 #: flux imbalance; ``duplicates`` / ``leakage``: fraction of samples allowed to
 #: be (near) copies; ``near``: a pair closer than ``near`` x the median nearest-neighbour distance of the training
 #: set is a near copy; ``diversity``: the effective sample count may not fall below this fraction of the generator's;
-#: ``spectrum``: allowed factor between the input spectrum and the generator's, per band.
+#: ``spectrum``: allowed factor between the input spectrum and the generator's, per band; ``min_effective``: with no
+#: generator, the floor of the effective sample count, capped at ``(1 + r) / 2`` where ``r = min(n - 1, columns)`` is
+#: the most it can reach (not applicable when ``r <= 1``).
 DEFAULT_TOLERANCES: dict[str, float] = {"physics": 2e-2, "bc": 2e-2, "flux": 2e-2, "duplicates": 0.0,
                                          "leakage": 0.0, "near": 1e-3, "diversity": 0.5, "spectrum": 2.0,
                                          "min_effective": 2.0}
@@ -448,10 +450,20 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                                          f"(shells 1-{int(k.max())})", value=worst, threshold=tol["spectrum"],
                                          evidence={"ratio_per_shell": r.tolist()}))
         else:
-            st = FAIL if eff < tol["min_effective"] else PASS
-            checks.append(AuditCheck("diversity.effective", st, f"effective sample count {eff:.3g} of {len(X[train])} "
-                                     "(no generator stated: only a collapse to one pattern is flagged)", value=eff,
-                                     threshold=tol["min_effective"], evidence=ev))
+            # the count cannot exceed the rank, min(n - 1, columns): cap the floor halfway from 1 (one pattern) to it
+            achievable = min(len(X[train]) - 1, _flat(X[train]).shape[1])
+            ev["achievable"] = achievable
+            if achievable <= 1:
+                checks.append(AuditCheck("diversity.effective", NA, f"effective sample count {eff:.3g}: the inputs "
+                                         "span fewer than two directions, so there is no collapse to detect",
+                                         value=eff, evidence=ev))
+            else:
+                thr = min(tol["min_effective"], (1 + achievable) / 2)
+                st = FAIL if eff < thr else PASS
+                checks.append(AuditCheck("diversity.effective", st, f"effective sample count {eff:.3g} of "
+                                         f"{len(X[train])}, at most {achievable} (no generator stated: only a "
+                                         "collapse to one pattern is flagged)", value=eff, threshold=thr,
+                                         evidence=ev))
     else:
         checks.append(AuditCheck("diversity.duplicates", NA, f"no {train!r} split"))
     if train in X and test in X:

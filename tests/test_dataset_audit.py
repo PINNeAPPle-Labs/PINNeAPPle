@@ -120,6 +120,21 @@ def test_collapsed_fourier_coefficients_fail_the_diversity_check():     # the GP
     assert card["physics.solve"].status == "pass"                       # the data still solve the PDE
 
 
+def test_diversity_threshold_is_reachable_with_few_inputs():           # #3646
+    """The effective count cannot exceed min(n - 1, columns), so a 2.0 floor failed every two-column set."""
+    rng = np.random.default_rng(0)
+    chord, noise = rng.normal(size=200), rng.normal(size=200)
+    spread = audit_dataset({"train": {"chord": chord, "thickness": noise}})["diversity.effective"]
+    assert spread.status == "pass" and spread.threshold == 1.5          # halfway from 1 (collapse) to 2 (max)
+    assert spread.evidence["achievable"] == 2
+    collapsed = audit_dataset({"train": {"chord": chord, "thickness": 3 * chord}})["diversity.effective"]
+    assert collapsed.status == "fail"                                   # one pattern is still flagged
+    one = audit_dataset({"train": {"chord": chord}})["diversity.effective"]
+    assert one.status == "not-applicable"                               # nothing to collapse
+    wide = audit_dataset({"train": {f"x{i}": rng.normal(size=200) for i in range(8)}})["diversity.effective"]
+    assert wide.status == "pass" and wide.threshold == 2.0              # unchanged from three inputs up
+
+
 def test_five_percent_leakage_fails(darcy_set):
     d = {"train": dict(darcy_set["train"]), "test": {k: v.copy() for k, v in darcy_set["test"].items()}}
     d["test"]["a"][3] = d["train"]["a"][17]                             # 1 of 20 test samples = 5 %

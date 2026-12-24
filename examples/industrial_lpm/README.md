@@ -1532,3 +1532,29 @@ remain necessary.
 
     python -m examples.industrial_lpm.run --case layered_compositional_2d --profile research --plan
     python -m examples.industrial_lpm.run --case layered_compositional_2d --profile smoke --out results/layered_compositional
+
+### Thermal variable-area gas–liquid flowline (refinement 13)
+
+`thermal_gas_liquid_flowline` augments (does not replace) the 48-cell isothermal
+starter with 96 axial finite volumes, a smooth varying diameter and curved
+elevation, separate conserved gas/liquid mass, common momentum and total fluid
+energy, wall capacity and ambient heat loss. The ideal/stiffened-gas mixture
+assumes mechanical and thermal equilibrium; parameters are illustrative, not
+calibrated PVT. Stationary area-wall momentum forcing does no energy work;
+gravity work is included and friction converts kinetic energy to internal
+energy without removing total energy. Wall heat is exchanged conservatively.
+Events align exactly with time steps. Independent EOS/algebraic checks,
+signed integrated boundary flux and separate wall/fluid storage recurrence
+are archived, as are the actual 1-D mesh, swept OBJ envelope, model and
+VeriPhysics evidence. The envelope is not a 3-D CFD solution. No slip, slug
+prediction, flash, wax/hydrates, industrial qualification or safety claim.
+
+Run a fixed six-resolution native study:
+```bash
+python -m examples.industrial_lpm.thermal_flowline_convergence out/thermal-study
+python -m examples.industrial_lpm.run --case thermal_gas_liquid_flowline --profile smoke --out out/thermal-model --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+Research and large profiles specify larger prospective training budgets; they
+are not claims of trained model or experimental validation. Compare locked
+geometry accuracy against baseline and retain failed gates.

@@ -57,9 +57,19 @@ from .opm_cases import (
     run_opm_reservoir,
 )
 from .pipe_integrity import PipeIntegrityConfig, PipeIntegrityResult, solve_pipe_integrity
+from .thermal_flowline import (
+    ThermalFlowlineConfig,
+    ThermalFlowlineResult,
+    audit_thermal_flowline,
+    solve_thermal_flowline,
+)
 from .transient_flow_assurance import FlowAssuranceConfig, FlowAssuranceResult, solve_flow_assurance
 
 __all__ = [
+    "ThermalFlowlineConfig",
+    "ThermalFlowlineResult",
+    "solve_thermal_flowline",
+    "audit_thermal_flowline",
     "LayeredHistoryConfig",
     "LayeredHistoryResult",
     "simulate_layered",

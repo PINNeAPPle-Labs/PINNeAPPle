@@ -11,6 +11,17 @@ within 1 % of Timoshenko beam theory (tests/test_calculix_bridge.py).
 """
 from .frd import FrdResults, read_dat_displacements, read_frd, write_frd
 from .inp import CalculixModel, cantilever_hex_mesh, expand_target, read_inp, write_inp
+from .native import (
+    NativeCase,
+    NativeField,
+    NativeFrd,
+    NativeResult,
+    ThermalMaterial,
+    TransientHeat,
+    parse_native_frd,
+    run_native_case,
+    run_study,
+)
 from .runner import ccx_backend, ccx_command, docker_available, run_ccx
 from .virtual_ccx import OutOfEnvelope, check_envelope, predict_to_frd
 
@@ -18,5 +29,7 @@ __all__ = [
     "CalculixModel", "cantilever_hex_mesh", "expand_target", "read_inp", "write_inp",
     "FrdResults", "read_frd", "write_frd", "read_dat_displacements",
     "ccx_backend", "ccx_command", "docker_available", "run_ccx",
+    "NativeCase", "NativeField", "NativeFrd", "NativeResult", "ThermalMaterial", "TransientHeat",
+    "parse_native_frd", "run_native_case", "run_study",
     "OutOfEnvelope", "check_envelope", "predict_to_frd",
 ]

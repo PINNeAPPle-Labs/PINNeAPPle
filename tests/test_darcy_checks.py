@@ -169,6 +169,18 @@ def test_nodal_batch_check_flags_a_mis_scaled_stencil_and_duplicate_samples():
     assert bad["direct_solve_of_the_documented_equation"]["checks"]["residual"]["passed"]
 
 
+def test_nodal_batch_check_reports_a_non_finite_coefficient_field():       # #3764
+    """The diversity count raised LinAlgError on a NaN coefficient (with three or more fields; two escaped it); it
+    now gives a report that fails that check."""
+    k, u, dx = _nodal_case()
+    k, u = k[:-1, :-1], u[:-1, :-1]
+    K, U = np.stack([k, k.T, k[::-1]]), np.stack([u, u.T, u])
+    K[1, 3, 3] = np.nan
+    report = dc.check_nodal_darcy_batch(K, U, 1.0, dx)
+    d = report["checks"]["distinct_coefficients"]
+    assert np.isnan(d["effective_sample_count"]) and not d["passed"] and not report["passed"]
+
+
 def test_save_npz(tmp_path):
     x = np.random.default_rng(0).standard_normal((5, 8, 8))
     p = dc.save_darcy_npz(tmp_path / "r" / "f.npz", np.full((8, 8), 3.0), x[0])

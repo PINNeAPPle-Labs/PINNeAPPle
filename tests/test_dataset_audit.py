@@ -189,6 +189,42 @@ def test_diversity_bound_ignores_constant_and_non_finite_inputs():     # #3646
         assert card["finite"].status == finite
 
 
+@pytest.mark.parametrize("n_cols", [2, 3, 8])
+@pytest.mark.parametrize("bad", [np.nan, np.inf])
+def test_non_finite_inputs_give_a_card_whatever_the_width(n_cols, bad):  # #3764
+    """With three or more columns the eigensolver raised LinAlgError on NaN before the finite guard."""
+    m = np.random.default_rng(0).normal(size=(40, n_cols))
+    m[0, 0] = bad
+    cols = {f"x{i}": m[:, i] for i in range(n_cols)}
+    card = audit_dataset({"train": {k: v[:30] for k, v in cols.items()},
+                          "test": {k: v[30:] for k, v in cols.items()}})
+    assert card["diversity.effective"].status == "not-applicable"
+    assert card["finite"].status == ("warn" if np.isnan(bad) else "fail")
+
+
+def test_effective_sample_count_is_nan_on_non_finite_values():     # #3764
+    m = np.random.default_rng(0).normal(size=(20, 3))
+    m[0, 0] = np.nan
+    assert np.isnan(effective_sample_count(m))
+
+
+def test_non_finite_generator_samples_give_a_card():                # #3764
+    """A NaN generator count made the ratio NaN, which compares as "not below" and passed."""
+    splits = {"train": {"a": np.random.default_rng(0).normal(size=(30, 4, 4))}}
+    card = audit_dataset(splits, inputs=["a"], generator=lambda n, s: np.full((n, 4, 4), np.nan))
+    assert card["diversity.effective"].status == "not-applicable"
+
+
+def test_impossible_requested_floor_fails_even_within_round_off():     # #3764
+    orthogonal = {"train": {"x": np.array([1.0, -1, 0, 0]), "y": np.array([0.0, 0, 1, -1])}}
+    for floor in (2.0000000001, 2.0 + 1e-12, np.nextafter(2.0, 3.0)):    # above the bound of 2 by less than 1e-9
+        c = audit_dataset(orthogonal, tolerances={"min_effective": floor})["diversity.effective"]
+        assert c.status == "fail" and not c.evidence["attainable"], floor
+    assert audit_dataset(orthogonal, tolerances={"min_effective": np.nan})["diversity.effective"].status == "fail"
+    at = audit_dataset(orthogonal, tolerances={"min_effective": 2.0})["diversity.effective"]
+    assert at.status == "pass" and at.evidence["attainable"]            # the bound itself still passes
+
+
 def test_five_percent_leakage_fails(darcy_set):
     d = {"train": dict(darcy_set["train"]), "test": {k: v.copy() for k, v in darcy_set["test"].items()}}
     d["test"]["a"][3] = d["train"]["a"][17]                             # 1 of 20 test samples = 5 %

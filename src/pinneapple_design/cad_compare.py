@@ -134,7 +134,8 @@ def execute(engine, parts, root):
     d = root / engine
     d.mkdir()
     (d / "parts.json").write_text(json.dumps(parts))
-    scad, solid = scripts(parts)
+    if engine in ("openscad", "solidcraft"):
+        scad, solid = scripts(parts)
     env = os.environ.copy()
     for key in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY"):
         env.pop(key, None)
@@ -275,12 +276,12 @@ def compare(prompt, provider="local", engine="all", out="runs", model=None, rend
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
-    if argv and argv[0] in ("generate", "channel", "arena"):
+    if argv and argv[0] in ("generate", "channel", "arena", "cht", "step"):
         from .cad_studio import main as studio
 
         return studio(argv)
     parser = argparse.ArgumentParser(
-        description="Industrial CAD in mm. Subcommands: generate, channel, arena"
+        description="Industrial CAD in mm. Subcommands: generate, channel, arena, cht, step"
     )
     parser.add_argument("prompt", help="feixe, radiador, placas, flange, dissipador, todos")
     parser.add_argument("--provider", choices=("local", "astra", "opus"), default="local")

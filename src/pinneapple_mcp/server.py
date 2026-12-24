@@ -66,6 +66,28 @@ def _register(server) -> None:
             return generate(config.workdir / uuid.uuid4().hex, prompt, provider, engine, spec, mesh, render)
 
         @server.tool()
+        def cad_cht() -> dict[str, Any]:
+            """Solve symmetric steady fluid-wall heat exchange with OpenFOAM and CalculiX."""
+            import uuid
+            from pinneapple_design.cad_thermal import coupled
+            root = get_config().workdir / uuid.uuid4().hex
+            return {"directory": str(root), "report": coupled(root)}
+
+        @server.tool()
+        def cad_step(
+            path: str,
+            axis: Literal["auto", "x", "y", "z"] = "auto",
+            cold: float = 300., hot: float = 350., conductivity: float = 16.,
+        ) -> dict[str, Any]:
+            """Solve steady conduction on one STEP solid with planar ends. Check inferred terminals."""
+            import uuid
+            from pinneapple_design.cad_step import conduct
+            cfg = get_config()
+            source = cfg.readable(path)
+            root = cfg.workdir / uuid.uuid4().hex
+            return {"directory": str(root), "report": conduct(root, source, axis, cold, hot, conductivity)}
+
+        @server.tool()
         def cad_channel() -> dict[str, Any]:
             """Run the fixed parallel-plate OpenFOAM and CalculiX verification study."""
             import uuid

@@ -5,6 +5,29 @@ import sys
 from pathlib import Path
 
 
+def cq_body(p):
+    import cadquery as cq
+
+    if isinstance(p, list):
+        x, y, z, h, r, *width = p
+        base = cq.Vector(x, y, z)
+        return (
+            cq.Solid.makeBox(r, width[0], h, base) if width else cq.Solid.makeCylinder(r, h, base)
+        )
+    if "loft" in p:
+        wires = []
+        for section in p["loft"]:
+            edge = cq.Edge.makeSpline([cq.Vector(*pt) for pt in section], periodic=True)
+            wires.append(cq.Wire.assembleEdges([edge]))
+        shape = cq.Solid.makeLoft(wires, ruled=False)
+    else:
+        shape = cq_body(p["primitive"])
+    for axis, degrees in zip([(1, 0, 0), (0, 1, 0), (0, 0, 1)], p["rotate"], strict=True):
+        if degrees:
+            shape = shape.rotate((0, 0, 0), axis, degrees)
+    return shape.translate(tuple(p["translate"]))
+
+
 def build(engine, parts):
     if engine == "freecad":
         import FreeCAD as fc
@@ -34,8 +57,12 @@ def build(engine, parts):
 
     solids = []
     for name, body, holes in parts:
-        shape = primitive(*body)
-        tools = [primitive(*hole) for hole in holes]
+        if engine == "cadquery":
+            shape = cq_body(body)
+            tools = [cq_body(hole) for hole in holes]
+        else:
+            shape = primitive(*body)
+            tools = [primitive(*hole) for hole in holes]
         if tools:
             shape = shape.cut(tuple(tools)) if engine == "freecad" else shape.cut(*tools)
         if engine == "freecad":
@@ -64,20 +91,12 @@ def check(count):
 
 
 def inspect_parts(parts):
-    import cadquery as cq
-
-    def solid(p):
-        x, y, z, h, r, *width = p
-        base = cq.Vector(x, y, z)
-        return (
-            cq.Solid.makeBox(r, width[0], h, base) if width else cq.Solid.makeCylinder(r, h, base)
-        )
 
     shapes = []
     for name, body, cuts in parts:
-        shape = solid(body)
+        shape = cq_body(body)
         for i, cut in enumerate(cuts):
-            updated = shape.cut(solid(cut))
+            updated = shape.cut(cq_body(cut))
             if shape.Volume() - updated.Volume() < 1e-7:
                 raise ValueError(f"{name}: cut {i} removes no material")
             shape = updated

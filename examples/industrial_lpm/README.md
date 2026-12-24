@@ -655,3 +655,25 @@ range 1540.83–1810 K and equilibrium phase fraction 0–1. Total cooling-zone
 heat removal is approximately 33.81, 23.05 and 1.73 MJ; normalized energy
 closure is below 1e-14. These are measured numerical outputs of the
 illustrative setup, not an industrial estimate or shell-thickness guarantee.
+
+
+## Binary phase equilibrium and heat treatment (experimental)
+
+`binary_phase_heat_treatment` is a conservative half-slab sensible heat FV heat-soak-cool
+campaign coupled one-way with exact binary global equilibrium (convex hull of two
+equal-curvature quadratic Gibbs branches) and temperature-dependent phase relaxation.
+Native outputs include alpha/beta mole fractions, phase-specific B compositions, thermal
+history and Gibbs energy. Absent-phase compositions are virtual constrained minimizers,
+not observed phase properties. Native temperatures are cell-centre averages across width and
+length; the 3-D brick envelope visualizes the FV slabs, not multidimensional heat transport.
+The user can instantiate `pp.metallurgy.BinaryGibbs` with explicit coefficients and declared
+temperature domain, `pp.metallurgy.HeatTreatmentConfig`, then call
+`pp.metallurgy.solve_heat_treatment(config)`. These synthetic constants and kinetics do not
+represent calibrated Fe-C steel CALPHAD, CCT/TTT charts or actual microstructure. pycalphad/TDB
+integration remains future work; no database is bundled, no phase morphology or experimental
+validation implied. Source checks local solute, sensible heat and Gibbs lower bound, not
+latent-heat coupling or kinetics/material calibration.
+
+    python -m examples.industrial_lpm.run --case binary_phase_heat_treatment --profile research --plan
+    python -m examples.industrial_lpm.run --case binary_phase_heat_treatment --profile smoke --out results/phase_heat
+

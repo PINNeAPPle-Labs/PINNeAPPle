@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "binary_phase_heat_treatment": ("phase_heat_treatment", "attention", "Binary Gibbs convex hull and solid-state kinetic half-slab thermal reference."),
     "steel_continuous_casting": ("continuous_casting", "attention", "Actual 3-D billet enthalpy FV, phase-change and zoned cooling."),
     "metal_rolling_bite": ("rolling_bite", "attention", "Civil localized curved roll indentation; sequential native thermal/mechanical FEA, not continuous rolling."),
     "exchanger_cht": ("thermal", "attention", "Multi-region temperature on irregular finite-volume queries."),
@@ -300,7 +301,8 @@ def verify_saved_run(out, *, prediction_reports=None):
     lower_bounds["liquid_fraction"] = (0., False)
     reduction_species = ("h2_mole_fraction", "h2o_mole_fraction", "co_mole_fraction",
                          "co2_mole_fraction", "n2_mole_fraction")
-    for field in (*reduction_species, "oxygen_removal_fraction"):
+    phase_fraction_names=("alpha_fraction","beta_fraction","alpha_b_mole_fraction","beta_b_mole_fraction")
+    for field in (*reduction_species, "oxygen_removal_fraction", *phase_fraction_names):
         lower_bounds[field] = (0., False)
         upper_bounds[field] = 1.
     for field in ("gas_temperature_k", "solid_temperature_k"):
@@ -432,6 +434,33 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "binary_phase_heat_treatment":
+            ai,bi,axi,bxi=[names.index(v) for v in phase_fraction_names]
+            closure=float(max(np.max(abs(predicted[:,ai]+predicted[:,bi]-1)),
+                              np.max(abs(target[:,ai]+target[:,bi]-1))))
+            bulk=record["operating"]["bulk_b_mole_fraction"]
+            mass=float(max(np.max(abs(predicted[:,ai]*predicted[:,axi]+predicted[:,bi]*predicted[:,bxi]-bulk)),
+                            np.max(abs(target[:,ai]*target[:,axi]+target[:,bi]*target[:,bxi]-bulk))))
+            results.extend([
+                SurrogateGateResult("phase_fraction.closure",closure<=.01,closure,.01,"Raw locked alpha/beta sum.").to_dict(),
+                SurrogateGateResult("binary_composition.mass_balance",mass<=.01,mass,.01,"Raw locked composition lever-rule closure.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.phase_ledger",None,
+                    detail="No hash-verified native phase and thermal histories").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:raise ValueError("Native phase evidence hash mismatch")
+                prefix=(__package__+".") if __package__ else ""
+                audit=importlib.import_module(prefix+"phase_heat_treatment").audit_native
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                mm,hh,gg,kk=audit(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.solute_closure",mm<=1e-12,mm,1e-12,"Native-only local binary solute closure.").to_dict(),
+                    SurrogateGateResult("native_reference.sensible_energy",hh<=1e-9,hh,1e-9,"Native-only sensible thermal inventory/film heat closure.").to_dict(),
+                    SurrogateGateResult("native_reference.gibbs_excess",gg>=-1e-8,gg,-1e-8,"Native-only kinetic state Gibbs not below exact equilibrium convex hull; lower bound.").to_dict(),
+                    SurrogateGateResult("native_reference.phase_kinetic_recurrence",kk<=1e-12,kk,1e-12,"Native-only local Arrhenius phase history recurrence.").to_dict()])
         if case_name == "metal_rolling_bite":
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")

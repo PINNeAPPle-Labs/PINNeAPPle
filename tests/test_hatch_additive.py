@@ -84,6 +84,9 @@ def test_enthalpy_inverse_and_actual_hatch_tamper(tmp_path):
     assert active[-1].all() and np.all(active[1:] >= active[:-1])
     _, q, y = archive_native(c, r, tmp_path)
     assert max(audit_config(tmp_path / "native_fields.npz", c, q, y)) < 1e-9
+    # Stored LPM queries and labels are float32; the independently reconstructed
+    # native coordinates remain float64.
+    assert max(audit_config(tmp_path / "native_fields.npz", c, q.astype(np.float32), y.astype(np.float32))) < 1e-9
     wrong = y.copy()
     wrong[-1, 1] += 50
     with pytest.raises(ValueError, match="target reconstruction"):

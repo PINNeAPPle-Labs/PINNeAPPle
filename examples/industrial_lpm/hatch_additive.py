@@ -228,7 +228,7 @@ def audit_config(path, c, q, target):
         ):
             raise ValueError("native constitutive/thermal envelope mismatch")
         if not np.allclose(
-            q, mesh.nodes[mesh.cells].mean(1), atol=1e-10, rtol=1e-8
+            q, mesh.nodes[mesh.cells].mean(1), atol=1e-8, rtol=1e-6
         ) or not np.allclose(target, target_for(c, T, t), atol=1e-7, rtol=1e-6):
             raise ValueError("native hatch target reconstruction mismatch")
         cumulative = 0.0

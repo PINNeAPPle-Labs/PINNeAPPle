@@ -1907,3 +1907,48 @@ Optional `civil_spm_servo_magnetic` retains the original nonlinear SPMMotor rati
 python -m examples.industrial_lpm.run --case civil_spm_servo_magnetic --out outputs/civil-servo --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.servo_magnetic_refined import run_convergence; run_convergence('outputs/servo-study')"
 ```
+
+### Civil road EV nonlinear V-IPM complete electrical-period reference
+
+`civil_ipm_period_loss` reuses the existing conforming full 48-slot/8-pole
+nonlinear moving-band `IPMMachine` and its published road-hybrid geometry
+source. It varies airgap, magnet dimensions, stack length, temperatures,
+current and speed within a narrow civil EV research domain; it does not
+replace the existing `ipm_traction_motor` preset. The separate
+`IPMTraction.refined_reference()` executes this native study. Geometry
+sector validity and the uniform full electrical-period sampling grid are
+checked before solving.
+
+Native material curves are the existing M400-50A electrical steel and
+NdFeB recoil data from the pyleecan 1.4.2 material library (Apache-2.0).
+Prescribed copper and magnet temperatures are not thermal coupling.
+A complete angle history of the actual nonlinear FE potential and flux
+is recorded; an independent weak-form/source-work replay, Dirichlet
+boundary and shared-normal flux continuity are checked. Maxwell
+air-gap traction from both annuli, independent dq conversion torque
+and fixed-phase-current fourth-order virtual work compare separate
+postprocessings of the fields. Active-stack DC copper dissipation is
+integrated from current density with fill correction and independently
+compared with phase circuit I²R. The first electrical harmonic of the
+element-frame B waveform is projected onto its ellipse axes, and the
+catalogue loss interpolation is independently replayed. The fraction of
+material amplitude outside the catalogue and B-H range is explicitly
+reported and gated; it is not a calibrated loss estimate. Higher
+harmonics (notably rotor slot ripple), magnet eddy, end turns, winding AC
+loss, PWM, demagnetization and coupled temperatures are not included.
+No rated efficiency, production or vehicle qualification.
+
+The model queries initial native triangle centres in eight geometric
+material categories. Local B is at the initial rotor position; torque,
+dq flux and copper/fundamental stator iron loss are global scalar
+targets repeated at query points, not local quantities. No field-derived
+geometry features. Locked magnetic magnitude, scalar constancy, dq
+torque and passive loss gates accompany native evidence. The actual
+native mesh/angle convergence script
+`examples.industrial_lpm.civil_ipm_period_loss_convergence.study(folder)`
+compares three mesh levels and three full-period sampling levels, retaining
+failures and the independent Ampere-wire P1 analytical limit.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_ipm_period_loss --profile research --out /path/to/ipm
+```

@@ -21,6 +21,7 @@ import numpy as np
 CASES = {
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
+    "civil_ipm_period_loss": ("civil_ipm_period_loss", "attention", "Native full electrical-period civil road EV V-IPM nonlinear moving-band FEM with active copper and fundamental iron loss."),
     "civil_finite_eddy_coupon": ("finite_eddy_coupon", "attention", "Axisymmetric finite civil round coupon with annular current source and paired intact/air reference; actual complex harmonic field."),
     "civil_resolved_pcb_junction": ("resolved_pcb_package", "attention", "Explicit package dice, attach, solder and four-layer PCB conduction, interface resistance and prescribed ambient films."),
     "civil_spm_servo_magnetic": ("servo_magnetic_refined", "attention", "Native refined nonlinear magnetostatic civil industrial servo cross-section."),
@@ -844,6 +845,43 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(diag[k] for k in ("flow_relative","pressure_work_relative","weak_relative","parcel_mass_relative","wall_mass_relative","impact_power_relative","wall_event_relative","outlet_event_rad")))
                 results.append(SurrogateGateResult("native_reference.bend_ledger",residual<=1e-6,residual,1e-6,
                     "Native Stokes and first-contact ledger, not learned momentum validation.").to_dict())
+        if case_name == "civil_ipm_period_loss":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_ipm_period_loss")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            bi=[names.index(k) for k in ("flux_x_t","flux_y_t","flux_magnitude_t")]
+            t,di,qi,cu,fe=[names.index(k) for k in ("mean_torque_nm","psi_d_wb","psi_q_wb","active_copper_loss_w","stator_fundamental_iron_loss_w")]
+            mag=float(np.max(abs(np.linalg.norm(predicted[:,bi[:2]],axis=1)-predicted[:,bi[2]])))
+            id_=-cfg.phase_current_peak_a*np.sin(np.deg2rad(cfg.current_angle_deg))
+            iq_=cfg.phase_current_peak_a*np.cos(np.deg2rad(cfg.current_angle_deg))
+            torque=float(np.mean(predicted[:,t]))
+            dqtorque=float(6*(np.mean(predicted[:,di])*iq_-np.mean(predicted[:,qi])*id_))
+            tdq=float(abs(torque-dqtorque)/max(abs(torque),1e-30))
+            neg=float(max(0.,-predicted[:,cu].min(),-predicted[:,fe].min()))
+            # Scalar fields must be spatially constant; report raw normalized spread.
+            spread=float(max(np.ptp(predicted[:,j])/max(abs(np.mean(predicted[:,j])),1e-12) for j in (t,di,qi,cu,fe)))
+            results.extend([
+                SurrogateGateResult("ipm.flux_magnitude_identity",mag<=.05,mag,.05,"Predicted B-vector magnitude identity.").to_dict(),
+                SurrogateGateResult("ipm.global_scalar_constancy",spread<=.05,spread,.05,"Torque, dq flux and losses are global scalar targets.").to_dict(),
+                SurrogateGateResult("ipm.predicted_dq_torque_identity",tdq<=.05,tdq,.05,"Independent dq torque relation from raw predicted period-mean fluxes.").to_dict(),
+                SurrogateGateResult("ipm.loss_nonnegative",neg<=1.,neg,1.,"Predicted active copper and first-harmonic iron loss nonnegative.").to_dict()])
+            native_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.ipm_full_period",None,detail="Missing hash-verified nonlinear native evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_path))!=expected:
+                    raise ValueError(f"Native IPM evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                ref=mod.audit_native(native_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(ref[k] for k in ("weak_relative","source_work_relative","flux_normal_jump_relative","copper_circuit_relative")))
+                results.append(SurrogateGateResult("native_reference.ipm_full_period",residual<=1e-6,residual,1e-6,
+                    "Native nonlinear stationarity, discrete curl and copper work replay, not learned PDE proof.").to_dict())
+                for key,limit in (("torque_dq_relative",.05),("virtual_work_relative",.03),("airgap_annuli_relative_spread",.05),("iron_major_above_catalogue_volume_fraction",.05),("bh_above_catalogue_max_volume_fraction",.05)):
+                    value=float(ref[key])
+                    results.append(SurrogateGateResult("native_reference.ipm_"+key,value<=limit,value,limit,
+                        "Independent native torque consistency or declared catalogue-extrapolation bound; preserve unresolved failure.").to_dict())
         if case_name == "civil_finite_eddy_coupon":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"finite_eddy_coupon")

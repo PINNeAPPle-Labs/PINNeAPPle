@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "shell_tube_cooler_baffled": ("shell_tube_baffled", "attention", "Native two-pass triangular-tube row and alternating baffled shell finite-volume thermal network; correlation hydraulic loss."),
     "layered_biot_2d": ("biot2d", "attention", "Actual triangular 2D plane-strain coupled Biot with localized drainage, heterogeneous layers and lateral flux."),
     "layered_compositional_2d": ("compositional2d", "attention", "Native 2D heterogeneous pressure-volume coupled binary component and sensible thermal finite volumes."),
     "civil_virtual_pulse_echo_3d": ("acoustic3d", "attention", "Actual 3D scalar heterogeneous pressure wave, finite virtual aperture, sponge and sound mismatch controls."),
@@ -751,6 +752,33 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=refractory.audit_native_ledger(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.refractory_energy_recession",residual<=1e-9,
                     residual,1e-9,"Independently reconstructed reference thermal, material-removal and censoring history, not surrogate PDE verification.").to_dict())
+        if case_name == "shell_tube_cooler_baffled":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"shell_tube_baffled")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ti,si,pi=[names.index(v) for v in ("temperature_k","startup_temperature_k","path_pressure_loss_pa")]
+            thermal=max(float(np.max(np.maximum(0.,cfg.cold_inlet_k-predicted[:,[ti,si]]))),
+                        float(np.max(np.maximum(0.,predicted[:,[ti,si]]-cfg.hot_inlet_k))))
+            pressure_neg=float(max(0.,-predicted[:,pi].min()))
+            results.extend([
+                SurrogateGateResult("baffled_shell_tube.passive_temperature_envelope",thermal<=.1,thermal,.1,
+                    "Raw locked steady and startup temperatures bounded by inlets.").to_dict(),
+                SurrogateGateResult("baffled_shell_tube.nonnegative_path_loss",pressure_neg<=1.,pressure_neg,1.,
+                    "Cumulative correlation path loss, not local CFD pressure.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.baffled_shell_tube_energy",None,
+                    detail="No hash-verified native thermal history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native shell-tube evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=max(diag[k] for k in ("local_energy_relative","global_energy_relative","steady_duty_relative","mass_relative","exchange_area_relative"))
+                results.append(SurrogateGateResult("native_reference.baffled_shell_tube_energy",residual<=1e-9,
+                    residual,1e-9,"Independent native graph energy, hydraulic correlation, flow and exchange-area evidence; not surrogate physics validation.").to_dict())
         if case_name == "binary_phase_heat_treatment_refined":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"phase_plate")

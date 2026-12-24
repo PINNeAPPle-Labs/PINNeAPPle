@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "shell_tube_cooler_baffled": (192, 6, "PINNeAPPle sparse conservative shell-tube FV graph", "Independent row/compartment energy and flow/area closure, geometric tube/baffle layout, correlation pressure provenance, mesh/time sensitivity; no resolved CFD or certification."),
     "layered_biot_2d": (192, 6, "PINNeAPPle sparse coupled plane-strain triangular Biot FE", "Independent strain/stress, force/moment, local Darcy and fluid-content recurrence; homogeneous Terzaghi limit and mesh/time sensitivity; no 3D field qualification"),
     "layered_compositional_2d": (192, 6, "PINNeAPPle 2D compressible binary FV", "Independent pressure-volume/phase law, signed Darcy fluxes, component mole and sensible thermal recurrence; mesh/time sensitivity, actual PVT and field qualification required"),
     "civil_virtual_pulse_echo_3d": (192, 6, "PINNeAPPle 3D scalar pressure FV", "Finite aperture paired raw defect/reference/mismatch traces, damped derivative-energy and work replay, numerical time-of-flight/dispersion/reflection proxy; actual elastic/transducer/material qualification required"),

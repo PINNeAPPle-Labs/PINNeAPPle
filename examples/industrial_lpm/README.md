@@ -1609,3 +1609,29 @@ python -m examples.industrial_lpm.axisymmetric_integrity_convergence out/integri
 python -m examples.industrial_lpm.run --case axisymmetric_pipe_integrity --profile smoke --out out/integrity-model --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
 ```
 Higher research/large budgets are prospective, not claims of trained quality.
+
+### Civil baffled two-pass shell-and-tube cooler (preset refinement 001)
+
+The `shell_tube_cooler_baffled` case is an independent native conservative
+row-mixed FV reference for the established `pp.presets.load("shell_tube_cooler")`
+rating. Original rating and public API are unchanged. A physically fitting
+triangular tube lattice forms two equal banks with separate first/return passes;
+the shell path traverses actual rows in alternating segmental baffle
+compartments, and the return header mixes by tube mass flow. Thermal history
+is implicit native FV; pressure losses are Bell–Delaware and Darcy + explicit
+minor-loss correlation, **not resolved 3-D CFD**. Geometry shows tube rings,
+shell and hole-masked baffle planes; it is not a native CFD mesh. No local
+flow separation, bypass/leakage jet, two-phase, plant or TEMA qualification.
+The archived native cell energy/flow/exchange-area balance and pressure
+closure are checked separately from the surrogate. The startup state is
+an initially cold exchanger exposed to the fixed inlet temperatures for 30 s.
+
+```bash
+python -m examples.industrial_lpm.run --case shell_tube_cooler_baffled --profile research --out /path/to/campaign
+```
+
+A same-input resolution and time ladder is available through
+`examples.industrial_lpm.shell_tube_baffled.run_convergence(folder)`.
+Each case preserves exact geometry, raw thermal history, allocated path
+losses and independent audit. A failed learned gate is a REJECT, not a
+failed native reference or accepted operational model.

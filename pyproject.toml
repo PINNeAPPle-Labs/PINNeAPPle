@@ -211,6 +211,13 @@ geom_simplify = [
 ]
 
 # CAD support
+cad-compare = [
+  "cadquery>=2.7",
+  "build123d>=0.10",
+  "pillow>=10",
+  "numpy>=1.24",
+]
+
 cad = [
   "cadquery>=2.4.0",
 ]

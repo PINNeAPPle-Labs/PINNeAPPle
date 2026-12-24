@@ -65,6 +65,7 @@ def test_native_adapter_activation_ledger_and_tamper(tmp_path):
     _, q, t = simulate_native(g, {}, tmp_path / "case")
     p = tmp_path / "case" / "native_fields.npz"
     closure, step = audit_native(p, g, {}, q, t)
+    assert isinstance(step, float)
     assert closure < 1e-10 and step < 1e-9
     with np.load(p, allow_pickle=False) as a:
         changed = {k: a[k] for k in a.files}

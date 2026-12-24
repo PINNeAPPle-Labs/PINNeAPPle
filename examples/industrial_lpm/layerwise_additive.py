@@ -223,7 +223,13 @@ def audit_native(path, g, o, q, target):
         inventory = V * H.reshape(len(t), -1).sum(1)
         balance = inventory - inventory[0] - added - las + cool
         closure = float(np.max(abs(balance) / np.maximum(1.0, inventory[0] + added + las)))
-        return closure, residual_max
+        for key, computed in (
+            ("cumulative_absorbed_j", las), ("cumulative_loss_j", cool),
+            ("cumulative_activation_j", added), ("inventory_j", inventory),
+        ):
+            if not np.allclose(a[key], computed, rtol=1e-9, atol=1e-9):
+                raise ValueError("native cumulative energy ledger mismatch")
+        return closure, float(residual_max)
 
 
 def make(case_name, native_dir):

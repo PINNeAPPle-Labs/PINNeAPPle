@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "reservoir_history_match_fv": ("history_match", "attention", "Native heterogeneous horizontal two-phase FV for forward surrogate and separate history-match workflow."),
     "civil_virtual_pulse_echo": ("pulse_echo", "attention", "Actual 2D heterogeneous scalar wave pulse-echo sensor features; rigid walls."),
     "machining_tool_wear": ("machining_wear", "attention", "Cyclic FV insert and lumped holder, illustrative contact wear and separate causal observations."),
     "metal_layerwise_additive": ("layerwise_additive", "attention", "Native 3D layer-activated coupon enthalpy FV; moving Gaussian source."),
@@ -441,6 +442,31 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "reservoir_history_match_fv":
+            prefix = (__package__+".") if __package__ else ""
+            hm = importlib.import_module(prefix+"history_match")
+            cfg,_ = hm.config_for(record["geometry"],record["operating"])
+            j=names.index("overpressure_pa")
+            got,ref=predicted[:,j],target[:,j]
+            deviation=float(max(0.,-got.min(),-ref.min()))
+            results.append(SurrogateGateResult("overpressure_pa.nonnegative",deviation<=1e-6,deviation,1e-6,
+                "Incompressible rate-source/producer pressure excess; no field pressure rating.").to_dict())
+            gauge=float(max(abs(got[cfg.producer]),abs(ref[cfg.producer])))
+            results.append(SurrogateGateResult("overpressure_pa.producer_gauge",gauge<=1e4,gauge,1e4,
+                "Producer reference pressure must be near zero excess; not wellbore BHP model.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.reservoir_balance",None,
+                    detail="No hash-verified native pressure and phase ledgers").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native reservoir evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=hm.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.reservoir_balance",residual<=1e-8,
+                    residual,1e-8,"Independent native phase conservation/pressure flux reconstruction, not surrogate PDE verification.").to_dict())
         if case_name == "machining_tool_wear":
             prefix = (__package__+".") if __package__ else ""
             machining = importlib.import_module(prefix+"machining_wear")

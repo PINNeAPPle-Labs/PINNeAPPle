@@ -4,7 +4,18 @@ The independent monitoring model is inspired by MatinShahin/digital-oil-field (M
 The monitoring model itself is not a multiphase simulator. Explicit OPM Flow
 bridges run an installed external reservoir solver with separate contracts.
 """
+
 from .health import HealthAssessment, assess_esp, compare_intervention, mitigate_esp
+from .history_match import (
+    HistoryMatchConfig,
+    HistoryMatchResult,
+    HistoryObservations,
+    evaluate_history,
+    fit_history,
+    simulate_history,
+    split_observations,
+    synthetic_observations,
+)
 from .model import FieldState, OilField, Well, WellState, demo_field, run_timeline
 from .opm import OpmWaterflood, OpmWaterfloodResult, run_opm_waterflood, waterflood_deck
 from .opm_cases import (
@@ -26,9 +37,43 @@ from .opm_cases import (
     run_opm_reservoir,
 )
 
-__all__ = ["OilField", "Well", "FieldState", "WellState", "demo_field", "run_timeline",
-           "HealthAssessment", "assess_esp", "mitigate_esp", "compare_intervention",
-           "OpmWaterflood", "OpmWaterfloodResult", "run_opm_waterflood", "waterflood_deck",
-           "OpmCartesianGrid", "OpmControl", "OpmDeadOilFluid", "OpmImmiscibleGasFluid",
-           "OpmNativeRun", "OpmNumerics", "OpmReservoirCase", "OpmReservoirFields",
-           "OpmScheduleInterval", "OpmSummary", "OpmSummaryColumn", "OpmWell", "read_opm_summary", "reservoir_deck", "run_opm_deck", "run_opm_reservoir"]
+__all__ = [
+    "HistoryMatchConfig",
+    "HistoryMatchResult",
+    "HistoryObservations",
+    "simulate_history",
+    "fit_history",
+    "evaluate_history",
+    "synthetic_observations",
+    "split_observations",
+    "OilField",
+    "Well",
+    "FieldState",
+    "WellState",
+    "demo_field",
+    "run_timeline",
+    "HealthAssessment",
+    "assess_esp",
+    "mitigate_esp",
+    "compare_intervention",
+    "OpmWaterflood",
+    "OpmWaterfloodResult",
+    "run_opm_waterflood",
+    "waterflood_deck",
+    "OpmCartesianGrid",
+    "OpmControl",
+    "OpmDeadOilFluid",
+    "OpmImmiscibleGasFluid",
+    "OpmNativeRun",
+    "OpmNumerics",
+    "OpmReservoirCase",
+    "OpmReservoirFields",
+    "OpmScheduleInterval",
+    "OpmSummary",
+    "OpmSummaryColumn",
+    "OpmWell",
+    "read_opm_summary",
+    "reservoir_deck",
+    "run_opm_deck",
+    "run_opm_reservoir",
+]

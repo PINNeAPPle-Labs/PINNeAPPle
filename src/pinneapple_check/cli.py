@@ -176,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
               "    reproduce <record>   re-run a recorded experiment and say whether it reproduced\n"
               "    model-card <record>  generate a model card from an experiment record and validate it\n"
               "    benchmark            equal-budget benchmarks of physics-AI methods (when installed)\n"
-              "    cad                  compare industrial CAD fixtures (pinneapple cad --help)\n"
+              "    cad                  build CAD projects and compare fixtures (pinneapple cad --help)\n"
               "    design               design from a plain-language goal (pinneapple design --help)\n"
               "  platform\n"
               "    plugins <verb>       installed plugins: list, inspect, doctor, policy, enable, disable\n"

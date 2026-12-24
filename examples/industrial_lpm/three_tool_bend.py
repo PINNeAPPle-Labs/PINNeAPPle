@@ -17,8 +17,8 @@ LIMIT = ("Three-dimensional symmetric flat sheet across two rounded lower suppor
          "native quasi-static finite-strain elastoplastic contact and complete withdrawal; weak vertical datum "
          "spring (reported and checked negligible), ideal rigid tool surfaces, no die cavity/deep drawing, "
          "anisotropy, fracture, rate/temperature effects, or material/plant calibration.")
-DEFAULT_RESOLUTION = (24,4,4)
-DEFAULT_DT = .025
+DEFAULT_RESOLUTION = (24,2,4)
+DEFAULT_DT = .05
 DATUM_K = 100.0
 
 
@@ -55,7 +55,7 @@ def deck_for(g,o,resolution=DEFAULT_RESOLUTION,dt=DEFAULT_DT):
     anchor=int(si[len(si)//2,si.shape[1]//2,0])
     lines=["*HEADING","Civil three-tool forming with separate die supports and free unloading","*NODE",*_nodes(s)]
     for i,t in enumerate(tools):lines.extend(_nodes(t,int(offsets[i])))
-    lines.extend(["*ELEMENT, TYPE=C3D8I, ELSET=SHEET",*_cells(s)])
+    lines.extend(["*ELEMENT, TYPE=C3D8I, ELSET=COUPON",*_cells(s)])
     for i,t in enumerate(tools):
         lines.extend([f"*ELEMENT, TYPE=C3D8, ELSET=TOOL{i}",*_cells(t,int(offsets[i]),int(es[i]))])
     lines.extend(["*ELEMENT, TYPE=SPRING1, ELSET=DATUM",f"{es[-1]+1}, {anchor}","*SPRING, ELSET=DATUM","3",str(DATUM_K),
@@ -64,7 +64,7 @@ def deck_for(g,o,resolution=DEFAULT_RESOLUTION,dt=DEFAULT_DT):
     for i,idx in enumerate(indices):lines.extend([f"*NSET, NSET=T{i}",*_set(idx.ravel()+offsets[i])])
     lines.extend(["*MATERIAL, NAME=MAT","*ELASTIC",f"{E}, {nu}","*PLASTIC, HARDENING=ISOTROPIC",
                   *[f"{ys+hard*x}, {x}" for x in (0.,.01,.03,.1,.4,1.)],
-                  "*MATERIAL, NAME=RIGID","*ELASTIC","210e9, .3","*SOLID SECTION, ELSET=SHEET, MATERIAL=MAT"])
+                  "*MATERIAL, NAME=RIGID","*ELASTIC","210e9, .3","*SOLID SECTION, ELSET=COUPON, MATERIAL=MAT"])
     for i in range(3):lines.extend([f"*SOLID SECTION, ELSET=TOOL{i}, MATERIAL=RIGID",f"*SURFACE, NAME=M{i}, TYPE=ELEMENT",*element_faces(tools[i],indices[i][:,:,0 if i==0 else -1],int(es[i]))])
     lines.extend(["*SURFACE, NAME=TOP, TYPE=ELEMENT",*element_faces(s,si[:,:,-1]),
                   "*SURFACE, NAME=BOTTOM, TYPE=ELEMENT",*element_faces(s,si[:,:,0]),
@@ -74,7 +74,7 @@ def deck_for(g,o,resolution=DEFAULT_RESOLUTION,dt=DEFAULT_DT):
         lines.extend(["*CONTACT PAIR, INTERACTION=LAW, TYPE=SURFACE TO SURFACE",f"{slave}, {master}"])
     lines.extend(["*BOUNDARY","XSYM, 1, 1, 0","YSYM, 2, 2, 0","T0, 1, 2, 0","T1, 1, 2, 0","T2, 1, 2, 0"])
     outputs=["*NODE FILE, FREQUENCY=1","U, RF","*EL FILE, FREQUENCY=1","S, PE",
-             "*EL PRINT, ELSET=SHEET, FREQUENCY=1","PEEQ","*CONTACT FILE, FREQUENCY=1","CDISP, CSTRESS","*END STEP"]
+             "*EL PRINT, ELSET=COUPON, FREQUENCY=1","PEEQ","*CONTACT FILE, FREQUENCY=1","CDISP, CSTRESS","*END STEP"]
     for punch,die in ((-d,0.),(0.,0.),(0.,-4*H)):
         lines.extend(["*STEP, NLGEOM, INC=1000","*STATIC",f"{dt}, 1., 1e-8, {dt}", "*BOUNDARY",
                       f"T0, 3, 3, {punch:.12g}",f"T1, 3, 3, {die:.12g}",f"T2, 3, 3, {die:.12g}",*outputs])
@@ -91,6 +91,13 @@ def _native_fields(g,o,folder,resolution,dt):
     if not np.array_equal(np.sort(r.frd.node_ids),ids) or not np.allclose(r.frd.coordinates,xyz[r.frd.node_ids-1],rtol=8e-6,atol=1e-8):
         raise ValueError("native forming coordinates mismatch")
     n=len(s.nodes)
+    expected_cells=[]
+    offset=0
+    for mesh in (s,*tools):
+        expected_cells.extend(tuple(sorted(row+offset+1)) for row in mesh.cells)
+        offset+=len(mesh.nodes)
+    actual_cells={tuple(sorted(e.node_ids)) for e in r.frd.elements if len(e.node_ids)==8}
+    if actual_cells!=set(expected_cells):raise ValueError("native forming hex topology mismatch")
     disp=[x for x in r.frd.fields if x.name=="DISP"]
     force=[x for x in r.frd.fields if x.name=="FORC"]
     t=np.array([x.abscissa for x in disp])
@@ -103,11 +110,15 @@ def _native_fields(g,o,folder,resolution,dt):
     if not np.isclose(c.abscissa,1.):raise ValueError("native peak contact missing")
     cp=c.aligned(ids[:n],require_complete=False)[:,c.components.index("CPRESS")]
     reported=np.isfinite(cp);cp=np.where(reported,cp,0.)
+    last=contacts[-1]
+    if not np.isclose(last.abscissa,t[-1]):raise ValueError("native final contact frame missing")
+    final_cp=last.aligned(ids[:n],require_complete=False)[:,last.components.index("CPRESS")]
+    final_reported=np.isfinite(final_cp);final_cp=np.where(final_reported,final_cp,0.)
     stress=r.field("STRESS");st=stress.aligned(ids[:n])
     gp=read_coupon_integration_peeq((r.workdir/"job.dat").read_text(),len(s.cells),t)
     archive=dict(time=t,peak_index=peak,displacement_m=u,reaction_n=f,integration_peeq=gp,nodal_stress_pa=st,
                  stress_components=np.array(stress.components),peak_contact_pressure_pa=cp,contact_reported=reported,
-                 resolution=np.asarray(resolution),dt=np.array(dt))
+                 resolution=np.asarray(resolution),dt=np.array(dt),final_contact_pressure_pa=final_cp,final_contact_reported=final_reported)
     return s,si,tools,indices,archive,r.manifest
 
 
@@ -129,6 +140,20 @@ def replay(g,o,a):
         final=0 if j==0 else -4*g["thickness_m"]
         if not np.allclose(v[p,:,2],expected,atol=1e-8,rtol=1e-5) or not np.allclose(v[-1,:,2],final,atol=1e-8,rtol=1e-5):
             raise ValueError("wrong native prescribed tool path")
+    final_cp=a["final_contact_pressure_pa"];final_mask=a["final_contact_reported"]
+    if (final_cp.shape!=(n,) or final_mask.shape!=(n,) or final_mask.dtype!=np.bool_ or not np.isfinite(final_cp).all()
+        or np.any(final_cp[~final_mask]!=0) or np.max(abs(final_cp))>1e-6*cp.max()):
+        raise ValueError("native residual contact after tool withdrawal")
+    clearance=[]
+    for j,tool in enumerate(tools):
+        face=si[:,:,-1 if j==0 else 0].ravel()-1
+        surf=s.nodes[face]+u[-1,face]
+        ix=indices[j][:,0,0 if j==0 else -1]-1
+        surface=tool.nodes[ix]+u[-1,ends[j]+ix]
+        keep=(surf[:,0]>=surface[0,0])&(surf[:,0]<=surface[-1,0])&(abs(surf[:,1])<=.65*g["width_m"])
+        if not keep.any():raise ValueError("native withdrawal footprint missing")
+        clearance.append(float(np.min((1 if j==0 else -1)*(np.interp(surf[keep,0],surface[:,0],surface[:,2])-surf[keep,2]))))
+    if min(clearance)<=0:raise ValueError(f"native final nodal tool clearance absent: {clearance}")
     top=si[:,:,-1]-1;bottom=si[:,:,0]-1
     if cp[top].max()<=0 or cp[bottom].max()<=0:raise ValueError("both upper/lower contact required")
     # RF from CCX nodal internal forces also includes the weak grounding spring;
@@ -147,9 +172,10 @@ def replay(g,o,a):
     fixture=float(np.max(abs(datum))/scale)
     if tool_f[p,0,2]>=0 or np.any(tool_f[p,1:,2]<=0):raise ValueError("three tool reactions missing")
     # Translation-invariant rise of support station relative to the centre.
-    xs=s.nodes[si[:,0,0]-1,0];i=int(np.argmin(abs(xs-g["support_span_m"]/2)))
-    centre=si[si.shape[0]//2].ravel()-1;outer=np.r_[si[i].ravel(),si[-i-1].ravel()]-1
-    shape=u[:,outer,2].mean(1)-u[:,centre,2].mean(1)
+    xs=s.nodes[si[:,0,0]-1,0]
+    centre=si[si.shape[0]//2].ravel()-1
+    section=u[:,si-1,2].mean(axis=(2,3))
+    shape=np.array([(np.interp(-g["support_span_m"]/2,xs,v)+np.interp(g["support_span_m"]/2,xs,v))/2 for v in section])-u[:,centre,2].mean(1)
     if not 0<shape[-1]<shape[p]:raise ValueError(f"native residual shape not springback: {shape[p]} {shape[-1]}")
     validate_hex(s.nodes+u[p,:n],s.cells);validate_hex(s.nodes+u[-1,:n],s.cells)
     if max(force,moment,release)>.03 or fixture>.005:raise ValueError(f"native mechanical gate {force=} {moment=} {release=} {fixture=}")
@@ -161,7 +187,7 @@ def replay(g,o,a):
     evidence={"force_residual":force,"moment_residual":moment,"release_force_relative":release,"datum_force_relative":fixture,
               "peak_punch_force_n":float(tool_f[p,0,2]),"peak_support_forces_n":tool_f[p,1:,2].tolist(),
               "loaded_bend_m":float(shape[p]),"residual_bend_m":float(shape[-1]),"springback_fraction":float(1-shape[-1]/shape[p]),
-              "peak_peeq":float(gp[-1].max()),"peak_contact_pressure_pa":float(cp.max()),"resolution":list(res),"max_step":dt}
+              "peak_peeq":float(gp[-1].max()),"peak_contact_pressure_pa":float(cp.max()),"final_contact_pressure_pa":float(abs(final_cp).max()),"final_nodal_tool_clearance_m":clearance,"resolution":list(res),"max_step":dt}
     return q,target,evidence
 
 
@@ -204,3 +230,31 @@ def make(case_name,native_dir):
         _,_,tools,_=geometry(spec.geometry)
         return pp.lpm.case(spec,points=np.vstack([m.points,*[x.points for x in tools]]),normals=np.vstack([m.normals,*[x.normals for x in tools]]),query=q,target=t)
     return p,simulate
+
+
+def elastic_reference(g,o,folder,resolution=(24,2,4)):
+    """Independent simply supported linear solid, small point load beam limit."""
+    from pinneapple_simulation.external_solvers.calculix.native import NativeCase,run_native_case
+    from .advanced_mechanics import _matched
+    s,si,_,_=geometry(g,resolution)
+    xs=s.nodes[si[:,0,0]-1,0]
+    i=int(np.argmin(abs(xs-g["support_span_m"]/2)))
+    span=2*xs[i]
+    support=np.r_[si[i,:,0],si[-i-1,:,0]]
+    center=si[len(xs)//2,:,-1]
+    xfix=si[len(xs)//2].ravel()
+    yfix=si[:,si.shape[1]//2,:].ravel()
+    F=1.
+    weights=np.ones(len(center));weights[[0,-1]]=.5;weights/=weights.sum()
+    lines=["*HEADING","Civil linear three-point bend check","*NODE",*_nodes(s),"*ELEMENT, TYPE=C3D8I, ELSET=COUPON",*_cells(s),
+           "*NSET, NSET=SUPPORT",*_set(support),"*NSET, NSET=XSYM",*_set(xfix),"*NSET, NSET=YSYM",*_set(yfix),
+           "*MATERIAL, NAME=MAT","*ELASTIC",f"{o['young_modulus_pa']}, {o['poisson_ratio']}",
+           "*SOLID SECTION, ELSET=COUPON, MATERIAL=MAT","*BOUNDARY","SUPPORT, 3, 3, 0","XSYM, 1, 1, 0","YSYM, 2, 2, 0",
+           "*STEP","*STATIC","1., 1.","*CLOAD",*[f"{node}, 3, {-F*w}" for node,w in zip(center,weights,strict=True)],
+           "*NODE FILE","U, RF","*END STEP"]
+    r=run_native_case(NativeCase("\n".join(lines)+"\n","SI",required_fields=("DISP","FORC")),Path(folder),timeout=60)
+    _matched(r,s)
+    actual=float(r.field("DISP").aligned(center)[:,2]@weights)
+    expected=-F*span**3/(48*o["young_modulus_pa"]*(g["width_m"]*g["thickness_m"]**3/12))
+    reaction=float(r.field("FORC").aligned(support)[:,2].sum())
+    return {"native_deflection_m":actual,"beam_deflection_m":expected,"relative_discrepancy":abs(actual-expected)/abs(expected),"support_span_m":span,"force_relative_discrepancy":abs(reaction-F)/F}

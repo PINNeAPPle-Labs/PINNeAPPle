@@ -246,6 +246,16 @@ def _analytic(problem: PhysicalProblem, **unknown: Any) -> Solution:
 def _reference(problem: PhysicalProblem, *, solver_config: Mapping[str, Any] | None = None, seed: int = 0,
                **unknown: Any) -> Solution:
     _warn_unused("reference", unknown)
+    cfg = {**problem.reference_solver, **dict(solver_config or {})}
+    if cfg.get("name") == "calculix":
+        params = dict(cfg.get("params", {}))
+        if solver_config and "name" in solver_config and "params" not in solver_config and problem.reference_solver.get("name") != "calculix":
+            params = {}
+        if set(params) - {"n", "ctx", "workdir", "threads", "max_dofs"}:
+            raise MethodNotAvailable("Unsupported CalculiX reference options")
+        sol = _calculix(problem, **params)
+        sol.method = "reference"
+        return sol
     from pinneapple_simulation.numerical_solvers.problem_runner import _run_reference_solver
 
     if not problem.reference_solver:
@@ -294,6 +304,36 @@ def _grid_solution(problem: PhysicalProblem, ref: Mapping[str, Any], solver_name
     return Solution(problem, method, predict, elapsed, info=info, grid={c: coords[c] for c in problem.coords}, kind=kind)
 
 
+
+
+@register_method("calculix", kind="external")
+def _calculix(problem: PhysicalProblem, *, n=8, ctx=None, workdir=None, threads=1, max_dofs=30000,
+               seed: int = 0) -> Solution:
+    """Explicit canonical SI box reference, with real CalculiX displacement output."""
+    from pinneapple_simulation.external_solvers.calculix.reference import run_box_reference
+
+    if problem.geometry is not None or problem.geometry_ref or any(unit != "m" for unit in problem.units.values()):
+        raise MethodNotAvailable("CalculiX box reference supports canonical SI coordinates/displacement only")
+    for key, param in problem.parameters.items():
+        if param.unit not in (None, "", "1" if key == "nu" else "Pa"):
+            raise MethodNotAvailable(f"CalculiX reference requires SI material parameters ({key})")
+    t0 = time.perf_counter()
+    try:
+        ref, info = run_box_reference(problem.to_pde_spec(), n=n, ctx=ctx, workdir=workdir,
+                                      threads=threads, max_dofs=max_dofs)
+    except (NotImplementedError, ValueError) as exc:
+        raise MethodNotAvailable(str(exc)) from exc
+    result = _grid_solution(problem, ref, "calculix", "calculix", time.perf_counter()-t0, info, "external")
+    interpolate = result.predict_fn
+    lo, hi = (np.array([problem.domain_bounds[c][i] for c in problem.coords]) for i in (0, 1))
+
+    def predict_inside(x):
+        if not np.isfinite(x).all() or np.any(x < lo) or np.any(x > hi):
+            raise ValueError("CalculiX reference does not extrapolate outside its mesh")
+        return interpolate(x)
+
+    result.predict_fn = predict_inside
+    return result
 
 
 @register_method("pinn", kind="neural")

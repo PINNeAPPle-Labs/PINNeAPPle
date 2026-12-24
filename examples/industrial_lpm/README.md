@@ -1508,3 +1508,27 @@ are reported separately and do not retune the fit. Mesh study uses 120,
 for support pressures, .02 for saturation and watercut, 1% injected volume
 for cumulative phase production; decreasing successive differences also
 checked. Research/large forward budgets (192×6, 768×8) are plans.
+
+### Layered 2D compressible binary compositional refinement
+
+`layered_compositional_2d` preserves the equal-volume 1-D starter and introduces
+actual lateral and axial finite-volume pressure-driven transport in an anisotropic
+heterogeneous layered reservoir section with physical extrusion thickness. Each
+cell's total component moles and sensible energy are conservative; local pressure
+is inverted to satisfy fixed pore volume using explicitly illustrative P/T-dependent
+Rachford–Rice K values and distinct compressible phase molar volumes. Molar vapor
+fraction is therefore not vapor saturation. Signed Darcy phase-volume flux is
+converted to phase molar/component transport. The open inlet has specified pressure,
+temperature and mixture; the outlet has specified pressure; transverse boundaries
+are closed. A scheduled pressure-increase/composition control switch is event-aligned.
+Reverse flow at the open interfaces fails closed because no external return-mixture
+model is declared. This is an illustrative forward forecast, not reservoir history
+assimilation, real EOS or calibrated miscibility, storage, EOR or reserve prediction.
+Sensible fluid/rock heat only: no pressure work, phase enthalpy, gravity, water,
+capillary or geomechanical model. Independent replay reconstructs internal signed
+phase fluxes, component and sensible updates, boundary rates and fixed pore
+occupancy from archived accepted histories. Spatial/time and material validation
+remain necessary.
+
+    python -m examples.industrial_lpm.run --case layered_compositional_2d --profile research --plan
+    python -m examples.industrial_lpm.run --case layered_compositional_2d --profile smoke --out results/layered_compositional

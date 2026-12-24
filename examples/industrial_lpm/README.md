@@ -1714,3 +1714,36 @@ python -m examples.industrial_lpm.run --case civil_pump_meridional_npsh --profil
 
 `examples.industrial_lpm.pump_meridional.run_convergence(folder)` preserves
 the actual curved-passage and straight nonrotating three-level studies.
+
+### Civil viscous slurry curved bend (separate low-Re reference)
+
+`civil_curved_particle_bend` implements a true circular toroidal sector,
+with P1 finite-element cross-sectional solution of the developed azimuthal
+Stokes equation, including the cylindrical metric and vector Laplacian term.
+The no-slip velocity is normalized to the specified volumetric flow; the
+computed pressure gradient and viscous dissipation must close the weak
+equation and pressure-work balance. The Reynolds limit is 2, not general
+high-Reynolds-number gas/sand flow. The legacy DNV gas bend preset is unchanged
+and its legacy rating/empirical comparison does not validate this different
+regime. `PipeBendErosion.refined_reference()` exposes the distinct solver.
+
+Flux-weighted Sobol inlet parcels are advanced in Cartesian 3D with exponential
+frozen-carrier Stokes drag and gravity/buoyancy. First contact and outlet
+events are located within the step. Contact mass and total/normal incident
+kinetic power are binned with exact toroidal surface-cell areas. Contact is an
+absorbing boundary hypothesis, and incident power is an exposure indicator,
+not calibrated erosive wall loss or service life. No secondary Dean flow,
+finite-size collision correction, turbulence, particle interaction or rebound.
+There is no claim of reproducing the high-inertia DNV gas/erosion benchmark.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_curved_particle_bend --profile research --out /path/to/bend
+```
+
+`examples.industrial_lpm.curved_particle_bend_convergence.study(folder)`
+preserves every native mesh/particle/time sensitivity run and the independent
+straight Poiseuille limit. Mesh/step/sampling sensitivity failures are retained.
+The LPM uses only initial fixed wall coordinates and specified input conditions;
+the particle endpoints are labels/evidence, not inference features. Locked
+checks include nonnegativity, incident normal-power ordering, incoming particle
+supply and a hash-verified independent native ledger. No production approval.

@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
     "civil_pump_meridional_npsh": ("pump_meridional", "attention", "Actual mixed RT0 axisymmetric meridional conservative passage flow and prescribed swirl pressure-inception screen."),
     "civil_water_main_transient": ("civil_water_hammer", "attention", "Native conservative elevated single-liquid elastic civil water-main valve transient with pressure histories."),
     "civil_formed_head_vessel": ("formed_head_vessel", "attention", "Actual full axisymmetric solid vessel Q4 shell and formed heads under prescribed static pressure."),
@@ -774,6 +775,38 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=refractory.audit_native_ledger(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.refractory_energy_recession",residual<=1e-9,
                     residual,1e-9,"Independently reconstructed reference thermal, material-removal and censoring history, not surrogate PDE verification.").to_dict())
+        if case_name == "civil_curved_particle_bend":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"curved_particle_bend")
+            from pinneapple_simulation.numerical_solvers.curved_particle_bend import surface
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            area=surface(cfg)[2]
+            d,e,n=[names.index(k) for k in ("contact_mass_flux_kg_m2_s","impact_power_w_m2","normal_impact_power_w_m2")]
+            scales=(1e-4,1e-10,1e-10)
+            undershoot=float(max(0.,*(-predicted[:,j].min()/scale for j,scale in zip((d,e,n),scales))))
+            power_violation=float(max(0.,np.max(predicted[:,n]-predicted[:,e]))/1e-10)
+            mass_violation=float(max(0.,float(area@predicted[:,d])/cfg.solids_rate_kg_s-1.))
+            results.extend([
+                SurrogateGateResult("bend.nonnegative_contact_power",undershoot<=1e-6,undershoot,1e-6,
+                    "Raw locked particle flux and impact power are nonnegative (scaled violation).").to_dict(),
+                SurrogateGateResult("bend.normal_impact_power_bound",power_violation<=1e-6,power_violation,1e-6,
+                    "Normal incident power cannot exceed total incident kinetic power.").to_dict(),
+                SurrogateGateResult("bend.deposition_supply",mass_violation<=1e-6,mass_violation,1e-6,
+                    "Integrated first-contact mass cannot exceed incoming solids rate.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.bend_ledger",None,
+                    detail="Missing hash-verified native particle/pressure-work ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native bend evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("flow_relative","pressure_work_relative","weak_relative","parcel_mass_relative","wall_mass_relative","impact_power_relative","wall_event_relative","outlet_event_rad")))
+                results.append(SurrogateGateResult("native_reference.bend_ledger",residual<=1e-6,residual,1e-6,
+                    "Native Stokes and first-contact ledger, not learned momentum validation.").to_dict())
         if case_name == "civil_pump_meridional_npsh":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"pump_meridional")

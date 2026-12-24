@@ -183,6 +183,19 @@ def _mesh_context(case, root, record):
         segments=np.concatenate((e,np.zeros((*e.shape[:2],1))),axis=-1)
         return segments.tolist(),{"representation":"actual 2-D coupon outline and rasterized impedance interface; physical probe queries, not volumetric field",
             "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
+    if case == "sheet_three_tool_bending":
+        names=("geometry.npz","punch_geometry/geometry.npz","left_support_geometry/geometry.npz","right_support_geometry/geometry.npz","loaded_sheet/geometry.npz","released_sheet/geometry.npz")
+        segments=[]
+        for name in names:
+            p=_checked(native,name,files[name]["sha256"])
+            with np.load(p,allow_pickle=False) as d:
+                xyz=_xyz(d["vertices_m"]);faces=d["surface_quad_faces"]
+            if faces.ndim!=2 or faces.shape[1]!=4 or faces.min()<0 or faces.max()>=len(xyz):
+                raise ValueError("Invalid archived three-tool topology")
+            edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
+            segments.extend(xyz[np.asarray(edges)].tolist())
+        return segments,{"representation":"Actual initial three tools and sheet; overlaid native loaded and released sheets (different snapshots, not simultaneous geometry)",
+            "files":{name:files[name]["sha256"] for name in names}}
     if case == "sheet_punch_springback":
         names=("geometry.npz","punch_geometry/geometry.npz","released_sheet/geometry.npz")
         segments=[]

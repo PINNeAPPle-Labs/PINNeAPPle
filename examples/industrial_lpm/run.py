@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "sheet_three_tool_bending": ("three_tool_bend", "attention", "Native three-tool finite-width contact bending with friction and independent tool withdrawal."),
     "binary_phase_heat_treatment_refined": ("phase_plate", "attention", "Full 2D latent-coupled binary heat-treatment plate with four film faces."),
     "metal_rolling_bite_refined": ("rolling_refined", "attention", "Full-cross-section paired rounded work-roll local indentation; two-face cooling, optional friction."),
     "integrated_pipe_integrity": ("pipe_integrity", "attention", "Axial hydraulic/thermal fluid and radial evolving wall, pressure-only Lamé and cycle damage."),
@@ -865,6 +866,25 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.extend([
                     SurrogateGateResult("native_reference.acoustic_source_work",work<=1e-9,work,1e-9,"Independent source-work integration from measured aperture pressure and driving pulse.").to_dict(),
                     SurrogateGateResult("native_reference.acoustic_discrete_energy",energy<=1e-9,energy,1e-9,"Native-only discrete acoustic energy identity and central-shot field replay.").to_dict()])
+        if case_name == "sheet_three_tool_bending":
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.three_tool_reaction_ledger",None,
+                    detail="No hash-verified native three-tool reaction histories").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native three-tool evidence hash mismatch")
+                prefix=(__package__+".") if __package__ else ""
+                mod=importlib.import_module(prefix+"three_tool_bend")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                force,moment,release,datum=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.three_tool_force_closure",force<=.03,force,.03,"Native force closure including explicitly computed weak datum force.").to_dict(),
+                    SurrogateGateResult("native_reference.three_tool_moment_closure",moment<=.03,moment,.03,"Native deformed-coordinate moment closure.").to_dict(),
+                    SurrogateGateResult("native_reference.three_tool_release",release<=.03,release,.03,"Native punch and die release, actual contact and clearance checks.").to_dict(),
+                    SurrogateGateResult("native_reference.three_tool_datum",datum<=.005,datum,.005,"Weak datum force relative to peak punch force; never presented as physical support.").to_dict()])
         if case_name == "sheet_punch_springback":
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")

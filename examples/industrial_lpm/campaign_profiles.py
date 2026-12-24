@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "sheet_three_tool_bending": (192, 6, "CalculiX three-tool frictional contact", "Native loaded/unloaded sheet and three-tool reactions, calibrated weak datum ceiling, geometric clearance and plastic strain; independent reference and mesh/time sensitivity; material calibration outstanding"),
     "binary_phase_heat_treatment_refined": (192, 6, "PINNeAPPle 2D coupled thermal/latent FV", "Full-section four-film boundary heat, sensible and latent energy/kinetics and binary phase closure; independent mesh/time and calibrated material validation required"),
     "metal_rolling_bite_refined": (192, 6, "CalculiX DC3D8 + nonlinear paired C3D8 contact", "Full cross-section two-roll contact, two-face sensible heat, force closure, independent mesh/time sensitivity and calibrated material/rolling geometry still required"),
     "integrated_pipe_integrity": (128, 6, "PINNeAPPle coupled FV + Lamé", "Independent fluid mass, sensible heat, corrosion wall removal, pressure traction and prescribed-cycle index checks; actual materials/well loading and industrial validation required"),

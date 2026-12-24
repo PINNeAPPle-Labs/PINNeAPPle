@@ -2132,3 +2132,44 @@ fail closed and solid-axis radial regularity is enforced.
 python -m examples.industrial_lpm.run --case civil_axisymmetric_compression_coupon --out outputs/compression --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.civil_solid_compression import run_convergence; run_convergence('outputs/compression-study')"
 ```
+
+### Civil agricultural smooth-wheel soil-bin contact
+
+`civil_agricultural_soil_bin` is a separate low-speed stationary laboratory
+single smooth rigid wheel/soil-bin test, not a rover benchmark, landing
+case, vehicle model or operating recommendation. All soil inputs are
+synthetic Earth laboratory values; the existing legacy Bekker-Wong and
+imported terramechanics benchmark are preserved and not validated by this
+new parameter domain.
+
+The linear Bekker pressure-sinkage law (n=1, cohesion modulus N/m²,
+friction modulus N/m³) and sign-aware Janosi-Hanamoto shear are evaluated
+on a piecewise midpoint angular-by-width contact quadrature. Uniform
+width stress is explicit; a true closed cylinder surface and actual
+prescribed sunk geometry are archived, not a 3D soil continuum or tread
+solution. The model encoder receives initial wheel geometry; known input
+sinkage and slip define contact query support. No predicted future geometry
+is an encoder feature. Force and moment integrals are compared to the
+independent existing adaptive quadrature with fully overwritten soil
+coefficients, plus an analytical front-region n=1 normal pressure
+integral. Width-doubling invariance reflects the model assumption, not
+observed transverse soil behavior.
+
+Power work identity is checked as input rotational moment times angular
+speed minus signed horizontal force times translation speed, equal to
+integrated tangential shear power plus signed normal traction work.
+The normal term is a constitutive work proxy rather than resolved soil
+energy storage or heat. Pressure, Mohr-Coulomb shear cap and
+nonnegative shear work are independently replayed; zero slip does not imply
+zero pull or local shear in this empirical model. Load is prescribed
+sinkage, resulting vertical reaction is not externally calibrated.
+Learned field gates replay forces/moment/work from raw contact tractions
+and require global resultants to be constant across query points.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_agricultural_soil_bin --profile smoke --out outputs/soil-bin --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.civil_agricultural_soil_bin import run_convergence; run_convergence('outputs/soil-bin-study')"
+```
+
+No experimental soil validation, tire/tread mechanics, machine or vehicle
+performance qualification.

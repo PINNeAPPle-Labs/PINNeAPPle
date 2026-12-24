@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "civil_agricultural_soil_bin": (192, 6, "PINNeAPPle resolved Bekker-Wong soil-bin arc/width contact quadrature", "Independent adaptive force integral and analytic n=1 front pressure, native contact traction cap, signed shaft/translation work, angular and uniform-width sensitivity; learned stress/resultant and work consistency, no measured soil calibration."),
     "civil_axisymmetric_compression_coupon": (192, 6, "Native sparse 3×3-quadrature axisymmetric Q4 solid elasticity", "True hoop strain and axis regularity, exact uniform compression, applied force and energy replay, meridian mesh sensitivity; no qualification."),
     "civil_stationary_flow_distributor": (192, 6, "PINNeAPPle 3D staggered stationary Stokes finite volume", "Native geometric face continuity, pressure work and momentum, independent straight rectangular duct exact flow, grid sensitivity, learned section-integrated flux and mirror symmetry; no rotating stage, compression or experimental qualification."),
     "civil_stationary_air_utility": (192, 6, "Native implicit midpoint ideal gas and radial wall FV", "Civil utility prescribed flow, energy/EOS and wall recurrence, analytical blowdown and independent space/time convergence; no rotor or pressure-vessel qualification."),

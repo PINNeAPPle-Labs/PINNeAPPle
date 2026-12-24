@@ -21,6 +21,7 @@ import numpy as np
 CASES = {
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
+    "civil_finite_eddy_coupon": ("finite_eddy_coupon", "attention", "Axisymmetric finite civil round coupon with annular current source and paired intact/air reference; actual complex harmonic field."),
     "civil_resolved_pcb_junction": ("resolved_pcb_package", "attention", "Explicit package dice, attach, solder and four-layer PCB conduction, interface resistance and prescribed ambient films."),
     "steel_footbridge_frame": ("footbridge_frame", "attention", "Native 3D elastic twin-girder civil footbridge frame and modes."),
     "plate_fin_heatsink_conjugate": ("plate_fin_conjugate", "attention", "Native 3D conjugate plate-fin thermal field and rectangular duct flow."),
@@ -842,6 +843,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(diag[k] for k in ("flow_relative","pressure_work_relative","weak_relative","parcel_mass_relative","wall_mass_relative","impact_power_relative","wall_event_relative","outlet_event_rad")))
                 results.append(SurrogateGateResult("native_reference.bend_ledger",residual<=1e-6,residual,1e-6,
                     "Native Stokes and first-contact ledger, not learned momentum validation.").to_dict())
+        if case_name == "civil_finite_eddy_coupon":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"finite_eddy_coupon")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            d=mod.predicted_ledger(cfg,query,predicted)
+            results.extend([
+                SurrogateGateResult("eddy.current_constitutive",d["current_constitutive_relative"]<=.1,d["current_constitutive_relative"],.1,
+                    "Independent complex Jphi = -i omega sigma Aphi replay from raw predicted fields.").to_dict(),
+                SurrogateGateResult("eddy.joule_constitutive",d["joule_constitutive_relative"]<=.15,d["joule_constitutive_relative"],.15,
+                    "Independent time-average local Joule density from squared predicted phasor current.").to_dict(),
+                SurrogateGateResult("eddy.joule_nonnegative",d["joule_nonnegative_violation"]<=1.,d["joule_nonnegative_violation"],1.,
+                    "Raw time-averaged dissipated power density must be nonnegative.").to_dict()])
+            native_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.eddy_harmonic_power",None,detail="Missing hash-verified native complex power evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_path))!=expected:
+                    raise ValueError(f"Native eddy coupon evidence hash mismatch: {label}")
+                ref=mod.audit_native(native_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(ref[k] for k in ("local_operator_relative","air_local_operator_relative","intact_operator_relative","intact_real_power_relative","real_power_relative","reactive_power_relative","divergence_relative","amp_turn_relative")))
+                results.append(SurrogateGateResult("native_reference.eddy_harmonic_power",residual<=1e-7,residual,1e-7,
+                    "Native complex field/power/flux ledger; not learned full-domain Maxwell verification.").to_dict())
+                rel=float(abs(d["joule_power_w"]-ref["joule_power_w"])/max(ref["joule_power_w"],1e-30))
+                results.append(SurrogateGateResult("eddy.integrated_joule_accuracy",rel<=.15,rel,.15,
+                    "Predicted coupon integrated Joule power vs locked native value.").to_dict())
         if case_name == "civil_resolved_pcb_junction":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"resolved_pcb_package")

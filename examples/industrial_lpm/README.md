@@ -1856,3 +1856,45 @@ Optional `steel_footbridge_frame` preserves the original rating and reason-case 
 python -m examples.industrial_lpm.run --case steel_footbridge_frame --out outputs/footbridge-frame --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.footbridge_frame import run_convergence; run_convergence('outputs/frame-study')"
 ```
+
+### Civil finite circular coupon eddy-current laboratory reference
+
+`civil_finite_eddy_coupon` adds a finite nonmagnetic round metal coupon
+with optional centered flat-bottom recess and finite air-core annular
+current source. Unlike the original infinite-plate reference, actual
+specimen edges, recess and source are aligned to an r-z finite-volume
+mesh. The harmonic convention is exp(i omega t), azimuthal vector
+potential Aphi and eddy current Jphi=-i omega sigma Aphi; current amplitude
+is peak phasor, not RMS. The vector-Laplacian curvature term and cylindrical
+face/volume weights are retained; a finite outer Dirichlet air-box is
+explicit and separately varied. The air-only and intact specimen references
+are solved on the exact same mesh, so the recess contrast uses paired
+numerical data, not a remeshed or fitted signal.
+
+Native real input power equals integrated average Joule loss and the
+reactive input equals the discrete curl-energy expression. Face magnetic
+flux reconstructed conservatively from a common vertex streamfunction
+r Aphi has a separately checked divergence ledger; this is a flux
+reconstruction, not a higher-order resolved vector B finite element.
+An independent analytical complex planar finite-slab diffusion solution
+and e-fold skin-depth amplitude are compared against a one-dimensional
+FV reference. Three spatial levels and three air-box sizes are archived
+with explicit tolerances and failures. Actual 3D views faithfully revolve
+axisymmetric data, not a nonaxisymmetric crack calculation.
+
+The original `eddy_current_skin_inspection` preset API remains unchanged.
+`EddyCurrentInspection.refined_reference()` is a separate stationary
+civil laboratory case, not instrument tuning or experimental detection
+qualification. The LPM uses original geometry and metal meridian cell
+centres; outputs complex Aphi/Jphi and dissipated power density. Learned
+current and Joule constitutive equations, nonnegative power and integrated
+Joule accuracy are verified on locked groups. This does not establish
+learned full-domain Maxwell residual or deployment approval.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_finite_eddy_coupon --profile research --out /path/to/coupon
+```
+
+`examples.industrial_lpm.finite_eddy_coupon_convergence.study(folder)`
+preserves all native field/mesh/paired-reference data and actual
+revolved visual evidence.

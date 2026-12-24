@@ -19,6 +19,18 @@ IACS = 58.0e6                                                          # S/m, 10
 
 
 class EddyCurrentInspection(Preset):
+    @staticmethod
+    def refined_reference(config=None):
+        """Distinct stationary civilian laboratory round coupon reference."""
+        from pinneapple_simulation.numerical_solvers.finite_eddy_coupon import (
+            EddyCouponConfig,
+            audit,
+            solve,
+        )
+        c = EddyCouponConfig() if config is None else config
+        result = solve(c)
+        return {"configuration": c, "fields": result, "diagnostics": audit(c, result)}
+
     name = "eddy_current_skin_inspection"
     title = "Inspeção por correntes parasitas de chapa de alumínio aeronáutico: impedância e afinamento"
     sector = "Eletromagnetismo / ensaios não destrutivos (aeronáutica, óleo e gás)"

@@ -94,6 +94,13 @@ class PressureVessel(Preset):
                "reason": "não há caso de vaso de pressão no pinneapple_reason"}
 
     @staticmethod
+    def refined_reference(config=None):
+        """Separate civil formed-head linear-elastic reference, not a rating calculation."""
+        from .formed_head_reference import solve_formed_head
+
+        return solve_formed_head(config)
+
+    @staticmethod
     def _plate(t):
         return next((x for x in PLATES if x >= t - 1e-12), float("nan"))
 

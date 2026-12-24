@@ -1644,3 +1644,23 @@ limits attention cost without altering native labels. The first full-surface
 fit was interrupted for compute cost before it produced any locked scores;
 the representation budget was fixed before the separate 80-epoch replay.
 Resume checkpoints and progress are enabled for this case.
+
+### Civil formed-head vessel (preset refinement 002)
+
+`PressureVessel.refined_reference()` is an optional separate reference; the
+legacy pressure-vessel preset and its rating APIs are unchanged. The
+`civil_formed_head_vessel` campaign solves actual full axisymmetric solid
+shell with smooth ellipsoidal or hemispherical heads, normal-offset wall
+thickness, and 2×2 Gauss Q4 elasticity under a modest prescribed static
+pressure. Both heads and junctions are solved, not membrane-colored mockups.
+Independently reconstruct pressure traction, weak form, stress, energy and
+mid-cylinder closed-end Lamé limiting agreement; preserve the actual
+meridional mesh and revolved three-dimensional display. No nozzle/saddle,
+weld, gravity, plasticity, failure, allowable pressure, fatigue, or ASME
+certification. Research and large budgets are plans, not trained or validated
+models.
+
+```bash
+python -m examples.industrial_lpm.formed_head_convergence out/formed-head-study
+python -m examples.industrial_lpm.run --case civil_formed_head_vessel --profile smoke --out out/formed-head-model --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```

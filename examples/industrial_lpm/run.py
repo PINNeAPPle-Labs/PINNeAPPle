@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_formed_head_vessel": ("formed_head_vessel", "attention", "Actual full axisymmetric solid vessel Q4 shell and formed heads under prescribed static pressure."),
     "shell_tube_cooler_baffled": ("shell_tube_baffled", "attention", "Native two-pass triangular-tube row and alternating baffled shell finite-volume thermal network; correlation hydraulic loss."),
     "layered_biot_2d": ("biot2d", "attention", "Actual triangular 2D plane-strain coupled Biot with localized drainage, heterogeneous layers and lateral flux."),
     "layered_compositional_2d": ("compositional2d", "attention", "Native 2D heterogeneous pressure-volume coupled binary component and sensible thermal finite volumes."),
@@ -463,6 +464,25 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "civil_formed_head_vessel":
+            prefix = (__package__+".") if __package__ else ""
+            vessel=importlib.import_module(prefix+"formed_head_vessel")
+            rr,zz,hh,rz,v=[names.index(name) for name in ("radial_stress_pa","axial_stress_pa","hoop_stress_pa","meridional_shear_pa","von_mises_pa")]
+            combo=np.vstack((predicted,target))
+            vm=np.sqrt(.5*((combo[:,rr]-combo[:,zz])**2+(combo[:,zz]-combo[:,hh])**2+(combo[:,hh]-combo[:,rr])**2)+3*combo[:,rz]**2)
+            dev=float(np.max(np.abs(vm-combo[:,v]))/max(1.,np.max(vm)))
+            results.append(SurrogateGateResult("formed_head_vessel.vm_consistency",dev<=.02,dev,.02,"Raw equivalent stress consistency, not qualification.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.formed_head_equilibrium",None,detail="Missing hash-verified native formed-head fields").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native formed-head evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=vessel.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.formed_head_equilibrium",residual<=1e-7,residual,1e-7,"Native independent pressure traction/virtual work/constitutive replay, not surrogate PDE or rating validation.").to_dict())
         if case_name == "axisymmetric_pipe_integrity":
             prefix = (__package__+".") if __package__ else ""
             integrity = importlib.import_module(prefix+"axisymmetric_integrity")

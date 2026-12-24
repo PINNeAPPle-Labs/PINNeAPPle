@@ -258,7 +258,7 @@ def _reference(problem: PhysicalProblem, *, solver_config: Mapping[str, Any] | N
     if ref is None:
         raise MethodNotAvailable(f"reference solver '{name}' returned nothing for problem '{problem.name}'")
     info = {"solver": name}
-    if name == "rectangular_duct_fem" and "_diagnostics" in ref:
+    if name in {"rectangular_duct_fem", "rectangular_duct_openfoam"} and "_diagnostics" in ref:
         info["diagnostics"] = ref["_diagnostics"]
     return _grid_solution(problem, ref, name, "reference", elapsed, info, "classical")
 

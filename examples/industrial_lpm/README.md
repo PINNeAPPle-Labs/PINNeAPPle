@@ -573,3 +573,12 @@ reaction-wise boundary balances, a source-free analytic one-step transport
 check, exact local phase heat exchange, positive reaction, refinement direction
 and archive alignment. They test this numerical implementation rather than
 industrial suitability.
+
+## Localized metal roll-bite reference (experimental)
+
+ `metal_rolling_bite` exercises native CalculiX thermal DC3D8 film cooling, followed by native C3D8 finite-strain frictionless indentation against a curved work-roll segment in a symmetric octant. Temperature-dependent illustrative J2 plasticity is updated from the thermal preconditioning nodal temperatures. It is **not** a complete hot/cold rolling pass: no rotation, material feed, friction, thermomechanical feedback, plastic heating, commercial-grade constitutive calibration or plant validation. Raw thermal/mechanical fields, strip/tool meshes and deformed geometry are archived. Targets are temperature, z-displacement and normal stress interpolated at cell centres and arithmetic mean of native integration-point PEEQ. Native thermal energy and contact-force balance are independently checked on locked data; these are not surrogate PDE or experimental validation.
+
+    python -m examples.industrial_lpm.run --case metal_rolling_bite --profile research --plan
+    python -m examples.industrial_lpm.run --case metal_rolling_bite --profile smoke --out results/rolling_bite
+
+The research profile is a planning budget, not an executed or validated campaign. Native CalculiX is required; no fabricated fallback.

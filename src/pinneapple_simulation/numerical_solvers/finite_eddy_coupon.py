@@ -146,12 +146,15 @@ def solve(c=EddyCouponConfig()):
     mass=(sigma*vol).ravel()
     A=spsolve(K.astype(complex)+1j*omega*diags(mass),rhs).reshape(J.shape)
     A0=spsolve(K,rhs).reshape(J.shape)
+    rr,zz=np.meshgrid((re[:-1]+re[1:])/2,(ze[:-1]+ze[1:])/2,indexing="ij")
+    intact_sigma=np.where((rr<c.coupon_radius_m)&(zz<0)&(zz>-c.thickness_m),c.conductivity_s_m,0.)
+    intact=spsolve(K.astype(complex)+1j*omega*diags((intact_sigma*vol).ravel()),rhs).reshape(J.shape)
     eddy=-1j*omega*sigma*A
     loss=.5*sigma*omega**2*abs(A)**2
     radial,axial,divergence=fluxes(re,ze,A)
     return dict(r_edges_m=re,z_edges_m=ze,metal_mask=metal,coil_mask=coil,
                 conductivity_s_m=sigma,source_current_a_m2=J,volume_m3=vol,
-                potential_wb_m=A,air_potential_wb_m=A0,eddy_current_a_m2=eddy,
+                potential_wb_m=A,air_potential_wb_m=A0,intact_potential_wb_m=intact,intact_conductivity_s_m=intact_sigma,eddy_current_a_m2=eddy,
                 joule_density_w_m3=loss,radial_flux_wb=radial,axial_flux_wb=axial,
                 divergence_flux_wb=divergence)
 
@@ -180,6 +183,14 @@ def audit(c,r):
     mat=K.astype(complex)+1j*omega*diags(mass)
     residual=mat@A.ravel()-rhs
     air_residual=K@A0.ravel()-rhs
+    rr,zz=np.meshgrid((re[:-1]+re[1:])/2,(ze[:-1]+ze[1:])/2,indexing="ij")
+    intact_sigma=np.where((rr<c.coupon_radius_m)&(zz<0)&(zz>-c.thickness_m),c.conductivity_s_m,0.)
+    if not np.array_equal(r["intact_conductivity_s_m"],intact_sigma):
+        raise ValueError("Paired intact coupon geometry mismatch")
+    intact=r["intact_potential_wb_m"]
+    intact_residual=(K.astype(complex)+1j*omega*diags((intact_sigma*vol).ravel()))@intact.ravel()-rhs
+    Zi=1j*omega*np.dot((J*vol).ravel(),intact.ravel())/c.current_peak_a**2
+    Pi=.5*float(np.sum(intact_sigma*omega**2*abs(intact)**2*vol))
     # Reconstruct independent face powers and curvature from physical geometry.
     i,j,g,b,bg,curv=terms
     av=A.ravel()
@@ -195,6 +206,8 @@ def audit(c,r):
     Q=.5*omega*energy
     errors=dict(local_operator_relative=float(np.linalg.norm(residual)/np.linalg.norm(rhs)),
                 air_local_operator_relative=float(np.linalg.norm(air_residual)/np.linalg.norm(rhs)),
+                intact_operator_relative=float(np.linalg.norm(intact_residual)/np.linalg.norm(rhs)),
+                intact_real_power_relative=abs(.5*c.current_peak_a**2*Zi.real-Pi)/max(Pi,1e-30),
                 real_power_relative=abs(S.real-P)/max(P,1e-30),
                 reactive_power_relative=abs(S.imag-Q)/max(Q,1e-30),
                 divergence_relative=float(np.max(abs(div))/max(np.max(abs(radial)),np.max(abs(axial)),1e-30)),
@@ -208,6 +221,9 @@ def audit(c,r):
             "air_reactance_ohm":float(Z0.imag),"delta_resistance_ohm":float(dZ.real),
             "delta_reactance_ohm":float(dZ.imag),"delta_impedance_abs_ohm":float(abs(dZ)),
             "joule_power_w":P,"reactive_power_var":float(Q),
+            "intact_resistance_ohm":float(Zi.real),"intact_reactance_ohm":float(Zi.imag),
+            "recess_contrast_real_ohm":float((Z-Zi).real),"recess_contrast_imag_ohm":float((Z-Zi).imag),
+            "recess_contrast_abs_ohm":float(abs(Z-Zi)),
             "peak_eddy_current_a_m2":float(np.max(abs(eddy))),
             "peak_joule_density_w_m3":float(np.max(loss)),
             "metal_volume_m3":float(vol[metal].sum())}

@@ -1,0 +1,626 @@
+"""Native solver-to-surrogate industrial research campaigns with PINNeAPPle LPM.
+
+Generation, geometry-disjoint split, model training, evidence, and prediction
+use pinneapple.lpm. The local runner preserves native artifacts and verifies
+that the dataset/splits remain internally consistent. No industrial approval.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib
+import json
+import math
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+import numpy as np
+
+# Explicit, discoverable registry with no wildcard imports. Keep native optional
+# dependencies lazy and choose the architecture before seeing held-out scores.
+CASES = {
+    "exchanger_cht": ("thermal", "attention", "Multi-region temperature on irregular finite-volume queries."),
+    "furnace_wall": ("thermal", "attention", "Temperature at native thermal FEM nodes for variable dimensions."),
+    "drill_pipe": ("structural", "attention", "Displacement/stress on annular, geometry-conditioned FEM queries."),
+    "automotive_impact": ("structural", "attention", "Explicit civil elastic impact field at a declared snapshot."),
+    "oil_reservoir": ("reservoir", "attention", "Pressure/saturation on irregular physical cell locations."),
+}
+
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    geometries: int = 6
+    conditions: int = 2
+    epochs: int = 20
+    seed: int = 0
+    width: int = 32
+    architecture: str = "attention"
+    device: str = "cpu"
+    lr: float = .002
+    holdout_fraction: float = .5
+    locked_fraction: float = .5
+    batch_designs: int = 4
+    ensemble_heads: int = 4
+
+    def __post_init__(self):
+        for name in ("geometries", "conditions", "epochs", "width", "batch_designs", "ensemble_heads"):
+            value = getattr(self, name)
+            if type(value) is not int or value < 1:
+                raise ValueError(f"{name}: positive integer required")
+        # Native LPM uses round() for both partitions; calculate before any
+        # solver runs so the requested split cannot collapse to an empty set.
+        if self.geometries < 6:
+            raise ValueError("At least six geometries required for separate train/validation/locked groups")
+        if type(self.seed) is not int or not 0 <= self.seed <= 2**32-1:
+            raise ValueError("seed must be a nonnegative 32-bit integer")
+        if not math.isfinite(self.lr) or self.lr <= 0:
+            raise ValueError("lr must be positive and finite")
+        if not 0 < self.holdout_fraction < 1 or not 0 < self.locked_fraction < 1:
+            raise ValueError("split fractions must be in (0,1)")
+        held = min(max(1, round(self.geometries*self.holdout_fraction)), self.geometries-1)
+        locked = round(held*self.locked_fraction)
+        if not 0 < locked < held:
+            raise ValueError("Requested fractions would yield an empty validation or locked geometry set")
+        if self.width < 16 or self.width % 4:
+            raise ValueError("width must be at least 16 and divisible by 4 (attention heads)")
+        if self.ensemble_heads < 2:
+            raise ValueError("At least two ensemble heads required; their spread is not calibrated uncertainty")
+        if self.architecture not in {"attention", "mlp", "geotokens"}:
+            raise ValueError("Choose an independent-query backbone: attention, mlp, or geotokens")
+        if not isinstance(self.device, str) or not self.device:
+            raise ValueError("explicit device required")
+
+
+def _write_json(path, value):
+    path = Path(path)
+    temporary = path.with_suffix(path.suffix+".tmp")
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False)+"\n", encoding="utf-8")
+    temporary.replace(path)
+
+
+def _hash(path):
+    h = hashlib.sha256()
+    with Path(path).open("rb") as src:
+        while block := src.read(1024*1024):
+            h.update(block)
+    return h.hexdigest()
+
+
+def _read_json(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def _contained(root, path):
+    root, path = Path(root).resolve(), Path(path)
+    if path.is_symlink() or not path.resolve().is_relative_to(root):
+        raise ValueError(f"Unsafe artifact path: {path.name}")
+    return path.resolve()
+
+
+def archive_native(root, label, spec):
+    """Hash actual native files, refusing empty or unprovenanced case folders."""
+    if not isinstance(label, str) or Path(label).name != label or not label.startswith("custom-"):
+        raise ValueError("Unexpected custom case label")
+    folder = _contained(root, Path(root)/label)
+    if not folder.is_dir():
+        raise ValueError(f"Simulator did not preserve native case folder {label}")
+    metadata_path = _contained(folder, folder/"provenance.json")
+    if not metadata_path.is_file() or not metadata_path.stat().st_size:
+        raise ValueError(f"Native case {label} lacks provenance.json")
+    metadata = _read_json(metadata_path)
+    if not isinstance(metadata, dict) or not metadata:
+        raise ValueError(f"Native case {label} has empty provenance")
+    checksums = {}
+    for path in sorted(folder.rglob("*")):
+        _contained(folder, path)
+        if path.is_file():
+            checksums[str(path.relative_to(folder))] = {"sha256": _hash(path), "bytes": path.stat().st_size}
+    if not any(n != "provenance.json" and f["bytes"] > 0 for n, f in checksums.items()):
+        raise ValueError(f"Native case {label} has no native numerical artifacts")
+    return {"label": label, "geometry_id": spec.geometry_id, "geometry": spec.geometry,
+            "operating": spec.operating, "native_dir": str(Path("native")/label),
+            "files": checksums}
+
+
+def audit_dataset(root, manifest, native_records, config):
+    """Verify one-to-one native-to-LPM case lineage and all declared dataset blobs."""
+    designs = manifest["designs"]
+    count = config.geometries*config.conditions
+    if manifest["n_designs"] != count or len(designs) != count or manifest["n_failed"] != 0:
+        raise ValueError("Incomplete native dataset; no fit allowed")
+    labels = [r["label"] for r in designs]
+    if len(set(labels)) != len(labels) or set(labels) != set(native_records):
+        raise ValueError("Native artifact labels do not bijectively match the dataset")
+    groups = {}
+    for record in designs:
+        label = record["label"]
+        original = native_records[label]
+        if any(record[k] != original[k] for k in ("geometry_id", "geometry", "operating")):
+            raise ValueError(f"Native artifact parameters do not match dataset for {label}")
+        path = _contained(root, Path(root)/record["file"])
+        if not path.is_file() or _hash(path) != record["sha256"]:
+            raise ValueError(f"Dataset artifact hash does not verify for {label}")
+        native_dir = _contained(Path(root).parent, Path(root).parent/original["native_dir"])
+        for name, evidence in original["files"].items():
+            native_file = _contained(native_dir, native_dir/name)
+            if (not native_file.is_file() or native_file.stat().st_size != evidence["bytes"]
+                    or _hash(native_file) != evidence["sha256"]):
+                raise ValueError(f"Native artifact hash mismatch for {label}/{name}")
+        groups.setdefault(record["geometry_id"], []).append(label)
+    if len(groups) != config.geometries or any(len(ids) != config.conditions for ids in groups.values()):
+        raise ValueError("Geometry groups do not match requested complete condition sets")
+    return {"designs": count, "geometry_groups": len(groups), "conditions_per_group": config.conditions,
+            "dataset_manifest_sha256": _hash(Path(root)/"manifest.json")}
+
+
+def audit_split(manifest, view):
+    """Audit the actual geometry-disjoint train, validation and locked split."""
+    records = {r["label"]: r["geometry_id"] for r in manifest["designs"]}
+    partitions = {key: [] for key in ("train", "validation", "locked")}
+    groups = {key: set() for key in partitions}
+    seen = set()
+    for row in view["designs"]:
+        label, gid, split = row["label"], row["geometry_id"], row.get("split")
+        if label in seen or label not in records or records[label] != gid or split not in partitions:
+            raise ValueError("Malformed or duplicate split membership")
+        seen.add(label)
+        partitions[split].append(label)
+        groups[split].add(gid)
+    if seen != set(records) or any(not v for v in groups.values()):
+        raise ValueError("Train, validation and locked splits must all contain geometry groups")
+    if any(groups[a] & groups[b] for a, b in (("train", "validation"), ("train", "locked"),
+                                               ("validation", "locked"))):
+        raise ValueError("Geometry leakage across train/validation/locked splits")
+    return {"labels": partitions, "geometry_ids": {k: sorted(v) for k, v in groups.items()},
+            "design_count": {k: len(v) for k, v in partitions.items()},
+            "geometry_count": {k: len(v) for k, v in groups.items()},
+            "locked_used_for_selection": False}
+
+
+def _predict_locked(pp, out, manifest, labels, config):
+    """Persist restored LPM inference on predeclared locked cases; no selection."""
+    destination = out/"locked_predictions"
+    destination.mkdir()
+    selected = set(labels)
+    length = manifest["family"]["characteristic_length_m"]
+    scales = np.asarray(manifest["family"]["field_scale"], dtype=float)
+    reports = []
+    for record in manifest["designs"]:
+        if record["label"] not in selected:
+            continue
+        path = _contained(out/"dataset", out/"dataset"/record["file"])
+        with np.load(path, allow_pickle=False) as data:
+            points = data["points"]*length
+            normals = data["normals"]
+            query = data["query"]*length
+            target = data["target"]*scales
+        c = pp.lpm.case(points=points, normals=normals, query=query,
+                        geometry=record["geometry"], operating=record["operating"], geometry_id=record["geometry_id"])
+        prediction = pp.lpm.predict(out, device=config.device, case=c)
+        mean, std = np.asarray(prediction["mean"]), np.asarray(prediction["std"])
+        if (mean.shape != target.shape or std.shape != target.shape or not np.isfinite(mean).all()
+                or not np.isfinite(std).all() or np.any(std < 0)):
+            raise ValueError("Restored model did not return finite physical-unit fields/spread")
+        label = record["label"]
+        np.savez_compressed(destination/(label+".npz"), query_m=query, target=target,
+                            prediction=mean, ensemble_std=std)
+        reports.append({"label": label, "geometry_id": record["geometry_id"],
+                        "ood": bool(prediction["ood"]),
+                        "npz": str(Path("locked_predictions")/(label+".npz")),
+                        "mean_ensemble_std_in_field_units": std.mean(axis=0).tolist()})
+    if len(reports) != len(selected):
+        raise ValueError("Missing locked prediction artifacts")
+    return reports
+
+
+def thermal_envelope(case_name, operating, predicted, reference):
+    """Fixed solver-admission engineering temperature envelope (Kelvin)."""
+    from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult
+
+    if case_name == "exchanger_cht":
+        cold, hot, slack = operating["cold_inlet_k"], operating["hot_inlet_k"], 1.0
+        note = ("Engineering inlet/initial temperature envelope for this low-speed, "
+                "no-source demonstration; not a CHT maximum-principle theorem.")
+    elif case_name == "furnace_wall":
+        cold, hot, slack = operating["cold_bulk_k"], operating["hot_bulk_k"], 2.0
+        note = ("Source-free homogeneous wall, initial cold bulk temperature and Robin "
+                "hot/cold boundaries; numerical slack matches reference admission.")
+    else:
+        raise ValueError("No declared thermal envelope for this case")
+    got, ref = np.asarray(predicted), np.asarray(reference)
+    pdev = max(0., cold-float(got.min()), float(got.max())-hot)
+    rdev = max(0., cold-float(ref.min()), float(ref.max())-hot)
+    envelope = SurrogateGateResult("temperature_k.engineering_envelope", pdev <= slack and rdev <= slack,
+         max(pdev, rdev), slack, note)
+    return {**envelope.to_dict(), "unit": "K", "cold_k": cold, "hot_k": hot,
+            "prediction_min_k": float(got.min()), "prediction_max_k": float(got.max()),
+            "reference_min_k": float(ref.min()), "reference_max_k": float(ref.max()),
+            "prediction_violation_k": pdev, "reference_violation_k": rdev,
+            "prediction_violating_points": int(np.count_nonzero((got < cold-slack) | (got > hot+slack))),
+            "reference_violating_points": int(np.count_nonzero((ref < cold-slack) | (ref > hot+slack))),
+            "n_points": int(got.size)}
+
+
+def verification_decision(statuses):
+    """Research-only fail-closed aggregate: no production APPROVE outcome."""
+    return "REJECT" if "failed" in statuses else "REVIEW"
+
+
+def verify_saved_run(out, *, prediction_reports=None):
+    """Run VeriPhysics per-field checks on saved locked predictions, not a refit.
+
+    This is narrower than PDE verification. Field-domain checks use explicit
+    universal bounds only; conservation, boundary and residual remain the
+    native card verdicts and are not invented here.
+    """
+    import pinneapple as pp
+    from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult, relative_l2
+
+    out = Path(out).resolve()
+    card = pp.lpm.card(out)
+    manifest = _read_json(out/"dataset"/"manifest.json")
+    split = audit_split(manifest, _read_json(out/"model"/"view.json"))
+    tolerance = float(card["locked_test"]["tolerance"])
+    if prediction_reports is None:
+        summary = out/"industrial_summary.json"
+        prediction_reports = (_read_json(summary).get("locked_predictions", []) if summary.is_file() else [])
+    prediction_by_label = {r["label"]: r for r in prediction_reports}
+    if len(prediction_by_label) != len(prediction_reports):
+        raise ValueError("Duplicate saved locked prediction metadata")
+    names = card["family"]["field_names"]
+    units = card["family"]["field_units"]
+    # Only universal physical domains for these declared fields. These are not
+    # engineering operating limits and never represent a complete PDE check.
+    lower_bounds = {"temperature_k": (0., True), "pressure_pa": (0., True),
+                    "water_saturation": (0., False), "kinetic_energy_density": (0., False)}
+    upper_bounds = {"water_saturation": 1.}
+    cases = []
+    scales = np.asarray(card["family"]["field_scale"], dtype=float)
+    train_sum = np.zeros(len(names), dtype=float)
+    n_train_points = 0
+    by_label = {r["label"]: r for r in manifest["designs"]}
+    for label in split["labels"]["train"]:
+        record = by_label[label]
+        path = _contained(out/"dataset", out/"dataset"/record["file"])
+        if _hash(path) != record["sha256"]:
+            raise ValueError(f"Training dataset hash mismatch for {label}")
+        with np.load(path, allow_pickle=False) as data:
+            training = data["target"]
+        train_sum += training.sum(axis=0, dtype=float)*scales
+        n_train_points += len(training)
+    if n_train_points == 0:
+        raise ValueError("Empty training data for train-only mean baseline")
+    mean_training = train_sum/n_train_points
+    squared_error = np.zeros(len(names), dtype=float)
+    squared_reference = np.zeros(len(names), dtype=float)
+    squared_baseline = np.zeros(len(names), dtype=float)
+    n_locked_points = 0
+    case_name = card["family"]["name"]
+    regional_sums = {}
+    native_manifest_path = out/"native_manifest.json"
+    native_cases = _read_json(native_manifest_path)["cases"] if native_manifest_path.is_file() else {}
+    for label in split["labels"]["locked"]:
+        path = _contained(out, out/"locked_predictions"/(label+".npz"))
+        with np.load(path, allow_pickle=False) as data:
+            predicted, target = data["prediction"], data["target"]
+        if (predicted.shape != target.shape or target.ndim != 2 or target.shape[1] != len(names)
+                or not np.isfinite(predicted).all() or not np.isfinite(target).all()):
+            raise ValueError(f"Invalid saved prediction or target for {label}")
+        record = by_label[label]
+        target_path = _contained(out/"dataset", out/"dataset"/record["file"])
+        if _hash(target_path) != record["sha256"]:
+            raise ValueError(f"Locked dataset hash mismatch for {label}")
+        with np.load(target_path, allow_pickle=False) as native_data:
+            if not np.array_equal(target, native_data["target"]*scales):
+                raise ValueError(f"Saved locked target changed since generation for {label}")
+        squared_error += np.square(predicted-target).sum(axis=0, dtype=float)
+        squared_reference += np.square(target).sum(axis=0, dtype=float)
+        squared_baseline += np.square(target-mean_training).sum(axis=0, dtype=float)
+        n_locked_points += len(target)
+        reported_ood = prediction_by_label.get(label, {}).get("ood")
+        if type(reported_ood) is bool:
+            ood = SurrogateGateResult("geometry.model_ood", not reported_ood, int(reported_ood), 0,
+                "Native model OOD signature, calibrated on validation only; not an independent applicability proof")
+        else:
+            ood = SurrogateGateResult("geometry.model_ood", None, None, None,
+                "No saved native inference OOD flag; do not infer domain status")
+        results = [ood.to_dict()]
+        for j, (name, unit) in enumerate(zip(names, units, strict=True)):
+            got, ref = predicted[:, j], target[:, j]
+            if np.linalg.norm(ref) > 0:
+                err = relative_l2(got, ref)
+                relative = SurrogateGateResult(f"{name}.accuracy", bool(err <= tolerance), err, tolerance,
+                    f"Locked geometry, individual field ({unit}); not combined dimensional L2")
+            else:
+                relative = SurrogateGateResult(f"{name}.accuracy", None, None, tolerance,
+                    "Reference identically zero; relative L2 undefined, absolute error recorded separately")
+            results.append({**relative.to_dict(), "unit": unit,
+                            "max_absolute_error": float(np.max(np.abs(got-ref)))})
+            if name in lower_bounds:
+                lower, strict = lower_bounds[name]
+                upper = upper_bounds.get(name)
+                pred_ok = bool(np.all(got > lower) if strict else np.all(got >= lower))
+                ref_ok = bool(np.all(ref > lower) if strict else np.all(ref >= lower))
+                if upper is not None:
+                    pred_ok = pred_ok and bool(np.all(got <= upper))
+                    ref_ok = ref_ok and bool(np.all(ref <= upper))
+                bounds = SurrogateGateResult(f"{name}.physical_domain", pred_ok and ref_ok,
+                    None, None, f"Universal field bound; prediction and reference must obey "
+                    f"{'>' if strict else '>='}{lower}" + (f", <= {upper}" if upper is not None else ""))
+                results.append({**bounds.to_dict(), "unit": unit,
+                                "prediction_min": float(got.min()), "prediction_max": float(got.max()),
+                                "reference_min": float(ref.min()), "reference_max": float(ref.max())})
+        if case_name in {"exchanger_cht", "furnace_wall"} and "temperature_k" in names:
+            # Fixed beforehand by the native callback admission, not
+            # post-hoc bounds tuned to a locked test.
+            j = names.index("temperature_k")
+            got, ref = predicted[:, j], target[:, j]
+            results.append(thermal_envelope(case_name, record["operating"], got, ref))
+            if case_name == "exchanger_cht":
+                native_field_path = out/"native"/label/"native_fields.npz"
+                expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+                if not native_field_path.is_file() or not expected:
+                    results.append(SurrogateGateResult("temperature_k.region_accuracy", None,
+                        detail="No hashed native CHT query-region metadata available").to_dict())
+                else:
+                    if _hash(_contained(out, native_field_path)) != expected:
+                        raise ValueError(f"Native CHT region artifact hash mismatch: {label}")
+                    with np.load(native_field_path, allow_pickle=False) as region_data:
+                        region = region_data["lpm_query_region"]
+                        native_query = region_data["lpm_query_m"]
+                        native_temperature = region_data["lpm_temperature_k"][:, 0]
+                    with np.load(path, allow_pickle=False) as saved:
+                        query = saved["query_m"]
+                    if (region.shape != (len(got),) or set(region.tolist()) != {"hot", "wall", "cold"}
+                            or not np.allclose(native_query, query, rtol=1e-6, atol=1e-8)
+                            or not np.allclose(native_temperature, ref, rtol=1e-6, atol=1e-5)):
+                        raise ValueError(f"Native CHT region labels are not aligned to saved queries: {label}")
+                    for name in ("hot", "wall", "cold"):
+                        mask = region == name
+                        pr, rr = got[mask], ref[mask]
+                        rel = relative_l2(pr, rr)
+                        r = SurrogateGateResult(f"temperature_k.{name}.accuracy", rel <= tolerance, rel, tolerance,
+                            "Region-wise locked temperature agreement on aligned native CHT queries")
+                        results.append({**r.to_dict(), "unit": "K", "n_points": int(mask.sum())})
+                        agg = regional_sums.setdefault(name, [0., 0., 0., 0])
+                        agg[0] += float(np.square(pr-rr).sum())
+                        agg[1] += float(np.square(rr).sum())
+                        agg[2] += float(np.square(rr-mean_training[j]).sum())
+                        agg[3] += int(mask.sum())
+        cases.append({"label": label, "prediction_sha256": _hash(path), "checks": results})
+    statuses = [c["status"] for r in cases for c in r["checks"]]
+    native_gates = card["evidence"]["gates"]
+    # The native card originates from the validation cases, not solver
+    # verification. Keep their gate statuses explicit; never upgrade them.
+    native_statuses = [v["status"] for v in native_gates.values()]
+    required_independent_checks = [
+        SurrogateGateResult("experimental_or_independent_physical_validation", None, None, None,
+                            "Only native numerical labels available; no independent plant or experiment validation"),
+        SurrogateGateResult("uq_calibration", None, None, None,
+                            "Ensemble spread/OOD signature are not calibrated physical prediction intervals"),
+        SurrogateGateResult("surrogate_conservation_boundary_residual_locked", None, None, None,
+                            "Scoped field predictions do not carry validated operators, boundary and full physics "
+                            "data required to check all independent conservation and PDE conditions")
+    ]
+    required_statuses = [c.status for c in required_independent_checks]
+    field_metrics = {}
+    for i, (name, unit) in enumerate(zip(names, units, strict=True)):
+        denom = squared_reference[i]
+        field_metrics[name] = {"unit": unit, "relative_l2": float(np.sqrt(squared_error[i]/denom)) if denom else None,
+                               "constant_baseline_relative_l2": (
+                                   float(np.sqrt(squared_baseline[i]/denom)) if denom else None),
+                               "rmse": float(np.sqrt(squared_error[i]/n_locked_points))}
+    scaled_denom = float(np.sum(squared_reference/scales**2))
+    scaled_error = float(np.sqrt(np.sum(squared_error/scales**2)/scaled_denom)) if scaled_denom else None
+    scaled_baseline = float(np.sqrt(np.sum(squared_baseline/scales**2)/scaled_denom)) if scaled_denom else None
+    regional_metrics = {name: {"unit": "K", "relative_l2": math.sqrt(e/ref),
+                              "constant_baseline_relative_l2": math.sqrt(b/ref),
+                              "rmse": math.sqrt(e/n), "n_points": n}
+                        for name, (e, ref, b, n) in regional_sums.items()}
+    envelope_entries = [c for row in cases for c in row["checks"]
+                        if c["check_id"] == "temperature_k.engineering_envelope"]
+    envelope_summary = None
+    if envelope_entries:
+        n = sum(v["n_points"] for v in envelope_entries)
+        bad = sum(v["prediction_violating_points"] for v in envelope_entries)
+        envelope_summary = {"n_points": n, "prediction_violating_points": bad,
+                            "prediction_violation_fraction": bad/n,
+                            "reference_violating_points": sum(v["reference_violating_points"] for v in envelope_entries),
+                            "worst_prediction_violation_k": max(v["prediction_violation_k"] for v in envelope_entries),
+                            "worst_reference_violation_k": max(v["reference_violation_k"] for v in envelope_entries)}
+    supplemental_thermal = None
+    thermal_statuses = []
+    if case_name in {"exchanger_cht", "furnace_wall"}:
+        # Reuse the sector-specific verifier for full native provenance
+        # alignment and CHT volume-weighted diagnostics. Its envelope agrees
+        # with our per-design gate, checked to avoid contradictory reports.
+        prefix = (__package__+".") if __package__ else ""
+        inspect_thermal = importlib.import_module(prefix+"thermal_evidence").inspect_saved_thermal_run
+        supplemental_thermal = inspect_thermal(out)
+        if (supplemental_thermal["prediction_rows_outside"] != envelope_summary["prediction_violating_points"]
+                or supplemental_thermal["native_rows_outside"] != envelope_summary["reference_violating_points"]):
+            raise ValueError("Thermal evidence envelope counts disagree with required field checks")
+        thermal_statuses = ["passed" if (supplemental_thermal["screen_passed"]
+                            and supplemental_thermal["native_rows_outside"] == 0) else "failed"]
+    payload = {"source": "pinneapple_veriphysics.surrogate_gates.relative_l2 and SurrogateGateResult",
+               "scope": "individual locked field agreement and universal sign/range; not plant or PDE certification",
+               "native_card_validation_gates": native_gates,
+               "native_data_vs_surrogate_note": "Native solver artifacts and geometry/physical checks in case "
+                                                "provenance justify label provenance only; they do not verify the surrogate.",
+               "required_independent_checks": [r.to_dict() for r in required_independent_checks],
+               "locked_case_reports": cases, "field_metrics": field_metrics,
+               "regional_temperature_metrics": regional_metrics,
+               "thermal_envelope_summary": envelope_summary,
+               "sector_specific_thermal_verification": supplemental_thermal,
+               "scaled_locked_relative_l2": scaled_error,
+               "scaled_constant_train_mean_relative_l2": scaled_baseline,
+               "baseline_note": "Constant field vector fit only on training targets, weighted by native query count. "
+                                "Dimensionless aggregate uses the problem's predeclared scales, not fitted weights; "
+                                "inspect each field before interpreting the aggregate.",
+               "n_locked_points": n_locked_points, "n_train_points": n_train_points,
+               "failed": statuses.count("failed"),
+               "passed": statuses.count("passed"), "not_run": statuses.count("not run"),
+               "native_validation_failed": native_statuses.count("failed"),
+               "native_validation_not_run": native_statuses.count("not run"),
+               "required_checks_not_run": required_statuses.count("not run"),
+               "verdict": verification_decision(statuses+native_statuses+required_statuses+thermal_statuses),
+               "production_approved": False,
+               "notes": "No locked-test selection. Conservation/BC/PDE require applicable physical operators; "
+                        "missing gates remain not run. This supplemental report never approves deployment."}
+    _write_json(out/"locked_veriphysics.json", payload)
+    # Native card schema stays immutable. Adjacent evidence links exact report
+    # bytes, retaining a failure/review without writing an approval flag.
+    _write_json(out/"model"/"industrial_veriphysics.json", {
+        "report": "../locked_veriphysics.json", "sha256": _hash(out/"locked_veriphysics.json"),
+        "verdict": payload["verdict"], "production_approved": False,
+        "scope": payload["scope"],
+    })
+    state_path = out/"pipeline_status.json"
+    if state_path.is_file():
+        existing = _read_json(state_path)
+        existing.update(verification=payload["verdict"], production_approved=False)
+        _write_json(state_path, existing)
+    return payload
+
+
+def run_pipeline(case_name, config, out, *, factory=None, generate_only=False):
+    """Execute one predeclared solver campaign; a native failure never becomes training data."""
+    import pinneapple as pp
+
+    if case_name not in CASES and factory is None:
+        raise ValueError(f"Unknown case {case_name!r}")
+    if not isinstance(config, PipelineConfig):
+        raise TypeError("PipelineConfig required")
+    if not pp.lpm.architectures()[config.architecture]["available"]:
+        raise ValueError("Requested LPM architecture unavailable")
+    if factory is None:
+        # Works when run as a script or imported as examples.industrial_lpm.run.
+        module_name = CASES[case_name][0]
+        prefix = (__package__+".") if __package__ else ""
+        factory = importlib.import_module(prefix+module_name).make
+    out = Path(out).resolve()
+    out.mkdir(parents=True, exist_ok=False)
+    status_path = out/"pipeline_status.json"
+    stage = "configuration"
+    try:
+        native_dir = out/"native"
+        native_dir.mkdir()
+        problem, simulate = factory(case_name, native_dir)
+        if problem.name != case_name:
+            raise ValueError("Factory problem name must match case ID")
+        _write_json(out/"configuration.json", {"case": case_name, "pipeline": asdict(config),
+                                              "problem": problem.describe(), "generate_only": generate_only})
+        native_records = {}
+
+        def solve_and_archive(spec):
+            case = simulate(spec)
+            # Native generate_dataset checks unchanged parameters and shape.
+            native_records[spec.label] = archive_native(native_dir, spec.label, spec)
+            _write_json(out/"native_manifest.json", {"cases": native_records})
+            return case
+
+        stage = "native_generation"
+        _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})
+        manifest = pp.lpm.generate_dataset(
+            problem, out/"dataset", n_geometries=config.geometries,
+            conditions_per_geometry=config.conditions, seed=config.seed,
+            simulate=solve_and_archive, cache_local=config.architecture in {"mlp", "attention"},
+        )
+        data_audit = audit_dataset(out/"dataset", manifest, native_records, config)
+        _write_json(out/"dataset_audit.json", data_audit)
+        if generate_only:
+            result = {"state": "dataset_ready", "dataset": data_audit, "production_approved": False}
+            _write_json(status_path, result)
+            return result
+
+        stage = "fit"
+        _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})
+        # Architecture/hyperparameters fixed above; no locked metric influences
+        # training or selection. Native fit splits by geometry and calibrates
+        # its OOD signature on the validation groups, not locked test groups.
+        summary = pp.lpm.fit(
+            dataset=out/"dataset", out_dir=out, problem=problem, architecture=config.architecture,
+            n_geometries=config.geometries, conditions_per_geometry=config.conditions,
+            epochs=config.epochs, seed=config.seed, holdout_fraction=config.holdout_fraction,
+            locked_fraction=config.locked_fraction, width=config.width, code=16,
+            n_heads=config.ensemble_heads, attn_layers=1, batch_designs=config.batch_designs,
+            device=config.device, lr=config.lr, evidence_designs=4,
+        )
+        stage = "verify_and_export"
+        card = pp.lpm.card(out)
+        view = _read_json(out/"model"/"view.json")
+        split = audit_split(manifest, view)
+        _write_json(out/"split_audit.json", split)
+        locked = card.get("locked_test")
+        if not locked or locked.get("used_for_selection") is not False:
+            raise ValueError("Native card lacks a measured, selection-independent locked test")
+        predictions = _predict_locked(pp, out, manifest, split["labels"]["locked"], config)
+        verification = verify_saved_run(out, prediction_reports=predictions)
+        error, baseline = locked["relative_l2"], locked["constant_field_baseline_relative_l2"]
+        measured = bool(error is not None and math.isfinite(error))
+        beats = bool(measured and baseline is not None and math.isfinite(baseline) and error < baseline)
+        # A baseline or tolerance success is not an experimental/VeriPhysics
+        # acceptance. Native card's trust statuses are copied without upgrades.
+        result = {
+            "state": "research_measured", "case": case_name,
+            "architecture": config.architecture, "production_approved": False,
+            "dataset": data_audit, "split": split,
+            "native_validation_relative_l2": summary["held_out_relative_l2"],
+            "locked_test_relative_l2": error, "locked_constant_baseline_relative_l2": baseline,
+            "locked_beats_constant_baseline": beats,
+            "locked_within_declared_research_tolerance": bool(measured and error <= locked["tolerance"]),
+            "research_tolerance": locked["tolerance"], "native_gates": summary["gates"],
+            "native_trust_decision": card["trust"]["decision"],
+            "locked_veriphysics": {k: verification[k] for k in ("verdict", "passed", "failed", "not_run")},
+            "locked_predictions": predictions, "field_names": card["family"]["field_names"],
+            "field_units": card["family"]["field_units"], "model_parameters": card["model"]["parameters"],
+            "uq_note": "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+            "limits": "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+        }
+        _write_json(out/"industrial_summary.json", result)
+        _write_json(status_path, {"state": result["state"], "stage": "complete",
+                                  "verification": verification["verdict"], "production_approved": False})
+        return result
+    except Exception as exc:
+        _write_json(status_path, {"state": "failed", "stage": stage,
+                                  "error": f"{type(exc).__name__}: {exc}", "production_approved": False})
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--list", action="store_true", help="Show supported scoped cases and architecture rationale")
+    parser.add_argument("--verify-run", type=Path, help="Supplement saved locked predictions with field checks; no refit")
+    parser.add_argument("--case", choices=CASES)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--geometries", type=int, default=6)
+    parser.add_argument("--conditions", type=int, default=2)
+    parser.add_argument("--epochs", type=int, default=20)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--width", type=int, default=32)
+    parser.add_argument("--architecture", choices=("attention", "mlp", "geotokens"))
+    parser.add_argument("--device", default="cpu")
+    parser.add_argument("--lr", type=float, default=.002)
+    parser.add_argument("--holdout-fraction", type=float, default=.5)
+    parser.add_argument("--locked-fraction", type=float, default=.5)
+    parser.add_argument("--batch-designs", type=int, default=4)
+    parser.add_argument("--ensemble-heads", type=int, default=4)
+    parser.add_argument("--generate-only", action="store_true", help="Stop after native fields and checked dataset")
+    args = parser.parse_args()
+    if args.verify_run is not None:
+        report = verify_saved_run(args.verify_run)
+        print(json.dumps({k:v for k,v in report.items() if k != "locked_case_reports"}, indent=2))
+        return
+    if args.list:
+        print(json.dumps({k: {"recommended": v[1], "scope": v[2]} for k, v in CASES.items()}, indent=2))
+        return
+    if args.case is None or args.out is None:
+        parser.error("--case and --out (fresh directory) required")
+    config = PipelineConfig(**{**{k: getattr(args, k) for k in PipelineConfig.__dataclass_fields__},
+                               "architecture": args.architecture or CASES[args.case][1]})
+    result = run_pipeline(args.case, config, args.out, generate_only=args.generate_only)
+    print(json.dumps({k: v for k,v in result.items() if k not in {"split", "locked_predictions"}}, indent=2))
+
+
+if __name__ == "__main__":
+    main()

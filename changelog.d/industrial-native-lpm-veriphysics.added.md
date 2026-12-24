@@ -1,0 +1,1 @@
+- Add reproducible native industrial geometry-to-solver-to-LPM research campaigns for CHT heat exchangers, furnace refractory walls, drill pipe, controlled elastic automotive impact, and reservoirs, with group-disjoint data, model artifacts, mandatory fail-closed VeriPhysics evidence, and truthful scope limitations.

@@ -1304,3 +1304,40 @@ limit is compared to the legacy radial reference. Research (192×6) and
 large (768×8) geometry/condition schedules are plans rather than executed
 runs. Numerical convergence, energy closure and surrogate heldout error
 do not establish a measured refractory lifetime or plant calibration.
+
+
+### Native three-tool sheet bending and springback (refinement)
+
+The new case **sheet_three_tool_bending** preserves `sheet_punch_springback`
+and changes the boundary condition to a full finite-width solid sheet, two
+rounded lower tool supports, and upper punch. Actual C3D8I sheet elements and
+C3D8 rigidly prescribed tool segments, isotropic hardening, Coulomb friction,
+nonlinear static loading, punch return and separate support retraction are
+executed in CalculiX. The x=0 and y=0 symmetry planes suppress rigid in-plane
+modes. A weak 100 N/m vertical datum spring removes the unsupported rigid
+translation; its force is recorded and must remain below 0.5% of peak punch
+reaction. The unloaded field is recentered at the central section. No die
+cavity, calibrated process, continuous stamping, drawability, fracture or
+anisotropy is represented.
+
+The native field parser checks geometry and hex topology, aligned stage times,
+PEEQ monotonicity, actual top and bottom contact, all three tool reactions,
+withdrawn tool pressure and nodal clearance, and force/moment balance including
+the datum. Targets are regenerated from native arrays and audited by VeriPhysics.
+The independent small-strain solid simply supported beam check is not a
+nonlinear forming validation. Spatial and quasi-static load-increment convergence
+must be run on the same geometry and operating parameters; contact pressure and
+plastic strain are especially mesh sensitive. No model approval is implied.
+
+    python -m examples.industrial_lpm.run --case sheet_three_tool_bending --profile research --plan
+    PINNEAPPLE_CCX=/path/to/ccx python -m examples.industrial_lpm.run --case sheet_three_tool_bending --profile smoke --out results/three_tool_bending
+
+Native geometry and actual loaded and residual sheet surface meshes are exported
+for visualization. The prepared research and large LPM budgets use geometry-group
+held-out validation and locked test sets, independent baseline and VeriPhysics.
+
+The distinct `sheet_three_tool_bending_frictionless` case sets Coulomb friction
+exactly to zero and removes friction from its design variables. It is a separate
+physical limit and dataset, not a retry or replacement of any rejected frictional
+run. Native failures must remain reported; no convergence or learning metric
+from the frictionless case can be transferred to frictional conditions.

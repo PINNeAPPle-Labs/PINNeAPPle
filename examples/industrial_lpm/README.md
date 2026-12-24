@@ -1747,3 +1747,12 @@ The LPM uses only initial fixed wall coordinates and specified input conditions;
 the particle endpoints are labels/evidence, not inference features. Locked
 checks include nonnegativity, incident normal-power ordering, incoming particle
 supply and a hash-verified independent native ledger. No production approval.
+
+### Finite multilayer steam line insulation (preset refinement)
+
+The optional `steam_pipe_insulation_multilayer` case preserves the existing economic/catalogue preset. Actual axisymmetric steel, dry insulation and aluminum jacket solid heat conduction, cell-centred log radial resistances and axial fluxes, finite internal fluid film, nonlinear grey external radiation, prescribed axially varying ambient film and exposed annular end faces. Backward Euler with Newton iteration; all field histories and heat rates in native NPZ. Independent local and global dimensional ledger and analytical adiabatic uniform-film logarithmic series limit. No steam hydraulics, phase change, moisture, flange/support thermal bridges, azimuthal weather CFD, calibrated material/contact injury or plant qualification. The temperatures are supplied fluid and ambient conditions, not a steam pressure/quality prediction.
+
+```bash
+python -m examples.industrial_lpm.run --case steam_pipe_insulation_multilayer --out outputs/steam-insulation --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.steam_insulation_rz import run_convergence; run_convergence('outputs/insulation-study')"
+```

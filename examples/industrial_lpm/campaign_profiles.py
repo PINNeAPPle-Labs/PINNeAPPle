@@ -11,6 +11,7 @@ from __future__ import annotations
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
     "civil_curved_particle_bend": (192, 6, "PINNeAPPle developed curved Stokes P1 plus dilute parcels", "Independent pressure-work, mass and particle first-event ledgers, straight Poiseuille limit, mesh/particle/time sensitivity; no turbulence, calibrated erosion or service qualification."),
+    "steam_pipe_insulation_multilayer": (192, 6, "PINNeAPPle nonlinear solid thermal FV", "Independent native local and global heat balance, exact logarithmic conduction limit, separate mesh and time sensitivities; no experimental qualification."),
     "civil_pump_meridional_npsh": (192, 6, "PINNeAPPle axisymmetric mixed RT0 meridional flow", "Conservative local/section flow and variational stationarity, prescribed Euler-work head and vapor margin, straight annular analytic limit and spatial convergence; no resolved cavitation/NPSH3."),
     "civil_water_main_transient": (192, 6, "PINNeAPPle conservative acoustic FV", "Civil elevated single-liquid transient; independent dimensional mass/momentum/acoustic energy ledger, benign characteristic limit and grid/time sensitivity; no pressure safety certification."),
     "civil_formed_head_vessel": (192, 6, "PINNeAPPle formed-head axisymmetric Q4", "Native full meridional traction and force/energy balance, independent Lamé midsection and mesh sensitivity; no rating or qualification"),

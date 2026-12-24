@@ -20,6 +20,7 @@ import numpy as np
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
+    "steam_pipe_insulation_multilayer": ("steam_insulation_rz", "attention", "Native transient multilayer radial-axial solid FV finite steam insulation."),
     "civil_pump_meridional_npsh": ("pump_meridional", "attention", "Actual mixed RT0 axisymmetric meridional conservative passage flow and prescribed swirl pressure-inception screen."),
     "civil_water_main_transient": ("civil_water_hammer", "attention", "Native conservative elevated single-liquid elastic civil water-main valve transient with pressure histories."),
     "civil_formed_head_vessel": ("formed_head_vessel", "attention", "Actual full axisymmetric solid vessel Q4 shell and formed heads under prescribed static pressure."),
@@ -807,6 +808,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(diag[k] for k in ("flow_relative","pressure_work_relative","weak_relative","parcel_mass_relative","wall_mass_relative","impact_power_relative","wall_event_relative","outlet_event_rad")))
                 results.append(SurrogateGateResult("native_reference.bend_ledger",residual<=1e-6,residual,1e-6,
                     "Native Stokes and first-contact ledger, not learned momentum validation.").to_dict())
+        if case_name == "steam_pipe_insulation_multilayer":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"steam_insulation_rz")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            a,b,c=[names.index(k) for k in ("temperature_k","temperature_rise_k","peak_temperature_k")]
+            identity=float(np.max(abs(predicted[:,a]-cfg.initial_k-predicted[:,b])))
+            envelope=float(max(0.,cfg.ambient_k-predicted[:,a].min(),predicted[:,c].max()-cfg.steam_k,np.max(predicted[:,a]-predicted[:,c])))
+            results.extend([
+                SurrogateGateResult("steam_insulation.temperature_identity",identity<=1.,identity,1.,
+                    "Final temperature minus initial temperature must equal predicted rise.").to_dict(),
+                SurrogateGateResult("steam_insulation.thermal_bounds",envelope<=0.,envelope,0.,
+                    "Raw locked temperature within prescribed boundary envelope and final <= peak.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.steam_insulation_ledger",None,
+                    detail="Missing hash-verified native multilayer heat ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native insulation evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("max_global_energy_residual","max_local_energy_residual")))
+                results.append(SurrogateGateResult("native_reference.steam_insulation_ledger",residual<=1e-7,residual,1e-7,
+                    "Reassembled native cell and global heat balance; not a learned PDE validation.").to_dict())
         if case_name == "civil_pump_meridional_npsh":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"pump_meridional")
@@ -1521,7 +1548,7 @@ def _fit_and_verify(case_name, config, out, problem, manifest, data_audit, *, bl
             locked_fraction=config.locked_fraction, width=config.width, code=config.code,
             n_heads=config.ensemble_heads, attn_layers=config.attention_layers, batch_designs=config.batch_designs,
             device=config.device, lr=config.lr, evidence_designs=4,
-            **({"resume": True, "progress_every_s": 10.0} if case_name in ("shell_tube_cooler_baffled", "civil_water_main_transient", "civil_pump_meridional_npsh") else {}),
+            **({"resume": True, "progress_every_s": 10.0} if case_name in ("shell_tube_cooler_baffled", "civil_water_main_transient", "civil_pump_meridional_npsh", "steam_pipe_insulation_multilayer") else {}),
         )
         stage = "verify_and_export"
         _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})

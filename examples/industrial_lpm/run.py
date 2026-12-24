@@ -24,6 +24,7 @@ CASES = {
     "civil_agricultural_soil_bin": ("civil_agricultural_soil_bin", "attention", "Civil low-speed smooth agricultural soil-bin contact quadrature and work."),
     "civil_stationary_flow_distributor": ("civil_stationary_flow_distributor", "attention", "True 3D stationary civil laboratory viscous duct with fixed split outlet."),
     "civil_porous_screen_bank": ("civil_porous_screen_bank", "attention", "Stationary passive civil porous ventilation laboratory pressure/flow."),
+    "civil_control_arm_cyclic_lab": ("civil_control_arm_lab", "attention", "Civil A-arm solid material laboratory elastic cyclic reference."),
     "civil_solid_rotor_pad_thermal": ("civil_rotor_pad_thermal", "attention", "Civil slow solid rotor, integral hub and finite stationary pads native thermal duty."),
     "european_log_price_call_put": ("european_log_pde", "attention", "Mathematical European call-put constant-coefficient log-price PDE."),
     "civil_axisymmetric_compression_coupon": ("civil_solid_compression", "attention", "Actual solid civilian axisymmetric material compression reference."),
@@ -955,6 +956,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_control_arm_cyclic_lab":
+            prefix = (__package__ + ".") if __package__ else ""
+            mod = importlib.import_module(prefix + "civil_control_arm_lab")
+            cfg = mod.config_for(record["geometry"], record["operating"])
+            darm = mod.prediction_gates(cfg, predicted)
+            for key, tolerance in (("negative_displacement_m", 0.), ("negative_amplitude_pa", 0.),
+                                   ("negative_log_index", 0.), ("illustrative_index_identity", .05),
+                                   ("amplitude_invalid_fraction", 0.)):
+                value = float(darm[key])
+                results.append(SurrogateGateResult("civil_control_arm_lab." + key,
+                    value <= tolerance, value, tolerance,
+                    "Raw predicted stress amplitude and illustrative cycle-index algebra; not fatigue life or safety.").to_dict())
+            native_path = out / "native" / label / "native_fields.npz"
+            expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_control_arm_ledger", None,
+                    detail="Missing hash-verified native control-arm solid evidence.").to_dict())
+            else:
+                if _hash(_contained(out, native_path)) != expected:
+                    raise ValueError(f"Native control-arm evidence hash mismatch: {label}")
+                with np.load(path, allow_pickle=False) as saved:
+                    query = saved["query_m"]
+                diag = mod.audit_native(native_path, record["geometry"], record["operating"], query, target)
+                residual = float(max(diag[k] for k in ("force_relative", "moment_relative",
+                    "weak_relative", "energy_relative", "constraint_error_m")))
+                results.append(SurrogateGateResult("native_reference.civil_control_arm_ledger",
+                    residual <= 1e-7, residual, 1e-7,
+                    "Native two-block force, moment, energy, constitutive and cycle-index replay. Not learned field qualification.").to_dict())
         if case_name == "civil_solid_rotor_pad_thermal":
             prefix = (__package__ + ".") if __package__ else ""
             mod = importlib.import_module(prefix + "civil_rotor_pad_thermal")

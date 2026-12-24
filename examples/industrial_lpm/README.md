@@ -2293,3 +2293,27 @@ high-Re wind tunnel data remains an independent future path.
 python -m examples.industrial_lpm.run --case civil_car_scale_tunnel --profile smoke --out outputs/car-scale --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
 python -c "from examples.industrial_lpm.civil_car_scale_tunnel import run_convergence; run_convergence('outputs/car-scale-study')"
 ```
+
+### Civil A-arm cyclic elastic laboratory coupon
+
+`civil_control_arm_cyclic_lab` is a separate real solid A-arm material laboratory
+case, not validation/replacement of legacy `car_suspension_fatigue` rectangular
+plane stress or `suspension_arm` closed-form cantilever inverse case. Gmsh OCC
+conforming tetrahedral geometry: two legs, three cylindrical lugs and bores,
+constant thickness. Native isotropic linear elasticity, ideal fixed inner bore
+surfaces and uniform distal bore traction; two separate fully reversed
+proportional lab load blocks. Stress amplitude is von Mises of half tensor range
+for each block, and illustrative uncalibrated Basquin/Miner mathematical index.
+Independent force/moment/energy/constitutive/cycle replay, CAD volume and bore
+area checks, beam analytical limit, mesh sensitivity and S-N coefficient
+sensitivity. No actual vehicle dynamics, bushing/bearing contact, fatigue
+calibration, mean stress, crack growth or service life/safety claim.
+All native stresses and strain tensors archived; at most 1000 deterministic
+actual tetrahedron centroid queries, sampled-field metrics and
+log1p(1e6 × cumulative illustrative index). No pointwise stress reconstruction.
+Gmsh Python bindings are research-only optional extra `gmsh`; respect existing
+repository Gmsh license boundary ADR for commercial use.
+```sh
+python -m examples.industrial_lpm.run --case civil_control_arm_cyclic_lab --out outputs/civil-arm --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.civil_control_arm_lab import run_convergence; run_convergence('outputs/civil-arm-study')"
+```

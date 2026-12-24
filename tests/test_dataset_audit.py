@@ -120,6 +120,75 @@ def test_collapsed_fourier_coefficients_fail_the_diversity_check():     # the GP
     assert card["physics.solve"].status == "pass"                       # the data still solve the PDE
 
 
+def test_diversity_threshold_is_reachable_with_few_inputs():           # #3646
+    """The effective count cannot exceed min(n - 1, columns), so a 2.0 floor failed every two-column set."""
+    rng = np.random.default_rng(0)
+    chord, noise = rng.normal(size=200), rng.normal(size=200)
+    spread = audit_dataset({"train": {"chord": chord, "thickness": noise}})["diversity.effective"]
+    assert spread.status == "pass" and spread.threshold == 1.5          # halfway from 1 (collapse) to 2 (max)
+    assert spread.evidence["achievable"] == 2
+    collapsed = audit_dataset({"train": {"chord": chord, "thickness": 3 * chord}})["diversity.effective"]
+    assert collapsed.status == "fail"                                   # one pattern is still flagged
+    one = audit_dataset({"train": {"chord": chord}})["diversity.effective"]
+    assert one.status == "not-applicable"                               # nothing to collapse
+    wide = audit_dataset({"train": {f"x{i}": rng.normal(size=200) for i in range(8)}})["diversity.effective"]
+    assert wide.status == "pass" and wide.threshold == 2.0              # unchanged from three inputs up
+    pair = audit_dataset({"train": {f"x{i}": rng.normal(size=2) for i in range(5)}})["diversity.effective"]
+    assert pair.status == "not-applicable" and pair.evidence["achievable"] == 1   # n = 2: one direction
+    const = audit_dataset({"train": {"k": np.full(50, 3.0)}})
+    assert const["diversity.effective"].status == "not-applicable"
+    assert const["diversity.duplicates"].status == "fail"               # the collapse is still caught here
+
+
+def test_requested_diversity_floor_is_applied_as_given():              # #3646 review
+    rng = np.random.default_rng(0)
+    a, b, c = rng.normal(size=(3, 200))
+    two = {"train": {"a": a, "b": 0.5 * a + np.sqrt(0.75) * b}}         # correlation 0.5: effective count ~1.69
+
+    def check(d, floor):
+        return audit_dataset(d, tolerances={"min_effective": floor})["diversity.effective"]
+
+    attainable = check(two, 1.9)                                        # passes the 1.5 default, not 1.9
+    assert attainable.status == "fail" and attainable.threshold == 1.9
+    assert attainable.evidence["floor"] == "requested" and attainable.evidence["attainable"]
+    three = {"train": {**two["train"], "c": 0.6 * a + 0.8 * c}}         # effective count ~2.08
+    assert check(three, 2.5).status == "fail" and check(three, 2.5).threshold == 2.5
+    kept = check(two, 2.0)                                              # an explicit 2.0 is not capped either
+    assert kept.status == "fail" and kept.threshold == 2.0 and kept.evidence["attainable"]
+    impossible = check(two, 2.5)                                        # above the bound of two inputs
+    assert impossible.status == "fail" and not impossible.evidence["attainable"]
+    assert "not attainable" in impossible.summary
+    assert check(two, 1.2).status == "pass"
+
+
+def test_requested_floor_equal_to_the_bound_is_attainable():           # #3646 review
+    orthogonal = {"train": {"x": np.array([1.0, -1, 0, 0]), "y": np.array([0.0, 0, 1, -1])}}
+    at_bound = audit_dataset(orthogonal, tolerances={"min_effective": 2.0})["diversity.effective"]
+    assert at_bound.value == pytest.approx(2.0) and at_bound.status == "pass"
+    assert at_bound.evidence["attainable"] and "not attainable" not in at_bound.summary
+    one = audit_dataset({"train": {"x": np.array([1.0, -1, 0, 2])}},
+                        tolerances={"min_effective": 1.0})["diversity.effective"]
+    assert one.status == "pass" and one.evidence["attainable"]
+    q, _ = np.linalg.qr(np.random.default_rng(1).normal(size=(3, 3)))   # rotated 2^3 design: 2.999... in floats
+    design = np.array([[i, j, k] for i in (-1.0, 1) for j in (-1.0, 1) for k in (-1.0, 1)]) @ q
+    rotated = audit_dataset({"train": {f"x{i}": design[:, i] for i in range(3)}},
+                            tolerances={"min_effective": 3.0})["diversity.effective"]
+    assert rotated.value == pytest.approx(3.0) and rotated.status == "pass"
+
+
+def test_diversity_bound_ignores_constant_and_non_finite_inputs():     # #3646
+    rng = np.random.default_rng(0)
+    x, y = rng.normal(size=(2, 200))
+    one = audit_dataset({"train": {"x": x, "k": np.full(200, 3.0)}})["diversity.effective"]
+    assert one.status == "not-applicable" and one.evidence["achievable"] == 1   # only one column varies
+    two = audit_dataset({"train": {"x": x, "y": y, "k": np.full(200, 3.0)}})["diversity.effective"]
+    assert two.status == "pass" and two.evidence["achievable"] == 2 and two.threshold == 1.5
+    for bad, finite in ((np.nan, "warn"), (np.inf, "fail")):            # NaN is a missing value, inf an error
+        card = audit_dataset({"train": {"x": np.r_[bad, x[1:]], "y": y}})
+        assert card["diversity.effective"].status == "not-applicable"   # a NaN count must not pass
+        assert card["finite"].status == finite
+
+
 def test_five_percent_leakage_fails(darcy_set):
     d = {"train": dict(darcy_set["train"]), "test": {k: v.copy() for k, v in darcy_set["test"].items()}}
     d["test"]["a"][3] = d["train"]["a"][17]                             # 1 of 20 test samples = 5 %

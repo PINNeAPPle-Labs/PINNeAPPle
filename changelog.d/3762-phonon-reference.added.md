@@ -1,0 +1,1 @@
+- Add an implicit finite-difference reference for the scalar gray phonon transport equation, including advection, diffusion, relaxation and the crystal boundary histories (#3762). Fix nanoscale boundary and initial-condition selector tolerances.

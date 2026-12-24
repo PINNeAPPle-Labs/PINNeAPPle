@@ -255,6 +255,7 @@ def crystal_phonon(
     T_hot: float = 320.0,
     T_cold: float = 280.0,
     L_domain: float = 1e-6,
+    Cv: float = 1.0,
 ) -> ProblemSpec:
     """Phonon transport / lattice dynamics in 1D — simplified Boltzmann transport.
 
@@ -274,10 +275,14 @@ def crystal_phonon(
     vg  : phonon group velocity (m/s)
     T_hot/T_cold : boundary temperatures (K)
     L_domain : sample length (m)
+    Cv : volumetric heat capacity (J/m³·K); the compatibility default 1.0
+         is not a calibrated crystal property. Supply the material value for SI studies.
     """
     coords: CoordNames = ("x", "t")
     fields = ("T",)
 
+    if not np.isfinite(Cv) or Cv <= 0:
+        raise ValueError("Cv must be a positive finite volumetric heat capacity")
     Kn = vg * tau / L_domain   # Knudsen number
 
     pde = PDETermSpec(
@@ -288,7 +293,7 @@ def crystal_phonon(
         # below) -- the local-equilibrium relaxation target the gray BTE
         # residual (compile.py) needs but this params dict previously
         # didn't expose.
-        params={"k": k, "tau": tau, "vg": vg, "Kn": Kn, "T_eq": 0.5 * (T_hot + T_cold)},
+        params={"k": k, "Cv": Cv, "tau": tau, "vg": vg, "Kn": Kn, "T_eq": 0.5 * (T_hot + T_cold)},
         meta={
             "note": (
                 "Gray-medium phonon BTE (Callaway model). "
@@ -299,11 +304,15 @@ def crystal_phonon(
         },
     )
 
+    t_end = 10.0 * tau
+
+    # Absolute numerical tolerances must scale with the physical domain.
+    # NumPy's default 1e-8 seconds would select the entire picosecond interval.
     ic_T = InitialCondition(
         name="ic_T",
         fields=("T",),
         selector_type="callable",
-        selector=lambda X, ctx: np.isclose(X[:, 1], 0.0),
+        selector=lambda X, ctx: np.isclose(X[:, 1], 0.0, rtol=0, atol=t_end * 1e-6),
         value_fn=lambda X, ctx: np.full((X.shape[0], 1), 0.5 * (T_hot + T_cold), dtype=np.float32),
         weight=10.0,
     )
@@ -312,7 +321,7 @@ def crystal_phonon(
         name="bc_hot",
         fields=("T",),
         selector_type="callable",
-        selector=lambda X, ctx: np.isclose(X[:, 0], 0.0),
+        selector=lambda X, ctx: np.isclose(X[:, 0], 0.0, rtol=0, atol=L_domain * 1e-6),
         value_fn=lambda X, ctx: np.full((X.shape[0], 1), T_hot, dtype=np.float32),
         weight=20.0,
     )
@@ -321,12 +330,10 @@ def crystal_phonon(
         name="bc_cold",
         fields=("T",),
         selector_type="callable",
-        selector=lambda X, ctx: np.isclose(X[:, 0], L_domain),
+        selector=lambda X, ctx: np.isclose(X[:, 0], L_domain, rtol=0, atol=L_domain * 1e-6),
         value_fn=lambda X, ctx: np.full((X.shape[0], 1), T_cold, dtype=np.float32),
         weight=20.0,
     )
-
-    t_end = 10.0 * tau
 
     return ProblemSpec(
         name="crystal_phonon",
@@ -336,7 +343,7 @@ def crystal_phonon(
         pde=pde,
         conditions=(ic_T, bc_hot, bc_cold),
         sample_defaults={"n_col": 50_000, "n_ic": 5_000, "n_bc": 5_000},
-        scales=ScaleSpec(L=L_domain, U=vg, alpha=k),
+        scales=ScaleSpec(L=L_domain, U=vg, alpha=k / Cv),
         field_ranges={"T": (T_cold, T_hot)},
         references=(
             "Majumdar, A. (1993). Microscale heat conduction in dielectric thin films. "

@@ -387,13 +387,13 @@ def audit(c, result):
     flow = g["capacity_rate_w_k"]
     src = g["source_w"]
 
-    dest, origin, w = g["advection"].T
+    dest, origin, adv_capacity = g["advection"].T
     left, right, conductance = g["exchange"].T
     dest, origin, left, right = (v.astype(int) for v in (dest, origin, left, right))
 
     def rate(v):
         rhs = src - flow * v
-        np.add.at(rhs, dest, w * v[origin])
+        np.add.at(rhs, dest, adv_capacity * v[origin])
         heat = conductance * (v[left] - v[right])
         np.add.at(rhs, left, -heat)
         np.add.at(rhs, right, heat)

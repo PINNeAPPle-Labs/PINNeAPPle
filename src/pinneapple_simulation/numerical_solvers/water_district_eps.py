@@ -270,3 +270,51 @@ def series_limit(head_in_m, head_out_m, resistance):
     q=np.sign(delta)*np.sqrt(abs(delta)/R.sum())
     heads=head_in_m-np.r_[0.,np.cumsum(R*q*abs(q))]
     return float(q),heads
+
+
+def independent_snapshot(c,out,index):
+    """Mixed flow/head solve at archived tank head and fixed archived delivered demand.
+    Independent graph equations (unknown edge flow + nodal head), not independent demand model."""
+    n,e,d,k,L,A,R,B,base=district(c)
+    t=out["time_s"][index]-c.duration_s/c.steps/2
+    h_native=out["head_m"][index]
+    demand=out["delivered_m3_s"][index]
+    fixed=np.asarray([12,13,14])
+    free=np.setdiff1d(np.arange(len(n)),fixed)
+    pump=k==1
+    on=not (c.outage_start_s<=t<c.outage_end_s)
+    # Active set determined from independent check-valve complementarity: solve both states as needed.
+    rr=R.copy()
+    if t>=c.valve_event_s:
+        rr[k==2]+=c.valve_extra_k/(2*G*A[k==2]**2)
+    best=None
+    for open_pump in ([True,False] if on else [False]):
+        active=(~pump)|(pump & open_pump)
+        idx=np.flatnonzero(active)
+        def f(x):
+            h=np.full(len(n),55.)
+            h[fixed]=h_native[fixed]
+            h[free]=x[:len(free)]*50.
+            q=np.zeros(len(e))
+            q[idx]=x[len(free):]*.01
+            drop=h[e[:,0]]-h[e[:,1]]
+            gain=np.zeros(len(e))
+            if open_pump:
+                gain[pump]=c.pump_shutoff_head_m-c.pump_curve_s2_m5*q[pump]**2
+            return np.r_[(B@q-demand)[free]/.01,(drop+gain-rr*q*np.abs(q))[active]/50.]
+        x0=np.r_[np.full(len(free),1.1),np.zeros(len(idx))]
+        fit=least_squares(f,x0,xtol=1e-13,gtol=1e-13,ftol=1e-13,max_nfev=300)
+        h=np.full(len(n),55.)
+        h[fixed]=h_native[fixed]
+        h[free]=fit.x[:len(free)]*50.
+        q=np.zeros(len(e))
+        q[idx]=fit.x[len(free):]*.01
+        drop=h[e[:,0]]-h[e[:,1]]
+        valid=(q[pump].min()>=0 if open_pump else (not on or (drop[pump]+c.pump_shutoff_head_m).max()<=1e-7))
+        if valid and np.max(np.abs(f(fit.x)))<1e-8:
+            best=h,q
+            break
+    if best is None:
+        raise ValueError("independent mixed hydraulic snapshot did not converge")
+    return {"max_head_difference_m":float(np.max(np.abs(best[0]-h_native))),
+            "max_flow_difference_m3_s":float(np.max(np.abs(best[1]-out["flow_m3_s"][index])))}

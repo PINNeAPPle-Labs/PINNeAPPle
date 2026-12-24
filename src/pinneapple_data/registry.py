@@ -226,7 +226,7 @@ def list(domain: str | None = None, kind: str | None = None, *, commercial_only:
         d = domain.lower()
         out = [e for e in out if d in (e.domain + " " + e.title + " " + e.id).lower()]
     if commercial_only:
-        out = [e for e in out if e.commercial_use is not False]
+        out = [e for e in out if e.commercial_use is not False and not e.card_error]
     if readable is not None:
         out = [e for e in out if e.readable is readable]
     if source:
@@ -278,7 +278,8 @@ def metadata(entry_id: str, **extra: Any) -> dict[str, Any]:
     e = get(entry_id)
     out = {"schema": SCHEMA, "id": e.id, "kind": e.kind, "title": e.title, "source": e.source,
            "licence": e.licence, "licence_verified": e.licence_verified, "commercial_use": e.commercial_use,
-           "citation": e.citation, "version": e.version, "checksums": e.to_dict()["checksums"]}
+           "citation": e.citation, "version": e.version, "checksums": e.to_dict()["checksums"],
+           "card_error": e.card_error.split("; the file at ")[0]}      # shareable: without the local path
     out.update(extra)
     return out
 
@@ -370,7 +371,7 @@ def table(rows: Iterable[Entry] | None = None) -> list[list[str]]:
     """The entries as table cells, for the generated docs page (and for a terminal)."""
     out = [builtins.list(_COLUMNS)]
     for e in (rows if rows is not None else entries()):
-        product = "no" if e.commercial_use is False else ("yes" if e.commercial_use else "?")
+        product = "no" if e.commercial_use is False else ("yes" if e.commercial_use and not e.card_error else "?")
         licence = "card failed verification" if e.card_error else (e.licence or "not stated")
         out.append([e.id, e.kind, e.domain[:40], licence, "yes" if e.licence_verified else "no",
                     product, (e.citation or "-")[:90],

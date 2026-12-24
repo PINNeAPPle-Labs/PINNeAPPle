@@ -136,12 +136,15 @@ def test_a_name_that_is_not_a_zoo_dataset_falls_through_to_the_registry():
     assert Z.load("airfoil_rans_cst_re4e6", split="test", offline=True) is not None
 
 
-def test_a_model_card_that_fails_its_checksum_is_not_reported_as_merely_unlicensed(monkeypatch):
-    """#3735: an integrity failure is visible on the entry; a card that is just not there stays a plain blank."""
+@pytest.mark.parametrize("declared", ["", "apache-2.0"])
+def test_a_model_card_that_fails_its_checksum_is_not_reported_as_merely_unlicensed(monkeypatch, declared):
+    """#3735: an integrity failure is visible on the entry, in the run metadata and in the product filter, whether or
+    not the manifest declares a licence; a card that is just not there stays a plain blank."""
     from pinneapple_hub.zoo import _artifacts as art
 
     man = json.loads(json.dumps(art.manifest()))             # a copy: the real manifest is not touched
     name = next(n for n, m in man["models"].items() if m["files"]["model_card.json"].get("bundled"))
+    man["models"][name]["license"] = declared
     man["models"][name]["files"]["model_card.json"]["sha256"] = "0" * 64
     monkeypatch.setattr(art, "manifest", lambda: man)
     try:
@@ -150,10 +153,17 @@ def test_a_model_card_that_fails_its_checksum_is_not_reported_as_merely_unlicens
         assert "could not be verified" in R.licence(name)
         assert e.to_dict()["card_error"] == e.card_error
         assert R.table([e])[1][3] == "card failed verification"
+        assert R.table([e])[1][5] == "?"                     # never "yes" for a card that failed its check
+        assert name not in [x.id for x in R.list(commercial_only=True)]
+        shared = R.metadata(name)["card_error"]              # saved with runs: the diagnosis, not the local path
+        assert "SHA-256" in shared and str(art.ASSETS) not in shared
 
         man["models"][name]["files"]["model_card.json"].pop("bundled")      # not bundled and not cached: just absent
         monkeypatch.setenv("PINNEAPPLE_ZOO_CACHE", "/nonexistent")
-        assert {x.id: x for x in R.entries(reload=True)}[name].card_error == ""
+        e = {x.id: x for x in R.entries(reload=True)}[name]
+        assert e.card_error == "" and R.metadata(name)["card_error"] == ""
+        assert name in [x.id for x in R.list(commercial_only=True)]
+        assert R.table([e])[1][5] == ("yes" if declared else "?")
     finally:
         monkeypatch.undo()
         R.entries(reload=True)

@@ -449,6 +449,11 @@ class CaseAssessment:
             lines.append("approved scope: " + ", ".join(f"{k}={v}" for k, v in dict(self.approved_scope).items()))
         return "\n".join(lines)
 
+    def remediation(self, *, context=None, budget=None):
+        """Explain findings without changing the sealed assessment schema."""
+        from .remediation import advise
+        return advise(self.to_dict(), context=context, budget=budget)
+
     def to_dict(self) -> dict[str, Any]:
         return {"status": self.status, "reason": self.reason, "status_source": self.status_source,
                 "findings": [f.to_dict() for f in self.findings], "maturity": self.maturity.to_dict(),

@@ -198,7 +198,7 @@ class SurrogateGateReport:
     def failed(self) -> list[str]:
         return [r.check_id for r in self.results if r.passed is False]
 
-    def summary(self) -> str:
+    def summary(self, *, include_remediation: bool = True) -> str:
         width = max((len(r.check_id) for r in self.results), default=8)
         lines = [f"surrogate gates for {self.model or 'a model'} on {self.bundle_id} (field {self.field})"]
         for r in self.results:
@@ -207,11 +207,21 @@ class SurrogateGateReport:
             lines.append(f"  {r.check_id:<{width}}  {r.status:<8} {value:<11}{tol} {r.detail}")
         lines.append(f"  -> {'ok' if self.ok else 'NOT ok'}"
                      + (f"; failed: {', '.join(self.failed)}" if self.failed else ""))
+        if include_remediation:
+            lines += ["", self.remediation().render()]
         return "\n".join(lines)
 
-    def to_dict(self) -> dict[str, Any]:
-        return {"model": self.model, "bundle_id": self.bundle_id, "field": self.field, "ok": self.ok,
+    def remediation(self, *, context=None, budget=None):
+        """Explain the measured gates without changing their decisions."""
+        from .remediation import advise
+        return advise(self, context=context, budget=budget)
+
+    def to_dict(self, *, include_remediation: bool = False) -> dict[str, Any]:
+        result = {"model": self.model, "bundle_id": self.bundle_id, "field": self.field, "ok": self.ok,
                 "failed": self.failed, "gates": [r.to_dict() for r in self.results]}
+        if include_remediation:
+            result["remediation"] = self.remediation().to_dict()
+        return result
 
     def record(self, ledger, *, inputs_sha256: str, tool_version: str = "1") -> list[Any]:
         """Seal every gate that ran into an ``EvidenceLedger`` (a gate that did not run gets no entry)."""
@@ -406,6 +416,7 @@ def run_structural_gates(mesh, prediction, *, material=None, reference=None,
     """
     from pinneapple_data.cae.static_fields import _from_mesh, _StructuralResult
     from pinneapple_physics.solid.static_field_checks import measure_static
+
     from .check_record import CheckReport, CheckResult
     from .findings import FAIL, NOT_RUN, PASS
 

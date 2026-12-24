@@ -890,6 +890,17 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
                   ]},
     }
     (out / "model" / "card.json").write_text(json.dumps(card, indent=2), encoding="utf-8")
+    # Separate advisory artifact: preserve the model card schema and decisions.
+    # The stored training objective and final validation error are not a
+    # comparable learning curve; an epoch continuation is not inferred.
+    from pinneapple_veriphysics.remediation import advise, context_from_lpm_card
+    advisor_context = context_from_lpm_card(card)
+    advisory = advise({"decision": card["trust"]["decision"], "gates": evidence["gates"],
+                       "field": ", ".join(family_info["field_names"]),
+                       "case": family_info["name"]}, context=advisor_context)
+    (out / "model" / "remediation.json").write_text(
+        json.dumps(advisory.to_dict(), indent=2, allow_nan=False), encoding="utf-8")
+
     summary = {
         "family": family_info["name"], "field_names": family_info["field_names"], "architecture": backbone,
         "held_out_relative_l2": held["relative_l2"], "held_out_relative_l2_p90": held["relative_l2_p90"],
@@ -904,6 +915,7 @@ def train(dataset_dir: str | Path, out_dir: str | Path, *, epochs: int = 400, lr
         "generalization": generalization,
         "within_tolerance": within, "seconds": round(seconds, 1), "device": str(dev),
         "model": str(out / "model" / "model.pt"), "card": str(out / "model" / "card.json"),
+        "remediation": "model/remediation.json",
     }
     if verbose:
         print(json.dumps(summary, indent=2))

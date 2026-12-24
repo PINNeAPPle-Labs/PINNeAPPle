@@ -115,8 +115,13 @@ class TrustReport:
             out.append(f"score {self.score:.2f} abaixo do mínimo de {self.min_score:.2f}")
         return out
 
-    def to_dict(self) -> dict[str, Any]:
-        return {
+    def remediation(self, *, context=None, budget=None):
+        """Deterministic explanation shared with VeriPhysics and the model hub."""
+        from pinneapple_veriphysics.remediation import advise
+        return advise(self, context=context, budget=budget)
+
+    def to_dict(self, *, include_remediation: bool = False) -> dict[str, Any]:
+        result = {
             "modelo": self.model,
             "decisao": self.decisao,
             "score": self.score,
@@ -126,6 +131,9 @@ class TrustReport:
             "min_coverage": self.min_coverage,
             "min_score": self.min_score,
         }
+        if include_remediation:
+            result["remediation"] = self.remediation().to_dict()
+        return result
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> TrustReport:
@@ -144,7 +152,7 @@ class TrustReport:
 
         return summarise(llm, self.to_dict(), verdict=self.decisao, module=module)
 
-    def to_markdown(self, *, summary: Any = None) -> str:
+    def to_markdown(self, *, summary: Any = None, include_remediation: bool = True) -> str:
         s = self.score
         linhas = [
             f"# Relatório de confiança — {self.model or 'modelo'}",
@@ -166,6 +174,8 @@ class TrustReport:
             secao = summary.to_markdown() if hasattr(summary, "to_markdown") else str(summary)
             if secao:
                 corpo = corpo + "\n" + secao
+        if include_remediation:
+            corpo += "\n## VeriPhysics remediation\n\n" + self.remediation().render() + "\n"
         return corpo
 
 

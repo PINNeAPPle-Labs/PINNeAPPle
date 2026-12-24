@@ -5,12 +5,15 @@ import pytest
 import torch
 
 import pinneapple as pp
+from pinneapple_physics.pde_environment import PDETermSpec, ProblemSpec
 from pinneapple_physics.physical_problem import PhysicalProblem
 from pinneapple_physics.solving import _grid_solution
 from pinneapple_simulation.numerical_solvers.base import SolverOutput
 from pinneapple_simulation.numerical_solvers.burgers3d import Burgers3DSpectralSolver
-from pinneapple_simulation.numerical_solvers.problem_runner import _sample_reference, _solver_output_to_ref
-from pinneapple_physics.pde_environment import PDETermSpec, ProblemSpec
+from pinneapple_simulation.numerical_solvers.problem_runner import (
+    _sample_reference,
+    _solver_output_to_ref,
+)
 
 
 def _affine(points):

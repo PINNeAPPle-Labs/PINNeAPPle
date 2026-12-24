@@ -478,7 +478,7 @@ def _solver_output_to_ref(
             values = np.moveaxis(res, axis, 0)
             if values.shape[0] != len(names):
                 return None
-            ref = {"coords": coords, **dict(zip(names, values))}
+            ref = {"coords": coords, **dict(zip(names, values, strict=True))}
         elif len(fields) == 1:
             ref = {"coords": coords, fields[0]: res}
         else:
@@ -588,7 +588,7 @@ def _sample_reference(
     subscripts = np.unravel_index(idx, shape)
     # Use named axes to return the problem's declared coordinate order. No
     # dense meshgrid allocation is needed, even for large reference grids.
-    flat = {c: axis[subs] for (c, axis), subs in zip(axes.items(), subscripts)}
+    flat = {c: axis[subs] for (c, axis), subs in zip(axes.items(), subscripts, strict=True)}
     x_data = np.column_stack([flat[c] for c in coord_names]).astype(np.float32)
     y_data = np.column_stack([arrays[f][subscripts] for f in fields]).astype(np.float32)
     return x_data, y_data

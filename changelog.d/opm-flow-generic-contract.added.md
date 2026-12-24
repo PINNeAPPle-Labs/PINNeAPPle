@@ -1,0 +1,1 @@
+- Register an optional OPM Flow native-deck adapter under the solver-neutral SimulationSpec/SimulationResult lifecycle, with isolated staging, capability checks, native artifacts and checksums; no field or physics translation is implied.

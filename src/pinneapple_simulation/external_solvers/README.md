@@ -45,7 +45,7 @@ This is a source navigation guide, not a guarantee that every API is stable or t
 - [`formamech_bridge.py`](formamech_bridge.py) — Optional FormaMech bridge for verified mechanics surrogate predictions.
 - [`formamech_qualification.py`](formamech_qualification.py) — Fail-closed orchestration of official FormaMech qualification.
 - [`formamech_workflow.py`](formamech_workflow.py) — Explicit, optional CLI orchestration of the upstream fixed-2D CAD compiler.
-- [`generic_contract.py`](generic_contract.py) — Solver-neutral execution contract for native OpenFOAM, CalculiX and FEniCSx cases (#1673).
+- [`generic_contract.py`](generic_contract.py) — Solver-neutral execution contract for native OpenFOAM, CalculiX, FEniCSx and OPM Flow cases (#1673).
 - [`geotaichi.py`](geotaichi.py) — Bridge to GeoTaichi (MPM, DEM / level-set DEM, FEM, IGA and their couplings; Taichi; GPL-3.0).
 - [`jaxfluids.py`](jaxfluids.py) — JAX-Fluids: a compressible case written from PINNeAPPle values, the run read back, and the gradient through it.
 - [`lsdyna.py`](lsdyna.py) — Experimental LS-DYNA interoperability; no solver binaries distributed.
@@ -56,6 +56,43 @@ This is a source navigation guide, not a guarantee that every API is stable or t
 - [`moose.py`](moose.py) — MOOSE: o caso escrito na sintaxe de blocos, o CSV lido de volta e os extremos julgados pela forma fechada.
 - [`native_ingest.py`](native_ingest.py) — Native solver output ingestion, with explicit provenance and no hidden interpolation.
 - [`su2.py`](su2.py) — SU2: o caso escrito a partir dos valores, o histórico lido de volta, e a forma fechada que julga a sustentação.
+
+## Native reservoir deck through the solver-neutral contract
+
+Install OPM Flow separately (the native integration runs the `flow` executable
+on PATH; tested with 2024.10). A trusted, self-contained Eclipse deck
+`runs/field/CASE.DATA` can be sent through the same wire spec and result used
+for the other native backends:
+
+```python
+from pathlib import Path
+from pinneapple_simulation.external_solvers.generic_contract import (
+    Resources, SimulationSpec, simulate, support_matrix,
+)
+
+print(support_matrix())
+result = simulate(SimulationSpec(
+    "opm_flow", Path("runs/field"), case="CASE",
+    resources=Resources(threads=2, timeout_s=600),
+))
+print(result.status, result.artifacts, result.provenance["checksums"])
+```
+
+The case must already contain the mesh, rock/fluid properties, well controls,
+timesteps and output settings in its own deck syntax. The adapter understands
+a 3-D solver-native case and invokes one process with the configured number of
+threads. Generic geometry/material/time/BC fields are only declarations, not a
+deck compiler. No free-form command/CLI flags, memory limit, external INCLUDE,
+PATHS, imported grid or restart input are supported in this route. A fresh
+subdirectory is created for each run; the staged input, log, nonempty native
+binary restart or summary, and available supporting artifacts are retained
+with SHA256 checksums. Native completion and first record header checks are not
+scientific validation and do not guarantee the quality of a reservoir model.
+Arbitrary untrusted decks are not sandboxed. Requests for extracted named
+physical fields return `partial` rather than misrepresenting native files as
+normalized fields. For structured SI oil/water fields on the explicitly
+supported generated Cartesian case, use the typed
+`pinneapple_simulation.oilfield.run_opm_waterflood` API.
 
 ## Tests and contributions
 

@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "integrated_pipe_integrity": ("pipe_integrity", "attention", "Axial hydraulic/thermal fluid and radial evolving wall, pressure-only Lamé and cycle damage."),
     "layered_biot_consolidation": ("biot_consolidation", "attention", "Native coupled 1D layered oedometric Biot depletion/repressurization."),
     "transient_gas_liquid_flowline": ("transient_flow_assurance", "attention", "Actual 1-D two compressible gas/liquid masses and mixture momentum, transient reservoir ghost events."),
     "binary_compositional_displacement": ("compositional_displacement", "attention", "Native 1D binary flash compositional/thermal displacement, transverse averages."),
@@ -445,6 +446,49 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "integrated_pipe_integrity":
+            prefix = (__package__+".") if __package__ else ""
+            integrity = importlib.import_module(prefix+"pipe_integrity")
+            cfg = integrity.config_for(record["geometry"],record["operating"])
+            pj,tj,wj,rj,sj,dj=[names.index(name) for name in ("pressure_pa","fluid_temperature_k","inner_wall_cell_temperature_k","remaining_thickness_m","inner_hoop_pa","damage_index")]
+            tdev=float(max(0.,250.-predicted[:,tj].min(),250.-predicted[:,wj].min(),predicted[:,tj].max()-700.,predicted[:,wj].max()-700.))
+            results.append(SurrogateGateResult("pipe_integrity.thermal_scope",tdev<=.1,tdev,.1,
+                "Temperature numerical domain, not allowable operation.").to_dict())
+            low=.8*cfg.wall_thickness_m
+            high=cfg.wall_thickness_m
+            thick=float(max(0.,low-predicted[:,rj].min(),predicted[:,rj].max()-high,low-target[:,rj].min(),target[:,rj].max()-high))
+            results.append(SurrogateGateResult("remaining_thickness_m.recession_scope",thick<=1e-8,thick,1e-8,
+                "Raw remaining thickness in moving wall numerical scope, not safety limit.").to_dict())
+            threshold=cfg.remaining_threshold_fraction*cfg.wall_thickness_m
+            agree=bool(np.all((predicted[:,rj]<=threshold)==(target[:,rj]<=threshold)))
+            results.append(SurrogateGateResult("remaining_thickness_m.threshold_status",agree,
+                detail="Illustrative threshold status at horizon only, not life or failure prediction.").to_dict())
+            negative=float(max(0.,-predicted[:,dj].min(),-target[:,dj].min()))
+            results.append(SurrogateGateResult("damage_index.nonnegative",negative<=1e-12,negative,1e-12,
+                "Nonnegative complete-cycle index, not failure or fatigue life criterion.").to_dict())
+            ro=cfg.outer_radius_m
+            ri=ro-predicted[:,rj]
+            if np.any(ri<=0) or np.any(ri>=ro):
+                results.append(SurrogateGateResult("inner_hoop_pa.lame_relation",False,
+                    detail="Predicted geometry does not admit Lamé elasticity.").to_dict())
+            else:
+                h=(predicted[:,pj]*(ri**2+ro**2)-2*cfg.external_pressure_pa*ro**2)/(ro**2-ri**2)
+                inconsistency=float(np.max(np.abs(h-predicted[:,sj]))/50e6)
+                results.append(SurrogateGateResult("inner_hoop_pa.lame_relation",inconsistency<=.02,inconsistency,.02,
+                    "Pressure-only Lamé consistency, normalized by declared field scale, not allowable stress.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.pipe_integrity_balance",None,
+                    detail="Missing hash-verified pipe integrity native histories").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native integrity evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=integrity.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.pipe_integrity_balance",residual<=1e-9,
+                    residual,1e-9,"Independent native mass/heat, corrosion, Lamé and cycle-damage replay, not surrogate PDE or safety validation.").to_dict())
         if case_name == "transient_gas_liquid_flowline":
             prefix = (__package__+".") if __package__ else ""
             flow = importlib.import_module(prefix+"transient_flow_assurance")

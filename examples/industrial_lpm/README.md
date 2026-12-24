@@ -423,7 +423,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 30 registered case families)
+## Planned higher-budget LPM training (all 32 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -1094,3 +1094,81 @@ of the illustrative model, not a design or operating recommendation.
 
     python -m examples.industrial_lpm.run --case layered_biot_consolidation --profile research --plan
     python -m examples.industrial_lpm.run --case layered_biot_consolidation --profile smoke --out results/biot_consolidation
+
+## Integrated civil pipe thermal-hydraulic, corrosion and stress-cycle reference
+
+```python
+from pinneapple_simulation.oilfield import PipeIntegrityConfig, solve_pipe_integrity
+cfg=PipeIntegrityConfig()
+r=solve_pipe_integrity(cfg)
+print(r.diagnostics())
+```
+
+This integrates actual evolving hydraulic and thermal histories with
+a local pressure-only Lamé calculation and prescribed-cycle monitoring,
+rather than replacing the earlier stand-alone pipe stress, fatigue,
+drill-pipe FEM or corrosion/prognostics utilities. It is a straight
+single-phase civil tube reference, not a dynamically drilled well or
+a qualification calculation. A weakly compressible axial FV hydraulic
+storage model solves pressure with two prescribed pressure-reservoir
+boundaries using laminar Poiseuille segment resistances and reference-
+density face mass flux. Changing fluid volume from the current inner
+radius changes the pressure storage and hydraulic transmissibility.
+Laminar and linear-compressibility domain checks fail closed. There is
+no momentum inertia or water-hammer simulation.
+
+Actual signed upwind fluid sensible enthalpy transport uses that new
+hydraulic mass flux. Radial multi-cell wall conduction at each axial
+station and inner/outer film heat terms couple to the moving fluid;
+no axial wall conduction, fluid thermal-expansion EOS, pressure work,
+viscous heat or corrosion reaction heat is modeled. A temperature-
+dependent illustrative corrosion recession law uses the previous fluid
+temperature and a declared axial activity profile. Actual annular cell
+overlap conserves retained wall sensible energy; the swept material
+carries its old cell sensible enthalpy out of the modeled domain.
+This is not calibrated corrosion chemistry, local pitting or fracture.
+The modeled thickness threshold crossing (or right-censor at the actual
+horizon) is only a user-defined research indicator, not an allowable
+thickness, predicted burst/collapse or recommended intervention time.
+
+For each section, exact closed-end thick-cylinder Lamé principal stresses
+under signed internal/external pressures are evaluated at the actual
+receded geometry. Thermal/axial variation of stress is not solved:
+there is no thermoelastic stress, tensor compatibility between sections,
+buckling, yield or geomechanical wellbore coupling. Complete prescribed
+pressure cycles provide measured model hoop stress ranges and a
+Miner-type sum using user-supplied reference range/cycles/exponent.
+It is an illustrative cycle indicator, not rainflow for arbitrary
+loading, fatigue-life, fracture, defect or a safe allowable-pressure
+calculation.
+
+```sh
+python -m examples.industrial_lpm.run --case integrated_pipe_integrity --profile research --plan
+python -m examples.industrial_lpm.run --case integrated_pipe_integrity --profile research --device cuda --out /fresh/pipe --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/pipe
+```
+
+The 768-case research and 4096-case large campaigns are proposed only.
+Queries are actual axial section centerline coordinates. Targets
+include final fluid pressure/temperature, first radial wall cell
+temperature, remaining thickness, local inner hoop pressure stress
+and damage indicator. The 3-D context is an initial annular envelope;
+separate final axial section envelopes retain actual final radii, not
+a conforming 3-D FEM or interpolated defect geometry. Native archive
+contains all actual axial mass fluxes, thermal fluxes, old/new radii,
+removed enthalpy, pressure, temperature, stress and cycle histories.
+The independent native verifier reconstructs cell-wise hydraulic mass,
+signed upwind heat, radial wall overlap/heat recurrence, corrosion
+and threshold crossing, Lamé fields and complete-cycle damage update;
+VeriPhysics also checks raw modeled thermal/thickness ranges, horizon
+threshold status, damage nonnegativity and pressure-only Lamé
+consistency. No surrogate PDE, experimental, well safety or
+service-life approval is implied.
+
+Default measured model: 480 steps over four pressure cycles, pressure
+7.202–8.828 MPa, wall temperature 304.30–358.74 K, minimum remaining
+wall 11.8549 mm, maximum illustrative cycle damage index about
+6.985e-5, all eight model thickness thresholds right-censored; normalized
+numerical mass and sensible-energy balances below 3.6e-15 and 1.4e-14.
+These values are illustrative model outputs, not industrial operating
+or failure recommendations.

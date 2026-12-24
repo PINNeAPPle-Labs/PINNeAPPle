@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "integrated_pipe_integrity": (128, 6, "PINNeAPPle coupled FV + Lamé", "Independent fluid mass, sensible heat, corrosion wall removal, pressure traction and prescribed-cycle index checks; actual materials/well loading and industrial validation required"),
     "layered_biot_consolidation": (192, 5, "PINNeAPPle coupled linear Biot FV", "Native harmonic Darcy flux, fluid content, total force/effective stress and displacement compatibility; Terzaghi analytical limit and mesh/time convergence; no field qualification"),
     "transient_gas_liquid_flowline": (128, 6, "PINNeAPPle 1-D isothermal Rusanov", "Native two-phase mass and momentum, EOS and boundary/source replay; slip, transient correlations, heat and field validation required"),
     "binary_compositional_displacement": (192, 5, "PINNeAPPle binary flash Darcy/thermal FV", "Native phase and component transport/thermal conservation, closed Darcy rate and outlet pressure; independent material data, EOS and resolution required"),

@@ -46,6 +46,20 @@ def _register(server) -> None:
                 return benchmark(get_config().workdir / uuid.uuid4().hex, render)
 
         @server.tool()
+        def cad_describe(
+            prompt: Annotated[str, Field(min_length=1, max_length=4000)],
+            provider: Literal["local", "astra", "opus"] = "local",
+            usdz: bool = False,
+        ) -> dict[str, Any]:
+            """Create a conceptual assembly from text. Remote planning sends the prompt."""
+            from pinneapple_design.cad_text import from_prompt
+
+            config = get_config()
+            if provider != "local" and not config.allow_network:
+                raise ValueError("Remote CAD planning needs --allow-network")
+            return from_prompt(prompt, config.workdir, provider, usdz=usdz)
+
+        @server.tool()
         def cad_generate(
             prompt: Annotated[str, Field(min_length=1, max_length=2000)],
             engine: Literal["all", "freecad", "cadquery", "build123d", "openscad", "solidcraft"] = "cadquery",

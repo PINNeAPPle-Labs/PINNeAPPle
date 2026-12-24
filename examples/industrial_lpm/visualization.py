@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"multipass_welding_deposited": "peak_liquid_fraction", "refractory_recession_rz": "recession_m", "binary_phase_heat_treatment_refined": "beta_fraction", "steel_casting_graded": "liquid_fraction", "metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"metal_hatch_additive": "peak_liquid_fraction", "multipass_welding_deposited": "peak_liquid_fraction", "refractory_recession_rz": "recession_m", "binary_phase_heat_treatment_refined": "beta_fraction", "steel_casting_graded": "liquid_fraction", "metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -143,7 +143,7 @@ def _mesh_context(case, root, record):
         edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
         return xyz[np.asarray(edges)].tolist(),{"representation":"half-slab FV bricks; actual query centres represent uniform transverse means",
             "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
-    if case == "metal_layerwise_additive":
+    if case in {"metal_layerwise_additive", "metal_hatch_additive"}:
         name="geometry.npz"
         p=_checked(native,name,files[name]["sha256"])
         with np.load(p,allow_pickle=False) as d:

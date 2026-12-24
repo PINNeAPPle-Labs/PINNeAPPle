@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "metal_hatch_additive": ("hatch_additive", "attention", "Native graded 3-D hatch segment layer activation, dynamic exposed faces and enthalpy."),
     "sheet_three_tool_bending_frictionless": ("three_tool_bend", "attention", "Separate frictionless limit, never replacing rejected frictional reference."),
     "sheet_three_tool_bending": ("three_tool_bend", "attention", "Native three-tool finite-width contact bending with friction and independent tool withdrawal."),
     "binary_phase_heat_treatment_refined": ("phase_plate", "attention", "Full 2D latent-coupled binary heat-treatment plate with four film faces."),
@@ -740,6 +741,39 @@ def verify_saved_run(out, *, prediction_reports=None):
                     SurrogateGateResult("native_reference.sensible_energy",hh<=1e-9,hh,1e-9,"Native-only sensible thermal inventory/film heat closure.").to_dict(),
                     SurrogateGateResult("native_reference.gibbs_excess",gg>=-1e-8,gg,-1e-8,"Native-only kinetic state Gibbs not below exact equilibrium convex hull; lower bound.").to_dict(),
                     SurrogateGateResult("native_reference.phase_kinetic_recurrence",kk<=1e-12,kk,1e-12,"Native-only local Arrhenius phase history recurrence.").to_dict()])
+        if case_name == "metal_hatch_additive":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"hatch_additive")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            it,ip,ifrac,idur,ia,ic=[names.index(v) for v in ("temperature_k","peak_temperature_k","peak_liquid_fraction","liquid_time_s","activation_time_s","post_liquid_cooling_rate_k_s")]
+            duration=cfg.layers*(cfg.tracks*cfg.length_m/cfg.scan_speed_m_s+(cfg.tracks-1)*cfg.turn_dwell_s+cfg.layer_dwell_s)+cfg.final_cool_s
+            def hatch_bounds(v):
+                temp=float(max(np.max(np.maximum(0.,cfg.ambient_k-v[:,it])),np.max(np.maximum(0.,v[:,it]-v[:,ip])),np.max(np.maximum(0.,v[:,ip]-cfg.max_temperature_k)))/cfg.max_temperature_k)
+                phase=float(max(np.max(np.maximum(0.,-v[:,ifrac])),np.max(np.maximum(0.,v[:,ifrac]-1.)),np.max(np.abs(v[:,ifrac]-cfg.liquid(v[:,ip])))))
+                timing=float(max(np.max(np.maximum(0.,-v[:,ia])),np.max(np.maximum(0.,-v[:,idur])),np.max(np.maximum(0.,v[:,ia]+v[:,idur]-duration)))/duration)
+                cooling=float(np.max(np.maximum(0.,-v[:,ic]))/1e5)
+                return temp,phase,timing,cooling
+            temp,phase,timing,cooling=np.maximum(hatch_bounds(predicted),hatch_bounds(target)).tolist()
+            results.extend([
+                SurrogateGateResult("hatch.thermal_bounds",temp<=.01,temp,.01,"Raw locked final/peak temperature ordering and native envelope.").to_dict(),
+                SurrogateGateResult("hatch.phase_consistency",phase<=.02,phase,.02,"Raw locked peak liquid fraction vs declared equilibrium mushy relation.").to_dict(),
+                SurrogateGateResult("hatch.activation_time_bounds",timing<=.01,timing,.01,"Raw locked nonnegative activation/exposure and liquid time; duration bounds.").to_dict(),
+                SurrogateGateResult("hatch.cooling_sign",cooling<=.01,cooling,.01,"Nonnegative raw post-liquid cooling rate proxy, not microstructure admission.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.hatch_enthalpy",None,detail="No hash-verified hatch history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native hatch history hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                energy,local,mass,area=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.hatch_global_energy",energy<=1e-9,energy,1e-9,"Native sensible/latent and source/loss/activation ledger replay.").to_dict(),
+                    SurrogateGateResult("native_reference.hatch_local_enthalpy",local<=1e-9,local,1e-9,"Independent six-direction native per-cell FV recurrence.").to_dict(),
+                    SurrogateGateResult("native_reference.hatch_mass",mass<=1e-9,mass,1e-9,"Native mass addition and activated volume.").to_dict(),
+                    SurrogateGateResult("native_reference.hatch_exposed_faces",area<=1e-9,area,1e-9,"Native evolving exposed cooling face areas and base.").to_dict()])
         if case_name == "metal_layerwise_additive":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"layerwise_additive")

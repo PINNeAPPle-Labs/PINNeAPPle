@@ -198,3 +198,76 @@ def deck_for(c):
                       "*CONTACT PRINT,SLAVE=SEAT_UP,MASTER=HEAD,FREQUENCY=1","CF",
                       "*END STEP"])
     return "\n".join(lines)+"\n",ref
+
+def parse_section_history(data):
+    """Read native integrated contact/section vectors, moments, normal forces and areas."""
+    import re
+
+    lines=data.splitlines()
+    groups={}
+    for i,line in enumerate(lines):
+        m=re.fullmatch(r"\s*statistics for surface set (\w+) and time\s+([\d.Ee+-]+)\s*",line)
+        if m:
+            name,t=m.groups()
+        else:
+            m=re.fullmatch(r"\s*statistics for slave set (\w+), master set (\w+) and time\s+([\d.Ee+-]+)\s*",line)
+            if not m:
+                continue
+            name,_,t=m.groups()
+        vals=[]
+        for nextline in lines[i+1:]:
+            if "statistics for " in nextline or "displacements (" in nextline or "forces (" in nextline:
+                break
+            try:
+                nums=[float(v) for v in nextline.split()]
+            except ValueError:
+                continue
+            if len(nums)>=3:
+                vals.append(nums)
+            if len(vals)==4:
+                break
+        if len(vals)!=4 or len(vals[0])!=6 or len(vals[1])!=6 or len(vals[-1])<3:
+            raise ValueError(f"Incomplete native section/contact statistics for {name}")
+        groups.setdefault(name,[]).append((float(t),*vals[0],*vals[1],*vals[-1][:3]))
+    expected={"SHAFT_CHECK","PLATE_UP","SEAT_LOW","SEAT_UP"}
+    if set(groups)!=expected:
+        raise ValueError(f"Missing native force integration outputs: {expected-set(groups)}")
+    t=np.asarray(groups["PLATE_UP"])[:,0]
+    for name,values in groups.items():
+        a=np.asarray(values)
+        if not np.array_equal(a[:,0],t) or not np.isfinite(a).all():
+            raise ValueError(f"Native force timeline mismatch for {name}")
+        groups[name]=a[:,1:]
+    if len(t)<2 or not np.isclose(t[-1],2.) or not np.any(np.isclose(t,1.)):
+        raise ValueError("Missing preload/lateral step endpoint")
+    return t,groups
+
+
+def exterior(xyz,conn):
+    """Surface triangle connectivity of all three initial solid bodies."""
+    faces={}
+    for row in conn:
+        for face in (row[[0,2,1]],row[[3,4,5]],row[[0,1,4,3]],
+                     row[[1,2,5,4]],row[[2,0,3,5]]):
+            key=tuple(sorted(face))
+            if key in faces:
+                faces[key]=None
+            else:
+                faces[key]=face
+    triangles=[]
+    for f in faces.values():
+        if f is not None:
+            triangles.append(f[:3])
+            if len(f)==4:
+                triangles.append(f[[0,2,3]])
+    tri=np.asarray(triangles)-1
+    normal=np.zeros_like(xyz)
+    n=np.cross(xyz[tri[:,1]]-xyz[tri[:,0]],xyz[tri[:,2]]-xyz[tri[:,0]])
+    for i in range(3):
+        np.add.at(normal,tri[:,i],n)
+    keep=np.unique(tri)
+    normal=normal[keep]
+    norm=np.linalg.norm(normal,axis=1)
+    if np.any(norm<=0):
+        raise ValueError("Invalid initial surface normal")
+    return xyz[keep],normal/norm[:,None],tri

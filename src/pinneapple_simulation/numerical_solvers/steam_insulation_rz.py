@@ -175,7 +175,9 @@ def solve(c=InsulationConfig()):
             diagonal[outer] = dq
             change = spsolve(A + diags(diagonal), -residual)
             T += change
-            if np.max(np.abs(change)) < 1e-9:
+            # Stiff thin metallic layers can leave nanokelvin iteration jitter.
+            # Require dimensional residual as well; independent local/global audit unchanged.
+            if np.max(np.abs(change)) < 1e-7 and np.max(np.abs(residual)) < 1e-6:
                 break
         else:
             raise RuntimeError("thermal nonlinear solve did not converge")

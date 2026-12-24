@@ -6,6 +6,11 @@ from .axisymmetric_shaft import (
     solve_axisymmetric_shaft,
 )
 from .continuous_casting import CastingConfig, CastingResult, solve_continuous_casting
+from .deposited_welding import (
+    DepositedWeldingConfig,
+    DepositedWeldingResult,
+    solve_deposited_welding,
+)
 from .graded_casting import GradedCastingConfig, GradedCastingResult, solve_graded_casting
 from .layerwise_additive import AdditiveConfig, AdditiveResult, solve_layerwise_additive
 from .machining_wear import (
@@ -29,6 +34,9 @@ from .refractory_rz import RefractoryRZConfig, RefractoryRZResult, solve_refract
 from .tdb_equilibrium import BinaryTdbResult, binary_tdb_equilibrium
 
 __all__ = [
+    "DepositedWeldingConfig",
+    "DepositedWeldingResult",
+    "solve_deposited_welding",
     "RefractoryRZConfig",
     "RefractoryRZResult",
     "solve_refractory_rz",

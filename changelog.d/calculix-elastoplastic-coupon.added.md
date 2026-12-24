@@ -1,0 +1,1 @@
+- Add a native CalculiX two-step implicit-dynamics elastoplastic material coupon with permanent deformation after free force unloading, independent work checks and provenance-aligned native fields.

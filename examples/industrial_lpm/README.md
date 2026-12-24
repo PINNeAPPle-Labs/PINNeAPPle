@@ -423,7 +423,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 26 registered case families)
+## Planned higher-budget LPM training (all 28 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -936,3 +936,80 @@ recommendations are inferred.
 
     python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo --profile research --plan
     python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo --profile smoke --out results/pulse_echo
+
+## Synthetic reservoir history matching (two-phase 2-D FV)
+
+```python
+from pinneapple_simulation.oilfield import (
+    HistoryMatchConfig, simulate_history, synthetic_observations,
+    split_observations, fit_history, evaluate_history,
+)
+import numpy as np
+
+cfg=HistoryMatchConfig()
+truth=simulate_history(cfg,np.log([1.4,5.]))
+observations=synthetic_observations(truth,seed=17)
+cal,hold=split_observations(observations,cfg.calibration_reports)
+fit=fit_history(cfg,cal)
+prediction,baseline,metrics=evaluate_history(cfg,fit["log_estimate"],cal,hold)
+```
+
+This workflow is distinct from the existing 1-D Darcy or native OPM
+forward waterflood studies. The horizontal synthetic 2-D grid has a known
+channel facies and fixed porosity/properties. An incompressible two-phase
+TPFA pressure solution uses harmonic mobility-weighted transmissibilities,
+rate-controlled injector and equal-rate producer, a producer-cell
+pressure gauge, and no-flow perimeter. Conservative donor-cell Corey
+fractional flow advances water saturation; the exact injection and
+oil/water production volumes are accounted for. This is **oil/water, not
+gas or compressible black-oil**. Rate-controlled producer-cell pressure
+is merely the reference gauge, not a bottomhole/well-index simulator.
+There is no gravity, capillary pressure, gas PVT, fracture or field
+calibration. Two bounded unknown log parameters represent background
+permeability scale (1e-12 m2 units) and known channel contrast. The
+calibration channels are two cell excess pressures (bar), producer
+watercut, channel saturation and flank saturation; synthetic independent
+Gaussian measurement deviations are .12 bar and .015 fraction units.
+Seed 17 and truth [1.4, 5] are explicit for reproducibility. The same
+numerical model generates and fits truth; this inverse crime is a
+development test, not evidence of real reservoir geological recovery.
+
+Fit receives only reports 1–7, uses a truncated native solve, bounded
+multistart nonlinear least squares and weighted residuals. Full
+observations are rejected by the fit API. Reports 8–12 are untouched
+future data under a predeclared changed rate schedule. Frozen estimate
+and nominal parameters [1,1.5] are compared after fitting; no heldout
+tuning. Per-channel RMSE, normalized weighted error, Jacobian singular
+values/rank, local log-parameter covariance and multi-start diagnostics
+are saved. The covariance is a local linearized noise approximation,
+not a Bayesian posterior or calibrated predictive uncertainty. See
+[Jafarpour & McLaughlin, Computational Geosciences (2008)](https://web.mit.edu/dennism/www/Publications/M52_2008_Jafarpour%26McL_CompGeosci.pdf)
+for more general reservoir inverse-problem context.
+
+```sh
+python -m examples.industrial_lpm.history_match --out /fresh/history-fit
+python -m examples.industrial_lpm.run --case reservoir_history_match_fv --profile research --plan
+python -m examples.industrial_lpm.run --case reservoir_history_match_fv --profile research --device cuda --out /fresh/forward-fv --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/forward-fv
+```
+
+The inverse CLI writes synthetic truth, frozen fitted and nominal native
+states/fluxes, observations and heldout predictions, parameter estimates,
+sensitivity records, PNG histories/field plots and SHA-256 manifest.
+Independent audit reconstructs phase storage, actual rate/production
+windows, final targets, known facies, pressure report face fluxes and
+gauge. VeriPhysics-style gates compare heldout standardized error to
+a predeclared threshold and the nominal baseline; even passing yields
+REVIEW, never production approval.
+
+The separate forward LPM produces native single-layer horizontal cell
+pressures as excess over the fixed gauge and water saturation from
+varied geometry and permeability/injection inputs. Native fields,
+report fluxes and integrated phase-production ledgers are archived.
+The visual envelope is a single-layer hexahedral grid, not a vertical
+3-D reservoir flow model. Locked predictions are tested for nonnegative
+overpressure, producer gauge, saturation bounds and field accuracy;
+independent native balance is separate from surrogate PDE consistency.
+The research (768 cases) and large (4096 cases) forward training budgets
+are proposed only. The inverse workflow itself uses no surrogate or
+learned shortcut.

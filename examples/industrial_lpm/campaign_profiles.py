@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "reservoir_history_match_fv": (128, 6, "PINNeAPPle 2-D TPFA/FV", "Independent pressure and phase ledger, forward field accuracy; separate calibration-only history fit and untouched future; geological/PVT and field data validation required"),
     "civil_virtual_pulse_echo": (128, 5, "PINNeAPPle 2D heterogeneous acoustic FDTD", "Native paired reference traces, discrete source work/energy, measured feature domains and independent mesh/time/probe/material validation; no field detection claim"),
     "machining_tool_wear": (128, 6, "PINNeAPPle FV + lumped holder", "Independently reconstructed thermal, wear, cycle and sensor history; distinct material/condition/operational regime and industrial wear validation required"),
     "metal_layerwise_additive": (128, 5, "PINNeAPPle 3D activation enthalpy FV", "Layer activation sensible enthalpy, exact domain Gaussian absorption, thermal losses, latent heat and peak phase/duration bounds; independent material and mesh/time convergence"),

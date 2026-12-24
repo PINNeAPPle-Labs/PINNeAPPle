@@ -1994,3 +1994,29 @@ python -c "from examples.industrial_lpm.stationary_duct_coupon import run_conver
 
 Research/large budgets are plans, not evidence of accuracy. The legacy PDE is
 unchanged and no native aircraft reference claim is made.
+
+### Stationary civil hollow building-member laboratory reference
+
+`civil_stationary_building_box` is a separate civilian building/shelving material
+test, not a validation or replacement of the legacy aircraft preset. True
+rectangular hollow 3D hexahedral mesh, independently resolved wall and web
+cells, ideal fixed clamp, uniform downward body force with the declared
+integrated line load, small-strain isotropic solid elasticity. The
+incompatible-mode hexahedral implementation is used; native inner-wall and
+outer-wall faces and full nodal fields are archived. Force, moment, work/energy,
+free-node weak equilibrium, material volume and constitutive extrapolation
+replay are checked. An independent slender Euler–Bernoulli limit and three
+spatial resolutions quantify numerical sensitivity. Clamp-edge stress peaks
+can remain mesh sensitive. The native nodal stress is extrapolated/averaged;
+no material certification, plasticity, weld, buckling, fatigue or real
+structural safety claims. No flight or aircraft scope.
+
+```sh
+python -m examples.industrial_lpm.run --case civil_stationary_building_box --out outputs/civil-box --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.civil_building_box import run_convergence; run_convergence('outputs/box-study')"
+```
+
+Geometry-heldout split, native versus baseline and surrogate gates do not
+imply experimental validation or deployment authorization. Surrogate clamp,
+magnitude, nonnegative stress and raw stiffness/force residual are separately
+screened, without any corrective projection.

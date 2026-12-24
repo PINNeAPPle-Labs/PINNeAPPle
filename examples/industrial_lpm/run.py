@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_stationary_building_box": ("civil_building_box", "attention", "Civil stationary hollow building structural coupon, native 3D solid FE."),
     "civil_stationary_duct_coupon": ("stationary_duct_coupon", "attention", "Actual stationary civil laboratory rectangular coupon and 3D staggered Stokes flow."),
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
@@ -945,6 +946,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_stationary_building_box":
+            prefix = (__package__ + ".") if __package__ else ""
+            mod = importlib.import_module(prefix + "civil_building_box")
+            cfg = mod.config_for(record["geometry"], record["operating"])
+            with np.load(path, allow_pickle=False) as saved:
+                query = saved["query_m"]
+            dbox = mod.predicted_gates(cfg, query, predicted)
+            for key, tolerance in (("clamp_relative", .01), ("weak_force_relative", .05),
+                                   ("magnitude_relative", .05), ("negative_vm_pa", 0.)):
+                value = float(dbox[key])
+                results.append(SurrogateGateResult("civil_building_box." + key,
+                    value <= tolerance, value, tolerance,
+                    "Raw learned field, clamp and independent stiffness/force replay; no corrective projection.").to_dict())
+            native_path = out / "native" / label / "native_fields.npz"
+            expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_building_box_ledger", None,
+                    detail="Missing hash-verified native solid field evidence.").to_dict())
+            else:
+                if _hash(_contained(out, native_path)) != expected:
+                    raise ValueError(f"Native building coupon evidence hash mismatch: {label}")
+                diag = mod.audit_native(native_path, record["geometry"], record["operating"], query, target)
+                residual = float(max(diag[k] for k in ("volume_relative", "load_relative",
+                    "force_relative", "moment_relative", "weak_free_relative", "reaction_replay_relative",
+                    "energy_relative", "stress_replay_relative")))
+                results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
+                    residual <= 1e-6, residual, 1e-6,
+                    "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
         if case_name == "civil_stationary_duct_coupon":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"stationary_duct_coupon")

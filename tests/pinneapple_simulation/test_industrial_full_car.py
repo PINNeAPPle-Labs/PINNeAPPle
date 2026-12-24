@@ -81,6 +81,14 @@ def test_contact_deck_is_full_body_and_native_surface():
     assert "LONGITUDINAL_RAIL" in deck and "TRANSVERSE_WEB" in deck
     assert "*CONTACT PAIR" in deck
     assert end > gap / OPERATING["speed_m_s"]
+    dt_text = deck.split("*DYNAMIC, EXPLICIT=2, ALPHA=-0.05\n")[1].splitlines()[0]
+    dt, native_end, _, _ = map(float, dt_text.split(","))
+    output_frequency = int(deck.split("*NODE FILE, FREQUENCY=")[1].splitlines()[0])
+    assert native_end == pytest.approx(dt * output_frequency * 100, rel=1e-12)
+    assert native_end - gap / OPERATING["speed_m_s"] == pytest.approx(
+        0.12 * G["length_m"] / np.sqrt(OPERATING["young_modulus_pa"] / OPERATING["density_kg_m3"]),
+        rel=1e-6,
+    )
     assert len(mesh.cells) > 1000
     front = car._surface_at_x(mesh, G["length_m"])
     rearwall = car._surface_at_x(wall, G["length_m"] + gap, len(mesh.cells))

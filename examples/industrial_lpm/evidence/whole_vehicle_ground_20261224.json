@@ -1,5 +1,5 @@
 {
-  "scope": "Focused research campaign, not industrial approval. Ground second run uses different seed, width, epochs and ensemble size; not a paired comparison or formal improvement guarantee. No locked performance claim for car until a complete admitted run.",
+  "scope": "Focused research campaigns, not industrial approval. The 80-epoch runs use different seed, width, epochs and ensemble size; not paired comparisons. Car midpoint is early contact and no car LPM claim until the complete admitted campaign.",
   "solver": "CalculiX 2.20, CPU",
   "prerequisites": {
     "geometry_base": "6891dda5d997ced591b84ed68ea35df1d41b4469",
@@ -131,10 +131,92 @@
         "locked_veriphysics.json": "694c2827f2e4b703b58d5a32962352e934d623ae9bb8f891bd1c55b181d1548a",
         "visualization/render_status.json": "da6b88594bb93d7d7f784e032baa3cb19cdc9bac30b49809d30e501e35316e64"
       }
+    },
+    {
+      "run": "ship_80epochs",
+      "case": "civil_full_ship",
+      "configuration": {
+        "geometries": 6,
+        "conditions": 2,
+        "epochs": 80,
+        "seed": 1729,
+        "width": 32,
+        "architecture": "attention",
+        "device": "cpu",
+        "lr": 0.002,
+        "holdout_fraction": 0.5,
+        "locked_fraction": 0.5,
+        "batch_designs": 2,
+        "ensemble_heads": 4
+      },
+      "native_cases": 12,
+      "native_reference": {
+        "max_force_equilibrium_relative": 6.199464277112536e-07,
+        "max_moment_equilibrium_relative": 1.4783309162129063e-07,
+        "max_displacement_range_m": [
+          0.0030080795420975126,
+          0.01015523961895375
+        ]
+      },
+      "model_parameters": 30240,
+      "native_lpm_locked_relative_l2": 0.6932220304970623,
+      "native_lpm_constant_baseline": 0.800527904350944,
+      "supplemental_scaled_locked_l2": 0.6842152982023154,
+      "supplemental_constant_train_mean_l2": 0.805353559656985,
+      "verdict": "REJECT",
+      "passed": 1,
+      "failed": 23,
+      "required_independent_checks_not_run": 3,
+      "production_approved": false,
+      "artifact_sha256": {
+        "model/model.pt": "27f94684a5e59edcb80f0dc40bf40e34abd84f396acb521861486b41166480b1",
+        "model/card.json": "e051ca2076de73a0135c0c2e08ac0789cbe0b2305bc9566d1f7336df3d3fc49d",
+        "native_manifest.json": "192123912ecf3fb892a58ef48a42b7b387e866269081891abfc86aa6004d07e8",
+        "dataset/manifest.json": "7ac648854ab32ad7536c4bfdf905a556d70311cf348eb430fbdf07a101fefea1",
+        "locked_veriphysics.json": "b8d1db9c758ac8c9f41024d2bbc229aa1ce75ba31baedd88650a067fef20bd1a",
+        "visualization/render_status.json": "f8b92e4ea05a1466d42c9b42cc2f7624e153d0bf0142ddd3fcbaccfffb7889fd"
+      }
     }
   ],
   "archive_sha256": {
     "ship_full_evidence": "754e2aff2c7961b1c369c214d20a7c0cbdb403fb5fe54817e7e37d41f2f882a5",
-    "ground_full_evidence": "9f26fd3705176b679dca38e3d91f52fb8ccf6bcb85f2e5e5a4ed6a9f9b22bd4c"
+    "ground_full_evidence": "9f26fd3705176b679dca38e3d91f52fb8ccf6bcb85f2e5e5a4ed6a9f9b22bd4c",
+    "ship_80epochs_full_evidence": "74e6591a52a9038d93524af042de79d104ef96e468a9ee023dd732fe441e0d43",
+    "car_native_midpoint": "f542c7fa91812d5794198543e9abf5fdbf2d5a0dc72842ea167c874742791178"
+  },
+  "car_midpoint": {
+    "solver": "CalculiX",
+    "version": "2.20",
+    "geometry_parameters": {
+      "length_m": 4.35,
+      "width_m": 1.82,
+      "height_m": 1.46,
+      "equivalent_skin_m": 0.026,
+      "cabin_ratio": 1.0
+    },
+    "operating_parameters": {
+      "young_modulus_pa": 3000000000.0,
+      "density_kg_m3": 2100.0,
+      "speed_m_s": 1.5
+    },
+    "n_cells": 1080,
+    "n_surface_triangles": 4208,
+    "mass_kg": 1294.5153854490059,
+    "native_final_time_s": 0.0006034032,
+    "nominal_first_contact_s": 0.00016666666666666666,
+    "post_contact_transit_fraction": 0.12,
+    "energy_residual_relative": 0.018463406071062945,
+    "momentum_residual_relative": 0.0009475153630975987,
+    "max_contact_pressure_pa": 64373300.0,
+    "scope": "Full-length connected equivalent elastic body, floor, roof, rails and webs, with shaped wheel wells; initial translational velocity against fixed barrier, no vehicle lateral constraints, gravity or plastic folding. Early-contact pulse covers 12% of one nominal longitudinal wave transit after first-touch time: no rebound or complete crash. Display-only wheels excluded from solver. Research demonstrator, not an occupant, production or crashworthiness model.",
+    "production_approved": false,
+    "status": "admitted native midpoint; early-contact only; no complete campaign/trained car LPM yet",
+    "artifact_sha256": {
+      "ccx/job.inp": "f06a60746e545479a6d3697abeacd25bd28d725034c02d7129159e7f693c6458",
+      "ccx/job.frd": "d09cddc702a868e7965fb70d55d4036fa01a2c85733670e2fb3977e3db257838",
+      "geometry.npz": "bafe763de3c258e768280ec44d9cde62ecf63e1fd3dea69add65d07aa76c6423",
+      "native_fields.npz": "96cb85f3458021bab0cdd0fa1613b01ccd3fe46b85f4a035b7c3f0f96bdf8d03",
+      "provenance.json": "f84f236b7b5593325d3dc7679a3c9cd58580b91acd3ba9bcc3e7834b924f5756"
+    }
   }
 }

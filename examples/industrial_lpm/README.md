@@ -1087,3 +1087,10 @@ reported pressure 4.985–5.059 MPa, gas fraction .349–.466, shared
 velocity .947–2.321 m/s; normalized gas/liquid/momentum numerical
 closure about 1.0e-15, 7.9e-16 and 1.1e-15. These are measured outputs
 of the illustrative model, not a design or operating recommendation.
+
+## Layered oedometric Biot reservoir consolidation (experimental)
+
+`layered_biot_consolidation` solves actual conservative two-layer 1-D quasi-static saturated linear Biot consolidation. Vertical total compressive load is spatially uniform; exact elimination of mechanical equilibrium gives tensile strain `(alpha*delta_p-delta_L)/M` and fluid-content increment `alpha*strain+S*delta_p`, solved by implicit conservative FV with harmonic interface Darcy transmissivity. Top drained pressure follows depletion, hold, and repressurization; bottom is sealed hydraulically and displacement-fixed. Outputs are absolute pore pressure, incremental displacement and strain, effective compression increment, linearized fluid volume-content increment and peak compaction since initial state. Actual axial cell centres represent transverse means, not a 3-D basin solution. Native histories are independently checked for force/constitutive compatibility, boundary and coupled mass balance; homogeneous Terzaghi eigenfunction and resolution limit tests check the numerical implementation. Raw surrogate local constitutive/compatibility checks are not PDE conservation. No plasticity, fractures/faults, changing geometry, gravity increments, multiphase, basin-scale subsidence, field calibration or safety qualification. Public API: `pp.oilfield.BiotConfig`, `pp.oilfield.BiotSchedule`, `pp.oilfield.solve_biot(config)`.
+
+    python -m examples.industrial_lpm.run --case layered_biot_consolidation --profile research --plan
+    python -m examples.industrial_lpm.run --case layered_biot_consolidation --profile smoke --out results/biot_consolidation

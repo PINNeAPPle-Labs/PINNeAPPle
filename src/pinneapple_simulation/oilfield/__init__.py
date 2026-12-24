@@ -5,6 +5,13 @@ The monitoring model itself is not a multiphase simulator. Explicit OPM Flow
 bridges run an installed external reservoir solver with separate contracts.
 """
 
+from .biot_consolidation import (
+    BiotConfig,
+    BiotResult,
+    BiotSchedule,
+    solve_biot,
+    terzaghi_excess_pressure,
+)
 from .compositional_displacement import (
     CompositionalConfig,
     CompositionalResult,
@@ -45,6 +52,11 @@ from .opm_cases import (
 from .transient_flow_assurance import FlowAssuranceConfig, FlowAssuranceResult, solve_flow_assurance
 
 __all__ = [
+    "BiotConfig",
+    "BiotResult",
+    "BiotSchedule",
+    "solve_biot",
+    "terzaghi_excess_pressure",
     "FlowAssuranceConfig",
     "FlowAssuranceResult",
     "solve_flow_assurance",

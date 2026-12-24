@@ -208,10 +208,16 @@ def _install_note(package_dir: str) -> str:
     try:
         dist = importlib.metadata.distribution("pinneapple")
         # PEP 610: pip records an editable install in direct_url.json, absent for one from an index.
-        direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
-        editable = direct_url.get("dir_info", {}).get("editable")
+        recorded = dist.read_text("direct_url.json")
+        direct_url = {} if recorded is None else json.loads(recorded)
+        editable = direct_url.get("dir_info", {}).get("editable", False)
+        if not isinstance(editable, bool):
+            raise TypeError("dir_info.editable is not a boolean")
         if editable:
-            root = Path(url2pathname(urlparse(direct_url["url"]).path)).resolve()
+            url = urlparse(direct_url["url"])
+            if url.scheme != "file" or url.netloc not in ("", "localhost"):
+                raise ValueError("an editable install must point at a local checkout")
+            root = Path(url2pathname(url.path)).resolve()
             ours = root in Path(package_dir).resolve().parents
         else:
             ours = Path(dist.locate_file("pinneapple")).resolve() == Path(package_dir).resolve()

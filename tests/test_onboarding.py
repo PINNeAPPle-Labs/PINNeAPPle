@@ -244,7 +244,16 @@ def test_doctor_reads_the_install_kind_from_the_distribution(monkeypatch, direct
     assert _package_detail(monkeypatch, _Distribution(direct_url)) == note
 
 
-@pytest.mark.parametrize("direct_url", ["{not json", "[]", '{"dir_info": []}', '{"dir_info": {"editable": true}}'])
+@pytest.mark.parametrize("direct_url", [
+    "",
+    "{not json",
+    "[]",
+    '{"dir_info": []}',
+    '{"dir_info": {"editable": true}}',
+    _editable(_PACKAGE_DIR.parent).replace("true", '"false"'),
+    _editable(_PACKAGE_DIR.parent).replace("file://", "https://example.com"),
+    _editable(_PACKAGE_DIR.parent).replace("file://", "file://example.com"),
+])
 def test_doctor_does_not_fail_the_import_over_unreadable_metadata(monkeypatch, direct_url):
     note = _package_detail(monkeypatch, _Distribution(direct_url))
     assert note == " (install kind unknown: unreadable metadata)"

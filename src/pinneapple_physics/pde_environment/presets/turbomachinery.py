@@ -336,6 +336,10 @@ def axial_compressor_stage_3d(
 ) -> ProblemSpec:
     """3D single compressor stage in cylindrical coordinates (r, theta, z).
 
+    Legacy rotating PDE contract. The separate civil stationary laboratory
+    campaign ``civil_stationary_flow_distributor`` is a different
+    incompressible creeping-flow experiment and does not validate this stage.
+
     Models the rotor passage using steady 3D compressible Euler equations in
     a rotating reference frame (rotating at ``rpm``).  The PINN learns the
     full 3D flow field including spanwise redistribution and tip effects.

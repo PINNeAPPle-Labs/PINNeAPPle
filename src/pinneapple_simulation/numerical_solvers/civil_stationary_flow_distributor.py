@@ -213,7 +213,8 @@ def audit(c,r):
             raise ValueError("Invalid face data")
         active=ids>=0
         u[ids[active]]=f[active]
-        bc=max(bc,float(np.max(abs(f[~active]))))
+        if np.any(~active):
+            bc=max(bc,float(np.max(abs(f[~active]))))
         faces.append(f)
     residual=K@u-D.T@p[fluid]-rhs
     mom=float(np.linalg.norm(residual)/max(np.linalg.norm(K@u),np.linalg.norm(rhs),np.linalg.norm(D.T@p[fluid]),1e-30))

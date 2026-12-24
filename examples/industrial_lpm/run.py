@@ -24,6 +24,8 @@ CASES = {
     "drill_pipe": ("structural", "attention", "Displacement/stress on annular, geometry-conditioned FEM queries."),
     "automotive_impact": ("structural", "attention", "Explicit civil elastic impact field at a declared snapshot."),
     "oil_reservoir": ("reservoir", "attention", "Pressure/saturation on irregular physical cell locations."),
+    "civil_hull_panel": ("ship", "attention", "Static civilian hull plating displacement/stress on native nodes."),
+    "elastoplastic_coupon": ("elastoplastic", "attention", "Final unloaded native displacement and equivalent plastic strain."),
 }
 
 
@@ -272,7 +274,8 @@ def verify_saved_run(out, *, prediction_reports=None):
     # Only universal physical domains for these declared fields. These are not
     # engineering operating limits and never represent a complete PDE check.
     lower_bounds = {"temperature_k": (0., True), "pressure_pa": (0., True),
-                    "water_saturation": (0., False), "kinetic_energy_density": (0., False)}
+                    "water_saturation": (0., False), "kinetic_energy_density": (0., False),
+                    "equivalent_plastic_strain": (0., False), "von_mises": (0., False)}
     upper_bounds = {"water_saturation": 1.}
     cases = []
     scales = np.asarray(card["family"]["field_scale"], dtype=float)

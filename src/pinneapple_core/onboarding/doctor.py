@@ -24,7 +24,9 @@ not checked: a check that cannot run says so.
 """
 from __future__ import annotations
 
+import importlib.metadata
 import importlib.util
+import json
 import os
 import platform
 import shutil
@@ -32,7 +34,10 @@ import subprocess
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 __all__ = ["DoctorReport", "Check", "doctor", "profiles", "PROFILES"]
 
@@ -198,14 +203,46 @@ def _check_python() -> Check:
     )
 
 
+def _install_note(package_dir: str) -> str:
+    """How the pinneapple in ``package_dir`` is installed, read from distribution metadata."""
+    try:
+        dist = importlib.metadata.distribution("pinneapple")
+        # PEP 610: pip records an editable install in direct_url.json, absent for one from an index.
+        recorded = dist.read_text("direct_url.json")
+        direct_url = {} if recorded is None else json.loads(recorded)
+        editable = direct_url.get("dir_info", {}).get("editable", False)
+        if not isinstance(editable, bool):
+            raise TypeError("dir_info.editable is not a boolean")
+        if editable:
+            url = urlparse(direct_url["url"])
+            if url.scheme != "file" or url.netloc not in ("", "localhost"):
+                raise ValueError("an editable install must point at a local checkout")
+            root = Path(url2pathname(url.path)).resolve()
+            ours = root in Path(package_dir).resolve().parents
+        else:
+            ours = Path(dist.locate_file("pinneapple")).resolve() == Path(package_dir).resolve()
+    except importlib.metadata.PackageNotFoundError:
+        return " (source tree, not installed: PYTHONPATH=src)"
+    except (AttributeError, KeyError, OSError, TypeError, ValueError):
+        # The package did import, so unreadable metadata must not fail the check.
+        return " (install kind unknown: unreadable metadata)"
+    if not ours:
+        return " (source tree, not the installed copy)"
+    return " (editable install)" if editable else ""
+
+
 def _check_package() -> Check:
     try:
         import pinneapple
 
+        if getattr(pinneapple, "__file__", None) is None:
+            where = ", ".join(pinneapple.__path__)
+            return Check(
+                "pinneapple", False, f"resolved to a namespace package at {where}, not to pinneapple",
+                fix="remove or rename that directory, or run from another one",
+            )
         version = getattr(pinneapple, "__version__", "unknown")
-        where = os.path.dirname(os.path.abspath(pinneapple.__file__))
-        editable = " (editable install)" if "site-packages" not in where else ""
-        return Check("pinneapple", True, f"v{version}{editable}")
+        return Check("pinneapple", True, f"v{version}{_install_note(os.path.dirname(pinneapple.__file__))}")
     except Exception as e:
         return Check("pinneapple", False, f"import failed: {e}", "pip install pinneapple")
 

@@ -63,9 +63,44 @@ def check(count):
     Path("check.json").write_text(json.dumps({"solids": n, "volume_mm3": s.Volume()}))
 
 
+def inspect_parts(parts):
+    import cadquery as cq
+
+    def solid(p):
+        x, y, z, h, r, *width = p
+        base = cq.Vector(x, y, z)
+        return (
+            cq.Solid.makeBox(r, width[0], h, base) if width else cq.Solid.makeCylinder(r, h, base)
+        )
+
+    shapes = []
+    for name, body, cuts in parts:
+        shape = solid(body)
+        for i, cut in enumerate(cuts):
+            updated = shape.cut(solid(cut))
+            if shape.Volume() - updated.Volume() < 1e-7:
+                raise ValueError(f"{name}: cut {i} removes no material")
+            shape = updated
+        if len(shape.Solids()) != 1 or not shape.isValid() or shape.Volume() < 1e-7:
+            raise ValueError(f"{name}: empty, split or invalid solid")
+        for prev, other in shapes:
+            a, b = shape.BoundingBox(), other.BoundingBox()
+            if all(
+                min(getattr(a, k + "max"), getattr(b, k + "max"))
+                > max(getattr(a, k + "min"), getattr(b, k + "min"))
+                for k in "xyz"
+            ):
+                if shape.intersect(other).Volume() > 1e-6:
+                    raise ValueError(f"Interference {prev} / {name}")
+        shapes.append((name, shape))
+    return sum(shape.Volume() for _, shape in shapes)
+
+
 if __name__ == "__main__":
     data = json.loads(Path("parts.json").read_text())
-    if sys.argv[1] == "check":
+    if sys.argv[1] == "inspect":
+        Path("inspection.json").write_text(json.dumps({"volume": inspect_parts(data)}))
+    elif sys.argv[1] == "check":
         check(len(data))
     else:
         build(sys.argv[1], data)

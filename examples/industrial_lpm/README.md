@@ -2234,3 +2234,27 @@ implied.
 python -m examples.industrial_lpm.run --case burgers_fixed_wall_conservative --profile smoke --out outputs/burgers --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
 python -c "from examples.industrial_lpm.burgers_fixed_wall import run_convergence; run_convergence('outputs/burgers-study')"
 ```
+
+### Slow civil solid rotor and opposed pad thermal laboratory
+
+`civil_solid_rotor_pad_thermal` is a separate transient numerical bench-scale
+thermal study, not replacement or validation of `car_brake_thermal` legacy
+PDE or `brake_rotor` steady vent-fin surrogate. Finite solid annular disc,
+integral extended hub, two finite stationary solid sector pads. Actual 3D
+cylindrical volume, radial/axial/periodic azimuth face conductances, prescribed
+slow rotation modelled as conservative periodic upwind transport of rotor
+material heat past stationary pads. Two prescribed heat-on pulses; specified
+total heat, illustrative rotor/pad partition and finite switched contact
+conductance. Exposed convection and contact-face cooling on release.
+Implicit thermal solver, geometric volume/contact-area and independent
+local/global energy replay; analytic insulated uniform heating limit and
+separate spatial/time sensitivity. Local peaks affected by mesh/angular
+numerical diffusion. Full native time history and cell volumes preserved;
+geometry context faceted actual surface, no air mesh. Peak/final cell
+temperature, earliest discrete peak time, total ambient heat scalar repeated.
+No CFD of vents, friction/contact force, wear, stress, actual deceleration,
+emergency stops, fade, operational recommendations or certification.
+```sh
+python -m examples.industrial_lpm.run --case civil_solid_rotor_pad_thermal --out outputs/rotor-pad --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.civil_rotor_pad_thermal import run_convergence; run_convergence('outputs/rotor-pad-study')"
+```

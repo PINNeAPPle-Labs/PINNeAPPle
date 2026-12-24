@@ -23,6 +23,7 @@ CASES = {
     "civil_agricultural_soil_bin": ("civil_agricultural_soil_bin", "attention", "Civil low-speed smooth agricultural soil-bin contact quadrature and work."),
     "civil_stationary_flow_distributor": ("civil_stationary_flow_distributor", "attention", "True 3D stationary civil laboratory viscous duct with fixed split outlet."),
     "civil_porous_screen_bank": ("civil_porous_screen_bank", "attention", "Stationary passive civil porous ventilation laboratory pressure/flow."),
+    "civil_solid_rotor_pad_thermal": ("civil_rotor_pad_thermal", "attention", "Civil slow solid rotor, integral hub and finite stationary pads native thermal duty."),
     "european_log_price_call_put": ("european_log_pde", "attention", "Mathematical European call-put constant-coefficient log-price PDE."),
     "civil_axisymmetric_compression_coupon": ("civil_solid_compression", "attention", "Actual solid civilian axisymmetric material compression reference."),
     "civil_stationary_air_utility": ("civil_air_utility", "attention", "Civil stationary utility compressed-air receiver with time-encoded thermal fields."),
@@ -953,6 +954,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_solid_rotor_pad_thermal":
+            prefix = (__package__ + ".") if __package__ else ""
+            mod = importlib.import_module(prefix + "civil_rotor_pad_thermal")
+            cfg = mod.config_for(record["geometry"], record["operating"])
+            with np.load(path, allow_pickle=False) as saved:
+                query = saved["query_m"]
+            dbrake = mod.prediction_gates(cfg, query, predicted)
+            for key, tolerance in (("peak_final_violation_k", 1.), ("below_ambient_k", 1.),
+                                   ("peak_time_violation_s", .01), ("scalar_heat_spread_j", 1.),
+                                   ("negative_heat_j", 0.), ("energy_relative", .05)):
+                value = float(dbrake[key])
+                results.append(SurrogateGateResult("civil_rotor_pad_thermal." + key,
+                    value <= tolerance, value, tolerance,
+                    "Raw learned thermal field, capacity-weighted energy and temporal envelope; no braking qualification.").to_dict())
+            native_path = out / "native" / label / "native_fields.npz"
+            expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_rotor_pad_ledger", None,
+                    detail="Missing hash-verified native rotor/pad thermal evidence.").to_dict())
+            else:
+                if _hash(_contained(out, native_path)) != expected:
+                    raise ValueError(f"Native rotor thermal evidence hash mismatch: {label}")
+                diag = mod.audit_native(native_path, record["geometry"], record["operating"], query, target)
+                residual = float(max(diag[k] for k in ("rotor_volume_relative", "pad_volume_relative",
+                    "contact_area_relative", "source_energy_relative", "local_power_relative", "global_energy_relative")))
+                results.append(SurrogateGateResult("native_reference.civil_rotor_pad_ledger",
+                    residual <= 1e-8, residual, 1e-8,
+                    "Native cylindrical local/global energy and exact geometric ledger, not thermal qualification.").to_dict())
         if case_name == "european_log_price_call_put":
             prefix = (__package__ + ".") if __package__ else ""
             mod = importlib.import_module(prefix + "european_log_pde")

@@ -402,50 +402,90 @@ def _run_reference_solver(
     return None
 
 
+def _checked_reference(ref, coord_names, fields):
+    """Validate the coordinate/field contract without inventing any observations."""
+    coords = ref.get("coords", {})
+    if not isinstance(coords, dict) or set(coords) != set(coord_names):
+        raise ValueError("reference grid coordinates must match the problem coordinates")
+    axes = {}
+    for name, values in coords.items():
+        axis = np.asarray(values)
+        if (axis.ndim != 1 or not axis.size or not np.isfinite(axis).all()
+                or np.any(np.diff(axis) <= 0)):
+            raise ValueError(f"reference axis {name!r} must be finite and strictly increasing")
+        axes[name] = axis
+    shape = tuple(len(axis) for axis in axes.values())
+    arrays = {}
+    for name in fields:
+        if name not in ref:
+            raise ValueError(f"reference field {name!r} is missing")
+        arr = np.asarray(ref[name])
+        if arr.shape != shape or not np.isfinite(arr).all():
+            raise ValueError(f"reference field {name!r} must be finite with shape {shape}")
+        arrays[name] = arr
+    return axes, arrays
+
+
 def _solver_output_to_ref(
     output: Any,
     problem_spec: Any,
 ) -> dict[str, np.ndarray] | None:
-    """Convert a SolverOutput to the reference dict format expected by _sample_reference."""
+    """Convert grid outputs to named fields without assuming a vector layout.
+
+    ``extras['coords']`` reports the array's ordered axes. A vector solver
+    additionally declares ``reference_field_names`` and ``reference_field_axis``
+    so all components are mapped explicitly. No unnamed vector is guessed.
+    Legacy scalar outputs with structured ``xc``/``yc`` are still supported.
+    """
     try:
         import torch
-        res = output.result
         extras = output.extras
-        domain_bounds = dict(getattr(problem_spec, "domain_bounds", {}))
         fields = tuple(problem_spec.fields)
+        coord_names = tuple(problem_spec.coords)
 
         def _np(t):
             if isinstance(t, torch.Tensor):
                 return t.detach().cpu().numpy().astype(np.float32)
             return np.asarray(t, dtype=np.float32)
 
-        # Build coordinate arrays
-        coords: dict[str, np.ndarray] = {}
-        if "xc" in extras and "yc" in extras:
-            coords["x"] = _np(extras["xc"][:, 0])
-            coords["y"] = _np(extras["yc"][0, :])
+        res = _np(output.result)
+        ec = extras.get("coords")
+        if isinstance(ec, dict) and ec:
+            coords = {k: _np(v) for k, v in ec.items()}
+        elif "xc" in extras and "yc" in extras:
+            coords = {"x": _np(extras["xc"][:, 0]), "y": _np(extras["yc"][0, :])}
+            shape = tuple(len(v) for v in coords.values())
+            # Legacy FVM trajectory declares its time samples separately.
+            if len(fields) == 1 and res.ndim == 3 and res.shape[1:] == shape:
+                if set(coord_names) == {"x", "y"}:
+                    res = res[-1]
+                elif set(coord_names) == {"t", "x", "y"} and "t" in extras:
+                    coords = {"t": _np(extras["t"]), **coords}
         else:
-            for axis, (lo, hi) in domain_bounds.items():
-                if axis == "t":
-                    continue
-                coords[axis] = np.linspace(lo, hi, res.shape[0] if res.ndim >= 1 else 64, dtype=np.float32)
+            # No reported axes: retain the old uniform scalar-grid contract,
+            # but use each dimension's own size, never infer a partial grid.
+            if len(fields) != 1 or res.ndim != len(coord_names) or "t" in coord_names:
+                return None
+            bounds = dict(getattr(problem_spec, "domain_bounds", {}))
+            coords = {c: np.linspace(*bounds[c], res.shape[i], dtype=np.float32)
+                      for i, c in enumerate(coord_names)}
 
-        ref: dict[str, Any] = {"coords": coords}
-        res_np = _np(res)
-        # a solver that reports its own axes (a space-time trajectory, #942): use them, in the array's axis order
-        ec = extras.get("coords") if isinstance(extras, dict) else None
-        if isinstance(ec, dict) and ec and res_np.ndim == len(ec) and \
-                tuple(res_np.shape) == tuple(len(v) for v in ec.values()):
-            field_name = fields[0] if fields else "u"
-            return {"coords": {k: _np(v) for k, v in ec.items()}, field_name: res_np}
-        # Map the (potentially trajectory) result to the first field
-        if res_np.ndim == 3:
-            # FVM trajectory (nt+1, nx, ny) → use last frame
-            res_np = res_np[-1]
-        field_name = fields[0] if fields else "u"
-        ref[field_name] = res_np
+        if "reference_field_names" in extras or "reference_field_axis" in extras:
+            names = tuple(extras["reference_field_names"])
+            axis = extras["reference_field_axis"]
+            if not isinstance(axis, int) or len(names) != len(set(names)) or set(names) != set(fields):
+                return None
+            values = np.moveaxis(res, axis, 0)
+            if values.shape[0] != len(names):
+                return None
+            ref = {"coords": coords, **dict(zip(names, values, strict=True))}
+        elif len(fields) == 1:
+            ref = {"coords": coords, fields[0]: res}
+        else:
+            return None
+        _checked_reference(ref, coord_names, fields)
         return ref
-    except Exception:
+    except (ValueError, TypeError, KeyError, IndexError, AttributeError):
         return None
 
 
@@ -540,37 +580,15 @@ def _sample_reference(
     fields: tuple[str, ...],
     rng: np.random.Generator,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Sample n (x, y) pairs from a reference solution grid."""
-    coords_dict = ref["coords"]
-    coord_keys = list(coords_dict.keys())
-
-    # Build flat arrays of coordinates and field values
-    grids = [coords_dict[c] for c in coord_keys if c in coord_names]
-    if len(grids) == 2:
-        G1, G2 = np.meshgrid(grids[0], grids[1], indexing="ij")
-        flat_coords = {coord_keys[0]: G1.ravel(), coord_keys[1]: G2.ravel()}
-        total = G1.size
-    elif len(grids) == 1:
-        flat_coords = {coord_keys[0]: grids[0].ravel()}
-        total = grids[0].size
-    else:
-        return np.zeros((0, len(coord_names)), dtype=np.float32), np.zeros((0, len(fields)), dtype=np.float32)
-
-    n_eff = min(n, total)
-    idx = rng.choice(total, n_eff, replace=False)
-
-    x_data = np.zeros((n_eff, len(coord_names)), dtype=np.float32)
-    for i, c in enumerate(coord_names):
-        if c in flat_coords:
-            x_data[:, i] = flat_coords[c][idx]
-
-    y_data = np.zeros((n_eff, len(fields)), dtype=np.float32)
-    for i, fname in enumerate(fields):
-        if fname in ref:
-            arr = ref[fname]
-            if arr.ndim == 2:
-                y_data[:, i] = arr.ravel()[idx]
-            elif arr.ndim == 1:
-                y_data[:, i] = arr[idx]
-
+    """Sample corresponding coordinates and all fields on a strict N-D grid."""
+    axes, arrays = _checked_reference(ref, coord_names, fields)
+    shape = tuple(len(axis) for axis in axes.values())
+    total = int(np.prod(shape))
+    idx = rng.choice(total, min(n, total), replace=False)
+    subscripts = np.unravel_index(idx, shape)
+    # Use named axes to return the problem's declared coordinate order. No
+    # dense meshgrid allocation is needed, even for large reference grids.
+    flat = {c: axis[subs] for (c, axis), subs in zip(axes.items(), subscripts, strict=True)}
+    x_data = np.column_stack([flat[c] for c in coord_names]).astype(np.float32)
+    y_data = np.column_stack([arrays[f][subscripts] for f in fields]).astype(np.float32)
     return x_data, y_data

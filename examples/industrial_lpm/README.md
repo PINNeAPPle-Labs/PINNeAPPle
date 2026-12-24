@@ -353,9 +353,15 @@ numerical convergence, independent physical validation or production safety.
 | `automotive_crash_box` | Nonprismatic hollow tapered rectangular crash-box, 640 conforming hex cells, fixed separate barrier, explicit dynamics and contact surface selection from real mesh. Native energy and impulse screens, actual matched FRD node/cell IDs. | Guided low-speed elastic component impact only; transverse motion constrained, no irreversible folding, damage, whole vehicle or crash safety certification. |
 | `elastoplastic_profiled_coupon` | Solid dogbone-style coupon, reduced rectangular gauge, tapered shoulders, 224 hex cells. CalculiX nonlinear quasi-static displacement compression and free unloading; checks measured tip displacement, residual force and PE. | No uniform-bar analytic work comparison for variable section. No calibrated material model, fracture, standard qualification or production approval. |
 
-The three candidates were authored after the computer reset, and their source
-and geometry/deck tests are preserved. Native solver execution and the added
-regression tests are pending an environment with the required runtime. Values
-above denote designed mesh counts, not completed simulations. Do not use their
+The reconstructed seven generators were executed after a second reattachment using NumPy and minimal exact prerequisite geometry sources. All six conforming volume geometry/OBJ exports and the CHT blockMesh dictionary generation completed; all computed cell volumes were positive. The tapered crash-box quadrature mass/volume ratio was 0.9999999999999994. This is a fresh geometry/input-only verification; native solver execution and full pytest suite remain pending. Values above denote generated/planned mesh counts, not completed simulations. Do not use their
 outputs operationally before independent numerical verification. In particular,
 use the documented solver and prerequisites without fallback.
+
+
+Fresh geometry-only evidence (midpoint parameters, six actual volumes, CHT generated
+input dictionaries; no physics fields): reservoir 702 nodes / 480 hex / 784 surface
+triangles; furnace 7488 / 6400 / 4224; drill 1280 / 864 / 1536; curved hull 1131 /
+672 / 1664; crash box 1008 / 640 / 1408; profiled coupon 435 / 224 / 704. CHT
+13,312 planned native finite-volume cells. The separately delivered generated
+geometry/input archive contains 50 members with verified SHA256s (archive SHA256
+`dd7d7f67a321757532af6541def8682f764f657facc591b0771e0902ca91a9f4`).

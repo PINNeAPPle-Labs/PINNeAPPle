@@ -172,3 +172,50 @@ def test_failed_native_callback_cannot_fit(tmp_path):
     state = json.loads((out/"pipeline_status.json").read_text())
     assert state["stage"] == "native_generation" and state["state"] == "failed"
     assert not (out/"model"/"model.pt").exists()
+
+
+def test_research_and_large_profiles_cover_every_registered_case():
+    from examples.industrial_lpm import campaign_profiles, run
+
+    assert set(campaign_profiles.CASE_BUDGETS) == set(run.CASES)
+    for name in run.CASES:
+        for profile in ("research", "large"):
+            config = PipelineConfig(**campaign_profiles.profile_parameters(name, profile))
+            plan = campaign_profiles.plan_details(name, profile, config)
+            assert plan["state"] == "plan_only" and plan["production_approved"] is False
+            assert plan["native_designs"] >= 384
+            assert sum(plan["geometry_groups"].values()) == config.geometries
+            assert min(plan["geometry_groups"].values()) >= 12
+            assert config.epochs >= 300 and config.ensemble_heads >= 8
+            assert sum(plan["native_design_counts"].values()) == plan["native_designs"]
+            assert plan["configuration"]["code"] >= 32
+            assert plan["configuration"]["attention_layers"] >= 2
+
+
+def test_generate_only_then_fit_existing_keeps_native_bytes_and_config(tmp_path):
+    from examples.industrial_lpm.run import fit_existing_run
+
+    path = tmp_path/"staged"
+    config = PipelineConfig(geometries=6, conditions=1, epochs=2, width=16, code=16,
+                            architecture="attention", ensemble_heads=2)
+    initial=run_pipeline("fixture",config,path,factory=_test_factory,generate_only=True)
+    assert initial["state"] == "dataset_ready"
+    # Simulate callback must never be invoked by the staged fit.
+    def reconstruct(case, native_dir):
+        problem, callback = _test_factory(case, native_dir)
+        def forbidden(spec):
+            raise AssertionError(f"fit-existing reran native case {spec.label}")
+        return problem, forbidden
+    native_bytes=(path/"native_manifest.json").read_bytes()
+    config_bytes=(path/"configuration.json").read_bytes()
+    # Reject even an innocuous config mutation prior to fitting.
+    (path/"configuration.json").write_bytes(config_bytes+b"\n")
+    with pytest.raises(ValueError,match="configuration.json hash"):
+        fit_existing_run(path,factory=reconstruct)
+    (path/"configuration.json").write_bytes(config_bytes)
+    result=fit_existing_run(path,factory=reconstruct)
+    assert result["state"] == "research_measured"
+    assert (path/"native_manifest.json").read_bytes() == native_bytes
+    assert (path/"configuration.json").read_bytes() == config_bytes
+    with pytest.raises(ValueError,match="unfitted"):
+        fit_existing_run(path,factory=reconstruct)

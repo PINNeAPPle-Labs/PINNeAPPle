@@ -1,0 +1,82 @@
+"""Predeclared industrial LPM training budgets; no accuracy guarantee.
+
+Research and large budgets are intentionally different from smoke examples.
+Native mesh convergence/material verification and calibrated uncertainty are
+separate requirements, not implied by dataset size or training epochs.
+"""
+from __future__ import annotations
+
+# Geometry groups (distinct geometries), operating points per geometry, native
+# solver and declared physics gates that require independent future evidence.
+# Preserve every family, including the 10 refined/comprehensive cases.
+CASE_BUDGETS = {
+    "exchanger_cht": (128, 5, "OpenFOAM", "CHT temperature and regional energy balance; mesh/time-step sensitivity"),
+    "exchanger_double_pipe_refined": (192, 6, "OpenFOAM", "CHT region flux continuity, fluid/solid energy balance, mesh/time-step convergence"),
+    "furnace_wall": (128, 5, "DOLFINx", "Thermal BC/energy budget and temporal/mesh sensitivity"),
+    "furnace_lining": (192, 6, "DOLFINx", "Radial/axial/azimuthal resolution, energy balance, experimental refractory properties"),
+    "drill_pipe": (128, 4, "CalculiX", "Force balance, stress/displacement, mesh and independent load cases"),
+    "drill_tool_joint": (192, 5, "CalculiX", "Force/torque scope, stress concentration mesh convergence, applied-load and support checks"),
+    "automotive_impact": (96, 4, "CalculiX", "Time integration convergence, energy, momentum/contact, no safety ratings"),
+    "automotive_crash_box": (128, 4, "CalculiX", "Energy/momentum/contact and independent time-step/mesh convergence; elastic component only"),
+    "automotive_full_car_impact": (128, 4, "CalculiX", "Early-contact energy/momentum/contact; independent mesh/time-step and material verification; no crashworthiness claims"),
+    "oil_reservoir": (192, 5, "OPM Flow", "Component mass conservation, pressure/saturation bounds and time/grid sensitivity"),
+    "oil_reservoir_corner_point": (256, 6, "OPM Flow", "Corner-point cell acceptance, well/phase mass balance and time/grid convergence; independent geology"),
+    "civil_hull_panel": (128, 4, "CalculiX", "Hydrostatic load and structural force equilibrium; mesh refinement"),
+    "civil_stiffened_hull_panel": (192, 5, "CalculiX", "Force equilibrium, stress and deformation on native mesh, local refinement and uncertainty"),
+    "civil_full_ship": (128, 5, "CalculiX", "Supported hull force/moment balance, hull-girder/plate mesh convergence and independent load cases"),
+    "elastoplastic_coupon": (128, 5, "CalculiX", "Load/unload force, permanent strain and independently measured plastic work/material data"),
+    "elastoplastic_profiled_coupon": (192, 5, "CalculiX", "Free unload, native integration-point PEEQ, instability exclusion, material calibration and mesh sensitivity"),
+    "civil_aerospace_ground_storage": (128, 5, "CalculiX", "Stationary ground thermal jacket only; analytic annulus agreement, BC/energy and mesh sensitivity"),
+}
+
+PROFILES = ("smoke", "research", "large")
+
+
+def profile_parameters(case: str, profile: str) -> dict:
+    """Return deterministic starting budgets, overridable before case generation."""
+    if case not in CASE_BUDGETS:
+        raise ValueError(f"Unknown campaign {case!r}")
+    if profile not in PROFILES:
+        raise ValueError(f"Unknown campaign profile {profile!r}")
+    if profile == "smoke":
+        return {}
+    n, k, _, _ = CASE_BUDGETS[case]
+    if profile == "research":
+        return dict(geometries=n, conditions=k, epochs=300, width=64,
+                    code=32, attention_layers=2, ensemble_heads=8,
+                    holdout_fraction=.30, locked_fraction=.50, lr=.001,
+                    batch_designs=2, seed=1729)
+    return dict(geometries=4*n, conditions=k+2, epochs=600, width=128,
+                code=64, attention_layers=3, ensemble_heads=12,
+                holdout_fraction=.30, locked_fraction=.50, lr=.0007,
+                batch_designs=2, seed=1729)
+
+
+def plan_details(case: str, profile: str, config) -> dict:
+    """Compute the exact planned design/group counts with the native split rule."""
+    from dataclasses import asdict
+
+    _, _, solver, required = CASE_BUDGETS[case]
+    n, conditions = config.geometries, config.conditions
+    held = min(max(1, round(n * config.holdout_fraction)), n-1)
+    locked = round(held * config.locked_fraction)
+    groups = {"train": n-held, "validation": held-locked, "locked": locked}
+    return {
+        "case": case, "profile": profile, "native_solver": solver,
+        "configuration": asdict(config), "native_designs": n*conditions,
+        "geometry_groups": groups,
+        "native_design_counts": {k: v*conditions for k,v in groups.items()},
+        "required_outputs": ["native inputs/fields/provenance", "hashed dataset and split",
+                             "model checkpoint/card", "locked predictions/ensemble spread",
+                             "VeriPhysics report", "3D evidence and Blender when requested"],
+        "quality_requirements_not_implied_by_budget": required,
+        "independent_work_remaining": [
+            "mesh/time-step convergence and independent reference data for applicable physics",
+            "calibrated UQ on independent validation conditions, not ensemble spread alone",
+            "locked out-of-geometry field agreement, OOD and compare with baseline",
+        ],
+        "admission": "All planned native cases must complete and pass their screens; no partial training, fabricated or clipped labels.",
+        "selection": "Predeclare seed and split. Validation only for selection; locked cases reserved for final reporting.",
+        "state": "plan_only", "production_approved": False,
+        "warning": "A larger dataset and model do not guarantee best accuracy. No solver or training has been executed by this plan.",
+    }

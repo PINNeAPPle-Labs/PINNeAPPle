@@ -365,3 +365,117 @@ triangles; furnace 7488 / 6400 / 4224; drill 1280 / 864 / 1536; curved hull 1131
 13,312 planned native finite-volume cells. The separately delivered generated
 geometry/input archive contains 50 members with verified SHA256s (archive SHA256
 `dd7d7f67a321757532af6541def8682f764f657facc591b0771e0902ca91a9f4`).
+
+## Whole civilian vehicles and stationary aerospace ground storage
+
+Three further case families preserve the earlier panel, component and thermal
+cases rather than overwriting their evidence. Each uses the same fail-closed
+generation, native provenance, geometry-disjoint fit, locked inference, ensemble
+spread, VeriPhysics and visualization stages.
+
+| Case | Actual modeled domain | Native scope |
+|---|---|---|
+| `civil_full_ship` | Entire parametric dry-cargo hull, stem/transom, main deck, double bottom, bulkheads, central girder and aft deckhouse, all in a connected volume mesh. | Supported static linear elastic CalculiX hull with prescribed hydrostatic pressure, gravity and deck loading. Not a free-floating vessel, hydrodynamics, detailed weld or maritime class assessment. |
+| `automotive_full_car_impact` | Complete passenger car equivalent body, hood/trunk, roof, side skins, shaped wheel wells, floor, rails and transverse webs. Separate wheel OBJ is display-only and excluded from the numerical model. | Controlled low-speed elastic early-contact snapshot with fixed barrier; no complete rebound or crash duration claim. No vehicle safety rating, calibrated sheet-metal crush/fracture or occupant model. Native energy, momentum and contact admission must pass before any labels are used. |
+| `civil_aerospace_ground_storage` | Inert stationary civilian cargo storage jacket, conforming annular insulating volume; non-flight ground infrastructure only. | CalculiX DC3D8 steady conduction, prescribed inner and outer temperatures, insulated ends, independent logarithmic annulus solution and thermal envelope. No flight article, launch, propulsion or trajectory. |
+
+Example commands (requires the supporting native CalculiX adapter PRs and a
+working `ccx` executable; choose new output paths):
+
+```sh
+python -m examples.industrial_lpm.run --case civil_full_ship --out /fresh/full-ship --geometries 6 --conditions 2 --epochs 40 --blender
+python -m examples.industrial_lpm.run --case automotive_full_car_impact --out /fresh/full-car --geometries 6 --conditions 1 --epochs 40 --blender
+python -m examples.industrial_lpm.run --case civil_aerospace_ground_storage --out /fresh/ground-storage --geometries 6 --conditions 2 --epochs 80 --blender
+```
+
+For the first case the native solver uses prescribed supports, not a simulated
+ocean. The second is an equivalent compliant elastic body and should not be
+interpreted as a realistic crashworthiness result. Run `--generate-only`
+first for expensive cases: an incomplete native campaign is a failure, not
+permission to fit from partial/fabricated fields. On the thermal case the
+locked report additionally checks the exact annular reference, normalized by
+the imposed temperature difference rather than absolute temperature.
+
+The model checkpoints and reports preserve their actual verdicts; the
+research fixtures are not production qualification. The earlier native
+component/thermal/reservoir demonstrations and their rejection decisions
+remain independent.
+
+### Native admission fixes exercised during the whole-vehicle expansion
+
+The profiled drill-tool joint now has a fresh twelve-case native campaign
+and an actual trained checkpoint (not the earlier failed-input attempt).
+For the profiled elastoplastic coupon, abrupt release of the compression
+displacement caused the native static solver to cut back and reject the
+step. The revised solve first measures the exact compressive nodal reactions,
+replays that same compression, switches the measured reactions to equivalent
+external loads, and ramps those forces to zero. It checks the replay at the
+peak and the measured free residual displacement and force.
+
+Native nodal extrapolation can make equivalent plastic strain negative near
+a yield front. Rather than clipping those results, archive the extrapolated
+nodal values for diagnosis and obtain actual native PEEQ at every C3D8
+integration point through DAT output. Validate completeness, time alignment,
+nonnegativity and accumulation, then report the arithmetic integration-point
+mean at each cell with the native displacement interpolated at its center.
+This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
+
+## Planned higher-budget LPM training (all 17 registered case families)
+
+The six-geometry smoke run tests wiring only. For a future research campaign
+choose an explicit profile **before** generating any data; `research` and
+`large` differ in native design budget, latent width/depth, epochs, and
+ensemble members. They are runnable proposed budgets, **not high-fidelity
+solver or trained-model quality claims**.
+
+| Refined case | Research geometries × conditions | Native design count |
+|---|---:|---:|
+| `exchanger_double_pipe_refined` | 192 × 6 | 1,152 |
+| `furnace_lining` | 192 × 6 | 1,152 |
+| `drill_tool_joint` | 192 × 5 | 960 |
+| `oil_reservoir_corner_point` | 256 × 6 | 1,536 |
+| `civil_stiffened_hull_panel` | 192 × 5 | 960 |
+| `automotive_crash_box` | 128 × 4 | 512 |
+| `elastoplastic_profiled_coupon` | 192 × 5 | 960 |
+| `civil_full_ship` | 128 × 5 | 640 |
+| `automotive_full_car_impact` | 128 × 4 | 512 |
+| `civil_aerospace_ground_storage` | 128 × 5 | 640 |
+
+`research`: 300 epochs, width 64, latent width 32, two attention layers,
+eight ensemble members. `large`: four times as many independent geometries,
+two additional operating points per geometry, 600 epochs, width 128, latent
+width 64, three attention layers, twelve ensemble members. Both predeclare
+~70% training / ~15% validation / ~15% locked geometry groups; all operating
+conditions for a geometry stay in the same partition. The exact counts,
+required solver and independent verification gaps are printed before running.
+
+```sh
+# Read-only: print exact config, counts, scope and verification needs.
+python -m examples.industrial_lpm.run --case oil_reservoir_corner_point --profile research --plan
+
+# Full campaign on an appropriately provisioned environment.
+python -m examples.industrial_lpm.run --case furnace_lining --profile research --device cuda --out /fresh/furnace-study --blender
+
+# Separate expensive native generation from later training, WITHOUT regenerating.
+# The GPU/device choice is part of the predeclared configuration.
+python -m examples.industrial_lpm.run --case civil_full_ship --profile research --device cuda --out /fresh/ship-study --generate-only --blender
+python -m examples.industrial_lpm.run --fit-existing /fresh/ship-study
+```
+
+The staged fit only accepts a completed generate-only run: it verifies the
+configuration and native manifest hashes, all native evidence and dataset
+files, and unchanged problem declaration; it rejects a previously fitted
+campaign or incomplete/failed native campaign. It never calls the native solver
+again or changes model architecture, training budget, or locked partition after
+generation. It does not resume interrupted *native* generation: retain the raw
+failed-case diagnostics, correct the issue, and declare/restart a new campaign
+or explicitly recover only byte-verified native decks and output with admission
+rerun.
+
+Train-only baseline, validation-only calibration/selection, locked accuracy,
+physical domains, OOD and independent physical gates remain mandatory.
+Increase budgets only after verifying native numerical resolution and
+case-point stability; for each family the plan describes the additional
+mesh/time-step, conservation, material, boundary, and independent experiment
+work needed. Ensemble spread is **not calibrated UQ**; no profile bypasses
+REJECT or automatically approves production. A larger run can still fail.

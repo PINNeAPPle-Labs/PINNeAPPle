@@ -115,6 +115,56 @@ def coupon_deck(g,o):
     return "\n".join(lines)+"\n",mesh,tip,displacement
 
 
+def coupon_replay_with_ramped_reaction(deck,tip,reaction):
+    """Release imposed displacements with the measured peak reaction, then ramp to zero.
+
+    This is a numerically continuous quasi-static free-unloading path, not a
+    prescribed final residual displacement. First-step compression is replayed
+    on the identical mesh and material. All nodal applied forces are zero at
+    the end; the native final displacement and plastic strain remain outputs.
+    """
+    reaction=np.asarray(reaction,dtype=float)
+    if reaction.shape!=(len(tip),) or not np.isfinite(reaction).all() or reaction.sum()>=0:
+        raise ValueError("expected finite net compressive native tip reaction")
+    if deck.count("*END STEP\n")!=2 or "*BOUNDARY, OP=NEW" not in deck:
+        raise ValueError("expected two-step loading/free-unloading deck")
+    deck=deck.replace("*STEP, NLGEOM, INC=1000","*AMPLITUDE, NAME=UNLOADING\n0., 1., 1., 0.\n*STEP, NLGEOM, INC=1000",1)
+    a,b=deck.rsplit("*NODE FILE, FREQUENCY=1",1)
+    line="\n".join(f"{int(n)}, 1, {f:.12g}" for n,f in zip(tip,reaction,strict=True))
+    return a+"*CLOAD, AMPLITUDE=UNLOADING\n"+line+"\n*NODE FILE, FREQUENCY=1"+b
+
+
+def read_coupon_integration_peeq(text,n_elements,times):
+    """Read actual PEEQ from every C3D8 integration point in the native DAT."""
+    header=re.compile(r"equivalent plastic strain .*for set COUPON and time\s+([+\-0-9.Ee]+)")
+    frames=[];when=[];values=None;seen=None
+    def finish():
+        if values is not None:
+            if not seen.all() or not np.isfinite(values).all() or np.any(values<0):
+                raise ValueError("incomplete or nonphysical native integration-point PEEQ")
+            frames.append(values.copy())
+    for line in text.splitlines():
+        match=header.search(line)
+        if match:
+            finish();when.append(float(match.group(1)))
+            values=np.empty((n_elements,8));seen=np.zeros_like(values,dtype=bool)
+            continue
+        if values is None or not line.strip():continue
+        fields=line.split()
+        if len(fields)!=3:raise ValueError("unexpected native PEEQ record")
+        e,q=int(fields[0])-1,int(fields[1])-1
+        if not (0<=e<n_elements and 0<=q<8) or seen[e,q]:
+            raise ValueError("duplicate or invalid native integration-point record")
+        values[e,q]=float(fields[2]);seen[e,q]=True
+    finish()
+    a=np.asarray(frames)
+    if a.shape!=(len(times),n_elements,8) or not np.allclose(when,times,rtol=6e-6,atol=1e-10):
+        raise ValueError("native integration-point PEEQ not aligned to nodal histories")
+    if np.any(np.diff(a,axis=0)<-1e-8):
+        raise ValueError("equivalent plastic strain decreased at native integration points")
+    return a
+
+
 def _matched(native,mesh,wall=None):
     expected=mesh.nodes if wall is None else np.vstack((mesh.nodes,wall.nodes))
     ids=native.frd.node_ids
@@ -158,6 +208,17 @@ def simulate_native(case,g,o,folder):
                   "scope":"Guided elastic low-speed axial contact of actual tapered hollow crash-box; lateral constrained, not folding/crush plasticity, complete vehicle or crash safety."}
     elif case=="elastoplastic_profiled_coupon":
         deck,generated,tip,displacement=coupon_deck(g,o)
+        # Abrupt displacement release can give a nonconvergent load jump.
+        # Solve the exact compression first and apply measured nodal reactions
+        # as equivalent loads at the start of step two, ramped down to zero.
+        preload_deck=deck.split("*END STEP\n",1)[0]+"*END STEP\n"
+        preload=run_native_case(NativeCase(preload_deck,"SI",required_fields=("DISP","FORC","PE")),folder/"ccx_preload",timeout=180.)
+        _matched(preload,generated)
+        before=preload.field("DISP").aligned(tip)[:,0]
+        reaction=preload.field("FORC").aligned(tip)[:,0]
+        if not np.allclose(before,displacement,rtol=2e-4,atol=1e-9):raise ValueError("native preload displacement mismatch")
+        deck=coupon_replay_with_ramped_reaction(deck,tip,reaction)
+        deck=deck.replace("*END STEP","*EL PRINT, ELSET=COUPON, FREQUENCY=1\nPEEQ\n*END STEP")
         r=run_native_case(NativeCase(deck,"SI",required_fields=("DISP","STRESS","PE","FORC","TOSTRAIN")),folder/"ccx",timeout=180.)
         mesh,order=_matched(r,generated);log=(r.workdir/"solver.log").read_text()
         if log.count("Static analysis was selected")<2 or "Nonlinear material laws are taken into account" not in log:raise ValueError("native nonlinear static two-step analysis not confirmed")
@@ -169,20 +230,39 @@ def simulate_native(case,g,o,folder):
             raise ValueError("native material histories do not align")
         force=np.stack([f.aligned(ids) for f in fframes]);pe=np.stack([f.aligned(ids) for f in pt]);tip_u=u[:,tip_mask,0].mean(1);tip_force=force[:,tip_mask,0].sum(1)
         peak=int(np.argmin(tip_u));scale=float(np.max(np.abs(tip_force)))
-        if peak>=len(times)-1 or not np.isclose(tip_u[peak],displacement,rtol=2e-4,atol=1e-9) or not displacement<tip_u[-1]<0 or scale<=0 or abs(tip_force[-1])/scale>.01 or np.min(pe)<-1e-8 or np.max(pe[-1])<=0:
+        replay_idx=int(np.argmin(np.abs(times-1.)))
+        replay_force=force[replay_idx,tip_mask,0]
+        # Match by native IDs (not incidental FRD storage order).
+        expected_replay=np.array([reaction[np.flatnonzero(tip==n)[0]] for n in ids[tip_mask]])
+        if not np.isclose(times[replay_idx],1.,rtol=1e-6) or not np.allclose(replay_force,expected_replay,rtol=2e-4,atol=.02):
+            raise ValueError("compression replay reaction before free unloading mismatch")
+        # Native nodal extrapolation of integration-point PEEQ may overshoot
+        # below zero at a yield front. Preserve it for diagnosis; supervise
+        # on physical integration-point values, not clipped nodal negatives.
+        gp=read_coupon_integration_peeq((r.workdir/"job.dat").read_text(),len(mesh.cells),times)
+        if peak>=len(times)-1 or not np.isclose(tip_u[peak],displacement,rtol=2e-4,atol=1e-9) or not displacement<tip_u[-1]<0 or scale<=0 or abs(tip_force[-1])/scale>.01 or np.max(gp[-1])<=0:
             raise ValueError("native profile coupon compression/free unload/plasticity screen failed")
-        target=np.column_stack((u[-1,order,0],pe[-1,order,0]))
-        np.savez_compressed(folder/"native_fields.npz",time=times,query_m=mesh.nodes,target=target,displacement_m=u,equivalent_plastic_strain=pe,
-                            force_n=force,native_node_ids=ids,tip_force_n=tip_force,tip_displacement_m=tip_u)
-        evidence={"peak_displacement_m":float(tip_u[peak]),"residual_tip_displacement_m":float(tip_u[-1]),"final_force_relative_peak":float(abs(tip_force[-1])/scale),
-                  "scope":"Quasi-static compression and free unloading of profiled material coupon. Numerical residual, force and PE screen only; not calibrated plastic work/energy closure, test standard, fracture or material qualification."}
+        # Common cell-center query: exact C3D8 shape-function center value
+        # for native displacements, and arithmetic integration-point mean PE
+        # as an element-local positive summary (not volume-weighted mean).
+        query=mesh.nodes[mesh.cells].mean(1)
+        target=np.column_stack((u[-1,order,0][mesh.cells].mean(1),gp[-1].mean(1)))
+        np.savez_compressed(folder/"native_fields.npz",time=times,query_m=query,target=target,displacement_m=u,
+                            native_nodal_pe_extrapolated=pe,native_integration_peeq=gp,force_n=force,
+                            native_node_ids=ids,tip_force_n=tip_force,tip_displacement_m=tip_u)
+        evidence={"peak_displacement_m":float(tip_u[peak]),"residual_tip_displacement_m":float(tip_u[-1]),"final_force_relative_peak":float(abs(tip_force[-1])/scale),"preload_native_manifest":preload.manifest,
+                  "unloading":"Measured native peak nodal axial reactions restated as CLOAD and ramped to zero; native compression replay checked.",
+                  "native_nodal_extrapolation_min":float(pe.min()),"native_integration_peeq_min":float(gp.min()),
+                  "query_source":"C3D8 physical center displacement interpolated with center shape functions; final PEEQ arithmetic mean of eight native integration points. Not clipped nor nodal extrapolation.",
+                  "scope":"Quasi-static compression and free unloading of profiled material coupon. Numerical residual, force and integration-point PEEQ screen only; not calibrated plastic work/energy closure, test standard, fracture or material qualification."}
     else:raise ValueError(case)
     if not np.isfinite(target).all():raise ValueError("invalid native targets")
+    if case=="automotive_crash_box":query=mesh.nodes
     mesh.export(folder)
     report={"solver":"CalculiX","version":r.manifest["solver_version"],"native_manifest":r.manifest,"geometry_parameters":g,"operating_parameters":o,
             "n_cells":len(mesh.cells),"n_surface_triangles":len(mesh.surface_triangles),**evidence,"production_approved":False}
     (folder/"provenance.json").write_text(json.dumps(report,indent=2,allow_nan=False)+"\n")
-    return mesh,mesh.nodes,target
+    return mesh,query,target
 
 
 def make(case_name,native_dir):

@@ -63,10 +63,19 @@ def test_mirror_symmetry(default):
 def test_manufactured_duct_refines():
     c = DuctCouponConfig(specimen=False)
     errors = []
+    work_errors = []
+    # Analytic integral mu * integral(|grad u|^2) for the sinusoidal field.
+    exact_work = (
+        c.viscosity_pa_s * c.inlet_speed_m_s**2 * c.length_m * np.pi**2 / 4
+        * (c.height_m / c.width_m + c.width_m / c.height_m)
+    )
     for k in (1, 2, 3):
         cc = replace(c, nx=6 * k, ny=4 * k, nz=4 * k)
         d = audit(cc, solve(cc, manufactured=True), manufactured=True)
         errors.append(d["manufactured_velocity_l2"])
+        work_errors.append(abs(d["dissipation_w"] - exact_work) / exact_work)
+    assert work_errors[2] < work_errors[1] < work_errors[0]
+    assert work_errors[2] < .10
     assert errors[2] < errors[1] < errors[0]
     assert errors[2] < 0.02
 

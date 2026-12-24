@@ -60,7 +60,7 @@ def study(folder):
                 "values": vals,
                 "relative_medium_fine": diff,
                 "limit": limit,
-                "pass": diff <= limit,
+                "pass": bool(diff <= limit),
             }
     (folder / "sensitivity.json").write_text(
         json.dumps(sensitivity, indent=2, allow_nan=False) + "\n"

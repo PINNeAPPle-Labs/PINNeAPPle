@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "layered_compositional_2d": ("compositional2d", "attention", "Native 2D heterogeneous pressure-volume coupled binary component and sensible thermal finite volumes."),
     "civil_virtual_pulse_echo_3d": ("acoustic3d", "attention", "Actual 3D scalar heterogeneous pressure wave, finite virtual aperture, sponge and sound mismatch controls."),
     "metal_hatch_additive": ("hatch_additive", "attention", "Native graded 3-D hatch segment layer activation, dynamic exposed faces and enthalpy."),
     "sheet_three_tool_bending_frictionless": ("three_tool_bend", "attention", "Separate frictionless limit, never replacing rejected frictional reference."),
@@ -859,6 +860,43 @@ def verify_saved_run(out, *, prediction_reports=None):
                     SurrogateGateResult("native_reference.biot_compatibility",kin<=1e-9,kin,1e-9,"Native strain/vertical displacement compatibility and fixed base.").to_dict(),
                     SurrogateGateResult("native_reference.biot_darcy_boundary",flow<=1e-9,flow,1e-9,"Native harmonic face Darcy flux, sealed base, prescribed top.").to_dict(),
                     SurrogateGateResult("native_reference.biot_fluid_content",fluid<=1e-9,fluid,1e-9,"Native coupled fluid content/flux local and global balance.").to_dict()])
+        if case_name == "layered_compositional_2d":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"compositional2d")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ip,it,iz,ib,isg,ix,iy,ind=[names.index(v) for v in ("pressure_pa","temperature_k","co2_mole_fraction","vapor_mole_fraction","vapor_volume_fraction","liquid_co2_mole_fraction","vapor_co2_mole_fraction","total_molar_density_mol_m3")]
+            def checks(v):
+                fr=v[:,[iz,ib,isg,ix,iy]]
+                bounds=float(max(np.max(np.maximum(0.,-fr)),np.max(np.maximum(0.,fr-1.))))
+                lever=float(np.max(abs((1-v[:,ib])*v[:,ix]+v[:,ib]*v[:,iy]-v[:,iz])))
+                if bounds>0 or np.any((v[:,ip]<4e6)|(v[:,ip]>19e6)) or np.any((v[:,it]<290.)|(v[:,it]>380.)) or np.any(v[:,ind]<=0):
+                    return bounds,lever,1.,1.
+                b,x,y,vl,vv,sg,vm=mod.independent_flash(cfg,v[:,iz],v[:,ip],v[:,it])
+                flash=float(np.max(abs(v[:,[ib,ix,iy,isg]]-np.column_stack((b,x,y,sg)))))
+                volume=float(np.max(abs(v[:,ind]*((1-v[:,ib])*vl+v[:,ib]*vv)-1.)))
+                return bounds,lever,flash,volume
+            bounds,lever,flash,volume=np.maximum(checks(predicted),checks(target)).tolist()
+            results.extend([
+                SurrogateGateResult("layered_compositional.fraction_bounds",bounds<=.01,bounds,.01,"Raw fraction domain.").to_dict(),
+                SurrogateGateResult("layered_compositional.component_lever",lever<=.01,lever,.01,"Raw locked mole-fraction lever rule.").to_dict(),
+                SurrogateGateResult("layered_compositional.phase_and_saturation",flash<=.02,flash,.02,"Raw locked illustrative flash and unequal volume fraction law.").to_dict(),
+                SurrogateGateResult("layered_compositional.pore_volume",volume<=.02,volume,.02,"Raw locked molar-density and phase volume closure, not PDE conservation.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.layered_compositional_volume",None,detail="No hash-verified native pressure-volume and transport history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native layered compositional evidence hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                phase,vol,component,heat,faces=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.layered_phase_equilibrium",phase<=1e-9,phase,1e-9,"Independent binary flash and phase volume fraction.").to_dict(),
+                    SurrogateGateResult("native_reference.layered_pore_volume",vol<=1e-8,vol,1e-8,"Native fixed pore occupancy with unequal compressible molar volumes.").to_dict(),
+                    SurrogateGateResult("native_reference.layered_component_recurrence",component<=1e-8,component,1e-8,"Independent signed 2D component mole flux recurrence.").to_dict(),
+                    SurrogateGateResult("native_reference.layered_sensible_recurrence",heat<=1e-8,heat,1e-8,"Independent sensible rock/fluid energy recurrence.").to_dict(),
+                    SurrogateGateResult("native_reference.layered_boundary_flux",faces<=1e-8,faces,1e-8,"Independent pressure-driven phase volume, component and sensible boundary flux.").to_dict()])
         if case_name == "binary_compositional_displacement":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"compositional_displacement")

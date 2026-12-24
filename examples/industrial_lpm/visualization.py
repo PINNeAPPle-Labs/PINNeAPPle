@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"reservoir_layered_history_match": "water_saturation", "civil_virtual_pulse_echo_3d": "echo_peak_pa", "machining_tool_holder_3d": "peak_temperature_k", "metal_hatch_additive": "peak_liquid_fraction", "multipass_welding_deposited": "peak_liquid_fraction", "refractory_recession_rz": "recession_m", "binary_phase_heat_treatment_refined": "beta_fraction", "steel_casting_graded": "liquid_fraction", "metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"layered_compositional_2d": "vapor_volume_fraction", "reservoir_layered_history_match": "water_saturation", "civil_virtual_pulse_echo_3d": "echo_peak_pa", "machining_tool_holder_3d": "peak_temperature_k", "metal_hatch_additive": "peak_liquid_fraction", "multipass_welding_deposited": "peak_liquid_fraction", "refractory_recession_rz": "recession_m", "binary_phase_heat_treatment_refined": "beta_fraction", "steel_casting_graded": "liquid_fraction", "metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -163,7 +163,7 @@ def _mesh_context(case, root, record):
         edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
         return xyz[np.asarray(edges)].tolist(),{"representation":"Actual layered 1-D axial control volumes, transverse averages; not a deformed 3-D basin",
             "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
-    if case == "binary_compositional_displacement":
+    if case in {"binary_compositional_displacement", "layered_compositional_2d"}:
         name="geometry.npz"
         p=_checked(native,name,files[name]["sha256"])
         with np.load(p,allow_pickle=False) as d:
@@ -171,7 +171,7 @@ def _mesh_context(case, root, record):
         if faces.ndim!=2 or faces.shape[1]!=4 or faces.min()<0 or faces.max()>=len(xyz):
             raise ValueError("Invalid compositional FV slab geometry")
         edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
-        return xyz[np.asarray(edges)].tolist(),{"representation":"1-D axial FV slab control volumes; transverse means, not multidimensional pressure/phase field",
+        return xyz[np.asarray(edges)].tolist(),{"representation":("Actual 2-D layered reservoir cells extruded through fixed thickness; transverse pressure/phase flow resolved" if case=="layered_compositional_2d" else "1-D axial FV slab control volumes; transverse means, not multidimensional pressure/phase field"),
             "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
     if case == "civil_virtual_pulse_echo_3d":
         name="geometry.npz"

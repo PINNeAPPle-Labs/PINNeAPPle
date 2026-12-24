@@ -274,8 +274,29 @@ def compare(prompt, provider="local", engine="all", out="runs", model=None, rend
     return report
 
 
+def _fixture_prompt(prompt):
+    try:
+        plan(prompt)
+    except ValueError:
+        return False
+    return True
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and (
+        argv[0] == "describe"
+        or (
+            argv[0] not in ("generate", "channel", "arena", "cht", "step", "project")
+            and not _fixture_prompt(argv[0])
+            and not argv[0].startswith("-")
+            and "--no-render" not in argv
+            and not any(arg.startswith("--engine") for arg in argv)
+        )
+    ):
+        from .cad_text import main as describe
+
+        return describe(argv[1:] if argv[0] == "describe" else argv)
     if argv and argv[0] == "project":
         from .cad_project import main as build
 
@@ -285,7 +306,7 @@ def main(argv=None):
 
         return studio(argv)
     parser = argparse.ArgumentParser(
-        description="Industrial CAD in mm. Subcommands: generate, channel, arena, cht, step, project"
+        description="Quoted description or fixture. Subcommands: describe, generate, channel, arena, cht, step, project"
     )
     parser.add_argument("prompt", help="feixe, radiador, placas, flange, dissipador, todos")
     parser.add_argument("--provider", choices=("local", "astra", "opus"), default="local")

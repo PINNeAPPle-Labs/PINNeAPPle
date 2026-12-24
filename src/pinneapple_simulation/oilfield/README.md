@@ -27,3 +27,12 @@ This is a source navigation guide, not a guarantee that every API is stable or t
 
 See the [test guide](../../../tests/README.md) for commands and dependency requirements.
 Related test paths (by name): [`pinneapple_simulation`](../../../tests/pinneapple_simulation).
+
+## Native reservoir simulation (optional OPM Flow)
+
+For installed OPM Flow, `OpmWaterflood` is the simple two-phase case and
+`OpmReservoirCase` is the configurable rectilinear oil/water or immiscible
+oil/water/gas route, with spatial properties, wells, schedule and native output.
+`run_opm_deck` accepts a trusted self-contained native Eclipse deck and
+preserves artifacts without inventing a field adapter.
+See [configurable OPM guide](../../../docs/guides/opm_configurable_reservoir.md).

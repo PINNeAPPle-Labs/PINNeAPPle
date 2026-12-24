@@ -53,3 +53,8 @@ At day seven pressure was 19.369–21.912 MPa and water saturation was
 `6dc18557790d4ccbcfe53b4d8e64ae4f4deb008d76ee68729af71aff27d9f99b`.
 These measurements verify execution and extraction, not field-scale
 validation or a comparison to independent reference data.
+
+For nonuniform grids, spatial rock/initial fields, configurable PVT tables,
+multiple wells, production-only and immiscible gas/water/oil cases, schedule
+changes, numerical options and trusted native decks, see
+[Configurable OPM reservoir simulation](opm_configurable_reservoir.md).

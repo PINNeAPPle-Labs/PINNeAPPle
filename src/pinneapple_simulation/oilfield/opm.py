@@ -175,8 +175,10 @@ def _record(stream):
     return data
 
 
-def _restart_keywords(path: Path):
+def _restart_keywords(path: Path, *, gas: bool = False):
     keep = {"SEQNUM", "INTEHEAD", "DOUBHEAD", "PRESSURE", "SWAT"}
+    if gas:
+        keep.add("SGAS")
     with path.open("rb") as stream:
         while (header := _record(stream)) is not None:
             if len(header) != 16:
@@ -202,7 +204,8 @@ def _restart_keywords(path: Path):
             if key in keep:
                 dtype = {"INTE": ">i4", "REAL": ">f4", "DOUB": ">f8"}.get(kind)
                 expected = {"SEQNUM": {"INTE"}, "INTEHEAD": {"INTE"}, "DOUBHEAD": {"DOUB"},
-                            "PRESSURE": {"REAL", "DOUB"}, "SWAT": {"REAL", "DOUB"}}[key]
+                            "PRESSURE": {"REAL", "DOUB"}, "SWAT": {"REAL", "DOUB"},
+                            "SGAS": {"REAL", "DOUB"}}[key]
                 if kind not in expected or dtype is None:
                     raise ValueError(f"unexpected Eclipse type for {key}: {kind}")
                 yield key, np.frombuffer(b"".join(chunks), dtype=dtype)
@@ -254,7 +257,7 @@ def read_waterflood_restart(path: str | Path, config: OpmWaterflood, *,
     if times and times[0] == 0.:
         expected.insert(0, 0.)
     if (not times or len(times) != len(expected) or not np.allclose(times, expected, rtol=0., atol=1e-7)
-            or any(b <= a for a, b in zip(steps, steps[1:]))):
+            or any(b <= a for a, b in zip(steps, steps[1:], strict=False))):
         raise ValueError("restart does not contain every requested report time in order")
     p, s = np.stack(pressure), np.stack(water)
     return OpmWaterfloodResult(np.asarray(times) * 86400.,

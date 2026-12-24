@@ -1,16 +1,34 @@
-"""PINNeAPPle-owned illustrative digital oil-field simulation and condition monitoring.
+"""Illustrative oil-field monitoring and optional native reservoir simulation.
 
-Inspired by the capabilities of MatinShahin/digital-oil-field (MIT).
-This is an independent, auditable Python implementation; it is *not* a
-reservoir-flow, multiphase or ESP reliability simulator.
+The independent monitoring model is inspired by MatinShahin/digital-oil-field (MIT).
+The monitoring model itself is not a multiphase simulator. Explicit OPM Flow
+bridges run an installed external reservoir solver with separate contracts.
 """
 from .health import HealthAssessment, assess_esp, compare_intervention, mitigate_esp
 from .model import FieldState, OilField, Well, WellState, demo_field, run_timeline
 from .opm import OpmWaterflood, OpmWaterfloodResult, run_opm_waterflood, waterflood_deck
+from .opm_cases import (
+    OpmCartesianGrid,
+    OpmControl,
+    OpmDeadOilFluid,
+    OpmImmiscibleGasFluid,
+    OpmNativeRun,
+    OpmNumerics,
+    OpmReservoirCase,
+    OpmReservoirFields,
+    OpmScheduleInterval,
+    OpmSummary,
+    OpmSummaryColumn,
+    OpmWell,
+    read_opm_summary,
+    reservoir_deck,
+    run_opm_deck,
+    run_opm_reservoir,
+)
 
 __all__ = ["OilField", "Well", "FieldState", "WellState", "demo_field", "run_timeline",
-           "HealthAssessment", "assess_esp", "mitigate_esp", "compare_intervention"]
-
-from .opm import OpmWaterflood, OpmWaterfloodResult, run_opm_waterflood, waterflood_deck
-
-__all__ += ["OpmWaterflood", "OpmWaterfloodResult", "run_opm_waterflood", "waterflood_deck"]
+           "HealthAssessment", "assess_esp", "mitigate_esp", "compare_intervention",
+           "OpmWaterflood", "OpmWaterfloodResult", "run_opm_waterflood", "waterflood_deck",
+           "OpmCartesianGrid", "OpmControl", "OpmDeadOilFluid", "OpmImmiscibleGasFluid",
+           "OpmNativeRun", "OpmNumerics", "OpmReservoirCase", "OpmReservoirFields",
+           "OpmScheduleInterval", "OpmSummary", "OpmSummaryColumn", "OpmWell", "read_opm_summary", "reservoir_deck", "run_opm_deck", "run_opm_reservoir"]

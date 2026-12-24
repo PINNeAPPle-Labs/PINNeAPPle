@@ -776,7 +776,7 @@ def verify_saved_run(out, *, prediction_reports=None):
                 with np.load(path,allow_pickle=False) as saved:
                     query=saved["query_m"]
                 diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
-                residual=max(diag[k] for k in ("local_energy_relative","global_energy_relative","steady_duty_relative","mass_relative","exchange_area_relative"))
+                residual=float(max(diag[k] for k in ("local_energy_relative","global_energy_relative","steady_duty_relative","mass_relative","exchange_area_relative")))
                 results.append(SurrogateGateResult("native_reference.baffled_shell_tube_energy",residual<=1e-9,
                     residual,1e-9,"Independent native graph energy, hydraulic correlation, flow and exchange-area evidence; not surrogate physics validation.").to_dict())
         if case_name == "binary_phase_heat_treatment_refined":

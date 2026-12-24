@@ -2,14 +2,14 @@
 
 Automatically dispatches to the right FD scheme from a ProblemSpec.pde.kind.
 
-Supported PDEs (substring match on kind, case-insensitive):
+Supported PDEs (explicit kind and coordinate scope, case-insensitive):
   poisson / laplace          → 2D: -∇²u = f  (SOR / Gauss-Seidel)
-  helmholtz                  → 2D: (∇² + k²)u = f  (SOR)
+  helmholtz                  → 2D: (∇² + k²)u = -f  (SOR)
   heat / diffusion           → 2D: ∂u/∂t = α∇²u  (ADI θ-method)
   wave                       → 1D: ∂²u/∂t² = c² ∂²u/∂x²  (leapfrog)
   burgers                    → 1D: ∂u/∂t + u∂u/∂x = ν∂²u/∂x²  (FTCS+upwind)
   advection / convection     → 1D: ∂u/∂t + v∂u/∂x = D∂²u/∂x²  (upwind)
-  generic / unknown          → falls back to 2D Laplace
+  unsupported PDEs/dimensions → raise NotImplementedError (no fallback)
 
 BC application from ConditionSpec:
   DirichletBC  → grid values pinned at nodes satisfying the selector
@@ -799,16 +799,28 @@ class FDMSolver(SolverBase):
         if ctx_extra:
             ctx.update(ctx_extra)
 
-        if "burgers" in kind:
-            return self._burgers(domain, coords, conditions, params, ctx)
-        if "advection" in kind or "convection_diffusion" in kind:
-            return self._advdiff(domain, coords, conditions, params, ctx)
-        if "wave" in kind:
-            return self._wave(domain, coords, conditions, params, ctx)
-        if "heat" in kind or ("diffusion" in kind and "advection" not in kind):
-            return self._heat(domain, coords, conditions, params, ctx)
-        # Elliptic: Poisson / Laplace / Helmholtz (default)
-        return self._poisson(domain, coords, conditions, params, ctx)
+        # The algorithms below are scalar and have fixed spatial dimensions.
+        # A substring such as "diffusion" in reaction_diffusion is not a
+        # license to solve the heat equation; likewise, the elliptic routine
+        # must never silently stand in for an unrelated PDE.
+        spatial = tuple(c for c in coords if c != "t")
+        scalar = len(getattr(spec, "fields", getattr(spec.pde, "fields", ("u",)))) == 1
+        if scalar:
+            if kind in {"burgers", "burgers_1d"} and len(spatial) == 1 and "t" in coords:
+                return self._burgers(domain, coords, conditions, params, ctx)
+            if kind in {"advection", "advection_diffusion", "convection_diffusion"} and len(spatial) == 1 and "t" in coords:
+                return self._advdiff(domain, coords, conditions, params, ctx)
+            if kind in {"wave", "wave_equation", "wave_1d"} and len(spatial) == 1 and "t" in coords:
+                return self._wave(domain, coords, conditions, params, ctx)
+            if kind in {"heat", "heat_equation", "heat_equation_transient", "diffusion"} and len(spatial) == 2:
+                return self._heat(domain, coords, conditions, params, ctx)
+            if kind in {"poisson", "laplace", "helmholtz"} and len(spatial) == 2 and "t" not in coords:
+                return self._poisson(domain, coords, conditions, params, ctx)
+
+        raise NotImplementedError(
+            f"FDMSolver does not support PDE kind {kind!r} with coordinates {coords!r} "
+            "and the specified fields; choose a solver that implements this equation."
+        )
 
     # ── PDE dispatchers ───────────────────────────────────────────────────────
 

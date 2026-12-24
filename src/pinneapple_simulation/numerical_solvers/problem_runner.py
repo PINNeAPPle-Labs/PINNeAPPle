@@ -365,6 +365,10 @@ def _run_reference_solver(
             solver = FDMSolver.from_problem_spec(problem_spec, nx=nx, ny=ny, nt=nt)
             out = solver.solve_from_spec(problem_spec)
             return _solver_output_to_ref(out, problem_spec)
+        except NotImplementedError:
+            # Explicit FDM scope refusal must not be retried through a legacy
+            # substring-based dispatcher (or used as PINN reference data).
+            return None
         except Exception:
             pass
 

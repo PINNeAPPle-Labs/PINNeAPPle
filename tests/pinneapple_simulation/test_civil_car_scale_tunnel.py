@@ -15,6 +15,7 @@ from examples.industrial_lpm.civil_car_scale_tunnel import (
 from pinneapple_simulation.numerical_solvers.civil_car_scale_tunnel import (
     CarScaleTunnelConfig,
     audit,
+    geometry,
     solve,
     voxel_volume_reference,
 )

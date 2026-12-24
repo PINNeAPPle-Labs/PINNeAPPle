@@ -31,6 +31,7 @@ CASES = {
     "metal_layerwise_additive": ("layerwise_additive", "attention", "Native 3D layer-activated coupon enthalpy FV; moving Gaussian source."),
     "multipass_welding_section": ("multipass_welding", "attention", "Native 3-D moving thermal source and reduced axial section plasticity."),
     "sheet_punch_springback": ("sheet_springback", "attention", "Native civilian clamped sheet curved punch forming and free springback."),
+    "refractory_recession_rz": ("refractory_rz", "attention", "Actual moving annular r-z slices; localized slag-line exposure and nonmatching axial flux."),
     "refractory_recession_life": ("refractory_life", "attention", "Actual receding radial FV; fixed initial query coordinate and global uniform recession."),
     "binary_phase_heat_treatment": ("phase_heat_treatment", "attention", "Binary Gibbs convex hull and solid-state kinetic half-slab thermal reference."),
     "steel_casting_graded": ("graded_casting", "attention", "Actual graded 3-D billet enthalpy FV; spatially varying films and raw face heat replay."),
@@ -619,9 +620,9 @@ def verify_saved_run(out, *, prediction_reports=None):
                 er,sr=welding.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.welding_thermal_section",max(er,sr)<=1e-9,
                     max(er,sr),1e-9,"Independent native thermal replay and section return-map/resultant audit, not surrogate PDE verification.").to_dict())
-        if case_name == "refractory_recession_life":
+        if case_name in {"refractory_recession_life", "refractory_recession_rz"}:
             prefix = (__package__+".") if __package__ else ""
-            refractory = importlib.import_module(prefix+"refractory_life")
+            refractory = importlib.import_module(prefix+("refractory_rz" if case_name=="refractory_recession_rz" else "refractory_life"))
             cfg = refractory.config_for(record["geometry"],record["operating"])
             j = names.index("recession_m")
             got, ref = predicted[:,j],target[:,j]
@@ -629,16 +630,21 @@ def verify_saved_run(out, *, prediction_reports=None):
             violations = max(0.,-float(got.min()),-float(ref.min()),float(got.max())-upper,float(ref.max())-upper)
             results.append(SurrogateGateResult("recession_m.material_domain",violations==0.,violations,0.,
                 "Raw recession must be nonnegative and leave at least 8% working thickness (reference scope limit, not a safety limit).").to_dict())
-            spread = float(max(np.ptp(got),np.ptp(ref)))
+            if case_name == "refractory_recession_rz":
+                nr=cfg.working_cells+cfg.backing_cells
+                got,ref=got.reshape(cfg.axial_cells,nr),ref.reshape(cfg.axial_cells,nr)
+                spread=float(max(np.ptp(got,axis=1).max(),np.ptp(ref,axis=1).max()))
+            else:
+                spread = float(max(np.ptp(got),np.ptp(ref)))
             results.append(SurrogateGateResult("recession_m.axisymmetric_uniformity",spread<=1e-4,spread,1e-4,
-                "Uniform radial case-level recession is repeated over reference radial cells; no local wear estimate.").to_dict())
+                "Recession is repeated only within each axial column for r-z cases, globally for legacy uniform case; no azimuthal estimate.").to_dict())
             critical = (1.-cfg.threshold_remaining_fraction)*cfg.working_thickness_m
-            threshold_agreement = bool((np.mean(got)>=critical)==(np.mean(ref)>=critical))
+            threshold_agreement = bool(np.all((np.mean(got,axis=-1)>=critical)==(np.mean(ref,axis=-1)>=critical)))
             results.append(SurrogateGateResult("recession_m.threshold_status_at_horizon",threshold_agreement,
                 detail="Illustrative threshold crossed/not crossed by report horizon only; no surrogate event-time or service-life claim.").to_dict())
             tj=names.index("temperature_k")
             cold=min(cfg.cold_bulk_k,cfg.initial_temperature_k,cfg.hot_mean_k-cfg.hot_amplitude_k)
-            hot=max(cfg.initial_temperature_k,cfg.hot_mean_k+cfg.hot_amplitude_k)
+            hot=max(cfg.initial_temperature_k,cfg.hot_mean_k+cfg.hot_amplitude_k+getattr(cfg,"slag_extra_k",0.))
             thermal_deviation=float(max(0.,cold-predicted[:,tj].min(),predicted[:,tj].max()-hot,
                                          cold-target[:,tj].min(),target[:,tj].max()-hot))
             results.append(SurrogateGateResult("temperature_k.refractory_envelope",thermal_deviation<=.1,

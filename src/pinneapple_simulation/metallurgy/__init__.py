@@ -16,18 +16,22 @@ from .machining_wear import (
     synthetic_observations,
 )
 from .multipass_welding import WeldingConfig, WeldingResult, solve_multipass_welding
-from .phase_plate import PhasePlateConfig, PhasePlateResult, PhaseTable, solve_phase_plate
-from .tdb_equilibrium import BinaryTdbResult, binary_tdb_equilibrium
 from .phase_heat_treatment import (
     BinaryGibbs,
     HeatTreatmentConfig,
     HeatTreatmentResult,
     solve_heat_treatment,
 )
+from .phase_plate import PhasePlateConfig, PhasePlateResult, PhaseTable, solve_phase_plate
 from .reduction_shaft import ShaftConfig, ShaftResult, solve_reduction_shaft
 from .refractory_life import RefractoryConfig, RefractoryResult, solve_refractory_life
+from .refractory_rz import RefractoryRZConfig, RefractoryRZResult, solve_refractory_rz
+from .tdb_equilibrium import BinaryTdbResult, binary_tdb_equilibrium
 
 __all__ = [
+    "RefractoryRZConfig",
+    "RefractoryRZResult",
+    "solve_refractory_rz",
     "PhasePlateConfig",
     "PhasePlateResult",
     "PhaseTable",

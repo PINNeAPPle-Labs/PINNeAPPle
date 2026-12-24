@@ -1268,3 +1268,39 @@ Optional actual pycalphad: install `pip install 'pinneapple[calphad]'`. `pp.meta
 
     python -m examples.industrial_lpm.run --case binary_phase_heat_treatment_refined --profile research --plan
     python -m examples.industrial_lpm.run --case binary_phase_heat_treatment_refined --profile smoke --out results/phase_plate
+
+### Refined refractory r-z: localized slag-line recession
+
+`refractory_recession_rz` extends but does not replace the original uniform
+`refractory_recession_life` radial case. Actual finite-volume annular
+slices evolve independently over 12 axial × (12 working + 6 backing) cells.
+A smooth prescribed Gaussian exposure profile increases bath temperature
+and apparent chemical activity near the slag line. The stationary working/
+backing interface and outer radius are retained. Radial logarithmic conduction,
+axial harmonic material conduction through **exact common annular face area**
+on nonmatching radial grids, and conservative enthalpy transport/removal
+are independently audited. Unmatched ledges and both axial ends are insulated,
+an explicit staircase approximation. No conjugate bath flow, slag chemistry,
+fatigue/spall, stress or plant life is claimed.
+
+The real final stepped surface and evolving annular r-z mesh are archived.
+LPM queries use initial cell reference coordinates (no final worn geometry
+leakage); the local axial recession is repeated only over a column's radial
+cells. Threshold observations are right-censored by axial section, not
+service-life forecasts. The native physical replay does not certify surrogate
+conservation or accuracy.
+
+```bash
+python -m examples.industrial_lpm.refractory_rz_convergence --out refractory_rz_resolution
+python -m examples.industrial_lpm.run --case refractory_recession_rz --profile smoke \
+  --out refractory_rz_model --geometries 20 --conditions 1 --epochs 80 \
+  --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+The six-hour numerical study uses spatial 6×9, 12×18 and 24×36 grids
+(axial × total radial cells) at 5 s cap, and 12×18 at 20/10/5 s caps,
+with actual stability and wear limit enforcement. No-exposure uniform
+limit is compared to the legacy radial reference. Research (192×6) and
+large (768×8) geometry/condition schedules are plans rather than executed
+runs. Numerical convergence, energy closure and surrogate heldout error
+do not establish a measured refractory lifetime or plant calibration.

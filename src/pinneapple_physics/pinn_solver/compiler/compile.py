@@ -1336,14 +1336,9 @@ def compile_problem(
         elif pde_kind == "stommel_gyre_2d":
             # Stommel (1948) wind-driven ocean-gyre barotropic streamfunction
             # model: r*laplacian(psi) + beta*dpsi/dx = curl(tau)/(rho0*H).
-            # climate_ocean_gyre's own docstring gives the intended default
-            # forcing curl(tau) = (tau0*pi/W)*sin(pi*y/W), but W (basin
-            # width) is not one of the PDE's params (only used internally
-            # by the preset to compute a diagnostic velocity scale) -- so,
-            # consistent with "poisson"/"heat_equation" elsewhere in this
-            # compiler, the forcing is read from ctx["source_fn"] (already
-            # expected to return curl(tau)/(rho0*H) directly) and defaults
-            # to zero (unforced decay) if the caller doesn't supply one.
+            # The preset explicitly declares W, enabling its documented
+            # sinusoidal wind forcing. Generic specs without W retain the
+            # unforced equation. A supplied source_fn overrides either.
             if len(field_names) != 1:
                 raise ValueError("stommel_gyre_2d expects 1 scalar field (psi).")
             psi = fields[field_names[0]]
@@ -1359,6 +1354,14 @@ def compile_problem(
                 forcing = torch.as_tensor(f_np, device=device, dtype=psi.dtype)
                 if forcing.ndim == 1:
                     forcing = forcing[:, None]
+            elif "W" in p:
+                width = float(p["W"])
+                y_idx = _coord_index(coords, "y")
+                tau0 = float(p.get("tau0", 0.1))
+                rho0, depth = float(p.get("rho0", 1025.0)), float(p.get("H", 500.0))
+                forcing = (tau0 * torch.pi / (width * rho0 * depth)) * torch.sin(
+                    torch.pi * xcol[:, y_idx:y_idx + 1] / width
+                )
             res_list.append(r_fric * lap_psi + beta * dpsi_dx - forcing)
 
         elif pde_kind == "opinion_dynamics_2d":

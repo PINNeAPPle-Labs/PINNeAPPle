@@ -196,6 +196,7 @@ def climate_ocean_gyre(
             "r": r,
             "rho0": rho0,
             "H": H,
+            "W": W,
         },
         meta={
             "note": (
@@ -207,7 +208,7 @@ def climate_ocean_gyre(
         },
     )
 
-    # No-slip streamfunction on all basin walls (psi = 0 on boundary)
+    # No-normal-flow streamfunction on all basin walls (psi = 0 on boundary)
     bc_walls = DirichletBC(
         name="bc_walls",
         fields=("psi",),
@@ -236,8 +237,8 @@ def climate_ocean_gyre(
         domain_bounds={"x": (0.0, L), "y": (0.0, W)},
         solver_spec={
             "name": "fdm",
-            "method": "stommel_sor",
-            "params": {"nx": 200, "ny": 100, "tol": 1e-8, "omega": 1.8},
+            "method": "stommel_fitted_fd",
+            "params": {"nx": 200, "ny": 100},
         },
     )
 

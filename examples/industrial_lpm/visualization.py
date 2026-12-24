@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -78,6 +78,16 @@ def _mesh_context(case, root, record):
     # Advanced profiled variants archive actual source-matched geometry and
     # oriented exterior faces. Draw real exterior quad edges, not guessed
     # triangulation of cell centres. The sibling OBJ is the extracted surface.
+    if case == "binary_phase_heat_treatment":
+        name="geometry.npz"
+        p=_checked(native,name,files[name]["sha256"])
+        with np.load(p,allow_pickle=False) as d:
+            xyz=_xyz(d["vertices_m"]); faces=d["surface_quad_faces"]
+        if faces.ndim!=2 or faces.shape[1]!=4 or faces.min()<0 or faces.max()>=len(xyz):
+            raise ValueError("Invalid half-slab geometry")
+        edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
+        return xyz[np.asarray(edges)].tolist(),{"representation":"half-slab FV bricks; actual query centres represent uniform transverse means",
+            "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
     if case == "metal_rolling_bite":
         names=("geometry.npz","roll_geometry/geometry.npz")
         segments=[]

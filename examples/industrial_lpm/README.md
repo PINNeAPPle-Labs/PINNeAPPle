@@ -1689,3 +1689,28 @@ python -m examples.industrial_lpm.run --case civil_water_main_transient --profil
 `examples.industrial_lpm.civil_water_hammer.run_convergence(folder)` stores
 same-input spatial/temporal references and independent characteristic benchmark;
 compare observable sensitivity rather than infer convergence from one grid.
+
+### Civil centrifugal pump meridional passage (preset refinement 004)
+
+`civil_pump_meridional_npsh` is a distinct conservative mixed RT0
+axisymmetric potential-flow reference for `pump_npsh_cavitation`. The
+existing catalogue duty/NPSH3 rating and API remain untouched. Actual
+annular suction eye, curved meridional passage and radial outlet mesh;
+every meridional element and cross-section conserves volume flow. The
+pressure screen combines separate approximate prescribed swirl/Euler
+work, upstream Darcy and internal losses with a single-liquid
+Bernoulli/rothalpy relation and IAPWS vapor pressure. No self-consistent
+rotating/blade momentum CFD, cavitation/vapor fraction, NPSH3 prediction,
+impeller performance qualification or experimental validation. Below-vapor
+screen results are preserved separately and never used as surrogate labels.
+The steady model has no timestep; spatial convergence and straight
+annular potential-flow analytical checks are appropriate instead.
+Fixed geometry sampling represents both revolved walls and inlet/outlet
+rings; the meridional query field is axisymmetric, not a blade flow field.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_pump_meridional_npsh --profile research --out /path/to/campaign
+```
+
+`examples.industrial_lpm.pump_meridional.run_convergence(folder)` preserves
+the actual curved-passage and straight nonrotating three-level studies.

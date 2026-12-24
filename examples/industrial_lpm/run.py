@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_pump_meridional_npsh": ("pump_meridional", "attention", "Actual mixed RT0 axisymmetric meridional conservative passage flow and prescribed swirl pressure-inception screen."),
     "civil_water_main_transient": ("civil_water_hammer", "attention", "Native conservative elevated single-liquid elastic civil water-main valve transient with pressure histories."),
     "civil_formed_head_vessel": ("formed_head_vessel", "attention", "Actual full axisymmetric solid vessel Q4 shell and formed heads under prescribed static pressure."),
     "shell_tube_cooler_baffled": ("shell_tube_baffled", "attention", "Native two-pass triangular-tube row and alternating baffled shell finite-volume thermal network; correlation hydraulic loss."),
@@ -773,6 +774,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=refractory.audit_native_ledger(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.refractory_energy_recession",residual<=1e-9,
                     residual,1e-9,"Independently reconstructed reference thermal, material-removal and censoring history, not surrogate PDE verification.").to_dict())
+        if case_name == "civil_pump_meridional_npsh":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"pump_meridional")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            from pinneapple_physics.closed_form.pump_npsh import iapws97_psat
+            p,m=[names.index(k) for k in ("pressure_abs_pa","vapor_margin_pa")]
+            pv=iapws97_psat(cfg.water_temp_c)
+            mismatch=float(np.max(abs(predicted[:,p]-pv-predicted[:,m])))
+            invalid=float(max(0.,-predicted[:,m].min(),pv-predicted[:,p].min()))
+            results.extend([
+                SurrogateGateResult("civil_pump.vapor_margin_identity",mismatch<=500.,mismatch,500.,
+                    "Raw locked absolute pressure minus IAPWS vapor pressure equals reported margin.").to_dict(),
+                SurrogateGateResult("civil_pump.single_phase_screen",invalid<=0.,invalid,0.,
+                    "No below-vapor single-phase learned labels; not cavitation or NPSH3 qualification.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_pump_ledger",None,
+                    detail="Missing hash-verified native mixed flux and pressure screen.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native pump evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("local_mass_relative","section_flux_relative","mixed_stationarity_relative","mechanical_head_identity_relative","section_head_identity_relative")))
+                results.append(SurrogateGateResult("native_reference.civil_pump_ledger",residual<=1e-8,residual,1e-8,
+                    "Native mixed meridional conservation and prescribed mechanical-head replay, not learned momentum verification.").to_dict())
         if case_name == "civil_water_main_transient":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_water_hammer")
@@ -1459,7 +1488,7 @@ def _fit_and_verify(case_name, config, out, problem, manifest, data_audit, *, bl
             locked_fraction=config.locked_fraction, width=config.width, code=config.code,
             n_heads=config.ensemble_heads, attn_layers=config.attention_layers, batch_designs=config.batch_designs,
             device=config.device, lr=config.lr, evidence_designs=4,
-            **({"resume": True, "progress_every_s": 10.0} if case_name in ("shell_tube_cooler_baffled", "civil_water_main_transient") else {}),
+            **({"resume": True, "progress_every_s": 10.0} if case_name in ("shell_tube_cooler_baffled", "civil_water_main_transient", "civil_pump_meridional_npsh") else {}),
         )
         stage = "verify_and_export"
         _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})

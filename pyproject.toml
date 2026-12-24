@@ -212,6 +212,8 @@ geom_simplify = [
 
 # CAD support
 cad-compare = [
+  "meshio>=5.3",
+  "scipy>=1.10",
   "cadquery>=2.7",
   "build123d>=0.10",
   "pillow>=10",

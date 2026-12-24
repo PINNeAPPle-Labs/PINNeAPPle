@@ -1470,3 +1470,41 @@ material/transducer calibration, or industrial qualification.
 
     python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo_3d --profile research --plan
     python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo_3d --profile smoke --out results/acoustic3d
+
+### Refined layered 3D petroleum reservoir and cross-grid history matching
+
+`reservoir_layered_history_match` preserves `reservoir_history_match_fv`
+and adds actual three-dimensional heterogeneous anisotropic incompressible
+water/oil Darcy finite volumes (8×5×3 by default). Smooth meandering channel,
+depth-dependent vertical barrier and known porosity replace a one-row 2D
+facies. Fixed physical distributed-volume injector, producer, and monitor
+supports do not move with grid-cell centers; the producer-support pressure
+average fixes gauge and signed excess may be negative. Paired directional
+TPFA flux, upwind fractional flow, exact changed control time intervals,
+separate water/oil volumes and full raw local step histories are independently
+auditable. No gravity, capillarity, PVT, compressibility, wellbore model,
+or field qualification is claimed.
+
+```bash
+python -m examples.industrial_lpm.layered_history_inverse --out layered_inverse --starts 2 --max-nfev 18
+python -m examples.industrial_lpm.layered_history_convergence --out layered_resolution
+python -m examples.industrial_lpm.run --case reservoir_layered_history_match --profile smoke \
+  --out layered_model --geometries 16 --conditions 1 --epochs 80 \
+  --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+The inverse uses a 16×10×6 finer truth with a declared 6% smooth structural
+perturbation and finer time cap, fitting 8×5×3 with unperturbed known facies.
+Three bounded log permeability parameters fit only reports 1–7; frozen
+forecasts use reports 8–12 under known changed controls. This reduces exact
+inverse crime, not independent experimental validation. A parameter on its
+bound is an explicit recovery failure even if forecasts beat nominal; local
+Jacobian rank/condition and linearized covariance remain conditional,
+bounded sensitivity draws are not posterior/coverage. Forecast screening
+uses 2-sigma weighted RMSE and a nominal baseline; recovery diagnostics
+are reported separately and do not retune the fit. Mesh study uses 120,
+384 and 960 cells with .05-day caps, time study .2/.1/.05-day caps at
+384 cells; actual CFL logged. A priori final quantity screens: 0.2 bar
+for support pressures, .02 for saturation and watercut, 1% injected volume
+for cumulative phase production; decreasing successive differences also
+checked. Research/large forward budgets (192×6, 768×8) are plans.

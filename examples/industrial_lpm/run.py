@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "sheet_punch_springback": ("sheet_springback", "attention", "Native civilian clamped sheet curved punch forming and free springback."),
     "refractory_recession_life": ("refractory_life", "attention", "Actual receding radial FV; fixed initial query coordinate and global uniform recession."),
     "binary_phase_heat_treatment": ("phase_heat_treatment", "attention", "Binary Gibbs convex hull and solid-state kinetic half-slab thermal reference."),
     "steel_continuous_casting": ("continuous_casting", "attention", "Actual 3-D billet enthalpy FV, phase-change and zoned cooling."),
@@ -499,6 +500,24 @@ def verify_saved_run(out, *, prediction_reports=None):
                     SurrogateGateResult("native_reference.sensible_energy",hh<=1e-9,hh,1e-9,"Native-only sensible thermal inventory/film heat closure.").to_dict(),
                     SurrogateGateResult("native_reference.gibbs_excess",gg>=-1e-8,gg,-1e-8,"Native-only kinetic state Gibbs not below exact equilibrium convex hull; lower bound.").to_dict(),
                     SurrogateGateResult("native_reference.phase_kinetic_recurrence",kk<=1e-12,kk,1e-12,"Native-only local Arrhenius phase history recurrence.").to_dict()])
+        if case_name == "sheet_punch_springback":
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.sheet_reaction_ledger",None,
+                    detail="No hash-verified native load/release reaction ledger").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native sheet evidence hash mismatch")
+                prefix=(__package__+".") if __package__ else ""
+                audit=importlib.import_module(prefix+"sheet_springback").audit_native
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                force,moment,release=audit(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.sheet_force_closure",force<=.03,force,.03,"Native reactions balance.").to_dict(),
+                    SurrogateGateResult("native_reference.sheet_moment_closure",moment<=.03,moment,.03,"Native deformed-coordinate reaction moment balance.").to_dict(),
+                    SurrogateGateResult("native_reference.sheet_punch_release",release<=.03,release,.03,"Native tool reaction after geometric clearance.").to_dict()])
         if case_name == "metal_rolling_bite":
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")

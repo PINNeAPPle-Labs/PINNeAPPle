@@ -2195,3 +2195,42 @@ recommendations, or operational valuation claims.
 python -m examples.industrial_lpm.run --case european_log_price_call_put --out outputs/european-log --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.european_log_pde import run_convergence; run_convergence('outputs/european-log-study')"
 ```
+
+### Fixed-wall conservative one-dimensional Burgers
+
+`burgers_fixed_wall_conservative` is an academic dimensionless reference
+on x in [-1,1] with u(-1,t)=u(1,t)=0, viscosity >0 and an odd two-sine
+initial condition. The existing `burgers_1d` academic preset and
+`burgers_in_viscosity` / `burgers_fdm_reference` pipelines retain their
+public API/grid and use the same conservative fixed-endpoint reference
+kernel. This is distinct from the existing periodic [0,1) operator
+benchmark with random periodic initial functions; its ETDRK4 solver,
+datasets and aliases are unchanged.
+
+The conservative nodal flux is (a²+ab+b²)/6 minus physical viscosity
+times the face jump divided by dx and minimum extra monotone dissipation
+if the physical diffusion is insufficient. SSPRK2 automatically uses
+stable substeps and preserves requested output times. Scalar constant
+Dirichlet endpoints must agree with the initial condition; unsupported
+boundary types are refused. The native ledger accounts for interior
+nodal control volumes, boundary-adjacent numerical dual faces (not exact
+continuous wall flux), physical/numerical energy dissipation, and the
+positive, explicitly calculated Runge-Kutta energy defect. Independent
+generalized Cole-Hopf heat-kernel quadrature provides the continuum field
+reference, with a second quadrature level. Space refinement uses fixed
+maximum timestep, while time refinement uses a finer discrete solution
+on the same grid; the latter is not a continuum convergence proof.
+
+The LPM grouping mechanism holds out joint initial-condition amplitude,
+second sine coefficient and viscosity combinations, not entire disjoint
+marginal ranges or physical CAD geometries. Input is the known initial
+condition graph; query (x,t,0) embeds mathematical coordinates only.
+Every native substep is archived. Locked gates check fixed endpoints,
+initial field, maximum bound, odd symmetry, integrated mass symmetry and
+monotone sampled energy. No full learned continuous PDE residual is
+implied.
+
+```bash
+python -m examples.industrial_lpm.run --case burgers_fixed_wall_conservative --profile smoke --out outputs/burgers --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.burgers_fixed_wall import run_convergence; run_convergence('outputs/burgers-study')"
+```

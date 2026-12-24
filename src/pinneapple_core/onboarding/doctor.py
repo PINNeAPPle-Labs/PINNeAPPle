@@ -24,7 +24,9 @@ not checked: a check that cannot run says so.
 """
 from __future__ import annotations
 
+import importlib.metadata
 import importlib.util
+import json
 import os
 import platform
 import shutil
@@ -198,14 +200,29 @@ def _check_python() -> Check:
     )
 
 
+def _install_note() -> str:
+    """How pinneapple is installed, read from its distribution metadata rather than its path."""
+    try:
+        dist = importlib.metadata.distribution("pinneapple")
+    except importlib.metadata.PackageNotFoundError:
+        return " (source tree, not installed: PYTHONPATH=src)"
+    # PEP 610: pip records an editable install in direct_url.json, absent for one from an index.
+    direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
+    return " (editable install)" if direct_url.get("dir_info", {}).get("editable") else ""
+
+
 def _check_package() -> Check:
     try:
         import pinneapple
 
+        if getattr(pinneapple, "__file__", None) is None:
+            where = ", ".join(pinneapple.__path__)
+            return Check(
+                "pinneapple", False, f"resolved to a namespace package at {where}, not to pinneapple",
+                fix="remove or rename that directory, or run from another one",
+            )
         version = getattr(pinneapple, "__version__", "unknown")
-        where = os.path.dirname(os.path.abspath(pinneapple.__file__))
-        editable = " (editable install)" if "site-packages" not in where else ""
-        return Check("pinneapple", True, f"v{version}{editable}")
+        return Check("pinneapple", True, f"v{version}{_install_note()}")
     except Exception as e:
         return Check("pinneapple", False, f"import failed: {e}", "pip install pinneapple")
 

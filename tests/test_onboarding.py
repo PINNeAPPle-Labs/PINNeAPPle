@@ -7,14 +7,17 @@ actually type (English and Portuguese), ``doctor`` reports rather than guesses, 
 """
 from __future__ import annotations
 
+import importlib.metadata
 import subprocess
 import sys
+import types
 
 import numpy as np
 import pytest
 
 import pinneapple as pp
 from pinneapple_core.onboarding import catalog, cli, newproject
+from pinneapple_core.onboarding.doctor import _check_package
 from pinneapple_core.onboarding.doctor import profiles as doctor_profiles
 
 # --------------------------------------------------------------------------- card
@@ -199,6 +202,51 @@ def test_doctor_json_round_trips():
     payload = report.as_dict()
     assert payload["profile"] == "start" and isinstance(payload["checks"], list)
     assert all({"name", "ok", "detail", "fix", "required"} <= set(c) for c in payload["checks"])
+
+
+class _Distribution:
+    """Stands in for an installed distribution that carries only ``direct_url.json``."""
+
+    def __init__(self, direct_url: str | None):
+        self._direct_url = direct_url
+
+    def read_text(self, filename: str) -> str | None:
+        assert filename == "direct_url.json"
+        return self._direct_url
+
+
+@pytest.mark.parametrize(("direct_url", "note"), [
+    ('{"url": "file:///src", "dir_info": {"editable": true}}', " (editable install)"),
+    ('{"url": "file:///src", "dir_info": {}}', ""),
+    (None, ""),
+])
+def test_doctor_reads_the_install_kind_from_the_distribution(monkeypatch, direct_url, note):
+    monkeypatch.setattr("importlib.metadata.distribution", lambda name: _Distribution(direct_url))
+    check = _check_package()
+    assert check.ok
+    assert check.detail == f"v{pp.__version__}{note}"
+
+
+def test_doctor_does_not_call_a_source_tree_an_install(monkeypatch):
+    def not_installed(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr("importlib.metadata.distribution", not_installed)
+    check = _check_package()
+    assert check.ok
+    assert check.detail == f"v{pp.__version__} (source tree, not installed: PYTHONPATH=src)"
+
+
+def test_doctor_names_a_directory_that_shadows_the_package(monkeypatch, tmp_path):
+    shadow = types.ModuleType("pinneapple")
+    shadow.__file__ = None
+    shadow.__path__ = [str(tmp_path)]
+    monkeypatch.setitem(sys.modules, "pinneapple", shadow)
+    check = _check_package()
+    assert check.ok is False
+    assert "namespace package" in check.detail
+    assert str(tmp_path) in check.detail
+    assert check.fix
 
 
 def test_doctor_rejects_an_unknown_profile():

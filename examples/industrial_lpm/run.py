@@ -32,6 +32,7 @@ CASES = {
     "sheet_punch_springback": ("sheet_springback", "attention", "Native civilian clamped sheet curved punch forming and free springback."),
     "refractory_recession_life": ("refractory_life", "attention", "Actual receding radial FV; fixed initial query coordinate and global uniform recession."),
     "binary_phase_heat_treatment": ("phase_heat_treatment", "attention", "Binary Gibbs convex hull and solid-state kinetic half-slab thermal reference."),
+    "steel_casting_graded": ("graded_casting", "attention", "Actual graded 3-D billet enthalpy FV; spatially varying films and raw face heat replay."),
     "steel_continuous_casting": ("continuous_casting", "attention", "Actual 3-D billet enthalpy FV, phase-change and zoned cooling."),
     "metal_rolling_bite": ("rolling_bite", "attention", "Civil localized curved roll indentation; sequential native thermal/mechanical FEA, not continuous rolling."),
     "exchanger_cht": ("thermal", "attention", "Multi-region temperature on irregular finite-volume queries."),
@@ -879,9 +880,9 @@ def verify_saved_run(out, *, prediction_reports=None):
                         "Native-only sensible heat and integrated film flux; not surrogate PDE closure.").to_dict(),
                     SurrogateGateResult("native_reference.contact_force_balance",force<=.03,force,.03,
                         "Native-only tool and symmetry support force balance.").to_dict()])
-        if case_name == "steel_continuous_casting":
+        if case_name in {"steel_continuous_casting", "steel_casting_graded"}:
             prefix = (__package__+".") if __package__ else ""
-            casting = importlib.import_module(prefix+"continuous_casting")
+            casting = importlib.import_module(prefix+("graded_casting" if case_name == "steel_casting_graded" else "continuous_casting"))
             config = casting.config_for(record["geometry"],record["operating"])
             # Constitutive consistency of raw output, without normalisation/clipping.
             tj,fj = names.index("temperature_k"),names.index("liquid_fraction")

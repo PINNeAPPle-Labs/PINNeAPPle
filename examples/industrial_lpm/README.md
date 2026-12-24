@@ -1229,3 +1229,33 @@ liquid metallurgy, compressibility and industrial operating recommendations.
 
     python -m examples.industrial_lpm.run --case metal_rolling_bite_refined --profile research --plan
     python -m examples.industrial_lpm.run --case metal_rolling_bite_refined --profile smoke --out results/paired_roll
+
+### Refined graded 3-D continuous casting
+
+`steel_casting_graded` preserves the prior uniform `steel_continuous_casting`
+case and resolves 16×16×40=10,240 true nonuniform hexahedra (8× prior cell
+count). Conservative variable-cell enthalpy FV uses centroid-distance
+conductive fluxes, donor-cell plug advection and a local positivity bound.
+Wall-normal spacing is graded toward each surface; transverse parabolic and
+within-zone axial linear film variations are exactly averaged per segment
+before half-cell resistance. A straight rectangular solidification geometry
+is retained to avoid inconsistent prescribed plug flow in a tapered section.
+No curved strand, spray CFD, conjugate mould cooling, turbulence, shell
+deformation or grade/plant calibration is claimed. Native archives retain
+all step face temperatures and outlet enthalpies and reconstruct independent
+zone energy and phase law. Mesh and raw fields are real, not a cosmetic CAD.
+
+```bash
+python -m examples.industrial_lpm.graded_casting_convergence --out casting_resolution
+python -m examples.industrial_lpm.run --case steel_casting_graded --profile smoke \
+  --out graded_model --geometries 16 --conditions 1 --epochs 80 --width 32 \
+  --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+The numerical study uses 8×8×20, 16×16×40, 24×24×60 at a common dt cap
+0.1 s and 16×16×40 at .4/.2/.1 s (actual CFL enforced). Solidus depth from
+centerline interpolation at 20%, 60%, and outlet is a numerical indicator,
+not a load-bearing shell thickness. Time/space resolution, conservation and
+equilibrium phase testing are not physical plant validation. Research/large
+budget plans: 192×6 and 768×8 geometries × conditions, with distinct geometries
+held out; no performance claim without actual training and locked tests.

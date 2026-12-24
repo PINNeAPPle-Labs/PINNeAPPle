@@ -23,6 +23,7 @@ CASE_BUDGETS = {
     "sheet_punch_springback": (128, 5, "CalculiX", "Native clamped sheet finite-strain punch loading, release clearance, force/moment and plastic strain; independent material/mesh verification required"),
     "refractory_recession_life": (128, 6, "PINNeAPPle radial moving FV", "Conservative conduction, material-loss enthalpy, native recession and censoring closure; independent geometry/time refinement and measured degradation parameters required"),
     "binary_phase_heat_treatment": (128, 5, "PINNeAPPle thermal FV + binary Gibbs", "Exact binary Gibbs convex hull, solute/sensible energy closure and temperature/fraction bounds; independent material data, transformation kinetics and resolution convergence required"),
+    "steel_casting_graded": (192, 6, "PINNeAPPle graded 3-D enthalpy FV", "Independent variable-volume storage, face-by-face cooling and advective flux closure, equilibrium phase. Mesh/time convergence and measured material/cooling data."),
     "steel_continuous_casting": (160, 6, "PINNeAPPle 3-D FV", "Enthalpy/latent heat and independently reconstructed zoned boundary-energy closure; phase-temperature bounds, axial/transverse and time refinement; measured steel-grade/cooling data needed"),
     "metal_rolling_bite": (128, 5, "CalculiX", "Sequential transient film cooling and finite-strain contact; energy/force checks, mesh/time refinement, independently calibrated steel data; not continuous rolling"),
     "exchanger_cht": (128, 5, "OpenFOAM", "CHT temperature and regional energy balance; mesh/time-step sensitivity"),

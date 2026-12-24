@@ -1952,3 +1952,15 @@ failures and the independent Ampere-wire P1 analytical limit.
 ```bash
 python -m examples.industrial_lpm.run --case civil_ipm_period_loss --profile research --out /path/to/ipm
 ```
+
+### Fixed civil stationary S809 low-Re numerical laboratory (separate preset refinement)
+
+The optional `civil_stationary_s809_low_re` case does **not** replace the Re4e6 rating or generic CST API. Fixed public civilian wind-energy S809 section, numerical coordinates from D. M. Somers, NREL/SR-440-6918 (1997), [Table 2](https://digital.library.unt.edu/ark:/67531/metadc681921/m1/20/). Only specimen scale and finite circular chamber size vary; no shape, angle or flight optimization. Actual steady low-Re viscous-liquid FEM P2/P1 with prescribed uniform outer boundary and stationary no-slip specimen, pressure gauge and independently reassembled weak momentum/continuity/energy. Separate exact circular Couette creeping-flow reference, wall-normal grid grading sensitivity. The archived full solution and LPM refer to Re .2–5 only; no matched wind tunnel experimental validation, high-Re turbulence or airfoil performance claim.
+
+The optical/public Delft report [test conditions, p.7](https://digital.library.unt.edu/ark:/67531/metadc681921/m2/1/high_res_d/437668.pdf#page=12) covers Re1–3 million and smooth/free or fixed-transition cases. `prepare_stationary_rans` prepares exactly one fixed Re1e6 S809 case using the existing OpenFOAM/gmsh adapter if available, does not run it, and fails closed if unavailable. Fully turbulent SST wall functions do not match free/forced transition details; no RANS validation or numeric experimental comparison is made here.
+
+```bash
+python -m pip install 'pinneapple[duct]'
+python -m examples.industrial_lpm.run --case civil_stationary_s809_low_re --out outputs/s809-lab --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.stationary_wind_section_lab import run_convergence; run_convergence('outputs/s809-study')"
+```

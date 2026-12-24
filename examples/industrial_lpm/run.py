@@ -24,6 +24,7 @@ CASES = {
     "civil_ipm_period_loss": ("civil_ipm_period_loss", "attention", "Native full electrical-period civil road EV V-IPM nonlinear moving-band FEM with active copper and fundamental iron loss."),
     "civil_finite_eddy_coupon": ("finite_eddy_coupon", "attention", "Axisymmetric finite civil round coupon with annular current source and paired intact/air reference; actual complex harmonic field."),
     "civil_resolved_pcb_junction": ("resolved_pcb_package", "attention", "Explicit package dice, attach, solder and four-layer PCB conduction, interface resistance and prescribed ambient films."),
+    "civil_stationary_s809_low_re": ("stationary_wind_section_lab", "attention", "Fixed stationary civil wind-energy S809 low-Re numerical laboratory flow."),
     "civil_spm_servo_magnetic": ("servo_magnetic_refined", "attention", "Native refined nonlinear magnetostatic civil industrial servo cross-section."),
     "steel_footbridge_frame": ("footbridge_frame", "attention", "Native 3D elastic twin-girder civil footbridge frame and modes."),
     "plate_fin_heatsink_conjugate": ("plate_fin_conjugate", "attention", "Native 3D conjugate plate-fin thermal field and rectangular duct flow."),
@@ -943,6 +944,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_stationary_s809_low_re":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"stationary_wind_section_lab")
+            a,b,c=[names.index(k) for k in ("velocity_x_m_s","velocity_y_m_s","speed_m_s")]
+            identity=float(np.max(abs(np.hypot(predicted[:,a],predicted[:,b])-predicted[:,c])))
+            results.append(SurrogateGateResult("stationary_s809.speed_identity",identity<=0.001,identity,0.001,
+                "Speed magnitude agrees with velocity vector norm within 0.001 m/s.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.stationary_s809_ledger",None,
+                    detail="Missing hash-verified native mixed FEM field evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native stationary S809 evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("momentum_relative","weak_divergence","boundary_velocity_error","energy_relative")))
+                results.append(SurrogateGateResult("native_reference.stationary_s809_ledger",residual<=1e-7,residual,1e-7,
+                    "Native low-Re momentum/weak continuity/energy and boundary replay, not high-Re or learned CFD verification.").to_dict())
+                with np.load(native_field_path,allow_pickle=False) as native:
+                    wall=native["wall_query_mask"]
+                wall_speed=float(np.max(np.hypot(predicted[wall,a],predicted[wall,b])))
+                results.append(SurrogateGateResult("stationary_s809.no_slip_wall",wall_speed<=0.001,wall_speed,0.001,
+                    "Stationary specimen velocity should vanish within 0.001 m/s.").to_dict())
         if case_name == "civil_spm_servo_magnetic":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"servo_magnetic_refined")

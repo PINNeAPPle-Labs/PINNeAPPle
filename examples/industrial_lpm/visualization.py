@@ -183,7 +183,7 @@ def _mesh_context(case, root, record):
         segments=np.concatenate((e,np.zeros((*e.shape[:2],1))),axis=-1)
         return segments.tolist(),{"representation":"actual 2-D coupon outline and rasterized impedance interface; physical probe queries, not volumetric field",
             "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
-    if case == "sheet_three_tool_bending":
+    if case in {"sheet_three_tool_bending", "sheet_three_tool_bending_frictionless"}:
         names=("geometry.npz","punch_geometry/geometry.npz","left_support_geometry/geometry.npz","right_support_geometry/geometry.npz","loaded_sheet/geometry.npz","released_sheet/geometry.npz")
         segments=[]
         for name in names:

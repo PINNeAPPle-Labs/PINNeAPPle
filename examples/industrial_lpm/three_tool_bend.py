@@ -13,6 +13,7 @@ from .industrial_geometry import validate_hex
 from .rolling_bite import element_faces, mesh_grid
 
 CASE_NAME = "sheet_three_tool_bending"
+FRICTIONLESS_CASE = "sheet_three_tool_bending_frictionless"
 FIELDS = {
     "uz_loaded_m": "m",
     "uz_residual_m": "m",
@@ -458,7 +459,7 @@ def simulate_native(g, o, folder, resolution=DEFAULT_RESOLUTION, dt=DEFAULT_DT):
 
 def audit_native(path, g, o, query, target):
     with np.load(path, allow_pickle=False) as a:
-        q, t, e = replay(g, o, a)
+        q, t, e = replay(g, {"friction": 0.0, **o}, a)
     if not np.allclose(q, query, atol=1e-8, rtol=1e-6) or not np.allclose(
         t, target, atol=1e-7, rtol=1e-6
     ):
@@ -474,10 +475,11 @@ def audit_native(path, g, o, query, target):
 def make(case_name, native_dir):
     import pinneapple as pp
 
-    if case_name != CASE_NAME:
+    if case_name not in (CASE_NAME, FRICTIONLESS_CASE):
         raise ValueError(case_name)
+    frictionless = case_name == FRICTIONLESS_CASE
     p = pp.lpm.problem(
-        CASE_NAME,
+        case_name,
         dim=3,
         title="Three-tool sheet bending and springback",
         domain="civil metal forming",
@@ -498,13 +500,13 @@ def make(case_name, native_dir):
             "yield_stress_pa": (250e6, 350e6),
             "hardening_modulus_pa": (700e6, 1.5e9),
             "punch_travel_fraction": (0.075, 0.10),
-            "friction": (0.01, 0.08),
+            **({} if frictionless else {"friction": (0.01, 0.08)}),
         },
         tolerance=0.2,
         reference={
             "name": "Native CalculiX three-tool forming",
             "implements": "solver",
-            "provenance": LIMIT,
+            "provenance": LIMIT + (" Separate frictionless limit; mu exactly zero." if frictionless else ""),
             "licence": "Apache-2.0",
         },
     )
@@ -513,7 +515,7 @@ def make(case_name, native_dir):
         p.validate_parameters(spec)
         if not re.fullmatch(r"custom-\d{7}", spec.label):
             raise ValueError("unsafe native label")
-        m, q, t = simulate_native(spec.geometry, spec.operating, Path(native_dir) / spec.label)
+        m, q, t = simulate_native(spec.geometry, {"friction": 0.0, **spec.operating}, Path(native_dir) / spec.label)
         _, _, tools, _ = geometry(spec.geometry)
         return pp.lpm.case(
             spec,

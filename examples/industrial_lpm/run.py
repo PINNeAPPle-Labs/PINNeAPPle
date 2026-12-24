@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "sheet_three_tool_bending_frictionless": ("three_tool_bend", "attention", "Separate frictionless limit, never replacing rejected frictional reference."),
     "sheet_three_tool_bending": ("three_tool_bend", "attention", "Native three-tool finite-width contact bending with friction and independent tool withdrawal."),
     "binary_phase_heat_treatment_refined": ("phase_plate", "attention", "Full 2D latent-coupled binary heat-treatment plate with four film faces."),
     "metal_rolling_bite_refined": ("rolling_refined", "attention", "Full-cross-section paired rounded work-roll local indentation; two-face cooling, optional friction."),
@@ -866,7 +867,7 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.extend([
                     SurrogateGateResult("native_reference.acoustic_source_work",work<=1e-9,work,1e-9,"Independent source-work integration from measured aperture pressure and driving pulse.").to_dict(),
                     SurrogateGateResult("native_reference.acoustic_discrete_energy",energy<=1e-9,energy,1e-9,"Native-only discrete acoustic energy identity and central-shot field replay.").to_dict()])
-        if case_name == "sheet_three_tool_bending":
+        if case_name in {"sheet_three_tool_bending", "sheet_three_tool_bending_frictionless"}:
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
             if not expected or not native_field_path.is_file():

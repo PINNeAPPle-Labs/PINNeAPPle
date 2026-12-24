@@ -1335,3 +1335,9 @@ plastic strain are especially mesh sensitive. No model approval is implied.
 Native geometry and actual loaded and residual sheet surface meshes are exported
 for visualization. The prepared research and large LPM budgets use geometry-group
 held-out validation and locked test sets, independent baseline and VeriPhysics.
+
+The distinct `sheet_three_tool_bending_frictionless` case sets Coulomb friction
+exactly to zero and removes friction from its design variables. It is a separate
+physical limit and dataset, not a retry or replacement of any rejected frictional
+run. Native failures must remain reported; no convergence or learning metric
+from the frictionless case can be transferred to frictional conditions.

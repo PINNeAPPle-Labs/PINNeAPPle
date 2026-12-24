@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -78,6 +78,17 @@ def _mesh_context(case, root, record):
     # Advanced profiled variants archive actual source-matched geometry and
     # oriented exterior faces. Draw real exterior quad edges, not guessed
     # triangulation of cell centres. The sibling OBJ is the extracted surface.
+    if case == "machining_tool_wear":
+        name="geometry.npz"
+        p=_checked(native,name,files[name]["sha256"])
+        with np.load(p,allow_pickle=False) as d:
+            xyz=_xyz(d["vertices_m"])
+            faces=d["surface_quad_faces"]
+        if faces.ndim!=2 or faces.shape[1]!=4 or faces.min()<0 or faces.max()>=len(xyz):
+            raise ValueError("Invalid archived insert envelope")
+        edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
+        return xyz[np.asarray(edges)].tolist(),{"representation":"Insert box envelope, actual 1-D normal-depth thermal queries; not a worn shape or 3-D solution",
+            "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
     if case == "refractory_recession_life":
         name = "geometry.npz"
         p = _checked(native, name, files[name]["sha256"])

@@ -423,7 +423,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 24 registered case families)
+## Planned higher-budget LPM training (all 26 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -864,3 +864,68 @@ mesh, not all layers before activation.
 
     python -m examples.industrial_lpm.run --case metal_layerwise_additive --profile research --plan
     python -m examples.industrial_lpm.run --case metal_layerwise_additive --profile smoke --out results/additive
+
+## Cyclic machining insert thermal/wear and synthetic monitoring
+
+```python
+import pinneapple as pp
+cfg=pp.metallurgy.MachiningWearConfig()
+r=pp.metallurgy.solve_machining_wear(cfg)
+observations=pp.metallurgy.synthetic_observations(r,seed=2027)
+available_now=pp.metallurgy.causal_prefix(observations,end_s=100.)
+print(r.diagnostics())
+```
+
+Extends the earlier sliding-bar wear/ranking experiment with a cutting/idle
+duty-cycle reference. A fixed homogeneous normal-depth finite-volume insert
+is coupled to a lumped heat-capacity holder. Face, side and holder films
+remove heat. A prescribed cutting force increases with equivalent wear;
+force times relative speed is cutting power and a declared fraction enters
+the insert, while other energy destinations remain outside the thermal
+domain. Backward Euler conserves insert-plus-holder energy. New surface
+temperature and pre-step load determine temperature-activated Archard-
+equivalent wear. Cut/idle transitions are exact, with zero power/wear in
+idle. A chosen threshold records crossing or right-censoring at the actual
+horizon. Fixed-geometry validity is checked rather than clipping wear.
+This is illustrative, not calibrated machining, coating, chip/contact
+mechanics, flank geometry evolution, chatter, fracture, service life or
+recommended machine settings. Literature context: [2D FEM estimate of tool
+wear in turning operation (2005)](https://doi.org/10.1016/j.wear.2004.11.004);
+that experimental/model-calibrated approach is not reproduced here.
+
+Actual seeded synthetic observations are embedded insert and holder temperature,
+force and power with explicit missing masks. Force/power refer to the previously
+completed interval; observations are available at its end timestamp.
+A masked zero is a sentinel, not a reading. A causal prefix includes only
+available observations, never future observations, wear labels or threshold
+outcomes. The forward LPM consumes geometry and planned conditions, **not**
+sensor records, so does not claim a trained sensor diagnostic. Operating
+speed/duty regime labels are archived. Geometry groups are held out by the
+existing runner; separate unseen operational regimes/material/actual machine
+validation is still required.
+
+```sh
+python -m examples.industrial_lpm.run --case machining_tool_wear --profile research --plan
+python -m examples.industrial_lpm.run --case machining_tool_wear --profile research --device cuda --out /fresh/tool --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/tool
+```
+
+Research (768 native designs) and large (4096 designs) profiles are proposed,
+not trained. The query points are actual 1-D native depth cell centres in the
+box envelope, not a 3-D field nor a worn geometry. The forward target
+contains final and peak insert temperature, equivalent uniform wear depth
+and lumped holder temperature repeated at queries. Raw cut/idle history,
+temperatures, heat/power, wear, event or censoring and separate noisy masked
+sensor arrays are archived. Independent native audit reconstructs the actual
+cell balances, force, power partition, temperature-dependent wear recurrence,
+threshold/censor outcome, target mapping and sensor random noise/missingness
+from hashed evidence. Raw output gates assess uniformity, peak/final thermal
+bounds and horizon threshold status; no actual predictive service-life or
+surrogate PDE verification implied.
+
+Default measured illustrative numerical run: 260 s, 1040 steps, 10 cycles,
+160 s cutting, 69.47 kJ modeled mechanical cutting energy, 12.51 kJ tool
+heat, peak surface 725.66 K, 54.56 micrometers equivalent wear, model
+threshold of 50 micrometers reached around 243.40 s; normalized heat
+balance below 8.5e-14. No measurement, industrial safety or operating
+recommendations are inferred.

@@ -1013,3 +1013,10 @@ independent native balance is separate from surrogate PDE consistency.
 The research (768 cases) and large (4096 cases) forward training budgets
 are proposed only. The inverse workflow itself uses no surrogate or
 learned shortcut.
+
+## Binary compositional displacement and thermal transport (experimental)
+
+`binary_compositional_displacement` runs actual conservative 1-D component transport of an illustrative binary CO2/pseudo-oil system, exact bounded Rachford–Rice flash (pressure/temperature-dependent K values), phase mobility-weighted upwind flux, imposed total molar rate with iterated Darcy pressure and fixed outlet pressure, plus one-way sensible heat advection/rock exchange. Each slab stores CO2 and pseudo-oil mass and a sensible thermal ledger. Equal constant phase molar volume is a simplifying model assumption; vapor mole fraction is only a model volume fraction, not a calibrated gas saturation. Absent-phase compositions are virtual normalized incipient values. No actual EOS, miscibility or dissolution/storage, phase enthalpy, water, gravity, dispersion, capillarity, trapping, real EOR/reserves or field validation; this is **not OPM**. Native 3-D slab envelope depicts one-dimensional transverse-averaged locations. Independent source/phase/transport/thermal verification checks saved raw histories; surrogate raw phase and flash relation gates do not certify component PDE conservation. Public API: `pp.oilfield.CompositionalConfig`, `pp.oilfield.binary_flash`, `pp.oilfield.solve_compositional(config)`.
+
+    python -m examples.industrial_lpm.run --case binary_compositional_displacement --profile research --plan
+    python -m examples.industrial_lpm.run --case binary_compositional_displacement --profile smoke --out results/compositional

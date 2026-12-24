@@ -5,6 +5,12 @@ The monitoring model itself is not a multiphase simulator. Explicit OPM Flow
 bridges run an installed external reservoir solver with separate contracts.
 """
 
+from .compositional_displacement import (
+    CompositionalConfig,
+    CompositionalResult,
+    binary_flash,
+    solve_compositional,
+)
 from .health import HealthAssessment, assess_esp, compare_intervention, mitigate_esp
 from .history_match import (
     HistoryMatchConfig,
@@ -38,6 +44,10 @@ from .opm_cases import (
 )
 
 __all__ = [
+    "CompositionalConfig",
+    "CompositionalResult",
+    "binary_flash",
+    "solve_compositional",
     "HistoryMatchConfig",
     "HistoryMatchResult",
     "HistoryObservations",

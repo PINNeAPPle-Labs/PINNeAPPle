@@ -296,7 +296,7 @@ def audit_config(path, c, query, target):
             raise ValueError("native cumulative ledger mismatch")
     threshold = c.interface_m - c.threshold_remaining_fraction * c.working_thickness_m
     observed = (rad >= threshold).any(axis=0)
-    event = np.full(nz, c.duration_s)
+    event = np.full(nz, c.duration_s, dtype=float)
     for iz in np.flatnonzero(observed):
         ix = np.flatnonzero(rad[:, iz] >= threshold)[0]
         event[iz] = t[ix - 1] + (threshold - rad[ix - 1, iz]) * dt[ix - 1] / (

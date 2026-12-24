@@ -175,7 +175,7 @@ def solve_refractory_rz(config=None):
     axcum = [np.zeros(nz)]
     threshold = c.interface_m - c.threshold_remaining_fraction * c.working_thickness_m
     observed = np.zeros(nz, dtype=bool)
-    observed_time = np.full(nz, c.duration_s)
+    observed_time = np.full(nz, c.duration_s, dtype=float)
     profile = exposure(c)
     low = min(c.initial_temperature_k, c.cold_bulk_k, c.hot_mean_k - c.hot_amplitude_k)
     high = max(c.initial_temperature_k, c.hot_mean_k + c.hot_amplitude_k + c.slag_extra_k)

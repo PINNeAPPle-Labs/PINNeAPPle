@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "civil_resolved_pcb_junction": (192, 6, "PINNeAPPle resolved PCB package 3D anisotropic conduction FV", "Explicit die/attach/solder/leadframe/board and via geometry, dimensional conductance- and heat-flow ledger, analytical layered resistance and mesh sensitivity; no measured calibration or cabinet CFD."),
     "civil_solid_bolted_joint": (192, 6, "Native CalculiX 3D solid pretension and face contact", "Native interface and seat force balance, shear Coulomb bound, actual pre-tension, stress resultant and geometric mesh convergence; no thread, bearing, tool tightening or joint qualification."),
     "civil_curved_particle_bend": (192, 6, "PINNeAPPle developed curved Stokes P1 plus dilute parcels", "Independent pressure-work, mass and particle first-event ledgers, straight Poiseuille limit, mesh/particle/time sensitivity; no turbulence, calibrated erosion or service qualification."),
     "plate_fin_heatsink_conjugate": (192, 6, "PINNeAPPle 3D solid-air conjugate thermal FV", "Independent heat, resolved duct momentum and volume flux, exact rectangular pressure loss and constant-h fin limit; separate spatial mesh sensitivities, no component qualification."),

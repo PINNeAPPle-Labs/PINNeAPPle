@@ -21,6 +21,7 @@ import numpy as np
 CASES = {
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
+    "civil_resolved_pcb_junction": ("resolved_pcb_package", "attention", "Explicit package dice, attach, solder and four-layer PCB conduction, interface resistance and prescribed ambient films."),
     "plate_fin_heatsink_conjugate": ("plate_fin_conjugate", "attention", "Native 3D conjugate plate-fin thermal field and rectangular duct flow."),
     "civil_water_distribution_eps": ("water_district_eps", "attention", "Native civil pressure-driven looped water district with dual supply and tank storage."),
     "steam_pipe_insulation_multilayer": ("steam_insulation_rz", "attention", "Native transient multilayer radial-axial solid FV finite steam insulation."),
@@ -840,6 +841,39 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(diag[k] for k in ("flow_relative","pressure_work_relative","weak_relative","parcel_mass_relative","wall_mass_relative","impact_power_relative","wall_event_relative","outlet_event_rad")))
                 results.append(SurrogateGateResult("native_reference.bend_ledger",residual<=1e-6,residual,1e-6,
                     "Native Stokes and first-contact ledger, not learned momentum validation.").to_dict())
+        if case_name == "civil_resolved_pcb_junction":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"resolved_pcb_package")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ti,ri=[names.index(k) for k in ("temperature_k","temperature_rise_k")]
+            fidx=[names.index("heat_flux_"+axis+"_w_m2") for axis in "xyz"]
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted[:,ti],predicted[:,fidx])
+            mismatch=float(np.max(abs(predicted[:,ti]-cfg.ambient_k-predicted[:,ri])))
+            violation=float(max(0.,cfg.ambient_k-predicted[:,ti].min()))
+            results.extend([
+                SurrogateGateResult("pcb.temperature_rise_identity",mismatch<=.5,mismatch,.5,
+                    "Raw locked temperature-rise identity.").to_dict(),
+                SurrogateGateResult("pcb.passive_temperature_bound",violation<=.1,violation,.1,
+                    "Positive heat source and prescribed cooler ambient; no certification.").to_dict(),
+                SurrogateGateResult("pcb.predicted_boundary_energy",diag["energy_relative"]<=.05,diag["energy_relative"],.05,
+                    "Independent film/conduction boundary power replay from predicted cell temperatures.").to_dict(),
+                SurrogateGateResult("pcb.predicted_local_balance",diag["local_residual_normalized"]<=.05,diag["local_residual_normalized"],.05,
+                    "Independent conservative cell power residual, normalized by total source.").to_dict(),
+                SurrogateGateResult("pcb.predicted_flux_consistency",diag["flux_consistency_relative"]<=.15,diag["flux_consistency_relative"],.15,
+                    "Native face operator replay vs predicted flux vector; no clipping.").to_dict()])
+            native_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.pcb_energy",None,detail="Missing hash-verified native PCB ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_path))!=expected:
+                    raise ValueError(f"Native PCB evidence hash mismatch: {label}")
+                dpcb=mod.audit_native(native_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
+                results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
+                    "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
         if case_name == "plate_fin_heatsink_conjugate":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"plate_fin_conjugate")

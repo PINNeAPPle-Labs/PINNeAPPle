@@ -1808,3 +1808,42 @@ The optional `plate_fin_heatsink_conjugate` case preserves existing thermal opti
 python -m examples.industrial_lpm.run --case plate_fin_heatsink_conjugate --out outputs/conjugate-fin --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.plate_fin_conjugate import run_convergence; run_convergence('outputs/fin-study')"
 ```
+
+### Resolved civilian power PCB and package junctions
+
+`civil_resolved_pcb_junction` is a distinct native thermal reference for
+`power_pcb_junction`. Unlike the existing calibrated two-resistance package
+models, it explicitly resolves two idealized silicon dice, die attach,
+leadframe, solder and mold with a four-layer board stack-up (copper top pads,
+two full inner copper planes and bottom copper plane, anisotropic FR4) and
+square filled-via equivalents of equal circular cross-sectional area.
+All block and via boundaries coincide with the orthogonal FV mesh.
+The package materials are generic illustrative coefficients, not a vendor
+package drawing or measured qualification. Surface convection is prescribed
+Robin heat transfer, not resolved airflow; no radiation or electric circuit
+solution. The legacy `PowerPCB` and `power_board` reason case are unchanged;
+`PowerPCB.refined_reference()` is the separate native entry point.
+
+The signed internal power is computed once per shared face from the two
+half-cell conduction resistances and explicit material-interface areal
+resistance. Every exposed face uses its half-cell resistance plus film
+resistance. Independent local and overall energy balance, material volumes,
+source placement and analytical one-dimensional series resistance
+are checked. The apparent junction rise per own input power is reported
+with two simultaneous sources; it is not an isolated Rja or certified
+maximum junction temperature. All actual cell coordinates are initial
+geometry; there is no field-derived geometry or data leakage. Each output
+heat-flux vector is a signed arithmetic average of the two oriented
+face fluxes per axis, not a local fitted gradient.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_resolved_pcb_junction --profile research --out /path/to/pcb
+```
+
+The locked model temperature field is independently replayed through the
+face conductance/Robin operator for overall and local power balance and
+consistency of its predicted heat-flux vector. The study
+`examples.industrial_lpm.resolved_pcb_package_convergence.study(folder)`
+records three genuine spatial refinement levels in all three axes and
+independent layered resistance. Failed numerical and surrogate gates are
+retained without postprocessing; no field validation or industrial approval.

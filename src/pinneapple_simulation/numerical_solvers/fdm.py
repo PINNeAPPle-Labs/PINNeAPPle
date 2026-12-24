@@ -1240,6 +1240,8 @@ class FDMSolver(SolverBase):
         dx = _spacing(x0, x1, self.nx)
         u0 = _initial_values(conditions, coords, c0, x, t0, ctx)
         if u0 is None:                     # no initial condition in the problem: the historical default
+            if any(getattr(c, "kind", None) == "initial" for c in conditions or ()):
+                raise NotImplementedError("Declared Burgers initial condition could not be evaluated")
             u0 = -np.sin(np.pi * (x - x0) / (x1 - x0))
         # Preserve the historical output grid; the conservative implementation also
         # enforces an internal SSPRK2 stability bound. Burgers keeps
@@ -1250,6 +1252,8 @@ class FDMSolver(SolverBase):
         dt_max = 0.5 / (2.0 * max(nu, 0.0) / dx ** 2 + umax / dx + 1e-300)
         nt = max(1, int(np.ceil((t1 - t0) / dt_max)))
         dt = (t1 - t0) / nt
+        from .burgers_conservative import fixed_endpoint_initial
+        u0 = fixed_endpoint_initial(u0, conditions, coords, x, np.linspace(t0, t1, nt + 1), ctx)
         traj  = _ftcs_burgers_1d(u0, nu, dx, dt, nt)
         t_arr = np.linspace(t0, t1, nt + 1, dtype=np.float32)
         return SolverOutput(

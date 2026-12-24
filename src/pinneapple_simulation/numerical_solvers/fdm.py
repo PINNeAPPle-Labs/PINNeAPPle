@@ -685,6 +685,8 @@ def _ftcs_burgers_1d(
     """Compatibility name: conservative entropy-flux SSPRK2 with fixed endpoints."""
     from .burgers_conservative import conservative_trajectory
 
+    if nt == 0:
+        return np.asarray(u0, dtype=float)[:, None]
     times = np.arange(nt + 1, dtype=float) * dt
     traj, _ = conservative_trajectory(u0, nu, dx, times)
     return traj
@@ -1236,6 +1238,8 @@ class FDMSolver(SolverBase):
         t0, t1 = domain.get("t", (0.0, 1.0))
 
         nu = float(params.get("nu", params.get("viscosity", 0.01)))
+        if not np.isfinite(nu) or nu < 0 or not t1 > t0:
+            raise NotImplementedError("Invalid Burgers viscosity or time domain")
         x  = _linspace(x0, x1, self.nx)
         dx = _spacing(x0, x1, self.nx)
         u0 = _initial_values(conditions, coords, c0, x, t0, ctx)
@@ -1251,6 +1255,8 @@ class FDMSolver(SolverBase):
         umax = float(np.max(np.abs(u0))) if u0.size else 0.0
         dt_max = 0.5 / (2.0 * max(nu, 0.0) / dx ** 2 + umax / dx + 1e-300)
         nt = max(1, int(np.ceil((t1 - t0) / dt_max)))
+        if nt > 1_000_000:
+            raise NotImplementedError("Burgers time-grid budget exceeded")
         dt = (t1 - t0) / nt
         from .burgers_conservative import fixed_endpoint_initial
         u0 = fixed_endpoint_initial(u0, conditions, coords, x, np.linspace(t0, t1, nt + 1), ctx)

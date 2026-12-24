@@ -49,6 +49,7 @@ sign/range check does not independently verify a surrogate.
 | Case ID | Native calculation and training target | Recommended LPM | What is *not* trained/claimed |
 |---|---|---|---|
 | `exchanger_cht` | OpenFOAM `chtMultiRegionFoam` in a parameterized concentric-tube demonstrator; temperature at actual hot/cold fluid and separating solid cell centres | Attention geometry-conditioned point operator | No full commercial exchanger geometry, boiling/fouling, or industrial validation. Field output is temperature only; velocity/pressure don't exist on solid cells. |
+| `refractory_recession_life` | PINNeAPPle radial moving finite volumes with conservative material/enthalpy loss; mapped temperature and global recession | Attention | Axisymmetric uniform wear, illustrative kinetics and cycles; no service-life, local hot spot or safety prediction. |
 | `steel_continuous_casting` | PINNeAPPle 3-D conservative transient enthalpy FV; temperature and liquid fraction on native hexahedra | Attention | Straight filled billet, plug advection and three film cooling zones; no coupled fluid flow or plant calibration. |
 | `iron_reduction_shaft` | PINNeAPPle axial FV, solid-bound oxygen and H₂/H₂O/CO/CO₂/N₂ species plus separate gas/solid temperatures; cylindrical envelope only | Attention | Lumped transient DRI/BF shaft slice; no full BF, chemistry equilibrium, process calibration or 3-D fields. |
 | `furnace_wall` | DOLFINx transient refractory slab heat conduction; temperature on native 3-D FEM nodes at explicit duration, geometry and boundary/material inputs | Attention | No reacting furnace shaft, burden motion, chemistry, cooling pipes, or measured lining properties. |
@@ -422,7 +423,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 20 registered case families)
+## Planned higher-budget LPM training (all 22 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -436,6 +437,7 @@ solver or trained-model quality claims**.
 | `furnace_lining` | 192 × 6 | 1,152 |
 | `iron_reduction_shaft` | 128 × 5 | 640 |
 | `steel_continuous_casting` | 160 × 6 | 960 |
+| `refractory_recession_life` | 128 × 6 | 768 |
 | `drill_tool_joint` | 192 × 5 | 960 |
 | `oil_reservoir_corner_point` | 256 × 6 | 1,536 |
 | `civil_stiffened_hull_panel` | 192 × 5 | 960 |
@@ -677,3 +679,82 @@ latent-heat coupling or kinetics/material calibration.
     python -m examples.industrial_lpm.run --case binary_phase_heat_treatment --profile research --plan
     python -m examples.industrial_lpm.run --case binary_phase_heat_treatment --profile smoke --out results/phase_heat
 
+
+## Receding refractory lining: coupled heat transport and material loss
+
+```python
+import pinneapple as pp
+
+cfg = pp.metallurgy.RefractoryConfig()
+result = pp.metallurgy.solve_refractory_life(cfg)
+print(result.diagnostics())
+print(result.temperature_k.shape, result.remaining_thickness_m[-1])
+```
+
+This is a civil steel-industry straight annular lining segment, not a full
+ladle or blast furnace. Unlike the earlier synthetic hotspot/growth-law
+wear twin (`examples/use_cases/refractory_wear_twin`) or fixed refractory
+conduction reference (`furnace_lining`), the new reference changes the
+actual inner radius of a two-layer radial finite-volume domain. It couples
+a cyclic prescribed bulk bath to the working lining via a film resistance,
+and a cold ambient to the fixed backing via another film. Conductances
+use cylindrical logarithmic half-cell resistances. A constant-property
+temperature-dependent Arrhenius corrosion velocity and a separately
+parameterized abrasion velocity are summed at the hot face. Rate
+parameters, temperature, cycle, thickness, conductivity, volumetric
+heat capacity and density are explicit SI inputs. They are illustrative,
+not determined from plant measurements or slag/dissolution chemistry.
+
+At each step, the conductive fluxes update the old mesh, the inner
+working surface recedes, and an exact annular volume-overlap average
+conservatively maps the retained sensible energy onto the new working
+cells. The removed working material carries the actual post-thermal-step
+sensible energy from the swept hot cell. Energy conservation is audited
+against hot/cold film fluxes and this removed sensible energy. The
+backing is not eroded; the reference fails closed before working-layer
+depletion rather than extrapolating a breached structure. A chosen
+remaining-thickness fraction records the first crossing time, or records
+right-censoring at the actual report horizon. Threshold and censoring
+refer to this model/scenario only. The model does not compute a safe
+service interval or recommend maintenance. Cyclic temperature variation
+is reported as a path-variation diagnostic, not a calibrated thermal
+spalling, fracture or fatigue law. No axial/circumferential nonuniform
+wear, refractory microstructure, slag shear, penetration or thermo-
+mechanical shell integrity is modelled. Relevant primary literature:
+[A pragmatical physics-based model for predicting ladle lifetime (2024)](https://www.scielo.org.za/scielo.php?pid=S2225-62532024000300004&script=sci_arttext).
+Unlike that study, there is no calibrated dissolution model or CFD-derived
+shear here.
+
+```sh
+python -m examples.industrial_lpm.run --case refractory_recession_life --profile research --plan
+python -m examples.industrial_lpm.run --case refractory_recession_life --profile research --device cuda --out /fresh/refractory --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/refractory
+```
+
+The 768-case research and 4,096-case large profiles are proposed training
+budgets, not yet trained. The LPM receives an **initial** annular cylinder
+envelope and fixed initial radial cell-centre queries. Final temperature
+is a layer-index mapped native field, with actual final radial positions
+archived separately; not pointwise temperature at original radii.
+Uniform radial recession is a case-level scalar repeated at the radial
+queries. No worn geometry or final radius enters the predictor inputs.
+Both initial and final faceted envelopes export actual geometric context
+but do not claim a full 3-D solver. The renderer displays mapped native and
+predicted values in the initial reference frame. Native raw step history
+includes actual boundary powers, surface temperature, two wear rates,
+removed volume/temperature/enthalpy, cumulative energy and threshold
+event or censor time. The independent audit checks all pre/post
+temperatures, wall films, recession recurrence, volume overlap remap,
+raw target mapping, material removal and censoring against hashed histories.
+Locked VeriPhysics checks also test raw output recession bounds, spatial
+uniformity, report-horizon threshold status and thermal field envelope.
+No surrogate event-time prediction or PDE verification is implied.
+
+A measured default six-hour numerical run (2,160 steps, 12 working and
+6 backing control volumes) gives approximately 18.901 mm uniform recession,
+121.099 mm of retained working layer, ~0.17926 m³ removed volume for
+the stated 1 m-height segment and ~616.46 MJ of removed sensible energy
+relative to the 0 K datum. The illustrative 119 mm threshold is not
+reached; the result is right-censored at 21,600 s. Relative numerical
+energy closure is below 1.1e-15. These are model outputs, not measured
+industrial wear, plant service life or safety claims.

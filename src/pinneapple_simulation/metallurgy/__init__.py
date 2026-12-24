@@ -8,8 +8,12 @@ from .phase_heat_treatment import (
     solve_heat_treatment,
 )
 from .reduction_shaft import ShaftConfig, ShaftResult, solve_reduction_shaft
+from .refractory_life import RefractoryConfig, RefractoryResult, solve_refractory_life
 
 __all__ = [
+    "RefractoryConfig",
+    "RefractoryResult",
+    "solve_refractory_life",
     "BinaryGibbs",
     "HeatTreatmentConfig",
     "HeatTreatmentResult",

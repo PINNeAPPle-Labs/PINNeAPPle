@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "refractory_recession_life": ("refractory_life", "attention", "Actual receding radial FV; fixed initial query coordinate and global uniform recession."),
     "binary_phase_heat_treatment": ("phase_heat_treatment", "attention", "Binary Gibbs convex hull and solid-state kinetic half-slab thermal reference."),
     "steel_continuous_casting": ("continuous_casting", "attention", "Actual 3-D billet enthalpy FV, phase-change and zoned cooling."),
     "metal_rolling_bite": ("rolling_bite", "attention", "Civil localized curved roll indentation; sequential native thermal/mechanical FEA, not continuous rolling."),
@@ -434,6 +435,43 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "refractory_recession_life":
+            prefix = (__package__+".") if __package__ else ""
+            refractory = importlib.import_module(prefix+"refractory_life")
+            cfg = refractory.config_for(record["geometry"],record["operating"])
+            j = names.index("recession_m")
+            got, ref = predicted[:,j],target[:,j]
+            upper = .92*cfg.working_thickness_m
+            violations = max(0.,-float(got.min()),-float(ref.min()),float(got.max())-upper,float(ref.max())-upper)
+            results.append(SurrogateGateResult("recession_m.material_domain",violations==0.,violations,0.,
+                "Raw recession must be nonnegative and leave at least 8% working thickness (reference scope limit, not a safety limit).").to_dict())
+            spread = float(max(np.ptp(got),np.ptp(ref)))
+            results.append(SurrogateGateResult("recession_m.axisymmetric_uniformity",spread<=1e-4,spread,1e-4,
+                "Uniform radial case-level recession is repeated over reference radial cells; no local wear estimate.").to_dict())
+            critical = (1.-cfg.threshold_remaining_fraction)*cfg.working_thickness_m
+            threshold_agreement = bool((np.mean(got)>=critical)==(np.mean(ref)>=critical))
+            results.append(SurrogateGateResult("recession_m.threshold_status_at_horizon",threshold_agreement,
+                detail="Illustrative threshold crossed/not crossed by report horizon only; no surrogate event-time or service-life claim.").to_dict())
+            tj=names.index("temperature_k")
+            cold=min(cfg.cold_bulk_k,cfg.initial_temperature_k,cfg.hot_mean_k-cfg.hot_amplitude_k)
+            hot=max(cfg.initial_temperature_k,cfg.hot_mean_k+cfg.hot_amplitude_k)
+            thermal_deviation=float(max(0.,cold-predicted[:,tj].min(),predicted[:,tj].max()-hot,
+                                         cold-target[:,tj].min(),target[:,tj].max()-hot))
+            results.append(SurrogateGateResult("temperature_k.refractory_envelope",thermal_deviation<=.1,
+                thermal_deviation,.1,"Declared passive thermal reference envelope; not plant safety certification.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.refractory_energy_recession",None,
+                    detail="Missing hash-verified native material/energy and threshold histories").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native refractory evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=refractory.audit_native_ledger(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.refractory_energy_recession",residual<=1e-9,
+                    residual,1e-9,"Independently reconstructed reference thermal, material-removal and censoring history, not surrogate PDE verification.").to_dict())
         if case_name == "binary_phase_heat_treatment":
             ai,bi,axi,bxi=[names.index(v) for v in phase_fraction_names]
             closure=float(max(np.max(abs(predicted[:,ai]+predicted[:,bi]-1)),

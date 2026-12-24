@@ -106,3 +106,13 @@ def test_actual_opm_waterflood(tmp_path):
     np.testing.assert_allclose(result.water_saturation + result.oil_saturation, 1.)
     assert result.water_saturation[-1].max() > cfg.initial_water
     assert len(result.provenance["deck_sha256"]) == 64
+
+
+def test_legacy_restart_accepts_whole_second_floor_but_not_drift(tmp_path):
+    cfg = OpmWaterflood(report_days=(7/3, 14/3, 7.))
+    actual = np.array([201599., 403199., 604799.])
+    data = read_waterflood_restart(_restart(cfg, tmp_path / "floor.UNRST", days=actual / 86400.), cfg)
+    np.testing.assert_allclose(data.time_s, actual, rtol=0., atol=1e-8)
+    with pytest.raises(ValueError, match="quantization bound"):
+        read_waterflood_restart(_restart(cfg, tmp_path / "drift.UNRST",
+                                         days=(actual - 1.) / 86400.), cfg)

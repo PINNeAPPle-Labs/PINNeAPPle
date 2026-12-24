@@ -175,8 +175,10 @@ def _record(stream):
     return data
 
 
-def _restart_keywords(path: Path):
+def _restart_keywords(path: Path, *, gas: bool = False):
     keep = {"SEQNUM", "INTEHEAD", "DOUBHEAD", "PRESSURE", "SWAT"}
+    if gas:
+        keep.add("SGAS")
     with path.open("rb") as stream:
         while (header := _record(stream)) is not None:
             if len(header) != 16:
@@ -202,10 +204,52 @@ def _restart_keywords(path: Path):
             if key in keep:
                 dtype = {"INTE": ">i4", "REAL": ">f4", "DOUB": ">f8"}.get(kind)
                 expected = {"SEQNUM": {"INTE"}, "INTEHEAD": {"INTE"}, "DOUBHEAD": {"DOUB"},
-                            "PRESSURE": {"REAL", "DOUB"}, "SWAT": {"REAL", "DOUB"}}[key]
+                            "PRESSURE": {"REAL", "DOUB"}, "SWAT": {"REAL", "DOUB"},
+                            "SGAS": {"REAL", "DOUB"}}[key]
                 if kind not in expected or dtype is None:
                     raise ValueError(f"unexpected Eclipse type for {key}: {kind}")
                 yield key, np.frombuffer(b"".join(chunks), dtype=dtype)
+
+
+def _validate_report_times(days, requested_days, steps) -> np.ndarray:
+    """Validate actual report time coverage without rewriting OPM timestamps.
+
+    Flow 2024.10 can truncate absolute elapsed report dates to whole seconds
+    (including a one-second loss at a nominal integer due to TSTEP rounding).
+    Accept exact timestamps or a whole-second truncation up to one second
+    behind each requested date: the bound does *not* grow with report count.
+    A small, capped allowance covers floating-point/decimal deck serialization
+    error, not a missing time step. Missing, collapsed or reordered reports
+    still fail closed. Return the original native (DOUBHEAD) seconds.
+    """
+    actual = np.asarray(days, dtype=float) * 86400.
+    expected = np.asarray(requested_days, dtype=float) * 86400.
+    if (actual.ndim != 1 or expected.ndim != 1 or not len(actual) or not len(expected)
+            or not np.isfinite(actual).all() or not np.isfinite(expected).all()
+            or expected[0] <= 0. or np.any(np.diff(expected) <= 0.)
+            or np.any(np.diff(actual) <= 0.) or len(steps) != len(actual) or steps[0] < 0
+            or any(b <= a for a, b in zip(steps, steps[1:], strict=False))):
+        raise ValueError("restart does not contain all requested report days in order")
+
+    # Optional native initial snapshot is distinct from a requested report.
+    if len(actual) == len(expected) + 1 and actual[0] == 0.:
+        expected = np.insert(expected, 0, 0.)
+    elif actual[0] <= 0.:
+        raise ValueError("restart report dates collapsed or non-positive")
+    if len(actual) != len(expected):
+        raise ValueError("restart does not contain all requested report days in order")
+
+    # 15-significant-digit TSTEP formatting and floating-point summation can
+    # perturb a nominal boundary. Cap this numerical allowance at 1 ms even
+    # for very long schedules. Do not accept arbitrary subsecond drift.
+    eps = np.clip(5e-13 * np.abs(expected), 1e-6, 1e-3)
+    lag = expected - actual
+    exact = np.abs(lag) <= eps
+    whole_second = np.abs(actual - np.rint(actual)) <= eps
+    quantized = whole_second & (lag >= -eps) & (lag <= 1. + eps)
+    if not np.all(exact | quantized):
+        raise ValueError("restart report dates exceed native one-second quantization bound")
+    return actual
 
 
 def read_waterflood_restart(path: str | Path, config: OpmWaterflood, *,
@@ -250,14 +294,9 @@ def read_waterflood_restart(path: str | Path, config: OpmWaterflood, *,
         times.append(float(doubles[0]))
         steps.append(int(record["SEQNUM"][0]))
     # OPM can write initial state as report zero, but do not invent that state.
-    expected = list(c.report_days)
-    if times and times[0] == 0.:
-        expected.insert(0, 0.)
-    if (not times or len(times) != len(expected) or not np.allclose(times, expected, rtol=0., atol=1e-7)
-            or any(b <= a for a, b in zip(steps, steps[1:]))):
-        raise ValueError("restart does not contain every requested report time in order")
+    actual_s = _validate_report_times(times, c.report_days, steps)
     p, s = np.stack(pressure), np.stack(water)
-    return OpmWaterfloodResult(np.asarray(times) * 86400.,
+    return OpmWaterfloodResult(actual_s,
                               (np.arange(c.nx) + .5) * c.dx_m,
                               (np.arange(c.ny) + .5) * c.dy_m,
                               c.top_depth_m + (np.arange(c.nz) + .5) * c.dz_m,

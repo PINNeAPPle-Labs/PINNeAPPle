@@ -1,4 +1,4 @@
-"""Solver-neutral execution contract for native OpenFOAM, CalculiX and FEniCSx cases (#1673).
+"""Solver-neutral execution contract for native OpenFOAM, CalculiX, FEniCSx and OPM Flow cases (#1673).
 
 One :class:`SimulationSpec` in, one :class:`SimulationResult` out, whichever solver runs the case. The contract is
 additive: a *native case* keeps the physics its own solver understands, and no adapter claims to translate an
@@ -6,10 +6,10 @@ arbitrary PDE or mesh from one solver to another. What the adapters do promise i
 honesty of the answer:
 
 * **the backend declares what it can do** -- :class:`Capabilities` says which physics, dimensions, material laws,
-  parallel models and execution modes a backend really holds, and the answer for the three native-case adapters is
+  parallel models and execution modes a backend really holds, and the answer for the native-case adapters is
   narrow on purpose (``physics="native"``, no translation, no field conversion). A spec that asks for something
   outside that matrix is refused with the reason, before anything is executed;
-* **the lifecycle is the same for all three** -- ``validate -> prepare -> execute -> collect -> normalize ->
+* **the lifecycle is the same for every backend** -- ``validate -> prepare -> execute -> collect -> normalize ->
   cleanup``, with ``cleanup`` in a ``finally`` so a failed run still leaves the workspace tidy. ``prepare`` builds
   the command and says what it will run; ``execute`` runs it and keeps the log; ``collect`` finds the artifacts;
   ``normalize`` turns them into the result with their checksums;
@@ -36,12 +36,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import os
 import re
 import shutil
+import struct
 import subprocess
+import tempfile
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import asdict, dataclass, field, fields
+from dataclasses import asdict, dataclass, field, fields, replace
 from enum import Enum
 from pathlib import Path
 from typing import Any, Protocol
@@ -283,7 +287,7 @@ class SimulationSpec:
 class Capabilities:
     """What a backend really does, stated before anything runs.
 
-    The three native-case adapters are deliberately narrow: ``physics="native"`` means "the case's own solver and
+    The native-case adapters are deliberately narrow: ``physics="native"`` means "the case's own solver and
     its own physics", not "any physics". Nothing here is a claim of universal support.
     """
 
@@ -449,6 +453,8 @@ def _declaration(spec: SimulationSpec | None) -> dict[str, Any]:
         "time": asdict(spec.time),
         "requested_fields": [asdict(f) for f in spec.requested_fields],
         "materials": [asdict(m) for m in spec.materials],
+        "initial_conditions": [asdict(c) for c in spec.initial_conditions],
+        "boundary_conditions": [asdict(c) for c in spec.boundary_conditions],
         "interfaces": [dict(i) for i in spec.interfaces],
         "resources": asdict(spec.resources),
         "provenance": dict(spec.provenance),
@@ -469,7 +475,7 @@ def _run(argv: list[str], cwd: Path, timeout: float, env: dict[str, str] | None 
 
 
 class BaseAdapter:
-    """The lifecycle the three adapters share: capability gate, prepare, execute, collect, normalize, cleanup.
+    """The lifecycle the adapters share: capability gate, prepare, execute, collect, normalize, cleanup.
 
     A subclass says what it holds (:meth:`capabilities`), what it will run (:meth:`prepare`), how it runs it
     (:meth:`execute`) and what it leaves behind (:meth:`collect`). It never decides on its own that a failure is a
@@ -694,10 +700,198 @@ class FEniCSxAdapter(BaseAdapter):
                       {"solution_type": type(solution).__name__})
 
 
+class OPMFlowAdapter(BaseAdapter):
+    """Execute a trusted, self-contained local Eclipse DATA deck with OPM Flow.
+
+    A deck, not the generic metadata declaration, defines the reservoir physics.
+    This adapter preserves the solver-native binary results and logs; it does not
+    translate the generic geometry/material/BC/time declarations into Eclipse syntax
+    or extract named physical fields. For typed Cartesian oil/water field output,
+    see `pinneapple_simulation.oilfield`.
+
+    The executable is fixed to ``flow`` on PATH (not a caller-supplied command),
+    and each run stages the deck in a unique directory below the given workspace.
+    Only trusted decks are supported: this is not a sandbox for arbitrary inputs.
+    External-file directives, including INCLUDE/restart input and imported grids,
+    are deliberately outside the supported self-contained-deck scope.
+    """
+
+    backend = "opm_flow"
+    _stage_name = "PINNEAPPLE.DATA"
+    _external_keywords = frozenset({"INCLUDE", "PATHS", "GDFILE", "RESTART", "IMPORT", "LOAD"})
+    _primary_output = re.compile(r"(?:UNRST|UNSMRY|X[0-9]+|S[0-9]+)")
+    _aux_output = re.compile(r"(?:EGRID|GRID|INIT|SMSPEC|PRT|DBG|INFOSTEP|UNRST|UNSMRY|X[0-9]+|S[0-9]+)")
+
+    def capabilities(self) -> Capabilities:
+        return Capabilities(self.backend, physics=frozenset({"native"}), dimensions=frozenset({3}),
+                            multiphase=True, parallel="threads", native_case=True,
+                            field_conversion=False, execution="subprocess")
+
+    def _input_deck(self, spec: SimulationSpec) -> Path:
+        workspace = spec.workspace.resolve()
+        if not workspace.is_dir():
+            raise SimulationError(f"OPM Flow workspace is not a directory: {workspace}")
+        name = _safe_name(spec.case)
+        if name.upper().endswith(".DATA"):
+            name = name[:-5]
+            _safe_name(name)
+        # A case stem maps to an uppercase .DATA extension, as in Eclipse.
+        path = workspace / (name + ".DATA")
+        if path.is_symlink() or not path.is_file():
+            raise SimulationError(f"Missing or unsafe OPM Flow input deck: {path.name}")
+        if not path.resolve().is_relative_to(workspace):
+            raise SimulationError("OPM Flow deck must stay inside the workspace")
+        return path
+
+    def _read_deck(self, spec: SimulationSpec) -> tuple[Path, bytes]:
+        path = self._input_deck(spec)
+        try:
+            content = path.read_bytes()
+            syntax = content.decode("ascii")
+        except (OSError, UnicodeError) as exc:
+            raise SimulationError(f"Cannot read ASCII OPM Flow deck: {path.name}") from exc
+        if not content.strip():
+            raise SimulationError("OPM Flow input deck is empty")
+        # A conservative guard for trusted local decks, not a full Eclipse parser.
+        # We reject even ambiguous references to external-file keywords: these decks
+        # must be self-contained in the staged directory. OPM parses the actual physics.
+        for line in syntax.splitlines():
+            tokens = set(re.findall(r"[A-Za-z_][A-Za-z_0-9]*", line.split("--", 1)[0].upper()))
+            forbidden = tokens & self._external_keywords
+            if forbidden:
+                raise UnsupportedSimulation("OPM Flow deck must be self-contained; external-file directives "
+                                            f"are unsupported: {', '.join(sorted(forbidden))}")
+        return path, content
+
+    def check(self, spec: SimulationSpec) -> None:
+        if spec.geometry.kind != "external" or spec.mesh.kind != "solver-native":
+            raise UnsupportedSimulation("OPM Flow requires a complete native DATA deck, not CAD/mesh conversion")
+        if spec.options:
+            raise UnsupportedSimulation("OPM Flow native deck takes no free-form options; use Resources and the deck")
+        if type(spec.resources.n_procs) is not int or spec.resources.n_procs != 1:
+            raise UnsupportedSimulation("OPM Flow native adapter runs one process")
+        if type(spec.resources.threads) is not int or spec.resources.threads < 1:
+            raise ValueError("OPM Flow threads must be a positive integer")
+        if spec.resources.memory_gb is not None:
+            raise UnsupportedSimulation("OPM Flow native adapter does not enforce a memory limit")
+        if not math.isfinite(spec.resources.timeout_s) or spec.resources.timeout_s <= 0:
+            raise ValueError("OPM Flow timeout must be positive and finite")
+        self._read_deck(spec)
+        if shutil.which("flow") is None:
+            raise SolverUnavailable("OPM Flow executable 'flow' not found on PATH")
+
+    def prepare(self, spec: SimulationSpec, workspace: Path) -> Prepared:
+        source, content = self._read_deck(spec)
+        binary = shutil.which("flow")
+        if binary is None:
+            raise SolverUnavailable("OPM Flow executable 'flow' not found on PATH")
+        run_dir = Path(tempfile.mkdtemp(prefix="pinneapple-opm-", dir=Path(workspace).resolve()))
+        staged = run_dir / self._stage_name
+        staged.write_bytes(content)
+        command = (str(Path(binary).resolve()), staged.name, f"--output-dir={run_dir}",
+                   f"--threads-per-process={spec.resources.threads}", "--enable-ecl-output=true")
+        return Prepared(self.backend, Path(workspace).resolve(), command=command, cwd=run_dir,
+                        expected=("native restart or summary",),
+                        notes=(f"staged {source.name}", "native deck; no translation or field conversion"))
+
+    @staticmethod
+    def _has_binary_header(path: Path) -> bool:
+        """Check the first Eclipse unformatted keyword header; not a field decoder."""
+        with path.open("rb") as stream:
+            first = stream.read(24)
+        if len(first) != 24:
+            return False
+        size = struct.pack(">i", 16)
+        if first[:4] != size or first[-4:] != size:
+            return False
+        try:
+            key = first[4:12].decode("ascii").strip()
+            kind = first[16:20].decode("ascii")
+        except UnicodeError:
+            return False
+        count, = struct.unpack(">i", first[12:16])
+        return bool(key and re.fullmatch(r"[A-Z0-9_+-]+", key) and count >= 0 and
+                    re.fullmatch(r"[A-Z0-9]{4}", kind))
+
+    def execute(self, prepared: Prepared, context: Mapping[str, Any] | None = None) -> RawRun:
+        spec = (context or {}).get("spec")
+        if not isinstance(spec, SimulationSpec):
+            raise SimulationError("OPM Flow execution requires its validated SimulationSpec")
+        run_dir = Path(prepared.cwd)
+        deck = run_dir / self._stage_name
+        deck_digest = _sha256(deck)
+        binary = prepared.command[0]
+        version = _run([binary, "--version"], run_dir, min(30., spec.resources.timeout_s))
+        version_text = next((line.strip() for line in (version.stdout + "\n" + version.stderr).splitlines()
+                             if re.match(r"^flow\s+\S+", line.strip(), re.IGNORECASE)), "")
+        if not version_text:
+            raise SimulationError("Could not identify OPM Flow version")
+
+        log = run_dir / "flow.log"
+        env = {**os.environ, "OMP_NUM_THREADS": str(spec.resources.threads)}
+        start = time.monotonic()
+        try:
+            with log.open("x", encoding="utf-8") as stream:
+                p = subprocess.run(list(prepared.command), cwd=run_dir, env=env, stdout=stream,
+                                   stderr=subprocess.STDOUT, timeout=spec.resources.timeout_s, check=False)
+        except FileNotFoundError as exc:
+            raise SolverUnavailable("OPM Flow executable not found: the case did not run") from exc
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise SimulationError(f"OPM Flow execution failed: {exc}; log: {log}") from exc
+        if p.returncode:
+            raise SimulationError(f"OPM Flow failed (exit {p.returncode}); log: {log}")
+        with log.open(encoding="utf-8", errors="replace") as stream:
+            if not any("end of simulation" in line.lower() for line in stream):
+                raise SimulationError(f"OPM Flow did not report completion; log: {log}")
+        if _sha256(deck) != deck_digest:
+            raise SimulationError("OPM Flow staged input deck changed during execution")
+
+        outputs = {"deck": str(deck), "log": str(log)}
+        primary = []
+        prefix = deck.stem + "."
+        for path in sorted(run_dir.iterdir()):
+            if not path.name.startswith(prefix):
+                continue
+            ext = path.name[len(prefix):]
+            if not self._aux_output.fullmatch(ext):
+                continue
+            if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+                raise SimulationError(f"Unsafe or empty native OPM Flow artifact: {path.name}")
+            if self._primary_output.fullmatch(ext):
+                if not self._has_binary_header(path):
+                    raise SimulationError(f"Invalid native OPM Flow binary header: {path.name}")
+                primary.append(ext)
+            outputs[ext.lower()] = str(path)
+        if not primary:
+            raise SimulationError(f"OPM Flow produced no nonempty binary restart/summary result; log: {log}")
+        if not any(ext == "UNRST" or ext.startswith("X") for ext in primary) and "smspec" not in outputs:
+            raise SimulationError(f"OPM Flow summary output requires its SMSPEC metadata; log: {log}")
+        return RawRun(self.backend, prepared.workspace, Status.COMPLETED, outputs, None,
+                      {"returncode": p.returncode, "elapsed_s": time.monotonic() - start,
+                       "native_result_files": primary}, str(log),
+                      {"solver": "OPM Flow", "version": version_text, "input_deck_sha256": deck_digest,
+                       "command": list(prepared.command), "run_directory": str(run_dir),
+                       "claims": ["native solver completion and artifact header checks only; "
+                                  "no field conversion, declaration-to-physics translation or physical validation"]})
+
+    def normalize(self, run: RawRun, spec: SimulationSpec | None = None,
+                  artifacts: Mapping[str, str] | None = None) -> SimulationResult:
+        result = super().normalize(run, spec, artifacts)
+        if result.status in (Status.COMPLETED, Status.PARTIAL) and spec is not None and spec.requested_fields:
+            # The native artifact names are NOT normalized field names, even when
+            # a caller happened to request a field named e.g. "unrst" or "log".
+            provenance = dict(result.provenance)
+            provenance["claims"] = [*provenance["claims"], "OPM Flow native artifacts do not contain extracted fields: "
+                                    + ", ".join(f.name for f in spec.requested_fields)]
+            return replace(result, status=Status.PARTIAL, provenance=provenance)
+        return result
+
+
 # ----------------------------------------------------------------------------------------------- the registry
 def adapters(*, fenicsx_solve: Callable[[SimulationSpec], Any] | None = None) -> dict[str, SolverAdapter]:
     """Every backend that ships with the contract, by name."""
-    return {"openfoam": OpenFOAMAdapter(), "calculix": CalculiXAdapter(), "fenicsx": FEniCSxAdapter(fenicsx_solve)}
+    return {"openfoam": OpenFOAMAdapter(), "calculix": CalculiXAdapter(), "fenicsx": FEniCSxAdapter(fenicsx_solve),
+            "opm_flow": OPMFlowAdapter()}
 
 
 def get_adapter(backend: str, *, fenicsx_solve: Callable[[SimulationSpec], Any] | None = None) -> SolverAdapter:

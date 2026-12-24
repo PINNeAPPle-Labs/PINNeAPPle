@@ -248,17 +248,20 @@ def _reference(problem: PhysicalProblem, *, solver_config: Mapping[str, Any] | N
     _warn_unused("reference", unknown)
     from pinneapple_simulation.numerical_solvers.problem_runner import _run_reference_solver
 
-    if not problem.reference_solver:
+    if not problem.reference_solver and not (solver_config and solver_config.get("name")):
         raise MethodNotAvailable(f"problem '{problem.name}' names no reference solver")
     spec = problem.to_pde_spec()
     t0 = time.perf_counter()
     ref = _run_reference_solver(spec, dict(solver_config) if solver_config else None, np.random.default_rng(seed))
     elapsed = time.perf_counter() - t0
-    name = problem.reference_solver.get("name", "?")
+    name = (solver_config or {}).get("name", (problem.reference_solver or {}).get("name", "?"))
+    is_fenics = name.lower() in ("fenics", "fenicsx", "dolfinx")
     if ref is None:
-        raise MethodNotAvailable(f"reference solver '{name}' returned nothing for problem '{problem.name}'")
+        hint = ("; FEniCS scalar references require serial DOLFINx and a supported homogeneous "
+                "2D rectangular full-wall Dirichlet problem" if is_fenics else "")
+        raise MethodNotAvailable(f"reference solver '{name}' returned nothing for problem '{problem.name}'{hint}")
     info = {"solver": name}
-    if name == "rectangular_duct_fem" and "_diagnostics" in ref:
+    if (name == "rectangular_duct_fem" or is_fenics) and "_diagnostics" in ref:
         info["diagnostics"] = ref["_diagnostics"]
     return _grid_solution(problem, ref, name, "reference", elapsed, info, "classical")
 

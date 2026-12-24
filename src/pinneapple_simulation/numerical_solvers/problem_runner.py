@@ -359,6 +359,24 @@ def _run_reference_solver(
     ny = int(params.get("ny", 64))
     nt = int(params.get("nt", params.get("ntau", 200) if pde_kind == "black_scholes_1d" else 200))
 
+    if solver_name in ("fenics", "fenicsx", "dolfinx"):
+        # An explicitly selected backend must not inherit numerical options
+        # (e.g. FDM iteration counts) from a different default backend.
+        old_name = str(getattr(problem_spec, "solver_spec", {}).get("name", "")).lower()
+        if solver_cfg_override and "params" not in solver_cfg_override and old_name != solver_name:
+            params = {}
+        from .fenics_reference import solve_fenics_reference
+        try:
+            output = solve_fenics_reference(problem_spec, params)
+            ref = _solver_output_to_ref(output, problem_spec)
+            if ref is not None:
+                ref["_diagnostics"] = {k: v for k, v in output.extras.items() if k != "coords"}
+            return ref
+        except (NotImplementedError, ValueError, RuntimeError, ImportError):
+            # No optional backend, unsupported geometry, or failed solve:
+            # never generate a reference or retry as a different equation.
+            return None
+
     if solver_name == "rectangular_duct_fem":
         from .rectangular_duct_fem import solve_rectangular_duct_from_spec
         try:

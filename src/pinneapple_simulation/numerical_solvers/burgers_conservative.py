@@ -77,6 +77,47 @@ def conservative_trajectory(u0,nu,dx,times,*,max_step=None,record=False):
     return out,evidence
 
 
+def fixed_endpoint_initial(u0,conditions,coords,x,times,ctx=None):
+    """Resolve declared scalar constant Dirichlet endpoints, failing closed.
+
+    Time-dependent/tagged/other boundary operators are not part of this
+    reference. For historical specs without boundary declarations, inherit
+    fixed initial endpoint values. Sample callbacks over all saved times
+    and midpoints, not just t=0.
+    """
+    u=np.asarray(u0,float).copy()
+    declared=[c for c in conditions or () if getattr(c,"kind",None) not in ("initial","data")]
+    if not declared:
+        return u
+    if any(c.kind!="dirichlet" or tuple(c.fields)!=("u",) or c.selector_type not in ("all","callable") or c.value_fn is None for c in declared):
+        raise NotImplementedError("Only scalar constant Dirichlet endpoint Burgers reference")
+    ts=np.sort(np.r_[times,.5*(times[:-1]+times[1:])])
+    for side in (0,-1):
+        X=np.zeros((len(ts),len(coords)),float)
+        for j,name in enumerate(coords):
+            X[:,j]=ts if name=="t" else x[side]
+        assigned=np.full(len(ts),np.nan)
+        for c in declared:
+            mask=np.ones(len(ts),bool) if c.selector_type=="all" else np.asarray(c.selector(X,ctx or {}),bool)
+            if mask.shape!=(len(ts),):
+                raise NotImplementedError("Unsupported endpoint selector shape")
+            if not mask.any():
+                continue
+            vals=np.asarray(c.value_fn(X[mask],ctx or {}),float).reshape(-1)
+            if vals.size!=int(mask.sum()) or not np.isfinite(vals).all():
+                raise NotImplementedError("Unsupported endpoint value shape")
+            prior=assigned[mask]
+            if np.any(np.isfinite(prior)&(~np.isclose(prior,vals,rtol=1e-8,atol=1e-10))):
+                raise NotImplementedError("Conflicting Burgers boundary values")
+            assigned[mask]=vals
+        if not np.isfinite(assigned).all() or not np.allclose(assigned,assigned[0],rtol=1e-8,atol=1e-10):
+            raise NotImplementedError("Missing or time-dependent Burgers endpoint")
+        if not np.isclose(u[side],assigned[0],rtol=1e-6,atol=1e-7):
+            raise NotImplementedError("Incompatible initial and boundary endpoint")
+        u[side]=assigned[0]
+    return u
+
+
 @dataclass(frozen=True)
 class BurgersLedgerConfig:
     nu: float=.02

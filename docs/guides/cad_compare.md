@@ -74,3 +74,76 @@ The opt-in tool runs local binaries synchronously under the server account.
 Use a generous client timeout or split into one engine per call.
 Prefer the CLI for long sweeps. Network gating applies to the planning request,
 not a system-level sandbox for third-party binaries.
+
+## Generate beyond fixtures
+
+```bash
+pinneapple cad generate "tubo 30 x 24 x 100 mm" --engine all --mesh
+pinneapple cad generate "placa 100 x 60 x 8 mm" --no-render
+pinneapple cad generate "Two stacked concentric washers, OD 40 ID 20 height 5 mm each" --provider opus
+pinneapple cad generate "Plate 80 x 50 x 5 mm with one centered 6 mm through hole" --provider astra
+pinneapple cad generate --spec assembly.json --set height=7 --mesh
+```
+
+Local grammar accepts tubo OD x ID x length, cilindro diameter x height, or
+bloco/placa length x width x height in mm. Remote and MCP host designs can combine
+up to 64 components and 160 cuts. Each component is an axis-aligned box or Z cylinder
+minus boxes and cylinders. No splines, rotations, threads or general constraint solver.
+Dimensions are numbers or shared parameter names. Constraints are checked after substitution.
+Stack checks nominal Z planes, coaxial checks XY centres and equal checks two parameter values.
+
+Example assembly.json
+
+```json
+{
+  "parameters":{"height":5,"outer":20,"inner":10},
+  "components":[
+    {"id":"lower","body":[0,0,0,"height","outer"],"cuts":[[0,0,0,"height","inner"]]},
+    {"id":"upper","body":[0,0,"height","height","outer"],"cuts":[[0,0,"height","height","inner"]]}
+  ],
+  "constraints":[["stack","lower","upper"],["coaxial","lower","upper"]]
+}
+```
+
+Each run saves revision directories and copies a supplied parent design. Rebuild with
+--spec pointing to a prior design.json. This is a declarative history, not native feature trees.
+Preflight uses CadQuery to reject ineffective cuts, lost solids and volume overlaps.
+The remote generator can request up to two corrections after the first API call.
+It sends the prompt, previous design and diagnostic to the configured provider.
+A successful build does not certify every requested feature. Review the dimensions.
+The MCP cad_generate tool takes a prompt and optionally a local spec object.
+For --mesh install the gmsh CLI separately. Meshing runs outside the Python process.
+The tetra check covers positive orientation and aggregate volume, not interface conformity
+or solver readiness. OpenSCAD contributes its STL only.
+
+## Fixed engineering verification study
+
+Run `pinneapple cad channel` or call cad_channel. Source OpenFOAM with blockMesh,
+checkMesh and icoFoam available, and put CalculiX ccx on PATH. Tested with OpenFOAM
+1912 and CalculiX 2.20. This experiment does not consume a user STEP.
+
+The 100 mm channel is 20 mm wide with 2 mm plates. A 2D fully developed reference
+uses u=G y(h-y)/(2 nu) for kinematic pressure gradient G and gap h. We solve
+-u''=f in normalized coordinates with hard zero endpoints using a tanh PINN and
+a random-feature branch/trunk operator. Training functions span constant and two
+sine modes. Held-out coefficients test interpolation within that span only.
+Use the smaller predicted conductance and minimize pumping power plus 0.003 W/m
+times gap for 121 gaps between 6 and 12 mm at 1 mL/s. Compare to the analytical
+optimum and verify the selected gap with three OpenFOAM resolutions.
+The independent 8-element CalculiX wall conduction test uses 300 and 350 K faces
+and k=16 W/(m K). It checks Fourier flux and a linear temperature profile.
+The two solvers do not exchange fields. VeriPhysics EvidenceLedger records
+four checks and requires all four for admission to this numerical study only.
+Report and ledger are written even if an external command fails.
+
+## Independent generation matrix
+
+`pinneapple cad arena` can make 50 billable calls with both provider credentials
+and model IDs configured. The MCP equivalent cad_arena additionally requires
+PINNEAPPLE_MCP_CAD_ARENA=1 and network permission. It is disabled by default.
+Each engine gets a fresh request for each of five fixed challenges per provider,
+with the target name included. No retries, cross-model reuse or generated code.
+The same translator and CadQuery preflight are shared. This tests planning through
+a common representation, not native CAD-agent proficiency. The basic screen covers
+component count and volume, not placement or general functional equivalence.
+Missing credentials produce explicit missing rows and a nonzero CLI exit.

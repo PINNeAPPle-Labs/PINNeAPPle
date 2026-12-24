@@ -60,6 +60,7 @@ class Acoustic3DConfig:
                 and self.sponge_width_m+self.aperture_depth_m/2<self.probe_depth_m
                 and self.probe_depth_m+self.aperture_depth_m/2<self.depth_m-self.sponge_width_m
                 and 0<self.sponge_width_m<min(self.length_m,self.width_m,self.depth_m)/3
+                and self.sponge_width_m+self.aperture_radius_m<.35*min(self.length_m,self.width_m)
                 and self.defect_center[2]-self.defect_radius_m*self.defect_aspect_z>self.probe_depth_m+self.aperture_depth_m
                 and all(self.sponge_width_m+r < x < L-self.sponge_width_m-r for x,r,L in zip(self.defect_center,self.defect_radii,(self.length_m,self.width_m,self.depth_m),strict=True))):
             raise ValueError("outside declared civilian coupon domain")
@@ -78,7 +79,7 @@ class Acoustic3DConfig:
 
     @property
     def probes(self):
-        return np.array([[self.length_m*f,self.width_m/2,self.probe_depth_m] for f in (.35,.5,.65)])
+        return np.array([[self.length_m*x,self.width_m*y,self.probe_depth_m] for x,y in ((.35,.5),(.5,.35),(.5,.5),(.5,.65),(.65,.5))])
 
 
 def material(c,homogeneous=False, mismatch=False):
@@ -215,5 +216,41 @@ def analytic_axis_mode(c,mode=3):
         nextp=2*p-prev-dt*dt*apply_operator(p,faces)/M
         prev,p=p,nextp
     error=float(np.linalg.norm(p-initial*np.cos(30*w*dt))/np.linalg.norm(initial))
-    return {"eigenmode_residual":residual,"time_recurrence_error":error,"analytic_angular_frequency":omega,"discrete_angular_frequency":w,
+    return {"eigenmode_residual":residual,"time_recurrence_error":error,"analytic_angular_frequency":omega,"discrete_angular_frequency":float(w),
             "relative_dispersion":float(abs(w-omega)/omega)}
+
+
+def homogeneous_benchmarks(c):
+    """Known two-receiver geometric travel difference and absorber comparison.
+
+    Time pick uses the same nominal first-arrival window for each receiver;
+    reports actual pick error, not idealized exact source time. Late interior
+    monostatic RMS with sponge / rigid boundary is a numerical reflection proxy,
+    not a calibrated plane-wave reflection coefficient.
+    """
+    from dataclasses import replace
+    p=c.probes[len(c.probes)//2]
+    near=p.copy();near[2]+=.008
+    far=p.copy();far[2]+=.015
+    if far[2]+c.aperture_depth_m/2>=c.depth_m-c.sponge_width_m:
+        raise ValueError("benchmark receivers outside clear interior")
+    r=solve_shot(c,p,[p,near,far],homogeneous=True)
+    rigid=solve_shot(replace(c,sponge_strength=0.),p,[p,near,far],homogeneous=True)
+    t=r.time_s;tr=r.receiver_pa;arr=[]
+    for dist,v in zip((.008,.015),tr[:,1:].T,strict=True):
+        expected=1.5/c.frequency_hz+dist/c.background_speed_m_s
+        ix=np.flatnonzero(abs(t-expected)<1.2/c.frequency_hz)
+        arr.append(float(t[ix[np.argmax(abs(v[ix]))]]))
+    lag=arr[1]-arr[0];expected=.007/c.background_speed_m_s
+    late=t>14e-6
+    if not np.any(late):raise ValueError("benchmark needs late observation window")
+    ratio=float(np.sqrt(np.mean(tr[late,0]**2)/max(np.mean(rigid.receiver_pa[late,0]**2),1e-30)))
+    dt=t[1];k=2*np.pi*c.frequency_hz/c.background_speed_m_s
+    w=2/dt*np.arcsin(c.background_speed_m_s*dt/c.spacing[2]*np.sin(k*c.spacing[2]/2))
+    evidence={"near_pick_s":arr[0],"far_pick_s":arr[1],"measured_differential_tof_s":lag,"geometric_tof_s":expected,
+        "relative_tof_error":abs(lag-expected)/expected,"late_rms_sponge_to_rigid":ratio,
+        "operating_axis_dispersion":float(abs(w-2*np.pi*c.frequency_hz)/(2*np.pi*c.frequency_hz)),
+        "sponge_dissipation_fraction":float(r.dissipated_j_s2[-1]/max(r.source_work_j_s2[-1],1e-30)),
+        "sponge_energy_residual":r.residual(),"rigid_energy_residual":rigid.residual(),
+        **analytic_axis_mode(c)}
+    return evidence,r,rigid

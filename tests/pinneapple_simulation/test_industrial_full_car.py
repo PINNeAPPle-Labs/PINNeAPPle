@@ -127,3 +127,17 @@ def test_registered_parameter_box_has_native_increment_budget():
         deck, mesh, wall, end, gap, tags = car.impact_deck(g, o)
         dt = float(deck.split("*DYNAMIC, EXPLICIT=2, ALPHA=-0.05\n")[1].split(",")[0])
         assert end / dt < 20000
+
+
+def test_contact_node_identity_for_randomized_length_with_native_ascii_rounding():
+    # Native FRD rounds random dimensions; selection is by checked deck node
+    # identity, not by a tight coordinate equality on rounded FRD values.
+    g = dict(G, length_m=4.34712832)
+    mesh, _ = car.geometry(g)
+    order = np.arange(len(mesh.nodes))[::-1]
+    actual = np.array([float(f"{x:.6g}") for x in mesh.nodes[:, 0]])
+    assert not np.any(np.isclose(actual, g["length_m"], rtol=0, atol=1e-8))
+    chosen = car._front_solver_indices(mesh, order, g["length_m"])
+    truth = order[np.flatnonzero(mesh.nodes[:, 0] == g["length_m"])]
+    assert np.array_equal(chosen, truth)
+    assert len(chosen) > 0

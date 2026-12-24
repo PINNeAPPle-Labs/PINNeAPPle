@@ -53,9 +53,11 @@ class PipelineConfig:
     locked_fraction: float = .5
     batch_designs: int = 4
     ensemble_heads: int = 4
+    code: int = 16
+    attention_layers: int = 1
 
     def __post_init__(self):
-        for name in ("geometries", "conditions", "epochs", "width", "batch_designs", "ensemble_heads"):
+        for name in ("geometries", "conditions", "epochs", "width", "batch_designs", "ensemble_heads", "code", "attention_layers"):
             value = getattr(self, name)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{name}: positive integer required")
@@ -75,6 +77,8 @@ class PipelineConfig:
             raise ValueError("Requested fractions would yield an empty validation or locked geometry set")
         if self.width < 16 or self.width % 4:
             raise ValueError("width must be at least 16 and divisible by 4 (attention heads)")
+        if self.code < 8 or self.code % 4:
+            raise ValueError("latent code must be at least 8 and divisible by 4")
         if self.ensemble_heads < 2:
             raise ValueError("At least two ensemble heads required; their spread is not calibrated uncertainty")
         if self.architecture not in {"attention", "mlp", "geotokens"}:
@@ -554,15 +558,31 @@ def run_pipeline(case_name, config, out, *, factory=None, generate_only=False, b
         manifest = pp.lpm.generate_dataset(
             problem, out/"dataset", n_geometries=config.geometries,
             conditions_per_geometry=config.conditions, seed=config.seed,
-            simulate=solve_and_archive, cache_local=config.architecture in {"mlp", "attention"},
+            simulate=solve_and_archive, cache_local=config.architecture in {"mlp", "attention"}, progress_every_s=30.,
         )
         data_audit = audit_dataset(out/"dataset", manifest, native_records, config)
         _write_json(out/"dataset_audit.json", data_audit)
         if generate_only:
-            result = {"state": "dataset_ready", "dataset": data_audit, "production_approved": False}
+            result = {"state": "dataset_ready", "dataset": data_audit, "production_approved": False,
+                      "configuration_sha256": _hash(out/"configuration.json"),
+                      "native_manifest_sha256": _hash(out/"native_manifest.json")}
             _write_json(status_path, result)
             return result
 
+    except Exception as exc:
+        _write_json(status_path, {"state": "failed", "stage": stage,
+                                  "error": f"{type(exc).__name__}: {exc}", "production_approved": False})
+        raise
+
+    return _fit_and_verify(case_name, config, out, problem, manifest, data_audit, blender=blender)
+
+
+def _fit_and_verify(case_name, config, out, problem, manifest, data_audit, *, blender):
+    """Fit and export only after a complete native dataset with audited lineage."""
+    import pinneapple as pp
+    status_path = out/"pipeline_status.json"
+    stage = "fit"
+    try:
         stage = "fit"
         _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})
         # Architecture/hyperparameters fixed above; no locked metric influences
@@ -572,11 +592,12 @@ def run_pipeline(case_name, config, out, *, factory=None, generate_only=False, b
             dataset=out/"dataset", out_dir=out, problem=problem, architecture=config.architecture,
             n_geometries=config.geometries, conditions_per_geometry=config.conditions,
             epochs=config.epochs, seed=config.seed, holdout_fraction=config.holdout_fraction,
-            locked_fraction=config.locked_fraction, width=config.width, code=16,
-            n_heads=config.ensemble_heads, attn_layers=1, batch_designs=config.batch_designs,
+            locked_fraction=config.locked_fraction, width=config.width, code=config.code,
+            n_heads=config.ensemble_heads, attn_layers=config.attention_layers, batch_designs=config.batch_designs,
             device=config.device, lr=config.lr, evidence_designs=4,
         )
         stage = "verify_and_export"
+        _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})
         card = pp.lpm.card(out)
         view = _read_json(out/"model"/"view.json")
         split = audit_split(manifest, view)
@@ -626,29 +647,78 @@ def run_pipeline(case_name, config, out, *, factory=None, generate_only=False, b
         raise
 
 
+def fit_existing_run(out, *, factory=None):
+    """Continue a completed generate-only run; cannot change budget or inspect a prior locked model.
+
+    No simulator is called here. Check saved configuration, native manifest,
+    every native artefact and dataset blob before entering the fit.
+    """
+    out = Path(out).resolve()
+    status_path = out/"pipeline_status.json"
+    status = _read_json(status_path)
+    if status.get("state") != "dataset_ready":
+        raise ValueError("Only a complete, unfitted generate-only dataset may be fitted")
+    if any((out/name).exists() for name in ("model", "locked_predictions", "industrial_summary.json", "locked_veriphysics.json")):
+        raise ValueError("Refusing to overwrite an existing fit or locked evidence")
+    for name,key in (("configuration.json","configuration_sha256"),("native_manifest.json","native_manifest_sha256")):
+        if status.get(key) != _hash(_contained(out,out/name)):
+            raise ValueError(f"Saved {name} hash does not match native generation checkpoint")
+    saved = _read_json(out/"configuration.json")
+    case_name = saved["case"]
+    if saved.get("generate_only") is not True:
+        raise ValueError("Expected an explicitly generate-only campaign")
+    config = PipelineConfig(**saved["pipeline"])
+    if factory is None:
+        if case_name not in CASES: raise ValueError("Unknown saved case")
+        prefix = (__package__+".") if __package__ else ""
+        factory = importlib.import_module(prefix+CASES[case_name][0]).make
+    problem, _ = factory(case_name,out/"native")
+    if problem.name != case_name or json.loads(json.dumps(problem.describe())) != saved["problem"]:
+        raise ValueError("Current problem declaration differs from the saved native campaign")
+    manifest = _read_json(out/"dataset"/"manifest.json")
+    audit = audit_dataset(out/"dataset",manifest,_read_json(out/"native_manifest.json")["cases"],config)
+    if audit != status.get("dataset"):
+        raise ValueError("Saved native dataset audit differs from generation checkpoint")
+    return _fit_and_verify(case_name,config,out,problem,manifest,audit,blender=bool(saved["blender"]))
+
+
 def main():
+    prefix = (__package__+".") if __package__ else ""
+    profiles = importlib.import_module(prefix+"campaign_profiles")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="Show supported scoped cases and architecture rationale")
+    parser.add_argument("--profile", choices=profiles.PROFILES, default="smoke",
+                        help="Predeclared smoke, research or large campaign budget")
+    parser.add_argument("--plan", action="store_true", help="Show resolved budget, native solver and split without running")
+    parser.add_argument("--fit-existing", type=Path, help="Fit a complete hash-verified generate-only campaign without resimulation")
     parser.add_argument("--verify-run", type=Path, help="Supplement saved locked predictions with field checks; no refit")
     parser.add_argument("--render-run", type=Path, help="Render archived locked fields to PNG, PLY and offline HTML; no refit")
     parser.add_argument("--render-label", help="Explicit locked held-out label for --render-run (default first by label)")
     parser.add_argument("--blender", action="store_true", help="Additionally render primary field with installed Blender and save editable .blend")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--out", type=Path)
-    parser.add_argument("--geometries", type=int, default=6)
-    parser.add_argument("--conditions", type=int, default=2)
-    parser.add_argument("--epochs", type=int, default=20)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--width", type=int, default=32)
+    parser.add_argument("--geometries", type=int)
+    parser.add_argument("--conditions", type=int)
+    parser.add_argument("--epochs", type=int)
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--width", type=int)
     parser.add_argument("--architecture", choices=("attention", "mlp", "geotokens"))
-    parser.add_argument("--device", default="cpu")
-    parser.add_argument("--lr", type=float, default=.002)
-    parser.add_argument("--holdout-fraction", type=float, default=.5)
-    parser.add_argument("--locked-fraction", type=float, default=.5)
-    parser.add_argument("--batch-designs", type=int, default=4)
-    parser.add_argument("--ensemble-heads", type=int, default=4)
+    parser.add_argument("--device")
+    parser.add_argument("--code", type=int)
+    parser.add_argument("--attention-layers", type=int)
+    parser.add_argument("--lr", type=float)
+    parser.add_argument("--holdout-fraction", type=float)
+    parser.add_argument("--locked-fraction", type=float)
+    parser.add_argument("--batch-designs", type=int)
+    parser.add_argument("--ensemble-heads", type=int)
     parser.add_argument("--generate-only", action="store_true", help="Stop after native fields and checked dataset")
     args = parser.parse_args()
+    if args.fit_existing is not None:
+        if args.case or args.out or args.plan or args.list or args.render_run or args.verify_run or args.generate_only or args.blender or args.profile!="smoke" or any(getattr(args,k) is not None for k in PipelineConfig.__dataclass_fields__):
+            parser.error("--fit-existing uses only the saved immutable campaign configuration")
+        result=fit_existing_run(args.fit_existing)
+        print(json.dumps({k:v for k,v in result.items() if k not in {"split","locked_predictions"}},indent=2))
+        return
     if args.render_run is not None:
         prefix = (__package__+".") if __package__ else ""
         render = importlib.import_module(prefix+"visualization").render_saved_run
@@ -663,10 +733,17 @@ def main():
     if args.list:
         print(json.dumps({k: {"recommended": v[1], "scope": v[2]} for k, v in CASES.items()}, indent=2))
         return
-    if args.case is None or args.out is None:
-        parser.error("--case and --out (fresh directory) required")
-    config = PipelineConfig(**{**{k: getattr(args, k) for k in PipelineConfig.__dataclass_fields__},
-                               "architecture": args.architecture or CASES[args.case][1]})
+    if args.case is None or (args.out is None and not args.plan):
+        parser.error("--case and --out (fresh directory) required unless --plan")
+    defaults=asdict(PipelineConfig())
+    overrides={k:getattr(args,k) for k in PipelineConfig.__dataclass_fields__ if getattr(args,k) is not None}
+    config = PipelineConfig(**{**defaults,"architecture":CASES[args.case][1],
+                                **profiles.profile_parameters(args.case,args.profile),**overrides})
+    if args.plan:
+        if args.out is not None:
+            parser.error("--plan is read-only; omit --out")
+        print(json.dumps(profiles.plan_details(args.case,args.profile,config),indent=2))
+        return
     result = run_pipeline(args.case, config, args.out, generate_only=args.generate_only, blender=args.blender)
     print(json.dumps({k: v for k,v in result.items() if k not in {"split", "locked_predictions"}}, indent=2))
 

@@ -314,12 +314,19 @@ def impact_deck(g, o):
     return "\n".join(lines) + "\n", car, wall, end, gap, tags
 
 
+def _front_solver_indices(generated, order, length):
+    # Deck coordinates identify the contact nodes exactly. FRD ASCII rounds
+    # arbitrary dimensions to six significant figures, so a 1e-8 coordinate
+    # comparison against the original randomized length would yield no nodes.
+    # Match all native nodes and elements first, then map deck IDs to FRD rows.
+    front = order[np.isclose(generated.nodes[:, 0], length, atol=1e-10, rtol=0)]
+    if not len(front):
+        raise ValueError("no matched car contact nodes")
+    return front
+
+
 def simulate_native(g, o, folder):
     """Only matched native FRD fields passing physical screens may become labels."""
-    from pinneapple_simulation.external_solvers.calculix.automotive_impact import (
-        _aligned_frames,
-        read_impact_energy,
-    )
     from pinneapple_simulation.external_solvers.calculix.native import NativeCase, run_native_case
 
     folder = Path(folder)
@@ -331,6 +338,16 @@ def simulate_native(g, o, folder):
         threads=2,
         timeout=1200.0,
     )
+    return _admit_native(result, g, o, folder, generated, wall, end, gap, tags)
+
+
+def _admit_native(result, g, o, folder, generated, wall, end, gap, tags):
+    """Validate a completed native result against the submitted deck."""
+    from pinneapple_simulation.external_solvers.calculix.automotive_impact import (
+        _aligned_frames,
+        read_impact_energy,
+    )
+
     mesh, order = _matched(result, generated, wall)
     log = (result.workdir / "solver.log").read_text()
     if "Explicit time integration" not in log:
@@ -354,7 +371,7 @@ def simulate_native(g, o, folder):
         if any(frame.components != components for frame in result.frd.fields if frame.name == name):
             raise ValueError(f"unexpected native component order: {name}")
     ids = result.frd.node_ids
-    front = order[np.isclose(mesh.nodes[:, 0], g["length_m"], atol=1e-8, rtol=0)]
+    front = _front_solver_indices(generated, order, g["length_m"])
     mass_weights = _lumped_mass(generated, o["density_kg_m3"])
     mass = float(mass_weights.sum())
     speed = o["speed_m_s"]

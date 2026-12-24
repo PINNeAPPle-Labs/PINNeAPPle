@@ -2280,7 +2280,9 @@ resolution. Independent high-resolution geometry volume sampling is
 compared across flow meshes, alongside integral viscous work and flow;
 the separate empty rectangular duct analytical limit does not validate
 obstructed flow directly. Actual 3D staggered velocities, pressure, fluid
-mask, constituent part IDs and exposed surfaces are archived.
+mask, constituent part IDs and exposed surfaces are archived. The native LPM
+campaign varies tunnel extent as a geometry-group parameter and rejects
+identical float32 model-space surfaces assigned to different nominal groups.
 
 Locked learned cell-query checks include section-integrated mass flux,
 lateral reflection symmetry and speed identity, not full local momentum,

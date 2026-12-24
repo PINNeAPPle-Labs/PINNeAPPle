@@ -365,3 +365,38 @@ triangles; furnace 7488 / 6400 / 4224; drill 1280 / 864 / 1536; curved hull 1131
 13,312 planned native finite-volume cells. The separately delivered generated
 geometry/input archive contains 50 members with verified SHA256s (archive SHA256
 `dd7d7f67a321757532af6541def8682f764f657facc591b0771e0902ca91a9f4`).
+
+## Whole civilian vehicles and stationary aerospace ground storage
+
+Three further case families preserve the earlier panel, component and thermal
+cases rather than overwriting their evidence. Each uses the same fail-closed
+generation, native provenance, geometry-disjoint fit, locked inference, ensemble
+spread, VeriPhysics and visualization stages.
+
+| Case | Actual modeled domain | Native scope |
+|---|---|---|
+| `civil_full_ship` | Entire parametric dry-cargo hull, stem/transom, main deck, double bottom, bulkheads, central girder and aft deckhouse, all in a connected volume mesh. | Supported static linear elastic CalculiX hull with prescribed hydrostatic pressure, gravity and deck loading. Not a free-floating vessel, hydrodynamics, detailed weld or maritime class assessment. |
+| `automotive_full_car_impact` | Complete passenger car equivalent body, hood/trunk, roof, side skins, shaped wheel wells, floor, rails and transverse webs. Separate wheel OBJ is display-only and excluded from the numerical model. | Controlled low-speed elastic early-contact snapshot with fixed barrier; no complete rebound or crash duration claim. No vehicle safety rating, calibrated sheet-metal crush/fracture or occupant model. Native energy, momentum and contact admission must pass before any labels are used. |
+| `civil_aerospace_ground_storage` | Inert stationary civilian cargo storage jacket, conforming annular insulating volume; non-flight ground infrastructure only. | CalculiX DC3D8 steady conduction, prescribed inner and outer temperatures, insulated ends, independent logarithmic annulus solution and thermal envelope. No flight article, launch, propulsion or trajectory. |
+
+Example commands (requires the supporting native CalculiX adapter PRs and a
+working `ccx` executable; choose new output paths):
+
+```sh
+python -m examples.industrial_lpm.run --case civil_full_ship --out /fresh/full-ship --geometries 6 --conditions 2 --epochs 40 --blender
+python -m examples.industrial_lpm.run --case automotive_full_car_impact --out /fresh/full-car --geometries 6 --conditions 1 --epochs 40 --blender
+python -m examples.industrial_lpm.run --case civil_aerospace_ground_storage --out /fresh/ground-storage --geometries 6 --conditions 2 --epochs 80 --blender
+```
+
+For the first case the native solver uses prescribed supports, not a simulated
+ocean. The second is an equivalent compliant elastic body and should not be
+interpreted as a realistic crashworthiness result. Run `--generate-only`
+first for expensive cases: an incomplete native campaign is a failure, not
+permission to fit from partial/fabricated fields. On the thermal case the
+locked report additionally checks the exact annular reference, normalized by
+the imposed temperature difference rather than absolute temperature.
+
+The model checkpoints and reports preserve their actual verdicts; the
+research fixtures are not production qualification. The earlier native
+component/thermal/reservoir demonstrations and their rejection decisions
+remain independent.

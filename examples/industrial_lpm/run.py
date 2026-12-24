@@ -33,6 +33,9 @@ CASES = {
     "furnace_lining": ("advanced_furnace", "attention", "Profiled full annular refractory solid; native tagged DOLFINx mesh."),
     "drill_tool_joint": ("advanced_structural", "attention", "Tapered upset tool-joint pipe segment, native axial loading."),
     "civil_stiffened_hull_panel": ("advanced_structural", "attention", "Curved integrated stiffener plating; native hydrostatic loading."),
+    "civil_aerospace_ground_storage": ("civil_ground_thermal", "attention", "Stationary civilian aerospace ground storage thermal jacket; no flight physics."),
+    "civil_full_ship": ("full_ship", "attention", "Full civilian ship hull and structural geometry; native static structural research."),
+    "automotive_full_car_impact": ("full_car", "attention", "Complete passenger-car body/chassis geometry; controlled native frontal impact research."),
 }
 
 
@@ -234,6 +237,9 @@ def thermal_envelope(case_name, operating, predicted, reference):
         cold, hot, slack = operating["cold_bulk_k"], operating["hot_bulk_k"], 2.0
         note = ("Source-free homogeneous wall, initial cold bulk temperature and Robin "
                 "hot/cold boundaries; numerical slack matches reference admission.")
+    elif case_name == "civil_aerospace_ground_storage":
+        cold, hot, slack = operating["inside_k"], operating["outside_k"], .1
+        note = "Steady homogeneous stationary ground jacket with imposed temperature boundaries."
     else:
         raise ValueError("No declared thermal envelope for this case")
     got, ref = np.asarray(predicted), np.asarray(reference)
@@ -360,12 +366,26 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append({**bounds.to_dict(), "unit": unit,
                                 "prediction_min": float(got.min()), "prediction_max": float(got.max()),
                                 "reference_min": float(ref.min()), "reference_max": float(ref.max())})
-        if case_name in {"exchanger_cht", "exchanger_double_pipe_refined", "furnace_wall", "furnace_lining"} and "temperature_k" in names:
+        if case_name in {"exchanger_cht", "exchanger_double_pipe_refined", "furnace_wall", "furnace_lining",
+                         "civil_aerospace_ground_storage"} and "temperature_k" in names:
             # Fixed beforehand by the native callback admission, not
             # post-hoc bounds tuned to a locked test.
             j = names.index("temperature_k")
             got, ref = predicted[:, j], target[:, j]
             results.append(thermal_envelope(case_name, record["operating"], got, ref))
+            if case_name == "civil_aerospace_ground_storage":
+                prefix = (__package__+".") if __package__ else ""
+                analytic = importlib.import_module(prefix+"civil_ground_thermal").analytic
+                with np.load(path, allow_pickle=False) as pred_data:
+                    physical_query = pred_data["query_m"]
+                exact = analytic(record["geometry"], record["operating"], physical_query)
+                delta = record["operating"]["outside_k"]-record["operating"]["inside_k"]
+                err = float(np.max(np.abs(got-exact))/delta)
+                ref_err = float(np.max(np.abs(ref-exact))/delta)
+                results.append(SurrogateGateResult("temperature_k.annular_analytic_agreement",
+                    err <= .05 and ref_err <= .02, err, .05,
+                    "Maximum absolute discrepancy divided by imposed temperature difference; native reference must meet .02."
+                ).to_dict())
             if case_name in {"exchanger_cht", "exchanger_double_pipe_refined"}:
                 native_field_path = out/"native"/label/"native_fields.npz"
                 expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")

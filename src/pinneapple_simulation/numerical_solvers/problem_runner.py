@@ -355,9 +355,9 @@ def _run_reference_solver(
     pde_kind = problem_spec.pde.kind.lower()
 
     # ── 1. Agnostic numerical solvers ──────────────────────────────────────
-    nx = int(params.get("nx", 64))
+    nx = int(params.get("nx", params.get("nS", 64) if pde_kind == "black_scholes_1d" else 64))
     ny = int(params.get("ny", 64))
-    nt = int(params.get("nt", 200))
+    nt = int(params.get("nt", params.get("ntau", 200) if pde_kind == "black_scholes_1d" else 200))
 
     if solver_name == "fdm":
         try:

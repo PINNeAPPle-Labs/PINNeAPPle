@@ -9,6 +9,7 @@ Supported PDEs (explicit kind and coordinate scope, case-insensitive):
   wave                       → 1D: ∂²u/∂t² = c² ∂²u/∂x²  (leapfrog)
   burgers                    → 1D: ∂u/∂t + u∂u/∂x = ν∂²u/∂x²  (FTCS+upwind)
   advection / convection     → 1D: ∂u/∂t + v∂u/∂x = D∂²u/∂x²  (upwind)
+  black_scholes_1d           → European call in (S, tau), Crank–Nicolson
   unsupported PDEs/dimensions → raise NotImplementedError (no fallback)
 
 BC application from ConditionSpec:
@@ -806,6 +807,8 @@ class FDMSolver(SolverBase):
         spatial = tuple(c for c in coords if c != "t")
         scalar = len(getattr(spec, "fields", getattr(spec.pde, "fields", ("u",)))) == 1
         if scalar:
+            if kind == "black_scholes_1d" and coords == ("S", "tau") and tuple(spec.fields) == ("V",):
+                return self._black_scholes(domain, conditions, params, ctx)
             if kind in {"burgers", "burgers_1d"} and len(spatial) == 1 and "t" in coords:
                 return self._burgers(domain, coords, conditions, params, ctx)
             if kind in {"advection", "advection_diffusion", "convection_diffusion"} and len(spatial) == 1 and "t" in coords:
@@ -823,6 +826,97 @@ class FDMSolver(SolverBase):
         )
 
     # ── PDE dispatchers ───────────────────────────────────────────────────────
+
+    def _black_scholes(self, domain, conditions, params, ctx) -> SolverOutput:
+        """European call in time-to-maturity, with the preset's zero/delta-one BCs.
+
+        Crank–Nicolson with two backward Euler half steps at the payoff kink.
+        The spatial operator uses central differences except where drift
+        overwhelms diffusion (there use a monotone one-sided derivative).
+        Eliminate the upper ghost-free, second-order Neumann closure.
+        """
+        from scipy.linalg import solve_banded
+
+        try:
+            S0, Smax = map(float, domain["S"])
+            tau0, T = map(float, domain["tau"])
+            sigma, rate, strike = (float(params[k]) for k in ("sigma", "r", "K"))
+        except (KeyError, ValueError, TypeError) as exc:
+            raise NotImplementedError("Black–Scholes requires explicit S/tau bounds and sigma/r/K parameters") from exc
+        if (not np.all(np.isfinite([S0, Smax, tau0, T, sigma, rate, strike]))
+                or S0 != 0 or tau0 != 0 or Smax <= strike or T <= 0
+                or sigma <= 0 or strike <= 0 or self.nx < 4 or self.nt < 1):
+            raise NotImplementedError("Black–Scholes requires S=0..Smax>K, tau=0..T, positive sigma/K and nx>=4, nt>=1")
+        S = np.linspace(0, Smax, self.nx)
+        tau = np.linspace(0, T, self.nt + 1)
+        h, dt = S[1], tau[1]
+        payoff = np.maximum(S - strike, 0.0)
+        if S[-2] < strike:
+            raise NotImplementedError("Black–Scholes requires the upper two grid nodes above strike")
+
+        # Deliberately support the shipped call contract only, not arbitrary
+        # conditions that would otherwise be silently replaced by these BCs.
+        by_kind = {c.kind: c for c in conditions}
+        if len(conditions) != 3 or set(by_kind) != {"initial", "dirichlet", "neumann"}:
+            raise NotImplementedError("Black–Scholes reference requires call payoff, zero lower BC and delta-one upper BC")
+        for kind, points, expected in (
+            ("initial", np.column_stack((S, np.zeros_like(S))), payoff),
+            ("dirichlet", np.column_stack((np.zeros_like(tau), tau)), np.zeros_like(tau)),
+            ("neumann", np.column_stack((np.full_like(tau, Smax), tau)), np.ones_like(tau)),
+        ):
+            c = by_kind[kind]
+            if (tuple(c.fields) != ("V",) or c.selector_type != "callable"
+                    or (kind == "neumann" and (c.order != 1 or c.traction_map or c.thermal_bc
+                                                or c.normal_stress_field))
+                    or not np.all(c.mask(points, ctx))
+                    or not np.allclose(c.values(points, ctx).reshape(-1), expected, rtol=1e-7, atol=1e-9)):
+                raise NotImplementedError("Black–Scholes reference does not implement these conditions")
+
+        si = S[1:-1]
+        diff = 0.5 * sigma**2 * si**2 / h**2
+        drift = rate * si / h
+        lower = diff - 0.5*drift
+        upper = diff + 0.5*drift
+        central = (lower >= 0) & (upper >= 0)
+        lower = np.where(central, lower, diff + np.maximum(-drift, 0))
+        upper = np.where(central, upper, diff + np.maximum(drift, 0))
+        diagonal = -lower - upper - rate
+
+        # (3 V_N - 4 V_{N-1} + V_{N-2})/(2h) = 1.
+        # Substitute V_N into the last interior row.
+        forcing = np.zeros_like(si)
+        forcing[-1] = upper[-1] * 2*h/3
+        diagonal[-1] += 4*upper[-1]/3
+        lower[-1] -= upper[-1]/3
+        if lower[-1] < 0:
+            raise NotImplementedError("Black–Scholes upper boundary is drift dominated; refine the S grid")
+        def step(v, delta, theta):
+            rhs = v + (1-theta)*delta*diagonal*v + delta*forcing
+            rhs[1:] += (1-theta)*delta*lower[1:]*v[:-1]
+            rhs[:-1] += (1-theta)*delta*upper[:-1]*v[1:]
+            ab = np.zeros((3, len(v)))
+            ab[0, 1:] = -theta*delta*upper[:-1]
+            ab[1] = 1-theta*delta*diagonal
+            ab[2, :-1] = -theta*delta*lower[1:]
+            return solve_banded((1, 1), ab, rhs)
+
+        traj = np.empty((len(S), len(tau)))
+        traj[:, 0] = payoff
+        v = payoff[1:-1]
+        for j in range(1, len(tau)):
+            if j == 1:
+                v = step(step(v, dt/2, 1.0), dt/2, 1.0)
+            else:
+                v = step(v, dt, 0.5)
+            traj[0, j] = 0.0
+            traj[1:-1, j] = v
+            traj[-1, j] = (4*v[-1] - v[-2] + 2*h)/3
+        if not np.all(np.isfinite(traj)):
+            raise ValueError("Black–Scholes reference produced nonfinite values")
+        return SolverOutput(result=torch.from_numpy(traj.astype(np.float32)),
+                            losses={},
+                            extras={"coords": {"S": S.astype(np.float32), "tau": tau.astype(np.float32)},
+                                    "method": "crank_nicolson_bs", "startup": "rannacher"})
 
     def _poisson(self, domain, coords, conditions, params, ctx) -> SolverOutput:
         spatial = [c for c in coords if c != "t"]

@@ -842,3 +842,25 @@ closure about 1.08e-15 and sectional resultants about 1.82e-16. Maximum
 absolute final longitudinal sectional stress 272.11 MPa, accumulated plastic
 strain .00882, final maximum temperature offset about 6.37 K. These are
 illustrative numerical outcomes, not validated weld data.
+
+
+## Layerwise additive thermal coupon (experimental)
+
+`metal_layerwise_additive` runs a conservative 3-D finite-volume enthalpy model with
+eventwise activation of entire prelaid layers at feed temperature and alternating moving
+Gaussian scans. The Gaussian power is area-integrated over each exposed top face; the
+finite-domain fraction of absorbed power is conserved without artificial renormalization.
+The heat ledger explicitly tracks sensible enthalpy added by each layer, absorbed laser
+energy, convective losses and sensible-plus-latent energy inventory. Historical inactive
+cells store NaN temperature and zero enthalpy; only final active cell centres are LPM queries.
+Targets include final/peak temperature, final/peak liquid fraction and right-endpoint
+time with nonzero liquid fraction. This is a thermal model with illustrative material
+properties, not calibrated LPBF, a machine recipe, melt flow, powder spreading, porosity,
+cracking, stress or material qualification. The continuous selector `layer_count_code`
+maps [2,3) to two deposited layers and [3,4) to three; native API accepts integer counts.
+Use `pp.metallurgy.AdditiveConfig` and `pp.metallurgy.solve_layerwise_additive(config)`.
+Full history, layer events and native checks are archived; 3-D scene shows final occupied
+mesh, not all layers before activation.
+
+    python -m examples.industrial_lpm.run --case metal_layerwise_additive --profile research --plan
+    python -m examples.industrial_lpm.run --case metal_layerwise_additive --profile smoke --out results/additive

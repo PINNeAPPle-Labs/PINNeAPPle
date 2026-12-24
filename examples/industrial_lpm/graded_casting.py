@@ -10,7 +10,11 @@ from pathlib import Path
 import numpy as np
 
 from pinneapple_simulation.metallurgy.continuous_casting import ZONE_NAMES
-from pinneapple_simulation.metallurgy.graded_casting import GradedCastingConfig, solve_graded_casting
+from pinneapple_simulation.metallurgy.graded_casting import (
+    GradedCastingConfig,
+    solve_graded_casting,
+)
+
 from .continuous_casting import brick_mesh
 
 CASE_NAME = "steel_casting_graded"
@@ -44,8 +48,27 @@ def native_fields(g, o, folder):
     target = np.column_stack((result.temperature_k[-1].ravel(), result.liquid_fraction[-1].ravel()))
     folder.mkdir(parents=True, exist_ok=False)
     mesh.export(folder)
+    archive_fields(result, folder / "native_fields.npz", query, target)
+    meta = {
+        "solver": "PINNeAPPle native graded 3-D explicit finite-volume enthalpy transport",
+        "solver_module": "pinneapple_simulation.metallurgy.graded_casting",
+        "scheme_version": 1,
+        "configuration": asdict(c),
+        "geometry": g,
+        "operating": o,
+        "boundary": "Axial advective inlet/out, zero axial diffusive flux; spatially varying area-average wall films with exact segment overlap and half-cell resistance",
+        "query_semantics": "Native Eulerian hexahedron cell centers, temperature and equilibrium liquid mass fraction at final time",
+        "diagnostics": result.diagnostics(),
+        "limitations": result.diagnostics()["limitations"],
+        "physics_validation": "Native energy/constitutive closure and independent numerical tests; no experimental casting validation",
+    }
+    (folder / "provenance.json").write_text(json.dumps(meta, indent=2, allow_nan=False) + "\n")
+    return mesh, query, target
+
+
+def archive_fields(result, path, query, target):
     np.savez_compressed(
-        folder / "native_fields.npz",
+        path,
         x_edges_m=result.axes_m[0],
         y_edges_m=result.axes_m[1],
         z_edges_m=result.axes_m[2],
@@ -70,21 +93,6 @@ def native_fields(g, o, folder):
         lpm_query_m=query,
         lpm_target=target,
     )
-    meta = {
-        "solver": "PINNeAPPle native graded 3-D explicit finite-volume enthalpy transport",
-        "solver_module": "pinneapple_simulation.metallurgy.graded_casting",
-        "scheme_version": 1,
-        "configuration": asdict(c),
-        "geometry": g,
-        "operating": o,
-        "boundary": "Axial advective inlet/out, zero axial diffusive flux; spatially varying area-average wall films with exact segment overlap and half-cell resistance",
-        "query_semantics": "Native Eulerian hexahedron cell centers, temperature and equilibrium liquid mass fraction at final time",
-        "diagnostics": result.diagnostics(),
-        "limitations": result.diagnostics()["limitations"],
-        "physics_validation": "Native energy/constitutive closure and independent numerical tests; no experimental casting validation",
-    }
-    (folder / "provenance.json").write_text(json.dumps(meta, indent=2, allow_nan=False) + "\n")
-    return mesh, query, target
 
 
 def audit_native_energy(path, g, o, query, target):
@@ -94,13 +102,18 @@ def audit_native_energy(path, g, o, query, target):
     reconstruct from archived history at final time, and phase fractions must
     agree with the declared enthalpy law at every stored time.
     """
-    c = config_for(g, o)
+    return audit_config(path, config_for(g, o), query, target)
+
+
+def audit_config(path, c, query, target):
     with np.load(path, allow_pickle=False) as d:
         x, y, z = (d[f"{axis}_edges_m"] for axis in "xyz")
         times = d["time_s"]
         ts = d["step_time_s"]
         H, T, f = d["enthalpy_j_kg"], d["temperature_k"], d["liquid_fraction"]
-        sx0, sx1, sy0, sy1, eh = (d[name] for name in ("x_lo_k","x_hi_k","y_lo_k","y_hi_k","outlet_h_j_kg"))
+        sx0, sx1, sy0, sy1, eh = (
+            d[name] for name in ("x_lo_k", "x_hi_k", "y_lo_k", "y_hi_k", "outlet_h_j_kg")
+        )
         fw, aw = d["face_heat_rate_w"], d["advective_heat_rate_w"]
         claimed_in = d["cumulative_advective_in_j"]
         claimed_out = d["cumulative_advective_out_j"]
@@ -117,7 +130,10 @@ def audit_native_energy(path, g, o, query, target):
             H,
             T,
             f,
-            sx0, sx1, sy0, sy1,
+            sx0,
+            sx1,
+            sy0,
+            sy1,
             eh,
             fw,
             aw,
@@ -135,11 +151,11 @@ def audit_native_energy(path, g, o, query, target):
         H.shape != shape
         or T.shape != shape
         or f.shape != shape
-        or sx0.shape != (n,c.ny,c.nz)
+        or sx0.shape != (n, c.ny, c.nz)
         or sx1.shape != sx0.shape
-        or sy0.shape != (n,c.nx,c.nz)
+        or sy0.shape != (n, c.nx, c.nz)
         or sy1.shape != sy0.shape
-        or eh.shape != (n,c.nx,c.ny)
+        or eh.shape != (n, c.nx, c.ny)
         or fw.shape != (n, 3)
         or aw.shape != (n, 2)
         or claimed_in.shape != (c.snapshots,)
@@ -148,8 +164,21 @@ def audit_native_energy(path, g, o, query, target):
         or ts.ndim != 1
         or np.any(np.diff(ts) <= 0)
         or not all(
-            np.allclose(a, length*(np.linspace(0,1,nn+1) - (c.transverse_grading if ii<2 else 0)*np.sin(2*np.pi*np.linspace(0,1,nn+1))/(2*np.pi)), rtol=0, atol=1e-12)
-            for ii,(a, length, nn) in enumerate(((x, c.width_m, c.nx), (y, c.thickness_m, c.ny), (z, c.length_m, c.nz)))
+            np.allclose(
+                a,
+                length
+                * (
+                    np.linspace(0, 1, nn + 1)
+                    - (c.transverse_grading if ii < 2 else 0)
+                    * np.sin(2 * np.pi * np.linspace(0, 1, nn + 1))
+                    / (2 * np.pi)
+                ),
+                rtol=0,
+                atol=1e-12,
+            )
+            for ii, (a, length, nn) in enumerate(
+                ((x, c.width_m, c.nx), (y, c.thickness_m, c.ny), (z, c.length_m, c.nz))
+            )
         )
         or not np.allclose(times, np.linspace(0, c.duration_s, c.snapshots), rtol=0, atol=1e-10)
         or not np.isclose(ts[[0, -1]], [0.0, c.duration_s], atol=1e-10, rtol=0).all()
@@ -159,6 +188,14 @@ def audit_native_energy(path, g, o, query, target):
     ids = np.searchsorted(ts, times - 1e-9)
     if not np.allclose(ts[ids], times, rtol=0, atol=1e-9):
         raise ValueError("snapshot times are not actual step times")
+    if not (
+        np.allclose(sx0[ids[:-1]], T[:-1, 0, :, :])
+        and np.allclose(sx1[ids[:-1]], T[:-1, -1, :, :])
+        and np.allclose(sy0[ids[:-1]], T[:-1, :, 0, :])
+        and np.allclose(sy1[ids[:-1]], T[:-1, :, -1, :])
+        and np.allclose(eh[ids[:-1]], H[:-1, :, :, -1])
+    ):
+        raise ValueError("raw step boundary samples inconsistent with snapshot states")
     # Independent constitutive expression and reconstructed native targets.
     phase = np.where(
         T <= c.solidus_k,
@@ -185,30 +222,40 @@ def audit_native_energy(path, g, o, query, target):
     ):
         raise ValueError("native casting target misaligned")
     # Independent scalar segment integration (not solver face_conductances).
-    dx, dy, dz = np.diff(x),np.diff(y),np.diff(z)
-    walls = np.zeros((n,3))
-    zone_edges = c.length_m * np.array([0.,c.mould_end_fraction,c.secondary_end_fraction,1.])
-    for i,(film,tc) in enumerate(zip(c.film_coefficients,c.coolants,strict=True)):
-        if film==0: continue
-        for transverse,dnormal,st in ((y,dx[0],sx0),(y,dx[-1],sx1),(x,dy[0],sy0),(x,dy[-1],sy1)):
+    dx, dy, dz = np.diff(x), np.diff(y), np.diff(z)
+    walls = np.zeros((n, 3))
+    zone_edges = c.length_m * np.array([0.0, c.mould_end_fraction, c.secondary_end_fraction, 1.0])
+    for i, (film, tc) in enumerate(zip(c.film_coefficients, c.coolants, strict=True)):
+        if film == 0:
+            continue
+        for transverse, dnormal, st in (
+            (y, dx[0], sx0),
+            (y, dx[-1], sx1),
+            (x, dy[0], sy0),
+            (x, dy[-1], sy1),
+        ):
             # Analytical integral of parabolic normalized face profile.
-            norm=transverse/transverse[-1]
-            primitive=lambda u: 3*u*u-2*u**3-u
-            trans=1+c.transverse_film_variation*np.diff(primitive(norm))/np.diff(norm)
+            norm = transverse / transverse[-1]
+            primitive = 3 * norm**2 - 2 * norm**3 - norm
+            trans = 1 + c.transverse_film_variation * np.diff(primitive) / np.diff(norm)
             for j in range(c.nz):
-                lo=max(z[j],zone_edges[i]); hi=min(z[j+1],zone_edges[i+1])
-                if hi<=lo: continue
-                a,b=(np.array([lo,hi])-zone_edges[i])/(zone_edges[i+1]-zone_edges[i])
-                h=film*trans*(1+c.axial_film_variation*(1-a-b))
-                coeff=1/(1/h+dnormal/(2*c.conductivity_w_m_k))
-                walls[:,i]+=((st[:,:,j]-tc)*coeff*np.diff(transverse)*(hi-lo)).sum(axis=1)
+                lo = max(z[j], zone_edges[i])
+                hi = min(z[j + 1], zone_edges[i + 1])
+                if hi <= lo:
+                    continue
+                a, b = (np.array([lo, hi]) - zone_edges[i]) / (zone_edges[i + 1] - zone_edges[i])
+                h = film * trans * (1 + c.axial_film_variation * (1 - a - b))
+                coeff = 1 / (1 / h + dnormal / (2 * c.conductivity_w_m_k))
+                walls[:, i] += ((st[:, :, j] - tc) * coeff * np.diff(transverse) * (hi - lo)).sum(
+                    axis=1
+                )
     fl_in = float(
         c.heat_capacity_j_kg_k * c.inlet_temperature_k
         + c.latent_heat_j_kg
         * max(0.0, min(1.0, (c.inlet_temperature_k - c.solidus_k) / (c.liquidus_k - c.solidus_k)))
     )
-    mdot = c.density_kg_m3 * c.speed_m_s * dx[:,None]*dy[None,:]
-    adv = np.column_stack((np.full(n, mdot.sum()*fl_in), (mdot*eh).sum(axis=(1,2))))
+    mdot = c.density_kg_m3 * c.speed_m_s * dx[:, None] * dy[None, :]
+    adv = np.column_stack((np.full(n, mdot.sum() * fl_in), (mdot * eh).sum(axis=(1, 2))))
     if not np.allclose(walls, fw, rtol=1e-10, atol=1e-6) or not np.allclose(
         adv, aw, rtol=1e-10, atol=1e-6
     ):
@@ -221,7 +268,9 @@ def audit_native_energy(path, g, o, query, target):
         or not np.allclose(ca[:, 1], claimed_out, rtol=1e-10, atol=1e-4)
     ):
         raise ValueError("native cumulative boundary energy did not reconstruct")
-    E = c.density_kg_m3*(H*dx[:,None,None]*dy[None,:,None]*dz[None,None,:]).sum(axis=(1,2,3))
+    E = c.density_kg_m3 * (H * dx[:, None, None] * dy[None, :, None] * dz[None, None, :]).sum(
+        axis=(1, 2, 3)
+    )
     residual = E - E[0] - ca[:, 0] + ca[:, 1] + cw.sum(axis=1)
     denominator = np.maximum(1.0, abs(E[0]) + np.abs(ca).sum(axis=1) + np.abs(cw).sum(axis=1))
     return float(np.max(np.abs(residual / denominator)))

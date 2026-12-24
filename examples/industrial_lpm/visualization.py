@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"steel_casting_graded": "liquid_fraction", "metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -224,7 +224,7 @@ def _mesh_context(case, root, record):
         return xyz[np.asarray(edges)].tolist(), {
             "representation": ("cylinder display surface; actual solver uses annular r-z cells, meridional values" if case == "iron_reduction_axisymmetric" else "cylinder display surface; actual solver uses axial slabs and cross-section averages"),
             "file": str(Path(record["native_dir"])/name), "sha256": files[name]["sha256"]}
-    if case in {"reservoir_history_match_fv", "multipass_welding_section", "steel_continuous_casting", "oil_reservoir_corner_point", "furnace_lining", "drill_tool_joint", "civil_stiffened_hull_panel",
+    if case in {"reservoir_history_match_fv", "multipass_welding_section", "steel_continuous_casting", "steel_casting_graded", "oil_reservoir_corner_point", "furnace_lining", "drill_tool_joint", "civil_stiffened_hull_panel",
                 "exchanger_double_pipe_refined", "automotive_crash_box", "elastoplastic_profiled_coupon",
                 "civil_full_ship", "automotive_full_car_impact", "civil_aerospace_ground_storage"}:
         name = "geometry.npz"

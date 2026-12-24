@@ -6,6 +6,7 @@ from .axisymmetric_shaft import (
     solve_axisymmetric_shaft,
 )
 from .continuous_casting import CastingConfig, CastingResult, solve_continuous_casting
+from .graded_casting import GradedCastingConfig, GradedCastingResult, solve_graded_casting
 from .layerwise_additive import AdditiveConfig, AdditiveResult, solve_layerwise_additive
 from .machining_wear import (
     MachiningWearConfig,
@@ -25,6 +26,9 @@ from .reduction_shaft import ShaftConfig, ShaftResult, solve_reduction_shaft
 from .refractory_life import RefractoryConfig, RefractoryResult, solve_refractory_life
 
 __all__ = [
+    "GradedCastingConfig",
+    "GradedCastingResult",
+    "solve_graded_casting",
     "AxisymmetricShaftConfig",
     "AxisymmetricShaftResult",
     "solve_axisymmetric_shaft",

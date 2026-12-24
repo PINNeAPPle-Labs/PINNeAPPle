@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "steel_continuous_casting": ("continuous_casting", "attention", "Actual 3-D billet enthalpy FV, phase-change and zoned cooling."),
     "metal_rolling_bite": ("rolling_bite", "attention", "Civil localized curved roll indentation; sequential native thermal/mechanical FEA, not continuous rolling."),
     "exchanger_cht": ("thermal", "attention", "Multi-region temperature on irregular finite-volume queries."),
     "iron_reduction_shaft": ("reduction_shaft", "attention", "Actual 1-D axial FV cell averages; cylinder envelope for geometry context."),
@@ -295,7 +296,8 @@ def verify_saved_run(out, *, prediction_reports=None):
     lower_bounds = {"temperature_k": (0., True), "pressure_pa": (0., True),
                     "water_saturation": (0., False), "kinetic_energy_density": (0., False),
                     "equivalent_plastic_strain": (0., False), "von_mises": (0., False)}
-    upper_bounds = {"water_saturation": 1.}
+    upper_bounds = {"water_saturation": 1., "liquid_fraction": 1.}
+    lower_bounds["liquid_fraction"] = (0., False)
     reduction_species = ("h2_mole_fraction", "h2o_mole_fraction", "co_mole_fraction",
                          "co2_mole_fraction", "n2_mole_fraction")
     for field in (*reduction_species, "oxygen_removal_fraction"):
@@ -449,6 +451,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                         "Native-only sensible heat and integrated film flux; not surrogate PDE closure.").to_dict(),
                     SurrogateGateResult("native_reference.contact_force_balance",force<=.03,force,.03,
                         "Native-only tool and symmetry support force balance.").to_dict()])
+        if case_name == "steel_continuous_casting":
+            prefix = (__package__+".") if __package__ else ""
+            casting = importlib.import_module(prefix+"continuous_casting")
+            config = casting.config_for(record["geometry"],record["operating"])
+            # Constitutive consistency of raw output, without normalisation/clipping.
+            tj,fj = names.index("temperature_k"),names.index("liquid_fraction")
+            def phase(t):
+                return np.where(t<=config.solidus_k,0.,np.where(t>=config.liquidus_k,1.,
+                         (t-config.solidus_k)/(config.liquidus_k-config.solidus_k)))
+            mismatch = float(max(np.max(np.abs(predicted[:,fj]-phase(predicted[:,tj]))),
+                                 np.max(np.abs(target[:,fj]-phase(target[:,tj])))))
+            results.append(SurrogateGateResult("liquid_fraction.enthalpy_constitutive_relation",mismatch<=.02,
+                mismatch,.02,"Raw phase prediction must agree with its predicted temperature and declared freezing interval.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.casting_energy_closure",None,
+                    detail="No hash-verified native boundary-power and enthalpy history").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native casting evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=casting.audit_native_energy(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.casting_energy_closure",residual<=1e-9,
+                    residual,1e-9,"Independent reference energy storage and actual raw boundary flux reconstruction, not surrogate PDE verification.").to_dict())
         if case_name == "iron_reduction_shaft":
             indices = [names.index(field) for field in reduction_species]
             deviation = float(max(np.max(np.abs(predicted[:, indices].sum(axis=1)-1.)),

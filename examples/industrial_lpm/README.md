@@ -49,6 +49,7 @@ sign/range check does not independently verify a surrogate.
 | Case ID | Native calculation and training target | Recommended LPM | What is *not* trained/claimed |
 |---|---|---|---|
 | `exchanger_cht` | OpenFOAM `chtMultiRegionFoam` in a parameterized concentric-tube demonstrator; temperature at actual hot/cold fluid and separating solid cell centres | Attention geometry-conditioned point operator | No full commercial exchanger geometry, boiling/fouling, or industrial validation. Field output is temperature only; velocity/pressure don't exist on solid cells. |
+| `steel_continuous_casting` | PINNeAPPle 3-D conservative transient enthalpy FV; temperature and liquid fraction on native hexahedra | Attention | Straight filled billet, plug advection and three film cooling zones; no coupled fluid flow or plant calibration. |
 | `iron_reduction_shaft` | PINNeAPPle axial FV, solid-bound oxygen and H₂/H₂O/CO/CO₂/N₂ species plus separate gas/solid temperatures; cylindrical envelope only | Attention | Lumped transient DRI/BF shaft slice; no full BF, chemistry equilibrium, process calibration or 3-D fields. |
 | `furnace_wall` | DOLFINx transient refractory slab heat conduction; temperature on native 3-D FEM nodes at explicit duration, geometry and boundary/material inputs | Attention | No reacting furnace shaft, burden motion, chemistry, cooling pipes, or measured lining properties. |
 | `drill_pipe` | CalculiX annular drill-pipe component under axial load; native nodal displacements and axial stress | Attention | No pressure control, contact/thread geometry, rotating drillstring, formation, mud flow or drilling dynamics. |
@@ -421,7 +422,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 18 registered case families)
+## Planned higher-budget LPM training (all 20 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -434,6 +435,7 @@ solver or trained-model quality claims**.
 | `exchanger_double_pipe_refined` | 192 × 6 | 1,152 |
 | `furnace_lining` | 192 × 6 | 1,152 |
 | `iron_reduction_shaft` | 128 × 5 | 640 |
+| `steel_continuous_casting` | 160 × 6 | 960 |
 | `drill_tool_joint` | 192 × 5 | 960 |
 | `oil_reservoir_corner_point` | 256 × 6 | 1,536 |
 | `civil_stiffened_hull_panel` | 192 × 5 | 960 |
@@ -582,3 +584,74 @@ industrial suitability.
     python -m examples.industrial_lpm.run --case metal_rolling_bite --profile smoke --out results/rolling_bite
 
 The research profile is a planning budget, not an executed or validated campaign. Native CalculiX is required; no fabricated fallback.
+
+## 3-D continuous steel casting: transient solidification reference
+
+```python
+import pinneapple as pp
+
+c = pp.metallurgy.CastingConfig()
+r = pp.metallurgy.solve_continuous_casting(c)
+print(r.diagnostics())
+# Native axes, time history, actual 3-D cell centres and phase/temperature fields.
+print(r.temperature_k.shape, r.liquid_fraction.shape, r.coordinates_m.shape)
+```
+
+This standalone civil metallurgy reference extends the existing one-dimensional
+`pp_casting` Stefan family rather than replacing it. The domain is a straight,
+filled rectangular strand in fixed Eulerian coordinates, with prescribed
+plug advection along positive z. It is not an initially empty mould model,
+moving-mesh model, turbulent liquid-flow simulation or full caster including
+rolls and cooling hardware. Piecewise linear specific enthalpy is
+`H = cp*T + L*f_liquid(T)` with a prescribed solidus/liquidus interval.
+The exact inverse of this relation gives temperature; no numerical clipping
+of the output is used. The native finite-volume solver integrates advection
+of total enthalpy, equal-and-opposite conductive fluxes in all three
+directions, and wall fluxes. The inlet uses prescribed feed enthalpy; the
+outlet uses upwind advection; both axial diffusive faces are insulated.
+
+Four transverse walls use Robin films in mould, secondary-spray and
+downstream cooling zones, with exact axial overlap of each cell face and
+the corresponding zone. The half-cell conduction resistance is in series
+with each effective film. All material properties, temperatures, velocity,
+cooling zone boundaries and coefficients are explicit SI parameters.
+Default material and film values are illustrative, not fitted to a particular
+steel grade or plant. The explicit conservative CFL bound accounts for
+advection, all conductive faces and side film flux; the thermal envelope is
+checked before labels are admitted. Density and conductivity are constant;
+there is no meniscus dynamics, fluid convection, shrinkage, deformation,
+radiation as a distinct law, segregation, crack prediction or hot shell
+measurement. Literature context: [3D Transient Heat Transfer Simulation and
+Optimization for Initial Stage of Steel Continuous Casting Process,
+ISIJ International (2023)](https://www.jstage.jst.go.jp/article/isijinternational/63/5/63_ISIJINT-2022-479/_html/-char/en).
+That study has substantially richer model/measurement validation; it is not
+reproduced here.
+
+```sh
+python -m examples.industrial_lpm.run --case steel_continuous_casting --profile research --plan
+python -m examples.industrial_lpm.run --case steel_continuous_casting --profile research --device cuda --out /fresh/continuous-casting --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/continuous-casting
+```
+
+The campaign fixes native resolution at 8×8×20 finite volumes for a small
+reference, with variable geometry, speed, initial/inlet temperature, report
+time and cooling zones. The proposed research budget is 960 cases; large
+budget is 5,120 cases. Both require independent resolution and experimental
+validation, not achieved by increasing model size or sample count. The
+geometry NPZ and OBJ contain the actual oriented hexahedral grid and
+extracted exterior; the LPM predicts native cell-average temperature and
+equilibrium liquid fraction at final reported time. All raw enthalpy,
+temperature and phase histories, actual per-step inlet/outlet advective
+power, side-temperature sums per axial face, and cooling-zone heat powers
+are archived. VeriPhysics independently recomputes wall power, advection,
+cumulative boundary flux, energy storage and native target alignment from
+hashed evidence, not the solver's saved closure scalar. Locked predictions
+also have raw fraction bounds and temperature/phase consistency gates.
+The native energy identity is not experimental validation, and the
+surrogate's PDE balances remain not run unless separately demonstrated.
+
+The default reference (100 s, 1,280 cells, 200 timesteps) has temperature
+range 1540.83–1810 K and equilibrium phase fraction 0–1. Total cooling-zone
+heat removal is approximately 33.81, 23.05 and 1.73 MJ; normalized energy
+closure is below 1e-14. These are measured numerical outputs of the
+illustrative setup, not an industrial estimate or shell-thickness guarantee.

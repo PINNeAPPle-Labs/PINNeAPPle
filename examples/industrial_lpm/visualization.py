@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -103,7 +103,7 @@ def _mesh_context(case, root, record):
         return xyz[np.asarray(edges)].tolist(), {
             "representation": "cylinder display surface; actual solver uses axial slabs and cross-section averages",
             "file": str(Path(record["native_dir"])/name), "sha256": files[name]["sha256"]}
-    if case in {"oil_reservoir_corner_point", "furnace_lining", "drill_tool_joint", "civil_stiffened_hull_panel",
+    if case in {"steel_continuous_casting", "oil_reservoir_corner_point", "furnace_lining", "drill_tool_joint", "civil_stiffened_hull_panel",
                 "exchanger_double_pipe_refined", "automotive_crash_box", "elastoplastic_profiled_coupon",
                 "civil_full_ship", "automotive_full_car_impact", "civil_aerospace_ground_storage"}:
         name = "geometry.npz"

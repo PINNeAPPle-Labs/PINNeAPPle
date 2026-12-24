@@ -93,6 +93,7 @@ class Entry:
     reader: str = ""                               # the call registry.load uses, when the registry can load it
     adapter: str = ""                              # a reader in the library that takes a local path (not uniform)
     files: Mapping[str, Any] = field(default_factory=dict)     # name -> {sha256, size}, zoo entries only
+    card_error: str = ""                           # why the model card failed its integrity check; "" otherwise
 
     def to_dict(self) -> dict[str, Any]:
         return {"id": self.id, "kind": self.kind, "title": self.title, "domain": self.domain,
@@ -100,6 +101,7 @@ class Entry:
                 "licence_verified": self.licence_verified, "commercial_use": self.commercial_use,
                 "gated": self.gated, "citation": self.citation, "size": self.size, "version": self.version,
                 "source": self.source, "reader": self.reader, "adapter": self.adapter,
+                "card_error": self.card_error,
                 "readable": bool(self.reader),
                 "checksums": {k: v.get("sha256") for k, v in self.files.items() if isinstance(v, Mapping)}}
 
@@ -110,6 +112,8 @@ class Entry:
     @property
     def product_warning(self) -> str:
         """Why a product may not ship this data, in one line; empty when nothing is known against it."""
+        if self.card_error:
+            return f"model card could not be verified: {self.card_error}"
         if self.commercial_use is False:
             return f"non-commercial licence ({self.licence}): research use only"
         if self.gated:
@@ -154,30 +158,36 @@ def _zoo_entries() -> Iterator[Entry]:
         for name, item in (man.get(plural) or {}).items():
             licence = str(item.get("license") or "")
             cite = str(item.get("citation") or "")
+            card_error = ""
             if kind == "model":                    # a model ships its card: the licence and citation are there
-                card_licence, card_cite = _model_card(name)
+                card_licence, card_cite, card_error = _model_card(name)
                 licence = licence or card_licence
                 cite = cite or card_cite
             yield Entry(id=name, kind=kind, title=str(item.get("title") or item.get("task") or name),
                         domain=str(item.get("domain") or item.get("task") or "")[:120],
                         summary=str(item.get("description") or "")[:300],
                         homepage=f"https://huggingface.co/{item.get('hf_repo', '')}" if item.get("hf_repo") else "",
-                        licence=licence.split(" (")[0].strip(), licence_verified=bool(licence),
+                        licence=licence.split(" (")[0].strip(), licence_verified=bool(licence) and not card_error,
                         commercial_use=_commercial_of(licence), gated=False,
                         citation=cite, size=str(item.get("size") or ""),
                         version=str(item.get("version") or ""), source="zoo",
-                        reader=f"pinneapple_hub.zoo.{plural}:load", files=item.get("files") or {})
+                        reader=f"pinneapple_hub.zoo.{plural}:load", files=item.get("files") or {},
+                        card_error=card_error)
 
 
-def _model_card(name: str) -> tuple[str, str]:
-    """A model's licence and citation, from its own card, when the manifest does not repeat them (the card is what the
-    model ships with, so it is the source; an unreadable card gives blanks rather than a guess)."""
+def _model_card(name: str) -> tuple[str, str, str]:
+    """A model's licence, citation and card error, from its own card, when the manifest does not repeat them (the card
+    is what the model ships with, so it is the source; a card that is not available offline gives blanks rather than a
+    guess, a card that fails its SHA-256 check also says so)."""
+    from pinneapple_hub.zoo._artifacts import ChecksumMismatchError
     try:
         from pinneapple_hub.zoo import info as _info
         card = _info(name, offline=True)
-        return str(getattr(card, "license", "") or ""), str(getattr(card, "citation", "") or "")
+        return str(getattr(card, "license", "") or ""), str(getattr(card, "citation", "") or ""), ""
+    except ChecksumMismatchError as e:
+        return "", "", str(e)
     except Exception:  # noqa: BLE001 - a card that is not bundled offline gives no licence here
-        return "", ""
+        return "", "", ""
 
 
 _CACHE: dict[str, list[Entry]] = {}
@@ -216,7 +226,7 @@ def list(domain: str | None = None, kind: str | None = None, *, commercial_only:
         d = domain.lower()
         out = [e for e in out if d in (e.domain + " " + e.title + " " + e.id).lower()]
     if commercial_only:
-        out = [e for e in out if e.commercial_use is not False]
+        out = [e for e in out if e.commercial_use is not False and not e.card_error]
     if readable is not None:
         out = [e for e in out if e.readable is readable]
     if source:
@@ -268,7 +278,8 @@ def metadata(entry_id: str, **extra: Any) -> dict[str, Any]:
     e = get(entry_id)
     out = {"schema": SCHEMA, "id": e.id, "kind": e.kind, "title": e.title, "source": e.source,
            "licence": e.licence, "licence_verified": e.licence_verified, "commercial_use": e.commercial_use,
-           "citation": e.citation, "version": e.version, "checksums": e.to_dict()["checksums"]}
+           "citation": e.citation, "version": e.version, "checksums": e.to_dict()["checksums"],
+           "card_error": e.card_error.split("; the file at ")[0]}      # shareable: without the local path
     out.update(extra)
     return out
 
@@ -360,8 +371,9 @@ def table(rows: Iterable[Entry] | None = None) -> list[list[str]]:
     """The entries as table cells, for the generated docs page (and for a terminal)."""
     out = [builtins.list(_COLUMNS)]
     for e in (rows if rows is not None else entries()):
-        product = "no" if e.commercial_use is False else ("yes" if e.commercial_use else "?")
-        out.append([e.id, e.kind, e.domain[:40], e.licence or "not stated", "yes" if e.licence_verified else "no",
+        product = "no" if e.commercial_use is False else ("yes" if e.commercial_use and not e.card_error else "?")
+        licence = "card failed verification" if e.card_error else (e.licence or "not stated")
+        out.append([e.id, e.kind, e.domain[:40], licence, "yes" if e.licence_verified else "no",
                     product, (e.citation or "-")[:90],
                     "yes" if e.readable else ("adapter" if e.adapter else "no"), e.size[:30]])
     return out

@@ -226,6 +226,7 @@ def run_convergence(folder):
         "civil_fine": replace(c, cells=256),
         "civil_medium_dt_coarse": replace(c, max_dt_s=0.012),
         "civil_medium_dt_middle": replace(c, max_dt_s=0.006),
+        "civil_medium_dt_fine": replace(c, max_dt_s=0.0015),
     }
     b = replace(
         c,

@@ -21,6 +21,7 @@ from .fdm3d import (
     NavierStokesConfig3D,
     SolverOutput3D,
 )
+from .pic_flip import PICFLIP2D, PICFLIPConfig, project_mac
 from .problem_runner import generate_pinn_dataset
 from .registry import SolverCatalog, SolverRegistry, SolverSpec, register_all
 
@@ -62,6 +63,7 @@ __all__ = [
     "register_all",
     "SolverCatalog",
     "generate_pinn_dataset",
+    "PICFLIP2D", "PICFLIPConfig", "project_mac",
     "openfoam_available",
     "fenics_available",
     "BekkerWongSolver",

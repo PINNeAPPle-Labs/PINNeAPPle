@@ -1006,5 +1006,9 @@ def context_from_lpm_card(card, *, split=None, learning_curve=(), sample_curve=(
         epochs=count(training.get("epochs")),
         learning_curve=tuple(learning_curve),
         sample_curve=tuple(sample_curve),
+        declared_equations=tuple(x for x in (family.get("equations") or ()) if isinstance(x, str)),
+        declared_boundary_conditions=tuple(
+            x for x in (family.get("boundary_conditions") or ()) if isinstance(x, str)
+        ),
         evidence_ids=tuple(str(x) for x in (dataset.get("id"), card.get("commit")) if x),
     )

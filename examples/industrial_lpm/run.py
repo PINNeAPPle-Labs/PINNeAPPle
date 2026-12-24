@@ -26,6 +26,9 @@ CASES = {
     "oil_reservoir": ("reservoir", "attention", "Pressure/saturation on irregular physical cell locations."),
     "civil_hull_panel": ("ship", "attention", "Static civilian hull plating displacement/stress on native nodes."),
     "elastoplastic_coupon": ("elastoplastic", "attention", "Final unloaded native displacement and equivalent plastic strain."),
+    "exchanger_double_pipe_refined": ("advanced_cht", "attention", "Actual refined countercurrent double-pipe native CHT region meshes."),
+    "automotive_crash_box": ("advanced_mechanics", "attention", "Tapered hollow guided elastic civil automotive component native impact/contact."),
+    "elastoplastic_profiled_coupon": ("advanced_mechanics", "attention", "Reduced gauge and shoulders, quasi-static compression/free unload."),
     "oil_reservoir_corner_point": ("advanced_reservoir", "attention", "Native dipping five-layer corner-point waterflood, four wells."),
     "furnace_lining": ("advanced_furnace", "attention", "Profiled full annular refractory solid; native tagged DOLFINx mesh."),
     "drill_tool_joint": ("advanced_structural", "attention", "Tapered upset tool-joint pipe segment, native axial loading."),
@@ -223,7 +226,7 @@ def thermal_envelope(case_name, operating, predicted, reference):
     """Fixed solver-admission engineering temperature envelope (Kelvin)."""
     from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult
 
-    if case_name == "exchanger_cht":
+    if case_name in {"exchanger_cht", "exchanger_double_pipe_refined"}:
         cold, hot, slack = operating["cold_inlet_k"], operating["hot_inlet_k"], 1.0
         note = ("Engineering inlet/initial temperature envelope for this low-speed, "
                 "no-source demonstration; not a CHT maximum-principle theorem.")
@@ -357,13 +360,13 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append({**bounds.to_dict(), "unit": unit,
                                 "prediction_min": float(got.min()), "prediction_max": float(got.max()),
                                 "reference_min": float(ref.min()), "reference_max": float(ref.max())})
-        if case_name in {"exchanger_cht", "furnace_wall", "furnace_lining"} and "temperature_k" in names:
+        if case_name in {"exchanger_cht", "exchanger_double_pipe_refined", "furnace_wall", "furnace_lining"} and "temperature_k" in names:
             # Fixed beforehand by the native callback admission, not
             # post-hoc bounds tuned to a locked test.
             j = names.index("temperature_k")
             got, ref = predicted[:, j], target[:, j]
             results.append(thermal_envelope(case_name, record["operating"], got, ref))
-            if case_name == "exchanger_cht":
+            if case_name in {"exchanger_cht", "exchanger_double_pipe_refined"}:
                 native_field_path = out/"native"/label/"native_fields.npz"
                 expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
                 if not native_field_path.is_file() or not expected:

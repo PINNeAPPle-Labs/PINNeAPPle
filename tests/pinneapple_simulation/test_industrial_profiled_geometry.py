@@ -60,3 +60,34 @@ def test_structural_decks_use_real_topology_and_loads():
     assert len(mesh.cells)==864
     _,mesh2,load2,support2,_=design("civil_stiffened_hull_panel",G_HULL,dict(young_modulus_pa=205e9,poisson_ratio=.29,top_submergence_m=2.))
     assert np.linalg.norm(load2.sum(0))>1000 and support2.any() and len(mesh2.cells)==672
+
+
+def test_remaining_profiled_components():
+    from examples.industrial_lpm.industrial_geometry import tapered_crash_box, profiled_material_coupon
+    from examples.industrial_lpm.advanced_mechanics import _lumped_mass, crash_deck, coupon_deck
+    g={"length_m":.15,"width_m":.045,"depth_m":.04,"wall_thickness_m":.0035,"waist_ratio":.8}
+    m=tapered_crash_box(g)
+    assert len(m.cells)==640 and len(m.nodes)==1008 and np.all(m.volumes>0)
+    assert np.ptp(m.nodes[np.isclose(m.nodes[:,0],0),1])>np.ptp(m.nodes[np.isclose(m.nodes[:,0],.075),1])
+    masses=_lumped_mass(m,1000.)
+    assert np.all(masses>0) and np.isclose(masses.sum()/1000.,m.volumes.sum(),rtol=.02)
+    deck,component,wall,end,gap=crash_deck(g,{"young_modulus_pa":1e8,"density_kg_m3":1000.,"speed_m_s":2.})
+    assert "*DYNAMIC, EXPLICIT=2" in deck and "*CONTACT PAIR" in deck
+    assert len(component.cells)==640 and wall.nodes[:,0].min()>component.nodes[:,0].max()
+    assert end>gap/2.
+    g={"length_m":.05,"grip_width_m":.01,"depth_m":.01,"gauge_ratio":.7}
+    coupon=profiled_material_coupon(g)
+    assert len(coupon.cells)==224 and len(coupon.nodes)==435
+    assert np.ptp(coupon.nodes[np.isclose(coupon.nodes[:,0],0),1])>np.ptp(coupon.nodes[np.isclose(coupon.nodes[:,0],.025),1])
+    deck,_,tip,displacement=coupon_deck(g,{"young_modulus_pa":2e9,"poisson_ratio":.3,"yield_stress_pa":1e7,"hardening_modulus_pa":1e8,"peak_compression":.015})
+    assert "*PLASTIC, HARDENING=ISOTROPIC" in deck and "*BOUNDARY, OP=NEW" in deck and len(tip)>0 and displacement<0
+
+
+def test_refined_double_pipe_native_candidate():
+    from examples.industrial_lpm.advanced_cht import generate_inputs
+    g={"inner_radius_m":.021,"wall_thickness_m":.003,"cold_gap_m":.015,"length_m":.55}
+    o={"hot_mass_kg_s":.01,"cold_mass_kg_s":.013,"hot_inlet_k":325.,"cold_inlet_k":294.,"wall_conductivity_w_m_k":16.}
+    p,files,n=generate_inputs(g,o)
+    assert n==13312 and p["geometry"]["length_m"]==.55
+    assert p["mesh"]["sectors"]==32 and "arc" in files["system/blockMeshDict"]
+    assert "chtMultiRegionFoam" in files["system/controlDict"]

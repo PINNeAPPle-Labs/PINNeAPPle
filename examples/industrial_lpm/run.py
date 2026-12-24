@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_virtual_pulse_echo_3d": ("acoustic3d", "attention", "Actual 3D scalar heterogeneous pressure wave, finite virtual aperture, sponge and sound mismatch controls."),
     "metal_hatch_additive": ("hatch_additive", "attention", "Native graded 3-D hatch segment layer activation, dynamic exposed faces and enthalpy."),
     "sheet_three_tool_bending_frictionless": ("three_tool_bend", "attention", "Separate frictionless limit, never replacing rejected frictional reference."),
     "sheet_three_tool_bending": ("three_tool_bend", "attention", "Native three-tool finite-width contact bending with friction and independent tool withdrawal."),
@@ -893,6 +894,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                     SurrogateGateResult("native_reference.binary_darcy_closure",pressure<=1e-7,pressure,1e-7,"Native Darcy imposed rate and outlet pressure.").to_dict(),
                     SurrogateGateResult("native_reference.binary_component_transport",component<=1e-9,component,1e-9,"Native CO2 and pseudo-oil transport and per-step closure.").to_dict(),
                     SurrogateGateResult("native_reference.binary_sensible_thermal",thermal<=1e-9,thermal,1e-9,"Native sensible heat advection and rock exchange ledger.").to_dict()])
+        if case_name == "civil_virtual_pulse_echo_3d":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"acoustic3d")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            peak,time_idx,rms,mismatch=[names.index(v) for v in ("echo_peak_pa","echo_peak_time_s","echo_rms_pa","sound_mismatch_rms_pa")]
+            def echo_bounds(v):
+                return float(max(np.max(np.maximum(0.,-v[:,peak]))/cfg.source_amplitude_pa,
+                    np.max(np.maximum(0.,-v[:,rms]))/cfg.source_amplitude_pa,
+                    np.max(np.maximum(0.,-v[:,mismatch]))/cfg.source_amplitude_pa,
+                    np.max(np.maximum(0.,v[:,rms]-v[:,peak]))/cfg.source_amplitude_pa,
+                    np.max(np.maximum(0.,cfg.blank_until_s-v[:,time_idx]))/cfg.duration_s,
+                    np.max(np.maximum(0.,v[:,time_idx]-cfg.duration_s))/cfg.duration_s))
+            violation=max(echo_bounds(predicted),echo_bounds(target))
+            results.append(SurrogateGateResult("acoustic3d.sensor_feature_domain",violation<=.01,violation,.01,
+                "Raw locked differential peak/RMS and sound-mismatch RMS bounds; measured peak window, not direct defect TOF or calibrated detectability.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.acoustic3d_wave_ledger",None,detail="No hash-verified 3D native waveform histories").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native 3D acoustic evidence hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                work,energy=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.acoustic3d_source_work",work<=1e-9,work,1e-9,"Independent work replay from measured finite aperture pressure and source.").to_dict(),
+                    SurrogateGateResult("native_reference.acoustic3d_damped_energy",energy<=1e-9,energy,1e-9,"Native derivative wave energy plus sponge dissipation and center 3D field replay.").to_dict()])
         if case_name == "civil_virtual_pulse_echo":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"pulse_echo")

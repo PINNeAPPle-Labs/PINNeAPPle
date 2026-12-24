@@ -1447,3 +1447,26 @@ cooling series-resistance limit and zero-load case independently test
 conservation. Research (192×6) and large (768×8) geometry/condition budgets
 are planned, not executed. Numerical convergence and sensor replay do not
 qualify industrial wear or life.
+
+### Three-dimensional virtual acoustic NDT refinement
+
+`civil_virtual_pulse_echo_3d` preserves the earlier 2-D rigid-domain starter and
+adds a genuinely 3-D scalar longitudinal pressure-wave finite-volume model of a
+rectangular civil coupon with an ellipsoidal impedance inclusion, rasterized on
+actual cells. Harmonic face inverse density, heterogeneous bulk modulus and a
+spectrally bounded centered time integration are used. Nonnegative tapered sponge
+in six outer computational regions damps outgoing fields; the derivative-energy
+identity is in J/s² (not acoustic or elastic strain energy). Source/receiver are
+finite interior disk apertures, not a calibrated transducer or actual solid free
+surface. Five virtual monostatic shots store raw defect, perfectly matched sound,
+and separately speed-mismatched sound traces. The last is a synthetic false-alarm
+proxy, not statistical POD, false-alarm guarantee, or field qualification.
+Independent archive work is reconstructed from the actual aperture traces and
+center fields are re-executed. Homogeneous investigation compares travel-time
+pick with known distance/speed, axis dispersion against an analytic discrete
+Neumann eigenmode, and late interior RMS with/without sponge. Mesh/time sensitivity
+is required; scalar acoustic model has no shear or mode conversion, crack dynamics,
+material/transducer calibration, or industrial qualification.
+
+    python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo_3d --profile research --plan
+    python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo_3d --profile smoke --out results/acoustic3d

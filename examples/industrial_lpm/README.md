@@ -2310,7 +2310,7 @@ sensitivity. No actual vehicle dynamics, bushing/bearing contact, fatigue
 calibration, mean stress, crack growth or service life/safety claim.
 All native stresses and strain tensors archived; at most 1000 deterministic
 actual tetrahedron centroid queries, sampled-field metrics and
-log1p(1e6 × cumulative illustrative index). No pointwise stress reconstruction.
+log1p(1e10 × cumulative illustrative index). No pointwise stress reconstruction.
 Gmsh Python bindings are research-only optional extra `gmsh`; respect existing
 repository Gmsh license boundary ADR for commercial use.
 ```sh

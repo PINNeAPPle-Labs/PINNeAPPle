@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "burgers_fixed_wall_conservative": ("burgers_fixed_wall", "attention", "Dimensionless fixed-wall viscous Burgers conservative flux and Cole-Hopf mathematical reference."),
     "civil_agricultural_soil_bin": ("civil_agricultural_soil_bin", "attention", "Civil low-speed smooth agricultural soil-bin contact quadrature and work."),
     "civil_stationary_flow_distributor": ("civil_stationary_flow_distributor", "attention", "True 3D stationary civil laboratory viscous duct with fixed split outlet."),
     "civil_porous_screen_bank": ("civil_porous_screen_bank", "attention", "Stationary passive civil porous ventilation laboratory pressure/flow."),
@@ -1062,6 +1063,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "burgers_fixed_wall_conservative":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"burgers_fixed_wall")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("boundary_relative",.02),("initial_relative",.05),("maximum_bound_relative",.01),
+                              ("energy_growth_relative",.01),("odd_symmetry_relative",.05),("mass_symmetry_relative",.02)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("burgers_fixed."+key,val<=limit,val,limit,"Observed locked raw fixed-endpoint field, initial condition, energy and symmetry; not full continuous residual.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.burgers_fixed_ledger",None,detail="Missing hash-verified native conservative substep history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native Burgers evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("time_axis_error","recurrence_max","mass_step_relative","mass_global_relative",
+                    "energy_step_relative","energy_global_relative","energy_growth_relative","boundary_max","maximum_bound_violation","odd_symmetry_max")))
+                results.append(SurrogateGateResult("native_reference.burgers_fixed_ledger",res<=1e-8,res,1e-8,"Independent native flux and discrete energy replay including RK defect.").to_dict())
+                err=float(diag["exact_relative_l2"])
+                results.append(SurrogateGateResult("native_reference.burgers_fixed_cole_hopf",err<=.05,err,.05,"Independent heat-kernel analytical field agreement on original fixed-wall family.").to_dict())
+                quad=float(diag["cole_hopf_quadrature_relative"])
+                results.append(SurrogateGateResult("native_reference.burgers_fixed_analytic_quadrature",quad<=1e-4,quad,1e-4,"Separate quadrature consistency study for independent Cole-Hopf integral.").to_dict())
         if case_name == "civil_agricultural_soil_bin":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_agricultural_soil_bin")

@@ -2258,3 +2258,36 @@ emergency stops, fade, operational recommendations or certification.
 python -m examples.industrial_lpm.run --case civil_solid_rotor_pad_thermal --out outputs/rotor-pad --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.civil_rotor_pad_thermal import run_convergence; run_convergence('outputs/rotor-pad-study')"
 ```
+
+### Civil passenger car stationary scale-model viscous tunnel
+
+`civil_car_scale_tunnel` is a distinct stationary **viscous-liquid** laboratory
+passenger-car model with a synthetic rounded body/cabin and four stationary
+wheels, voxelized on an actual 3D grid. It is not the 2D high-Re
+`car_external_aero` moving-ground air problem, Ahmed-body or Windsor
+experimental/reference geometry. OpenFOAM was not available in the execution
+environment; no claim of native high-Re RANS, drag, lift, road performance
+or experimental agreement is made. Existing high-Re API and benchmarks remain.
+
+The validated stationary distributor Stokes kernel is reused through a
+checked, connected Boolean fluid mask with fully open pressure-traction
+reservoir faces. Tunnel walls/ground and scale model are fixed no-slip
+boundaries; no rotating wheels. The mesh is deliberately staircase geometry;
+body, cabin and each wheel must occupy native cells for a training case.
+Geometry surfaces describe the actual exposed voxel faces and chamber
+context. The model does not claim local curvature or fine boundary-layer
+resolution. Independent high-resolution geometry volume sampling is
+compared across flow meshes, alongside integral viscous work and flow;
+the separate empty rectangular duct analytical limit does not validate
+obstructed flow directly. Actual 3D staggered velocities, pressure, fluid
+mask, constituent part IDs and exposed surfaces are archived.
+
+Locked learned cell-query checks include section-integrated mass flux,
+lateral reflection symmetry and speed identity, not full local momentum,
+no-slip or learned face continuity. Research-only; experimental
+high-Re wind tunnel data remains an independent future path.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_car_scale_tunnel --profile smoke --out outputs/car-scale --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.civil_car_scale_tunnel import run_convergence; run_convergence('outputs/car-scale-study')"
+```

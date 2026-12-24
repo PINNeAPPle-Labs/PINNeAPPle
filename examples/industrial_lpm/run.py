@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "metal_layerwise_additive": ("layerwise_additive", "attention", "Native 3D layer-activated coupon enthalpy FV; moving Gaussian source."),
     "multipass_welding_section": ("multipass_welding", "attention", "Native 3-D moving thermal source and reduced axial section plasticity."),
     "sheet_punch_springback": ("sheet_springback", "attention", "Native civilian clamped sheet curved punch forming and free springback."),
     "refractory_recession_life": ("refractory_life", "attention", "Actual receding radial FV; fixed initial query coordinate and global uniform recession."),
@@ -534,6 +535,37 @@ def verify_saved_run(out, *, prediction_reports=None):
                     SurrogateGateResult("native_reference.sensible_energy",hh<=1e-9,hh,1e-9,"Native-only sensible thermal inventory/film heat closure.").to_dict(),
                     SurrogateGateResult("native_reference.gibbs_excess",gg>=-1e-8,gg,-1e-8,"Native-only kinetic state Gibbs not below exact equilibrium convex hull; lower bound.").to_dict(),
                     SurrogateGateResult("native_reference.phase_kinetic_recurrence",kk<=1e-12,kk,1e-12,"Native-only local Arrhenius phase history recurrence.").to_dict()])
+        if case_name == "metal_layerwise_additive":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"layerwise_additive")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ti,pi,li,pli,mi=[names.index(v) for v in ("temperature_k","peak_temperature_k","liquid_fraction","peak_liquid_fraction","liquid_time_s")]
+            duration=cfg.layers*(cfg.length_m/cfg.scan_speed_m_s+cfg.interlayer_dwell_s)+cfg.final_cool_s
+            def physical_bounds(v):
+                return float(max(np.max(np.maximum(0.,v[:,ti]-v[:,pi]))/1000.,
+                    np.max(np.maximum(0.,v[:,li]-v[:,pli])),np.max(np.maximum(0.,-v[:,pli])),
+                    np.max(np.maximum(0.,v[:,pli]-1.)),np.max(np.maximum(0.,-v[:,mi]))/duration,
+                    np.max(np.maximum(0.,v[:,mi]-duration))/duration))
+            bounds=max(physical_bounds(predicted),physical_bounds(target))
+            relation=float(max(np.max(abs(v[:,li]-cfg.liquid(v[:,ti]))) for v in (predicted,target)))
+            peak_relation=float(max(np.max(abs(v[:,pli]-cfg.liquid(v[:,pi]))) for v in (predicted,target)))
+            results.extend([
+                SurrogateGateResult("additive.peak_and_duration_bounds",bounds<=.01,bounds,.01,"Raw locked peak/final and liquid-time domain.").to_dict(),
+                SurrogateGateResult("additive.final_liquid_temperature_relation",relation<=.02,relation,.02,"Raw locked final temperature/liquid fraction constitutive check.").to_dict(),
+                SurrogateGateResult("additive.peak_liquid_temperature_relation",peak_relation<=.02,peak_relation,.02,"Raw locked peak temperature/liquid fraction constitutive check.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.additive_enthalpy_ledger",None,
+                    detail="No hash-verified native active-layer enthalpy data").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:raise ValueError("Native additive evidence hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                heat,step=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.additive_energy_closure",heat<=1e-10,heat,1e-10,"Native enthalpy inventory, source, loss and added material.").to_dict(),
+                    SurrogateGateResult("native_reference.additive_step_closure",step<=1e-9,step,1e-9,"Independent native per-step energy event and path check.").to_dict()])
         if case_name == "sheet_punch_springback":
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")

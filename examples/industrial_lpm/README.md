@@ -31,7 +31,7 @@ It composes the public PINNeAPPle LPM APIs with the native industrial adapters:
    `SurrogateGateResult` to evaluate each physical field on every locked
    design separately, declared research error thresholds, universal field
    domains (absolute temperature and pressure positive; water saturation
-   in [0,1]; kinetic energy density nonnegative), and native OOD flags.
+   in [0,1]; kinetic energy density, von Mises equivalent stress and equivalent plastic strain nonnegative), and native OOD flags.
    Also report field RMSE, training-only mean baseline, and a dimensionless
    aggregate using the problem's fixed field scales. These checks do not
    invent BCs or conservation, or equate finite field data to a PDE residual.
@@ -53,8 +53,10 @@ sign/range check does not independently verify a surrogate.
 | `drill_pipe` | CalculiX annular drill-pipe component under axial load; native nodal displacements and axial stress | Attention | No pressure control, contact/thread geometry, rotating drillstring, formation, mud flow or drilling dynamics. |
 | `automotive_impact` | CalculiX explicit elastic test coupon impact against a fixed barrier; native nodal mechanical outputs at declared terminal snapshot | Attention | Not a full vehicle, occupant/safety system, crush plasticity, damage or safety prediction. Kinetic energy density derives from native velocity, not an analytical label. |
 | `oil_reservoir` | OPM Flow heterogeneous orthogonal oil/water synthetic waterflood; pressure and water saturation at native cell centres at final report time | Attention | No field-calibrated reservoir, black-oil dissolution/vaporization, corner-point geometry, history matching or field development decision. |
+| `civil_hull_panel` | CalculiX static linear-elastic civilian hull plating panel under hydrostatic service pressure; three displacement components and von Mises equivalent stress at actual native matched nodes | Attention | Not a complete vessel, vessel resistance, sea-state loading, fatigue, plastic buckling, collision or naval certification. Small-deflection screen required. |
+| `elastoplastic_coupon` | CalculiX implicit nonlinear dynamic controlled compression and free force unloading of a synthetic hardening material coupon; final native axial displacement and equivalent plastic strain | Attention | Material-characterization component only; no contact impact, fracture, crushing, measured material calibration or vehicle safety prediction. |
 
-The native point operator is a deliberate first choice: all five families
+The native point operator is a deliberate first choice: all seven families
 have physical-location queries, changing geometry and nonuniform
 finite-volume/finite-element samples; they do not silently reshape these
 fields onto a common regular grid or require surface-only queries. Use the
@@ -76,7 +78,9 @@ substituting a generic slab for an entire equipment/system validation.
 The example modules are source-checkout examples, not an installed-wheel
 entry point yet. They depend on the separately reviewed native expansions
 and industrial starters/CHT/elastic-impact adapters: #3780, #3782, #3783,
-#3784, #3785, #3786 and #3787. Use a checkout containing these dependencies
+#3784, #3785, #3786 and #3787. Optional `civil_hull_panel` and
+`elastoplastic_coupon` further require #3788 and #3789 respectively (both
+remain separately reviewed dependencies of this registry extension). Use a checkout containing these dependencies
 before trying to run. Do not merge the example-only branch ahead of the
 required solver changes. Keep repository root on `PYTHONPATH` (for the
 existing drill-pipe helper) and install PINNeAPPle or add `src`:
@@ -107,6 +111,8 @@ python -m examples.industrial_lpm.run --case furnace_wall --out runs/lpm_furnace
 python -m examples.industrial_lpm.run --case drill_pipe --out runs/lpm_pipe
 python -m examples.industrial_lpm.run --case automotive_impact --out runs/lpm_impact
 python -m examples.industrial_lpm.run --case oil_reservoir --out runs/lpm_reservoir
+python -m examples.industrial_lpm.run --case civil_hull_panel --out runs/lpm_ship
+python -m examples.industrial_lpm.run --case elastoplastic_coupon --out runs/lpm_elastoplastic
 ```
 
 A larger **predeclared independent campaign** (native simulation cost grows
@@ -179,7 +185,8 @@ still valuable negative results; preserve them for reproducibility. A larger
 fresh-seed campaign is distinct evidence, not a replacement for an observed
 locked failure.
 
-Five small execution smokes (60 successful native designs in total) and five
+The original five industrial case families each have a small smoke (60
+successful native designs in total) and five
 predeclared independent larger campaigns (240 successful native designs)
 were measured. These are CPU research tests, not production LPMs or
 industrial experimental validation. All expanded campaigns remained REJECT
@@ -203,16 +210,39 @@ The native references met those respective envelope checks. Preserve these
 failures as research results without clipping predictions or changing gates
 after inspection.
 
+The optional civilian hull-panel campaign completed a 12-native-case smoke
+and an independent 48-native-case campaign (24 fresh geometries, seed 2027,
+200 predeclared epochs). The expanded model's dimensionless combined locked
+error was 23.156% versus 83.050% train-only constant mean baseline (raw mixed
+unit aggregate 20.722% vs 66.507%); displacements and von Mises require
+separate assessment. All 48 checked native force-balance indicators passed
+(max relative imbalance 3.1234e-6). However, the surrogate remains REJECT; all 12 expanded locked cases
+failed the nonnegative von Mises field-domain check (native labels remained
+nonnegative). Static solver verification does not prove predicted displacement/stress
+accuracy, hull compliance, or vessel-scale performance.
+
+The elastoplastic coupon smoke completed 12 native simulations (six geometries
+× two operating conditions), 20 epochs, all native numerical screens passed.
+Raw locked error 15.37% vs 4.93% constant baseline (dimensionless combined
+30.68% vs 30.10%); model REJECT. Equivalent plastic strain remained
+nonnegative on the four locked designs, which is insufficient for approval. Equivalent
+plastic strain nonnegativity and von Mises nonnegativity are mandatory common
+VeriPhysics field-domain checks when those fields are present, not optional
+manual scripts. A sign check is not a yield-surface, hardening, plastic
+dissipation or full structural-equilibrium proof; absent physics operators
+remain not run and require independent validation.
+
 ## Tests
 
 ```shell
-python -m pytest -q tests/pinneapple_simulation/test_industrial_lpm_runner.py
+python -m pytest -q tests/pinneapple_simulation/test_industrial_lpm_runner.py \
+    tests/pinneapple_simulation/test_industrial_lpm_optional.py
 ```
 
 The lightweight orchestrator suite uses an **analytical test fixture only**
 to test parameter refusal, geometry split leakage, absent provenance,
 native failure propagation, actual LPM fit/reload, tampered target
 refusal, OOD unknown/failed gates and fail-closed verification. Separate
-real-engine campaigns exercise the five industrial callback families; no
+real-engine campaigns exercise the original five and two optional callback families; no
 fixture is used as an engineering dataset. Model/simulation errors and
 uncomputed physical checks must remain visible.

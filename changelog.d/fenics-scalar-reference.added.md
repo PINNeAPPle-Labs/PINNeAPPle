@@ -1,0 +1,1 @@
+- Add an opt-in DOLFINx P1 reference path for homogeneous scalar elliptic equations on a rectangle with full-wall Dirichlet data; missing runtime or unsupported physics produces no reference.

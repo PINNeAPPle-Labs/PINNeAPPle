@@ -115,3 +115,14 @@ This is a source navigation guide, not a guarantee that every API is stable or t
 
 See the [test guide](../../../tests/README.md) for commands and dependency requirements.
 Related test paths (by name): [`pinneapple_simulation`](../../../tests/pinneapple_simulation).
+
+### Opt-in FEniCS scalar reference
+
+Use `pp.solve("laplace_2d", method="reference", solver_config={"name": "fenics", "params": {"nx": 32, "ny": 32}})`
+with serial DOLFINx installed. The native reference adapter accepts homogeneous Laplace/Poisson or
+isotropic steady heat on a rectangular 2D `(x,y)` domain with one complete `boundary` tag, a prescribed
+scalar Dirichlet value function, and P1 triangular elements. The field is reordered from the actual
+finite-element vertex coordinates, not guessed from a flat DOF vector. Existing compound geometry,
+nonzero source callbacks, flux/Robin BCs, anisotropic heat and structural presets are outside this
+reference adapter's scope; an empty or unsupported solve supplies no PINN training reference.
+The general FEniCSConfig workflow remains separate.

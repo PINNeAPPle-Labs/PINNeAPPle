@@ -1,0 +1,1 @@
+Add a separate civil stationary finite-span rectangular-coupon laboratory Stokes FV reference with complete face flux evidence, manufactured duct verification, mesh sensitivity and grouped LPM/VeriPhysics. Legacy aircraft PDE remains unchanged and is not validated by this distinct reference.

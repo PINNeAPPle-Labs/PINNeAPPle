@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "binary_compositional_displacement": ("compositional_displacement", "attention", "Native 1D binary flash compositional/thermal displacement, transverse averages."),
     "reservoir_history_match_fv": ("history_match", "attention", "Native heterogeneous horizontal two-phase FV for forward surrogate and separate history-match workflow."),
     "civil_virtual_pulse_echo": ("pulse_echo", "attention", "Actual 2D heterogeneous scalar wave pulse-echo sensor features; rigid walls."),
     "machining_tool_wear": ("machining_wear", "attention", "Cyclic FV insert and lumped holder, illustrative contact wear and separate causal observations."),
@@ -633,6 +634,50 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.extend([
                     SurrogateGateResult("native_reference.additive_energy_closure",heat<=1e-10,heat,1e-10,"Native enthalpy inventory, source, loss and added material.").to_dict(),
                     SurrogateGateResult("native_reference.additive_step_closure",step<=1e-9,step,1e-9,"Independent native per-step energy event and path check.").to_dict()])
+        if case_name == "binary_compositional_displacement":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"compositional_displacement")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ip,it,iz,ib,ix,iy=[names.index(v) for v in ("pressure_pa","temperature_k","co2_mole_fraction","vapor_fraction","liquid_co2_mole_fraction","vapor_co2_mole_fraction")]
+            def fraction_bounds(v):
+                f=v[:,[iz,ib,ix,iy]]
+                return float(max(np.max(np.maximum(-f,0.)),np.max(np.maximum(f-1.,0.))))
+            def closure(v):
+                return float(np.max(abs((1-v[:,ib])*v[:,ix]+v[:,ib]*v[:,iy]-v[:,iz])))
+            domain=max(fraction_bounds(predicted),fraction_bounds(target))
+            mass=max(closure(predicted),closure(target))
+            results.extend([
+                SurrogateGateResult("binary_compositional.fraction_domain",domain<=.01,domain,.01,"Raw locked phase and component fractions.").to_dict(),
+                SurrogateGateResult("binary_compositional.local_component_closure",mass<=.01,mass,.01,"Raw locked phase mole fraction lever rule; not transport conservation.").to_dict()])
+            from pinneapple_simulation.oilfield.compositional_displacement import binary_flash
+            def flash_mismatch(v):
+                if fraction_bounds(v)>0. or np.any(v[:,ip]<=0.) or np.any((v[:,it]<280.)|(v[:,it]>400.)):
+                    return 1.
+                k1,k2=cfg.k_values(v[:,ip],v[:,it])
+                if np.any(k1<=1.) or np.any((k2<=0.)|(k2>=1.)):
+                    return 1.
+                bb,xx,yy=binary_flash(v[:,iz],k1,k2)
+                return float(np.max(abs(v[:,[ib,ix,iy]]-np.column_stack((bb,xx,yy)))))
+            mismatch=max(flash_mismatch(predicted),flash_mismatch(target))
+            results.append(SurrogateGateResult("binary_compositional.flash_consistency",mismatch<=.02,mismatch,.02,
+                "Raw locked output against declared illustrative flash law including virtual absent-phase composition.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.binary_component_ledger",None,
+                    detail="No hash-verified native pressure, phase, component and thermal history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native compositional evidence hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                phase,eq,pressure,component,thermal=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.binary_phase_closure",phase<=1e-10,phase,1e-10,"Native binary phase component balance.").to_dict(),
+                    SurrogateGateResult("native_reference.binary_flash_equilibrium",eq<=1e-10,eq,1e-10,"Native two-phase K-value equilibrium.").to_dict(),
+                    SurrogateGateResult("native_reference.binary_darcy_closure",pressure<=1e-7,pressure,1e-7,"Native Darcy imposed rate and outlet pressure.").to_dict(),
+                    SurrogateGateResult("native_reference.binary_component_transport",component<=1e-9,component,1e-9,"Native CO2 and pseudo-oil transport and per-step closure.").to_dict(),
+                    SurrogateGateResult("native_reference.binary_sensible_thermal",thermal<=1e-9,thermal,1e-9,"Native sensible heat advection and rock exchange ledger.").to_dict()])
         if case_name == "civil_virtual_pulse_echo":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"pulse_echo")

@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_agricultural_soil_bin": ("civil_agricultural_soil_bin", "attention", "Civil low-speed smooth agricultural soil-bin contact quadrature and work."),
     "civil_stationary_flow_distributor": ("civil_stationary_flow_distributor", "attention", "True 3D stationary civil laboratory viscous duct with fixed split outlet."),
     "civil_porous_screen_bank": ("civil_porous_screen_bank", "attention", "Stationary passive civil porous ventilation laboratory pressure/flow."),
     "civil_axisymmetric_compression_coupon": ("civil_solid_compression", "attention", "Actual solid civilian axisymmetric material compression reference."),
@@ -1033,6 +1034,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "civil_agricultural_soil_bin":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_agricultural_soil_bin")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("pressure_negativity_relative",.001),("shear_cap_violation_relative",.001),
+                              ("negative_shear_work_relative",.001),("resultant_replay_relative",.05),
+                              ("resultant_constancy_relative",.05),("shaft_work_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_soil_bin."+key,val<=limit,val,limit,"Unmodified learned contact tractions and dimensional resultant/work replay; synthetic agricultural bin only.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_soil_bin_ledger",None,detail="Missing hash-verified native contact evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native soil-bin evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k]/1e-8 for k in ("power_relative","constitutive_relative","shear_displacement_replay_m",
+                    "tangential_velocity_replay_m_s","local_replay_relative","global_replay_relative","pressure_negativity_pa",
+                    "shear_cap_violation_pa","negative_shear_power_w")))
+                results.append(SurrogateGateResult("native_reference.civil_soil_bin_ledger",residual<=1.,residual,1.,"Independent native constitutive/force/shaft-work and traction verification; no field calibration.").to_dict())
+                err=float(max(diag["adaptive_force_scaled_l2"],diag["front_normal_analytic_relative"]))
+                results.append(SurrogateGateResult("native_reference.civil_soil_bin_quadrature",err<=.02,err,.02,"Independent existing adaptive force integral and analytic n=1 front pressure integral.").to_dict())
         if case_name == "civil_stationary_flow_distributor":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_stationary_flow_distributor")

@@ -243,3 +243,38 @@ and overlap tests. Bounding boxes are screened at 1e-5 mm and the intersection
 volume threshold is 1e-4 cubic mm. Scene-only layouts skip global collisions.
 GLB and USDZ are exported in metres. report.json distinguishes viewer byte
 identity from CAD checks. Archive, USD and STEP metadata can vary across runs.
+
+## Text to interactive CAD
+
+Install the cad-project extra. Supply a quoted description as one argument.
+
+```bash
+pinneapple cad "Crie uma central flash com 6 módulos em 2 fileiras, 16 tubos por módulo e 2 tanques de 8 m³"
+pinneapple cad describe "Crie um tubo 30 x 24 x 100 mm" --no-usdz
+```
+
+```python
+from pinneapple_design.cad_text import from_prompt
+
+result = from_prompt("3 módulos com 18 tubos em 3 camadas e 4 bicos")
+print(result["viewer"], result["archive"], result["plan"])
+```
+
+Local parsing uses patterns. Include explicit counts in digits. Supported fields include
+`plataforma de 14 x 7 m elevada a 5 m`, `vasos de 3 x 2 x 2 m`,
+`16 tubos de 25 mm com diâmetro interno de 22 mm e passo de 32 mm`,
+`20 placas`, `12 coletores` and `40 painéis`. Unknown qualifiers can be ignored.
+Review plan.json for defaults and inferred values in mm and cubic metres.
+Fixture prompts retain the comparison route. Use describe to force text generation.
+
+Open Design-3D.html in a WebGL 2 browser with DecompressionStream. Layout uses
+simplified module envelopes. Select Evaporator for internal parts. Solar and PV
+detail views show one unit each. The overall layout has no STEP audit.
+Individual STEP exports are reimported and checked for dimensions, solid counts,
+validity and interference. These conceptual models omit process routing and
+engineering verification. The generated .ppcad is optional for subsequent replay.
+
+Explicit --provider astra or --provider opus sends text to the configured provider
+using the API credentials and model ID described above. The opt-in CAD MCP
+tool cad_describe requires network permission for remote planning and defaults
+to local execution with USDZ off.

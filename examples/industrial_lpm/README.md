@@ -1222,3 +1222,10 @@ closure and native history conservation; no waiver for a model failing them.
 This is a solid-state reduction slice, excluding detailed iron phase
 kinetics, pellet diffusion, pressure/permeability, coke/raceway/slag,
 liquid metallurgy, compressibility and industrial operating recommendations.
+
+## Refined paired work-roll local indentation (experimental)
+
+`metal_rolling_bite_refined` preserves legacy `metal_rolling_bite` and adds actual full-width/full-thickness strip cross-section with two opposed rounded cylindrical tool segments and half-length bite symmetry. Configurable mesh and thermal/mechanical stepping, temperature-dependent J2 strength and stiffness, thermal properties and stationary Coulomb friction (not roll rotation/feed). Native DC3D8 two-face film cooling then C3D8 quasistatic finite-strain contact; actual upper/lower reactions and pressure/shear from contact, integration-point plastic strain, thermal field and deformed mesh. Half-length upper load is multiplied by two to report symmetric full-length equivalent, not an actual mill load. The independent native energy/force/geometry/target ledger, mesh/time convergence study and larger LPM budgets do not qualify the process. No full continuous rolling, heat generation/feedback, calibrated steel/process data or field evidence. Public example functions in `examples.industrial_lpm.rolling_refined`: `RollResolution`, `RollMaterial`, `simulate_native`, `run_convergence`.
+
+    python -m examples.industrial_lpm.run --case metal_rolling_bite_refined --profile research --plan
+    python -m examples.industrial_lpm.run --case metal_rolling_bite_refined --profile smoke --out results/paired_roll

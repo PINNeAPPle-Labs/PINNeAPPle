@@ -114,7 +114,7 @@ def thermal_geometry(c,axes):
         films=h*face_area/(1+h*dc/(2*k))
         il=[slice(None)]*3;ir=il.copy();il[i]=slice(None,-1);ir[i]=slice(1,None)
         il,ir=tuple(il),tuple(ir)
-        G=k*face_area[il]/((dc/2+0)[il]+(dc/2+0)[ir]) if False else k*face_area[il]/((d[:-1]+d[1:])/2).reshape([len(d)-1 if j==i else 1 for j in range(3)])
+        G=k*face_area[il]/((d[:-1]+d[1:])/2).reshape([len(d)-1 if j==i else 1 for j in range(3)])
         pairs.append((il,ir,G,films,i))
         for side in (0,-1):
             idx=[slice(None)]*3;idx[i]=side
@@ -187,6 +187,7 @@ class DepositedWeldingResult:
     accumulated_plastic_strain:np.ndarray
     free_strain:np.ndarray
     section_beta:np.ndarray
+    reset_reference:np.ndarray
     thermal_step_time_s:np.ndarray
     thermal_pass_id:np.ndarray
     source_center_m:np.ndarray
@@ -249,7 +250,7 @@ def solve_deposited_welding(config=None):
     plastic=np.zeros((c.nx,B.shape[0]));acc=plastic.copy();free=plastic.copy();beta=np.zeros((c.nx,3))
     solid=initial.reshape(c.nx,-1).copy()
     times=[0.];temps=[T.copy()];acthist=[active.copy()]
-    stress=[T*0];plast=[T*0];accum=[T*0];freehist=[T*0];betas=[beta.copy()]
+    stress=[T*0];plast=[T*0];accum=[T*0];freehist=[T*0];betas=[beta.copy()];resets=[initial*False]
     tt=[0.];passid=[];centers=[];power=[];depmass=[];depenergy=[];wall=[];wtemp=[];wconduct=[]
     E=[float((mass*H*active).sum())];res=[0.]
     peak=np.where(active,T,0.);peak_liq=np.zeros_like(T);above=np.zeros_like(T)
@@ -305,6 +306,8 @@ def solve_deposited_welding(config=None):
                     T[active]=temperature(c,H[active])
                     if not np.isfinite(T).all() or T[active].min()<c.ambient_k-1e-7 or T[active].max()>2400:
                         raise RuntimeError("temperature outside activated reference scope; no clipping")
+                    # A fibre melting even between two mechanical samples loses its old solid reference.
+                    solid &= (active&(prior<c.solidus_limit_k)&(T<c.solidus_limit_k)).reshape(c.nx,-1)
                     peak=np.maximum(peak,np.where(active,np.maximum(prior,T),0.))
                     peak_liq=np.maximum(peak_liq,np.where(active,phase(c,np.maximum(prior,T)),0.))
                     ab=(prior>=c.hazard_threshold_k)&active;bb=(T>=c.hazard_threshold_k)&active
@@ -316,6 +319,7 @@ def solve_deposited_welding(config=None):
                     depmass.append(added_mass);depenergy.append(added_energy);wall.append(Q);wtemp.append(WT);wconduct.append(WG)
                     inp+=dt*absorbed;out+=dt*Q.sum();deposit+=added_energy
             newsolid=(active&(T<c.solidus_limit_k)).reshape(c.nx,-1)
+            resets.append((newsolid&~solid).reshape(T.shape).copy())
             sigma,plastic,acc,free,beta=fibre_step(c,B,area,T.reshape(c.nx,-1),newsolid,solid,plastic,acc,free,beta)
             solid=newsolid
             times.append(b);temps.append(T.copy());acthist.append(active.copy())
@@ -325,5 +329,5 @@ def solve_deposited_welding(config=None):
             res.append((E[-1]-E[0]-inp-deposit+out)/max(1.,abs(E[0])+abs(inp)+abs(deposit)+abs(out)))
     if not np.array_equal(active,np.isfinite(act)) or max(abs(np.array(res)))>1e-9:
         raise RuntimeError("activation or thermal ledger failed")
-    return DepositedWeldingResult(c,axes,act,*map(np.asarray,(times,temps,acthist,stress,plast,accum,freehist,betas,
+    return DepositedWeldingResult(c,axes,act,*map(np.asarray,(times,temps,acthist,stress,plast,accum,freehist,betas,resets,
         tt,passid,centers,power,depmass,depenergy,wall,wtemp,wconduct,peak,peak_liq,above,E,res)))

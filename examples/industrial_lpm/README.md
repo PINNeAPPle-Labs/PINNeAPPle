@@ -299,3 +299,50 @@ camera; it is not a smooth interpolated simulation or CAD reconstruction.
 The default field in the scene matches `render_status.json`. If Blender is
 missing or rendering fails, the requested Blender stage reports failure and
 preserves the already completed offline outputs; it never fabricates a render.
+
+
+## Advanced industrial domain geometry (separate research families)
+
+The original seven families remain unchanged and their old results **cannot**
+be treated as evidence for the new geometries. Run `--list` to discover the
+following additional candidates. These use actual conforming volume geometry
+rather than illustrative CAD or enlarged point sprites. Every successful
+native run saves `geometry.npz` (vertices, hex topology, boundary quad faces,
+oriented triangulated surface and owner cells, physical cell volumes) and
+`surface.obj` as the actual undeformed domain boundary in metres. The
+visualization stage reads the hashed mesh edges; it does not interpolate
+cell-centre fields onto the surface.
+
+| New case | Physical geometry and source | Status/limitations |
+|---|---|---|
+| `oil_reservoir_corner_point` | 12×8×5 corner-point grid, sloping undulating strata, anisotropic channel and five-layer contrast, four partial-completion wells, 60-day waterflood. Actual OPM EGRID COORD/ZCORN/ACTNUM checked, pressure METRIC bar→Pa, restart fields in declared i-fastest order. | A native OPM Flow 2024.10 midpoint run was observed (480 cells, pressure 21.147–25.848 MPa, Sw .1924–.5490). Synthetic, not history-matched; no inactive cells/fault offsets. |
+| `furnace_lining` | Full annular profiled refractory solid with hearth, bosh, belly, stack and throat; 32 sectors × 8 radial × 25 axial = 6400 hex, exterior facet tags. Native DOLFINx/PETSc Robin transient conduction. | Geometry checked. Native solve not yet established. No reacting burden, gas, radiation, cooling system, multi-material brick interfaces or process coupling. |
+| `drill_tool_joint` | Actual hollow pipe with tapered upset tool-joint transitions on both ends, mesh conforming through bore and transition, axial force. | Geometry checked; first native run failed on CCX coordinate input formatting, corrected deck serialization awaits rerun. No threads, torsion, rotation, formation or tool joint contact. |
+| `civil_stiffened_hull_panel` | Curved clamped civilian hull plating bay with three integrated thickened rib bands and actual hydrostatic traction. | A native CalculiX 2.20 midpoint run was observed (672 hex, 1131 nodes, equilibrium residual 8.996e-7, max displacement 4.739 µm) using the prior serialization. No whole vessel, actual weld details, fatigue, damage or certification. |
+
+The initial native numerical output directories were lost when the temporary
+execution environment reset. The midpoint measurements above are observed
+execution results, not archived reproducibility evidence. The source was
+reconstructed from its written implementation and must be rerun on a fresh
+environment; no LPM training on these new variants or production approval
+is asserted. The legacy CHT exchanger, guided automotive impact, and
+elastoplastic coupon still require solver-domain redesign for manifolds and
+multi-tube CHT, component crash geometry/contact and a profiled material coupon,
+respectively; they have not been silently replaced by decorative geometry.
+
+Start with native dataset generation, which checks actual solver field
+admission and manifest hashes, rather than treating geometry-only results
+as training labels:
+
+```sh
+python -m examples.industrial_lpm.run --case oil_reservoir_corner_point --out /fresh/reservoir --generate-only
+python -m examples.industrial_lpm.run --case furnace_lining --out /fresh/lining --generate-only
+python -m examples.industrial_lpm.run --case drill_tool_joint --out /fresh/tool-joint --generate-only
+python -m examples.industrial_lpm.run --case civil_stiffened_hull_panel --out /fresh/panel --generate-only
+```
+
+Omit `--generate-only` for a complete geometry-disjoint training, mandatory
+VeriPhysics and visualization lifecycle when the required native solver is
+installed and the generation succeeds. These are research candidates and
+may fail physical or numerical checks. Geometry checks are not a proof of
+numerical convergence, independent physical validation or production safety.

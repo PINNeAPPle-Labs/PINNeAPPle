@@ -26,6 +26,10 @@ CASES = {
     "oil_reservoir": ("reservoir", "attention", "Pressure/saturation on irregular physical cell locations."),
     "civil_hull_panel": ("ship", "attention", "Static civilian hull plating displacement/stress on native nodes."),
     "elastoplastic_coupon": ("elastoplastic", "attention", "Final unloaded native displacement and equivalent plastic strain."),
+    "oil_reservoir_corner_point": ("advanced_reservoir", "attention", "Native dipping five-layer corner-point waterflood, four wells."),
+    "furnace_lining": ("advanced_furnace", "attention", "Profiled full annular refractory solid; native tagged DOLFINx mesh."),
+    "drill_tool_joint": ("advanced_structural", "attention", "Tapered upset tool-joint pipe segment, native axial loading."),
+    "civil_stiffened_hull_panel": ("advanced_structural", "attention", "Curved integrated stiffener plating; native hydrostatic loading."),
 }
 
 
@@ -223,7 +227,7 @@ def thermal_envelope(case_name, operating, predicted, reference):
         cold, hot, slack = operating["cold_inlet_k"], operating["hot_inlet_k"], 1.0
         note = ("Engineering inlet/initial temperature envelope for this low-speed, "
                 "no-source demonstration; not a CHT maximum-principle theorem.")
-    elif case_name == "furnace_wall":
+    elif case_name in {"furnace_wall", "furnace_lining"}:
         cold, hot, slack = operating["cold_bulk_k"], operating["hot_bulk_k"], 2.0
         note = ("Source-free homogeneous wall, initial cold bulk temperature and Robin "
                 "hot/cold boundaries; numerical slack matches reference admission.")
@@ -353,7 +357,7 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append({**bounds.to_dict(), "unit": unit,
                                 "prediction_min": float(got.min()), "prediction_max": float(got.max()),
                                 "reference_min": float(ref.min()), "reference_max": float(ref.max())})
-        if case_name in {"exchanger_cht", "furnace_wall"} and "temperature_k" in names:
+        if case_name in {"exchanger_cht", "furnace_wall", "furnace_lining"} and "temperature_k" in names:
             # Fixed beforehand by the native callback admission, not
             # post-hoc bounds tuned to a locked test.
             j = names.index("temperature_k")

@@ -52,6 +52,7 @@ class PhasePlateConfig:
     activation_energy_j_mol: float = 42000.
     reference_temperature_k: float = 900.
     stability_factor: float = .8
+    max_dt_s: float = 0.
     gibbs: BinaryGibbs = BinaryGibbs()
 
     def __post_init__(self):
@@ -64,7 +65,7 @@ class PhasePlateConfig:
                   self.rate_at_reference_per_s,self.activation_energy_j_mol,self.reference_temperature_k)
         films=(self.top_film_w_m2k,self.bottom_film_w_m2k,self.left_film_w_m2k,self.right_film_w_m2k)
         if (min(positive)<=0 or min(films)<0 or self.latent_heat_j_m3<0
-            or not 0<self.bulk_b_mole_fraction<1 or not 0<self.stability_factor<=.9
+            or not 0<self.bulk_b_mole_fraction<1 or not 0<self.stability_factor<=.9 or self.max_dt_s<0
             or not isinstance(self.nx,int) or not isinstance(self.nz,int)
             or not 4<=self.nx<=80 or not 4<=self.nz<=80
             or not max(self.initial_k,self.final_furnace_k)<self.peak_furnace_k):
@@ -128,7 +129,8 @@ def stable_dt(c):
     conductance=2*k*V*(1/dx**2+1/dz**2)+V*(
         (c.top_film_w_m2k+c.bottom_film_w_m2k)/dz+
         (c.left_film_w_m2k+c.right_film_w_m2k)/dx)
-    return c.stability_factor*c.volumetric_heat_capacity_j_m3k*V/conductance
+    bound=c.stability_factor*c.volumetric_heat_capacity_j_m3k*V/conductance
+    return min(bound,c.max_dt_s) if c.max_dt_s>0 else bound
 
 
 def schedule(c):

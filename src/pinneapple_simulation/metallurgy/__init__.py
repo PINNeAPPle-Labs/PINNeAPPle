@@ -16,6 +16,8 @@ from .machining_wear import (
     synthetic_observations,
 )
 from .multipass_welding import WeldingConfig, WeldingResult, solve_multipass_welding
+from .phase_plate import PhasePlateConfig, PhasePlateResult, PhaseTable, solve_phase_plate
+from .tdb_equilibrium import BinaryTdbResult, binary_tdb_equilibrium
 from .phase_heat_treatment import (
     BinaryGibbs,
     HeatTreatmentConfig,
@@ -26,6 +28,12 @@ from .reduction_shaft import ShaftConfig, ShaftResult, solve_reduction_shaft
 from .refractory_life import RefractoryConfig, RefractoryResult, solve_refractory_life
 
 __all__ = [
+    "PhasePlateConfig",
+    "PhasePlateResult",
+    "PhaseTable",
+    "solve_phase_plate",
+    "BinaryTdbResult",
+    "binary_tdb_equilibrium",
     "GradedCastingConfig",
     "GradedCastingResult",
     "solve_graded_casting",

@@ -1259,3 +1259,12 @@ not a load-bearing shell thickness. Time/space resolution, conservation and
 equilibrium phase testing are not physical plant validation. Research/large
 budget plans: 192×6 and 768×8 geometries × conditions, with distinct geometries
 held out; no performance claim without actual training and locked tests.
+
+## Refined full-section latent-coupled phase treatment / optional TDB (experimental)
+
+`binary_phase_heat_treatment_refined` preserves the earlier half-slab reference and adds a full-width/full-thickness spatial 2-D thermal plate (extruded uniform length) with four independently controlled film faces. Native conservative FV conduction and implicit local enthalpy inversion couple sensible and phenomenological latent heat to temperature-dependent phase relaxation, rather than the earlier one-way thermal treatment. Actual thermal/phase histories, binary component partition and heat inventory, independent per-cell/overall energy and kinetic checks, common-step-cap spatial and independent time refinement, and larger LPM budgets. No composition diffusion between cells, transformation strain, real morphology, calibrated steel/kinetics/latent heat or process qualification.
+
+Optional actual pycalphad: install `pip install 'pinneapple[calphad]'`. `pp.metallurgy.binary_tdb_equilibrium(path,"AL","NI",("ALPHA","BETA"), temperatures, bulk_fraction)` reads an explicitly supplied local binary TDB (two elements plus optional vacancy) using actual pycalphad and verifies phase/component closure. Multiple vertices aggregated by phase **component amount**, absent compositions NaN. Optionally pass the result's nondecreasing `phase_table("BETA")` to `pp.metallurgy.solve_phase_plate(config, table=...)` to drive phenomenological kinetic equilibrium. The module's original synthetic AL/NI-symbol demonstration is explicitly not actual alloy parameter data. TDB phase table does not supply calibrated transformation enthalpy or nonequilibrium phase chemistry. No database download. The default LPM uses illustrative BinaryGibbs and does not depend on pycalphad.
+
+    python -m examples.industrial_lpm.run --case binary_phase_heat_treatment_refined --profile research --plan
+    python -m examples.industrial_lpm.run --case binary_phase_heat_treatment_refined --profile smoke --out results/phase_plate

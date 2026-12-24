@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "binary_phase_heat_treatment_refined": ("phase_plate", "attention", "Full 2D latent-coupled binary heat-treatment plate with four film faces."),
     "metal_rolling_bite_refined": ("rolling_refined", "attention", "Full-cross-section paired rounded work-roll local indentation; two-face cooling, optional friction."),
     "integrated_pipe_integrity": ("pipe_integrity", "attention", "Axial hydraulic/thermal fluid and radial evolving wall, pressure-only Lamé and cycle damage."),
     "layered_biot_consolidation": ("biot_consolidation", "attention", "Native coupled 1D layered oedometric Biot depletion/repressurization."),
@@ -655,6 +656,38 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=refractory.audit_native_ledger(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.refractory_energy_recession",residual<=1e-9,
                     residual,1e-9,"Independently reconstructed reference thermal, material-removal and censoring history, not surrogate PDE verification.").to_dict())
+        if case_name == "binary_phase_heat_treatment_refined":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"phase_plate")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ti,pi,ai,bi,axi,bxi,li=[names.index(v) for v in ("temperature_k","peak_temperature_k","alpha_fraction","beta_fraction","alpha_b_mole_fraction","beta_b_mole_fraction","latent_inventory_density_j_m3")]
+            def checks(v):
+                closure=float(np.max(abs(v[:,ai]+v[:,bi]-1.)))
+                mass=float(np.max(abs(v[:,ai]*v[:,axi]+v[:,bi]*v[:,bxi]-cfg.bulk_b_mole_fraction)))
+                latent=float(np.max(abs(v[:,li]-cfg.latent_heat_j_m3*v[:,bi]))/max(cfg.latent_heat_j_m3,1.))
+                peak=float(np.max(np.maximum(0.,v[:,ti]-v[:,pi]))/1000.)
+                return closure,mass,latent,peak
+            closure,mass,latent,peak=np.maximum(checks(predicted),checks(target)).tolist()
+            results.extend([
+                SurrogateGateResult("refined_phase.fraction_closure",closure<=.01,closure,.01,"Raw locked alpha+beta mole fraction.").to_dict(),
+                SurrogateGateResult("refined_phase.component_closure",mass<=.01,mass,.01,"Raw locked binary component closure.").to_dict(),
+                SurrogateGateResult("refined_phase.latent_inventory",latent<=.02,latent,.02,"Raw locked phenomenological latent enthalpy relation.").to_dict(),
+                SurrogateGateResult("refined_phase.peak_temperature",peak<=.01,peak,.01,"Peak temperature not below final.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.refined_phase_energy",None,
+                    detail="No hash-verified native coupled thermal/phase histories.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native refined phase evidence hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                phase,kinetics,energy=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.refined_phase_component",phase<=1e-9,phase,1e-9,"Native constrained binary partition.").to_dict(),
+                    SurrogateGateResult("native_reference.refined_phase_kinetics",kinetics<=1e-10,kinetics,1e-10,"Native coupled nonisothermal phase update recurrence.").to_dict(),
+                    SurrogateGateResult("native_reference.refined_phase_energy",energy<=1e-9,energy,1e-9,"Native per-cell and global sensible/latent heat ledger.").to_dict()])
         if case_name == "binary_phase_heat_treatment":
             ai,bi,axi,bxi=[names.index(v) for v in phase_fraction_names]
             closure=float(max(np.max(abs(predicted[:,ai]+predicted[:,bi]-1)),

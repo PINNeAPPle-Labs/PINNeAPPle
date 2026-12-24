@@ -1381,3 +1381,25 @@ medium mesh. Actual CFL and exact activation boundaries control time.
 The 250s cooling horizon is specifically a transient-resolution study,
 not a fully cooled residual stress claim. Research/large budgets are
 160×6 and 640×8 geometry/conditions respectively, not accuracy guarantees.
+
+### Graded hatch/segment additive manufacturing refinement
+
+`metal_hatch_additive` preserves the prior whole-layer baseline. This native
+civilian coupon resolves two or three alternating hatch tracks, fixed physical
+segments and layer-resolved graded 3-D cells; each block activates only when its
+scan begins. The laser's finite-area Gaussian integral goes to the highest active
+cell in each column; previously deposited cells can receive heat under the spot
+tails. New material adds explicit mass and sensible enthalpy at feed temperature.
+Shared harmonic face fluxes cancel; exposed faces including active/inactive
+internal interfaces have separate film losses; fixed base has its own film.
+Latent inventory uses illustrative equilibrium linear mushy fraction. Archived
+NaNs mean not-yet-active cells, never zero-temperature material. Activation time
+is the beginning of the corresponding scan interval, and post-liquid cooling rate
+is a finite-difference proxy, not solidification kinetics or microstructure.
+Independent archive replay reconstructs schedule, cellwise FV rates, source, face
+area, deposited mass and conserved energy. Calibration, melt flow, powder spreading,
+radiation, consolidation, residual stress and industrial qualification are outside
+scope. Sensitivity of peak temperature and local melt/exposure must be reported.
+
+    python -m examples.industrial_lpm.run --case metal_hatch_additive --profile research --plan
+    python -m examples.industrial_lpm.run --case metal_hatch_additive --profile smoke --out results/hatch_additive

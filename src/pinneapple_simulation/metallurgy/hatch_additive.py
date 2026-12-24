@@ -26,10 +26,10 @@ class HatchConfig:
     layers: int = 2
     tracks: int = 2
     segments: int = 4
-    cells_per_segment: int = 3
-    cells_per_track: int = 3
-    layer_cells: int = 1
-    substrate_cells: int = 4
+    cells_per_segment: int = 4
+    cells_per_track: int = 4
+    layer_cells: int = 2
+    substrate_cells: int = 6
     substrate_grade: float = 1.5
     density_kg_m3: float = 7800.
     cp_j_kgk: float = 600.
@@ -41,7 +41,7 @@ class HatchConfig:
     ambient_k: float = 300.
     initial_k: float = 450.
     feed_k: float = 550.
-    laser_power_w: float = 240.
+    laser_power_w: float = 450.
     absorptivity: float = .4
     spot_radius_m: float = .00065
     scan_speed_m_s: float = .075

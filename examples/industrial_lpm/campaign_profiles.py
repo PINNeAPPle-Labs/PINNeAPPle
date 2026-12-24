@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "civil_virtual_pulse_echo_3d": (192, 6, "PINNeAPPle 3D scalar pressure FV", "Finite aperture paired raw defect/reference/mismatch traces, damped derivative-energy and work replay, numerical time-of-flight/dispersion/reflection proxy; actual elastic/transducer/material qualification required"),
     "metal_hatch_additive": (192, 6, "PINNeAPPle 3-D graded hatch enthalpy FV", "Independent segment mass, sensible/latent inventory, dynamic face exposure, cellwise recurrence and laser-domain integral; mesh/time sensitivity and actual material verification required"),
     "sheet_three_tool_bending_frictionless": (192, 6, "CalculiX three-tool frictionless contact", "Distinct zero-friction domain; native force/moment, complete withdrawal, datum closure; do not transfer accuracy to frictional contact"),
     "sheet_three_tool_bending": (192, 6, "CalculiX three-tool frictional contact", "Native loaded/unloaded sheet and three-tool reactions, calibrated weak datum ceiling, geometric clearance and plastic strain; independent reference and mesh/time sensitivity; material calibration outstanding"),

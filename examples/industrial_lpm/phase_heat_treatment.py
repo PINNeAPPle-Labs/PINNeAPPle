@@ -99,6 +99,26 @@ def audit_native(path, g, o, q, target):
             or np.any((b < 0) | (b > 1) | (xa < 0) | (xa > 1) | (xb < 0) | (xb > 1))
         ):
             raise ValueError("incomplete or invalid phase histories")
+        n = c.steps_per_stage
+        expected_time = np.r_[
+            np.linspace(0, c.heat_duration_s, n + 1),
+            c.heat_duration_s + np.linspace(0, c.soak_duration_s, n + 1)[1:],
+            c.heat_duration_s + c.soak_duration_s + np.linspace(0, c.cool_duration_s, n + 1)[1:],
+        ]
+        expected_gas = np.r_[
+            np.linspace(c.initial_k, c.peak_furnace_k, n + 1),
+            np.full(n, c.peak_furnace_k),
+            np.linspace(c.peak_furnace_k, c.final_furnace_k, n + 1)[1:],
+        ]
+        if (
+            gas.shape != expected_gas.shape
+            or not np.allclose(t, expected_time, rtol=1e-10)
+            or not np.allclose(gas, expected_gas, rtol=1e-10)
+            or np.any(T < min(c.initial_k, c.final_furnace_k) - 1e-8)
+            or np.any(T > c.peak_furnace_k + 1e-8)
+            or not np.allclose(T[0], c.initial_k)
+        ):
+            raise ValueError("native thermal stage schedule/maximum principle failed")
         expected_q = np.column_stack(
             (
                 (np.arange(c.cells) + 0.5) * c.half_thickness_m / c.cells,
@@ -148,7 +168,14 @@ def audit_native(path, g, o, q, target):
         ):
             raise ValueError("Gibbs reference mismatch")
         gap = float(np.min(actual - equilibrium))
-        return mass, heat, gap
+        # Independently reconstruct the kinetic update in exponential survival form.
+        rate = c.rate_at_reference_per_s * np.exp(
+            -c.activation_energy_j_mol / 8.314462618 * (1 / T[1:] - 1 / c.reference_temperature_k)
+        )
+        survival = np.exp(-np.diff(t)[:, None] * rate)
+        next_b = eq[1:] * (1 - survival) + b[:-1] * survival
+        kinetic = float(max(np.max(abs(b[1:] - next_b)), np.max(abs(eq[0] - b[0]))))
+        return mass, heat, gap, kinetic
 
 
 def make(case_name, native_dir):

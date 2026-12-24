@@ -68,8 +68,8 @@ def test_native_case_ledger_and_tamper(tmp_path):
     o = {"bulk_b_mole_fraction": c.bulk_b_mole_fraction}
     _, q, y = simulate_native(g, o, tmp_path / "native")
     p = tmp_path / "native" / "native_fields.npz"
-    mass, heat, gap = audit_native(p, g, o, q, y)
-    assert mass < 1e-12 and heat < 1e-9 and gap >= -1e-8
+    mass, heat, gap, kinetic = audit_native(p, g, o, q, y)
+    assert mass < 1e-12 and heat < 1e-9 and gap >= -1e-8 and kinetic < 1e-12
     corrupted = y.copy()
     corrupted[0, 2] += 0.1
     with pytest.raises(ValueError, match="target/query"):

@@ -455,11 +455,12 @@ def verify_saved_run(out, *, prediction_reports=None):
                 audit=importlib.import_module(prefix+"phase_heat_treatment").audit_native
                 with np.load(path,allow_pickle=False) as saved:
                     query=saved["query_m"]
-                mm,hh,gg=audit(native_field_path,record["geometry"],record["operating"],query,target)
+                mm,hh,gg,kk=audit(native_field_path,record["geometry"],record["operating"],query,target)
                 results.extend([
                     SurrogateGateResult("native_reference.solute_closure",mm<=1e-12,mm,1e-12,"Native-only local binary solute closure.").to_dict(),
                     SurrogateGateResult("native_reference.sensible_energy",hh<=1e-9,hh,1e-9,"Native-only sensible thermal inventory/film heat closure.").to_dict(),
-                    SurrogateGateResult("native_reference.gibbs_excess",gg>=-1e-8,gg,-1e-8,"Native-only kinetic state Gibbs not below exact equilibrium convex hull; lower bound.").to_dict()])
+                    SurrogateGateResult("native_reference.gibbs_excess",gg>=-1e-8,gg,-1e-8,"Native-only kinetic state Gibbs not below exact equilibrium convex hull; lower bound.").to_dict(),
+                    SurrogateGateResult("native_reference.phase_kinetic_recurrence",kk<=1e-12,kk,1e-12,"Native-only local Arrhenius phase history recurrence.").to_dict()])
         if case_name == "metal_rolling_bite":
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")

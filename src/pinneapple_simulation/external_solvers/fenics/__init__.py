@@ -15,10 +15,29 @@ Quick start
 ... )
 >>> sample = solve_and_package(cfg)
 
-For parametric sweeps:
+For broad native DOLFINx configurations (2/3-D, transient/steady scalar diffusion,
+elasticity, tagged meshes and mixed boundary conditions), use the
+:func:`solve_native` entry point and typed problem dataclasses below.
+
+For legacy parametric sweeps:
 >>> from pinneapple_simulation.external_solvers.fenics import FEniCSWorkflow
 >>> samples = FEniCSWorkflow(cfg).sweep({"k": [0.5, 1.0, 2.0, 5.0]})
 """
+from .native import (
+    AffineConductivity,
+    FenicsBoxMesh,
+    FenicsElasticBoundary,
+    FenicsElasticityProblem,
+    FenicsLinearOptions,
+    FenicsNativeResult,
+    FenicsScalarBoundary,
+    FenicsScalarProblem,
+    FenicsTaggedMesh,
+    FenicsTimeGrid,
+    PolynomialTerm,
+    ScalarPolynomial,
+    solve_native,
+)
 from .solver import (
     FEniCSConfig,
     FEniCSUnavailable,
@@ -35,4 +54,17 @@ __all__ = [
     "solve_and_package",
     "dof_to_upd",
     "FEniCSWorkflow",
+    "AffineConductivity",
+    "FenicsBoxMesh",
+    "FenicsElasticBoundary",
+    "FenicsElasticityProblem",
+    "FenicsLinearOptions",
+    "FenicsNativeResult",
+    "FenicsScalarBoundary",
+    "FenicsScalarProblem",
+    "FenicsTaggedMesh",
+    "FenicsTimeGrid",
+    "PolynomialTerm",
+    "ScalarPolynomial",
+    "solve_native",
 ]

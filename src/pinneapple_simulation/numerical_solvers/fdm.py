@@ -682,22 +682,12 @@ def _ftcs_burgers_1d(
     dt: float,
     nt: int,
 ) -> np.ndarray:
-    """FTCS + upwind for 1D viscous Burgers. Returns (nx, nt+1)."""
-    u    = u0.copy()
-    traj = [u.copy()]
-    for _ in range(nt):
-        adv = np.where(
-            u >= 0,
-            u * (u - np.roll(u, 1)) / dx,
-            u * (np.roll(u, -1) - u) / dx,
-        )
-        diff  = nu * (np.roll(u, -1) - 2 * u + np.roll(u, 1)) / dx ** 2
-        u_new = u + dt * (-adv + diff)
-        u_new[0] = u[0]
-        u_new[-1] = u[-1]
-        u = u_new
-        traj.append(u.copy())
-    return np.stack(traj, axis=1)
+    """Compatibility name: conservative entropy-flux SSPRK2 with fixed endpoints."""
+    from .burgers_conservative import conservative_trajectory
+
+    times = np.arange(nt + 1, dtype=float) * dt
+    traj, _ = conservative_trajectory(u0, nu, dx, times)
+    return traj
 
 
 def _upwind_advdiff_1d(
@@ -1251,8 +1241,9 @@ class FDMSolver(SolverBase):
         u0 = _initial_values(conditions, coords, c0, x, t0, ctx)
         if u0 is None:                     # no initial condition in the problem: the historical default
             u0 = -np.sin(np.pi * (x - x0) / (x1 - x0))
-        # Stability of FTCS + upwind with both terms, dt <= 1 / (2 nu / dx^2 + max|u| / dx) (Burgers keeps
-        # max|u| <= max|u0|), with a safety factor of 1/2. The old limit, 0.4 dx^2 / nu, ignored the advection term:
+        # Preserve the historical output grid; the conservative implementation also
+        # enforces an internal SSPRK2 stability bound. Burgers keeps
+        # max|u| <= max|u0| with constant endpoints. The old limit, 0.4 dx^2 / nu, ignored the advection term:
         # a 1e-8 perturbation of the initial condition grew to O(1) (#942). The steps cover the whole [t0, t1]
         # (they used to be capped at self.nt, which stopped the run before t1).
         umax = float(np.max(np.abs(u0))) if u0.size else 0.0
@@ -1266,7 +1257,7 @@ class FDMSolver(SolverBase):
             losses={"residual": torch.tensor(0.0)},
             extras={
                 "coords": {c0: x.astype(np.float32), "t": t_arr},
-                "nu": nu, "method": "ftcs_upwind",
+                "nu": nu, "method": "conservative_ssprk2",
             },
         )
 

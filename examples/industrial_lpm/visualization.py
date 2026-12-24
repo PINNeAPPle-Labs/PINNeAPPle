@@ -17,7 +17,10 @@ import numpy as np
 PRIMARY = {"exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
-           "elastoplastic_coupon": "equivalent_plastic_strain"}
+           "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
+           "furnace_lining": "temperature_k", "drill_tool_joint": "sigma_zz",
+           "civil_stiffened_hull_panel": "von_mises", "exchanger_double_pipe_refined": "temperature_k",
+           "automotive_crash_box": "sigma_xx", "elastoplastic_profiled_coupon": "equivalent_plastic_strain"}
 
 
 def _hash(p):
@@ -70,6 +73,22 @@ def _mesh_context(case, root, record):
     native = (root/record["native_dir"]).resolve()
     if not native.is_relative_to(root.resolve()):
         raise ValueError("Unsafe native artifact directory")
+    # Advanced profiled variants archive actual source-matched geometry and
+    # oriented exterior faces. Draw real exterior quad edges, not guessed
+    # triangulation of cell centres. The sibling OBJ is the extracted surface.
+    if case in {"oil_reservoir_corner_point", "furnace_lining", "drill_tool_joint", "civil_stiffened_hull_panel",
+                "exchanger_double_pipe_refined", "automotive_crash_box", "elastoplastic_profiled_coupon"}:
+        name = "geometry.npz"
+        p = _checked(native, name, files[name]["sha256"])
+        with np.load(p, allow_pickle=False) as d:
+            xyz = _xyz(d["vertices_m"])
+            faces = d["surface_quad_faces"]
+            if faces.ndim != 2 or faces.shape[1] != 4 or faces.min() < 0 or faces.max() >= len(xyz):
+                raise ValueError("Invalid archived exterior mesh topology")
+            edges = sorted({tuple(sorted((int(row[i]), int(row[(i+1)%4])))) for row in faces for i in range(4)})
+        return xyz[np.asarray(edges)].tolist(), {
+            "representation": "actual solver-domain exterior quadrilateral mesh edges",
+            "file": str(Path(record["native_dir"])/name), "sha256": files[name]["sha256"]}
     # CalculiX C3D8/C3D8I generated deck is the native mesh source of truth.
     if case in {"civil_hull_panel", "elastoplastic_coupon", "drill_pipe", "automotive_impact"}:
         name = "ccx/job.inp"

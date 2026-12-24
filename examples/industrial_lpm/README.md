@@ -299,3 +299,69 @@ camera; it is not a smooth interpolated simulation or CAD reconstruction.
 The default field in the scene matches `render_status.json`. If Blender is
 missing or rendering fails, the requested Blender stage reports failure and
 preserves the already completed offline outputs; it never fabricates a render.
+
+
+## Advanced industrial domain geometry (separate research families)
+
+The original seven families remain unchanged and their old results **cannot**
+be treated as evidence for the new geometries. Run `--list` to discover the
+following additional candidates. These use actual conforming volume geometry
+rather than illustrative CAD or enlarged point sprites. Every successful
+native run saves `geometry.npz` (vertices, hex topology, boundary quad faces,
+oriented triangulated surface and owner cells, physical cell volumes) and
+`surface.obj` as the actual undeformed domain boundary in metres. The
+visualization stage reads the hashed mesh edges; it does not interpolate
+cell-centre fields onto the surface.
+
+| New case | Physical geometry and source | Status/limitations |
+|---|---|---|
+| `oil_reservoir_corner_point` | 12×8×5 corner-point grid, sloping undulating strata, anisotropic channel and five-layer contrast, four partial-completion wells, 60-day waterflood. Actual OPM EGRID COORD/ZCORN/ACTNUM checked, pressure METRIC bar→Pa, restart fields in declared i-fastest order. | A native OPM Flow 2024.10 midpoint run was observed (480 cells, pressure 21.147–25.848 MPa, Sw .1924–.5490). Synthetic, not history-matched; no inactive cells/fault offsets. |
+| `furnace_lining` | Full annular profiled refractory solid with hearth, bosh, belly, stack and throat; 32 sectors × 8 radial × 25 axial = 6400 hex, exterior facet tags. Native DOLFINx/PETSc Robin transient conduction. | Geometry checked. Native solve not yet established. No reacting burden, gas, radiation, cooling system, multi-material brick interfaces or process coupling. |
+| `drill_tool_joint` | Actual hollow pipe with tapered upset tool-joint transitions on both ends, mesh conforming through bore and transition, axial force. | Geometry checked; first native run failed on CCX coordinate input formatting, corrected deck serialization awaits rerun. No threads, torsion, rotation, formation or tool joint contact. |
+| `civil_stiffened_hull_panel` | Curved clamped civilian hull plating bay with three integrated thickened rib bands and actual hydrostatic traction. | A native CalculiX 2.20 midpoint run was observed (672 hex, 1131 nodes, equilibrium residual 8.996e-7, max displacement 4.739 µm) using the prior serialization. No whole vessel, actual weld details, fatigue, damage or certification. |
+
+The initial native numerical output directories were lost when the temporary
+execution environment reset. The midpoint measurements above are observed
+execution results, not archived reproducibility evidence. The source was
+reconstructed from its written implementation and must be rerun on a fresh
+environment; no LPM training on these new variants or production approval
+is asserted. Three additional separately named advanced geometry candidates have been added; native execution and training for them remain unverified after the reset. No numerical fields are fabricated if their native solver or admission checks fail.
+
+Start with native dataset generation, which checks actual solver field
+admission and manifest hashes, rather than treating geometry-only results
+as training labels:
+
+```sh
+python -m examples.industrial_lpm.run --case oil_reservoir_corner_point --out /fresh/reservoir --generate-only
+python -m examples.industrial_lpm.run --case furnace_lining --out /fresh/lining --generate-only
+python -m examples.industrial_lpm.run --case drill_tool_joint --out /fresh/tool-joint --generate-only
+python -m examples.industrial_lpm.run --case civil_stiffened_hull_panel --out /fresh/panel --generate-only
+```
+
+Omit `--generate-only` for a complete geometry-disjoint training, mandatory
+VeriPhysics and visualization lifecycle when the required native solver is
+installed and the generation succeeds. These are research candidates and
+may fail physical or numerical checks. Geometry checks are not a proof of
+numerical convergence, independent physical validation or production safety.
+
+
+### Three further advanced variants (native execution pending)
+
+| Candidate | Actual native-domain redesign | Explicit scope |
+|---|---|---|
+| `exchanger_double_pipe_refined` | Longer double-pipe countercurrent multi-region case, 0.45–0.65 m length, 32 circumferential/32 axial stations; 13,312 generated native cells. Checks actual regional polyMesh hashes, solver cell ordering and temperature envelope; archives native case inputs, fields, mesh and extracted patch surfaces. | No fictional shell-and-tube headers/manifold. Low-Re single-phase CHT, no field validation. |
+| `automotive_crash_box` | Nonprismatic hollow tapered rectangular crash-box, 640 conforming hex cells, fixed separate barrier, explicit dynamics and contact surface selection from real mesh. Native energy and impulse screens, actual matched FRD node/cell IDs. | Guided low-speed elastic component impact only; transverse motion constrained, no irreversible folding, damage, whole vehicle or crash safety certification. |
+| `elastoplastic_profiled_coupon` | Solid dogbone-style coupon, reduced rectangular gauge, tapered shoulders, 224 hex cells. CalculiX nonlinear quasi-static displacement compression and free unloading; checks measured tip displacement, residual force and PE. | No uniform-bar analytic work comparison for variable section. No calibrated material model, fracture, standard qualification or production approval. |
+
+The reconstructed seven generators were executed after a second reattachment using NumPy and minimal exact prerequisite geometry sources. All six conforming volume geometry/OBJ exports and the CHT blockMesh dictionary generation completed; all computed cell volumes were positive. The tapered crash-box quadrature mass/volume ratio was 0.9999999999999994. This is a fresh geometry/input-only verification; native solver execution and full pytest suite remain pending. Values above denote generated/planned mesh counts, not completed simulations. Do not use their
+outputs operationally before independent numerical verification. In particular,
+use the documented solver and prerequisites without fallback.
+
+
+Fresh geometry-only evidence (midpoint parameters, six actual volumes, CHT generated
+input dictionaries; no physics fields): reservoir 702 nodes / 480 hex / 784 surface
+triangles; furnace 7488 / 6400 / 4224; drill 1280 / 864 / 1536; curved hull 1131 /
+672 / 1664; crash box 1008 / 640 / 1408; profiled coupon 435 / 224 / 704. CHT
+13,312 planned native finite-volume cells. The separately delivered generated
+geometry/input archive contains 50 members with verified SHA256s (archive SHA256
+`dd7d7f67a321757532af6541def8682f764f657facc591b0771e0902ca91a9f4`).

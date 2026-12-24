@@ -12,6 +12,7 @@ from __future__ import annotations
 CASE_BUDGETS = {
     "exchanger_cht": (128, 5, "OpenFOAM", "CHT temperature and regional energy balance; mesh/time-step sensitivity"),
     "exchanger_double_pipe_refined": (192, 6, "OpenFOAM", "CHT region flux continuity, fluid/solid energy balance, mesh/time-step convergence"),
+    "iron_reduction_shaft": (128, 5, "PINNeAPPle 1-D FV", "Fe/O/H/C/N and energy inventory/boundary closure; species bounds; axial/time refinement, independent reaction thermochemistry and experimental validation required"),
     "furnace_wall": (128, 5, "DOLFINx", "Thermal BC/energy budget and temporal/mesh sensitivity"),
     "furnace_lining": (192, 6, "DOLFINx", "Radial/axial/azimuthal resolution, energy balance, experimental refractory properties"),
     "drill_pipe": (128, 4, "CalculiX", "Force balance, stress/displacement, mesh and independent load cases"),

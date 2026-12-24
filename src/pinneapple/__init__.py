@@ -812,6 +812,7 @@ _SUBMODULES = {
     # native execution backends behind one C ABI (C/C++ now; Rust/Fortran speak the same header)
     "native": "pinneapple_core.native",
     "dynamics": "pinneapple_simulation.particle_dynamics",
+    "metallurgy": "pinneapple_simulation.metallurgy",
     "worldmodel": "pinneapple_worldmodel",
     # decision layer (which experiment to run next)
     "decision": "pinneapple_decision",

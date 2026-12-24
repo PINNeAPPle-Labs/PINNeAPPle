@@ -49,6 +49,7 @@ sign/range check does not independently verify a surrogate.
 | Case ID | Native calculation and training target | Recommended LPM | What is *not* trained/claimed |
 |---|---|---|---|
 | `exchanger_cht` | OpenFOAM `chtMultiRegionFoam` in a parameterized concentric-tube demonstrator; temperature at actual hot/cold fluid and separating solid cell centres | Attention geometry-conditioned point operator | No full commercial exchanger geometry, boiling/fouling, or industrial validation. Field output is temperature only; velocity/pressure don't exist on solid cells. |
+| `iron_reduction_shaft` | PINNeAPPle axial FV, solid-bound oxygen and H₂/H₂O/CO/CO₂/N₂ species plus separate gas/solid temperatures; cylindrical envelope only | Attention | Lumped transient DRI/BF shaft slice; no full BF, chemistry equilibrium, process calibration or 3-D fields. |
 | `furnace_wall` | DOLFINx transient refractory slab heat conduction; temperature on native 3-D FEM nodes at explicit duration, geometry and boundary/material inputs | Attention | No reacting furnace shaft, burden motion, chemistry, cooling pipes, or measured lining properties. |
 | `drill_pipe` | CalculiX annular drill-pipe component under axial load; native nodal displacements and axial stress | Attention | No pressure control, contact/thread geometry, rotating drillstring, formation, mud flow or drilling dynamics. |
 | `automotive_impact` | CalculiX explicit elastic test coupon impact against a fixed barrier; native nodal mechanical outputs at declared terminal snapshot | Attention | Not a full vehicle, occupant/safety system, crush plasticity, damage or safety prediction. Kinetic energy density derives from native velocity, not an analytical label. |
@@ -420,7 +421,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 17 registered case families)
+## Planned higher-budget LPM training (all 18 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -432,6 +433,7 @@ solver or trained-model quality claims**.
 |---|---:|---:|
 | `exchanger_double_pipe_refined` | 192 × 6 | 1,152 |
 | `furnace_lining` | 192 × 6 | 1,152 |
+| `iron_reduction_shaft` | 128 × 5 | 640 |
 | `drill_tool_joint` | 192 × 5 | 960 |
 | `oil_reservoir_corner_point` | 256 × 6 | 1,536 |
 | `civil_stiffened_hull_panel` | 192 × 5 | 960 |
@@ -479,3 +481,95 @@ case-point stability; for each family the plan describes the additional
 mesh/time-step, conservation, material, boundary, and independent experiment
 work needed. Ensemble spread is **not calibrated UQ**; no profile bypasses
 REJECT or automatically approves production. A larger run can still fail.
+
+## Reactive iron reduction shaft — new axial finite-volume reference
+
+The standalone API is available as `pp.metallurgy` or directly via
+`pinneapple_simulation.metallurgy`.
+
+```python
+import pinneapple as pp
+cfg = pp.metallurgy.ShaftConfig()
+ref = pp.metallurgy.solve_reduction_shaft(cfg)
+print(ref.diagnostics())
+# Shapes: time × axial finite-volume cells × native state channels
+print(ref.state.shape, ref.gas_temperature_k.shape, ref.oxygen_removal_fraction.shape)
+```
+
+This is a **civil iron direct-reduction shaft and solid-phase blast-furnace
+shaft slice**, not a complete blast furnace or metallization predictor.
+The cylinder is a constant-area domain; gas enters at the bottom and solids
+enter at the top. The gas initial composition is the inlet composition but
+the initial temperature of both phases is the solid feed temperature.
+Gas and solid advect in opposite directions, with imposed bulk phase
+throughput and outflow by upwind flux. Each cell evolves five gas species,
+solid Fe and bound oxygen, and separate gas/solid sensible enthalpy
+densities. Lumped reactions H₂ + O(bound) → H₂O and CO + O(bound) → CO₂
+conserve atoms. Effective Arrhenius rate parameters, product-inhibition
+factor, constant heat capacities, volumetric phase heat exchange and
+reaction enthalpies are explicit research inputs; they are **illustrative,
+not experimentally determined pellet parameters**. The model does not
+enforce thermochemical equilibrium or distinguish successive iron oxide phases.
+
+The finite-volume transport records integrated inlet/outlet fluxes for
+all conserved species and phase sensible enthalpy. The energy ledger adds
+chemical enthalpy offsets of water and CO₂ relative to their reactants,
+consistent with the input effective reaction enthalpies, and records these
+at the boundaries as well as in the domain. Interphase heat exchange is
+equal and opposite; the local reaction source is applied to the solid.
+This closure is a check of the stated simplified model, not a rigorous
+real-system enthalpy-of-formation calculation. Temperatures outside the
+declared 250–1800 K research domain, invalid input fractions and failed
+ledger closure fail closed rather than fabricate or clip labels. The native
+result retains the actual state and cumulative flux/reaction arrays, not
+just a scalar output.
+
+The short default simulation is **startup**, not steady-state reduction.
+The default 750 s run is 12.5% of nominal solid residence time (6000 s);
+its reductant/solid-bound oxygen inlet molar-flux ratio is approximately 0.272.
+The solver reports both residence times and this ratio, which are informative
+scope checks, not prescriptions. The fraction of feed-bound oxygen removed
+is not metallization in a multistage iron ore process. Missing physics
+include pressure drop, gas compressibility, pellet diffusion, burden
+permeability, multiphase thermochemical equilibrium, carbon deposition,
+radiation/wall losses, coke/raceway/slag and melting. Published shaft
+model context: [Detailed Modeling of the Direct Reduction of Iron Ore in a
+Shaft Furnace (2018)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6213245/);
+this implementation does not reproduce that more detailed model.
+A higher-fidelity multi-phase alternative would require a separately
+implemented and validated simulator, e.g. [NETL MFiX](https://mfix.netl.doe.gov/doc/mfix/26.1/html/index.html).
+Neither MFiX nor Cantera runtime is integrated/tested by this contribution.
+
+```sh
+python -m examples.industrial_lpm.run --case iron_reduction_shaft --profile research --plan
+python -m examples.industrial_lpm.run --case iron_reduction_shaft --profile research --device cuda --out /fresh/shaft-study --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/shaft-study
+```
+
+The proposed research budget is 640 independent native designs and the
+large budget is 3,584. These campaigns have not been executed.
+The LPM supplies parameterized cylinder surface samples and 48 queries
+at the actual axial cell centers. All eight target fields are cross-sectional
+averages (not *pointwise* 3-D fields). The OBJ and surface triangle archive
+represent the visual cylinder envelope; no 3-D discretization is claimed.
+Native inputs, axial faces, time-history, state, fluxes, reaction extents and
+invariant residuals are stored in `native_fields.npz` and `provenance.json`
+with the existing audited manifest. Locked inference checks raw gas fraction
+bounds and closure, oxygen removal bounds, positive temperatures and fieldwise
+accuracy, and independently recalculates native reference elemental/energy
+closure from hashed raw histories and boundary fluxes. None of those substitute for the surrogate's PDE conservation,
+boundary and residual checks, or calibration against experiments. The existing
+render pipeline displays actual axial queries over the archived cylinder
+envelope; no arbitrary interpolated field or manufactured 3-D results.
+
+A measured minimal CPU wiring smoke (six distinct geometries, one condition,
+two epochs, 17,800 parameters) generated all native cases, split 3/1/2
+geometry groups, saved a model/card, produced locked predictions and rendered
+the native/predicted comparison. The model **failed**: scaled locked relative
+L2 0.9843 versus training-mean baseline 0.0893, VeriPhysics REJECT (8 gates
+passed, 30 failed). No higher-budget, calibrated or approved model is claimed.
+The separate unit tests include independent elemental and energy accounting,
+reaction-wise boundary balances, a source-free analytic one-step transport
+check, exact local phase heat exchange, positive reaction, refinement direction
+and archive alignment. They test this numerical implementation rather than
+industrial suitability.

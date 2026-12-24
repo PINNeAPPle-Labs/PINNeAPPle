@@ -547,13 +547,13 @@ def _solve_burgers_1d(
     problem_spec: Any,
     params: dict[str, Any],
     rng: np.random.Generator,
-) -> dict[str, np.ndarray]:
+) -> dict[str, np.ndarray] | None:
     """Compatibility method dispatch: same conservative fixed-endpoint kernel.
 
     Respect supplied initial conditions, and never fabricate a reference on
     unsupported non-finite data or mismatched coordinate contracts.
     """
-    from .burgers_conservative import conservative_trajectory
+    from .burgers_conservative import conservative_trajectory, fixed_endpoint_initial
     from .fdm import _initial_values
 
     domain = dict(getattr(problem_spec, "domain_bounds", {}) or {})
@@ -569,15 +569,16 @@ def _solve_burgers_1d(
     u0 = _initial_values(problem_spec.conditions, problem_spec.coords, "x", x, t_lo, {})
     if u0 is None:
         # Legacy canonical default, not a substitute for any other declared IC.
-        if any(getattr(c, "kind", "") == "ic" for c in problem_spec.conditions):
+        if any(getattr(c, "kind", "") == "initial" for c in problem_spec.conditions):
             return None
         if (x_lo, x_hi) != (-1.0, 1.0):
             return None
         u0 = -np.sin(np.pi * x)
         u0[[0, -1]] = 0.0
     try:
+        u0 = fixed_endpoint_initial(u0, problem_spec.conditions, problem_spec.coords, x, t)
         U, _ = conservative_trajectory(u0, nu, x[1]-x[0], t)
-    except (ValueError, FloatingPointError):
+    except (ValueError, FloatingPointError, NotImplementedError):
         return None
     return {"coords": {"x": x.astype(np.float32), "t": t.astype(np.float32)},
             "u": U.astype(np.float32)}

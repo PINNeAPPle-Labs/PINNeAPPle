@@ -56,6 +56,8 @@ def conservative_trajectory(u0,nu,dx,times,*,max_step=None,record=False):
         dt=float(interval/n)
         if steps+n>1000000:
             raise ValueError("Burgers substep budget exceeded")
+        if record and (steps+n+1)*len(u)>25000000:
+            raise ValueError("Burgers archived substep memory budget exceeded")
         for _ in range(n):
             l0,_=_rhs(u,nu,dx,artificial)
             stage=u+dt*l0

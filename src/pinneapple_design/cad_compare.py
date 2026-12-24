@@ -276,12 +276,16 @@ def compare(prompt, provider="local", engine="all", out="runs", model=None, rend
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "project":
+        from .cad_project import main as build
+
+        return build(argv[1:])
     if argv and argv[0] in ("generate", "channel", "arena", "cht", "step"):
         from .cad_studio import main as studio
 
         return studio(argv)
     parser = argparse.ArgumentParser(
-        description="Industrial CAD in mm. Subcommands: generate, channel, arena, cht, step"
+        description="Industrial CAD in mm. Subcommands: generate, channel, arena, cht, step, project"
     )
     parser.add_argument("prompt", help="feixe, radiador, placas, flange, dissipador, todos")
     parser.add_argument("--provider", choices=("local", "astra", "opus"), default="local")

@@ -8,6 +8,7 @@ from examples.industrial_lpm.shell_tube_baffled import (
     make,
     simulate_native,
     surface_samples,
+    training_surface_indices,
 )
 from pinneapple_systems.process_components.shell_tube_baffled import (
     BaffledShellTubeConfig,
@@ -35,6 +36,9 @@ def test_layout_and_flow():
     assert (groups == "segmental_baffle").sum() > 0
     assert np.allclose(np.linalg.norm(n, axis=1), 1)
     assert np.all(np.isfinite(p))
+    sample = training_surface_indices(p, groups, c)
+    assert len(sample) == c.n_tubes * 2 + 5 * 8 + c.n_baffles * 12
+    assert np.all(np.bincount(sample[: 2 * c.n_tubes] // 16, minlength=c.n_tubes) == 2)
 
 
 def test_native_conservation_and_zero_transfer():

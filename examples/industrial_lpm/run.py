@@ -1412,6 +1412,7 @@ def _fit_and_verify(case_name, config, out, problem, manifest, data_audit, *, bl
             locked_fraction=config.locked_fraction, width=config.width, code=config.code,
             n_heads=config.ensemble_heads, attn_layers=config.attention_layers, batch_designs=config.batch_designs,
             device=config.device, lr=config.lr, evidence_designs=4,
+            **({"resume": True, "progress_every_s": 10.0} if case_name == "shell_tube_cooler_baffled" else {}),
         )
         stage = "verify_and_export"
         _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})

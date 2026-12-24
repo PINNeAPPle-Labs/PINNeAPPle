@@ -73,6 +73,29 @@ def surface_samples(c):
     return np.asarray(points), np.asarray(normals), np.asarray(group)
 
 
+def training_surface_indices(points, groups, c):
+    """Deterministic, geometry-only stratification before any fit or metrics.
+
+    Every physical tube has one outer-wall point at each end, each shell
+    ring has eight points, and each actual baffle plane has twelve points.
+    Full surface geometry is archived separately; all native query targets
+    remain untouched. This limits the attention cost of surface context.
+    """
+    tube = np.flatnonzero(groups == "tube_outer").reshape(c.n_tubes, 16)
+    chosen = [tube[:, [0, 12]].ravel()]
+    for group, count in (("shell_inner", 8), ("segmental_baffle", 12)):
+        ids = np.flatnonzero(groups == group)
+        for x in np.unique(points[ids, 0]):
+            ring = ids[points[ids, 0] == x]
+            if len(ring) < count:
+                raise ValueError(f"Insufficient surface coverage for {group} at {x}")
+            chosen.append(ring[np.linspace(0, len(ring) - 1, count, dtype=int)])
+    out = np.concatenate(chosen)
+    if len(np.unique(out)) != len(out):
+        raise ValueError("Duplicate stratified surface indices")
+    return out
+
+
 def get_targets(r):
     return np.column_stack(
         (r["steady_temperature_k"], r["temperature_k"][-1], r["pressure_loss_pa"])
@@ -93,6 +116,7 @@ def simulate_native(g, o, folder, *, config=None):
         points_m=p,
         normals=n,
         groups=groups,
+        training_surface_indices=training_surface_indices(p, groups, c),
         tube_centers_yz_m=r["centers"],
         baffle_x_m=np.arange(1, c.n_baffles + 1) * c.baffle_spacing_m,
     )
@@ -106,6 +130,7 @@ def simulate_native(g, o, folder, *, config=None):
                 "scope": LIMITATIONS,
                 "geometry_semantics": "physical shell/tube lattice and hole-masked baffle surfaces; bulk row CV representative coordinates, not fluid or solid CFD mesh",
                 "pressure_semantics": "Bell-Delaware aggregate shell pressure and Darcy tube loss + illustrative minor term; cumulative allocated path loss, not local 3D pressure",
+                "geometry_encoding": "Two outer-wall points per physical tube (both axial ends), eight per shell ring, twelve per physical baffle plane; full raw geometry and every native query retained.",
                 "production_approved": False,
             },
             indent=2,
@@ -174,7 +199,9 @@ def make(case_name, native_dir):
         if not re.fullmatch(r"custom-\d{7}", spec.label):
             raise ValueError("unsafe native label")
         x, n, q, t = simulate_native(spec.geometry, spec.operating, Path(native_dir) / spec.label)
-        return pp.lpm.case(spec, points=x, normals=n, query=q, target=t)
+        with np.load(Path(native_dir) / spec.label / "geometry.npz", allow_pickle=False) as a:
+            idx = a["training_surface_indices"]
+        return pp.lpm.case(spec, points=x[idx], normals=n[idx], query=q, target=t)
 
     return p, simulate
 

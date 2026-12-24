@@ -1635,3 +1635,12 @@ A same-input resolution and time ladder is available through
 Each case preserves exact geometry, raw thermal history, allocated path
 losses and independent audit. A failed learned gate is a REJECT, not a
 failed native reference or accepted operational model.
+
+For CPU training, the geometry encoding is deterministic and stratified before
+any fit: each physical tube contributes a surface point at both axial ends,
+each shell ring contributes eight, and each physical baffle plane contributes
+twelve. Full geometry and every native field query remain archived. This
+limits attention cost without altering native labels. The first full-surface
+fit was interrupted for compute cost before it produced any locked scores;
+the representation budget was fixed before the separate 80-epoch replay.
+Resume checkpoints and progress are enabled for this case.

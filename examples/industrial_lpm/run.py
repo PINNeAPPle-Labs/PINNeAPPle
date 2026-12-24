@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "layered_biot_consolidation": ("biot_consolidation", "attention", "Native coupled 1D layered oedometric Biot depletion/repressurization."),
     "transient_gas_liquid_flowline": ("transient_flow_assurance", "attention", "Actual 1-D two compressible gas/liquid masses and mixture momentum, transient reservoir ghost events."),
     "binary_compositional_displacement": ("compositional_displacement", "attention", "Native 1D binary flash compositional/thermal displacement, transverse averages."),
     "reservoir_history_match_fv": ("history_match", "attention", "Native heterogeneous horizontal two-phase FV for forward surrogate and separate history-match workflow."),
@@ -665,6 +666,47 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.extend([
                     SurrogateGateResult("native_reference.additive_energy_closure",heat<=1e-10,heat,1e-10,"Native enthalpy inventory, source, loss and added material.").to_dict(),
                     SurrogateGateResult("native_reference.additive_step_closure",step<=1e-9,step,1e-9,"Independent native per-step energy event and path check.").to_dict()])
+        if case_name == "layered_biot_consolidation":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"biot_consolidation")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            M,alpha,S,_=cfg.material
+            ip,iu,ie,isig,iflu,ipeak=[names.index(v) for v in ("pressure_pa","vertical_displacement_m","vertical_strain","effective_compression_increment_pa","fluid_content_increment","peak_compaction_m")]
+            def coupled_checks(v):
+                p=v[:,ip]-cfg.initial_pressure_pa
+                strain=v[:,ie]
+                u=v[:,iu]
+                stress=v[:,isig]
+                fluid=v[:,iflu]
+                stress_err=float(max(np.max(abs(stress+alpha*p-cfg.load_increment_pa)),
+                    np.max(abs(stress+M*strain)))/max(cfg.depletion_pa+cfg.load_increment_pa,1.))
+                content_err=float(np.max(abs(fluid-alpha*strain-S*p))/.002)
+                compat=float(np.max(abs(u-(np.cumsum(strain*cfg.dz_m)-.5*strain*cfg.dz_m)))/.08)
+                peak=float(max(np.max(np.maximum(0.,-v[:,ipeak])),
+                    np.max(np.maximum(0.,-u-v[:,ipeak])))/.08)
+                return stress_err,content_err,compat,peak
+            stress_err,content_err,compat,peak=np.maximum(coupled_checks(predicted),coupled_checks(target)).tolist()
+            results.extend([
+                SurrogateGateResult("biot.raw_force_constitutive",stress_err<=.02,stress_err,.02,"Raw locked effective/total stress and strain law.").to_dict(),
+                SurrogateGateResult("biot.raw_fluid_content",content_err<=.02,content_err,.02,"Raw locked fluid content constitutive law, not transient PDE conservation.").to_dict(),
+                SurrogateGateResult("biot.raw_displacement_compatibility",compat<=.02,compat,.02,"Raw locked cell-center displacement reconstructed from vertical strain and fixed base.").to_dict(),
+                SurrogateGateResult("biot.raw_peak_compaction_bounds",peak<=.02,peak,.02,"Raw locked peak compaction >= nonnegative final compaction.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.biot_fluid_content",None,
+                    detail="No hash-verified native pressure/mechanics/flux history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native Biot evidence hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                force,kin,flow,fluid=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.biot_force",force<=1e-9,force,1e-9,"Native total/effective stress equilibrium.").to_dict(),
+                    SurrogateGateResult("native_reference.biot_compatibility",kin<=1e-9,kin,1e-9,"Native strain/vertical displacement compatibility and fixed base.").to_dict(),
+                    SurrogateGateResult("native_reference.biot_darcy_boundary",flow<=1e-9,flow,1e-9,"Native harmonic face Darcy flux, sealed base, prescribed top.").to_dict(),
+                    SurrogateGateResult("native_reference.biot_fluid_content",fluid<=1e-9,fluid,1e-9,"Native coupled fluid content/flux local and global balance.").to_dict()])
         if case_name == "binary_compositional_displacement":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"compositional_displacement")

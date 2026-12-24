@@ -149,9 +149,9 @@ def tetra(d, span):
     ]
     with (d / "gmsh.log").open("w") as f:
         subprocess.run(command, cwd=d, stdout=f, stderr=f, check=True, timeout=120)
-    import numpy as np
-
     from contextlib import redirect_stdout
+
+    import numpy as np
 
     with (d / "gmsh.log").open("a") as log, redirect_stdout(log):
         mesh = meshio.read(d / "volume.msh")

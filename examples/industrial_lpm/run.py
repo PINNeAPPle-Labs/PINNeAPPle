@@ -28,6 +28,7 @@ CASES = {
     "metal_rolling_bite_refined": ("rolling_refined", "attention", "Full-cross-section paired rounded work-roll local indentation; two-face cooling, optional friction."),
     "integrated_pipe_integrity": ("pipe_integrity", "attention", "Axial hydraulic/thermal fluid and radial evolving wall, pressure-only Lamé and cycle damage."),
     "layered_biot_consolidation": ("biot_consolidation", "attention", "Native coupled 1D layered oedometric Biot depletion/repressurization."),
+    "thermal_gas_liquid_flowline": ("thermal_flowline", "attention", "Actual variable-area thermal equilibrium gas-liquid total-energy FV and dynamic wall."),
     "transient_gas_liquid_flowline": ("transient_flow_assurance", "attention", "Actual 1-D two compressible gas/liquid masses and mixture momentum, transient reservoir ghost events."),
     "binary_compositional_displacement": ("compositional_displacement", "attention", "Native 1D binary flash compositional/thermal displacement, transverse averages."),
     "reservoir_layered_history_match": ("layered_history_match", "attention", "Actual heterogeneous 3-D layered anisotropic Darcy and distributed support wells; separate inverse workflow."),
@@ -502,6 +503,30 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=integrity.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.pipe_integrity_balance",residual<=1e-9,
                     residual,1e-9,"Independent native mass/heat, corrosion, Lamé and cycle-damage replay, not surrogate PDE or safety validation.").to_dict())
+        if case_name == "thermal_gas_liquid_flowline":
+            prefix = (__package__+".") if __package__ else ""
+            flow = importlib.import_module(prefix+"thermal_flowline")
+            j,k,u,T,W,H=[names.index(name) for name in ("pressure_pa","gas_volume_fraction","axial_velocity_m_s","temperature_k","wall_temperature_k","sampled_peak_temperature_k")]
+            combo=np.vstack((predicted,target))
+            pdev=float(max(0.,2e5-combo[:,j].min(),combo[:,j].max()-2e7))
+            fracdev=float(max(0.,-combo[:,k].min(),combo[:,k].max()-1.))
+            vdev=float(np.abs(combo[:,u]).max())
+            tdev=float(max(0.,220-combo[:,[T,W,H]].min(),combo[:,[T,W,H]].max()-500,(combo[:,T]-combo[:,H]).max()))
+            results.extend([SurrogateGateResult("thermal_flowline.pressure_domain",pdev<=1.,pdev,1.,"Raw absolute pressure within reference scope.").to_dict(),
+                SurrogateGateResult("thermal_flowline.fraction_domain",fracdev<=1e-8,fracdev,1e-8,"Raw volume fraction.").to_dict(),
+                SurrogateGateResult("thermal_flowline.velocity_domain",vdev<=100.,vdev,100.,"Reference domain, not safety.").to_dict(),
+                SurrogateGateResult("thermal_flowline.temperature_history",tdev<=.01,tdev,.01,"Raw fluid/wall temperature and sampled peak at least final.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.thermal_flowline_balance",None,detail="Missing hash-verified native thermal history").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native thermal flowline evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=flow.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.thermal_flowline_balance",residual<=1e-8,residual,1e-8,"Independent native EOS and mass/momentum/fluid+wall total energy recurrence, not surrogate PDE validation.").to_dict())
         if case_name == "transient_gas_liquid_flowline":
             prefix = (__package__+".") if __package__ else ""
             flow = importlib.import_module(prefix+"transient_flow_assurance")

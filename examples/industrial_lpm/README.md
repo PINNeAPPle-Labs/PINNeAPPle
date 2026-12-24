@@ -2173,3 +2173,25 @@ python -c "from examples.industrial_lpm.civil_agricultural_soil_bin import run_c
 
 No experimental soil validation, tire/tread mechanics, machine or vehicle
 performance qualification.
+
+### Mathematical European log-price call-put PDE
+
+`european_log_price_call_put` is separate from the existing call-only
+`black_scholes_1d` S-grid CN/Rannacher reference. A log-price constant-coefficient
+FD scheme solves European call and put independently with nonzero constant
+dividend yield and signed rate within the declared mathematical domain.
+Finite log-endpoint asymptotic Dirichlet values, exact terminal payoff, two
+backward Euler startup half-steps and CN; discrete recurrence and boundary
+replay, mathematical price and Greek parity/bounds; independent closed-form
+comparison, separate space/time/domain studies and legacy call overlap.
+Numerical delta/gamma are computed only at interior positive-time nodes;
+payoff kink has no Greek labels. Complete native field/time grid saved, query
+subset up to 39×25 points declared before learning. Values normalized by strike,
+delta dimensionless, gamma multiplied by strike. Query x=log(S/K),
+y=remaining years, z=0 (abstract 2D, not metres or physical geometry). No early
+exercise, exotic payoffs, market data, forecast, investment or trading
+recommendations, or operational valuation claims.
+```sh
+python -m examples.industrial_lpm.run --case european_log_price_call_put --out outputs/european-log --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.european_log_pde import run_convergence; run_convergence('outputs/european-log-study')"
+```

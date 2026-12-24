@@ -372,7 +372,7 @@ def test_the_manufactured_body_force_is_the_divergence_of_its_stresses():
     u = torch.cat([MA_1 * r + MA_3 * r * z, MB_0 + MB_2 * z], dim=1)
     residual = equilibrium_residual_rz(u, x, E_STEEL, NU_STEEL).detach()
     assert float(residual[:, 0].abs().max()) < 1e-9 * E_STEEL * MA_3      # no radial load
-    assert float(residual[:, 1].min()) == pytest.approx(residual[:, 1].max(), rel=1e-15)
+    assert float(residual[:, 1].min()) == pytest.approx(float(residual[:, 1].max()), rel=1e-15)
     assert float(residual[:, 1].mean()) == pytest.approx(2.0 * (LAM + MU) * MA_3, rel=1e-10)
     assert tuple(MA_BODY) == pytest.approx((0.0, float(-residual[:, 1].mean())), rel=1e-10, abs=1e-9)
 

@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "machining_tool_wear": ("machining_wear", "attention", "Cyclic FV insert and lumped holder, illustrative contact wear and separate causal observations."),
     "metal_layerwise_additive": ("layerwise_additive", "attention", "Native 3D layer-activated coupon enthalpy FV; moving Gaussian source."),
     "multipass_welding_section": ("multipass_welding", "attention", "Native 3-D moving thermal source and reduced axial section plasticity."),
     "sheet_punch_springback": ("sheet_springback", "attention", "Native civilian clamped sheet curved punch forming and free springback."),
@@ -439,6 +440,45 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "machining_tool_wear":
+            prefix = (__package__+".") if __package__ else ""
+            machining = importlib.import_module(prefix+"machining_wear")
+            cfg = machining.config_for(record["geometry"],record["operating"])
+            ti,pk,wd,ht=[names.index(name) for name in ("temperature_k","peak_temperature_k","wear_depth_m","holder_temperature_k")]
+            got,ref=predicted[:,wd],target[:,wd]
+            violation=float(max(0.,-got.min(),-ref.min(),got.max()-.08*cfg.thickness_m,ref.max()-.08*cfg.thickness_m))
+            results.append(SurrogateGateResult("wear_depth_m.material_domain",violation==0.,violation,0.,
+                "Research fixed-geometry wear domain; not a machine safety limit.").to_dict())
+            spread=float(max(np.ptp(got),np.ptp(ref)))
+            results.append(SurrogateGateResult("wear_depth_m.uniformity",spread<=1e-6,spread,1e-6,
+                "Equivalent global wear scalar repeated across 1-D depth cells.").to_dict())
+            agree=bool((got.mean()>=cfg.wear_threshold_m)==(ref.mean()>=cfg.wear_threshold_m))
+            results.append(SurrogateGateResult("wear_depth_m.threshold_status",agree,
+                detail="Illustrative horizon event status only, not actual service life or event-time prediction.").to_dict())
+            therm=float(max(0.,cfg.ambient_k-predicted[:,ti].min(),cfg.ambient_k-predicted[:,ht].min(),
+                         cfg.ambient_k-predicted[:,pk].min(),predicted[:,pk].max()-1500.,
+                         (predicted[:,ti]-predicted[:,pk]).max(),(target[:,ti]-target[:,pk]).max()))
+            results.append(SurrogateGateResult("machining_thermal.history_domain",therm<=.1,therm,.1,
+                "Peak at least final temperature, thermal envelope; raw predictions, not plant certification.").to_dict())
+            holder_spread=float(max(np.ptp(predicted[:,ht]),np.ptp(target[:,ht])))
+            results.append(SurrogateGateResult("holder_temperature_k.uniformity",holder_spread<=.1,holder_spread,.1,
+                "Lumped holder output is repeated global temperature.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            sensor_path=out/"native"/label/"synthetic_observations.npz"
+            rawfiles=native_cases.get(label,{}).get("files",{})
+            expected=rawfiles.get("native_fields.npz",{}).get("sha256")
+            sensor_hash=rawfiles.get("synthetic_observations.npz",{}).get("sha256")
+            if not expected or not sensor_hash or not native_field_path.is_file() or not sensor_path.is_file():
+                results.append(SurrogateGateResult("native_reference.tool_energy_wear",None,
+                    detail="Missing hash-verified native thermal, wear or sensor archive").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected or _hash(_contained(out,sensor_path))!=sensor_hash:
+                    raise ValueError(f"Native tool evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=machining.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.tool_energy_wear",residual<=1e-9,
+                    residual,1e-9,"Independently reconstructed native tool cell/holder energy, wear and masked sensor ledger, not surrogate PDE verification.").to_dict())
         if case_name == "multipass_welding_section":
             prefix = (__package__+".") if __package__ else ""
             welding = importlib.import_module(prefix+"multipass_welding")

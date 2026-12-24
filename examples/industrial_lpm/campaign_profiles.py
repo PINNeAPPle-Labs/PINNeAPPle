@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "machining_tool_wear": (128, 6, "PINNeAPPle FV + lumped holder", "Independently reconstructed thermal, wear, cycle and sensor history; distinct material/condition/operational regime and industrial wear validation required"),
     "metal_layerwise_additive": (128, 5, "PINNeAPPle 3D activation enthalpy FV", "Layer activation sensible enthalpy, exact domain Gaussian absorption, thermal losses, latent heat and peak phase/duration bounds; independent material and mesh/time convergence"),
     "multipass_welding_section": (128, 6, "PINNeAPPle 3-D FV + section fibres", "Normalized moving heat input, thermal replay and section force/moment/constitutive closure; measured metallurgy and full tensor compatibility outside scope"),
     "sheet_punch_springback": (128, 5, "CalculiX", "Native clamped sheet finite-strain punch loading, release clearance, force/moment and plastic strain; independent material/mesh verification required"),

@@ -246,3 +246,56 @@ refusal, OOD unknown/failed gates and fail-closed verification. Separate
 real-engine campaigns exercise the original five and two optional callback families; no
 fixture is used as an engineering dataset. Model/simulation errors and
 uncomputed physical checks must remain visible.
+
+## Required native-data 3-D visualization
+
+After locked prediction and VeriPhysics, every successful full campaign now
+renders `visualization/` (Matplotlib is needed; Blender is not required).
+A render failure is recorded separately and the campaign cannot claim the
+complete stage. The existing numerical model and verification remain available.
+
+- `interactive.html`: genuinely offline, self-contained Canvas 3-D view. Open
+  the downloaded file in a modern browser; drag any panel to synchronize the
+  camera, scroll to zoom, select any physical field, toggle mesh context.
+- `field-00.png`, etc.: studio-style isometric plates for **every** predicted
+  field, native solver / restored surrogate / signed error side by side. Shared
+  native/prediction color scale and symmetric signed error scale in physical
+  units. All points are the exact native query coordinates, not estimated
+  fields between samples. `render_status.json` identifies the default PNG.
+- `native_query_fields.ply`: ASCII point-cloud export (metres, native primary
+  field RGB and native/predicted/error scalars) for Blender or mesh viewers.
+  Some viewers import only positions/colors, not custom scalar properties.
+- `render_status.json`: selected locked design, source SHA256s, mesh source,
+  field ranges/units/errors, render artifact SHA256s, explicit VeriPhysics
+  verdict and `production_approved: false`.
+
+The default example is the lexicographically first locked test case, not the
+best-scoring result. Explicitly select a different locked label if needed:
+
+```sh
+python -m examples.industrial_lpm.run --render-run /path/to/completed-run
+python -m examples.industrial_lpm.run --render-run /path/to/completed-run --render-label custom-0000008
+```
+
+Rerendering verifies the saved locked target/coordinates and VeriPhysics report
+hash and does not rerun a native solver, refit, or alter model weights. It
+replaces the visual artifacts in the run's visualization folder. CCX native C3D8
+and C3D8I deck topology, native DOLFINx cell connectivity and the archived OPM
+rectilinear grid axes supply actual wireframe mesh context. The CHT archive
+contains cell centers and exact surface samples but no native face/vertex
+connectivity; it is explicitly shown as points, without reconstructed topology.
+For all cases, plotted values remain point samples in undeformed physical
+coordinates (no false interpolation or deformed-surface claims). The images
+are native-data visual evidence, not Blender photorealistic model reconstructions
+or experimental/plant validation. No render changes the VeriPhysics verdict.
+
+For genuine Blender Workbench rather than the default studio-style raster,
+install Blender 4.x on `PATH` and add `--blender` to either command. This
+optional stage calls Blender in background, rendering the selected primary
+field as actual 3-D sample glyphs with archived mesh edges, and writes
+`scene.blend`, `blender.png`, `blender_scene.json`, and `blender.log`. The
+editable scene embeds all glyph geometry/materials and uses an orthographic
+camera; it is not a smooth interpolated simulation or CAD reconstruction.
+The default field in the scene matches `render_status.json`. If Blender is
+missing or rendering fails, the requested Blender stage reports failure and
+preserves the already completed offline outputs; it never fabricates a render.

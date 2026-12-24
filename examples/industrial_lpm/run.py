@@ -486,7 +486,7 @@ def verify_saved_run(out, *, prediction_reports=None):
     return payload
 
 
-def run_pipeline(case_name, config, out, *, factory=None, generate_only=False):
+def run_pipeline(case_name, config, out, *, factory=None, generate_only=False, blender=False):
     """Execute one predeclared solver campaign; a native failure never becomes training data."""
     import pinneapple as pp
 
@@ -512,7 +512,7 @@ def run_pipeline(case_name, config, out, *, factory=None, generate_only=False):
         if problem.name != case_name:
             raise ValueError("Factory problem name must match case ID")
         _write_json(out/"configuration.json", {"case": case_name, "pipeline": asdict(config),
-                                              "problem": problem.describe(), "generate_only": generate_only})
+                                              "problem": problem.describe(), "generate_only": generate_only, "blender": blender})
         native_records = {}
 
         def solve_and_archive(spec):
@@ -581,8 +581,17 @@ def run_pipeline(case_name, config, out, *, factory=None, generate_only=False):
             "limits": "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
         }
         _write_json(out/"industrial_summary.json", result)
-        _write_json(status_path, {"state": result["state"], "stage": "complete",
+        stage = "visualization"
+        prefix = (__package__+".") if __package__ else ""
+        render = importlib.import_module(prefix+"visualization").render_saved_run
+        _write_json(status_path, {"state": "running", "stage": stage,
                                   "verification": verification["verdict"], "production_approved": False})
+        visualization = render(out, blender=blender)
+        result["visualization"] = {"state": visualization["state"], "manifest": "visualization/render_status.json",
+                                   "sha256": _hash(out/"visualization/render_status.json")}
+        _write_json(out/"industrial_summary.json", result)
+        _write_json(status_path, {"state": result["state"], "stage": "complete",
+                                  "verification": verification["verdict"], "visualization": "complete", "production_approved": False})
         return result
     except Exception as exc:
         _write_json(status_path, {"state": "failed", "stage": stage,
@@ -594,6 +603,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--list", action="store_true", help="Show supported scoped cases and architecture rationale")
     parser.add_argument("--verify-run", type=Path, help="Supplement saved locked predictions with field checks; no refit")
+    parser.add_argument("--render-run", type=Path, help="Render archived locked fields to PNG, PLY and offline HTML; no refit")
+    parser.add_argument("--render-label", help="Explicit locked held-out label for --render-run (default first by label)")
+    parser.add_argument("--blender", action="store_true", help="Additionally render primary field with installed Blender and save editable .blend")
     parser.add_argument("--case", choices=CASES)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--geometries", type=int, default=6)
@@ -610,6 +622,13 @@ def main():
     parser.add_argument("--ensemble-heads", type=int, default=4)
     parser.add_argument("--generate-only", action="store_true", help="Stop after native fields and checked dataset")
     args = parser.parse_args()
+    if args.render_run is not None:
+        prefix = (__package__+".") if __package__ else ""
+        render = importlib.import_module(prefix+"visualization").render_saved_run
+        print(json.dumps(render(args.render_run, label=args.render_label, blender=args.blender), indent=2))
+        return
+    if args.render_label is not None:
+        parser.error("--render-label requires --render-run")
     if args.verify_run is not None:
         report = verify_saved_run(args.verify_run)
         print(json.dumps({k:v for k,v in report.items() if k != "locked_case_reports"}, indent=2))
@@ -621,7 +640,7 @@ def main():
         parser.error("--case and --out (fresh directory) required")
     config = PipelineConfig(**{**{k: getattr(args, k) for k in PipelineConfig.__dataclass_fields__},
                                "architecture": args.architecture or CASES[args.case][1]})
-    result = run_pipeline(args.case, config, args.out, generate_only=args.generate_only)
+    result = run_pipeline(args.case, config, args.out, generate_only=args.generate_only, blender=args.blender)
     print(json.dumps({k: v for k,v in result.items() if k not in {"split", "locked_predictions"}}, indent=2))
 
 

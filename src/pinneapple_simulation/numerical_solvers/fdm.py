@@ -11,6 +11,7 @@ Supported PDEs (explicit kind and coordinate scope, case-insensitive):
   advection / convection     → 1D: ∂u/∂t + v∂u/∂x = D∂²u/∂x²  (upwind)
   black_scholes_1d           → European call in (S, tau), Crank–Nicolson
   stommel_gyre_2d            → 2D: r∇²ψ + β∂ψ/∂x = curl(τ)/(ρ₀H) (fitted FD)
+  phonon_bte_1d_gray         → 1D scalar advection-diffusion-relaxation (backward Euler)
   unsupported PDEs/dimensions → raise NotImplementedError (no fallback)
 
 BC application from ConditionSpec:
@@ -810,6 +811,8 @@ class FDMSolver(SolverBase):
         if scalar:
             if kind == "black_scholes_1d" and coords == ("S", "tau") and tuple(spec.fields) == ("V",):
                 return self._black_scholes(domain, conditions, params, ctx)
+            if kind == "phonon_bte_1d_gray" and coords == ("x", "t"):
+                return self._phonon_bte(domain, conditions, params, ctx)
             if kind in {"burgers", "burgers_1d"} and len(spatial) == 1 and "t" in coords:
                 return self._burgers(domain, coords, conditions, params, ctx)
             if kind in {"advection", "advection_diffusion", "convection_diffusion"} and len(spatial) == 1 and "t" in coords:
@@ -1108,6 +1111,105 @@ class FDMSolver(SolverBase):
                 "coords": {c0: x.astype(np.float32), c1: y.astype(np.float32), "t": t_arr},
                 "alpha": alpha, "dt": dt, "nt": nt, "method": "adi_theta",
             },
+        )
+
+    def _phonon_bte(self, domain, conditions, params, ctx) -> SolverOutput:
+        """Gray scalar advection-diffusion-relaxation, matching compile.py.
+
+        Backward Euler with centered diffusion, centered advection when the
+        cell Péclet number is <= 2 and upwind otherwise. Not a spectral or
+        angular-resolved Boltzmann solver. The compiler defaults Cv to 1;
+        the same convention is used here, not an inferred material property.
+        """
+        from scipy.sparse import diags
+        from scipy.sparse.linalg import splu
+
+        if set(domain) != {"x", "t"} or self.nx < 3 or self.nt < 1:
+            raise NotImplementedError("Gray phonon reference needs x,t bounds, nx >= 3 and nt >= 1")
+        x0, x1 = domain["x"]
+        t0, t1 = domain["t"]
+        k = float(params.get("k", 150.0))
+        Cv = float(params.get("Cv", 1.0))
+        tau = float(params.get("tau", 1e-12))
+        vg = float(params.get("vg", 3000.0))
+        equilibrium = float(params.get("T_eq", 300.0))
+        if not np.isfinite([x0,x1,t0,t1,k,Cv,tau,vg,equilibrium]).all() or not (
+            x1 > x0 and t1 > t0 and k > 0 and Cv > 0 and tau > 0
+        ):
+            raise NotImplementedError("Gray phonon reference requires finite bounds, k, Cv and tau > 0")
+        x = np.linspace(x0, x1, self.nx)
+        # Cluster output and integration steps at t0 to resolve the
+        # rapid initial thermal transient and boundary corner jump.
+        t = t0 + (t1 - t0) * np.linspace(0., 1., self.nt + 1)**2
+        dx = x[1] - x[0]
+        # Exactly one initial profile and two endpoint Dirichlet histories.
+        initial = [c for c in conditions if c.kind == "initial"]
+        boundary = [c for c in conditions if c.kind == "dirichlet"]
+        if len(initial) != 1 or len(boundary) != 2 or len(conditions) != 3 or any(
+            tuple(c.fields) != ("T",) or not callable(c.value_fn) for c in conditions
+        ):
+            raise NotImplementedError("Gray phonon reference requires one T initial condition and two Dirichlet endpoints")
+
+        def values(cond, points):
+            result = np.asarray(cond.value_fn(points, ctx), dtype=np.float64).reshape(-1)
+            if len(result) != len(points) or not np.isfinite(result).all():
+                raise NotImplementedError("Invalid gray phonon boundary/initial values")
+            return result
+
+        initial_points = np.column_stack((x, np.full_like(x, t0)))
+        if not np.asarray(initial[0].mask(initial_points, ctx), dtype=bool).all():
+            raise NotImplementedError("Gray phonon initial condition must cover the whole interval")
+        edges = [np.column_stack((np.full_like(t, edge), t)) for edge in (x0, x1)]
+        interior = np.column_stack((np.full_like(t, (x0+x1)/2), t))
+        histories = []
+        for i, points in enumerate(edges):
+            candidates = [c for c in boundary if np.asarray(c.mask(points, ctx)).all()
+                          and not np.asarray(c.mask(edges[1-i], ctx)).any()
+                          and not np.asarray(c.mask(interior, ctx)).any()]
+            if len(candidates) != 1:
+                raise NotImplementedError("Gray phonon reference needs unambiguous endpoint selectors")
+            histories.append(values(candidates[0], points))
+        left, right = histories
+        traj = np.empty((self.nx, self.nt + 1), dtype=np.float64)
+        traj[:, 0] = values(initial[0], initial_points)
+        # The preset prescribes different IC and BC at the two t=0 corners.
+        # Use the boundary trace at the corners, the initial profile inside.
+        traj[0], traj[-1] = left, right
+
+        alpha = k / Cv
+        pe = abs(vg) * dx / alpha
+        n = self.nx - 2
+        # Work with T-T_eq to avoid cancellation between large equilibrium
+        # source and reaction terms at picosecond/nanoscale parameters.
+        for j in range(1, self.nt + 1):
+            dt = t[j] - t[j-1]
+            lower = alpha * dt / dx**2
+            upper = lower
+            if pe <= 2.0:
+                lower += vg * dt / (2.0 * dx)
+                upper -= vg * dt / (2.0 * dx)
+            else:
+                lower += max(vg, 0.0) * dt / dx
+                upper += max(-vg, 0.0) * dt / dx
+            relax = dt / tau
+            center = 1.0 + lower + upper + relax
+            if not np.isfinite([lower, upper, center, relax]).all():
+                raise NotImplementedError("Gray phonon reference discretization exceeds floating point range")
+            matrix = diags([-lower, center, -upper], [-1, 0, 1], shape=(n, n), format="csc")
+            factor = splu(matrix)
+            rhs = traj[1:-1, j-1] - equilibrium
+            rhs[0] += lower * (left[j] - equilibrium)
+            rhs[-1] += upper * (right[j] - equilibrium)
+            traj[1:-1, j] = factor.solve(rhs) + equilibrium
+        if not np.isfinite(traj).all():
+            raise NotImplementedError("Gray phonon reference failed to produce a finite field")
+        return SolverOutput(
+            result=torch.from_numpy(traj.astype(np.float32)),
+            losses={},
+            extras={"coords": {"x": x.astype(np.float32), "t": t.astype(np.float32)},
+                    "method": "phonon_bte_1d_backward_euler",
+                    "advection": "centered" if pe <= 2.0 else "upwind",
+                    "time_grid": "quadratic_startup", "alpha": alpha, "Cv": Cv, "tau": tau, "cell_peclet": pe},
         )
 
     def _wave(self, domain, coords, conditions, params, ctx) -> SolverOutput:

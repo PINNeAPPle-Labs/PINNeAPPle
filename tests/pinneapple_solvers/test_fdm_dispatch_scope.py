@@ -10,17 +10,6 @@ from pinneapple_simulation.numerical_solvers.fdm import FDMSolver
 from pinneapple_simulation.numerical_solvers.problem_runner import generate_pinn_dataset
 
 
-@pytest.mark.parametrize("preset", ["crystal_phonon"])
-def test_unsupported_reference_and_training_data(preset):
-    spec = get_preset(preset)
-    with pytest.raises(NotImplementedError, match="FDMSolver does not support PDE kind"):
-        FDMSolver(nx=8, ny=8).solve_from_spec(spec)
-    with pytest.raises(pp.MethodNotAvailable, match="returned nothing"):
-        pp.solve(preset, method="reference")
-    batch = generate_pinn_dataset(spec, n_col=8, n_bc=4, n_ic=4, n_data=8)
-    assert "x_data" not in batch and "y_data" not in batch
-
-
 def _spec(kind, coords, params=None):
     return SimpleNamespace(pde=SimpleNamespace(kind=kind, params=params or {}, fields=("u",)),
                            fields=("u",), coords=coords, conditions=(),

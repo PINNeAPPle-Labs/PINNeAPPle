@@ -16,7 +16,7 @@ from pinneapple_simulation.numerical_solvers.civil_solid_compression import (
     solve,
     uniform_exact,
 )
-from pinneapple_simulation.numerical_solvers.registry import SolverRegistry
+from pinneapple_simulation.numerical_solvers.registry import SolverRegistry, register_all
 
 
 def test_native_uniform_exact_including_axis():
@@ -43,6 +43,7 @@ def test_native_nonuniform_and_archive(tmp_path):
 
 
 def test_legacy_public_preset_applies_axial_traction_and_axis():
+    register_all()
     c = CivilCompressionConfig(profile=0.0, nr=6, nz=8)
     spec = get_preset(
         "axisymmetric_linear_elasticity_2d",
@@ -66,6 +67,7 @@ def test_legacy_public_preset_applies_axial_traction_and_axis():
 
 
 def test_legacy_generic_neumann_fails_closed_and_bad_archive():
+    register_all()
     spec = get_preset(
         "axisymmetric_linear_elasticity_2d",
         r_min=0.01,
@@ -84,6 +86,7 @@ def test_legacy_generic_neumann_fails_closed_and_bad_archive():
 
 
 def test_generic_axisymmetric_nonzero_axis_constraint_rejected():
+    register_all()
     from pinneapple_physics.pde_environment.conditions import DirichletBC
 
     spec = get_preset(

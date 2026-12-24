@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "multipass_welding_section": ("multipass_welding", "attention", "Native 3-D moving thermal source and reduced axial section plasticity."),
     "sheet_punch_springback": ("sheet_springback", "attention", "Native civilian clamped sheet curved punch forming and free springback."),
     "refractory_recession_life": ("refractory_life", "attention", "Actual receding radial FV; fixed initial query coordinate and global uniform recession."),
     "binary_phase_heat_treatment": ("phase_heat_treatment", "attention", "Binary Gibbs convex hull and solid-state kinetic half-slab thermal reference."),
@@ -301,6 +302,7 @@ def verify_saved_run(out, *, prediction_reports=None):
                     "equivalent_plastic_strain": (0., False), "von_mises": (0., False)}
     upper_bounds = {"water_saturation": 1., "liquid_fraction": 1.}
     lower_bounds["liquid_fraction"] = (0., False)
+    lower_bounds.update({"peak_temperature_k": (0., True), "above_threshold_s": (0., False), "accumulated_plastic_strain": (0., False)})
     reduction_species = ("h2_mole_fraction", "h2o_mole_fraction", "co_mole_fraction",
                          "co2_mole_fraction", "n2_mole_fraction")
     phase_fraction_names=("alpha_fraction","beta_fraction","alpha_b_mole_fraction","beta_b_mole_fraction")
@@ -436,6 +438,38 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "multipass_welding_section":
+            prefix = (__package__+".") if __package__ else ""
+            welding = importlib.import_module(prefix+"multipass_welding")
+            cfg = welding.config_for(record["geometry"], record["operating"])
+            tj, hj, sj = [names.index(name) for name in ("peak_temperature_k", "above_threshold_s", "section_sigma_xx_pa")]
+            pdev=float(max(0.,cfg.ambient_k-predicted[:,tj].min(),predicted[:,tj].max()-cfg.solidus_limit_k,
+                           cfg.ambient_k-target[:,tj].min(),target[:,tj].max()-cfg.solidus_limit_k,
+                           -predicted[:,hj].min(),predicted[:,hj].max()-cfg.duration_s,
+                           -target[:,hj].min(),target[:,hj].max()-cfg.duration_s))
+            results.append(SurrogateGateResult("weld_thermal.research_envelope",pdev<=1e-5,pdev,1e-5,
+                "Raw sampled peak and exposure-duration domain; not weld qualification.").to_dict())
+            y=2*(np.arange(cfg.ny)+.5)/cfg.ny-1
+            z=2*(np.arange(cfg.nz)+.5)/cfg.nz-1
+            Y,Z=np.meshgrid(y,z,indexing="ij")
+            basis=np.column_stack((np.ones(cfg.ny*cfg.nz),Y.ravel(),Z.ravel()))
+            residual=float(max(np.abs(predicted[:,sj].reshape(cfg.nx,-1)@basis).max(),
+                               np.abs(target[:,sj].reshape(cfg.nx,-1)@basis).max())/(basis.shape[0]*cfg.yield_ambient_pa))
+            results.append(SurrogateGateResult("section_sigma_xx_pa.section_resultants",residual<=.01,residual,.01,
+                "Zero normalized axial force and two moment resultants, reduced model only, not full tensor equilibrium.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.welding_thermal_section",None,
+                    detail="Missing hash-verified native welding histories").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native welding evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                er,sr=welding.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.welding_thermal_section",max(er,sr)<=1e-9,
+                    max(er,sr),1e-9,"Independent native thermal replay and section return-map/resultant audit, not surrogate PDE verification.").to_dict())
         if case_name == "refractory_recession_life":
             prefix = (__package__+".") if __package__ else ""
             refractory = importlib.import_module(prefix+"refractory_life")

@@ -34,6 +34,7 @@ potential-flow answer, so scaling can be measured without a solver.
 from __future__ import annotations
 
 import math
+import pickle
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -816,7 +817,8 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
     if state_path is not None and state_path.exists():
         try:
             state = torch.load(state_path, map_location="cpu", weights_only=True)
-        except (RuntimeError, ValueError, EOFError, OSError):   # not a checkpoint of ours: truncate, foreign, empty
+        except (RuntimeError, ValueError, EOFError, OSError, pickle.UnpicklingError):
+            # A truncated, foreign or empty checkpoint is not resumable. Never fall back to unsafe loading.
             state = None
         if isinstance(state, dict) and state.get("recipe") == recipe:
             model.load_state_dict(state["model"])

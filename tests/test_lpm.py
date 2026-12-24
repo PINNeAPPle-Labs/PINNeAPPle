@@ -175,8 +175,10 @@ def test_fit_resumes_from_its_checkpoint(tmp_path):
     assert not (tmp_path / "fit.pt").exists(), "a finished fit leaves nothing to resume"
 
     # a checkpoint of another recipe is not this fit's state, and resuming it would report another run's history
-    (tmp_path / "fit.pt").write_bytes(b"")
-    assert len(fit(m2, designs, epochs=1, batch_designs=3, checkpoint_dir=tmp_path, checkpoint_every_s=0.0)) == 1
+    for invalid_checkpoint in (b"", b"not a torch checkpoint"):
+        (tmp_path / "fit.pt").write_bytes(invalid_checkpoint)
+        assert len(fit(m2, designs, epochs=1, batch_designs=3, checkpoint_dir=tmp_path, checkpoint_every_s=0.0)) == 1
+        assert not (tmp_path / "fit.pt").exists()
 
 
 def test_the_neighbourhood_cache_gives_the_same_fit():

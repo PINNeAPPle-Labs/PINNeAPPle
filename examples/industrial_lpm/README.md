@@ -1847,3 +1847,12 @@ consistency of its predicted heat-flux vector. The study
 records three genuine spatial refinement levels in all three axes and
 independent layered resistance. Failed numerical and surrogate gates are
 retained without postprocessing; no field validation or industrial approval.
+
+### Civil steel footbridge frame (preset refinement)
+
+Optional `steel_footbridge_frame` preserves the original rating and reason-case API. Actual two longitudinal I girders and physical crossbeam stations in a 3D six-DOF Euler-Bernoulli frame FE, consistent distributed mass/load, noncomposite deck tributary gravity and pedestrian service load, modest transverse imbalance, pin/roller translational supports, static and first eight elastic modes. Native fields include reactions, consistent nodal loads, eigenpairs and geometry; deck surface is a nonstructural load/mass envelope, not shell stiffness. Elastic eigenfrequencies include deck and steel mass, not simulated crowd dynamics. Independent simple-beam static/modal analytical limit and longitudinal refinement keeping physical crossbeam positions fixed. No local plate/connection stresses, warping, buckling, nonlinear strength, vibration comfort or structural code certification.
+
+```bash
+python -m examples.industrial_lpm.run --case steel_footbridge_frame --out outputs/footbridge-frame --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.footbridge_frame import run_convergence; run_convergence('outputs/frame-study')"
+```

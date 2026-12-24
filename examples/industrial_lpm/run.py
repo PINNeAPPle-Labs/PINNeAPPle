@@ -22,6 +22,7 @@ CASES = {
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
     "civil_resolved_pcb_junction": ("resolved_pcb_package", "attention", "Explicit package dice, attach, solder and four-layer PCB conduction, interface resistance and prescribed ambient films."),
+    "steel_footbridge_frame": ("footbridge_frame", "attention", "Native 3D elastic twin-girder civil footbridge frame and modes."),
     "plate_fin_heatsink_conjugate": ("plate_fin_conjugate", "attention", "Native 3D conjugate plate-fin thermal field and rectangular duct flow."),
     "civil_water_distribution_eps": ("water_district_eps", "attention", "Native civil pressure-driven looped water district with dual supply and tank storage."),
     "steam_pipe_insulation_multilayer": ("steam_insulation_rz", "attention", "Native transient multilayer radial-axial solid FV finite steam insulation."),
@@ -874,6 +875,44 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "steel_footbridge_frame":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"footbridge_frame")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            a,b,c=[names.index(k) for k in ("downward_deflection_m","vertical_mode_amplitude","vertical_frequency_hz")]
+            mode_bound=float(max(0.,-predicted[:,b].min(),predicted[:,b].max()-1.))
+            freq_bound=float(max(0.,-predicted[:,c].min()))
+            freq_const=float(np.ptp(predicted[:,c]))
+            ns=cfg.bays*cfg.elements_per_bay
+            supports=[0,ns,ns+1,2*ns+1]
+            support=float(np.max(abs(predicted[supports,a])))
+            mode_support=float(np.max(abs(predicted[supports,b])))
+            results.extend([
+                SurrogateGateResult("footbridge.normalized_mode_bounds",mode_bound<=0.,mode_bound,0.,
+                    "Phase-invariant normalized vertical amplitude must lie in [0,1].").to_dict(),
+                SurrogateGateResult("footbridge.positive_frequency",freq_bound<=0.,freq_bound,0.,
+                    "Nonnegative elastic eigenfrequency.").to_dict(),
+                SurrogateGateResult("footbridge.constant_frequency",freq_const<=0.01,freq_const,0.01,
+                    "First vertical frequency is a single scalar (Hz), not local field.").to_dict(),
+                SurrogateGateResult("footbridge.support_displacement",support<=1e-4,support,1e-4,
+                    "Vertical displacement at four native support nodes within 0.1 mm.").to_dict(),
+                SurrogateGateResult("footbridge.support_mode",mode_support<=0.01,mode_support,0.01,
+                    "Normalized vertical mode must vanish at four supports within 0.01.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.footbridge_frame_ledger",None,
+                    detail="Missing hash-verified native frame load/reaction/mode ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native footbridge evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag["force_relative"]/1e-8,diag["moment_relative"]/1e-8,diag["static_residual_relative"]/1e-8,
+                    diag["energy_relative"]/1e-8,diag["modal_residual_relative"]/1e-6,diag["mass_orthogonality_error"]/1e-7))
+                results.append(SurrogateGateResult("native_reference.footbridge_frame_ledger",residual<=1.,residual,1.,
+                    "Native force/moment/energy/modal ledger against declared thresholds, not learned structural certification.").to_dict())
         if case_name == "plate_fin_heatsink_conjugate":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"plate_fin_conjugate")

@@ -1964,3 +1964,33 @@ python -m pip install 'pinneapple[duct]' gmsh
 python -m examples.industrial_lpm.run --case civil_stationary_s809_low_re --out outputs/s809-lab --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.stationary_wind_section_lab import run_convergence; run_convergence('outputs/s809-study')"
 ```
+
+### Stationary civil laboratory finite-span rectangular coupon
+
+`civil_stationary_duct_coupon` is a *separate* 3D research reference for a
+fixed generic rectangular specimen in a viscous-liquid laboratory duct. It
+does not solve or validate the legacy 2D `aircraft_wing_aerodynamics` preset
+and supplies no airfoil, aerodynamic force, airborne performance, or optimization.
+The true finite specimen obstructs a subset of the y-z cross-section, with
+fluid around all transverse sides.
+
+The native sparse staggered face finite-volume Stokes solver imposes balanced
+sinusoidal inlet/outlet velocity profiles and stationary no-slip walls, with
+zero volume-mean pressure gauge. Re <= 0.1, constant viscosity and density,
+aligned mesh boundaries and stationary flow only. Face velocities, cell pressure,
+fluid mask and true surface facets are archived; solid pressure zero values
+are masked sentinels, never training labels. Verify discrete face continuity,
+momentum residual, viscous work, boundary conditions, and cell reconstruction.
+An independently prescribed manufactured empty-duct sinusoidal velocity and
+body force provides a separate numerical check. Spatial sensitivity tests are
+not experimental validation; local stress is not predicted. The centered
+specimen permits vector mirror symmetry as an additional learned-field gate.
+Full learned face conservation cannot be inferred from learned cell averages.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_stationary_duct_coupon --profile smoke --out outputs/coupon --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.stationary_duct_coupon import run_convergence; run_convergence('outputs/coupon-study')"
+```
+
+Research/large budgets are plans, not evidence of accuracy. The legacy PDE is
+unchanged and no native aircraft reference claim is made.

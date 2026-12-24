@@ -32,8 +32,13 @@ from .reduction_shaft import ShaftConfig, ShaftResult, solve_reduction_shaft
 from .refractory_life import RefractoryConfig, RefractoryResult, solve_refractory_life
 from .refractory_rz import RefractoryRZConfig, RefractoryRZResult, solve_refractory_rz
 from .tdb_equilibrium import BinaryTdbResult, binary_tdb_equilibrium
+from .tool_holder_3d import ToolHolderConfig, ToolHolderResult, solve_tool_holder, tool_observations
 
 __all__ = [
+    "ToolHolderConfig",
+    "ToolHolderResult",
+    "solve_tool_holder",
+    "tool_observations",
     "DepositedWeldingConfig",
     "DepositedWeldingResult",
     "solve_deposited_welding",

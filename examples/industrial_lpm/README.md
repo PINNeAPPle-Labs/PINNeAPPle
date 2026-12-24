@@ -2051,3 +2051,30 @@ python -c "from examples.industrial_lpm.civil_porous_screen_bank import run_conv
 
 Numerical evidence only, no empirical permeability, installed ventilation
 specification, compressor efficiency or field-performance claim.
+
+### Stationary civilian compressed-air utility receiver
+
+`civil_stationary_air_utility` is a **separate** benign industrial workshop/process
+utility reference, not a validation or replacement of legacy axial-compressor
+meanline. It intentionally has no rotor, stage, blade, compressor map,
+propulsion or structural vessel design. Prescribed small mass flow and demand
+duty, ideal-gas thermodynamics, illustrative isentropic compressor efficiency,
+lumped aftercooler UA and resolved radial metal wall thermal cells. True
+cylinder + hemispherical-end area/volume and inner/outer film heat loss.
+Implicit midpoint integration conserves extensive gas mass and sensible energy,
+includes compressor work and aftercooler rejection, and independently replays
+local wall balances and EOS. Insulated constant-demand blowdown is an analytic
+ideal-gas limiting case. Separate spatial and time sensitivity runs.
+Native query x = barrel length × time/duration, not a spatial axial field;
+geometry points are actual receiver context. The seven label channels are temporal
+(receiver pressure, gas and capacity-weighted wall temperature, mass and
+integrated energy terms). Generic geometry-context plates show encoded time
+samples; interpret them as histories, not spatial pressure maps. Full radial
+thermal cells and time-resolved midpoint fluxes remain in native archives.
+No real compressor or receiver qualification, pressure rating, safety-relief
+sizing, plant calibration or experimentally validated claims.
+
+```sh
+python -m examples.industrial_lpm.run --case civil_stationary_air_utility --out outputs/civil-air-utility --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.civil_air_utility import run_convergence; run_convergence('outputs/air-utility-study')"
+```

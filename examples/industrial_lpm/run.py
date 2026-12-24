@@ -20,6 +20,7 @@ import numpy as np
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
     "civil_porous_screen_bank": ("civil_porous_screen_bank", "attention", "Stationary passive civil porous ventilation laboratory pressure/flow."),
+    "civil_stationary_air_utility": ("civil_air_utility", "attention", "Civil stationary utility compressed-air receiver with time-encoded thermal fields."),
     "civil_stationary_building_box": ("civil_building_box", "attention", "Civil stationary hollow building structural coupon, native 3D solid FE."),
     "civil_stationary_duct_coupon": ("stationary_duct_coupon", "attention", "Actual stationary civil laboratory rectangular coupon and 3D staggered Stokes flow."),
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
@@ -947,6 +948,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_stationary_air_utility":
+            prefix = (__package__ + ".") if __package__ else ""
+            mod = importlib.import_module(prefix + "civil_air_utility")
+            cfg = mod.config_for(record["geometry"], record["operating"])
+            with np.load(path, allow_pickle=False) as saved:
+                query = saved["query_m"]
+            da = mod.prediction_gates(cfg, query, predicted)
+            for key, tolerance in (("eos_relative", .02), ("mass_relative", .02),
+                                   ("system_energy_relative", .05), ("initial_temperature_error_k", 1.),
+                                   ("initial_energy_error_j", 100.), ("negative_work_increment_j", 0.)):
+                value = float(da[key])
+                results.append(SurrogateGateResult("civil_air_utility." + key,
+                    value <= tolerance, value, tolerance,
+                    "Raw time-encoded learned receiver mass, energy, initial state and work checks.").to_dict())
+            native_path = out / "native" / label / "native_fields.npz"
+            expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_air_utility_ledger", None,
+                    detail="Missing hash-verified native receiver evidence.").to_dict())
+            else:
+                if _hash(_contained(out, native_path)) != expected:
+                    raise ValueError(f"Native receiver evidence hash mismatch: {label}")
+                diag = mod.audit_native(native_path, record["geometry"], record["operating"], query, target)
+                residual = float(max(diag[k] for k in ("mass_relative", "gas_energy_relative",
+                    "wall_energy_relative", "system_energy_relative", "eos_relative", "wall_volume_relative")))
+                results.append(SurrogateGateResult("native_reference.civil_air_utility_ledger",
+                    residual <= 1e-7, residual, 1e-7,
+                    "Native midpoint mass/energy and wall-volume closure, not plant qualification.").to_dict())
         if case_name == "civil_stationary_building_box":
             prefix = (__package__ + ".") if __package__ else ""
             mod = importlib.import_module(prefix + "civil_building_box")

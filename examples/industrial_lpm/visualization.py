@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -78,6 +78,17 @@ def _mesh_context(case, root, record):
     # Advanced profiled variants archive actual source-matched geometry and
     # oriented exterior faces. Draw real exterior quad edges, not guessed
     # triangulation of cell centres. The sibling OBJ is the extracted surface.
+    if case == "integrated_pipe_integrity":
+        name="geometry.npz"
+        p=_checked(native,name,files[name]["sha256"])
+        with np.load(p,allow_pickle=False) as d:
+            xyz=_xyz(d["vertices_m"])
+            faces=d["surface_quad_faces"]
+        if faces.ndim!=2 or faces.shape[1]!=4 or faces.min()<0 or faces.max()>=len(xyz):
+            raise ValueError("Invalid archived initial pipe envelope")
+        edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
+        return xyz[np.asarray(edges)].tolist(),{"representation":"Initial pipe annular envelope and actual axial section queries; final radius sections archived separately, not a 3-D FEA model",
+            "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
     if case == "transient_gas_liquid_flowline":
         name="geometry.npz"
         p=_checked(native,name,files[name]["sha256"])

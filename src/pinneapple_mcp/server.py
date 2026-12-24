@@ -36,6 +36,59 @@ MaxSeconds = Annotated[float | None, Field(gt=0, description="Wall-time limit of
 
 
 def _register(server) -> None:
+    if os.environ.get("PINNEAPPLE_MCP_CAD") == "1":
+        if get_config().allow_network and os.environ.get("PINNEAPPLE_MCP_CAD_ARENA") == "1":
+            @server.tool()
+            def cad_arena(render: bool = True) -> dict[str, Any]:
+                """Explicit paid benchmark. Up to 50 external API calls with fixed engineering prompts."""
+                import uuid
+                from pinneapple_design.cad_studio import benchmark
+                return benchmark(get_config().workdir / uuid.uuid4().hex, render)
+
+        @server.tool()
+        def cad_generate(
+            prompt: Annotated[str, Field(min_length=1, max_length=2000)],
+            engine: Literal["all", "freecad", "cadquery", "build123d", "openscad", "solidcraft"] = "cadquery",
+            provider: Literal["local", "astra", "opus"] = "local",
+            spec: dict[str, Any] | None = None,
+            mesh: bool = False,
+            render: bool = True,
+        ) -> dict[str, Any]:
+            """Generate bounded CAD. Local prompt: tubo 30 x 24 x 100 mm. For assemblies pass
+            spec with parameters, components [{id, body, cuts}], constraints. Bodies and cuts
+            are [x,y,z,height,radius] or [x,y,z,height,length,width] in mm. Remote mode
+            sends the prompt and may make up to two additional repair calls."""
+            import uuid
+            from pinneapple_design.cad_studio import generate
+            config = get_config()
+            if provider != "local" and not config.allow_network:
+                raise ValueError("Remote CAD planning needs --allow-network")
+            return generate(config.workdir / uuid.uuid4().hex, prompt, provider, engine, spec, mesh, render)
+
+        @server.tool()
+        def cad_channel() -> dict[str, Any]:
+            """Run the fixed parallel-plate OpenFOAM and CalculiX verification study."""
+            import uuid
+            from pinneapple_design.cad_channel import study
+            root = get_config().workdir / uuid.uuid4().hex
+            return {"directory": str(root), "report": study(root)}
+
+        @server.tool()
+        def cad_compare(
+            prompt: Annotated[str, Field(min_length=1, max_length=2000)],
+            engine: Literal["all", "freecad", "cadquery", "build123d", "openscad", "solidcraft"] = "all",
+            provider: Literal["local", "astra", "opus"] = "local",
+            render: bool = True,
+        ) -> dict[str, Any]:
+            """Generate local CAD fixtures. Use bundle, radiator, plates, flange, sink or all.
+            Remote providers send the prompt externally and require explicit network opt-in.
+            Uses installed CAD binaries and Blender. Full runs can take several minutes."""
+            config = get_config()
+            if provider != "local" and not config.allow_network:
+                raise ValueError("Remote CAD planning needs --allow-network")
+            from pinneapple_design.cad_compare import compare
+            return compare(prompt, provider, engine, config.workdir, render=render)
+
     @server.tool()
     def physical_study_tools() -> dict[str, Any]:
         """List the seven bounded operations in the experimental local study."""

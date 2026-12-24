@@ -76,6 +76,76 @@ def test_result_records_and_decides():
     assert not r.passed and r.decision == "REJECT"          # a failed reference comparison is critical
 
 
+def test_experiment_result_cls_hook():
+    class CustomResult(Result):
+        trust_calls: int = 0
+
+        def build_trust(self):
+            self.trust_calls += 1
+            return super().build_trust()
+
+    class BaseExp(Experiment):
+        name = "test.base"
+        title = "Base"
+        area = "applied_math"
+        topic = "hook"
+        level = "academic"
+        kind = "theory"
+        dims = ("0D", "1D")
+        params = {"scale": 2, "offset": 10}
+        quick = {"scale": 3}
+
+        def _run(self, res: Result, dim: str, p: dict):
+            x = p["scale"] + p["offset"] + (1 if dim == "1D" else 0)
+            res.value("total", x, unit="1", how="test formula")
+            res.compare("total", x, Reference(x, "exact test formula"), tol=1e-12)
+
+    class CustomExp(BaseExp):
+        name = "test.custom"
+        result_cls = CustomResult
+
+    default_res = BaseExp().run()
+    assert type(default_res) is Result
+    assert default_res.dim == "0D"
+    assert default_res.params == {"scale": 2, "offset": 10}
+    assert default_res.values["total"]["value"] == 12.0
+    assert default_res.passed and default_res.decision == "APPROVED"
+
+    custom_res = CustomExp().run()
+    assert type(custom_res) is CustomResult
+    assert isinstance(custom_res, Result)
+    assert custom_res.experiment == "test.custom"
+    assert custom_res.dim == "0D"
+    assert custom_res.params == {"scale": 2, "offset": 10}
+    assert custom_res.values["total"]["value"] == 12.0
+    assert custom_res.passed and custom_res.decision == "APPROVED"
+    assert custom_res.trust_calls == 1
+
+    all_res = CustomExp().run_all()
+    assert [type(r) for r in all_res] == [CustomResult, CustomResult]
+    assert [r.dim for r in all_res] == ["0D", "1D"]
+    assert [r.values["total"]["value"] for r in all_res] == [12.0, 13.0]
+    assert all(r.passed and r.trust_calls == 1 for r in all_res)
+
+    quick_res = CustomExp().run(quick=True)
+    assert type(quick_res) is CustomResult
+    assert quick_res.params == {"scale": 3, "offset": 10}
+    assert quick_res.values["total"]["value"] == 13.0
+    assert quick_res.passed and quick_res.trust_calls == 1
+
+    override_res = CustomExp().run(quick=True, scale=5)
+    assert type(override_res) is CustomResult
+    assert override_res.params == {"scale": 5, "offset": 10}
+    assert override_res.values["total"]["value"] == 15.0
+    assert override_res.passed and override_res.trust_calls == 1
+
+    quick_all = CustomExp().run_all(quick=True)
+    assert [type(r) for r in quick_all] == [CustomResult, CustomResult]
+    assert [r.dim for r in quick_all] == ["0D", "1D"]
+    assert all(r.params == {"scale": 3, "offset": 10} and r.passed and r.trust_calls == 1 for r in quick_all)
+    assert [r.values["total"]["value"] for r in quick_all] == [13.0, 14.0]
+
+
 def test_filters_and_cards():
     em = S.experiments(area="electromagnetism")
     assert len(em) >= 16
@@ -204,6 +274,7 @@ def test_fdtd_config_rejects_unknown_keys():
 
 def test_gp_loo_scale_is_one_for_a_well_specified_gp():
     from pinneapple_presets.surrogate import ARDGP
+
     from pinneapple_science.numerics import gp_loo_scale
     rng = np.random.default_rng(0)
     X = rng.uniform(0, 1, (30, 1))

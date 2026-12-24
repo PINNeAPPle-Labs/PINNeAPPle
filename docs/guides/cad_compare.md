@@ -147,3 +147,51 @@ The same translator and CadQuery preflight are shared. This tests planning throu
 a common representation, not native CAD-agent proficiency. The basic screen covers
 component count and volume, not placement or general functional equivalence.
 Missing credentials produce explicit missing rows and a nonzero CLI exit.
+
+## Curved bodies, STEP screening and partitioned heat transfer
+
+```bash
+pinneapple cad generate "loft 40 x 24 x 110 mm @ 35"
+pinneapple cad step part.step --axis auto --cold 300 --hot 350 --conductivity 16
+pinneapple cad cht
+```
+
+For CadQuery only, the local loft takes start and end diameters, axial length
+and an optional rotation in degrees about Y. The intermediate ring is offset
+by 15% of the length. The closed spline interpolates 16 points per ring.
+For custom profiles, supply a body or cut like this in a generate spec.
+
+```json
+{"loft":[[[10,0,0],[0,10,0],[-10,0,0],[0,-10,0]],[[6,0,25],[0,6,25],[-6,0,25],[0,-6,25]]],"rotate":[0,35,0],"translate":[1,2,3]}
+```
+
+Use 2 to 12 rings of 4 to 64 unique points, with planar ends and consistent
+winding. Replace loft with primitive and the numeric primitive array to rotate
+a box or cylinder. Rotations are X then Y then Z about world origin before
+translation. All dimensions and angles may reference parameters. Stack and
+coaxial checks remain limited to untransformed primitive arrays.
+
+The step command (MCP cad_step) reads one local STEP solid. Gmsh meshes the
+solid and CalculiX solves steady isotropic conduction with no internal sources.
+The default selects the longest projected extent among planar face normals
+with triangles at both extremes. The sign is chosen to make the dominant normal
+component positive. Minimum projection is cold. All other surfaces are insulated.
+Review the normal, media and prescribed temperatures. Prefer an explicit axis
+for parts with ambiguous terminals. Default values are a demonstration in SI.
+Use trusted local files. Multi-solid contacts, fluid extraction and automatic
+inference of service conditions are outside this study. Limits are 100 MB and
+400,000 tetrahedra. Check volume error and reaction balance in report.json.
+thermal.vtu stores temperature and reaction heat rate with coordinates in metres.
+
+The cht command (MCP cad_cht) is a separate, fixed symmetric channel.
+Source OpenFOAM with scalarTransportFoam, icoFoam, checkMesh and blockMesh
+plus CalculiX ccx. A 24 by 32 planar mesh supplies frozen laminar velocity.
+A steady upwind scalar solve exchanges face temperatures and normal heat
+fluxes with a 24 by 1 by 4 solid hexahedral mesh. One wall represents both
+by symmetry. Properties are constant. The inlet is 300 K and both outer faces
+are 350 K. The fluid energy check includes diffusive inlet leakage. The solid
+check estimates heat input from the area-averaged through-thickness drop.
+VeriPhysics requires a sub-millikelvin fixed-point residual and relative energy
+imbalance below 0.001 within 20 exchanges, plus bounded outlet temperature,
+positive transfer and hydraulic checks. These are numerical consistency checks.
+Neither experiment establishes mesh independence or industrial validation.

@@ -303,7 +303,10 @@ def audit(c, r, *, manufactured=False):
         "inlet_volume_m3_s": inlet * c.inlet_speed_m_s * c.length_m**2,
         "mean_speed_m_s": float(np.linalg.norm(vel, axis=1).mean() * c.inlet_speed_m_s),
         "peak_speed_m_s": float(np.linalg.norm(vel, axis=1).max() * c.inlet_speed_m_s),
-        "dissipation_w": diss * c.viscosity_pa_s * c.inlet_speed_m_s**2 * c.length_m,
+        # Each staggered control volume has the uniform nondimensional volume.
+        "dissipation_w": float(
+            diss * np.prod(h) * c.viscosity_pa_s * c.inlet_speed_m_s**2 * c.length_m
+        ),
         "reynolds": c.density_kg_m3 * c.inlet_speed_m_s * c.length_m / c.viscosity_pa_s,
     }
     if manufactured:

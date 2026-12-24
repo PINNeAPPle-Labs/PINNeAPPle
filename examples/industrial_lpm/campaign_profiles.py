@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "civil_stationary_duct_coupon": (192, 6, "PINNeAPPle staggered 3D Stokes finite volume", "Native local face continuity, momentum and viscous work; manufactured sinusoidal empty-duct limit, spatial sensitivity, and learned speed and mirror checks; fixed civilian lab coupon only."),
     "civil_ipm_period_loss": (192, 6, "Native conformal nonlinear V-IPM P1 moving-band full-period FEA", "Independent weak/energy/current/divergence, Maxwell-dq/virtual-work torque, active copper I²R and first-harmonic iron catalogue replay with extrapolation gates; no calibrated efficiency or rated performance."),
     "civil_finite_eddy_coupon": (192, 6, "PINNeAPPle finite circular coupon MQS FV", "Complex power/passivity, independent skin-depth solution, same-mesh intact/air reference, mesh/air-box sensitivity, learned complex current and Joule consistency; no instrument calibration or detection qualification."),
     "civil_resolved_pcb_junction": (192, 6, "PINNeAPPle resolved PCB package 3D anisotropic conduction FV", "Explicit die/attach/solder/leadframe/board and via geometry, dimensional conductance- and heat-flow ledger, analytical layered resistance and mesh sensitivity; no measured calibration or cabinet CFD."),

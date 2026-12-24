@@ -285,6 +285,15 @@ def solve_history(c, sys, t, pb, L, initial_p=None, initial_u=None):
     mr = []
     fr = [np.zeros(n)]
     cache = {}
+    # Dimensionless unknowns and separate mechanical/fluid row units.
+    # Unscaled SI saddle block mixes N/m, m² and m³/Pa across >18 orders.
+    # Scaling changes conditioning only; dimensional residuals are still checked.
+    pressure_scale = c.depletion_pa
+    displacement_scale = c.height_m * pressure_scale / c.young_modulus_pa
+    force_scale = pressure_scale * c.thickness_m * c.height_m / c.nz
+    mass_scale = (
+        c.storage_pa_inv * pressure_scale * c.length_m * c.height_m * c.thickness_m / (c.nx * c.nz)
+    )
 
     def store():
         e = np.einsum("eij,ej->ei", sys.strain_matrix, u[sys.strain_dofs])
@@ -311,21 +320,36 @@ def solve_history(c, sys, t, pb, L, initial_p=None, initial_u=None):
         A = C + dt * H
         if key not in cache:
             block = bmat(
-                [[K[uf][:, uf], -Q.T[uf][:, pf]], [Q[pf][:, uf], A[pf][:, pf]]], format="csc"
+                [
+                    [
+                        K[uf][:, uf] * (displacement_scale / force_scale),
+                        -Q.T[uf][:, pf] * (pressure_scale / force_scale),
+                    ],
+                    [
+                        Q[pf][:, uf] * (displacement_scale / mass_scale),
+                        A[pf][:, pf] * (pressure_scale / mass_scale),
+                    ],
+                ],
+                format="csc",
             )
-            cache[key] = splu(block)
+            cache[key] = (splu(block), block)
         rhs = np.r_[
             L[i] * sys.top_load_unit[uf] + Q.T[uf][:, pd] @ np.full(len(pd), pb[i]),
             (C @ p + Q @ u)[pf] - A[pf][:, pd] @ np.full(len(pd), pb[i]),
         ]
-        v = cache[key].solve(rhs)
+        rhs[: len(uf)] /= force_scale
+        rhs[len(uf) :] /= mass_scale
+        factor, block = cache[key]
+        v = factor.solve(rhs)
+        # One residual correction in balanced units, no changed physics.
+        v += factor.solve(rhs - block @ v)
         oldp = p.copy()
         oldu = u.copy()
         p = np.empty(n)
         p[pd] = pb[i]
-        p[pf] = v[len(uf) :]
+        p[pf] = pressure_scale * v[len(uf) :]
         u = np.zeros(2 * n)
-        u[uf] = v[: len(uf)]
+        u[uf] = displacement_scale * v[: len(uf)]
         fr.append(C @ (p - oldp) + Q @ (u - oldu) + dt * (H @ p))
         ps.append(p.copy())
         us.append(u.reshape(n, 2).copy())
@@ -343,8 +367,19 @@ def solve_history(c, sys, t, pb, L, initial_p=None, initial_u=None):
     ):
         raise ValueError("outside native small-strain positive-pressure domain")
     d = result.diagnostics(c, sys)
+    dimensional_scale = max(
+        float(np.max(abs(result.fluid_content @ (sys.area_m2 * c.thickness_m)))),
+        float(np.sum(abs(result.fluid_reaction_m3[1:].sum(1)))),
+        1e-12,
+    )
+    free_fluid_residual = float(np.max(abs(result.fluid_reaction_m3[1:, pf])) / dimensional_scale)
     if (
-        max(d["fluid_balance_relative"], d["force_balance_relative"], d["moment_balance_relative"])
+        max(
+            d["fluid_balance_relative"],
+            d["force_balance_relative"],
+            d["moment_balance_relative"],
+            free_fluid_residual,
+        )
         > 1e-8
     ):
         raise ValueError("native Biot force/fluid balance failed")

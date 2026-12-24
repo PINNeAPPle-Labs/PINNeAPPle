@@ -1,0 +1,1 @@
+- Reference grid adapters preserve explicitly named vector fields and sample all coordinates on N-dimensional grids; refuse incomplete or non-finite reference data instead of filling missing targets with zeros (#3769).

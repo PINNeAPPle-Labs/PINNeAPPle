@@ -1558,3 +1558,24 @@ python -m examples.industrial_lpm.run --case thermal_gas_liquid_flowline --profi
 Research and large profiles specify larger prospective training budgets; they
 are not claims of trained model or experimental validation. Compare locked
 geometry accuracy against baseline and retain failed gates.
+
+### Two-dimensional coupled plane-strain Biot refinement
+
+`layered_biot_2d` keeps the previous layered oedometric 1-D case and adds an actual
+2-D displacement/pressure solve on conforming P1 triangles, heterogeneous layered
+elasticity and permeability, finite positive storage, side rollers and vertically
+fixed base, top compressive traction and localized prescribed-pressure drainage
+with the remaining boundary sealed. A monolithic sparse backward Euler block
+system solves mechanical equilibrium and coupled fluid content. Boundary fluid
+reaction is the integrated volume increment, not a guessed Darcy flux gradient.
+Independent archive verification reconstructs barycentric strain and total stress,
+weak force/reaction and moment, consistent nodal storage/dilatation/Darcy and
+fluid-content inventory. Homogeneous full-width drained top / impermeable base
+Terzaghi solution gives an independently known pressure and settlement limit.
+The equal-order P1/P1 formulation has declared positive-storage and small-strain
+scope; no incompressible limit or field/3D/fault/plastic qualification. Mesh/time
+refinement remains required. Results are a forward civil numerical research model,
+not a calibrated reservoir subsidence or safety prediction.
+
+    python -m examples.industrial_lpm.run --case layered_biot_2d --profile research --plan
+    python -m examples.industrial_lpm.run --case layered_biot_2d --profile smoke --out results/biot2d

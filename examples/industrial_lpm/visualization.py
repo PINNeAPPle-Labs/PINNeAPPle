@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"thermal_gas_liquid_flowline": "temperature_k", "layered_compositional_2d": "vapor_volume_fraction", "reservoir_layered_history_match": "water_saturation", "civil_virtual_pulse_echo_3d": "echo_peak_pa", "machining_tool_holder_3d": "peak_temperature_k", "metal_hatch_additive": "peak_liquid_fraction", "multipass_welding_deposited": "peak_liquid_fraction", "refractory_recession_rz": "recession_m", "binary_phase_heat_treatment_refined": "beta_fraction", "steel_casting_graded": "liquid_fraction", "metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"layered_biot_2d": "peak_compaction_m", "thermal_gas_liquid_flowline": "temperature_k", "layered_compositional_2d": "vapor_volume_fraction", "reservoir_layered_history_match": "water_saturation", "civil_virtual_pulse_echo_3d": "echo_peak_pa", "machining_tool_holder_3d": "peak_temperature_k", "metal_hatch_additive": "peak_liquid_fraction", "multipass_welding_deposited": "peak_liquid_fraction", "refractory_recession_rz": "recession_m", "binary_phase_heat_treatment_refined": "beta_fraction", "steel_casting_graded": "liquid_fraction", "metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -152,6 +152,18 @@ def _mesh_context(case, root, record):
             raise ValueError("Invalid final active additive coupon geometry")
         edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
         return xyz[np.asarray(edges)].tolist(),{"representation":"final occupied active-layer 3-D FV geometry, historical cells masked until activation",
+            "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
+    if case == "layered_biot_2d":
+        name="native_fields.npz"
+        p=_checked(native,name,files[name]["sha256"])
+        with np.load(p,allow_pickle=False) as d:
+            xz=d["nodes_xz_m"];tri=d["triangles"]
+        if xz.ndim!=2 or xz.shape[1]!=2 or tri.ndim!=2 or tri.shape[1]!=3 or tri.min()<0 or tri.max()>=len(xz):
+            raise ValueError("Invalid native 2D triangular topology")
+        mid=record["geometry"]["thickness_m"]/2
+        xyz=np.column_stack([xz[:,0],np.full(len(xz),mid),xz[:,1]])
+        edges=sorted({tuple(sorted((int(r[i]),int(r[(i+1)%3])))) for r in tri for i in range(3)})
+        return xyz[np.asarray(edges)].tolist(),{"representation":"Actual x-z plane-strain FE triangular mesh at fixed mid-thickness, not 3D field",
             "file":str(Path(record["native_dir"])/name),"sha256":files[name]["sha256"]}
     if case == "layered_biot_consolidation":
         name="geometry.npz"

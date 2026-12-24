@@ -76,12 +76,23 @@ class FlowDistributorConfig:
             raise ValueError("Mesh size cap for sparse direct reference")
 
 
-def _setup(c):
+def _setup(c, fluid_mask=None):
     c.validate()
     dims = np.array((c.nx, c.ny, c.nz))
     h = np.array((1.0, c.height_m / c.length_m, c.width_m / c.length_m)) / dims
     fluid = np.ones(tuple(dims), bool)
-    if c.divider:
+    if fluid_mask is not None:
+        from scipy.ndimage import label
+
+        if c.divider:
+            raise ValueError("Custom stationary obstacle and built-in divider are mutually exclusive")
+        supplied = np.asarray(fluid_mask)
+        if supplied.dtype != bool or supplied.shape != tuple(dims):
+            raise ValueError("Stationary obstacle must have exact Boolean native cell geometry")
+        if not np.all(supplied[0]) or not np.all(supplied[-1]) or label(supplied)[1] != 1:
+            raise ValueError("Custom obstacle requires connected fluid and fully open reservoir faces")
+        fluid = supplied.copy()
+    elif c.divider:
         fluid[c.nx // 2 :, c.ny // 3 : c.ny // 2, :] = False
     return dims, h, fluid
 
@@ -92,8 +103,8 @@ def _p_open(c, j):
     return c.upper_outlet_fraction if j[1] >= c.ny // 2 else 0.0
 
 
-def _assemble(c):
-    dims, h, fluid = _setup(c)
+def _assemble(c, fluid_mask=None):
+    dims, h, fluid = _setup(c, fluid_mask)
     pids = np.full(tuple(dims), -1, int)
     pids[fluid] = np.arange(np.count_nonzero(fluid))
     maps = []
@@ -190,8 +201,8 @@ def _cell_velocity(faces):
     )
 
 
-def solve(c=FlowDistributorConfig()):
-    h, fluid, maps, K, D, rhs, _ = _assemble(c)
+def solve(c=FlowDistributorConfig(), *, fluid_mask=None):
+    h, fluid, maps, K, D, rhs, _ = _assemble(c, fluid_mask)
     A = sparse.bmat([[K, -D.T], [-D, None]], format="csc")
     sol = spsolve(A, np.r_[rhs, np.zeros(D.shape[0])])
     if not np.isfinite(sol).all():
@@ -239,8 +250,8 @@ def rectangular_duct_limit(c):
     )
 
 
-def audit(c, r):
-    h, fluid, maps, K, D, rhs, boundary = _assemble(c)
+def audit(c, r, *, fluid_mask=None):
+    h, fluid, maps, K, D, rhs, boundary = _assemble(c, fluid_mask)
     if not np.array_equal(r["fluid"], fluid):
         raise ValueError("Fluid mask mismatch")
     coords = np.stack(
@@ -316,7 +327,7 @@ def audit(c, r):
         "mean_speed_m_s": float(speed.mean()),
         "peak_speed_m_s": float(speed.max()),
     }
-    if not c.divider:
+    if not c.divider and np.all(fluid):
         exact = rectangular_duct_limit(c)
         result["straight_duct_exact_volume_m3_s"] = float(exact)
         result["straight_duct_relative"] = abs(qin - exact) / exact

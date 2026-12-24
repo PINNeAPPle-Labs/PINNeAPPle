@@ -1,0 +1,206 @@
+"""Native civilian three-tool sheet bending and free unloading."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import re
+
+import numpy as np
+
+from .advanced_mechanics import _cells, _nodes, _set, read_coupon_integration_peeq
+from .industrial_geometry import validate_hex
+from .rolling_bite import element_faces, mesh_grid
+
+CASE_NAME = "sheet_three_tool_bending"
+FIELDS = {"uz_loaded_m":"m","uz_residual_m":"m","equivalent_plastic_strain":"1","sigma_xx":"Pa"}
+LIMIT = ("Three-dimensional symmetric flat sheet across two rounded lower supports and a curved upper punch; "
+         "native quasi-static finite-strain elastoplastic contact and complete withdrawal; weak vertical datum "
+         "spring (reported and checked negligible), ideal rigid tool surfaces, no die cavity/deep drawing, "
+         "anisotropy, fracture, rate/temperature effects, or material/plant calibration.")
+DEFAULT_RESOLUTION = (24,4,4)
+DEFAULT_DT = .025
+DATUM_K = 100.0
+
+
+def geometry(g, resolution=DEFAULT_RESOLUTION):
+    L,W,H,R,Rs,span = (float(g[k]) for k in ("length_m","width_m","thickness_m","punch_radius_m","support_radius_m","support_span_m"))
+    nx,ny,nz=resolution
+    if min(L,W,H,R,Rs,span)<=0 or not 0.4*L<span<0.85*L or nx<12 or ny<2 or nz<2 or nx%2 or ny%2:
+        raise ValueError("invalid bend geometry/resolution")
+    s,si=mesh_grid(np.stack(np.meshgrid(np.linspace(-L/2,L/2,nx+1),np.linspace(-W/2,W/2,ny+1),np.linspace(-H/2,H/2,nz+1),indexing="ij"),axis=-1))
+    def tool(cx,r,upper):
+        half=min(.62*r,.18*L)
+        xt=np.linspace(cx-half,cx+half,max(12,nx//2)+1)
+        yt=np.linspace(-.65*W,.65*W,ny+1)
+        rise=r-np.sqrt(r*r-(xt-cx)**2)
+        # Lower tool nominally tangent; small upper initial gap.
+        face=(H/2+.025*H+rise) if upper else (-H/2-rise)
+        grid=np.stack(np.meshgrid(xt,yt,[0.,.45*H],indexing="ij"),axis=-1)
+        grid[...,2]+=face[:,None,None]-(0. if upper else .45*H)
+        return mesh_grid(grid)
+    punch,pi=tool(0,R,True)
+    left,li=tool(-span/2,Rs,False)
+    right,ri=tool(span/2,Rs,False)
+    return s,si,(punch,left,right),(pi,li,ri)
+
+
+def deck_for(g,o,resolution=DEFAULT_RESOLUTION,dt=DEFAULT_DT):
+    s,si,tools,indices=geometry(g,resolution)
+    E,nu,ys,hard,mu=(o[k] for k in ("young_modulus_pa","poisson_ratio","yield_stress_pa","hardening_modulus_pa","friction"))
+    H=g["thickness_m"];d=.025*H+g["support_span_m"]*o["punch_travel_fraction"]
+    if not (0<ys<E and hard>0 and 0<nu<.5 and 0<=mu<=.2 and .005<=dt<=.1 and 0<d<.2*g["support_span_m"]):
+        raise ValueError("invalid material, contact or time parameters")
+    offsets=np.cumsum([len(s.nodes),*[len(t.nodes) for t in tools]])
+    es=np.cumsum([len(s.cells),*[len(t.cells) for t in tools]])
+    anchor=int(si[len(si)//2,si.shape[1]//2,0])
+    lines=["*HEADING","Civil three-tool forming with separate die supports and free unloading","*NODE",*_nodes(s)]
+    for i,t in enumerate(tools):lines.extend(_nodes(t,int(offsets[i])))
+    lines.extend(["*ELEMENT, TYPE=C3D8I, ELSET=SHEET",*_cells(s)])
+    for i,t in enumerate(tools):
+        lines.extend([f"*ELEMENT, TYPE=C3D8, ELSET=TOOL{i}",*_cells(t,int(offsets[i]),int(es[i]))])
+    lines.extend(["*ELEMENT, TYPE=SPRING1, ELSET=DATUM",f"{es[-1]+1}, {anchor}","*SPRING, ELSET=DATUM","3",str(DATUM_K),
+                  "*NSET, NSET=XSYM",*_set(si[si.shape[0]//2].ravel()),
+                  "*NSET, NSET=YSYM",*_set(si[:,si.shape[1]//2,:].ravel())])
+    for i,idx in enumerate(indices):lines.extend([f"*NSET, NSET=T{i}",*_set(idx.ravel()+offsets[i])])
+    lines.extend(["*MATERIAL, NAME=MAT","*ELASTIC",f"{E}, {nu}","*PLASTIC, HARDENING=ISOTROPIC",
+                  *[f"{ys+hard*x}, {x}" for x in (0.,.01,.03,.1,.4,1.)],
+                  "*MATERIAL, NAME=RIGID","*ELASTIC","210e9, .3","*SOLID SECTION, ELSET=SHEET, MATERIAL=MAT"])
+    for i in range(3):lines.extend([f"*SOLID SECTION, ELSET=TOOL{i}, MATERIAL=RIGID",f"*SURFACE, NAME=M{i}, TYPE=ELEMENT",*element_faces(tools[i],indices[i][:,:,0 if i==0 else -1],int(es[i]))])
+    lines.extend(["*SURFACE, NAME=TOP, TYPE=ELEMENT",*element_faces(s,si[:,:,-1]),
+                  "*SURFACE, NAME=BOTTOM, TYPE=ELEMENT",*element_faces(s,si[:,:,0]),
+                  "*SURFACE INTERACTION, NAME=LAW","*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR",f"{2*E/H:.12g}"])
+    if mu>0:lines.extend(["*FRICTION",f"{mu}, 2e12"])
+    for slave,master in (("TOP","M0"),("BOTTOM","M1"),("BOTTOM","M2")):
+        lines.extend(["*CONTACT PAIR, INTERACTION=LAW, TYPE=SURFACE TO SURFACE",f"{slave}, {master}"])
+    lines.extend(["*BOUNDARY","XSYM, 1, 1, 0","YSYM, 2, 2, 0","T0, 1, 2, 0","T1, 1, 2, 0","T2, 1, 2, 0"])
+    outputs=["*NODE FILE, FREQUENCY=1","U, RF","*EL FILE, FREQUENCY=1","S, PE",
+             "*EL PRINT, ELSET=SHEET, FREQUENCY=1","PEEQ","*CONTACT FILE, FREQUENCY=1","CDISP, CSTRESS","*END STEP"]
+    for punch,die in ((-d,0.),(0.,0.),(0.,-4*H)):
+        lines.extend(["*STEP, NLGEOM, INC=1000","*STATIC",f"{dt}, 1., 1e-8, {dt}", "*BOUNDARY",
+                      f"T0, 3, 3, {punch:.12g}",f"T1, 3, 3, {die:.12g}",f"T2, 3, 3, {die:.12g}",*outputs])
+    return "\n".join(lines)+"\n",d,anchor
+
+
+def _native_fields(g,o,folder,resolution,dt):
+    from pinneapple_simulation.external_solvers.calculix.native import NativeCase, run_native_case
+    s,si,tools,indices=geometry(g,resolution)
+    deck,d,anchor=deck_for(g,o,resolution,dt)
+    r=run_native_case(NativeCase(deck,"SI",required_fields=("DISP","FORC","STRESS","PE","CONTACT")),folder/"ccx",timeout=480)
+    xyz=np.vstack([s.nodes,*[t.nodes for t in tools]])
+    ids=np.arange(1,len(xyz)+1)
+    if not np.array_equal(np.sort(r.frd.node_ids),ids) or not np.allclose(r.frd.coordinates,xyz[r.frd.node_ids-1],rtol=8e-6,atol=1e-8):
+        raise ValueError("native forming coordinates mismatch")
+    n=len(s.nodes)
+    disp=[x for x in r.frd.fields if x.name=="DISP"]
+    force=[x for x in r.frd.fields if x.name=="FORC"]
+    t=np.array([x.abscissa for x in disp])
+    if len(force)!=len(t) or not np.allclose([x.abscissa for x in force],t,rtol=6e-6):raise ValueError("native force timing mismatch")
+    u=np.stack([x.aligned(ids) for x in disp])
+    f=np.stack([x.aligned(ids) for x in force])
+    peak=int(np.argmin(abs(t-1)))
+    contacts=[x for x in r.frd.fields if x.name=="CONTACT"]
+    c=contacts[np.argmin(abs(np.array([x.abscissa for x in contacts])-1))]
+    if not np.isclose(c.abscissa,1.):raise ValueError("native peak contact missing")
+    cp=c.aligned(ids[:n],require_complete=False)[:,c.components.index("CPRESS")]
+    reported=np.isfinite(cp);cp=np.where(reported,cp,0.)
+    stress=r.field("STRESS");st=stress.aligned(ids[:n])
+    gp=read_coupon_integration_peeq((r.workdir/"job.dat").read_text(),len(s.cells),t)
+    archive=dict(time=t,peak_index=peak,displacement_m=u,reaction_n=f,integration_peeq=gp,nodal_stress_pa=st,
+                 stress_components=np.array(stress.components),peak_contact_pressure_pa=cp,contact_reported=reported,
+                 resolution=np.asarray(resolution),dt=np.array(dt))
+    return s,si,tools,indices,archive,r.manifest
+
+
+def replay(g,o,a):
+    res=tuple(map(int,a["resolution"]));dt=float(a["dt"])
+    s,si,tools,indices=geometry(g,res);_,d,anchor=deck_for(g,o,res,dt)
+    n=len(s.nodes);ends=np.cumsum([n,*[len(x.nodes) for x in tools]])
+    xyz=np.vstack([s.nodes,*[t.nodes for t in tools]])
+    t=a["time"];p=int(a["peak_index"]);u=a["displacement_m"];f=a["reaction_n"];gp=a["integration_peeq"];st=a["nodal_stress_pa"];cp=a["peak_contact_pressure_pa"];mask=a["contact_reported"];components=list(a["stress_components"])
+    if (not np.isfinite(t).all() or np.any(np.diff(t)<=0) or not 0<=p<len(t)-1 or not np.isclose(t[p],1) or not np.isclose(t[-1],3)
+        or u.shape!=f.shape or u.shape!=(len(t),len(xyz),3) or gp.shape!=(len(t),len(s.cells),8)
+        or cp.shape!=(n,) or mask.shape!=(n,) or mask.dtype!=np.bool_ or np.any(cp[~mask]!=0)
+        or not all(np.isfinite(z).all() for z in (u,f,gp,cp,st)) or gp.min()<0 or np.any(np.diff(gp,axis=0)<-1e-8)
+        or gp[-1].max()<=0 or components.count("SXX")!=1):
+        raise ValueError("invalid native forming histories")
+    for j,tool in enumerate(tools):
+        a0,b0=ends[j:j+2];v=u[:,a0:b0]
+        expected=-d if j==0 else 0
+        final=0 if j==0 else -4*g["thickness_m"]
+        if not np.allclose(v[p,:,2],expected,atol=1e-8,rtol=1e-5) or not np.allclose(v[-1,:,2],final,atol=1e-8,rtol=1e-5):
+            raise ValueError("wrong native prescribed tool path")
+    top=si[:,:,-1]-1;bottom=si[:,:,0]-1
+    if cp[top].max()<=0 or cp[bottom].max()<=0:raise ValueError("both upper/lower contact required")
+    # RF from CCX nodal internal forces also includes the weak grounding spring;
+    # external spring force is explicitly assembled, not assumed zero.
+    tool_f=np.stack([f[:,ends[j]:ends[j+1]].sum(1) for j in range(3)],axis=1)
+    scale=max(abs(tool_f[p,0,2]),1.)
+    datum=-DATUM_K*u[:,anchor-1,2]
+    external=np.zeros_like(f)
+    external[:,ends[0]:]=f[:,ends[0]:]
+    xids=si[si.shape[0]//2].ravel()-1;yids=si[:,si.shape[1]//2,:].ravel()-1
+    external[:,xids,0]=f[:,xids,0];external[:,yids,1]=f[:,yids,1]
+    external[:,anchor-1,2]=datum
+    force=float(np.max(np.linalg.norm(external.sum(1),axis=1))/scale)
+    moment=float(np.max(np.linalg.norm(np.cross(xyz[None]+u,external).sum(1),axis=1))/(scale*g["support_span_m"]))
+    release=float(np.max(np.linalg.norm(tool_f[-1],axis=1))/scale)
+    fixture=float(np.max(abs(datum))/scale)
+    if tool_f[p,0,2]>=0 or np.any(tool_f[p,1:,2]<=0):raise ValueError("three tool reactions missing")
+    # Translation-invariant rise of support station relative to the centre.
+    xs=s.nodes[si[:,0,0]-1,0];i=int(np.argmin(abs(xs-g["support_span_m"]/2)))
+    centre=si[si.shape[0]//2].ravel()-1;outer=np.r_[si[i].ravel(),si[-i-1].ravel()]-1
+    shape=u[:,outer,2].mean(1)-u[:,centre,2].mean(1)
+    if not 0<shape[-1]<shape[p]:raise ValueError(f"native residual shape not springback: {shape[p]} {shape[-1]}")
+    validate_hex(s.nodes+u[p,:n],s.cells);validate_hex(s.nodes+u[-1,:n],s.cells)
+    if max(force,moment,release)>.03 or fixture>.005:raise ValueError(f"native mechanical gate {force=} {moment=} {release=} {fixture=}")
+    # Recenter the residual displacement to center-plane datum; this excludes
+    # arbitrary global translation after both dies have retracted.
+    rel=u[-1,:n,2]-u[-1,centre,2].mean()
+    q=s.nodes[s.cells].mean(1)
+    target=np.column_stack((u[p,:n,2][s.cells].mean(1),rel[s.cells].mean(1),gp[-1].mean(1),st[:,components.index("SXX")][s.cells].mean(1)))
+    evidence={"force_residual":force,"moment_residual":moment,"release_force_relative":release,"datum_force_relative":fixture,
+              "peak_punch_force_n":float(tool_f[p,0,2]),"peak_support_forces_n":tool_f[p,1:,2].tolist(),
+              "loaded_bend_m":float(shape[p]),"residual_bend_m":float(shape[-1]),"springback_fraction":float(1-shape[-1]/shape[p]),
+              "peak_peeq":float(gp[-1].max()),"peak_contact_pressure_pa":float(cp.max()),"resolution":list(res),"max_step":dt}
+    return q,target,evidence
+
+
+def simulate_native(g,o,folder,resolution=DEFAULT_RESOLUTION,dt=DEFAULT_DT):
+    folder=Path(folder);folder.mkdir(parents=True,exist_ok=False)
+    s,si,tools,indices,a,manifest=_native_fields(g,o,folder,resolution,dt)
+    q,target,evidence=replay(g,o,a)
+    s.export(folder)
+    n=len(s.nodes)
+    for name,m in zip(("punch","left_support","right_support"),tools,strict=True):m.export(folder/(name+"_geometry"))
+    for name,i in (("loaded_sheet",int(a["peak_index"])),("released_sheet",-1)):
+        validate_hex(s.nodes+a["displacement_m"][i,:n],s.cells).export(folder/name)
+    np.savez_compressed(folder/"native_fields.npz",**a,query_m=q,target=target)
+    (folder/"provenance.json").write_text(json.dumps({"solver":"CalculiX","scope":LIMIT,"native":manifest,"geometry":g,"operating":o,**evidence,"production_approved":False},indent=2,allow_nan=False)+"\n")
+    return s,q,target
+
+
+def audit_native(path,g,o,query,target):
+    with np.load(path,allow_pickle=False) as a:
+        q,t,e=replay(g,o,a)
+    if not np.allclose(q,query,atol=1e-8,rtol=1e-6) or not np.allclose(t,target,atol=1e-7,rtol=1e-6):
+        raise ValueError("native target reconstruction mismatch")
+    return e["force_residual"],e["moment_residual"],e["release_force_relative"],e["datum_force_relative"]
+
+
+def make(case_name,native_dir):
+    import pinneapple as pp
+    if case_name!=CASE_NAME:raise ValueError(case_name)
+    p=pp.lpm.problem(CASE_NAME,dim=3,title="Three-tool sheet bending and springback",domain="civil metal forming",fields=FIELDS,
+        field_scale=(.004,.004,.03,250e6),characteristic_length_m=.05,
+        geometry_params={"length_m":(.048,.052),"width_m":(.011,.013),"thickness_m":(.0018,.0022),
+        "punch_radius_m":(.008,.011),"support_radius_m":(.007,.010),"support_span_m":(.030,.034)},
+        operating_params={"young_modulus_pa":(185e9,210e9),"poisson_ratio":(.27,.32),"yield_stress_pa":(250e6,350e6),
+        "hardening_modulus_pa":(700e6,1.5e9),"punch_travel_fraction":(.075,.10),"friction":(.01,.08)},
+        tolerance=.2,reference={"name":"Native CalculiX three-tool forming","implements":"solver","provenance":LIMIT,"licence":"Apache-2.0"})
+    def simulate(spec):
+        p.validate_parameters(spec)
+        if not re.fullmatch(r"custom-\d{7}",spec.label):raise ValueError("unsafe native label")
+        m,q,t=simulate_native(spec.geometry,spec.operating,Path(native_dir)/spec.label)
+        _,_,tools,_=geometry(spec.geometry)
+        return pp.lpm.case(spec,points=np.vstack([m.points,*[x.points for x in tools]]),normals=np.vstack([m.normals,*[x.normals for x in tools]]),query=q,target=t)
+    return p,simulate

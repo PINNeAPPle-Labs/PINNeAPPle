@@ -57,8 +57,8 @@ PASS, WARN, FAIL, NA = "pass", "warn", "fail", "not-applicable"
 #: set is a near copy; ``diversity``: the effective sample count may not fall below this fraction of the generator's;
 #: ``spectrum``: allowed factor between the input spectrum and the generator's, per band; ``min_effective``: with no
 #: generator, the floor of the effective sample count. The default is capped at ``(1 + r) / 2`` where
-#: ``r = min(n - 1, columns)`` is the most the count can reach (not applicable when ``r <= 1``); a value passed in
-#: ``tolerances`` is applied as given, and the card says when it is not attainable (``>= r``).
+#: ``r = min(n - 1, input directions that vary)`` is the most the count can reach (not applicable when ``r <= 1``); a
+#: value passed in ``tolerances`` is applied as given, and the card says when it is not attainable (``> r``).
 DEFAULT_TOLERANCES: dict[str, float] = {"physics": 2e-2, "bc": 2e-2, "flux": 2e-2, "duplicates": 0.0,
                                          "leakage": 0.0, "near": 1e-3, "diversity": 0.5, "spectrum": 2.0,
                                          "min_effective": 2.0}
@@ -429,7 +429,10 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                                            for s, v in dup.items()}))
         eff = effective_sample_count(X[train])
         ev: dict[str, Any] = {"effective": eff, "n": len(X[train])}
-        if generator is not None:
+        if not np.isfinite(eff):                             # NaN would compare as "not below" and pass
+            checks.append(AuditCheck("diversity.effective", NA, "effective sample count is not finite: the inputs "
+                                     "hold NaN or infinite values (see the finite check)", value=eff, evidence=ev))
+        elif generator is not None:
             g = np.asarray(generator(min(len(X[train]), 512), seed + 1), float)
             eff_g = effective_sample_count(g)
             ratio = eff / max(eff_g, 1e-300)
@@ -451,17 +454,21 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                                          f"(shells 1-{int(k.max())})", value=worst, threshold=tol["spectrum"],
                                          evidence={"ratio_per_shell": r.tolist()}))
         else:
-            # the count cannot exceed the rank, min(n - 1, columns)
-            achievable = min(len(X[train]) - 1, _flat(X[train]).shape[1])
+            # the count cannot exceed the rank: n - 1, nor the number of input directions that vary at all
+            achievable = min(len(X[train]) - 1, np.count_nonzero(np.ptp(X[train], axis=0)))
             ev["achievable"] = achievable
             summ = (f"effective sample count {eff:.3g} of {len(X[train])}, at most {achievable} (no generator "
                     "stated: only a collapse to one pattern is flagged)")
+
+            def below(thr: float) -> bool:                   # 1e-9: eigenvalue round-off at an attainable bound
+                return eff < thr * (1 - 1e-9)
+
             if "min_effective" in (tolerances or {}):        # a requested floor is applied as given, never relaxed
                 thr = tol["min_effective"]
-                ev.update(floor="requested", attainable=thr < achievable)
-                if thr >= achievable:
+                ev.update(floor="requested", attainable=thr <= achievable)
+                if thr > achievable:                         # equal to the bound is reachable (orthogonal inputs)
                     summ += f"; the requested floor {thr:.3g} is not attainable by these inputs"
-                checks.append(AuditCheck("diversity.effective", FAIL if eff < thr else PASS, summ, value=eff,
+                checks.append(AuditCheck("diversity.effective", FAIL if below(thr) else PASS, summ, value=eff,
                                          threshold=thr, evidence=ev))
             elif achievable <= 1:
                 checks.append(AuditCheck("diversity.effective", NA, f"effective sample count {eff:.3g}: the inputs "
@@ -470,7 +477,7 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
             else:                                            # default floor: halfway from 1 (one pattern) to the rank
                 thr = min(tol["min_effective"], (1 + achievable) / 2)
                 ev["floor"] = "default"
-                checks.append(AuditCheck("diversity.effective", FAIL if eff < thr else PASS, summ, value=eff,
+                checks.append(AuditCheck("diversity.effective", FAIL if below(thr) else PASS, summ, value=eff,
                                          threshold=thr, evidence=ev))
     else:
         checks.append(AuditCheck("diversity.duplicates", NA, f"no {train!r} split"))

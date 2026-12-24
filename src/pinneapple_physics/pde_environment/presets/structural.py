@@ -68,7 +68,8 @@ def plane_stress_2d_default(
 
     traction_y = NeumannBC(
         name="traction_load",
-        fields=("uy",),
+        fields=("ty",),
+        traction_map={"ty": "uy"},
         selector_type="tag",
         selector={"tag": "load"},
         value_fn=lambda X, ctx: np.full((X.shape[0], 1), ctx.get("load_y", float(load_y)), dtype=np.float32),
@@ -219,7 +220,8 @@ def linear_elasticity_3d(
 
     traction = NeumannBC(
         name="traction",
-        fields=("ux", "uy", "uz"),
+        fields=("tx", "ty", "tz"),
+        traction_map={"tx": "ux", "ty": "uy", "tz": "uz"},
         selector_type="tag",
         selector={"tag": "load"},
         value_fn=lambda X, ctx: np.tile([0.0, 0.0, ctx.get("load_z", -1000.0)], (X.shape[0], 1)).astype(np.float32),
@@ -316,7 +318,8 @@ def rotary_coupling_torsion_default(
 
     traction_end = NeumannBC(
         name="torsion_traction",
-        fields=("ux", "uy", "uz"),
+        fields=("tx", "ty", "tz"),
+        traction_map={"tx": "ux", "ty": "uy", "tz": "uz"},
         selector_type="callable",
         selector=lambda X, ctx: np.isclose(X[:, 2], float(length), atol=1e-3),
         value_fn=_torsion_traction,

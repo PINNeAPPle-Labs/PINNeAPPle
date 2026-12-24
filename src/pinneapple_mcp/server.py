@@ -36,6 +36,23 @@ MaxSeconds = Annotated[float | None, Field(gt=0, description="Wall-time limit of
 
 
 def _register(server) -> None:
+    if os.environ.get("PINNEAPPLE_MCP_CAD") == "1":
+        @server.tool()
+        def cad_compare(
+            prompt: Annotated[str, Field(min_length=1, max_length=2000)],
+            engine: Literal["all", "freecad", "cadquery", "build123d", "openscad", "solidcraft"] = "all",
+            provider: Literal["local", "astra", "opus"] = "local",
+            render: bool = True,
+        ) -> dict[str, Any]:
+            """Generate local CAD fixtures. Use bundle, radiator, plates, flange, sink or all.
+            Remote providers send the prompt externally and require explicit network opt-in.
+            Uses installed CAD binaries and Blender. Full runs can take several minutes."""
+            config = get_config()
+            if provider != "local" and not config.allow_network:
+                raise ValueError("Remote CAD planning needs --allow-network")
+            from pinneapple_design.cad_compare import compare
+            return compare(prompt, provider, engine, config.workdir, render=render)
+
     @server.tool()
     def physical_study_tools() -> dict[str, Any]:
         """List the seven bounded operations in the experimental local study."""

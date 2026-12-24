@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "metal_rolling_bite": ("rolling_bite", "attention", "Civil localized curved roll indentation; sequential native thermal/mechanical FEA, not continuous rolling."),
     "exchanger_cht": ("thermal", "attention", "Multi-region temperature on irregular finite-volume queries."),
     "iron_reduction_shaft": ("reduction_shaft", "attention", "Actual 1-D axial FV cell averages; cylinder envelope for geometry context."),
     "furnace_wall": ("thermal", "attention", "Temperature at native thermal FEM nodes for variable dimensions."),
@@ -429,6 +430,25 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "metal_rolling_bite":
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.roll_bite_balance",None,
+                    detail="No hash-verified native roll-bite thermal and force ledger").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native roll bite evidence hash mismatch")
+                prefix=(__package__+".") if __package__ else ""
+                audit=importlib.import_module(prefix+"rolling_bite").audit_native_ledger
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                heat,force=audit(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.thermal_energy",heat<=.025,heat,.025,
+                        "Native-only sensible heat and integrated film flux; not surrogate PDE closure.").to_dict(),
+                    SurrogateGateResult("native_reference.contact_force_balance",force<=.03,force,.03,
+                        "Native-only tool and symmetry support force balance.").to_dict()])
         if case_name == "iron_reduction_shaft":
             indices = [names.index(field) for field in reduction_species]
             deviation = float(max(np.max(np.abs(predicted[:, indices].sum(axis=1)-1.)),

@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "civil_stationary_flow_distributor": (192, 6, "PINNeAPPle 3D staggered stationary Stokes finite volume", "Native geometric face continuity, pressure work and momentum, independent straight rectangular duct exact flow, grid sensitivity, learned section-integrated flux and mirror symmetry; no rotating stage, compression or experimental qualification."),
     "civil_stationary_air_utility": (192, 6, "Native implicit midpoint ideal gas and radial wall FV", "Civil utility prescribed flow, energy/EOS and wall recurrence, analytical blowdown and independent space/time convergence; no rotor or pressure-vessel qualification."),
     "civil_porous_screen_bank": (192, 6, "PINNeAPPle conservative stationary porous Darcy FV", "Independent signed mass, face conductance and pressure-work replay, pressure bounds, exact full-width series resistance and mesh sensitivity; learned pressure-to-face continuity and velocity consistency, not rotating machinery or experimental validation."),
     "civil_stationary_building_box": (192, 6, "PINNeAPPle 3D C3D8I compatible solid FE", "Hollow building-member mesh, independent beam limit, force/moment, strain-energy and boundary checks; no structural certification."),

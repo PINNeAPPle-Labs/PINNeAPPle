@@ -29,6 +29,7 @@ CASES = {
     "layered_biot_consolidation": ("biot_consolidation", "attention", "Native coupled 1D layered oedometric Biot depletion/repressurization."),
     "transient_gas_liquid_flowline": ("transient_flow_assurance", "attention", "Actual 1-D two compressible gas/liquid masses and mixture momentum, transient reservoir ghost events."),
     "binary_compositional_displacement": ("compositional_displacement", "attention", "Native 1D binary flash compositional/thermal displacement, transverse averages."),
+    "reservoir_layered_history_match": ("layered_history_match", "attention", "Actual heterogeneous 3-D layered anisotropic Darcy and distributed support wells; separate inverse workflow."),
     "reservoir_history_match_fv": ("history_match", "attention", "Native heterogeneous horizontal two-phase FV for forward surrogate and separate history-match workflow."),
     "civil_virtual_pulse_echo": ("pulse_echo", "attention", "Actual 2D heterogeneous scalar wave pulse-echo sensor features; rigid walls."),
     "machining_tool_holder_3d": ("tool_holder_3d", "attention", "Actual 3-D insert and solid holder, localized patch wear and contact thermal resistance."),
@@ -530,18 +531,26 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=flow.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.flowline_conservation",residual<=1e-9,
                     residual,1e-9,"Independent native EOS and FV mass/momentum/source replay, not surrogate PDE or thermal energy validation.").to_dict())
-        if case_name == "reservoir_history_match_fv":
+        if case_name in {"reservoir_history_match_fv", "reservoir_layered_history_match"}:
             prefix = (__package__+".") if __package__ else ""
-            hm = importlib.import_module(prefix+"history_match")
+            hm = importlib.import_module(prefix+("layered_history_match" if case_name=="reservoir_layered_history_match" else "history_match"))
             cfg,_ = hm.config_for(record["geometry"],record["operating"])
             j=names.index("overpressure_pa")
             got,ref=predicted[:,j],target[:,j]
-            deviation=float(max(0.,-got.min(),-ref.min()))
-            results.append(SurrogateGateResult("overpressure_pa.nonnegative",deviation<=1e-6,deviation,1e-6,
-                "Incompressible rate-source/producer pressure excess; no field pressure rating.").to_dict())
-            gauge=float(max(abs(got[cfg.producer]),abs(ref[cfg.producer])))
+            if case_name=="reservoir_layered_history_match":
+                from pinneapple_simulation.oilfield.layered_history_match import support_weights
+                deviation=float(max(0.,1.-cfg.reference_pressure_pa-got.min(),1.-cfg.reference_pressure_pa-ref.min()))
+                results.append(SurrogateGateResult("pressure_pa.positive_absolute",deviation==0.,deviation,0.,
+                    "Signed excess may be negative; absolute pressure must remain positive.").to_dict())
+                support=support_weights(cfg,"producer")
+                gauge=float(max(abs(got@support),abs(ref@support)))
+            else:
+                deviation=float(max(0.,-got.min(),-ref.min()))
+                results.append(SurrogateGateResult("overpressure_pa.nonnegative",deviation<=1e-6,deviation,1e-6,
+                    "Incompressible rate-source/producer pressure excess; no field pressure rating.").to_dict())
+                gauge=float(max(abs(got[cfg.producer]),abs(ref[cfg.producer])))
             results.append(SurrogateGateResult("overpressure_pa.producer_gauge",gauge<=1e4,gauge,1e4,
-                "Producer reference pressure must be near zero excess; not wellbore BHP model.").to_dict())
+                "Producer reference pressure (volume-weighted support for 3-D case) must be near zero excess; not wellbore BHP model.").to_dict())
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
             if not expected or not native_field_path.is_file():

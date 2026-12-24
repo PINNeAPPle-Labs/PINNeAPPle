@@ -29,6 +29,13 @@ from .history_match import (
     split_observations,
     synthetic_observations,
 )
+from .layered_history_match import (
+    LayeredHistoryConfig,
+    LayeredHistoryResult,
+    evaluate_layered,
+    fit_layered,
+    simulate_layered,
+)
 from .model import FieldState, OilField, Well, WellState, demo_field, run_timeline
 from .opm import OpmWaterflood, OpmWaterfloodResult, run_opm_waterflood, waterflood_deck
 from .opm_cases import (
@@ -53,6 +60,11 @@ from .pipe_integrity import PipeIntegrityConfig, PipeIntegrityResult, solve_pipe
 from .transient_flow_assurance import FlowAssuranceConfig, FlowAssuranceResult, solve_flow_assurance
 
 __all__ = [
+    "LayeredHistoryConfig",
+    "LayeredHistoryResult",
+    "simulate_layered",
+    "fit_layered",
+    "evaluate_layered",
     "PipeIntegrityConfig",
     "PipeIntegrityResult",
     "solve_pipe_integrity",

@@ -169,7 +169,9 @@ def audit(c,r):
     front_num=np.array([np.sum(-p0[front]*np.sin(t[front])*area[front]),np.sum(p0[front]*np.cos(t[front])*area[front])])
     front_err=float(np.linalg.norm(front_num-exact_front)/max(np.linalg.norm(exact_front),1e-20))
     reference=adaptive_reference(c)
-    err=float(np.linalg.norm(totals[:3]-reference)/max(np.linalg.norm(reference),1e-20))
+    # Compare force/torque through a common dimensional scale, not raw mixed units.
+    refscale=np.array([abs(reference[1]),abs(reference[1]),abs(reference[1])*c.radius_m])
+    err=float(np.linalg.norm((totals[:3]-reference)/np.maximum(refscale,1e-20)))
     component_error=float(np.max(abs(totals[:3]-reference)/np.maximum(abs(reference),1e-8)))
     return {"contact_cells":int(t.size),"contact_arc_area_m2":float(area.sum()),
         "pressure_max_pa":float(p0.max()),"shear_max_pa":float(abs(tau0).max()),
@@ -182,5 +184,5 @@ def audit(c,r):
         "pressure_negativity_pa":float(max(0.,-p0.min())),
         "shear_cap_violation_pa":float(max(0.,np.max(abs(tau0)-cap))),
         "negative_shear_power_w":float(max(0.,-shear.min())),
-        "adaptive_force_relative_l2":err,"adaptive_component_max_relative":component_error,
+        "adaptive_force_scaled_l2":err,"adaptive_component_max_relative":component_error,
         "front_normal_analytic_relative":front_err}

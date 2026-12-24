@@ -73,7 +73,7 @@ for arg in sys.argv[sys.argv.index("--") + 1 :]:
         "plates": 6.7,
         "flange": 5.2,
         "sink": 5.7,
-    }[case]
+    }.get(case, 7.6)
     camera.rotation_euler = (-camera.location).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = str(path.with_suffix(".png"))
     bpy.ops.render.render(write_still=True)

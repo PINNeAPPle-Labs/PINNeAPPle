@@ -1,0 +1,218 @@
+# Industrial native solver → Large Physics Model → VeriPhysics
+
+This is a reproducible **research campaign**, not a production certification.
+It composes the public PINNeAPPle LPM APIs with the native industrial adapters:
+
+1. Define a geometry and operating-condition design space with
+   `pp.lpm.problem`, explicit bounds, field names/units and fixed physical
+   scales. The native sampler draws different bodies and multiple operating
+   conditions for each body.
+2. Generate each actual case geometry/mesh, execute the compatible native
+   solver, verify its own output contract and archive numerical arrays,
+   native artifacts, configuration and provenance. Return
+   `pp.lpm.case(spec, points=..., normals=..., query=..., target=...)`, with
+   actual solver target values at native query locations. No synthetic target
+   fallback and no solver substitution.
+3. Generate the native dataset once with `pp.lpm.generate_dataset` and verify
+   one-to-one case/geometry/condition lineage and dataset file hashes.
+4. Train `pp.lpm.fit(dataset=...)` using a **predeclared** architecture,
+   hyperparameters, and a geometry-disjoint training/validation/locked test
+   partition. A body never appears in two partitions at different operating
+   conditions. Only training groups fit the model; validation calibrates the
+   native OOD signature. The locked partition is evaluated once and is not
+   consulted for model/hyperparameter selection.
+5. Restore the saved model with `pp.lpm.predict` for each locked case. Store
+   its predicted mean, ensemble spread and reference target, in physical
+   units, and model OOD flag. The model card, native accuracy/boundary/
+   conservation/residual gates and train-only constant field baseline are
+   retained.
+6. **Required VeriPhysics stage on every successful fit.** Use the native
+   `pinneapple_veriphysics.surrogate_gates.relative_l2` and
+   `SurrogateGateResult` to evaluate each physical field on every locked
+   design separately, declared research error thresholds, universal field
+   domains (absolute temperature and pressure positive; water saturation
+   in [0,1]; kinetic energy density nonnegative), and native OOD flags.
+   Also report field RMSE, training-only mean baseline, and a dimensionless
+   aggregate using the problem's fixed field scales. These checks do not
+   invent BCs or conservation, or equate finite field data to a PDE residual.
+   The native physical/gate and surrogate verdicts remain separate.
+
+**Fail-closed verdict:** REJECT if any applicable required check (including
+native validation gates or locked OOD) fails. Otherwise REVIEW: independent
+physical/experimental verification and UQ calibration remain incomplete.
+Unasked or unavailable checks are explicitly `not run`. No automatic
+production APPROVE exists. Solver success, aggregate accuracy, or passing a
+sign/range check does not independently verify a surrogate.
+
+## Supported scoped problems and model selection
+
+| Case ID | Native calculation and training target | Recommended LPM | What is *not* trained/claimed |
+|---|---|---|---|
+| `exchanger_cht` | OpenFOAM `chtMultiRegionFoam` in a parameterized concentric-tube demonstrator; temperature at actual hot/cold fluid and separating solid cell centres | Attention geometry-conditioned point operator | No full commercial exchanger geometry, boiling/fouling, or industrial validation. Field output is temperature only; velocity/pressure don't exist on solid cells. |
+| `furnace_wall` | DOLFINx transient refractory slab heat conduction; temperature on native 3-D FEM nodes at explicit duration, geometry and boundary/material inputs | Attention | No reacting furnace shaft, burden motion, chemistry, cooling pipes, or measured lining properties. |
+| `drill_pipe` | CalculiX annular drill-pipe component under axial load; native nodal displacements and axial stress | Attention | No pressure control, contact/thread geometry, rotating drillstring, formation, mud flow or drilling dynamics. |
+| `automotive_impact` | CalculiX explicit elastic test coupon impact against a fixed barrier; native nodal mechanical outputs at declared terminal snapshot | Attention | Not a full vehicle, occupant/safety system, crush plasticity, damage or safety prediction. Kinetic energy density derives from native velocity, not an analytical label. |
+| `oil_reservoir` | OPM Flow heterogeneous orthogonal oil/water synthetic waterflood; pressure and water saturation at native cell centres at final report time | Attention | No field-calibrated reservoir, black-oil dissolution/vaporization, corner-point geometry, history matching or field development decision. |
+
+The native point operator is a deliberate first choice: all five families
+have physical-location queries, changing geometry and nonuniform
+finite-volume/finite-element samples; they do not silently reshape these
+fields onto a common regular grid or require surface-only queries. Use the
+actual native LPM architecture instead of inventing an FNO mesh adapter.
+`mlp` is a simpler baseline architecture and `geotokens` an optional
+alternate geometry-token architecture. For larger structured grids an
+independently verified FNO workflow may be suitable, but this catalog does
+not claim its support. Model choice must be made using a predeclared
+validation protocol and a new independent locked dataset for final
+confirmation, not by repeatedly measuring an already viewed locked test.
+The selected backbone is recorded in every card.
+
+Civilian passive thermal equipment simulations can reuse the appropriate
+heat-transfer family with reviewed physical boundary conditions, never
+substituting a generic slab for an entire equipment/system validation.
+
+## Repository checkout and native engines
+
+The example modules are source-checkout examples, not an installed-wheel
+entry point yet. They depend on the separately reviewed native expansions
+and industrial starters/CHT/elastic-impact adapters: #3780, #3782, #3783,
+#3784, #3785, #3786 and #3787. Use a checkout containing these dependencies
+before trying to run. Do not merge the example-only branch ahead of the
+required solver changes. Keep repository root on `PYTHONPATH` (for the
+existing drill-pipe helper) and install PINNeAPPle or add `src`:
+
+```shell
+export PYTHONPATH="$PWD:$PWD/src:$PYTHONPATH"
+python -m examples.industrial_lpm.run --list
+```
+
+Use compatible actual native tools (verified target environment:
+OpenFOAM v1912, DOLFINx 0.9.0/PETSc 3.22.5, CalculiX 2.20, OPM Flow
+2024.10). No installation is performed by the examples, and absent/native
+failed solver raises an explicit exception. Keep output directories outside
+the source tree and use a **fresh** directory each time. DOLFINx JIT requires a
+writable cache; use a writable `XDG_CACHE_HOME` in isolated environments.
+
+## Commands
+
+A small CPU execution smoke: six geometries × two operating conditions =
+12 independent native solver runs per problem, 20 epochs, no claimed
+accuracy or large-data scale. Three geometry groups train, one validates
+and two are locked (the exact IDs are saved). Execute different problem
+campaigns separately.
+
+```shell
+python -m examples.industrial_lpm.run --case exchanger_cht --out runs/lpm_exchanger
+python -m examples.industrial_lpm.run --case furnace_wall --out runs/lpm_furnace
+python -m examples.industrial_lpm.run --case drill_pipe --out runs/lpm_pipe
+python -m examples.industrial_lpm.run --case automotive_impact --out runs/lpm_impact
+python -m examples.industrial_lpm.run --case oil_reservoir --out runs/lpm_reservoir
+```
+
+A larger **predeclared independent campaign** (native simulation cost grows
+with the product of geometries × conditions; profile resources before
+increasing it). Do not tune based on an observed locked error:
+
+```shell
+python -m examples.industrial_lpm.run --case oil_reservoir \
+  --geometries 24 --conditions 2 --epochs 200 --width 32 \
+  --seed 1042 --device cpu --out runs/lpm_reservoir_independent
+```
+
+For expensive cases select `--generate-only` to stop after a verified native
+dataset, without pretending that any model was trained or verified. The
+native `pp.lpm.fit(dataset=...)` can later consume that immutable dataset;
+the automatic industrial evidence stage is part of the CLI full fit route.
+Do not conflate a standalone library fit with the complete industrial
+verification pipeline. The CLI also exposes `--architecture`,
+`--holdout-fraction`, `--locked-fraction`, `--ensemble-heads`,
+`--batch-designs`, `--width`, `--lr`, `--device`, and `--seed`.
+Invalid split settings are refused before simulation.
+
+For a completed campaign, recompute the **saved-prediction** evidence only,
+without rerunning simulations, changing predictions, training/tuning or
+altering the native card:
+
+```shell
+python -m examples.industrial_lpm.run --verify-run runs/lpm_reservoir
+```
+
+This verifies saved target arrays against the native dataset hashes, uses
+original locked OOD flags (unknown if absent), and writes a renewed
+supplemental report and adjacent evidence pointer. It is not a new locked
+test or a model-selection operation.
+
+## Outputs
+
+- `configuration.json`: immutable-at-start campaign parameters, field
+  scales, reference and design-space bounds.
+- `native/custom-*/`: case-level actual generated/native geometry, solver
+  output and provenance (individual native outputs may be compact archives).
+- `native_manifest.json`: one entry per native case, including geometry
+  and operating parameter identity, artifact byte counts and SHA-256.
+- `dataset/manifest.json` and `dataset/designs/*.npz`: native LPM normalized
+  dataset, including geometry gate, source metadata and hashes.
+- `dataset_audit.json` and `split_audit.json`: completeness, immutable
+  dataset identity and explicit geometry IDs by partition.
+- `model/model.pt`, `model/card.json`, `model/view.json`, `summary.json`:
+  existing PINNeAPPle native trained checkpoint, card, visualisation data,
+  metrics and trust statuses.
+- `locked_predictions/custom-*.npz`: actual query positions, solver label,
+  restored mean, ensemble standard deviation in each field's physical
+  units; `industrial_summary.json` records OOD and locked evidence paths.
+- `locked_veriphysics.json`: required field-granular native VeriPhysics
+  checks, universal physical domain checks, saved OOD status, native card
+  gates, predeclared-scale aggregate, train-only baseline, missing checks
+  and REJECT/REVIEW verdict. Thermal envelope and CHT regional metrics are
+  also saved where the native queries support them. Never rely just on mixed-unit raw L2 (e.g.
+  petroleum pressure in Pa can dominate saturation). `model/industrial_veriphysics.json`
+  is a separate evidence link with SHA-256; native card remains immutable.
+- `pipeline_status.json`: state/stage, verification decision and production
+  approval always false. If a solver fails, the pipeline records the failed
+  stage, preserves already-produced native case artifacts, exits with the
+  actual error and does not train on an incomplete dataset.
+
+The native card and the supplemental checks deliberately **do not assert**
+experimental or production validity. Ensemble spread is not a calibrated
+prediction interval. Models that fail research tolerances or baselines are
+still valuable negative results; preserve them for reproducibility. A larger
+fresh-seed campaign is distinct evidence, not a replacement for an observed
+locked failure.
+
+Five small execution smokes (60 successful native designs in total) and five
+predeclared independent larger campaigns (240 successful native designs)
+were measured. These are CPU research tests, not production LPMs or
+industrial experimental validation. All expanded campaigns remained REJECT
+after field-level, engineering-envelope, OOD and incomplete-physics evidence.
+The furnace expanded campaign initially refused an inadequate coarse tetrahedral
+reference and was restarted with a uniform refined Q1 grid **before training**;
+the failed attempt and native source snapshot remain evidence.
+
+For example, the executed 48-native-case OPM independent campaign improved
+the locked aggregate relative L2 to 3.304% versus 4.100% constant mean,
+but fieldwise pressure 3.304% and water-saturation 16.666% relative L2
+show that the aggregate hides unacceptable saturation accuracy. Both
+predicted fields met universal domain bounds, some locked cases were
+flagged OOD, and conservation/boundary/PDE and independent/UQ validation
+were not established: the verdict remains REJECT. This is a synthetic
+numerical study, never a field-reservoir accuracy claim. The expanded CHT model achieved 1.638% overall temperature
+relative L2 (hot 1.525%, wall 1.367%, cold 1.916%) but 31.72% of locked queries
+violated its declared inlet envelope ±1 K. The expanded refractory model
+achieved 6.265% L2 but 7.92% of locked rows violated its thermal envelope ±2 K.
+The native references met those respective envelope checks. Preserve these
+failures as research results without clipping predictions or changing gates
+after inspection.
+
+## Tests
+
+```shell
+python -m pytest -q tests/pinneapple_simulation/test_industrial_lpm_runner.py
+```
+
+The lightweight orchestrator suite uses an **analytical test fixture only**
+to test parameter refusal, geometry split leakage, absent provenance,
+native failure propagation, actual LPM fit/reload, tampered target
+refusal, OOD unknown/failed gates and fail-closed verification. Separate
+real-engine campaigns exercise the five industrial callback families; no
+fixture is used as an engineering dataset. Model/simulation errors and
+uncomputed physical checks must remain visible.

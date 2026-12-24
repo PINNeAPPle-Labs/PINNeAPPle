@@ -197,6 +197,11 @@ def axial_compressor_cascade_2d(
 ) -> ProblemSpec:
     """2D compressible Euler flow through an axial compressor blade cascade.
 
+    Legacy PDE contract; no independently verified native compressible cascade
+    solution is provided by the separate stationary civil porous laboratory
+    campaign ``civil_porous_screen_bank``. That campaign is a different
+    incompressible pressure-potential problem, not a compressor reference.
+
     Models the blade-to-blade passage between adjacent blades.  The domain is
     a 2D channel (x = axial, y = pitch) with periodic BC in y implied by the
     blade row symmetry.
@@ -299,6 +304,8 @@ def axial_compressor_cascade_2d(
         },
         meta={
             "description": "2D axial compressor blade cascade — compressible Euler PINN",
+            "native_reference_scope": "legacy PDE; no validated native compressible cascade reference",
+            "separate_civil_lab_campaign": "civil_porous_screen_bank (different physical problem)",
             "inlet_mach": inlet_mach,
             "flow_angle_in_deg": flow_angle_in_deg,
             "flow_angle_out_deg": flow_angle_out_deg,

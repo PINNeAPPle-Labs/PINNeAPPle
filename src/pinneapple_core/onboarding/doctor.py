@@ -34,7 +34,10 @@ import subprocess
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 __all__ = ["DoctorReport", "Check", "doctor", "profiles", "PROFILES"]
 
@@ -200,15 +203,26 @@ def _check_python() -> Check:
     )
 
 
-def _install_note() -> str:
-    """How pinneapple is installed, read from its distribution metadata rather than its path."""
+def _install_note(package_dir: str) -> str:
+    """How the pinneapple in ``package_dir`` is installed, read from distribution metadata."""
     try:
         dist = importlib.metadata.distribution("pinneapple")
+        # PEP 610: pip records an editable install in direct_url.json, absent for one from an index.
+        direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
+        editable = direct_url.get("dir_info", {}).get("editable")
+        if editable:
+            root = Path(url2pathname(urlparse(direct_url["url"]).path)).resolve()
+            ours = root in Path(package_dir).resolve().parents
+        else:
+            ours = Path(dist.locate_file("pinneapple")).resolve() == Path(package_dir).resolve()
     except importlib.metadata.PackageNotFoundError:
         return " (source tree, not installed: PYTHONPATH=src)"
-    # PEP 610: pip records an editable install in direct_url.json, absent for one from an index.
-    direct_url = json.loads(dist.read_text("direct_url.json") or "{}")
-    return " (editable install)" if direct_url.get("dir_info", {}).get("editable") else ""
+    except (AttributeError, KeyError, OSError, TypeError, ValueError):
+        # The package did import, so unreadable metadata must not fail the check.
+        return " (install kind unknown: unreadable metadata)"
+    if not ours:
+        return " (source tree, not the installed copy)"
+    return " (editable install)" if editable else ""
 
 
 def _check_package() -> Check:
@@ -222,7 +236,7 @@ def _check_package() -> Check:
                 fix="remove or rename that directory, or run from another one",
             )
         version = getattr(pinneapple, "__version__", "unknown")
-        return Check("pinneapple", True, f"v{version}{_install_note()}")
+        return Check("pinneapple", True, f"v{version}{_install_note(os.path.dirname(pinneapple.__file__))}")
     except Exception as e:
         return Check("pinneapple", False, f"import failed: {e}", "pip install pinneapple")
 

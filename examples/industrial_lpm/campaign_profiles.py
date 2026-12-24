@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "civil_water_main_transient": (192, 6, "PINNeAPPle conservative acoustic FV", "Civil elevated single-liquid transient; independent dimensional mass/momentum/acoustic energy ledger, benign characteristic limit and grid/time sensitivity; no pressure safety certification."),
     "civil_formed_head_vessel": (192, 6, "PINNeAPPle formed-head axisymmetric Q4", "Native full meridional traction and force/energy balance, independent Lamé midsection and mesh sensitivity; no rating or qualification"),
     "shell_tube_cooler_baffled": (192, 6, "PINNeAPPle sparse conservative shell-tube FV graph", "Independent row/compartment energy and flow/area closure, geometric tube/baffle layout, correlation pressure provenance, mesh/time sensitivity; no resolved CFD or certification."),
     "layered_biot_2d": (192, 6, "PINNeAPPle sparse coupled plane-strain triangular Biot FE", "Independent strain/stress, force/moment, local Darcy and fluid-content recurrence; homogeneous Terzaghi limit and mesh/time sensitivity; no 3D field qualification"),

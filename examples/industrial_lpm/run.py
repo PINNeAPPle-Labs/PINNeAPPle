@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_water_main_transient": ("civil_water_hammer", "attention", "Native conservative elevated single-liquid elastic civil water-main valve transient with pressure histories."),
     "civil_formed_head_vessel": ("formed_head_vessel", "attention", "Actual full axisymmetric solid vessel Q4 shell and formed heads under prescribed static pressure."),
     "shell_tube_cooler_baffled": ("shell_tube_baffled", "attention", "Native two-pass triangular-tube row and alternating baffled shell finite-volume thermal network; correlation hydraulic loss."),
     "layered_biot_2d": ("biot2d", "attention", "Actual triangular 2D plane-strain coupled Biot with localized drainage, heterogeneous layers and lateral flux."),
@@ -772,6 +773,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=refractory.audit_native_ledger(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.refractory_energy_recession",residual<=1e-9,
                     residual,1e-9,"Independently reconstructed reference thermal, material-removal and censoring history, not surrogate PDE verification.").to_dict())
+        if case_name == "civil_water_main_transient":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_water_hammer")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            i,lo,hi=[names.index(k) for k in ("pressure_abs_pa","minimum_pressure_abs_pa","maximum_pressure_abs_pa")]
+            envelope=float(max(0.,np.max(predicted[:,lo]-predicted[:,i]),np.max(predicted[:,i]-predicted[:,hi])))
+            invalid=float(max(0.,cfg.vapor_pa+cfg.pressure_margin_pa-predicted[:,lo].min()))
+            results.extend([
+                SurrogateGateResult("civil_water_main.pressure_envelope_order", envelope<=100.,envelope,100.,
+                    "Raw locked minimum <= final <= maximum absolute pressure.").to_dict(),
+                SurrogateGateResult("civil_water_main.single_liquid_lower_bound",invalid<=0.,invalid,0.,
+                    "Surrogate lower pressure must remain in native single-liquid domain; not a pressure safety certification.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_water_main_ledger",None,
+                    detail="No hash-verified native transient histories.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native water-main evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("characteristic_relative","valve_relative","mass_relative","momentum_relative","global_acoustic_energy_relative")))
+                results.append(SurrogateGateResult("native_reference.civil_water_main_ledger",residual<=1e-8,
+                    residual,1e-8,"Independent native dimensional mass/momentum/perturbation acoustic energy replay; not learned PDE verification.").to_dict())
         if case_name == "shell_tube_cooler_baffled":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"shell_tube_baffled")
@@ -1432,7 +1459,7 @@ def _fit_and_verify(case_name, config, out, problem, manifest, data_audit, *, bl
             locked_fraction=config.locked_fraction, width=config.width, code=config.code,
             n_heads=config.ensemble_heads, attn_layers=config.attention_layers, batch_designs=config.batch_designs,
             device=config.device, lr=config.lr, evidence_designs=4,
-            **({"resume": True, "progress_every_s": 10.0} if case_name == "shell_tube_cooler_baffled" else {}),
+            **({"resume": True, "progress_every_s": 10.0} if case_name in ("shell_tube_cooler_baffled", "civil_water_main_transient") else {}),
         )
         stage = "verify_and_export"
         _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})

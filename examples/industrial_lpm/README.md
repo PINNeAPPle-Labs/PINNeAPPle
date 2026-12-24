@@ -1664,3 +1664,28 @@ models.
 python -m examples.industrial_lpm.formed_head_convergence out/formed-head-study
 python -m examples.industrial_lpm.run --case civil_formed_head_vessel --profile smoke --out out/formed-head-model --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
 ```
+
+### Civil elevated water-main valve transient (preset refinement 003)
+
+`civil_water_main_transient` is a separate actual conservative acoustic FV
+reference for the legacy MOC preset `water_hammer_valve_closure`. The original
+rating and API are unchanged. Linearized Korteweg elastic pipe, constant
+cross-section and Darcy friction on the hydrostatic/piezometric steady state;
+fixed upstream head and finite smooth downstream valve aperture. Archived
+absolute pressure and flow are cross-sectional averages along a true arc-length,
+elevated civil water-main path, not 3D CFD or wall stress. Independent dimensional
+continuity/momentum and acoustic perturbation-energy ledger distinguish physical
+friction, boundary work, numerical Riemann loss and time discretization correction.
+Native histories fail closed outside single-liquid pressure domain; no cavitation,
+air, rupture or pressure-design qualification. Benign low-amplitude frictionless
+characteristic/arrival benchmark is independent of the FV recurrence.
+Geometry-disjoint campaign targets final, minimum and maximum absolute pressure
+and final flow, all from actual numerical histories.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_water_main_transient --profile research --out /path/to/campaign
+```
+
+`examples.industrial_lpm.civil_water_hammer.run_convergence(folder)` stores
+same-input spatial/temporal references and independent characteristic benchmark;
+compare observable sensitivity rather than infer convergence from one grid.

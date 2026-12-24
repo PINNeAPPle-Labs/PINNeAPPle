@@ -76,7 +76,7 @@ def centers(c):
     )
 
 
-def cad_mesh(c, *, beam=False):
+def cad_mesh(c, *, beam=False, order=1):
     c.validate()
     volume = {}
 
@@ -112,7 +112,7 @@ def cad_mesh(c, *, beam=False):
         volume["cad"] = occ.getMass(3, solids[0])
         return solids[0]
 
-    mesh = gmsh_mesh(build, size=c.mesh_size_m, order=1, optimize=False, threads=1)
+    mesh = gmsh_mesh(build, size=c.mesh_size_m, order=order, optimize=False, threads=1)
     return mesh, float(volume["cad"])
 
 

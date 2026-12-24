@@ -53,7 +53,11 @@ def geometry(c):
                         corners[[1,2],a]+=step[a]; corners[[2,3],b]+=step[b]
                         idx=len(verts)
                         verts.extend(corners)
-                        tris.extend([(idx,idx+1,idx+2),(idx,idx+2,idx+3)])
+                        orientation=np.dot(np.cross(corners[1]-corners[0],corners[2]-corners[0]),normal)
+                        if orientation>0:
+                            tris.extend([(idx,idx+1,idx+2),(idx,idx+2,idx+3)])
+                        else:
+                            tris.extend([(idx,idx+2,idx+1),(idx,idx+3,idx+2)])
                         p.append(corners.mean(axis=0)); n.append(normal); groups.append(group)
     return np.array(p),np.array(n),np.array(groups),np.array(verts),np.array(tris)
 
@@ -99,7 +103,6 @@ def audit_native(path,g,o,q,target,*,config=None,manufactured=False):
 
 def predicted_symmetry(c, predicted):
     # Independent mirror constraints for the stationary, centred specimen.
-    _,_,_,_,_=geometry(c)
     f=np.ones((c.nx,c.ny,c.nz),bool)
     if c.specimen:
         f[c.nx//3:c.nx//2,c.ny//4:3*c.ny//4,c.nz//4:3*c.nz//4]=False

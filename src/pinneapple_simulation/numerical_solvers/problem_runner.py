@@ -359,6 +359,18 @@ def _run_reference_solver(
     ny = int(params.get("ny", 64))
     nt = int(params.get("nt", params.get("ntau", 200) if pde_kind == "black_scholes_1d" else 200))
 
+    if solver_name == "rectangular_duct_openfoam":
+        from .rectangular_duct_openfoam import solve_rectangular_duct_openfoam_from_spec
+        try:
+            output = solve_rectangular_duct_openfoam_from_spec(problem_spec, params)
+            ref = _solver_output_to_ref(output, problem_spec)
+            if ref is not None:
+                ref["_diagnostics"] = {k: v for k, v in output.extras.items()
+                                       if k not in {"coords", "reference_field_axis", "reference_field_names"}}
+            return ref
+        except (NotImplementedError, ValueError, RuntimeError, ImportError, OSError):
+            return None
+
     if solver_name in ("fenics", "fenicsx", "dolfinx"):
         # An explicitly selected backend must not inherit numerical options
         # (e.g. FDM iteration counts) from a different default backend.
@@ -389,6 +401,16 @@ def _run_reference_solver(
         except (NotImplementedError, ValueError, RuntimeError, ImportError):
             # An unsupported outlet, missing optional backend or unconverged
             # flow must never supply an approximate unrelated reference.
+            return None
+
+    if solver_name == "calculix":
+        from pinneapple_simulation.external_solvers.calculix.reference import run_box_reference
+        if set(params) - {"n", "threads", "max_dofs"}:
+            return None
+        try:
+            ref, _ = run_box_reference(problem_spec, **params)
+            return ref
+        except (NotImplementedError, ValueError, RuntimeError, ImportError, OSError):
             return None
 
     if solver_name == "fdm":

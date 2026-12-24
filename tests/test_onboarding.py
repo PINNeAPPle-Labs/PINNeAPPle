@@ -7,14 +7,19 @@ actually type (English and Portuguese), ``doctor`` reports rather than guesses, 
 """
 from __future__ import annotations
 
+import importlib.metadata
+import json
 import subprocess
 import sys
+import types
+from pathlib import Path
 
 import numpy as np
 import pytest
 
 import pinneapple as pp
 from pinneapple_core.onboarding import catalog, cli, newproject
+from pinneapple_core.onboarding.doctor import _check_package
 from pinneapple_core.onboarding.doctor import profiles as doctor_profiles
 
 # --------------------------------------------------------------------------- card
@@ -199,6 +204,87 @@ def test_doctor_json_round_trips():
     payload = report.as_dict()
     assert payload["profile"] == "start" and isinstance(payload["checks"], list)
     assert all({"name", "ok", "detail", "fix", "required"} <= set(c) for c in payload["checks"])
+
+
+_PACKAGE_DIR = Path(pp.__file__).resolve().parent
+
+
+def _editable(root: Path) -> str:
+    return json.dumps({"url": root.as_uri(), "dir_info": {"editable": True}})
+
+
+class _Distribution:
+    """Stands in for a distribution installed in ``site``, carrying only ``direct_url.json``."""
+
+    def __init__(self, direct_url: str | None, site: Path = _PACKAGE_DIR.parent):
+        self._direct_url = direct_url
+        self._site = site
+
+    def read_text(self, filename: str) -> str | None:
+        assert filename == "direct_url.json"
+        return self._direct_url
+
+    def locate_file(self, path: str) -> Path:
+        return self._site / path
+
+
+def _package_detail(monkeypatch, dist: _Distribution) -> str:
+    monkeypatch.setattr("importlib.metadata.distribution", lambda name: dist)
+    check = _check_package()
+    assert check.ok, check.detail
+    return check.detail.removeprefix(f"v{pp.__version__}")
+
+
+@pytest.mark.parametrize(("direct_url", "note"), [
+    (_editable(_PACKAGE_DIR.parent), " (editable install)"),
+    ('{"url": "file:///src", "dir_info": {}}', ""),
+    (None, ""),
+])
+def test_doctor_reads_the_install_kind_from_the_distribution(monkeypatch, direct_url, note):
+    assert _package_detail(monkeypatch, _Distribution(direct_url)) == note
+
+
+@pytest.mark.parametrize("direct_url", [
+    "",
+    "{not json",
+    "[]",
+    '{"dir_info": []}',
+    '{"dir_info": {"editable": true}}',
+    _editable(_PACKAGE_DIR.parent).replace("true", '"false"'),
+    _editable(_PACKAGE_DIR.parent).replace("file://", "https://example.com"),
+    _editable(_PACKAGE_DIR.parent).replace("file://", "file://example.com"),
+])
+def test_doctor_does_not_fail_the_import_over_unreadable_metadata(monkeypatch, direct_url):
+    note = _package_detail(monkeypatch, _Distribution(direct_url))
+    assert note == " (install kind unknown: unreadable metadata)"
+
+
+@pytest.mark.parametrize("editable", [True, False])
+def test_doctor_does_not_describe_another_installed_copy(monkeypatch, tmp_path, editable):
+    dist = _Distribution(_editable(tmp_path) if editable else None, site=tmp_path)
+    assert _package_detail(monkeypatch, dist) == " (source tree, not the installed copy)"
+
+
+def test_doctor_does_not_call_a_source_tree_an_install(monkeypatch):
+    def not_installed(name):
+        raise importlib.metadata.PackageNotFoundError(name)
+
+    monkeypatch.setattr("importlib.metadata.distribution", not_installed)
+    check = _check_package()
+    assert check.ok
+    assert check.detail == f"v{pp.__version__} (source tree, not installed: PYTHONPATH=src)"
+
+
+def test_doctor_names_a_directory_that_shadows_the_package(monkeypatch, tmp_path):
+    shadow = types.ModuleType("pinneapple")
+    shadow.__file__ = None
+    shadow.__path__ = [str(tmp_path)]
+    monkeypatch.setitem(sys.modules, "pinneapple", shadow)
+    check = _check_package()
+    assert check.ok is False
+    assert "namespace package" in check.detail
+    assert str(tmp_path) in check.detail
+    assert check.fix
 
 
 def test_doctor_rejects_an_unknown_profile():

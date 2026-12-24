@@ -1,0 +1,1 @@
+- Structural presets now compare prescribed traction to constitutive stress rather than displacement gradients. Axisymmetric normal-stress checks include hoop strain (#3763).

@@ -241,6 +241,7 @@ def channel_flow_3d(
     - Outlet at x=length: legacy Neumann dp/dn = 0 by default (no reference).
       Opt in with outlet="natural_traction" for ν ∂n U − p n = 0 and the
       optional mixed FEM reference, a different pressure/outflow contract.
+      Opt in with outlet="fixed_pressure" for p=0 and ∂n U=0 (OpenFOAM).
     - Four walls (y=0, y=H, z=0, z=W): no-slip.
 
     Parameters
@@ -256,9 +257,11 @@ def channel_flow_3d(
     Umax : float
         Maximum centreline velocity.
     """
-    if outlet not in {"legacy_pressure_gradient", "natural_traction"}:
-        raise ValueError("channel outlet must be legacy_pressure_gradient or natural_traction")
+    if outlet not in {"legacy_pressure_gradient", "natural_traction", "fixed_pressure"}:
+        raise ValueError("channel outlet must be legacy_pressure_gradient, natural_traction or fixed_pressure")
     natural_outlet = outlet == "natural_traction"
+    pressure_outlet = outlet == "fixed_pressure"
+    outlet_contract = outlet
     coords: CoordNames = ("x", "y", "z")
     fields = ("u", "v", "w", "p")
 
@@ -309,6 +312,16 @@ def channel_flow_3d(
             traction_map={"tx": "u", "ty": "v", "tz": "w"}, weight=5.0,
         )
 
+    outlet_conditions = (outlet,)
+    if pressure_outlet:
+        outlet_conditions = (
+            DirichletBC(name="outlet_pressure", fields=("p",), selector_type="tag",
+                        selector={"tag": "outlet"}, weight=5.0,
+                        value_fn=lambda X, ctx: np.zeros((X.shape[0], 1), dtype=np.float32)),
+            NeumannBC(name="outlet_velocity_gradient", fields=("u", "v", "w"),
+                      selector_type="tag", selector={"tag": "outlet"}, weight=5.0,
+                      value_fn=lambda X, ctx: np.zeros((X.shape[0], 3), dtype=np.float32)),
+        )
     walls = DirichletBC(
         name="walls",
         fields=("u", "v", "w"),
@@ -324,13 +337,15 @@ def channel_flow_3d(
         coords=coords,
         fields=fields,
         pde=pde,
-        conditions=(inlet, outlet, walls),
+        conditions=(inlet, *outlet_conditions, walls),
         sample_defaults={"n_col": 300_000, "n_bc": 80_000},
         field_ranges={"u": (-2, 2), "v": (-1, 1), "w": (-1, 1), "p": (-5, 5)},
         references=("3D rectangular duct Poiseuille flow.",),
         domain_bounds={"x": (0.0, length), "y": (0.0, height), "z": (0.0, width)},
         solver_spec=({"name": "rectangular_duct_fem", "method": "natural_traction",
-                      "params": {"nx": 8, "ny": 4, "nz": 4}} if natural_outlet else {
+                      "params": {"nx": 8, "ny": 4, "nz": 4}} if natural_outlet else
+                     {"name": "rectangular_duct_openfoam", "method": "fixed_pressure",
+                      "params": {"nx": 24, "ny": 12, "nz": 12}} if pressure_outlet else {
             "name": "fdm",
             "method": "channel_flow_3d",
             "params": {
@@ -342,7 +357,7 @@ def channel_flow_3d(
         }),
         meta={
             "description": "3D developing rectangular channel flow",
-            "outlet_contract": "natural_traction" if natural_outlet else "legacy_pressure_gradient",
+            "outlet_contract": outlet_contract,
             "digital_twin_fields": ["u", "v", "w", "p"],
             "Re": Re,
             "Umax": Umax,

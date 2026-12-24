@@ -72,8 +72,8 @@ def axisymmetric_linear_elasticity_2d_default(
     Boundary conditions (all optional, controlled by parameters):
       - u_z = 0 at z = z_min  (fixed base)
       - u_r = 0 at r = r_min  (axis of symmetry OR rigid bore)
-      - σ_rr = p_inner at r = r_min (internal pressure)
-      - σ_rr = p_outer at r = r_max (external pressure)
+      - σ_rr = -p_inner at r = r_min (internal pressure)
+      - σ_rr = -p_outer at r = r_max (external pressure)
       - σ_zz = traction_z_top at z = z_max (axial traction)
 
     Analytical solution available for thick-walled cylinder:
@@ -143,10 +143,11 @@ def axisymmetric_linear_elasticity_2d_default(
         _pi = float(p_inner)
         conditions.append(NeumannBC(
             name="inner_pressure",
-            fields=("u_r",),
+            fields=("p_normal",),
+            normal_stress_field="p_normal",
             selector_type="callable",
             selector=lambda X, ctx, _rmin=float(r_min): np.abs(X[:, 0] - _rmin) < 1e-6,
-            value_fn=lambda X, ctx, _p=_pi: np.full((X.shape[0], 1), -_p, dtype=np.float32),
+            value_fn=lambda X, ctx, _p=_pi: np.full((X.shape[0], 1), _p, dtype=np.float32),
             weight=10.0,
         ))
 
@@ -155,7 +156,8 @@ def axisymmetric_linear_elasticity_2d_default(
         _tz = float(traction_z_top)
         conditions.append(NeumannBC(
             name="axial_traction_top",
-            fields=("u_z",),
+            fields=("tz",),
+            traction_map={"tz": "u_z"},
             selector_type="callable",
             selector=lambda X, ctx, _zmax=float(z_max): np.abs(X[:, 1] - _zmax) < 1e-6,
             value_fn=lambda X, ctx, _t=_tz: np.full((X.shape[0], 1), _t, dtype=np.float32),
@@ -248,19 +250,21 @@ def thick_walled_cylinder_lame_default(
     conditions = [
         NeumannBC(
             name="inner_pressure",
-            fields=("u_r",),
+            fields=("p_normal",),
+            normal_stress_field="p_normal",
             selector_type="callable",
             selector=lambda X, ctx, _r=_a: np.abs(X[:, 0] - _r) < 1e-6,
-            value_fn=lambda X, ctx, _p=_pa: np.full((X.shape[0], 1), -_p, dtype=np.float32),
+            value_fn=lambda X, ctx, _p=_pa: np.full((X.shape[0], 1), _p, dtype=np.float32),
             weight=10.0,
         ),
         # External pressure as Neumann BC: σ_rr(r=b) = −p_b  (same sign as at r=a; see lame_analytical)
         NeumannBC(
             name="outer_surface",
-            fields=("u_r",),
+            fields=("p_normal",),
+            normal_stress_field="p_normal",
             selector_type="callable",
             selector=lambda X, ctx, _r=_b: np.abs(X[:, 0] - _r) < 1e-6,
-            value_fn=lambda X, ctx, _p=_pb: np.full((X.shape[0], 1), -_p, dtype=np.float32),
+            value_fn=lambda X, ctx, _p=_pb: np.full((X.shape[0], 1), _p, dtype=np.float32),
             weight=10.0,
         ),
         DirichletBC(
@@ -390,7 +394,8 @@ def threaded_coupling_tc50_box_default(
         ),
         NeumannBC(
             name="traction_shoulder",
-            fields=("u_z",),
+            fields=("tz",),
+            traction_map={"tz": "u_z"},
             selector_type="callable",
             selector=lambda X, ctx, _z=z_max: np.abs(X[:, 1] - _z) < 1e-6,
             value_fn=lambda X, ctx, _t=float(traction_top): np.full(
@@ -551,7 +556,8 @@ def threaded_coupling_tc50_rotating_default(
         # Axial traction at top shoulder: σ_zz = F/A
         NeumannBC(
             name="axial_traction_top",
-            fields=("u_z",),
+            fields=("tz",),
+            traction_map={"tz": "u_z"},
             selector_type="callable",
             selector=lambda X, ctx, _z=z_max: np.abs(X[:, 1] - _z) < 1e-6,
             value_fn=lambda X, ctx, _s=_sa: np.full((X.shape[0], 1), _s, dtype=np.float32),
@@ -560,10 +566,11 @@ def threaded_coupling_tc50_rotating_default(
         # Internal bore pressure: σ_rr = −p at r = r_bore
         NeumannBC(
             name="bore_pressure",
-            fields=("u_r",),
+            fields=("p_normal",),
+            normal_stress_field="p_normal",
             selector_type="callable",
             selector=lambda X, ctx, _r=r_bore: np.abs(X[:, 0] - _r) < 1e-6,
-            value_fn=lambda X, ctx, _p2=_p: np.full((X.shape[0], 1), -_p2, dtype=np.float32),
+            value_fn=lambda X, ctx, _p2=_p: np.full((X.shape[0], 1), _p2, dtype=np.float32),
             weight=10.0,
         ),
         # Prescribed twist at top: u_θ(r, z=L) = θ_max · r
@@ -644,7 +651,8 @@ def threaded_coupling_tc50_pin_default(
         ),
         NeumannBC(
             name="traction_top",
-            fields=("u_z",),
+            fields=("tz",),
+            traction_map={"tz": "u_z"},
             selector_type="callable",
             selector=lambda X, ctx, _z=z_max: np.abs(X[:, 1] - _z) < 1e-6,
             value_fn=lambda X, ctx, _t=float(traction_top): np.full(

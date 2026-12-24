@@ -81,7 +81,8 @@ _ELASTICITY_KINDS = ("linear_elasticity", "linear_elasticity_plane_strain", "lin
 # interior residual's own stress, exactly the failure mode these helpers
 # exist to avoid.
 _THERMOELASTIC_KINDS = ("thermoelasticity_2d",)
-_STRESS_CAPABLE_KINDS = _ELASTICITY_KINDS + _THERMOELASTIC_KINDS
+_AXISYMMETRIC_ELASTICITY_KINDS = ("axisymmetric_linear_elasticity", "axisymmetric_linear_elasticity_torsion")
+_STRESS_CAPABLE_KINDS = _ELASTICITY_KINDS + _THERMOELASTIC_KINDS + _AXISYMMETRIC_ELASTICITY_KINDS
 
 
 def _elasticity_displacement_fields(pde_kind: str, spatial_dim: int) -> list[str]:
@@ -93,6 +94,10 @@ def _elasticity_displacement_fields(pde_kind: str, spatial_dim: int) -> list[str
         raise ValueError(
             f"traction_map/normal_stress_field is only supported for pde_kinds {_STRESS_CAPABLE_KINDS}, got {pde_kind!r}"
         )
+    if pde_kind in _AXISYMMETRIC_ELASTICITY_KINDS:
+        if spatial_dim != 2:
+            raise ValueError("Axisymmetric traction requires r,z coordinates")
+        return ["u_r", "u_z"]
     if pde_kind in _THERMOELASTIC_KINDS:
         if spatial_dim != 2:
             raise ValueError(f"{pde_kind} traction/pressure BCs expect 2 spatial dims.")
@@ -107,7 +112,7 @@ def _axis_of_displacement_field(fname: str) -> str:
     interior elasticity residual branch already assumes)."""
     if not fname.startswith("u") or len(fname) < 2:
         raise ValueError(f"Expected a displacement field named 'u<axis>' (e.g. 'ux'), got {fname!r}")
-    return fname[1:]
+    return fname[1:].removeprefix("_")
 
 
 def _elasticity_stress_tensor(
@@ -136,6 +141,26 @@ def _elasticity_stress_tensor(
     mu = float(p.get("mu", 1.0))
     if pde_kind in ("linear_elasticity_plane_stress",) + _THERMOELASTIC_KINDS:
         lam = 2.0 * lam * mu / (lam + 2.0 * mu)
+
+    if pde_kind in _AXISYMMETRIC_ELASTICITY_KINDS:
+        # Meridional r,z components; the hoop strain contributes to the trace.
+        # The torsional displacement is decoupled from these stresses.
+        if set(spatial_coord_names) != {"r", "z"}:
+            raise ValueError("Axisymmetric traction requires r,z coordinates")
+        ri, zi = coords.index("r"), coords.index("z")
+        r = Xr[:, ri:ri + 1]
+        if torch.any(r <= 0):
+            raise ValueError("Axisymmetric traction requires r > 0")
+        ur, uz = disp_vals["u_r"], disp_vals["u_z"]
+        gur, guz = grad(ur, Xr), grad(uz, Xr)
+        err, ezz = gur[:, ri:ri + 1], guz[:, zi:zi + 1]
+        tr = err + ezz + ur / r
+        srr = lam * tr + 2.0 * mu * err
+        szz = lam * tr + 2.0 * mu * ezz
+        srz = mu * (gur[:, zi:zi + 1] + guz[:, ri:ri + 1])
+        components = {("r", "r"): srr, ("z", "z"): szz, ("r", "z"): srz, ("z", "r"): srz}
+        return torch.stack([torch.cat([components[(i, j)] for j in spatial_coord_names], dim=1)
+                            for i in spatial_coord_names], dim=1)
 
     U = torch.cat([disp_vals[f] for f in disp_fields], dim=1)
     JU = jacobian(U, Xr)

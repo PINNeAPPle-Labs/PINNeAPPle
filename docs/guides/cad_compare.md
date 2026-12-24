@@ -195,3 +195,51 @@ VeriPhysics requires a sub-millikelvin fixed-point residual and relative energy
 imbalance below 0.001 within 20 exchanges, plus bounded outlet temperature,
 positive transfer and hydraulic checks. These are numerical consistency checks.
 Neither experiment establishes mesh independence or industrial validation.
+
+## Rebuild a local multi-assembly project
+
+Install the checkout with Python 3.12 and run from any working directory.
+
+```bash
+python -m pip install -e '.[cad-project]'
+pinneapple cad project sample.ppcad --out runs --jobs 3
+```
+
+Or call the library directly.
+
+```python
+from pinneapple_design.cad_project import build_project
+result = build_project("sample.ppcad", out="runs", jobs=3)
+print(result["archive"], result["viewer"], result["identical"])
+```
+
+Use the cad extra and --no-usdz (usdz=False in Python) on systems without
+OpenUSD wheels. Rebuilds use CadQuery without a remote provider or Blender.
+The command creates a unique folder with group diagnostics, the export directory
+and the ZIP. The exported input is private and included in the ZIP. Only share
+it with people authorized to receive the design and source specifications.
+
+A .ppcad v1 file is a ZIP with project.json and a trusted viewer.html template.
+Optional reference.png and reference.md are copied, not recalculated.
+No scripts from the input run during generation. Opening the viewer runs its
+embedded JavaScript, so use only trusted projects. The viewer must contain a
+single __DATA__ placeholder, replaced with the base64 gzip of the tessellated
+parts and scene placements. For an example manifest see tests/test_cad_project.py.
+
+- name, part keys and scene keys use ASCII identifiers.
+- parts maps keys to a numeric scale and a spec accepted by cad generate.
+- scenes maps names to lists of [part key, x, y, z] instances in mm.
+- step maps each assembly selected for solid export to [solid count, X, Y, Z].
+  Dimensions are the full axis-aligned spans in mm rounded to two decimals.
+- color maps component labels without trailing digits to six-digit RGB hex.
+  Optional glass lists translucent labels. mtime is the gzip timestamp in seconds.
+- Optional sha256 is the expected final HTML checksum. A mismatch returns CLI
+  status 1 and leaves outputs available. Remove or update the baseline after an
+  intentional design change. Native CAD and compression library versions can
+  change the bytes across platforms.
+
+Every group is rebuilt. STEP assemblies must pass reimport, counts, dimensions
+and overlap tests. Bounding boxes are screened at 1e-5 mm and the intersection
+volume threshold is 1e-4 cubic mm. Scene-only layouts skip global collisions.
+GLB and USDZ are exported in metres. report.json distinguishes viewer byte
+identity from CAD checks. Archive, USD and STEP metadata can vary across runs.

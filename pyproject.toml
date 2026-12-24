@@ -211,6 +211,12 @@ geom_simplify = [
 ]
 
 # CAD support
+cad-project = [
+  "cadquery==2.7.0",
+  "cadquery-ocp==7.8.1.1.post1",
+  "usd-core>=25.5",
+]
+
 cad-compare = [
   "meshio>=5.3",
   "scipy>=1.10",

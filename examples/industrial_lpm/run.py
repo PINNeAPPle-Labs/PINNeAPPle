@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "layered_biot_2d": ("biot2d", "attention", "Actual triangular 2D plane-strain coupled Biot with localized drainage, heterogeneous layers and lateral flux."),
     "layered_compositional_2d": ("compositional2d", "attention", "Native 2D heterogeneous pressure-volume coupled binary component and sensible thermal finite volumes."),
     "civil_virtual_pulse_echo_3d": ("acoustic3d", "attention", "Actual 3D scalar heterogeneous pressure wave, finite virtual aperture, sponge and sound mismatch controls."),
     "metal_hatch_additive": ("hatch_additive", "attention", "Native graded 3-D hatch segment layer activation, dynamic exposed faces and enthalpy."),
@@ -844,6 +845,40 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.extend([
                     SurrogateGateResult("native_reference.additive_energy_closure",heat<=1e-10,heat,1e-10,"Native enthalpy inventory, source, loss and added material.").to_dict(),
                     SurrogateGateResult("native_reference.additive_step_closure",step<=1e-9,step,1e-9,"Independent native per-step energy event and path check.").to_dict()])
+        if case_name == "layered_biot_2d":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"biot2d")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ip,ux,uz,ex,ez,es,eff,fluid,peak=[names.index(v) for v in ("pressure_pa","horizontal_displacement_m","vertical_displacement_m","horizontal_strain","vertical_strain","engineering_shear_strain","effective_compression_increment_pa","fluid_content_increment","peak_compaction_m")]
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            _,_,S,alpha,D=mod.material(cfg,query[:,[0,2]])
+            def checks(v):
+                strain=v[:,[ex,ez,es]]
+                stress=np.einsum("eij,ej->ei",D,strain)
+                s=float(np.max(abs(v[:,eff]+stress[:,1]))/max(cfg.depletion_pa,1.))
+                content=float(np.max(abs(v[:,fluid]-(S*(v[:,ip]-cfg.initial_pressure_pa)+alpha*(v[:,ex]+v[:,ez]))))/.001)
+                comp=float(max(np.max(np.maximum(0.,-v[:,peak])),np.max(np.maximum(0.,-v[:,uz]-v[:,peak])))/.01)
+                return s,content,comp
+            stress,content,comp=np.maximum(checks(predicted),checks(target)).tolist()
+            results.extend([
+                SurrogateGateResult("biot2d.effective_stress_constitutive",stress<=.02,stress,.02,"Raw plane strain effective vertical stress vs local elastic tensor.").to_dict(),
+                SurrogateGateResult("biot2d.fluid_content_constitutive",content<=.02,content,.02,"Raw local Biot pressure and volumetric strain law, not PDE conservation.").to_dict(),
+                SurrogateGateResult("biot2d.compaction_bounds",comp<=.02,comp,.02,"Raw peak historical downward displacement >= final downward and >=0.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.biot2d_force_and_fluid",None,detail="No hash-verified native finite-element history").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native 2D Biot evidence hash mismatch")
+                constitutive,force,moment,flux,mass=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.biot2d_constitutive",constitutive<=1e-9,constitutive,1e-9,"Independent barycentric strain, pore pressure, effective and total stress and Darcy.").to_dict(),
+                    SurrogateGateResult("native_reference.biot2d_force",force<=1e-8,force,1e-8,"Independent elemental weak force and support/traction reactions.").to_dict(),
+                    SurrogateGateResult("native_reference.biot2d_moment",moment<=1e-8,moment,1e-8,"Independent reference-coordinate moment balance.").to_dict(),
+                    SurrogateGateResult("native_reference.biot2d_fluid_flux",flux<=1e-8,flux,1e-8,"Independent consistent storage/dilatation/Darcy nodal residual and boundary reaction.").to_dict(),
+                    SurrogateGateResult("native_reference.biot2d_mass",mass<=1e-8,mass,1e-8,"Independent coupled fluid-content inventory and boundary volume.").to_dict()])
         if case_name == "layered_biot_consolidation":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"biot_consolidation")

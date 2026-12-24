@@ -23,6 +23,7 @@ CASES = {
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
     "civil_finite_eddy_coupon": ("finite_eddy_coupon", "attention", "Axisymmetric finite civil round coupon with annular current source and paired intact/air reference; actual complex harmonic field."),
     "civil_resolved_pcb_junction": ("resolved_pcb_package", "attention", "Explicit package dice, attach, solder and four-layer PCB conduction, interface resistance and prescribed ambient films."),
+    "civil_spm_servo_magnetic": ("servo_magnetic_refined", "attention", "Native refined nonlinear magnetostatic civil industrial servo cross-section."),
     "steel_footbridge_frame": ("footbridge_frame", "attention", "Native 3D elastic twin-girder civil footbridge frame and modes."),
     "plate_fin_heatsink_conjugate": ("plate_fin_conjugate", "attention", "Native 3D conjugate plate-fin thermal field and rectangular duct flow."),
     "civil_water_distribution_eps": ("water_district_eps", "attention", "Native civil pressure-driven looped water district with dual supply and tank storage."),
@@ -904,6 +905,38 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_spm_servo_magnetic":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"servo_magnetic_refined")
+            a,b,c,d,e=[names.index(k) for k in ("flux_x_t","flux_y_t","flux_magnitude_t","torque_nm","active_copper_loss_w")]
+            identity=float(np.max(abs(np.hypot(predicted[:,a],predicted[:,b])-predicted[:,c])))
+            copper=float(max(0.,-predicted[:,e].min()))
+            scalar_t=float(np.ptp(predicted[:,d]))
+            scalar_p=float(np.ptp(predicted[:,e]))
+            results.extend([
+                SurrogateGateResult("civil_servo.flux_vector_identity",identity<=0.02,identity,0.02,
+                    "Flux magnitude must agree with computed vector norm within 0.02 T.").to_dict(),
+                SurrogateGateResult("civil_servo.copper_loss_nonnegative",copper<=0.,copper,0.,
+                    "Active-stack DC copper loss is nonnegative.").to_dict(),
+                SurrogateGateResult("civil_servo.scalar_torque",scalar_t<=0.01,scalar_t,0.01,
+                    "Torque is a global scalar and must be spatially constant (N m).").to_dict(),
+                SurrogateGateResult("civil_servo.scalar_copper_loss",scalar_p<=0.01,scalar_p,0.01,
+                    "Copper loss is a global scalar and must be spatially constant (W).").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_servo_ledger",None,
+                    detail="Missing hash-verified native magnetic potential/flux/current evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native servo evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag["weak_relative"]/1e-7,diag["energy_relative"]/1e-7,diag["normal_flux_jump_relative"]/1e-7,
+                    diag["slot_current_error_a_turn"]/1e-7,diag["copper_loss_relative"]/1e-9))
+                results.append(SurrogateGateResult("native_reference.civil_servo_ledger",residual<=1.,residual,1.,
+                    "Independent native nonlinear weak/energy/divergence and slot current copper ledger; not learned electromagnetic verification.").to_dict())
         if case_name == "steel_footbridge_frame":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"footbridge_frame")

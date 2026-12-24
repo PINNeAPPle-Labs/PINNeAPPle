@@ -1898,3 +1898,12 @@ python -m examples.industrial_lpm.run --case civil_finite_eddy_coupon --profile 
 `examples.industrial_lpm.finite_eddy_coupon_convergence.study(folder)`
 preserves all native field/mesh/paired-reference data and actual
 revolved visual evidence.
+
+### Civil surface-PM servo nonlinear magnetostatic reference (preset refinement)
+
+Optional `civil_spm_servo_magnetic` retains the original nonlinear SPMMotor rating/API. Actual four-pole, 24-slot rotor/stator/shaft/airgap with aligned angular pole and slot interfaces, native moving-band nonlinear P1 magnetostatic FEM, radial ring subdivision preserving the one moving band, illustrative prescribed magnet and copper temperatures (Br and copper resistivity only). Active-stack instantaneous DC copper loss, balanced winding, actual no-load phase reference and loaded state; independently replay magnetic weak stationarity, nonlinear energy, curl/normal-flux continuity and slot currents, separate Maxwell annuli and fixed-current derivative coenergy, analytic Ampere-law round-wire limit. No end turns, speed-dependent losses, motor thermal solution, demagnetization, drive or mechanics, rated motor or field qualification. Complete native mesh/fields stored, deterministic <=150 triangles per eight material categories for LPM (sample-weighted metrics), global torque and copper loss scalars. Geometry context <=512 material interface points.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_spm_servo_magnetic --out outputs/civil-servo --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.servo_magnetic_refined import run_convergence; run_convergence('outputs/servo-study')"
+```

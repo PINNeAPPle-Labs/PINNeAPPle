@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_virtual_pulse_echo": ("pulse_echo", "attention", "Actual 2D heterogeneous scalar wave pulse-echo sensor features; rigid walls."),
     "machining_tool_wear": ("machining_wear", "attention", "Cyclic FV insert and lumped holder, illustrative contact wear and separate causal observations."),
     "metal_layerwise_additive": ("layerwise_additive", "attention", "Native 3D layer-activated coupon enthalpy FV; moving Gaussian source."),
     "multipass_welding_section": ("multipass_welding", "attention", "Native 3-D moving thermal source and reduced axial section plasticity."),
@@ -606,6 +607,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.extend([
                     SurrogateGateResult("native_reference.additive_energy_closure",heat<=1e-10,heat,1e-10,"Native enthalpy inventory, source, loss and added material.").to_dict(),
                     SurrogateGateResult("native_reference.additive_step_closure",step<=1e-9,step,1e-9,"Independent native per-step energy event and path check.").to_dict()])
+        if case_name == "civil_virtual_pulse_echo":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"pulse_echo")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            peak,time_idx,rms=[names.index(v) for v in ("echo_peak_pa","echo_peak_time_s","echo_rms_pa")]
+            def echo_bounds(v):
+                return float(max(np.max(np.maximum(0.,-v[:,peak]))/cfg.source_amplitude_pa,
+                    np.max(np.maximum(0.,-v[:,rms]))/cfg.source_amplitude_pa,
+                    np.max(np.maximum(0.,v[:,rms]-v[:,peak]))/cfg.source_amplitude_pa,
+                    np.max(np.maximum(0.,cfg.blank_until_s-v[:,time_idx]))/cfg.duration_s,
+                    np.max(np.maximum(0.,v[:,time_idx]-cfg.duration_s))/cfg.duration_s))
+            violation=max(echo_bounds(predicted),echo_bounds(target))
+            results.append(SurrogateGateResult("pulse_echo.sensor_feature_domain",violation<=.01,violation,.01,
+                "Raw locked nonnegative differential peak/RMS, RMS not above peak, and measured peak time in acquisition window.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.acoustic_work_energy",None,
+                    detail="No hash-verified native acoustic traces/energy histories").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Native acoustic evidence hash mismatch")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                work,energy=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.acoustic_source_work",work<=1e-9,work,1e-9,"Independent source-work integration from measured aperture pressure and driving pulse.").to_dict(),
+                    SurrogateGateResult("native_reference.acoustic_discrete_energy",energy<=1e-9,energy,1e-9,"Native-only discrete acoustic energy identity and central-shot field replay.").to_dict()])
         if case_name == "sheet_punch_springback":
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")

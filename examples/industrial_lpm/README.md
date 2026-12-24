@@ -929,3 +929,10 @@ heat, peak surface 725.66 K, 54.56 micrometers equivalent wear, model
 threshold of 50 micrometers reached around 243.40 s; normalized heat
 balance below 8.5e-14. No measurement, industrial safety or operating
 recommendations are inferred.
+
+## Civil virtual pulse-echo inspection (experimental)
+
+`civil_virtual_pulse_echo` runs actual 2-D staggered pressure/particle-velocity FDTD with heterogeneous density/bulk modulus and rigid reflecting boundaries. Nine independently solved monostatic emit/receive apertures and matched homogeneous numerical reference traces form defect-associated differences, including multipath. The LPM target is physically located **sensor features** (differential peak magnitude, time of peak in the declared post-source window, and RMS), not pressure at every location, directly measured defect depth or a detection probability. The energy identity uses the time-staggered mixed kinetic term and source work reconstructed from raw aperture pressures; a centre shot field replay checks saved pressure snapshots. Independent homogeneous and planar-interface timing tests check limited travel-time behavior. This is a fluid-equivalent scalar longitudinal model, not real elastic ultrasound, true cracks/voids, shear modes, transducer calibration, attenuation, field reliability or industrial qualification. No claim of certified detectability or 3-D accuracy. Native API: `pinneapple_simulation.numerical_solvers.pulse_echo.PulseEchoConfig` and `solve_shot`.
+
+    python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo --profile research --plan
+    python -m examples.industrial_lpm.run --case civil_virtual_pulse_echo --profile smoke --out results/pulse_echo

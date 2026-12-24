@@ -2020,3 +2020,34 @@ Geometry-heldout split, native versus baseline and surrogate gates do not
 imply experimental validation or deployment authorization. Surrogate clamp,
 magnitude, nonnegative stress and raw stiffness/force residual are separately
 screened, without any corrective projection.
+
+### Civil stationary porous ventilation screen bank
+
+`civil_porous_screen_bank` is a separate laboratory example of a fully
+porous rectangular stationary specimen with two staggered lower-permeability
+screen segments, using constant-property isothermal Darcy flow. It is **not**
+a compressor blade-row, cascade, free-flow CFD or rotating machine simulation,
+and does not validate the legacy compressible PDE preset. There is neither
+compression nor machinery performance, optimization or flight capability.
+
+Native two-dimensional cell-centred pressure and harmonic face conductance
+produce signed volumetric flow through an explicit fixed physical depth.
+The exterior side boundaries are sealed, inlet and outlet have prescribed
+gauge pressures. The two material rectangles are resolved exactly at every
+grid; extruded geometry context does not imply a 3D velocity solution.
+Pressure-work equals summed face hydraulic dissipation; this is a mechanical
+balance, not a temperature or compressible total-energy equation. The
+sqrt(K)-based pore Reynolds proxy is an explicit limitation rather than
+measured pore dimensions. The independent uniform and full-width layered
+series-pressure limits are exact for the Darcy model. Local and global
+continuity, pressure limits, face conductance and work have independent replay.
+Locked learned pressure predictions are used without clipping to reconstruct
+face flux, closure, pressure work and consistency of predicted cell velocities.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_porous_screen_bank --profile smoke --out outputs/porous-screen --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.civil_porous_screen_bank import run_convergence; run_convergence('outputs/porous-screen-study')"
+```
+
+Numerical evidence only, no empirical permeability, installed ventilation
+specification, compressor efficiency or field-performance claim.

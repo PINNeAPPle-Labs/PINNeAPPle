@@ -1,0 +1,1 @@
+- Add the opt-in typed native DOLFINx workflow for configurable 2-D/3-D steady and transient scalar diffusion/heat, isotropic static elasticity, native tagged meshes, mixed boundary conditions, PETSc options, DOF topology, optional cell-point flux/stress and UPD export. Unsupported inputs or missing/nonconvergent solvers never return fabricated fields.

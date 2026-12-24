@@ -397,7 +397,7 @@ def load_scene(out, label=None):
             "production_approved":False,"failed_checks":sum(r["status"]=="failed" for r in report["checks"]),
             "source_sha256":{"locked_prediction":_hash(p),"dataset":_hash(dataset),"veriphysics":_hash(report_path)},
             "default_field":names.index(PRIMARY.get(family["name"])) if PRIMARY.get(family["name"]) in names else 0,
-            "note":("Original 2-D coordinates embedded at z=0; not 3-D physics. " if planar else "Undeformed native 3-D query coordinates in metres. ")+"Native and prediction share one scale; signed error = prediction − native. Point values only; no interpolation, smoothing, or deformation. Native labels are numerical, not plant measurements."}
+            "note":("TIME HISTORY ONLY: x encodes time as barrel length × t/duration, not an axial spatial field. Receiver geometry is context only. " if family["name"] == "civil_stationary_air_utility" else ("Original 2-D coordinates embedded at z=0; not 3-D physics. " if planar else "Undeformed native 3-D query coordinates in metres. "))+"Native and prediction share one scale; signed error = prediction − native. Point values only; no interpolation, smoothing, or deformation. Native labels are numerical, not plant measurements."}
 
 
 def _palette(name):
@@ -443,7 +443,7 @@ def render_png(scene, path, field_index):
         ax.scatter(q[order,0],q[order,1],s=size,c=np.asarray(f[key])[order],cmap=cmap,norm=Normalize(*scale),edgecolors="#1c2534",linewidths=.32,alpha=.96)
         cax=fig.add_axes([.07+j*.325,.14,.23,.023]); cb=fig.colorbar(ScalarMappable(norm=Normalize(*scale),cmap=cmap),cax=cax,orientation="horizontal")
         cb.ax.tick_params(colors="#aebfd0",labelsize=9,length=3); cb.outline.set_edgecolor("#617287")
-    fig.text(.04,.068,"Exact query point clouds  ·  "+scene["mesh_context"]["representation"]+"  ·  signed error = prediction − native",color="#aebfd0",size=10)
+    fig.text(.04,.068,("TIME ENCODED: x = barrel length × t / duration (not spatial data). Geometry is context only." if scene["case"] == "civil_stationary_air_utility" else "Exact query point clouds  ·  "+scene["mesh_context"]["representation"]+"  ·  signed error = prediction − native"),color="#aebfd0",size=10)
     fig.text(.04,.025,"Scope: numerical reference only; no interpolation or deformed geometry. Never a production approval.",color="#8295aa",size=9)
     fig.savefig(path,facecolor=fig.get_facecolor())
 

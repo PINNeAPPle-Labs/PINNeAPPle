@@ -1160,9 +1160,106 @@ print(result["gates"], pp.lpm.card("runs/custom")["trust"])
 ```
 
 `simulate(spec)` receives the requested geometry, operating conditions, and geometry group ID;
-return the same spec and the resulting arrays. No solver is inferred or executed automatically.
+return the same spec and the resulting arrays. A raw callback owns its solver execution; alternatively use
+the native adapter below to automate the geometry/mesh/solver/extraction stages.
 DoMINO and GeoTransolver require `query=points` in this integration (same order and shape);
 MLP, attention and SMART accept the independent query points above.
+
+### Generate CFD/thermal fields automatically with the solver adapter
+
+Issue #3648 starts with an external OpenFOAM adapter. Discover the two initial templates via
+`pp.lpm.solver_templates()` and neural GPU availability via `pp.lpm.devices()`.
+The high-level API does not infer physics from parameter names. Specify the physical contract,
+then choose a matching template (or a custom `CaseDefinition` factory).
+
+```python
+import pinneapple as pp
+
+problem = pp.lpm.problem(
+    "thermal_slab", dim=2, fields={"T": "K"},
+    geometry_params={"width_m": (0.6, 1.2), "height_m": (0.3, 0.6)},
+    operating_params={"cold_temperature_k": (290., 310.),
+                      "hot_temperature_k": (360., 400.)},
+    field_scale=(400.,), characteristic_length_m=1.,
+    reference={"name": "OpenFOAM laplacianFoam", "implements": "solver",
+               "provenance": "local steady conduction simulations", "licence": "user-generated"},
+)
+simulate = pp.lpm.solver_adapter(
+    "openfoam", problem=problem, template="thermal_slab",
+    material="steel", mesh_size_m=0.05, query="volume",
+    work_dir="runs/slab-cases", device="cpu",
+    foam_bashrc="/path/to/OpenFOAM/etc/bashrc",  # or omit to use FOAM_INST/discovery
+)
+print(simulate.preflight())
+pp.lpm.generate_dataset(problem, "runs/slab-data", simulate=simulate,
+                        n_geometries=32, conditions_per_geometry=3, cache_local=False)
+pp.lpm.fit(dataset="runs/slab-data", architecture="smart",
+           out_dir="runs/slab-model", epochs=100, device="auto")
+```
+
+The adapter writes an isolated case for each sampled design, calls `checkMesh`, then the solver.
+It screens residuals: the final linear residual for direct steady conduction and the final outer
+iteration's initial residuals for steady flow (including turbulence equations when specified).
+It requires a nonzero final written time matching the screened iteration. Volume queries use
+OpenFOAM's `postProcess -func writeCellCentres -latestTime` (the solver's cell centres, not
+vertex-average approximations). Surface points are non-empty boundary face centres and outward
+normals, with front/back empty patches excluded in 2-D. The targets follow the declared field
+order and use physical units. Surface queries read boundary values, rejecting absent/unsupported
+values instead of guessing them; `query="surface"` is required for the current PhysicsNeMo
+DoMINO/GeoTransolver integrations. Flow channels are `Ux`, `Uy`, `Uz` in m/s and `p` in m²/s²
+(kinematic pressure, **not Pa**). The `channel_flow` template uses velocity at x_min, pressure
+at x_max and no-slip walls; select `material="water"` and suitable mesh and flow conditions.
+The 3-D templates require `depth_m` in addition to width and height.
+
+For other shapes or boundary conditions, supply `build_case(spec)` returning a
+`pinneapple_neural.lpm_case.case.CaseDefinition`, rather than the template. The factory is only
+responsible for physical inputs (geometry, materials, named surfaces, BCs and mesh policy).
+The same adapter handles the mesh, solver and extraction, with `solver="laplacianFoam"` or
+`solver="simpleFoam"`. Reuse `lpm_case.cad.case_from_geometry`, structured mesh or Gmsh
+meshing, and imported CAD support; see [case pipeline](lpm_case_pipeline.md).
+Other solvers and transient/multiregion cases remain outside this first bridge.
+
+#### GPU simulation and training are independent
+
+Use an installed OpenCFD OpenFOAM **v2606 or later compiled for GPU** (v2612 incorporates the
+offloading work into its main release). Follow the vendor build instructions for the target
+hardware and architecture. The GPU path selects the recommended GAMG/twoStageGaussSeidel
+linear solvers rather than serial DIC/GaussSeidel. It is not a command-line GPU switch.
+Sources: [v2606 infrastructure](https://www.openfoam.com/news/main-news/openfoam-v2606/infrastructure),
+[v2612 infrastructure](https://www.openfoam.com/news/main-news/openfoam-v2612/infrastructure).
+
+```python
+simulate = pp.lpm.solver_adapter(
+    "openfoam", problem=problem, template="thermal_slab",
+    material="steel", mesh_size_m=0.05, query="volume",
+    work_dir="runs/slab-gpu-cases",
+    device="gpu", gpu_vendor="nvidia", gpu_build=True,
+    foam_bashrc="/path/to/gpu-build/etc/bashrc",
+)
+print(simulate.preflight())
+pp.lpm.fit(problem, simulate=simulate, architecture="smart",
+           out_dir="runs/slab-gpu-model", n_geometries=32,
+           conditions_per_geometry=3, epochs=100, device="cuda")
+```
+
+The GPU adapter checks the declared build version, solver commands and visible hardware
+(`nvidia-smi -L` or `rocminfo` for AMD). `gpu_build=True` is the operator's attestation, not
+proof of offload. No GPU utilization, CPU/GPU numerical parity, or speedup is claimed; profile
+the selected binary and compare against CPU/reference fields before using results commercially.
+GPU execution is experimental; this runner is single-partition only. For PyTorch, `device="auto"`
+prefers available CUDA, then MPS for supported native backbones, then CPU. An explicitly requested
+unavailable CUDA device fails before dataset generation; CUDA training works independently of
+which OpenFOAM build produced the dataset.
+
+Each accepted sample records solver/version, requested compute policy, mesh/case IDs,
+mesh verdict, residual screen, log SHA-256 and case directory in the dataset manifest.
+The case directory retains inputs, raw fields, logs and `adapter_report.json`, including failures.
+Numerical residuals are **not** PDE verification, conservation, mesh independence, or production
+approval; run VeriPhysics and independent references for those. At this stage all selected query
+points are retained; use appropriately sized meshes and monitor memory. Automatic retry/resume,
+solver plugins, multi-GPU scaling and generalized CAD/BC templates remain roadmap work.
+The optional hardware test runs with `PINNEAPPLE_OPENFOAM_GPU_BASHRC` and optional
+`PINNEAPPLE_OPENFOAM_GPU_VENDOR=amd`; the normal unit tests mock external commands.
 
 ### Import an existing dataset or connect an external solver
 

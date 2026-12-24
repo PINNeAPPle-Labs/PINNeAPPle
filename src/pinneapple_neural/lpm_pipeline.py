@@ -503,6 +503,7 @@ class CaseData:
     normals: Any
     query: Any = None
     target: Any = None
+    provenance: dict[str, Any] | None = None
 
     def design(self, problem: CustomProblem, *, inference=False) -> Design:
         problem.validate_parameters(self.spec, within_bounds=not inference)
@@ -523,7 +524,8 @@ class CaseData:
                         normals=torch.tensor(normals, dtype=torch.float32),
                         query=torch.tensor(query / length, dtype=torch.float32),
                         params=torch.tensor(problem.normalize_conditioning(self.spec), dtype=torch.float32),
-                        target=None if target is None else torch.tensor(target / problem.scales, dtype=torch.float32))
+                        target=None if target is None else torch.tensor(target / problem.scales, dtype=torch.float32),
+                        provenance=self.provenance)
         if any(not torch.isfinite(a).all() for a in (result.points, result.normals, result.query, result.params,
                                                      result.target) if a is not None):
             raise ValueError("Custom case exceeds the model's finite float32 range after normalization")

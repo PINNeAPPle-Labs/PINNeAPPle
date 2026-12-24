@@ -240,6 +240,7 @@ class Design:
     # change during a fit, so rebuilding the same distance matrix on every step is pure waste. ``stack_designs``
     # carries them into the batch and the model reads them instead of recomputing.
     local: torch.Tensor | None = None
+    provenance: dict | None = None  # JSON-serializable per-case source evidence; not a model feature
 
     @classmethod
     def ellipse(cls, a: float, b: float, n: int = 128) -> Design:

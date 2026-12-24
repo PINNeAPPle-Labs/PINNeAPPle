@@ -1403,3 +1403,47 @@ scope. Sensitivity of peak temperature and local melt/exposure must be reported.
 
     python -m examples.industrial_lpm.run --case metal_hatch_additive --profile research --plan
     python -m examples.industrial_lpm.run --case metal_hatch_additive --profile smoke --out results/hatch_additive
+
+### Refined 3-D tool insert and holder
+
+`machining_tool_holder_3d` is a separate backward-compatible extension
+of `machining_tool_wear`. The actual graded rectangular insert and wider
+solid holder share a conforming seating footprint, with area-specific
+contact resistance derived from the declared total seat resistance.
+A localized corner heat patch is resolved by exact face overlap and receives
+the prescribed fraction of cutting power. Local surface-temperature
+dependent Archard-equivalent depth evolves only on that patch; area-mean
+wear modifies the subsequent cutting force. New-state implicit Fourier face
+fluxes cancel at the interface. The declared total holder capacity is
+distributed by actual cell volume and total ambient film conductance over
+the exposed holder area, including half-cell conduction resistance.
+Variable per-cycle duty and prescribed load amplitude use exact transition
+times. Fixed insert/holder geometry remains valid only inside the declared
+research wear envelope. No chip formation, breakage, actual tool life,
+machine-ready settings or calibrated wear/sensor claim.
+
+Native outputs are actual three-dimensional cell temperature histories,
+local patch wear/event maps and opposite seating fluxes. LPM targets actual
+insert/holder final/peak temperatures and two repeated scalar fields: max
+local equivalent wear and volume-mean holder temperature. Local wear is an
+archived reference map, not a surrogate 3-D wear field. Synthetic fixed
+physical sensor positions are mapped to nearest cells; observations contain
+only noised thermal samples and completed interval force/power, with explicit
+masks and causal time cutoffs. No sensor future information or wear enters
+the forward geometry/conditions model. Independent audit reconstructs each
+backward-Euler cell balance, contact, face heat, wear, events and sensor replay.
+
+```bash
+python -m examples.industrial_lpm.tool_holder_convergence --out tool_resolution
+python -m examples.industrial_lpm.run --case machining_tool_holder_3d --profile smoke \
+  --out tool_model --geometries 16 --conditions 1 --epochs 80 \
+  --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+The six-cycle numerical-resolution study uses 260, 1680 and 3472 actual
+cells at .25s caps, and the middle mesh at .5/.25/.125s caps. (Actual
+transition-aligned dt is logged.) An analytic uniform full-face/back-only
+cooling series-resistance limit and zero-load case independently test
+conservation. Research (192×6) and large (768×8) geometry/condition budgets
+are planned, not executed. Numerical convergence and sensor replay do not
+qualify industrial wear or life.

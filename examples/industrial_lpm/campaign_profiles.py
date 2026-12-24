@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "multipass_welding_section": (128, 6, "PINNeAPPle 3-D FV + section fibres", "Normalized moving heat input, thermal replay and section force/moment/constitutive closure; measured metallurgy and full tensor compatibility outside scope"),
     "sheet_punch_springback": (128, 5, "CalculiX", "Native clamped sheet finite-strain punch loading, release clearance, force/moment and plastic strain; independent material/mesh verification required"),
     "refractory_recession_life": (128, 6, "PINNeAPPle radial moving FV", "Conservative conduction, material-loss enthalpy, native recession and censoring closure; independent geometry/time refinement and measured degradation parameters required"),
     "binary_phase_heat_treatment": (128, 5, "PINNeAPPle thermal FV + binary Gibbs", "Exact binary Gibbs convex hull, solute/sensible energy closure and temperature/fraction bounds; independent material data, transformation kinetics and resolution convergence required"),

@@ -423,7 +423,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 22 registered case families)
+## Planned higher-budget LPM training (all 24 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -777,3 +777,68 @@ cantilever benchmark checks basic bending response and does not validate nonline
 
     python -m examples.industrial_lpm.run --case sheet_punch_springback --profile research --plan
     python -m examples.industrial_lpm.run --case sheet_punch_springback --profile smoke --out results/sheet_springback
+
+## Multipass moving heat input and longitudinal sectional residual stress research
+
+```python
+import pinneapple as pp
+c = pp.metallurgy.WeldingConfig()
+r = pp.metallurgy.solve_multipass_welding(c)
+print(r.diagnostics())
+```
+
+Independent of the earlier Rosenthal steady moving-point reference, this is
+a true 3-D transient finite-volume rectangular parent-plate simulation with
+two to five distinct alternating moving passes, pauses and cooldown. The
+absorbed electrical power is an explicit input. Each moving Gaussian
+integrates over finite-volume cells and is normalized to the stated total
+absorbed power within the plate: no energy is lost unaccounted at a domain
+edge. All six surfaces have Robin films including half-cell conduction
+resistance. The plate is already bonded and fixed; no deposited filler
+geometry/element activation, phase changes, melt pool, latent heat, or
+actual microstructural HAZ model. The solver rejects temperatures outside
+its declared subsolidus limit. Peak and above-threshold duration are
+thermal-exposure indicators from actual stored snapshots and piecewise
+linear threshold crossings, not identified metallurgical HAZ boundaries.
+See [Goldak et al., A new finite element model for welding heat sources
+(1984)](https://doi.org/10.1007/BF02667333) for the much richer heat-source
+literature. This is a distinct normalized Gaussian, not a reproduced or
+calibrated Goldak model.
+
+After each thermal history snapshot, independent cross-sections evolve
+uniaxial axial fibres using a small-strain elastic/plastic return map with
+thermal expansion, linear isotropic hardening and illustrative temperature-
+dependent yield. Three generalized strain modes satisfy zero axial force
+and two bending moment resultants per section. This allows irreversible
+axial strains and near-ambient axial residual stresses within this reduced
+model. Inter-section compatibility, transverse stresses, supports,
+fixture contact, metallurgical transformations, heat feedback and weld
+qualification are not modelled. A final temperature within 10 K of the
+ambient allows the label near-ambient **sectional** residual; other cases
+report only final sectional stress at a nonambient temperature. No full
+tensor residual-stress, fatigue/cracking or service safety claim.
+
+```sh
+python -m examples.industrial_lpm.run --case multipass_welding_section --profile research --plan
+python -m examples.industrial_lpm.run --case multipass_welding_section --profile research --device cuda --out /fresh/welding --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/welding
+```
+
+The research (768 designs) and large (4096 designs) profiles are proposed,
+not trained. Native geometry is the actual structured hexahedral 3-D heat
+grid. Native cell queries predict sampled peak Kelvin, exposure above the
+declared threshold, final reduced longitudinal stress, and accumulated
+plastic strain. The independent native evidence audit replays the actual
+thermal finite-volume updates using alternative Gaussian CDF integration,
+reconstructs boundary powers, checks stored thermal history, independently
+checks the plastic return recurrence and zero section resultants, and
+reconstructs every target. VeriPhysics checks raw field bounds and reduced
+section resultants; no full surrogate PDE verification implied.
+
+Default measured numerical reference: 384 cells, 3,844 thermal steps and
+237 mechanical updates, 59.15 kJ absorbed per pass. Peak native temperature
+998.72 K, maximum sampled duration above 800 K 9.91 s, normalized energy
+closure about 1.08e-15 and sectional resultants about 1.82e-16. Maximum
+absolute final longitudinal sectional stress 272.11 MPa, accumulated plastic
+strain .00882, final maximum temperature offset about 6.37 K. These are
+illustrative numerical outcomes, not validated weld data.

@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_car_scale_tunnel": ("civil_car_scale_tunnel", "attention", "Actual stationary civil passenger-car scale model voxelized 3D creeping-flow tunnel."),
     "burgers_fixed_wall_conservative": ("burgers_fixed_wall", "attention", "Dimensionless fixed-wall viscous Burgers conservative flux and Cole-Hopf mathematical reference."),
     "civil_agricultural_soil_bin": ("civil_agricultural_soil_bin", "attention", "Civil low-speed smooth agricultural soil-bin contact quadrature and work."),
     "civil_stationary_flow_distributor": ("civil_stationary_flow_distributor", "attention", "True 3D stationary civil laboratory viscous duct with fixed split outlet."),
@@ -1092,6 +1093,29 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "civil_car_scale_tunnel":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_car_scale_tunnel")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("section_flux_relative",.05),("lateral_symmetry_rms",.01),
+                              ("speed_identity_m_s",.001*cfg.inlet_pressure_pa*cfg.tunnel_length_m/cfg.viscosity_pa_s)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_car_tunnel."+key,val<=limit,val,limit,"Learned cell-query section flux, lateral mirror, speed magnitude; not full local face or aerodynamic verification.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",None,detail="Missing hash-verified stationary model native face evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native car scale tunnel evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("continuity_max","momentum_relative","wall_face_error","cell_velocity_replay","work_relative","global_flux_relative")))
+                results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
+                part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
+                results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
         if case_name == "burgers_fixed_wall_conservative":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"burgers_fixed_wall")

@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "steel_continuous_casting": (160, 6, "PINNeAPPle 3-D FV", "Enthalpy/latent heat and independently reconstructed zoned boundary-energy closure; phase-temperature bounds, axial/transverse and time refinement; measured steel-grade/cooling data needed"),
     "metal_rolling_bite": (128, 5, "CalculiX", "Sequential transient film cooling and finite-strain contact; energy/force checks, mesh/time refinement, independently calibrated steel data; not continuous rolling"),
     "exchanger_cht": (128, 5, "OpenFOAM", "CHT temperature and regional energy balance; mesh/time-step sensitivity"),
     "exchanger_double_pipe_refined": (192, 6, "OpenFOAM", "CHT region flux continuity, fluid/solid energy balance, mesh/time-step convergence"),

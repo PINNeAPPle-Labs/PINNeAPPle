@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
     "steam_pipe_insulation_multilayer": ("steam_insulation_rz", "attention", "Native transient multilayer radial-axial solid FV finite steam insulation."),
     "civil_pump_meridional_npsh": ("pump_meridional", "attention", "Actual mixed RT0 axisymmetric meridional conservative passage flow and prescribed swirl pressure-inception screen."),
@@ -776,6 +777,35 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=refractory.audit_native_ledger(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.refractory_energy_recession",residual<=1e-9,
                     residual,1e-9,"Independently reconstructed reference thermal, material-removal and censoring history, not surrogate PDE verification.").to_dict())
+        if case_name == "civil_solid_bolted_joint":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"solid_bolted_joint")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            ci,cj=[names.index(k) for k in ("preload_contact_pressure_pa","final_contact_pressure_pa")]
+            negative=float(max(0.,-predicted[:,ci].min(),-predicted[:,cj].min()))
+            slip_index=names.index("relative_slip_x_m")
+            gap=cfg.hole_radius_m-cfg.shank_radius_m
+            slip_violation=float(max(0.,np.max(abs(predicted[:,slip_index]))-gap/2.))
+            results.extend([
+                SurrogateGateResult("joint.contact_pressure_nonnegative",negative<=1.,negative,1.,
+                    "Raw locked contact-pressure sign, no postprocessing.").to_dict(),
+                SurrogateGateResult("joint.clearance_scope",slip_violation<=1e-9,slip_violation,1e-9,
+                    "Predicted relative slip stays within declared non-bearing domain; not a joint capacity test.").to_dict()])
+            native_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.solid_joint_force",None,detail="Missing native contact resultant evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_path))!=expected:
+                    raise ValueError(f"Native solid joint evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("clamp_relative","coulomb_bound_relative","global_horizontal_relative","upper_horizontal_relative")))
+                results.append(SurrogateGateResult("native_reference.solid_joint_force",residual<=.02,residual,.02,
+                    "Independent native contact resultant and horizontal reaction ledger; not learned traction verification.").to_dict())
+                results.append(SurrogateGateResult("native_reference.solid_joint_shaft_section",diag["shaft_section_relative"]<=.03,
+                    diag["shaft_section_relative"],.03,"Native extrapolated shank section force vs prescribed preload; retain discretization failure.").to_dict())
         if case_name == "civil_curved_particle_bend":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"curved_particle_bend")
@@ -1548,7 +1578,7 @@ def _fit_and_verify(case_name, config, out, problem, manifest, data_audit, *, bl
             locked_fraction=config.locked_fraction, width=config.width, code=config.code,
             n_heads=config.ensemble_heads, attn_layers=config.attention_layers, batch_designs=config.batch_designs,
             device=config.device, lr=config.lr, evidence_designs=4,
-            **({"resume": True, "progress_every_s": 10.0} if case_name in ("shell_tube_cooler_baffled", "civil_water_main_transient", "civil_pump_meridional_npsh", "steam_pipe_insulation_multilayer") else {}),
+            **({"resume": True, "progress_every_s": 10.0} if case_name in ("shell_tube_cooler_baffled", "civil_water_main_transient", "civil_pump_meridional_npsh", "steam_pipe_insulation_multilayer", "civil_solid_bolted_joint") else {}),
         )
         stage = "verify_and_export"
         _write_json(status_path, {"state": "running", "stage": stage, "production_approved": False})

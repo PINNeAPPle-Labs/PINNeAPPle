@@ -1756,3 +1756,37 @@ The optional `steam_pipe_insulation_multilayer` case preserves the existing econ
 python -m examples.industrial_lpm.run --case steam_pipe_insulation_multilayer --out outputs/steam-insulation --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.steam_insulation_rz import run_convergence; run_convergence('outputs/insulation-study')"
 ```
+
+### Solid civil bolted annular joint
+
+`civil_solid_bolted_joint` is a separate native CalculiX reference for the
+existing `bolted_joint_preload` preset. It represents two annular plates
+with true clearance holes and a continuous volumetric fastener with circular
+head/nut seats, explicit solid *PRE-TENSION SECTION and actual face-to-face
+contact. The interplate interface is Coulomb frictional; head/nut seats are
+explicitly frictionless to isolate the plate load path. The imposed axial
+preload is force-controlled through the lateral displacement step, not a
+locked pretension or tightening torque model. No threads, plasticity,
+bearing after closing clearance, fatigue or qualification. `BoltedJoint.refined_reference(out_dir)`
+exposes the native bridge without changing the previous beam preset API.
+
+Native DAT integrated contact and section traction histories are retained,
+not estimated from a plotted peak. The independent ledger compares each
+contact force with the imposed preload, shear with the Coulomb limit, and
+the reaction force with the upper plate and global equilibrium. The shank
+stress-resultant is an extrapolated native section integral; compare it
+with the independent imposed force and polygon area, retaining residuals.
+A weak axial datum prevents an initially free rigid body; verify its force
+is negligible. The LPM uses only initial geometry, input parameters and
+fixed initial upper-plate interface query positions. The pressure sign,
+clearance domain and independently replayed native contact ledger are
+reported, not used to certify any joint.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_solid_bolted_joint --profile research --out /path/to/joint
+```
+Requires actual CCX (set `PINNEAPPLE_CCX` if not on PATH). The executable
+`examples.industrial_lpm.solid_bolted_joint_convergence.study(folder)`
+records coarse/medium/fine results and thresholds, preserving failed
+mesh sensitivity metrics. The analytic full-sliding limit is `mu * preload`
+under the declared no-bearing model, not a general slip resistance rating.

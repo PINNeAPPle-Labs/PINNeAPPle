@@ -96,6 +96,15 @@ def case_run_dir(name: str) -> str:
 
 
 class BoltedJoint(Preset):
+    @staticmethod
+    def refined_reference(out_dir, config=None):
+        """Native 3-D solid pretension, holed plate and contact case; separate legacy beam API."""
+        from pinneapple_simulation.external_solvers.calculix.contact.solid_bolted_joint import (
+            SolidBoltConfig,
+            run,
+        )
+        return run(SolidBoltConfig() if config is None else config, out_dir)
+
     name = "bolted_joint_preload"
     title = "Junta aparafusada com pré-tensão: a carga de escorregamento da ligação, medida no CalculiX"
     sector = "Estrutural / ligações aparafusadas, máquinas e estruturas metálicas"

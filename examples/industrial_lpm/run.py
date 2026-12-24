@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_porous_screen_bank": ("civil_porous_screen_bank", "attention", "Stationary passive civil porous ventilation laboratory pressure/flow."),
     "civil_stationary_building_box": ("civil_building_box", "attention", "Civil stationary hollow building structural coupon, native 3D solid FE."),
     "civil_stationary_duct_coupon": ("stationary_duct_coupon", "attention", "Actual stationary civil laboratory rectangular coupon and 3D staggered Stokes flow."),
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
@@ -974,6 +975,28 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "civil_porous_screen_bank":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_porous_screen_bank")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key, limit in (("local_continuity_relative",.05),("global_continuity_relative",.05),("work_relative",.05),
+                               ("velocity_consistency_relative",.10),("pressure_bound_violation_pa",.01*cfg.inlet_gauge_pa),
+                               ("speed_identity_m_s",.00005)):
+                value=float(d[key])
+                results.append(SurrogateGateResult("porous_screen."+key,value<=limit,value,limit,"Unmodified locked cell predictions and independent Darcy face replay.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.porous_screen_ledger",None,detail="Missing hash-verified native porous flow evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native porous screen evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("local_continuity_relative","global_continuity_relative","darcy_face_relative","sealed_boundary_relative","work_relative","pressure_bound_violation_pa","cell_velocity_replay_m_s")))
+                results.append(SurrogateGateResult("native_reference.porous_screen_ledger",residual<=1e-8,residual,1e-8,"Independent native pressure/mass/energy and material replay; stationary porous specimen only.").to_dict())
         if case_name == "civil_stationary_duct_coupon":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"stationary_duct_coupon")

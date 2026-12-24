@@ -2078,3 +2078,36 @@ sizing, plant calibration or experimentally validated claims.
 python -m examples.industrial_lpm.run --case civil_stationary_air_utility --out outputs/civil-air-utility --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.civil_air_utility import run_convergence; run_convergence('outputs/air-utility-study')"
 ```
+
+### Stationary civil viscous laboratory flow distributor
+
+`civil_stationary_flow_distributor` is a separate generic stationary
+civilian laboratory duct with a fixed rectangular downstream divider providing
+two outlet sections into pressure-controlled reservoirs. It is not a
+rotating compressor stage, blade passage, gas turbine, propulsion,
+performance design or compressible flow reference, and cannot validate the
+legacy rotating-stage PDE. The model has true 3D fluid cells, staggered
+velocity faces and a pressure-traction boundary, not a duplicated 2D slice.
+
+The incompressible Stokes equations apply only within the explicit low-Re
+pressure-scale envelope, with constant viscosity and density. The free normal
+velocity at inlet and outlet is determined by reservoir pressure traction,
+with zero normal derivative there and stationary tangential boundaries.
+No-slip walls use reflected ghosts on the aligned Cartesian mesh. Boundary
+pressure work and positive pairwise discrete dissipation are verified
+independently, with local face continuity, momentum and cell reconstruction.
+The straight rectangular duct with uniform outlet traction gives an
+independent Fourier-series flow limit. The split case is not covered by that
+analytical solution; mesh sensitivity is separately evaluated. The geometry
+envelope includes opening facets as context, not impermeable boundary tags.
+
+The grouped LPM queries only fluid cell centres, not solid sentinels. Learned
+cell-centre section balance, mirror symmetry and speed identity are checked
+without modifying predictions; exact local face continuity and learned PDE
+verification are not implied. No empirical calibration or operational
+qualification.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_stationary_flow_distributor --profile smoke --out outputs/distributor --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.civil_stationary_flow_distributor import run_convergence; run_convergence('outputs/distributor-study')"
+```

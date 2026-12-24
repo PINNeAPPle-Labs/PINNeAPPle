@@ -132,3 +132,11 @@ def test_archive_data_tamper(tmp_path, native):
     y[0, 0] += 0.01
     with pytest.raises(ValueError, match="mismatch"):
         audit_native(folder / "native_fields.npz", {}, {}, q, y, config=c)
+
+
+def test_actual_mesh_groups_distinguishable():
+    c = CarScaleTunnelConfig()
+    cc = replace(c, tunnel_length_m=0.365)
+    a, an, *_ = surfaces(c, geometry(c))
+    b, bn, *_ = surfaces(cc, geometry(cc))
+    assert not np.array_equal(a.astype(np.float32), b.astype(np.float32))

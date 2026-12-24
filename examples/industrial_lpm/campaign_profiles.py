@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "civil_car_scale_tunnel": (192, 6, "PINNeAPPle 3D stationary Stokes finite volume with voxelized civilian passenger scale model", "Native actual part geometry, face continuity, pressure work, wall conditions, empty rectangular duct analytic limit and mesh/geometry sensitivity; learned section balance and symmetry; not road or high-Re RANS validation."),
     "civil_solid_rotor_pad_thermal": (192, 6, "Native 3D cylindrical FV conduction and rotor material advection", "Finite solid rotor/hub/sector pads, contact heat and cooling schedule, exact annular and sector volumes/area, local/global thermal energy, independent insulated uniform heating and space/time sensitivity; no braking rating."),
     "burgers_fixed_wall_conservative": (192, 6, "PINNeAPPle conservative nodal flux SSPRK2 fixed-wall Burgers", "Independent substep flux, discrete physical/artificial energy and RK defect, generalized Cole-Hopf, separate space/time convergence; grouped initial conditions/viscosities, learned fixed-wall constraints and energy/symmetry; not periodic operator dataset."),
     "european_log_price_call_put": (192, 6, "Native log-price European CN/Rannacher FD", "Independent analytic price/delta/gamma and old call-only comparison, payoff and recurrence replay, space/time/domain sensitivity; mathematical PDE only, no financial advice."),

@@ -334,7 +334,7 @@ def audit_config(path, c, q, target):
                 raise ValueError("native hatch face/source/activation ledger mismatch")
         if not real[-1].all() or max(global_err, local_err, mass_err, area_err) > 1e-9:
             raise ValueError("native hatch independent conservation replay failed")
-        return global_err, local_err, mass_err, area_err
+        return tuple(float(v) for v in (global_err, local_err, mass_err, area_err))
 
 
 def audit_native(path, g, o, q, target):

@@ -173,7 +173,6 @@ def execute(engine, parts, root):
 
 def plan(prompt, provider="local", model=None):
     """Resolve one bounded fixture or a full sweep. No generated code or paths."""
-    import urllib.request
 
     if not prompt.strip() or len(prompt) > 2000:
         raise ValueError("Supply 1 to 2000 characters")
@@ -205,37 +204,7 @@ def plan(prompt, provider="local", model=None):
         "all (sweep). Only uniform numeric scale 0.5..2, default 1. Reject unsupported dimensions "
         "or requests by returning {}. User request: " + prompt
     )
-    headers = {"Content-Type": "application/json"}
-    if provider == "astra":
-        url = "https://api.openai.com/v1/responses"
-        headers["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
-        body = {"model": model, "input": task, "store": False}
-    else:
-        url = "https://api.anthropic.com/v1/messages"
-        headers.update(
-            {
-                "x-api-key": os.environ["ANTHROPIC_API_KEY"],
-                "anthropic-version": "2023-06-01",
-            }
-        )
-        body = {
-            "model": model,
-            "max_tokens": 500,
-            "messages": [{"role": "user", "content": task}],
-        }
-    request = urllib.request.Request(url, json.dumps(body).encode(), headers)
-    with urllib.request.urlopen(request, timeout=90) as response:
-        data = json.load(response)
-    if provider == "astra":
-        content = [
-            p
-            for item in data["output"]
-            for p in item.get("content", [])
-            if p.get("type") == "output_text"
-        ]
-    else:
-        content = [p for p in data["content"] if p.get("type") == "text"]
-    spec = json.loads(content[0]["text"])
+    spec = request_json(task, provider, model)
     if (
         not isinstance(spec, dict)
         or set(spec) != {"case", "scale"}
@@ -305,7 +274,14 @@ def compare(prompt, provider="local", engine="all", out="runs", model=None, rend
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Industrial CAD fixtures in mm")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in ("generate", "channel", "arena"):
+        from .cad_studio import main as studio
+
+        return studio(argv)
+    parser = argparse.ArgumentParser(
+        description="Industrial CAD in mm. Subcommands: generate, channel, arena"
+    )
     parser.add_argument("prompt", help="feixe, radiador, placas, flange, dissipador, todos")
     parser.add_argument("--provider", choices=("local", "astra", "opus"), default="local")
     parser.add_argument("--model")
@@ -402,6 +378,47 @@ def boards(root):
     for i, row in enumerate(rows):
         sheet.paste(row, (0, i * 565))
     sheet.save(root / "comparison.png")
+
+
+def request_json(task, provider, model):
+    import urllib.request
+
+    if provider not in ("astra", "opus") or not model:
+        raise ValueError("Set an explicit provider and API model ID")
+    headers = {"Content-Type": "application/json"}
+    if provider == "astra":
+        url = "https://api.openai.com/v1/responses"
+        headers["Authorization"] = "Bearer " + os.environ["OPENAI_API_KEY"]
+        body = {"model": model, "input": task, "store": False}
+    else:
+        url = "https://api.anthropic.com/v1/messages"
+        headers.update(
+            {
+                "x-api-key": os.environ["ANTHROPIC_API_KEY"],
+                "anthropic-version": "2023-06-01",
+            }
+        )
+        body = {
+            "model": model,
+            "max_tokens": 4096,
+            "messages": [{"role": "user", "content": task}],
+        }
+    request = urllib.request.Request(url, json.dumps(body).encode(), headers)
+    with urllib.request.urlopen(request, timeout=90) as response:
+        data = json.load(response)
+    if provider == "astra":
+        content = [
+            p
+            for item in data["output"]
+            for p in item.get("content", [])
+            if p.get("type") == "output_text"
+        ]
+    else:
+        content = [p for p in data["content"] if p.get("type") == "text"]
+
+    if not content:
+        raise ValueError("Empty model response")
+    return json.loads(content[0]["text"])
 
 
 if __name__ == "__main__":

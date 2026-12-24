@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_stationary_duct_coupon": ("stationary_duct_coupon", "attention", "Actual stationary civil laboratory rectangular coupon and 3D staggered Stokes flow."),
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
     "civil_ipm_period_loss": ("civil_ipm_period_loss", "attention", "Native full electrical-period civil road EV V-IPM nonlinear moving-band FEM with active copper and fundamental iron loss."),
@@ -944,6 +945,31 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_stationary_duct_coupon":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"stationary_duct_coupon")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            a,b,c,d=[names.index(k) for k in ("velocity_x_m_s","velocity_y_m_s","velocity_z_m_s","speed_m_s")]
+            identity=float(np.max(abs(np.linalg.norm(predicted[:,[a,b,c]],axis=1)-predicted[:,d])))
+            symmetry=mod.predicted_symmetry(cfg,predicted)
+            pressure_gauge=float(abs(predicted[:,names.index("pressure_gauge_pa")].mean()))
+            pscale=cfg.viscosity_pa_s*cfg.inlet_speed_m_s/cfg.length_m
+            results.extend([
+                SurrogateGateResult("stationary_duct.speed_identity",identity<=.05*cfg.inlet_speed_m_s,identity,.05*cfg.inlet_speed_m_s,"Raw predicted vector magnitude consistency.").to_dict(),
+                SurrogateGateResult("stationary_duct.mirror_symmetry",symmetry<=.10,symmetry,.10,"Cell-query mirror symmetry for centred fixed rectangular coupon.").to_dict(),
+                SurrogateGateResult("stationary_duct.pressure_gauge",pressure_gauge<=.05*pscale,pressure_gauge,.05*pscale,"Volume-mean zero pressure gauge, not absolute pressure.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.stationary_duct_ledger",None,detail="Missing hash-verified native 3D staggered flux evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native stationary duct evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("continuity_max","momentum_relative","discrete_energy_relative","boundary_face_error","cell_replay_error","pressure_gauge","flux_relative")))
+                results.append(SurrogateGateResult("native_reference.stationary_duct_ledger",residual<=1e-7,residual,1e-7,"Independent local face flux and viscous work replay; not learned face continuity or experimental validation.").to_dict())
         if case_name == "civil_stationary_s809_low_re":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"stationary_wind_section_lab")

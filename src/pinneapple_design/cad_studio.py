@@ -41,7 +41,40 @@ def resolve(spec):
         raise ValueError("Invalid parameter names")
     params = {k: number(v) for k, v in params.items()}
 
+    def scalar(v):
+        return number(params.get(v) if isinstance(v, str) else v)
+
+    def vector(v):
+        if not isinstance(v, list) or len(v) != 3:
+            raise ValueError("Expected XYZ triplet")
+        return [scalar(x) for x in v]
+
     def primitive(a):
+        if isinstance(a, dict):
+            key = "loft" if "loft" in a else "primitive"
+            if set(a) - {key, "rotate", "translate"} or key not in a:
+                raise ValueError("Unknown freeform operation")
+            obj = {
+                "rotate": vector(a.get("rotate", [0, 0, 0])),
+                "translate": vector(a.get("translate", [0, 0, 0])),
+            }
+            if key == "primitive":
+                if not isinstance(a[key], list):
+                    raise ValueError("Expected primitive array")
+                obj[key] = primitive(a[key])
+            else:
+                sections = a[key]
+                if not isinstance(sections, list) or not 2 <= len(sections) <= 12:
+                    raise ValueError("Loft needs 2..12 sections")
+                obj[key] = []
+                for pts in sections:
+                    if not isinstance(pts, list) or not 4 <= len(pts) <= 64:
+                        raise ValueError("Expected 4..64 spline points")
+                    ring = [vector(v) for v in pts]
+                    if len(set(map(tuple, ring))) != len(ring):
+                        raise ValueError("Repeated spline point")
+                    obj[key].append(ring)
+            return obj
         if not isinstance(a, list) or len(a) not in (5, 6):
             raise ValueError("Invalid box or cylinder")
         values = [number(params.get(v) if isinstance(v, str) else v) for v in a]
@@ -82,6 +115,8 @@ def resolve(spec):
             ok = x in params and y in params and params[x] == params[y]
         else:
             a, b = bodies.get(x.lower()), bodies.get(y.lower())
+            if isinstance(a, dict) or isinstance(b, dict):
+                raise ValueError("Only equal constraints on freeform bodies")
             ok = (
                 a
                 and b
@@ -102,6 +137,33 @@ def resolve(spec):
 
 def local(prompt):
     s = prompt.lower().strip().replace(",", ".")
+    loft = re.fullmatch(r"loft ([0-9.]+) x ([0-9.]+) x ([0-9.]+) mm(?: @ (-?[0-9.]+))?", s)
+    if loft:
+        start, end, length, angle = map(float, loft.groups(default="0"))
+        if min(start, end, length) <= 0:
+            raise ValueError("Positive diameters and length required")
+        rings = []
+        for fraction, radius, shift in [
+            (0, start / 2, 0),
+            (0.5, (start + end) / 4, length * 0.15),
+            (1, end / 2, 0),
+        ]:
+            rings.append(
+                [
+                    [
+                        shift + radius * math.cos(i * math.pi / 8),
+                        radius * math.sin(i * math.pi / 8),
+                        fraction * length,
+                    ]
+                    for i in range(16)
+                ]
+            )
+        body = dict(loft=rings, rotate=[0, "angle", 0])
+        return dict(
+            parameters=dict(angle=angle),
+            components=[dict(id="transition", body=body, cuts=[])],
+            constraints=[],
+        )
     m = re.fullmatch(
         r"(?:(?:gere|crie) (?:um |uma )?)?(bloco|placa|tubo|cilindro|box|tube) ([0-9.]+) *(?:x|×) *([0-9.]+)(?: *(?:x|×) *([0-9.]+))? *(?:mm)?",
         s,
@@ -190,6 +252,14 @@ def generate(
         (root / "report.json").write_text(json.dumps(report, indent=2))
 
     task = CONTRACT + "\nTarget: " + engine + "\nUser request: " + prompt
+    if engine == "cadquery":
+        task += (
+            ' CadQuery freeform option for body or cut: {"loft":[ring1,ring2,...],"rotate":[rx,ry,rz],"translate":[x,y,z]}. '
+            "Each of 2..12 rings is an ordered list of 4..64 unique XYZ points for a closed periodic spline. "
+            'Use planar ends. Instead of loft use "primitive": array for a rotated box or cylinder. '
+            "XYZ rotations in degrees about world origin then translation. Use only equal constraints here."
+        )
+    original = task
     for i in range(1 if provider == "local" else retries + 1):
         d = root / f"revision{i}"
         d.mkdir()
@@ -205,6 +275,10 @@ def generate(
             )
             (d / "design.json").write_text(json.dumps(design, indent=2, allow_nan=False))
             parts = resolve(design)
+            if engine != "cadquery" and any(
+                isinstance(p, dict) for _, body, cuts in parts for p in [body, *cuts]
+            ):
+                raise ValueError("Freeform geometry needs --engine cadquery")
             (d / "parts.json").write_text(json.dumps(parts))
             proc = subprocess.run(
                 [sys.executable, str(WORKER), "inspect"],
@@ -259,11 +333,7 @@ def generate(
             row["error"] = str(exc)[:400]
             diagnostic = str(exc)[:300] if isinstance(exc, ValueError) else "CAD command failed"
             task = (
-                CONTRACT
-                + "\nTarget: "
-                + engine
-                + "\nRequest: "
-                + prompt
+                original
                 + "\nRepair: "
                 + diagnostic
                 + "\nPrevious JSON: "
@@ -357,18 +427,31 @@ def main(argv):
     parser = argparse.ArgumentParser(
         description="Parametric CAD, verification study or two-provider benchmark"
     )
-    parser.add_argument("mode", choices=["generate", "channel", "arena"])
+    parser.add_argument("mode", choices=["generate", "channel", "arena", "cht", "step"])
     parser.add_argument("prompt", nargs="?")
     parser.add_argument("--provider", choices=["local", "astra", "opus"], default="local")
     parser.add_argument("--engine", choices=[*ENGINES, "all"], default="cadquery")
     parser.add_argument("--spec", type=Path)
     parser.add_argument("--set", action="append", default=[])
     parser.add_argument("--out", default="runs")
+    parser.add_argument("--axis", choices=["auto", "x", "y", "z"], default="auto")
+    parser.add_argument("--cold", type=float, default=300.0)
+    parser.add_argument("--hot", type=float, default=350.0)
+    parser.add_argument("--conductivity", type=float, default=16.0)
     parser.add_argument("--mesh", action="store_true")
     parser.add_argument("--no-render", action="store_true")
     args = parser.parse_args(argv)
+    if args.mode == "step" and not args.prompt:
+        parser.error("Supply an input STEP path")
+    if args.mode != "step" and (args.axis, args.cold, args.hot, args.conductivity) != (
+        "auto",
+        300.0,
+        350.0,
+        16.0,
+    ):
+        parser.error("Thermal terminal options only apply to step")
     if args.mode != "generate" and (
-        args.prompt
+        (args.prompt and args.mode != "step")
         or args.spec
         or args.set
         or args.mesh
@@ -380,7 +463,17 @@ def main(argv):
         parser.error("Provide a prompt or --spec")
     Path(args.out).mkdir(exist_ok=True, parents=True)
     root = Path(tempfile.mkdtemp(dir=args.out, prefix="cad-")).resolve() / args.mode
-    if args.mode == "arena":
+    if args.mode == "step":
+        from .cad_step import conduct
+
+        result = conduct(root, args.prompt, args.axis, args.cold, args.hot, args.conductivity)
+        ok = result["admitted"]
+    elif args.mode == "cht":
+        from .cad_thermal import coupled
+
+        result = coupled(root)
+        ok = result["admitted"]
+    elif args.mode == "arena":
         result = benchmark(root, not args.no_render)
         ok = result["basic_checks_passed"] == result["planned"]
     elif args.mode == "channel":

@@ -2111,3 +2111,24 @@ qualification.
 python -m examples.industrial_lpm.run --case civil_stationary_flow_distributor --profile smoke --out outputs/distributor --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
 python -c "from examples.industrial_lpm.civil_stationary_flow_distributor import run_convergence; run_convergence('outputs/distributor-study')"
 ```
+
+### Civil solid axisymmetric material compression coupon
+
+`civil_axisymmetric_compression_coupon`: unpressurised stationary solid
+cylinder laboratory material test under benign nonuniform compressive top
+traction and ideal frictionless flat support. Full axis regularity
+(u_r(0,z)=0), radial/axial displacement, hoop strain, true `2*pi*r`
+measure, actual sparse axisymmetric Q4, and three-point Gauss quadrature.
+Uniform top traction admits independent exact homogeneous compression and
+Poisson expansion. Native Gauss stress, recovered nodal stress and force/energy
+ledger, actual revolved mesh surface context, meridian queries at (r,0,z), not
+full 3D solid simulation. Three mesh levels compare response; local recovered
+nodal stress is averaged and not exact boundary stress. No pressurised cavity,
+plasticity, damage, structural rating, real material calibration or experimental
+qualification. The existing public generic FEM axisymmetric preset now handles
+explicitly mapped complete top axial traction; unsupported Neumann conditions
+fail closed and solid-axis radial regularity is enforced.
+```sh
+python -m examples.industrial_lpm.run --case civil_axisymmetric_compression_coupon --out outputs/compression --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
+python -c "from examples.industrial_lpm.civil_solid_compression import run_convergence; run_convergence('outputs/compression-study')"
+```

@@ -21,6 +21,7 @@ import numpy as np
 CASES = {
     "civil_stationary_flow_distributor": ("civil_stationary_flow_distributor", "attention", "True 3D stationary civil laboratory viscous duct with fixed split outlet."),
     "civil_porous_screen_bank": ("civil_porous_screen_bank", "attention", "Stationary passive civil porous ventilation laboratory pressure/flow."),
+    "civil_axisymmetric_compression_coupon": ("civil_solid_compression", "attention", "Actual solid civilian axisymmetric material compression reference."),
     "civil_stationary_air_utility": ("civil_air_utility", "attention", "Civil stationary utility compressed-air receiver with time-encoded thermal fields."),
     "civil_stationary_building_box": ("civil_building_box", "attention", "Civil stationary hollow building structural coupon, native 3D solid FE."),
     "civil_stationary_duct_coupon": ("stationary_duct_coupon", "attention", "Actual stationary civil laboratory rectangular coupon and 3D staggered Stokes flow."),
@@ -949,6 +950,33 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(dpcb["global_energy_relative"],dpcb["max_cell_energy_relative"]))
                 results.append(SurrogateGateResult("native_reference.pcb_energy",residual<=1e-7,residual,1e-7,
                     "Native dimensional power balance and local face replay, not learned physics approval.").to_dict())
+        if case_name == "civil_axisymmetric_compression_coupon":
+            prefix = (__package__ + ".") if __package__ else ""
+            mod = importlib.import_module(prefix + "civil_solid_compression")
+            cfg = mod.config_for(record["geometry"], record["operating"])
+            with np.load(path, allow_pickle=False) as saved:
+                query = saved["query_m"]
+            dsolid = mod.prediction_gates(cfg, query, predicted)
+            for key, tolerance in (("constraint_relative", .01), ("weak_equilibrium_relative", .05),
+                                   ("constitutive_relative", .10)):
+                value = float(dsolid[key])
+                results.append(SurrogateGateResult("civil_solid_compression." + key,
+                    value <= tolerance, value, tolerance,
+                    "Raw predicted meridian fields; axis regularity, support, stiffness and recovered stress replay.").to_dict())
+            native_path = out / "native" / label / "native_fields.npz"
+            expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+            if not expected or not native_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_solid_compression_ledger", None,
+                    detail="Missing hash-verified native axisymmetric solid evidence.").to_dict())
+            else:
+                if _hash(_contained(out, native_path)) != expected:
+                    raise ValueError(f"Native compression evidence hash mismatch: {label}")
+                diag = mod.audit_native(native_path, record["geometry"], record["operating"], query, target)
+                residual = float(max(diag[k] for k in ("volume_relative", "applied_force_relative",
+                    "axial_force_relative", "free_weak_relative", "energy_relative", "constraint_error_m")))
+                results.append(SurrogateGateResult("native_reference.civil_solid_compression_ledger",
+                    residual <= 1e-8, residual, 1e-8,
+                    "Native r-weighted displacement/stress/force and energy ledger, not structural qualification.").to_dict())
         if case_name == "civil_stationary_air_utility":
             prefix = (__package__ + ".") if __package__ else ""
             mod = importlib.import_module(prefix + "civil_air_utility")

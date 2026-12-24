@@ -16,6 +16,7 @@ from .box_cases import (
 from .campaign import Campaign, CampaignRun, GitPublisher, area_patch, parse_solver_log, set_entry
 from .case_builder import OpenFOAMCaseTemplate, stage_case_for_scenario
 from .case_root import extract_case, find_case_root, is_case
+from .concentric_cht import ConcentricCHTResult, run_concentric_cht
 from .export_bundle import export_bundle
 from .family import CaseDesign, CaseFamily, DesignParameter, TemplateError, generate_case_family
 from .field_reader import (
@@ -24,6 +25,14 @@ from .field_reader import (
                         field_statistics,
                         latest_time,
                         openfoam_case_to_upd,
+)
+from .multi_region import (
+                        MultiRegionCHTConfig,
+                        MultiRegionCHTResult,
+                        RegionRequest,
+                        ScalarPatchRequest,
+                        ScalarPatchSeries,
+                        run_native_cht,
 )
 from .native_case import (
                         STOCK_APPLICATIONS,
@@ -37,6 +46,8 @@ from .sampling import read_sampled_scalar_field, run_sampling, write_sample_dict
 from .splash_packer import pack_splash_archive, read_splash_manifest, verify_splash_archive
 
 __all__ = [
+    "ConcentricCHTResult", "MultiRegionCHTConfig", "MultiRegionCHTResult", "RegionRequest",
+    "ScalarPatchRequest", "ScalarPatchSeries", "run_concentric_cht", "run_native_cht",
     "BoundaryValue", "BoxMesh", "BoxNumerics", "HeatBox", "LaminarFlowBox",
     "NativeField", "NativeOpenFOAMConfig", "NativeOpenFOAMResult", "STOCK_APPLICATIONS",
     "run_native_openfoam", "run_openfoam_box", "write_openfoam_box",

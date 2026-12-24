@@ -166,7 +166,7 @@ def _validate_control(case, cfg):
             raise ValueError(f"controlDict {key} differs from fresh-run contract")
 
 
-def _stage(source, target, cfg):
+def _stage_inputs(source, target):
     # Trusted local cases only: not a sandbox for hostile dictionaries.
     if source.is_symlink() or not source.is_dir():
         raise ValueError("native case must be a real directory")
@@ -190,6 +190,11 @@ def _stage(source, target, cfg):
             dst.parent.mkdir(parents=True, exist_ok=True)
             dst.write_bytes(data)
             manifest[str(rel)] = hashlib.sha256(data).hexdigest()
+    return manifest
+
+
+def _stage(source, target, cfg):
+    manifest = _stage_inputs(source, target)
     _validate_control(target, cfg)
     mesh = target / "constant/polyMesh"
     if cfg.mesh == "existing":

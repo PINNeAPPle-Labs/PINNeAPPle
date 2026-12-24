@@ -359,6 +359,20 @@ def _run_reference_solver(
     ny = int(params.get("ny", 64))
     nt = int(params.get("nt", params.get("ntau", 200) if pde_kind == "black_scholes_1d" else 200))
 
+    if solver_name == "rectangular_duct_fem":
+        from .rectangular_duct_fem import solve_rectangular_duct_from_spec
+        try:
+            output = solve_rectangular_duct_from_spec(problem_spec, params)
+            ref = _solver_output_to_ref(output, problem_spec)
+            if ref is not None:
+                ref["_diagnostics"] = {k:v for k,v in output.extras.items()
+                                        if k not in {"coords", "reference_field_axis", "reference_field_names"}}
+            return ref
+        except (NotImplementedError, ValueError, RuntimeError, ImportError):
+            # An unsupported outlet, missing optional backend or unconverged
+            # flow must never supply an approximate unrelated reference.
+            return None
+
     if solver_name == "fdm":
         try:
             from .fdm import FDMSolver

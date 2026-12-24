@@ -58,6 +58,7 @@ pinneapple-workbench = "pinneapple_llm.workbench.__main__:main"
 pinneapple = "pinneapple_check.cli:main"
 
 [project.optional-dependencies]
+duct = ["scikit-fem>=12,<13"]  # mixed finite elements for the explicit natural-outlet duct
 formamech = ["formamech[fem,runtime]==0.4.0"]
 # The base is sufficient for the first study. This extra gives it a consistent profile name.
 start = []

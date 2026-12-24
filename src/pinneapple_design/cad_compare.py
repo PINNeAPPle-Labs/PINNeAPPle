@@ -284,6 +284,10 @@ def _fixture_prompt(prompt):
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] == "design":
+        from .cad_engineering import main as design
+
+        return design(argv[1:])
     if argv and (
         argv[0] == "describe"
         or (
@@ -306,7 +310,7 @@ def main(argv=None):
 
         return studio(argv)
     parser = argparse.ArgumentParser(
-        description="Quoted description or fixture. Subcommands: describe, generate, channel, arena, cht, step, project"
+        description="Quoted description or fixture. Subcommands: design, describe, generate, channel, arena, cht, step, project"
     )
     parser.add_argument("prompt", help="feixe, radiador, placas, flange, dissipador, todos")
     parser.add_argument("--provider", choices=("local", "astra", "opus"), default="local")

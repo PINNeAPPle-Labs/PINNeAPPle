@@ -359,6 +359,16 @@ def _run_reference_solver(
     ny = int(params.get("ny", 64))
     nt = int(params.get("nt", 200))
 
+    if solver_name == "calculix":
+        from pinneapple_simulation.external_solvers.calculix.reference import run_box_reference
+        if set(params) - {"n", "threads", "max_dofs"}:
+            return None
+        try:
+            ref, _ = run_box_reference(problem_spec, **params)
+            return ref
+        except (NotImplementedError, ValueError, RuntimeError, ImportError, OSError):
+            return None
+
     if solver_name == "fdm":
         try:
             from .fdm import FDMSolver

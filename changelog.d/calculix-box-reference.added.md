@@ -1,0 +1,1 @@
+- Add an explicit CalculiX reference route for the canonical 3D linear-elasticity box, integrating mapped surface traction into nodal loads and checking all result node identities before interpolation.

@@ -67,6 +67,10 @@ class ConditionSpec:
       (e.g. an internal-pressure boundary), see ``normal_stress_field``
       below instead; that is a genuinely different derivation, not a
       special case of this one.
+      For 3D ``navier_stokes_incompressible`` only, maps to velocity
+      components ``u,v,w`` instead specify the natural viscous-Laplacian
+      traction ``nu * d_n U - p n`` used by the channel FEM weak form
+      (not full symmetric Cauchy stress).
 
     normal_stress_field (only meaningful for kind="neumann", order<=1):
       Some elasticity presets declare a Neumann target that is a PRESSURE

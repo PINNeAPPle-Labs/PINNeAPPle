@@ -2382,6 +2382,30 @@ def compile_problem(
                 out[f"bc_{cond.name}"] = l.detach()
                 total = total + (w.w_bc * float(cond.weight)) * l
 
+            elif (cond.kind == "neumann" and cond.order <= 1 and cond.traction_map
+                  and pde_kind == "navier_stokes_incompressible" and spatial_dim == 3):
+                # Natural viscous-Laplacian traction for the NS momentum
+                # residual, nu * d_n U - p n. This is not the symmetric
+                # Cauchy stress or a scalar pressure-gradient condition.
+                n = batch.get("n_bc")
+                if n is None:
+                    raise KeyError("Fluid traction requires batch['n_bc']")
+                n = n.to(device)
+                if mask_key in batch:
+                    n = n[batch[mask_key].to(device).bool()]
+                Xr = Xc.clone().detach().requires_grad_(True)
+                vals = eval_fields(Xr)
+                nu = float(p.get("inv_Re", 1.0 / float(p.get("Re", 100.0))))
+                velocity_axes = {"u": "x", "v": "y", "w": "z"}
+                parts = []
+                for name in cond.fields:
+                    f = cond.traction_map[name]
+                    axis = coords.index(velocity_axes[f])
+                    parts.append(nu * norm_dot_grad(vals[f], Xr, n) - vals["p"] * n[:, axis:axis+1])
+                l = mse(torch.cat(parts, dim=1), Yc)
+                out[f"bc_{cond.name}"] = l.detach()
+                total = total + (w.w_bc * float(cond.weight)) * l
+
             elif cond.kind == "neumann" and cond.order <= 1 and cond.traction_map:
                 # Traction Neumann BC (see ConditionSpec.traction_map's
                 # docstring): predicted value is n . sigma, sigma built from

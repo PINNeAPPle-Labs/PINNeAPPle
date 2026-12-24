@@ -232,12 +232,15 @@ def channel_flow_3d(
     height: float = 1.0,
     width: float = 1.0,
     Umax: float = 1.0,
+    outlet: str = "legacy_pressure_gradient",
 ) -> ProblemSpec:
-    """3D pressure-driven rectangular channel (Poiseuille) flow.
+    """3D developing rectangular channel with a product-parabolic inlet.
 
     Domain: [0, length] × [0, height] × [0, width].
-    - Inlet at x=0: Poiseuille profile  u = 16·Umax·y(H-y)·z(W-z)/(H²W²).
-    - Outlet at x=length: Neumann dp/dn = 0.
+    - Inlet at x=0: product-parabolic profile  u = 16·Umax·y(H-y)·z(W-z)/(H²W²).
+    - Outlet at x=length: legacy Neumann dp/dn = 0 by default (no reference).
+      Opt in with outlet="natural_traction" for ν ∂n U − p n = 0 and the
+      optional mixed FEM reference, a different pressure/outflow contract.
     - Four walls (y=0, y=H, z=0, z=W): no-slip.
 
     Parameters
@@ -253,6 +256,9 @@ def channel_flow_3d(
     Umax : float
         Maximum centreline velocity.
     """
+    if outlet not in {"legacy_pressure_gradient", "natural_traction"}:
+        raise ValueError("channel outlet must be legacy_pressure_gradient or natural_traction")
+    natural_outlet = outlet == "natural_traction"
     coords: CoordNames = ("x", "y", "z")
     fields = ("u", "v", "w", "p")
 
@@ -268,7 +274,7 @@ def channel_flow_3d(
         meta={"note": "3D rectangular channel (Poiseuille-like). BC tags: inlet/outlet/walls."},
     )
 
-    # Inlet: Poiseuille profile for a rectangular duct
+    # Inlet: product-parabolic profile (not an exact developed duct profile).
     def _inlet_profile(X: np.ndarray, ctx) -> np.ndarray:
         y = X[:, 1].astype(np.float32)
         z = X[:, 2].astype(np.float32)
@@ -295,6 +301,14 @@ def channel_flow_3d(
         weight=5.0,
     )
 
+    if natural_outlet:
+        outlet = NeumannBC(
+            name="outlet_natural_traction", fields=("tx", "ty", "tz"),
+            selector_type="tag", selector={"tag": "outlet"},
+            value_fn=lambda X, ctx: np.zeros((X.shape[0], 3), dtype=np.float32),
+            traction_map={"tx": "u", "ty": "v", "tz": "w"}, weight=5.0,
+        )
+
     walls = DirichletBC(
         name="walls",
         fields=("u", "v", "w"),
@@ -315,7 +329,8 @@ def channel_flow_3d(
         field_ranges={"u": (-2, 2), "v": (-1, 1), "w": (-1, 1), "p": (-5, 5)},
         references=("3D rectangular duct Poiseuille flow.",),
         domain_bounds={"x": (0.0, length), "y": (0.0, height), "z": (0.0, width)},
-        solver_spec={
+        solver_spec=({"name": "rectangular_duct_fem", "method": "natural_traction",
+                      "params": {"nx": 8, "ny": 4, "nz": 4}} if natural_outlet else {
             "name": "fdm",
             "method": "channel_flow_3d",
             "params": {
@@ -324,9 +339,10 @@ def channel_flow_3d(
                 "dt": 5e-4,
                 "nt": 500,
             },
-        },
+        }),
         meta={
-            "description": "3D pressure-driven rectangular channel (Poiseuille) flow",
+            "description": "3D developing rectangular channel flow",
+            "outlet_contract": "natural_traction" if natural_outlet else "legacy_pressure_gradient",
             "digital_twin_fields": ["u", "v", "w", "p"],
             "Re": Re,
             "Umax": Umax,

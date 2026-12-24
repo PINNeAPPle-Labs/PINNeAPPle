@@ -1,0 +1,1 @@
+- Added an opt-in steady rectangular duct mixed FEM reference with a natural viscous traction outlet, explicit `u,v,w,p` output and diagnostics, using the optional `duct` extra (#3769). The legacy pressure-gradient outlet remains unsupported.

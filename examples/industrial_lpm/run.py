@@ -21,6 +21,7 @@ import numpy as np
 CASES = {
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
+    "civil_water_distribution_eps": ("water_district_eps", "attention", "Native civil pressure-driven looped water district with dual supply and tank storage."),
     "steam_pipe_insulation_multilayer": ("steam_insulation_rz", "attention", "Native transient multilayer radial-axial solid FV finite steam insulation."),
     "civil_pump_meridional_npsh": ("pump_meridional", "attention", "Actual mixed RT0 axisymmetric meridional conservative passage flow and prescribed swirl pressure-inception screen."),
     "civil_water_main_transient": ("civil_water_hammer", "attention", "Native conservative elevated single-liquid elastic civil water-main valve transient with pressure histories."),
@@ -838,6 +839,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(diag[k] for k in ("flow_relative","pressure_work_relative","weak_relative","parcel_mass_relative","wall_mass_relative","impact_power_relative","wall_event_relative","outlet_event_rad")))
                 results.append(SurrogateGateResult("native_reference.bend_ledger",residual<=1e-6,residual,1e-6,
                     "Native Stokes and first-contact ledger, not learned momentum validation.").to_dict())
+        if case_name == "civil_water_distribution_eps":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"water_district_eps")
+            a,b,c=[names.index(k) for k in ("pressure_head_m","minimum_pressure_head_m","delivered_demand_fraction")]
+            bounds=float(max(0.,-predicted[:,b].min(),-predicted[:,c].min(),predicted[:,c].max()-1.))
+            envelope=float(max(0.,np.max(predicted[:,b]-predicted[:,a])))
+            results.extend([
+                SurrogateGateResult("civil_water_district.demand_fraction_and_pressure_bounds",bounds<=0.,bounds,0.,
+                    "Minimum gauge pressure positive and delivered fraction between 0 and 1; not service certification.").to_dict(),
+                SurrogateGateResult("civil_water_district.pressure_envelope",envelope<=0.,envelope,0.,
+                    "Minimum pressure head <= final pressure head.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_water_district_ledger",None,
+                    detail="Missing hash-verified native pressure, flow and tank-storage ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native water district evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag["max_node_mass_residual_m3_s"]/1e-8,diag["max_energy_residual_w"]/1e-4,
+                    diag["max_pipe_head_residual_m"]/1e-6,diag["volume_residual_m3"]/1e-3))
+                results.append(SurrogateGateResult("native_reference.civil_water_district_ledger",residual<=1.,residual,1.,
+                    "Independent native hydraulic balance, scaled by declared mass/head/power/volume tolerances; not learned flow validation.").to_dict())
         if case_name == "steam_pipe_insulation_multilayer":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"steam_insulation_rz")

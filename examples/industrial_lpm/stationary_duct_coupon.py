@@ -224,7 +224,7 @@ def run_convergence(folder):
         _, _, q, y = simulate_native(
             {}, {}, folder / (label + "_manufactured"), config=m, manufactured=True
         )
-        d["manufactured_velocity_l2"] = audit_native(
+        manufactured_diagnostics = audit_native(
             folder / (label + "_manufactured") / "native_fields.npz",
             {},
             {},
@@ -232,7 +232,21 @@ def run_convergence(folder):
             y,
             config=m,
             manufactured=True,
-        )["manufactured_velocity_l2"]
+        )
+        analytic_work = (
+            m.viscosity_pa_s
+            * m.inlet_speed_m_s**2
+            * m.length_m
+            * np.pi**2
+            / 4
+            * (m.height_m / m.width_m + m.width_m / m.height_m)
+        )
+        d["manufactured_velocity_l2"] = manufactured_diagnostics["manufactured_velocity_l2"]
+        d["manufactured_dissipation_w"] = manufactured_diagnostics["dissipation_w"]
+        d["manufactured_analytic_dissipation_w"] = float(analytic_work)
+        d["manufactured_dissipation_relative"] = float(
+            abs(manufactured_diagnostics["dissipation_w"] - analytic_work) / analytic_work
+        )
         results[label] = d
     gates = {}
     for key in ("mean_speed_m_s", "peak_speed_m_s", "dissipation_w", "inlet_volume_m3_s"):

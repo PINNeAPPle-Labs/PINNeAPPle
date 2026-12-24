@@ -432,6 +432,10 @@ def car_external_aero(
     bluff body; the drag coefficient Cd and lift Cl can be derived from the
     pressure/velocity fields.
 
+    The separate civil scale-model LPM campaign ``civil_car_scale_tunnel``
+    uses stationary viscous-liquid Stokes flow, not this high-Re moving-ground
+    air problem; it is not validation of the legacy car-aero preset.
+
     Fields: u, v, p
     """
     coords: CoordNames = ("x", "y")

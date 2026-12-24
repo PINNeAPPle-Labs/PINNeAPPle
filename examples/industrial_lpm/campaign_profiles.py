@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "transient_gas_liquid_flowline": (128, 6, "PINNeAPPle 1-D isothermal Rusanov", "Native two-phase mass and momentum, EOS and boundary/source replay; slip, transient correlations, heat and field validation required"),
     "binary_compositional_displacement": (192, 5, "PINNeAPPle binary flash Darcy/thermal FV", "Native phase and component transport/thermal conservation, closed Darcy rate and outlet pressure; independent material data, EOS and resolution required"),
     "reservoir_history_match_fv": (128, 6, "PINNeAPPle 2-D TPFA/FV", "Independent pressure and phase ledger, forward field accuracy; separate calibration-only history fit and untouched future; geological/PVT and field data validation required"),
     "civil_virtual_pulse_echo": (128, 5, "PINNeAPPle 2D heterogeneous acoustic FDTD", "Native paired reference traces, discrete source work/energy, measured feature domains and independent mesh/time/probe/material validation; no field detection claim"),

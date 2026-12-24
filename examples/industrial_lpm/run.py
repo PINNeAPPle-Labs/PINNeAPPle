@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "transient_gas_liquid_flowline": ("transient_flow_assurance", "attention", "Actual 1-D two compressible gas/liquid masses and mixture momentum, transient reservoir ghost events."),
     "binary_compositional_displacement": ("compositional_displacement", "attention", "Native 1D binary flash compositional/thermal displacement, transverse averages."),
     "reservoir_history_match_fv": ("history_match", "attention", "Native heterogeneous horizontal two-phase FV for forward surrogate and separate history-match workflow."),
     "civil_virtual_pulse_echo": ("pulse_echo", "attention", "Actual 2D heterogeneous scalar wave pulse-echo sensor features; rigid walls."),
@@ -443,6 +444,36 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "transient_gas_liquid_flowline":
+            prefix = (__package__+".") if __package__ else ""
+            flow = importlib.import_module(prefix+"transient_flow_assurance")
+            cfg = flow.config_for(record["geometry"],record["operating"])
+            j,k,u,h=[names.index(name) for name in ("pressure_pa","gas_volume_fraction","axial_velocity_m_s","sampled_peak_pressure_pa")]
+            pdev=float(max(0.,cfg.min_pressure_pa-predicted[:,j].min(),cfg.min_pressure_pa-target[:,j].min(),
+                predicted[:,j].max()-cfg.max_pressure_pa,target[:,j].max()-cfg.max_pressure_pa,
+                predicted[:,h].max()-cfg.max_pressure_pa,target[:,h].max()-cfg.max_pressure_pa,
+                (predicted[:,j]-predicted[:,h]).max(),(target[:,j]-target[:,h]).max()))
+            results.append(SurrogateGateResult("flowline.pressure_history_domain",pdev<=1.,pdev,1.,
+                "Raw absolute pressure domain and sampled peak at least final; not operating or safety certification.").to_dict())
+            fracdev=float(max(0.,-predicted[:,k].min(),-target[:,k].min(),predicted[:,k].max()-1.,target[:,k].max()-1.))
+            results.append(SurrogateGateResult("gas_volume_fraction.domain",fracdev<=1e-8,fracdev,1e-8,
+                "Raw gas volume fraction must be in [0,1].").to_dict())
+            vdev=float(max(np.abs(predicted[:,u]).max(),np.abs(target[:,u]).max()))
+            results.append(SurrogateGateResult("axial_velocity_m_s.research_domain",vdev<=100.,vdev,100.,
+                "Velocity absolute bound is the simplified reference's numerical scope, not safe operation.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.flowline_conservation",None,
+                    detail="Missing hash-verified native mass/momentum and FV replay data").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native flowline evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=flow.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.flowline_conservation",residual<=1e-9,
+                    residual,1e-9,"Independent native EOS and FV mass/momentum/source replay, not surrogate PDE or thermal energy validation.").to_dict())
         if case_name == "reservoir_history_match_fv":
             prefix = (__package__+".") if __package__ else ""
             hm = importlib.import_module(prefix+"history_match")

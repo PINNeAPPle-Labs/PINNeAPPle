@@ -207,8 +207,11 @@ def _standardise(*xs: np.ndarray) -> list[np.ndarray]:
 
 def effective_sample_count(x: np.ndarray) -> float:
     """Participation ratio ``(sum l)^2 / sum l^2`` of the principal-component spectrum of the samples (rows): about
-    the number of independent directions the samples span; 1 when every sample is a multiple of one pattern."""
+    the number of independent directions the samples span; 1 when every sample is a multiple of one pattern. NaN
+    when any value is NaN or infinite."""
     X = _flat(x)
+    if not np.isfinite(X).all():                         # the eigensolver may raise on non-finite input
+        return float("nan")
     X = X - X.mean(0)
     if len(X) > X.shape[1]:
         lam = np.linalg.eigvalsh(X.T @ X)
@@ -435,24 +438,30 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
         elif generator is not None:
             g = np.asarray(generator(min(len(X[train]), 512), seed + 1), float)
             eff_g = effective_sample_count(g)
-            ratio = eff / max(eff_g, 1e-300)
-            ev.update(generator_effective=eff_g, ratio=ratio)
-            st = FAIL if ratio < tol["diversity"] else PASS
-            summ = f"effective sample count {eff:.3g} (generator: {eff_g:.3g}, ratio {ratio:.2f})"
-            checks.append(AuditCheck("diversity.effective", st, summ, value=ratio, threshold=tol["diversity"],
-                                     evidence=ev))
-            xin = np.asarray(splits[train][inputs[0] if inputs else phys.columns[0]], float) if (inputs or phys) \
-                else None
-            if xin is not None and xin.ndim >= 2 and g.shape[1:] == xin.shape[1:]:
-                Ed, Eg = _radial_spectrum(xin), _radial_spectrum(g)
-                k = np.arange(1, min(len(Ed), len(Eg)))
-                k = k[Eg[k] > 1e-12 * Eg[1:].max()]
-                r = Ed[k] / Eg[k]
-                worst = float(np.max(np.maximum(r, 1 / np.maximum(r, 1e-300))))
-                checks.append(AuditCheck("diversity.spectrum", FAIL if worst > tol["spectrum"] else PASS,
-                                         f"input spectrum within a factor {worst:.3g} of the generator's "
-                                         f"(shells 1-{int(k.max())})", value=worst, threshold=tol["spectrum"],
-                                         evidence={"ratio_per_shell": r.tolist()}))
+            ev["generator_effective"] = eff_g
+            if not np.isfinite(eff_g):                       # a NaN ratio would compare as "not below" and pass
+                checks.append(AuditCheck("diversity.effective", NA, "the generator's effective sample count is "
+                                         "not finite: its samples hold NaN or infinite values", value=eff_g,
+                                         evidence=ev))
+            else:
+                ratio = eff / max(eff_g, 1e-300)
+                ev["ratio"] = ratio
+                st = FAIL if ratio < tol["diversity"] else PASS
+                summ = f"effective sample count {eff:.3g} (generator: {eff_g:.3g}, ratio {ratio:.2f})"
+                checks.append(AuditCheck("diversity.effective", st, summ, value=ratio, threshold=tol["diversity"],
+                                         evidence=ev))
+                xin = np.asarray(splits[train][inputs[0] if inputs else phys.columns[0]], float) if (inputs or phys) \
+                    else None
+                if xin is not None and xin.ndim >= 2 and g.shape[1:] == xin.shape[1:]:
+                    Ed, Eg = _radial_spectrum(xin), _radial_spectrum(g)
+                    k = np.arange(1, min(len(Ed), len(Eg)))
+                    k = k[Eg[k] > 1e-12 * Eg[1:].max()]
+                    r = Ed[k] / Eg[k]
+                    worst = float(np.max(np.maximum(r, 1 / np.maximum(r, 1e-300))))
+                    checks.append(AuditCheck("diversity.spectrum", FAIL if worst > tol["spectrum"] else PASS,
+                                             f"input spectrum within a factor {worst:.3g} of the generator's "
+                                             f"(shells 1-{int(k.max())})", value=worst, threshold=tol["spectrum"],
+                                             evidence={"ratio_per_shell": r.tolist()}))
         else:
             # the count cannot exceed the rank: n - 1, nor the number of input directions that vary at all
             achievable = min(len(X[train]) - 1, np.count_nonzero(np.ptp(X[train], axis=0)))
@@ -461,12 +470,12 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                     "stated: only a collapse to one pattern is flagged)")
 
             def below(thr: float) -> bool:                   # 1e-9: eigenvalue round-off at an attainable bound
-                return eff < thr * (1 - 1e-9)
+                return not thr <= achievable or eff < thr * (1 - 1e-9)   # an impossible (or NaN) floor fails
 
             if "min_effective" in (tolerances or {}):        # a requested floor is applied as given, never relaxed
                 thr = tol["min_effective"]
                 ev.update(floor="requested", attainable=thr <= achievable)
-                if thr > achievable:                         # equal to the bound is reachable (orthogonal inputs)
+                if not thr <= achievable:                    # equal to the bound is reachable (orthogonal inputs)
                     summ += f"; the requested floor {thr:.3g} is not attainable by these inputs"
                 checks.append(AuditCheck("diversity.effective", FAIL if below(thr) else PASS, summ, value=eff,
                                          threshold=thr, evidence=ev))

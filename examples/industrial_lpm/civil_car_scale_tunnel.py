@@ -232,7 +232,10 @@ def make(case_name, native_dir):
             raise ValueError("Unsafe native label")
         x, n, q, y = simulate_native(spec.geometry, spec.operating, Path(native_dir) / spec.label)
         key = tuple(sorted(spec.geometry.items()))
-        hash_key = hashlib.sha256(np.ascontiguousarray(x).tobytes() + np.ascontiguousarray(n).tobytes()).hexdigest()
+        hash_key = hashlib.sha256(
+            np.ascontiguousarray(x, dtype=np.float32).tobytes()
+            + np.ascontiguousarray(n, dtype=np.float32).tobytes()
+        ).hexdigest()
         prior = mesh_groups.setdefault(hash_key, key)
         if prior != key:
             raise ValueError("Distinct nominal groups share the same actual voxel surface")

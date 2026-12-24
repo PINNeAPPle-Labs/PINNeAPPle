@@ -1,0 +1,1 @@
+- Treat empty and unreadable LPM fit checkpoints as non-resumable when the safe PyTorch loader raises an unpickling error; retain weights-only loading.

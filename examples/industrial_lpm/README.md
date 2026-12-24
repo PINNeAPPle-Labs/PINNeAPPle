@@ -758,3 +758,22 @@ relative to the 0 K datum. The illustrative 119 mm threshold is not
 reached; the result is right-censored at 21,600 s. Relative numerical
 energy closure is below 1.1e-15. These are model outputs, not measured
 industrial wear, plant service life or safety claims.
+
+
+## Local sheet punch forming and springback (experimental)
+
+`sheet_punch_springback` runs actual native CalculiX nonlinear static finite strain
+C3D8I sheet / C3D8 curved tool frictionless contact. The cylindrical punch bends a
+finite-width clamped sheet, then retracts completely and the sheet springs back without
+an imposed residual displacement. Geometry, native reactions and deformed meshes (loaded
+and released), contact pressure, integration-point PEEQ and residual nodal stress are
+archived. Field targets are original element-centre displacement at each stage,
+arithmetic mean of native integration-point PEEQ and nodal normal-stress centre value.
+Hash-verified native force/moment balance, nonzero peak contact, positive plasticity,
+tool clearance and release force are checked; these do not certify the surrogate or a press
+process. Illustrative isotropic J2 material; no full die stamping, deep drawing, friction,
+anisotropy, rate dependence, damage or experimental calibration. Independent small-load elastic
+cantilever benchmark checks basic bending response and does not validate nonlinear stamping.
+
+    python -m examples.industrial_lpm.run --case sheet_punch_springback --profile research --plan
+    python -m examples.industrial_lpm.run --case sheet_punch_springback --profile smoke --out results/sheet_springback

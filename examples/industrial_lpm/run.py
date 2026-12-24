@@ -27,6 +27,7 @@ CASES = {
     "sheet_three_tool_bending": ("three_tool_bend", "attention", "Native three-tool finite-width contact bending with friction and independent tool withdrawal."),
     "binary_phase_heat_treatment_refined": ("phase_plate", "attention", "Full 2D latent-coupled binary heat-treatment plate with four film faces."),
     "metal_rolling_bite_refined": ("rolling_refined", "attention", "Full-cross-section paired rounded work-roll local indentation; two-face cooling, optional friction."),
+    "axisymmetric_pipe_integrity": ("axisymmetric_integrity", "attention", "Actual moving-wall annular thermal FV and axisymmetric Q4 thermoelastic FEM with pressure and heat loads."),
     "integrated_pipe_integrity": ("pipe_integrity", "attention", "Axial hydraulic/thermal fluid and radial evolving wall, pressure-only Lamé and cycle damage."),
     "layered_biot_consolidation": ("biot_consolidation", "attention", "Native coupled 1D layered oedometric Biot depletion/repressurization."),
     "thermal_gas_liquid_flowline": ("thermal_flowline", "attention", "Actual variable-area thermal equilibrium gas-liquid total-energy FV and dynamic wall."),
@@ -461,6 +462,34 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "axisymmetric_pipe_integrity":
+            prefix = (__package__+".") if __package__ else ""
+            integrity = importlib.import_module(prefix+"axisymmetric_integrity")
+            cfg=integrity.config_for(record["geometry"],record["operating"])
+            j,rr,zz,hh,v,t,d=[names.index(name) for name in ("wall_temperature_k","radial_stress_pa","axial_stress_pa","hoop_stress_pa","von_mises_pa","remaining_thickness_m","damage_index")]
+            combo=np.vstack((predicted,target))
+            tdev=float(max(0.,250-combo[:,j].min(),combo[:,j].max()-700))
+            thickness=float(max(0.,.8*cfg.wall_thickness_m*(1-cfg.taper_fraction)-combo[:,t].min(),combo[:,t].max()-cfg.wall_thickness_m*(1+cfg.taper_fraction)))
+            damage=float(max(0.,-combo[:,d].min()))
+            # Von Mises must be at least normal-stress-only equivalent;
+            # unpredicted shear prevents a full constitutive gate.
+            vmin=np.sqrt(.5*((combo[:,rr]-combo[:,zz])**2+(combo[:,zz]-combo[:,hh])**2+(combo[:,hh]-combo[:,rr])**2))
+            vmdev=float(max(0.,np.max(vmin-combo[:,v]))/max(1.,np.max(vmin)))
+            results.extend([SurrogateGateResult("axisymmetric_integrity.temperature_domain",tdev<=.01,tdev,.01,"Raw reference temperature domain.").to_dict(),
+                SurrogateGateResult("axisymmetric_integrity.thickness_domain",thickness<=1e-8,thickness,1e-8,"Raw remaining-wall bounds, not code compliance.").to_dict(),
+                SurrogateGateResult("axisymmetric_integrity.damage_domain",damage<=1e-10,damage,1e-10,"Illustrative cycle index nonnegative, not fatigue qualification.").to_dict(),
+                SurrogateGateResult("axisymmetric_integrity.vm_lower_bound",vmdev<=.01,vmdev,.01,"Von Mises must exceed normal-only equivalent; shear not predicted, not full constitutive proof.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.axisymmetric_integrity_balance",None,detail="Missing hash-verified native integrity history").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native axisymmetric integrity evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                residual=integrity.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.append(SurrogateGateResult("native_reference.axisymmetric_integrity_balance",residual<=1e-7,residual,1e-7,"Independent hydraulic, heat, corrosion, constitutive and sampled FE replay; not surrogate PDE or safety validation.").to_dict())
         if case_name == "integrated_pipe_integrity":
             prefix = (__package__+".") if __package__ else ""
             integrity = importlib.import_module(prefix+"pipe_integrity")

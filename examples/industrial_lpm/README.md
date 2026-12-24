@@ -1579,3 +1579,33 @@ not a calibrated reservoir subsidence or safety prediction.
 
     python -m examples.industrial_lpm.run --case layered_biot_2d --profile research --plan
     python -m examples.industrial_lpm.run --case layered_biot_2d --profile smoke --out results/biot2d
+
+### Moving axisymmetric thermoelastic pipe integrity (refinement 15)
+
+`axisymmetric_pipe_integrity` preserves the older integrated axial-pressure /
+radial-heat and Lamé starter. This is a separate civil short-spool reference:
+24×8 native annular thermal cells with variable wall thickness and ambient
+exposure, signed axial fluid advection and conservative shared radial/axial
+wall heat exchange across nonmatching receding annuli. Small recession is
+driven by illustrative inner-wall temperature kinetics and exact removed
+sensible enthalpy is accounted for. Axial end walls and unmatched stepped
+thermal shoulder area are insulated. Coupling is one-way from FV pressure and
+temperatures to a reconstructed continuous meridional Q4 FE mesh, using
+matched logical cells (elementwise temperature). Actual 2×2 Gauss integration,
+axisymmetric hoop strain, isotropic thermal expansion, sloped pressure traction
+and equivalent right closed-end thrust, axial datum at the left end. Elastic
+strain energy is diagnostic, not a transient mechanical energy balance.
+Native histories store initial and final geometry, displacements, full
+axisymmetric stress/strain, heat fluxes, force residual, and illustrative
+complete-cycle inner-element stress range index. Independent analytical Lamé
+and uniform free thermal expansion tests; no code-compliance, collapse,
+fracture, well qualification or actual fatigue life claim. LPM queries are
+**initial mesh coordinates only**; later mesh is output evidence, not inference
+input; regression verifies corrosion cannot change query coordinates.
+
+Run:
+```bash
+python -m examples.industrial_lpm.axisymmetric_integrity_convergence out/integrity-study
+python -m examples.industrial_lpm.run --case axisymmetric_pipe_integrity --profile smoke --out out/integrity-model --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+Higher research/large budgets are prospective, not claims of trained quality.

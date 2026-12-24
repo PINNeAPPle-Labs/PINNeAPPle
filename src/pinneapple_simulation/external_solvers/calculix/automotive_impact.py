@@ -233,7 +233,15 @@ class GuidedImpactResult:
 def _aligned_frames(native: NativeResult, name: str, time: np.ndarray) -> np.ndarray:
     frames = [f for f in native.frd.fields if f.name == name]
     when = np.array([f.abscissa for f in frames])
-    if when.shape != time.shape or not np.allclose(when, time, rtol=2e-6, atol=1e-12):
+    # Native ASCII FRD abscissae typically have six significant digits,
+    # while the native energy/DAT history has seven. Match strictly ordered
+    # one-to-one frames within the relative rounding envelope (half a last
+    # significant digit), not an artificially tighter floating-point test.
+    if (
+        when.shape != time.shape
+        or np.any(np.diff(when) <= 0)
+        or not np.allclose(when, time, rtol=6e-6, atol=1e-12)
+    ):
         raise ValueError(f"native output times do not align: {name}")
     return np.stack([f.aligned(native.frd.node_ids) for f in frames])
 

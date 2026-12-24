@@ -127,3 +127,33 @@ def test_native_mesh_and_time_refinement(tmp_path):
     assert fine["peak_compressive_support_force_N"] == pytest.approx(
         coarse["peak_compressive_support_force_N"], rel=0.05
     )
+
+
+@REAL
+def test_native_irregular_duration_matches_ascii_frame_precision(tmp_path):
+    # A deterministic previously failing sampled geometry/operating tuple.
+    # FRD's six-significant-digit time and energy log's seven-digit time
+    # describe the same strictly ordered frames but can differ by >2 ppm.
+    L, width, depth = 0.10547846749285816, 0.01961872028258322, 0.018245841143617166
+    E, rho, speed = 80661105.42114116, 1062.6540478400545, 2.412755577277722
+    wave = np.sqrt(E / rho)
+    end = 0.0002 / speed + 0.75 * L / wave
+    dt = min(end / 500, 0.05 * min(L / 20, width, depth) / wave)
+    cfg = GuidedImpact(
+        length=L,
+        width=width,
+        depth=depth,
+        young_modulus=E,
+        density=rho,
+        speed=speed,
+        end_time=end,
+        max_time_increment=dt,
+        output_every=5,
+    )
+    run = run_guided_impact(cfg, tmp_path / "irregular")
+    ftime = np.array([f.abscissa for f in run.native.frd.fields if f.name == "DISP"])
+    assert len(ftime) == len(run.time) and np.all(np.diff(ftime) > 0)
+    assert np.allclose(ftime, run.time, rtol=6e-6, atol=1e-12)
+    assert not np.allclose(ftime, run.time, rtol=2e-6, atol=1e-12)
+    assert run.metrics["numerical_screen"] == "PASS"
+    assert run.time[-1] == pytest.approx(end, rel=2e-6)

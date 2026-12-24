@@ -10,7 +10,7 @@ from pinneapple_simulation.numerical_solvers.fdm import FDMSolver
 from pinneapple_simulation.numerical_solvers.problem_runner import generate_pinn_dataset
 
 
-@pytest.mark.parametrize("preset", ["climate_ocean_gyre"])
+@pytest.mark.parametrize("preset", ["crystal_phonon"])
 def test_unsupported_reference_and_training_data(preset):
     spec = get_preset(preset)
     with pytest.raises(NotImplementedError, match="FDMSolver does not support PDE kind"):

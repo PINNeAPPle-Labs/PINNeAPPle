@@ -10,6 +10,7 @@ Supported PDEs (explicit kind and coordinate scope, case-insensitive):
   burgers                    → 1D: ∂u/∂t + u∂u/∂x = ν∂²u/∂x²  (FTCS+upwind)
   advection / convection     → 1D: ∂u/∂t + v∂u/∂x = D∂²u/∂x²  (upwind)
   black_scholes_1d           → European call in (S, tau), Crank–Nicolson
+  stommel_gyre_2d            → 2D: r∇²ψ + β∂ψ/∂x = curl(τ)/(ρ₀H) (fitted FD)
   unsupported PDEs/dimensions → raise NotImplementedError (no fallback)
 
 BC application from ConditionSpec:
@@ -817,6 +818,8 @@ class FDMSolver(SolverBase):
                 return self._wave(domain, coords, conditions, params, ctx)
             if kind in {"heat", "heat_equation", "heat_equation_transient", "diffusion"} and len(spatial) == 2:
                 return self._heat(domain, coords, conditions, params, ctx)
+            if kind == "stommel_gyre_2d" and coords == ("x", "y"):
+                return self._stommel(domain, conditions, params, ctx)
             if kind in {"poisson", "laplace", "helmholtz"} and len(spatial) == 2 and "t" not in coords:
                 return self._poisson(domain, coords, conditions, params, ctx)
 
@@ -917,6 +920,99 @@ class FDMSolver(SolverBase):
                             losses={},
                             extras={"coords": {"S": S.astype(np.float32), "tau": tau.astype(np.float32)},
                                     "method": "crank_nicolson_bs", "startup": "rannacher"})
+    def _stommel(self, domain, conditions, params, ctx) -> SolverOutput:
+        """Rectangular Stommel basin, zero streamfunction on all four walls.
+
+        Exponentially fitted x differences reproduce the homogeneous
+        advection/diffusion boundary layer without oscillations on coarse
+        grids. Standard centered differences in y and a sparse linear solve
+        complete the constant-coefficient elliptic discretisation.
+        """
+        from scipy.sparse import diags, eye, kron
+        from scipy.sparse.linalg import spsolve
+
+        if self.nx < 3 or self.ny < 3:
+            raise ValueError("Stommel reference requires at least 3 points per axis")
+        if set(domain) != {"x", "y"}:
+            raise NotImplementedError("Stommel reference requires an explicit rectangular x,y domain")
+        x0, x1 = domain["x"]
+        y0, y1 = domain["y"]
+        r = float(params.get("r", 1e-7))
+        beta = float(params.get("beta", 2e-11))
+        if not np.isfinite([x0, x1, y0, y1, r, beta]).all() or r <= 0 or x1 <= x0 or y1 <= y0:
+            raise ValueError("Stommel reference requires finite positive friction and basin dimensions")
+        x, y, XX, YY, dx, dy = _build_2d_grid(x0, x1, self.nx, y0, y1, self.ny)
+        # Only the existing full-wall homogeneous condition is supported;
+        # reject custom constraints rather than silently assuming them.
+        if len(conditions) != 1:
+            raise NotImplementedError("Stommel reference requires one full-wall zero Dirichlet condition")
+        bc = conditions[0]
+        if (bc.kind != "dirichlet" or bc.selector_type != "tag"
+                or bc.selector != {"tag": "boundary"}):
+            raise NotImplementedError("Stommel reference requires the full boundary tag")
+        wall = np.ones(XX.shape, dtype=bool)
+        wall[1:-1, 1:-1] = False
+        pts = np.column_stack((XX[wall], YY[wall]))
+        if not np.all(np.asarray(bc.values(pts, ctx)) == 0):
+            raise NotImplementedError("Stommel reference only supports zero streamfunction on walls")
+
+        points = np.column_stack((XX[1:-1, 1:-1].ravel(), YY[1:-1, 1:-1].ravel()))
+        if ctx.get("source_fn") is not None:
+            forcing = np.asarray(ctx["source_fn"](points, ctx), dtype=float)
+            if forcing.ndim == 0:
+                forcing = np.full(len(points), forcing)
+            forcing = forcing.reshape(-1)
+        elif "W" in params:
+            width = float(params["W"])
+            tau0 = float(params.get("tau0", 0.1))
+            rho0 = float(params.get("rho0", 1025.0))
+            depth = float(params.get("H", 500.0))
+            if (not np.isfinite([width, tau0, rho0, depth]).all()
+                    or min(width, rho0, depth) <= 0 or y0 != 0
+                    or not np.isclose(width, y1 - y0)):
+                raise ValueError("Stommel wind forcing requires W equal to the basin width starting at y=0")
+            forcing = (tau0 * np.pi / (width * rho0 * depth)) * np.sin(np.pi * points[:, 1] / width)
+        else:
+            forcing = np.zeros(len(points))
+        if forcing.shape != (len(points),) or not np.isfinite(forcing).all():
+            raise ValueError("Stommel source must supply one finite value per interior point")
+
+        pe = beta * dx / r
+
+        def bernoulli(z):
+            if abs(z) < 1e-6:
+                return 1 - z / 2 + z*z / 12
+            if z > 50:
+                return z * np.exp(-z) / (-np.expm1(-z))
+            return z / np.expm1(z)
+
+        west = r / dx**2 * bernoulli(pe)
+        east = r / dx**2 * bernoulli(-pe)
+        south = r / dy**2
+        # Solve -L psi = -forcing to have a positive diagonal. Array order
+        # is (x, y); normalize coefficients for SI-scale conditioning.
+        ni, nj = self.nx - 2, self.ny - 2
+        scale = west + east + 2 * south
+        ax = diags([-west / scale, (west + east) / scale, -east / scale],
+                   [-1, 0, 1], shape=(ni, ni), format="csr")
+        ay = diags([-south / scale, 2 * south / scale, -south / scale],
+                   [-1, 0, 1], shape=(nj, nj), format="csr")
+        matrix = kron(ax, eye(nj), format="csr") + kron(eye(ni), ay, format="csr")
+        rhs = -forcing / scale
+        interior = spsolve(matrix.tocsc(), rhs)
+        if not np.isfinite(interior).all():
+            raise RuntimeError("Stommel reference solve produced a non-finite field")
+        residual = np.linalg.norm(matrix @ interior - rhs) / max(np.linalg.norm(rhs), np.finfo(float).tiny)
+        if residual > 1e-8:
+            raise RuntimeError(f"Stommel discrete relative residual {residual:g} exceeds 1e-8")
+        psi = np.zeros(XX.shape)
+        psi[1:-1, 1:-1] = interior.reshape(ni, nj)
+        return SolverOutput(
+            result=torch.from_numpy(psi.astype(np.float32)),
+            losses={"discrete_relative_residual": torch.tensor(residual)},
+            extras={"coords": {"x": x.astype(np.float32), "y": y.astype(np.float32)},
+                    "method": "stommel_fitted_fd", "cell_peclet": pe},
+        )
 
     def _poisson(self, domain, coords, conditions, params, ctx) -> SolverOutput:
         spatial = [c for c in coords if c != "t"]

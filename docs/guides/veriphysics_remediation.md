@@ -91,3 +91,19 @@ observed improvement ranges, not confidence intervals or extrapolated success.
   scope. The advisor never changes the original decision or automatically
   retrains or spends compute.
 
+
+For a standalone external field model, the raw grade report is also supported:
+
+```python
+from pinneapple_veriphysics.model_grade import grade_model
+
+grade = grade_model(predict, system, bounds, reference=reference,
+                    validity=bounds, include_check_criteria=True)
+advice = pp.veriphysics.advise(grade)
+```
+
+The optional flag records the actual per-call thresholds, including overrides,
+without changing the grade's decision. The default historical grade schema is
+unchanged. Legacy grade reports retain their recorded check codes and measured
+per-equation/condition residuals; absent exact thresholds remain unknown even if
+a rounded value appears in prose or a policy default is present.

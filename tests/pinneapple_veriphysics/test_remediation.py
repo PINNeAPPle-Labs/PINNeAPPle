@@ -265,3 +265,52 @@ def test_card_context_and_explicit_no_retry():
         budget={"max_new_geometry_groups": 0, "max_additional_epochs": 0},
     )
     assert not any("budget_pilot" in p["id"] for p in result.plan)
+
+
+def test_legacy_external_grade_codes_preserve_status_and_measured_residual_rows():
+    raw = {
+        "decision": "REJECT",
+        "policy": {"reference_tol": .05, "critical": ["grade.reference", "grade.conditions", "grade.pde_residual"]},
+        "checks": [
+            {"code": "grade.reference", "status": "fail",
+             "value": 1.0006852784387676, "detail": "relative L2 error 1.00e+00 on 401 reference points (allowed 0.05)"},
+            {"code": "grade.conditions", "status": "fail",
+             "value": [{"condition": "dirichlet x_min: u=0", "rel_rms": .1},
+                       {"condition": "dirichlet x_max: u=0", "rel_rms": .2}]},
+            {"code": "grade.pde_residual", "status": "fail",
+             "value": [{"equation": "u_xx = f", "rel_rms": .53}]},
+            {"code": "grade.applicability", "status": "inconclusive", "value": None,
+             "detail": "the model declares no validity box"},
+            {"code": "grade.robustness", "status": "fail", "value": 2.0},
+        ],
+    }
+    original = deepcopy(raw)
+    report = advise(raw)
+    assert raw == original and report.original_verdict == "REJECT"
+    diags = {d["check_id"]: d for d in report.diagnostics}
+    assert set(diags) == {c["code"] for c in raw["checks"]}
+    d = diags["grade.reference"]
+    assert d["category"] == "accuracy" and d["recorded_status"] == "fail"
+    assert d["value"] == raw["checks"][0]["value"] and d["field"] == ""
+    assert d["threshold"] is None and d["margin_to_threshold"] is None
+    # Legacy policy is not used as numeric evidence: explicit call tolerances
+    # could differ, and rounded display prose is not a source of exact values.
+    for key, i, expected in [("grade.conditions", 1, .2), ("grade.pde_residual", 2, .53)]:
+        d = diags[key]
+        assert d["category"] == "physical" and d["field"] == ""
+        assert d["value"] == expected and d["recorded_value"] == raw["checks"][i]["value"]
+        assert d["threshold"] is None and d["margin_to_threshold"] is None
+    assert diags["grade.applicability"]["status"] == "not run"
+    assert diags["grade.robustness"]["category"] == "process"
+    assert diags["grade.robustness"]["severity"] == "review"
+    assert diags["grade.reference"]["severity"] == "blocker"
+    missing = advise({"decision": "REVIEW", "checks": [
+        {"code": "grade.reference", "status": "inconclusive", "value": None}]})
+    assert missing.diagnostics[0]["category"] == "reference"
+    # A missing or malformed structured residual cannot be turned into a
+    # spurious maximum or zero discrepancy.
+    bad = advise({"decision": "REJECT", "checks": [
+        {"code": "grade.conditions", "status": "fail",
+         "value": [{"condition": "bad", "rel_rms": float("nan")}]}]})
+    assert bad.diagnostics[0]["value"] is None
+    json.dumps(bad.to_dict(), allow_nan=False)

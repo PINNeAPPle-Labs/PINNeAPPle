@@ -90,12 +90,16 @@ def grade_model(model: Callable[[np.ndarray], np.ndarray], system, bounds: Mappi
                 validity: Mapping[str, tuple[float, float]] | None = None, n_points: int = 2000,
                 residual_tol: float | None = None, condition_tol: float | None = None,
                 reference_tol: float | None = None, policy: Any = None,
-                fd_step: float | None = None, fd_step2: float | None = None, eps: float = 1e-3, seed: int = 0
+                fd_step: float | None = None, fd_step2: float | None = None, eps: float = 1e-3, seed: int = 0,
+                include_check_criteria: bool = False
                 ) -> dict[str, Any]:
     """Grade ``model(X) -> (N, n_fields)`` (``X`` columns in ``system.coords`` order) on the box ``bounds``.
 
     ``system``: a parsed :class:`~pinneapple_physics.symbolic_pde.text.EquationSystem` with its coefficients
-    given; ``reference``: ``(X_ref, U_ref)``; ``validity``: the model's declared validity box."""
+    given; ``reference``: ``(X_ref, U_ref)``; ``validity``: the model's declared validity box.
+    Opt in to ``include_check_criteria=True`` to record the effective numeric
+    comparison thresholds on individual checks, including per-call overrides.
+    The legacy report's schema and decisions remain unchanged by default."""
     import sympy as sp
 
     from pinneapple_physics.symbolic_pde.pinn import _plain
@@ -210,6 +214,15 @@ def grade_model(model: Callable[[np.ndarray], np.ndarray], system, bounds: Mappi
     chk("grade.robustness", rb_lo <= ratio <= rb_hi, f"output change for a {eps:g}-span perturbation is {ratio:.1f}x the "
                                                  "change for a 10x smaller one (about 10 for a smooth model)", ratio)
     decision, reasons = decide(checks, pol)
+    if include_check_criteria:
+        effective = {"grade.pde_residual": residual_tol, "grade.conditions": condition_tol,
+                     "grade.reference": reference_tol}
+        for check in checks:
+            code = check["code"]
+            if code in effective:
+                check.update(threshold=float(effective[code]), comparison="upper")
+            elif code == "grade.robustness":
+                check.update(limit=[float(rb_lo), float(rb_hi)], comparison="band")
     return {"decision": decision, "reasons": reasons, "policy": pol.to_dict(), "checks": checks, "box": {c: list(bounds[c]) for c in coords},
             "n_points": n_points, "method": f"central finite differences, steps {fd_step:g} / {step2:g} of each span"}
 

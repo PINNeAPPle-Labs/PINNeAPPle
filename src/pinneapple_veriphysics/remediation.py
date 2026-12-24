@@ -234,6 +234,8 @@ def _records(report):
         report.get("status", report.get("ok", report.get("decision", report.get("decisao")))),
     )
     rows = []
+    policy = report.get("policy")
+    policy_critical = policy.get("critical") if isinstance(policy, Mapping) else None
     if "locked_case_reports" in report:
         for case in report.get("locked_case_reports") or ():
             if isinstance(case, Mapping):
@@ -294,6 +296,12 @@ def _records(report):
                         "trust",
                     )
                 )
+    if isinstance(policy_critical, (list, tuple)):
+        rows = [
+            ({**row, "critical": row.get("critical", row.get("code") in policy_critical)}, group, origin)
+            if str(row.get("code", "")).startswith("grade.") else (row, group, origin)
+            for row, group, origin in rows
+        ]
     return verdict, rows, report
 
 
@@ -301,6 +309,8 @@ def _status(r):
     raw = r.get("status")
     if raw is not None:
         key = str(raw).strip().lower().replace("_", " ").replace("-", " ")
+        if key == "inconclusive" and str(r.get("code", "")).startswith("grade."):
+            return "not run"
         return {
             "pass": "passed",
             "passed": "passed",
@@ -359,6 +369,12 @@ _ACTIONS = {
 
 def _classify(cid, origin, rule):
     key = cid.lower().replace("-", "_")
+    if key == "grade.reference":
+        return "accuracy", "validation"
+    if key in ("grade.conditions", "grade.pde_residual"):
+        return "physical", "verification"
+    if key == "grade.robustness":
+        return "process", "verification"
     if (
         key.startswith("native_reference.")
         or key.startswith("native_solver.")
@@ -468,6 +484,9 @@ def _direction(cid, category, r):
         "conservation",
         "boundary",
         "residual",
+        "grade.reference",
+        "grade.conditions",
+        "grade.pde_residual",
         "constitutive_relative",
         "free_dof_equilibrium_relative",
         "prescribed_displacement_m",
@@ -487,11 +506,14 @@ def _diagnose(r, group, origin):
         r.get("check_id")
         or r.get("check")
         or r.get("name")
+        or r.get("code")
         or r.get("rule")
         or "unidentified_check"
     )
     rule = str(r.get("rule") or "")
     category, stage = _classify(cid, origin, rule)
+    if cid == "grade.reference" and status == "not run":
+        category, stage = "reference", "reference"
     if (_number(r.get("reference_violating_points")) or 0) > 0 or (
         _number(r.get("native_rows_outside")) or 0
     ) > 0:
@@ -501,10 +523,23 @@ def _diagnose(r, group, origin):
         not field
         and "." in cid
         and category in ("accuracy", "physical")
-        and not cid.startswith("native_reference.")
+        and not cid.startswith(("native_reference.", "grade."))
     ):
         field = cid.rsplit(".", 1)[0]
-    value = _number(r.get("value", r.get("observed")))
+    raw_value = r.get("value", r.get("observed"))
+    value = _number(raw_value)
+    recorded_value = r.get("value") if isinstance(r.get("value"), (str, bool)) else value
+    if cid in ("grade.conditions", "grade.pde_residual") and isinstance(raw_value, list):
+        # The upstream grade uses the maximum of its recorded condition/equation
+        # relative RMS values. Keep those individual entries as structured evidence.
+        label = "condition" if cid == "grade.conditions" else "equation"
+        records = [
+            {label: str(item.get(label, "")), "rel_rms": _number(item.get("rel_rms"))}
+            for item in raw_value if isinstance(item, Mapping)
+        ]
+        recorded_value = records
+        if len(records) == len(raw_value) and records and all(item["rel_rms"] is not None for item in records):
+            value = max(item["rel_rms"] for item in records)
     threshold = _number(r.get("tolerance", r.get("threshold", r.get("limit"))))
     direction = _direction(cid, category, r)
     margin = (
@@ -563,8 +598,13 @@ def _diagnose(r, group, origin):
         why = str(r.get("why_it_matters") or reading.why)
         unknown = str(r.get("what_is_unknown") or reading.unknown)
         actions = [_ACTIONS[category], *reading.actions]
+    if cid == "grade.robustness":
+        actions.insert(0, "Repeat the same input perturbation test at declared scales on independent development inputs; investigate discontinuities or numerical precision before modifying the model.")
     if category == "physical":
         key = cid.lower()
+        if key == "grade.conditions":
+            actions.insert(1, "Evaluate each declared initial or boundary condition separately at the same physical locations and units; inspect the recorded per-condition relative RMS residuals.")
+
         if "conservation" in key or "balance" in key:
             actions.insert(
                 1,
@@ -589,14 +629,17 @@ def _diagnose(r, group, origin):
     return {
         "check_id": cid,
         "recorded_status": r.get("status", r.get("passed")),
-        "recorded_value": r.get("value") if isinstance(r.get("value"), (str, bool)) else value,
-        "recorded_limit": r.get("limit") if isinstance(r.get("limit"), (str, bool)) else threshold,
+        "recorded_value": recorded_value,
+        "recorded_limit": (
+            r.get("limit") if isinstance(r.get("limit"), (str, bool))
+            or (cid == "grade.robustness" and isinstance(r.get("limit"), list)) else threshold
+        ),
         "status": status,
         "stage": stage,
         "category": category,
         "priority": _PRIORITY[category],
         "severity": "blocker"
-        if status == "failed" and r.get("critical", True)
+        if status == "failed" and r.get("critical", not cid.startswith("grade."))
         else "missing_evidence"
         if status == "not run"
         else "review",
@@ -753,7 +796,10 @@ def advise(report, *, context=None, budget=None):
     """Explain existing results and propose bounded, dependency-ordered work.
 
     Accepts SurrogateGateReport, CheckReport, validation findings mappings and
-    the industrial runner's locked report JSON. Existing decisions are not
+    the industrial runner's locked report JSON and external model_grade reports.
+    A legacy model_grade report may omit its effective numeric thresholds;
+    they remain unknown rather than being reconstructed from prose or default
+    policy settings. Existing decisions are not
     modified; unknown checks remain explicit. Context is optional and only
     measured, comparable development curves justify trend-based suggestions.
     """
@@ -785,7 +831,7 @@ def advise(report, *, context=None, budget=None):
             " ".join(
                 " ".join(
                     (
-                        str(r.get("check_id") or r.get("check") or r.get("name") or ""),
+                        str(r.get("check_id") or r.get("check") or r.get("name") or r.get("code") or ""),
                         str(r.get("field") or r.get("field_name") or ""),
                         str(r.get("detail") or r.get("message") or r.get("what_happened") or ""),
                         str(group),

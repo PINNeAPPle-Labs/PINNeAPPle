@@ -31,6 +31,7 @@ CASES = {
     "civil_virtual_pulse_echo": ("pulse_echo", "attention", "Actual 2D heterogeneous scalar wave pulse-echo sensor features; rigid walls."),
     "machining_tool_wear": ("machining_wear", "attention", "Cyclic FV insert and lumped holder, illustrative contact wear and separate causal observations."),
     "metal_layerwise_additive": ("layerwise_additive", "attention", "Native 3D layer-activated coupon enthalpy FV; moving Gaussian source."),
+    "multipass_welding_deposited": ("deposited_welding", "attention", "Actual progressively activated filler ribbons, latent enthalpy and weighted sectional fibres."),
     "multipass_welding_section": ("multipass_welding", "attention", "Native 3-D moving thermal source and reduced axial section plasticity."),
     "sheet_punch_springback": ("sheet_springback", "attention", "Native civilian clamped sheet curved punch forming and free springback."),
     "refractory_recession_rz": ("refractory_rz", "attention", "Actual moving annular r-z slices; localized slag-line exposure and nonmatching axial flux."),
@@ -590,23 +591,39 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=machining.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.tool_energy_wear",residual<=1e-9,
                     residual,1e-9,"Independently reconstructed native tool cell/holder energy, wear and masked sensor ledger, not surrogate PDE verification.").to_dict())
-        if case_name == "multipass_welding_section":
+        if case_name in {"multipass_welding_section", "multipass_welding_deposited"}:
             prefix = (__package__+".") if __package__ else ""
-            welding = importlib.import_module(prefix+"multipass_welding")
+            welding = importlib.import_module(prefix+("deposited_welding" if case_name=="multipass_welding_deposited" else "multipass_welding"))
             cfg = welding.config_for(record["geometry"], record["operating"])
             tj, hj, sj = [names.index(name) for name in ("peak_temperature_k", "above_threshold_s", "section_sigma_xx_pa")]
-            pdev=float(max(0.,cfg.ambient_k-predicted[:,tj].min(),predicted[:,tj].max()-cfg.solidus_limit_k,
-                           cfg.ambient_k-target[:,tj].min(),target[:,tj].max()-cfg.solidus_limit_k,
+            upper=2400. if case_name=="multipass_welding_deposited" else cfg.solidus_limit_k
+            pdev=float(max(0.,cfg.ambient_k-predicted[:,tj].min(),predicted[:,tj].max()-upper,
+                           cfg.ambient_k-target[:,tj].min(),target[:,tj].max()-upper,
                            -predicted[:,hj].min(),predicted[:,hj].max()-cfg.duration_s,
                            -target[:,hj].min(),target[:,hj].max()-cfg.duration_s))
             results.append(SurrogateGateResult("weld_thermal.research_envelope",pdev<=1e-5,pdev,1e-5,
                 "Raw sampled peak and exposure-duration domain; not weld qualification.").to_dict())
-            y=2*(np.arange(cfg.ny)+.5)/cfg.ny-1
-            z=2*(np.arange(cfg.nz)+.5)/cfg.nz-1
-            Y,Z=np.meshgrid(y,z,indexing="ij")
-            basis=np.column_stack((np.ones(cfg.ny*cfg.nz),Y.ravel(),Z.ravel()))
-            residual=float(max(np.abs(predicted[:,sj].reshape(cfg.nx,-1)@basis).max(),
-                               np.abs(target[:,sj].reshape(cfg.nx,-1)@basis).max())/(basis.shape[0]*cfg.yield_ambient_pa))
+            if case_name=="multipass_welding_deposited":
+                from pinneapple_simulation.metallurgy.deposited_welding import deposited_axes,activation_times,fibre_basis
+                axes=deposited_axes(cfg)
+                mask=np.isfinite(activation_times(cfg,axes))
+                basis,area=fibre_basis(cfg,axes)
+                ppfull=np.zeros(mask.shape);rrfull=ppfull.copy()
+                ppfull[mask]=predicted[:,sj];rrfull[mask]=target[:,sj]
+                residual=float(max(np.abs((ppfull.reshape(cfg.nx,-1)*area)@basis).max(),
+                                   np.abs((rrfull.reshape(cfg.nx,-1)*area)@basis).max())/(area.sum()*cfg.yield_ambient_pa))
+                lj=names.index("peak_liquid_fraction")
+                f=np.clip((predicted[:,tj]-cfg.solidus_limit_k)/(cfg.liquidus_k-cfg.solidus_limit_k),0.,1.)
+                mismatch=float(np.max(np.abs(f-predicted[:,lj])))
+                results.append(SurrogateGateResult("weld_thermal.peak_phase_constitutive",mismatch<=.02,mismatch,.02,
+                    "Predicted raw peak liquid fraction must match declared enthalpy-law peak temperature.").to_dict())
+            else:
+                y=2*(np.arange(cfg.ny)+.5)/cfg.ny-1
+                z=2*(np.arange(cfg.nz)+.5)/cfg.nz-1
+                Y,Z=np.meshgrid(y,z,indexing="ij")
+                basis=np.column_stack((np.ones(cfg.ny*cfg.nz),Y.ravel(),Z.ravel()))
+                residual=float(max(np.abs(predicted[:,sj].reshape(cfg.nx,-1)@basis).max(),
+                                   np.abs(target[:,sj].reshape(cfg.nx,-1)@basis).max())/(basis.shape[0]*cfg.yield_ambient_pa))
             results.append(SurrogateGateResult("section_sigma_xx_pa.section_resultants",residual<=.01,residual,.01,
                 "Zero normalized axial force and two moment resultants, reduced model only, not full tensor equilibrium.").to_dict())
             native_field_path=out/"native"/label/"native_fields.npz"

@@ -1341,3 +1341,43 @@ exactly to zero and removes friction from its design variables. It is a separate
 physical limit and dataset, not a retry or replacement of any rejected frictional
 run. Native failures must remain reported; no convergence or learning metric
 from the frictionless case can be transferred to frictional conditions.
+
+### Multipass deposited welding refinement
+
+`multipass_welding_deposited` is a backward-compatible separate extension
+of `multipass_welding_section`. The prescribed straight parent plate has
+two rectangular filler-ribbon regions, progressively activated when the
+moving heat source enters each axial segment. Actual final active hexahedra
+are exported, together with the initial plate. Activation mass and initial
+sensible enthalpy are accounted for separately from electrical heat; the
+finite-domain Gaussian is integrated over currently active cells and
+normalized to absorbed power. Conductive fluxes cancel across active-active
+faces; each exposed active face cools by a half-cell-resistance film.
+A piecewise-linear enthalpy law includes effective fusion latent heat;
+thermal peak and above-threshold duration use every step, not just coarse
+mechanical snapshots. Outside active material is not a simulated weld.
+
+The reduced longitudinal section model uses temperature-dependent modulus
+and yield, isotropic hardening and area-weighted axial force and two bending
+moment balance. Inactive/mushy/liquid fibres carry no stress; newly solidified
+fibres reset a stress-free reference, including melting between mechanical
+snapshots. It is not a full displacement-compatible tensor solution or an
+actual metallurgical weld prediction. Mechanical energy is not coupled back
+to heat. The thermal exposure indicator is a threshold descriptor, not a
+validated HAZ/microstructure or weld certification.
+
+```bash
+python -m examples.industrial_lpm.deposited_welding_convergence --out deposited_resolution
+python -m examples.industrial_lpm.run --case multipass_welding_deposited --profile smoke \
+  --out deposited_model --geometries 16 --conditions 1 --epochs 80 \
+  --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+The resolution experiment uses 12×8×(3+1), 20×12×(4+2), and
+28×16×(6+3) structured envelopes (parent + filler layers) and .02s cap;
+inactive cells are excluded. Separate .08/.04/.02s thermal caps and
+1.5/.75/.375s active mechanical sample caps, 12/6/3s cooling caps, at the
+medium mesh. Actual CFL and exact activation boundaries control time.
+The 250s cooling horizon is specifically a transient-resolution study,
+not a fully cooled residual stress claim. Research/large budgets are
+160×6 and 640×8 geometry/conditions respectively, not accuracy guarantees.

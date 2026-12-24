@@ -133,6 +133,30 @@ def test_diversity_threshold_is_reachable_with_few_inputs():           # #3646
     assert one.status == "not-applicable"                               # nothing to collapse
     wide = audit_dataset({"train": {f"x{i}": rng.normal(size=200) for i in range(8)}})["diversity.effective"]
     assert wide.status == "pass" and wide.threshold == 2.0              # unchanged from three inputs up
+    pair = audit_dataset({"train": {f"x{i}": rng.normal(size=2) for i in range(5)}})["diversity.effective"]
+    assert pair.status == "not-applicable" and pair.evidence["achievable"] == 1   # n = 2: one direction
+    const = audit_dataset({"train": {"k": np.full(50, 3.0)}})
+    assert const["diversity.effective"].status == "not-applicable"
+    assert const["diversity.duplicates"].status == "fail"               # the collapse is still caught here
+
+
+def test_requested_diversity_floor_is_applied_as_given():              # #3646 review
+    rng = np.random.default_rng(0)
+    a, b, c = rng.normal(size=(3, 200))
+    two = {"train": {"a": a, "b": 0.5 * a + np.sqrt(0.75) * b}}         # correlation 0.5: effective count ~1.69
+
+    def check(d, floor):
+        return audit_dataset(d, tolerances={"min_effective": floor})["diversity.effective"]
+
+    attainable = check(two, 1.9)                                        # passes the 1.5 default, not 1.9
+    assert attainable.status == "fail" and attainable.threshold == 1.9
+    assert attainable.evidence["floor"] == "requested" and attainable.evidence["attainable"]
+    three = {"train": {**two["train"], "c": 0.6 * a + 0.8 * c}}         # effective count ~2.08
+    assert check(three, 2.5).status == "fail" and check(three, 2.5).threshold == 2.5
+    kept = check(two, 2.0)                                              # an explicit 2.0 is not capped either
+    assert kept.status == "fail" and kept.threshold == 2.0
+    assert not kept.evidence["attainable"] and "not attainable" in kept.summary
+    assert check(two, 1.2).status == "pass"
 
 
 def test_five_percent_leakage_fails(darcy_set):

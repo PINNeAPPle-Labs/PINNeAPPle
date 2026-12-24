@@ -21,6 +21,7 @@ import numpy as np
 CASES = {
     "civil_solid_bolted_joint": ("solid_bolted_joint", "attention", "Actual solid pretension section, circular holed plates and face-to-face Coulomb contact."),
     "civil_curved_particle_bend": ("curved_particle_bend", "attention", "Developed curved low-Re Stokes finite elements and dilute particle first-contact flux/power on a true toroidal wall."),
+    "plate_fin_heatsink_conjugate": ("plate_fin_conjugate", "attention", "Native 3D conjugate plate-fin thermal field and rectangular duct flow."),
     "civil_water_distribution_eps": ("water_district_eps", "attention", "Native civil pressure-driven looped water district with dual supply and tank storage."),
     "steam_pipe_insulation_multilayer": ("steam_insulation_rz", "attention", "Native transient multilayer radial-axial solid FV finite steam insulation."),
     "civil_pump_meridional_npsh": ("pump_meridional", "attention", "Actual mixed RT0 axisymmetric meridional conservative passage flow and prescribed swirl pressure-inception screen."),
@@ -839,6 +840,40 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=float(max(diag[k] for k in ("flow_relative","pressure_work_relative","weak_relative","parcel_mass_relative","wall_mass_relative","impact_power_relative","wall_event_relative","outlet_event_rad")))
                 results.append(SurrogateGateResult("native_reference.bend_ledger",residual<=1e-6,residual,1e-6,
                     "Native Stokes and first-contact ledger, not learned momentum validation.").to_dict())
+        if case_name == "plate_fin_heatsink_conjugate":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"plate_fin_conjugate")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            a,b,c,d=[names.index(k) for k in ("temperature_k","temperature_rise_k","axial_velocity_m_s","channel_pressure_drop_pa")]
+            identity=float(np.max(abs(predicted[:,a]-cfg.air_inlet_k-predicted[:,b])))
+            bounds=float(max(0.,cfg.air_inlet_k-predicted[:,a].min(),-predicted[:,c].min(),-predicted[:,d].min()))
+            constant=float(np.ptp(predicted[:,d]))
+            results.extend([
+                SurrogateGateResult("plate_fin.temperature_identity",identity<=1.,identity,1.,
+                    "Temperature minus inlet equals rise.").to_dict(),
+                SurrogateGateResult("plate_fin.positive_thermal_flow_bounds",bounds<=0.,bounds,0.,
+                    "Positive heat load, no sub-inlet temperatures, reverse velocity or negative loss.").to_dict(),
+                SurrogateGateResult("plate_fin.scalar_channel_loss",constant<=0.01,constant,0.01,
+                    "Scalar channel pressure loss must be spatially constant (Pa), not a local pressure field.").to_dict()])
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.plate_fin_ledger",None,
+                    detail="Missing hash-verified native solid/air heat ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native plate-fin evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                residual=float(max(diag[k] for k in ("thermal_global_relative","thermal_local_relative","momentum_relative","flow_relative")))
+                results.append(SurrogateGateResult("native_reference.plate_fin_ledger",residual<=1e-8,residual,1e-8,
+                    "Independent native conjugate heat and duct momentum/flow audit, not learned PDE verification.").to_dict())
+                with np.load(native_field_path,allow_pickle=False) as native:
+                    solid=native["solid"].ravel()
+                solid_velocity=float(np.max(abs(predicted[solid,c])))
+                results.append(SurrogateGateResult("plate_fin.zero_solid_velocity",solid_velocity<=0.01,solid_velocity,0.01,
+                    "Solid cells should have zero axial fluid velocity (0.01 m/s numerical tolerance).").to_dict())
         if case_name == "civil_water_distribution_eps":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"water_district_eps")

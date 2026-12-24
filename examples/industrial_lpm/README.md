@@ -423,7 +423,7 @@ nonnegativity and accumulation, then report the arithmetic integration-point
 mean at each cell with the native displacement interpolated at its center.
 This is a cell-level target, not nodal PEEQ or a volume-weighted integral.
 
-## Planned higher-budget LPM training (all 28 registered case families)
+## Planned higher-budget LPM training (all 30 registered case families)
 
 The six-geometry smoke run tests wiring only. For a future research campaign
 choose an explicit profile **before** generating any data; `research` and
@@ -1020,3 +1020,70 @@ learned shortcut.
 
     python -m examples.industrial_lpm.run --case binary_compositional_displacement --profile research --plan
     python -m examples.industrial_lpm.run --case binary_compositional_displacement --profile smoke --out results/compositional
+
+## Transient gas-liquid flow assurance — isothermal homogeneous reference
+
+```python
+from pinneapple_simulation.oilfield import FlowAssuranceConfig, solve_flow_assurance
+
+cfg=FlowAssuranceConfig()
+r=solve_flow_assurance(cfg)
+print(r.diagnostics())
+```
+
+This is a new transient finite-volume reference beyond the existing
+quasi-steady no-slip FPSO hydraulics and steady single-phase network.
+A constant-area pipe has separate gas and liquid conserved partial masses
+and common mixture momentum, with a shared isothermal barotropic pressure.
+Ideal gas density is p/c_g² and liquid density is rho_ref+(p-p_ref)/c_l².
+Pressure is the positive root of the volume closure equation
+m_g/rho_g(p)+m_l/rho_l(p)=1; the mixture acoustic derivative is
+evaluated at fixed transported mass fractions. Pure-phase limits give
+the prescribed gas and liquid acoustic speeds. Both conserved masses
+advect with the common velocity. First-order finite-volume Rusanov fluxes,
+with local mixture acoustic CFL, enforce conservative propagation of
+pressure and composition changes. No pressure, mass or volume fraction
+is silently clipped; invalid state outside the explicit research domain
+fails closed. The incline profile has ascending and descending sections;
+gravity impulse and exact frozen-density quadratic Darcy-friction
+substep are recorded. Inlet pressure/composition pulse and subsequent
+outlet pressure pulse are applied on exact event-aligned time steps.
+The boundaries are numerical reservoir ghost states prescribing pressure
+and inflow composition, extrapolating velocity/outflow composition; they
+are not exact characteristic conditions or calibrated facilities.
+
+Signed actual gas/liquid mass and momentum boundary fluxes, gravity and
+friction impulses, raw native histories, and split friction kinetic
+dissipation are saved. The latter is only a diagnostic: because this
+model is isothermal and barotropic, **no thermal, internal or total
+energy balance** is solved. It does not resolve slip, liquid-film,
+interfacial stress, slug flow, flow regime transition, blowdown flashing,
+wax/hydrates, valve/compressor dynamics, heat loss, or real pipeline
+safety. The no-slip scientific scope is significantly narrower than
+[e.g. Development of a fast transient gas-liquid simulator (2013)](https://www.sciencedirect.com/science/article/pii/S0920410513000168),
+which includes other closure/validation work; no replication is claimed.
+
+```sh
+python -m examples.industrial_lpm.run --case transient_gas_liquid_flowline --profile research --plan
+python -m examples.industrial_lpm.run --case transient_gas_liquid_flowline --profile research --device cuda --out /fresh/flowline --generate-only
+python -m examples.industrial_lpm.run --fit-existing /fresh/flowline
+```
+
+The 768-case research and 4096-case large campaigns are proposed only.
+The swept 3-D faceted pipe is an envelope for exact native 1-D centreline
+cell positions; no 3-D CFD or spatial liquid holdup is implied. The
+surrogate targets final absolute pressure, cross-section gas volume
+fraction, axial mixture velocity and peak pressure sampled at the stored
+report times (not an unrestricted transient maximum). For each locked
+case VeriPhysics independently replays the entire native EOS, Rusanov
+mass/momentum recurrence, boundary fluxes, gravity, friction and kinetic
+loss diagnostic against hashed raw histories and target positions.
+Raw output gates test pressure domain/peak consistency, gas-fraction
+bounds and numerical velocity domain. These do not verify surrogate
+PDEs, real operating limits or actual peak safety.
+
+Default numerical reference, 48 cells and roughly 1,970 timesteps:
+reported pressure 4.985–5.059 MPa, gas fraction .349–.466, shared
+velocity .947–2.321 m/s; normalized gas/liquid/momentum numerical
+closure about 1.0e-15, 7.9e-16 and 1.1e-15. These are measured outputs
+of the illustrative model, not a design or operating recommendation.

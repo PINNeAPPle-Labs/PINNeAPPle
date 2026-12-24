@@ -42,8 +42,12 @@ from .opm_cases import (
     run_opm_deck,
     run_opm_reservoir,
 )
+from .transient_flow_assurance import FlowAssuranceConfig, FlowAssuranceResult, solve_flow_assurance
 
 __all__ = [
+    "FlowAssuranceConfig",
+    "FlowAssuranceResult",
+    "solve_flow_assurance",
     "CompositionalConfig",
     "CompositionalResult",
     "binary_flash",

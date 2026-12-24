@@ -20,6 +20,7 @@ import numpy as np
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
     "exchanger_cht": ("thermal", "attention", "Multi-region temperature on irregular finite-volume queries."),
+    "iron_reduction_shaft": ("reduction_shaft", "attention", "Actual 1-D axial FV cell averages; cylinder envelope for geometry context."),
     "furnace_wall": ("thermal", "attention", "Temperature at native thermal FEM nodes for variable dimensions."),
     "drill_pipe": ("structural", "attention", "Displacement/stress on annular, geometry-conditioned FEM queries."),
     "automotive_impact": ("structural", "attention", "Explicit civil elastic impact field at a declared snapshot."),
@@ -294,6 +295,13 @@ def verify_saved_run(out, *, prediction_reports=None):
                     "water_saturation": (0., False), "kinetic_energy_density": (0., False),
                     "equivalent_plastic_strain": (0., False), "von_mises": (0., False)}
     upper_bounds = {"water_saturation": 1.}
+    reduction_species = ("h2_mole_fraction", "h2o_mole_fraction", "co_mole_fraction",
+                         "co2_mole_fraction", "n2_mole_fraction")
+    for field in (*reduction_species, "oxygen_removal_fraction"):
+        lower_bounds[field] = (0., False)
+        upper_bounds[field] = 1.
+    for field in ("gas_temperature_k", "solid_temperature_k"):
+        lower_bounds[field] = (0., True)
     cases = []
     scales = np.asarray(card["family"]["field_scale"], dtype=float)
     train_sum = np.zeros(len(names), dtype=float)
@@ -421,6 +429,31 @@ def verify_saved_run(out, *, prediction_reports=None):
                         agg[1] += float(np.square(rr).sum())
                         agg[2] += float(np.square(rr-mean_training[j]).sum())
                         agg[3] += int(mask.sum())
+        if case_name == "iron_reduction_shaft":
+            indices = [names.index(field) for field in reduction_species]
+            deviation = float(max(np.max(np.abs(predicted[:, indices].sum(axis=1)-1.)),
+                                  np.max(np.abs(target[:, indices].sum(axis=1)-1.))))
+            results.append(SurrogateGateResult("gas_mole_fraction.closure", deviation <= .01,
+                deviation, .01, "Species sum must be one, checked on raw locked outputs; not PDE conservation."
+                ).to_dict())
+            native_field_path = out/"native"/label/"native_fields.npz"
+            expected = native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.inventory_closure", None,
+                    detail="No hash-verified native shaft history and boundary ledger").to_dict())
+            else:
+                if _hash(_contained(out, native_field_path)) != expected:
+                    raise ValueError(f"Native shaft evidence hash mismatch: {label}")
+                prefix = (__package__+".") if __package__ else ""
+                audit_native_ledger = importlib.import_module(prefix+"reduction_shaft").audit_native_ledger
+                with np.load(path, allow_pickle=False) as saved:
+                    query = saved["query_m"]
+                residual = audit_native_ledger(native_field_path, record["geometry"],
+                                               record["operating"], query, target)
+                results.append(SurrogateGateResult("native_reference.inventory_closure",
+                    residual <= 1e-9, residual, 1e-9,
+                    "Native reference only: independently recalculated Fe/O/H/C/N and energy boundary inventory closure; not surrogate PDE conservation."
+                    ).to_dict())
         cases.append({"label": label, "prediction_sha256": _hash(path), "checks": results})
     statuses = [c["status"] for r in cases for c in r["checks"]]
     native_gates = card["evidence"]["gates"]

@@ -7,10 +7,12 @@ from pathlib import Path
 
 import numpy as np
 
-from pinneapple_simulation.metallurgy.reduction_shaft import INVARIANTS, STATE
 from pinneapple_simulation.metallurgy.axisymmetric_shaft import (
-    AxisymmetricShaftConfig, solve_axisymmetric_shaft,
+    AxisymmetricShaftConfig,
+    solve_axisymmetric_shaft,
 )
+from pinneapple_simulation.metallurgy.reduction_shaft import INVARIANTS, STATE
+
 from .reduction_shaft import cylinder_surface
 
 CASE_NAME = "iron_reduction_axisymmetric"
@@ -32,13 +34,35 @@ def simulate_native(g, o, folder):
     r = solve_axisymmetric_shaft(c)
     folder.mkdir(parents=True, exist_ok=False)
     points, normals = cylinder_surface(c.radius_m, c.length_m, folder)
+    # Actual 2-D annular mesh connectivity; no claim of azimuthally resolved physics.
+    zedge, redge = np.meshgrid(r.z_edges_m, r.r_edges_m, indexing="ij")
+    nodes = np.column_stack((redge.ravel(), np.zeros(redge.size), zedge.ravel()))
+    ids = np.arange(redge.size).reshape(redge.shape)
+    quads = np.column_stack(
+        (ids[:-1, :-1].ravel(), ids[:-1, 1:].ravel(), ids[1:, 1:].ravel(), ids[1:, :-1].ravel())
+    )
+    np.savez_compressed(
+        folder / "annular_mesh.npz",
+        nodes_m=nodes,
+        quads=quads,
+        volume_m3=np.tile(np.pi * np.diff(r.r_edges_m**2) * c.length_m / c.cells, c.cells),
+    )
+    surface = folder / "surface.obj"
+    surface.write_text(
+        surface.read_text().replace(
+            "axial FV solver, no 3-D mesh", "annular r-z FV solver, no 3-D mesh"
+        )
+    )
     zz, rr = np.meshgrid(r.z_m, r.r_m, indexing="ij")
     query = np.column_stack((rr.ravel(), np.zeros(rr.size), zz.ravel()))
-    target = np.column_stack((
-        r.gas_temperature_k[-1].ravel(), r.solid_temperature_k[-1].ravel(),
-        r.gas_mole_fraction[-1].reshape(-1, 5),
-        r.oxygen_removal_fraction[-1].ravel(),
-    ))
+    target = np.column_stack(
+        (
+            r.gas_temperature_k[-1].ravel(),
+            r.solid_temperature_k[-1].ravel(),
+            r.gas_mole_fraction[-1].reshape(-1, 5),
+            r.oxygen_removal_fraction[-1].ravel(),
+        )
+    )
     if (
         np.any(target[:, 2:] < -1e-10)
         or np.any(target[:, 2:] > 1.0 + 1e-10)
@@ -115,7 +139,9 @@ def audit_native_ledger(path, geometry, operating, query, target):
         or time.shape != (c.snapshots,)
         or not np.allclose(z, np.linspace(0.0, c.length_m, c.cells + 1))
         or not np.allclose(time, np.linspace(0.0, c.duration_s, c.snapshots))
-        or not all(np.isfinite(a).all() for a in (state, inputs, outputs, raw_query, raw_target, wall))
+        or not all(
+            np.isfinite(a).all() for a in (state, inputs, outputs, raw_query, raw_target, wall)
+        )
         or not np.allclose(raw_query, query, rtol=1e-6, atol=1e-8)
         or not np.allclose(raw_target, target, rtol=1e-6, atol=1e-7)
     ):
@@ -135,6 +161,25 @@ def audit_native_ledger(path, geometry, operating, query, target):
             axis=-1,
         )
 
+    if wall[0] != 0 or np.any(state[..., :7] < -1e-10):
+        raise ValueError("invalid initial wall ledger or species")
+    last = state[-1]
+    gas = last[..., :5] / last[..., :5].sum(axis=-1, keepdims=True)
+    from_raw = np.column_stack(
+        (
+            last[..., 7].ravel() / c.gas_capacity,
+            last[..., 8].ravel() / c.solid_capacity_j_m3_k,
+            gas.reshape(-1, 5),
+            (1 - last[..., 6] / (last[..., 5] * c.inlet_oxygen_per_fe)).ravel(),
+        )
+    )
+    centers = 2 / 3 * (radial[1:] ** 3 - radial[:-1] ** 3) / np.diff(radial**2)
+    zz, rr = np.meshgrid((z[:-1] + z[1:]) / 2, centers, indexing="ij")
+    from_mesh = np.column_stack((rr.ravel(), np.zeros(rr.size), zz.ravel()))
+    if not np.allclose(from_raw, raw_target, rtol=1e-6, atol=1e-8) or not np.allclose(
+        from_mesh, raw_query
+    ):
+        raise ValueError("native target or coordinates do not match raw fields")
     volume = np.pi * np.diff(radial**2) * c.length_m / c.cells
     invent = elements((state * volume[None, None, :, None]).sum(axis=(1, 2)))
     inflow, outflow = elements(inputs), elements(outputs)

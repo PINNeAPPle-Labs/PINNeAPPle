@@ -5,13 +5,19 @@ Annular FV radial effective gas dispersion and solid heat diffusion; Robin
 wall exchange to prescribed ambient. Illustrative coefficients, not
 experimentally calibrated. Inlet/exit fluxes and signed wall heat are audited.
 """
+
 import math
 from dataclasses import dataclass
 
 import numpy as np
 
 from .reduction_shaft import (
-    R, STATE, ShaftConfig, ShaftResult, _feed, invariant_matrix,
+    STATE,
+    R,
+    ShaftConfig,
+    ShaftResult,
+    _feed,
+    invariant_matrix,
 )
 
 
@@ -27,8 +33,15 @@ class AxisymmetricShaftConfig(ShaftConfig):
         super().__post_init__()
         if type(self.radial_cells) is not int or self.radial_cells < 2:
             raise ValueError("radial_cells must be integer >= 2")
-        if min(self.gas_radial_diffusivity_m2_s, self.solid_radial_diffusivity_m2_s,
-               self.wall_h_w_m2_k) < 0 or not 250 <= self.wall_ambient_k <= 1800:
+        if (
+            min(
+                self.gas_radial_diffusivity_m2_s,
+                self.solid_radial_diffusivity_m2_s,
+                self.wall_h_w_m2_k,
+            )
+            < 0
+            or not 250 <= self.wall_ambient_k <= 1800
+        ):
             raise ValueError("invalid radial transport or wall boundary")
 
 
@@ -54,8 +67,8 @@ class AxisymmetricShaftResult(ShaftResult):
             axial_cells=self.config.cells,
             wall_heat_j=float(self.cumulative_wall_heat_j[-1]),
             wall_center_solid_temperature_difference_k=float(
-                np.max(np.abs(self.solid_temperature_k[..., 0]
-                              - self.solid_temperature_k[..., -1]))),
+                np.max(np.abs(self.solid_temperature_k[..., 0] - self.solid_temperature_k[..., -1]))
+            ),
             limitations=__doc__,
         )
         return result
@@ -122,8 +135,12 @@ def solve_axisymmetric_shaft(config=None):
             incoming[solid_cols] += dt * vs * c.area_m2 * feed[solid_cols]
             outgoing[solid_cols] += dt * vs * (a[0][:, solid_cols] * ring_area[:, None]).sum(axis=0)
             g, s = a[..., gas_cols].copy(), a[..., solid_cols].copy()
-            a[..., gas_cols] = (1 - fg) * g + fg * np.concatenate([np.tile(feed[gas_cols], (1, c.radial_cells, 1)), g[:-1]], axis=0)
-            a[..., solid_cols] = (1 - fs) * s + fs * np.concatenate([s[1:], np.tile(feed[solid_cols], (1, c.radial_cells, 1))], axis=0)
+            a[..., gas_cols] = (1 - fg) * g + fg * np.concatenate(
+                [np.tile(feed[gas_cols], (1, c.radial_cells, 1)), g[:-1]], axis=0
+            )
+            a[..., solid_cols] = (1 - fs) * s + fs * np.concatenate(
+                [s[1:], np.tile(feed[solid_cols], (1, c.radial_cells, 1))], axis=0
+            )
             # Radial flux is a shared face, equal/opposite for adjacent annuli.
             # All gas inventories use the same effective radial diffusivity.
             # Solid Fe/O do not mix radially; only solid sensible heat diffuses.

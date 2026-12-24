@@ -1172,3 +1172,53 @@ wall 11.8549 mm, maximum illustrative cycle damage index about
 numerical mass and sensible-energy balances below 3.6e-15 and 1.4e-14.
 These values are illustrative model outputs, not industrial operating
 or failure recommendations.
+
+### Axisymmetric iron reduction refinement (research, not industrial qualification)
+
+The new `iron_reduction_axisymmetric` case is a *separate*, backward-compatible
+extension of `iron_reduction_shaft`. It resolves actual annular r-z volumes
+(48 axial × 8 radial cells per campaign design), not a full 3-D furnace.
+Gas moves upward and solids downward; the radial gas dispersion acts on all
+five species and gas sensible energy with shared conservative faces, solid
+sensible energy diffuses radially, and a solid-to-ambient effective Robin
+condition records signed wall exchange. The axis and gas radial wall are
+impermeable; axial faces use upwind donor inventories. No wall transfer of
+species. The same local kinetics and bounded reaction extents as the legacy
+1-D model are retained. All coefficients are illustrative, not fitted.
+
+Run a four-grid and three-time-step experiment (120 s startup, no full
+solid residence, no experimental validation):
+
+```bash
+python -m examples.industrial_lpm.shaft_convergence --out shaft_convergence
+```
+
+The spatial sequence uses 24×4, 48×8, 96×16, 192×32 (axial × radial)
+with a shared maximum dt of 0.025 s, and the temporal sequence uses 48×8
+with caps 0.1, 0.05 and 0.025 s; actual dt is additionally CFL limited.
+The report compares cumulative oxygen removal, wall energy, volume-weighted
+solid temperature and outlet gas temperature, and tests the zero-wall-loss
+uniform radial limit against the original 1-D solver on the same grid/time
+cap. Raw arrays are retained for independent replay. Numerical resolution
+and conservation are not validation of material kinetics.
+
+A reproducible mini-campaign uses geometry-disjoint splits:
+
+```bash
+python -m examples.industrial_lpm.run --case iron_reduction_axisymmetric \
+  --profile smoke --out axisymmetric_model --geometries 16 --conditions 1 \
+  --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729
+```
+
+For larger unexecuted budgets use `--profile research` (192 geometries ×
+6 conditions) or `--profile large` (768 × 8). All query labels are annular
+cell averages at volume centroid coordinates on a meridional plane, invariant
+in azimuth. Native archives include annular mesh quads and volumes, state
+histories, species and energy boundary ledger plus wall exchange. The
+3-D display surface is decorative geometry context, not a resolved 3-D
+simulation; no MFiX/Cantera execution or independent plant validation is
+claimed. Locked model checks compare a training-only baseline, species
+closure and native history conservation; no waiver for a model failing them.
+This is a solid-state reduction slice, excluding detailed iron phase
+kinetics, pellet diffusion, pressure/permeability, coke/raceway/slag,
+liquid metallurgy, compressibility and industrial operating recommendations.

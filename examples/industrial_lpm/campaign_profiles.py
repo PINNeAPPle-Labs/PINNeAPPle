@@ -26,6 +26,7 @@ CASE_BUDGETS = {
     "metal_rolling_bite": (128, 5, "CalculiX", "Sequential transient film cooling and finite-strain contact; energy/force checks, mesh/time refinement, independently calibrated steel data; not continuous rolling"),
     "exchanger_cht": (128, 5, "OpenFOAM", "CHT temperature and regional energy balance; mesh/time-step sensitivity"),
     "exchanger_double_pipe_refined": (192, 6, "OpenFOAM", "CHT region flux continuity, fluid/solid energy balance, mesh/time-step convergence"),
+    "iron_reduction_axisymmetric": (192, 6, "PINNeAPPle annular r-z FV", "Independent native species/energy with wall heat, uniform radial limit and space/time refinement; experiment and kinetics validation still required"),
     "iron_reduction_shaft": (128, 5, "PINNeAPPle 1-D FV", "Fe/O/H/C/N and energy inventory/boundary closure; species bounds; axial/time refinement, independent reaction thermochemistry and experimental validation required"),
     "furnace_wall": (128, 5, "DOLFINx", "Thermal BC/energy budget and temporal/mesh sensitivity"),
     "furnace_lining": (192, 6, "DOLFINx", "Radial/axial/azimuthal resolution, energy balance, experimental refractory properties"),

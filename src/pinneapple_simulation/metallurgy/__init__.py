@@ -1,5 +1,10 @@
 """Civilian metallurgical research models (not plant-calibrated)."""
 
+from .axisymmetric_shaft import (
+    AxisymmetricShaftConfig,
+    AxisymmetricShaftResult,
+    solve_axisymmetric_shaft,
+)
 from .continuous_casting import CastingConfig, CastingResult, solve_continuous_casting
 from .layerwise_additive import AdditiveConfig, AdditiveResult, solve_layerwise_additive
 from .machining_wear import (
@@ -20,6 +25,9 @@ from .reduction_shaft import ShaftConfig, ShaftResult, solve_reduction_shaft
 from .refractory_life import RefractoryConfig, RefractoryResult, solve_refractory_life
 
 __all__ = [
+    "AxisymmetricShaftConfig",
+    "AxisymmetricShaftResult",
+    "solve_axisymmetric_shaft",
     "MachiningWearConfig",
     "MachiningWearResult",
     "solve_machining_wear",

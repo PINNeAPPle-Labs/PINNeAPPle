@@ -34,6 +34,7 @@ CASES = {
     "steel_continuous_casting": ("continuous_casting", "attention", "Actual 3-D billet enthalpy FV, phase-change and zoned cooling."),
     "metal_rolling_bite": ("rolling_bite", "attention", "Civil localized curved roll indentation; sequential native thermal/mechanical FEA, not continuous rolling."),
     "exchanger_cht": ("thermal", "attention", "Multi-region temperature on irregular finite-volume queries."),
+    "iron_reduction_axisymmetric": ("axisymmetric_shaft", "attention", "Actual axisymmetric annular r-z FV cell averages; signed wall heat ledger."),
     "iron_reduction_shaft": ("reduction_shaft", "attention", "Actual 1-D axial FV cell averages; cylinder envelope for geometry context."),
     "furnace_wall": ("thermal", "attention", "Temperature at native thermal FEM nodes for variable dimensions."),
     "drill_pipe": ("structural", "attention", "Displacement/stress on annular, geometry-conditioned FEM queries."),
@@ -886,7 +887,7 @@ def verify_saved_run(out, *, prediction_reports=None):
                 residual=casting.audit_native_energy(native_field_path,record["geometry"],record["operating"],query,target)
                 results.append(SurrogateGateResult("native_reference.casting_energy_closure",residual<=1e-9,
                     residual,1e-9,"Independent reference energy storage and actual raw boundary flux reconstruction, not surrogate PDE verification.").to_dict())
-        if case_name == "iron_reduction_shaft":
+        if case_name in {"iron_reduction_shaft", "iron_reduction_axisymmetric"}:
             indices = [names.index(field) for field in reduction_species]
             deviation = float(max(np.max(np.abs(predicted[:, indices].sum(axis=1)-1.)),
                                   np.max(np.abs(target[:, indices].sum(axis=1)-1.))))
@@ -902,14 +903,14 @@ def verify_saved_run(out, *, prediction_reports=None):
                 if _hash(_contained(out, native_field_path)) != expected:
                     raise ValueError(f"Native shaft evidence hash mismatch: {label}")
                 prefix = (__package__+".") if __package__ else ""
-                audit_native_ledger = importlib.import_module(prefix+"reduction_shaft").audit_native_ledger
+                audit_native_ledger = importlib.import_module(prefix+("axisymmetric_shaft" if case_name == "iron_reduction_axisymmetric" else "reduction_shaft")).audit_native_ledger
                 with np.load(path, allow_pickle=False) as saved:
                     query = saved["query_m"]
                 residual = audit_native_ledger(native_field_path, record["geometry"],
                                                record["operating"], query, target)
                 results.append(SurrogateGateResult("native_reference.inventory_closure",
                     residual <= 1e-9, residual, 1e-9,
-                    "Native reference only: independently recalculated Fe/O/H/C/N and energy boundary inventory closure; not surrogate PDE conservation."
+                    "Native reference only: independently recalculated Fe/O/H/C/N and energy boundary/wall inventory closure; not surrogate PDE conservation."
                     ).to_dict())
         cases.append({"label": label, "prediction_sha256": _hash(path), "checks": results})
     statuses = [c["status"] for r in cases for c in r["checks"]]

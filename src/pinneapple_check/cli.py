@@ -176,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
               "    reproduce <record>   re-run a recorded experiment and say whether it reproduced\n"
               "    model-card <record>  generate a model card from an experiment record and validate it\n"
               "    benchmark            equal-budget benchmarks of physics-AI methods (when installed)\n"
+              "    cad                  compare industrial CAD fixtures (pinneapple cad --help)\n"
               "    design               design from a plain-language goal (pinneapple design --help)\n"
               "  platform\n"
               "    plugins <verb>       installed plugins: list, inspect, doctor, policy, enable, disable\n"
@@ -225,6 +226,9 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "studio":
         from pinneapple_studio.cli import main as studio
         return studio(rest)
+    if cmd == "cad":
+        from pinneapple_design.cad_compare import main as cad
+        return cad(rest)
     if cmd == "design":
         from pinneapple_design.intent.cli import main as design
         return design(rest)

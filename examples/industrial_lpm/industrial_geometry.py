@@ -164,3 +164,52 @@ def curved_stiffened_panel(g):
     wet=np.isin(m.surface_faces,ids[:,:,-1].ravel()).all(axis=1)
     perimeter=np.unique(np.r_[ids[0].ravel(),ids[-1].ravel(),ids[:,0,:].ravel(),ids[:,-1,:].ravel()])
     return m,wet,perimeter
+
+
+def tapered_crash_box(g,*,axial=20,side=4,radial=2):
+    """Conforming thin-walled tapered rectangular civil crash-box component.
+
+    Actual hollow bore with thicker end section and narrower middle, no
+    fictitious crush folds. The reference case specifies its impact constraints.
+    """
+    L=g["length_m"];W=g["width_m"];H=g["depth_m"];t=g["wall_thickness_m"];narrow=g["waist_ratio"]
+    if min(L,W,H,t)<=0 or not .5<narrow<1 or min(W,H)*narrow<=2*t:
+        raise ValueError("invalid hollow crash-box section")
+    a=np.linspace(-.5,.5,side,endpoint=False)
+    ring=np.vstack((np.c_[a,np.full_like(a,-.5)],np.c_[np.full_like(a,.5),a],
+                    np.c_[-a,np.full_like(a,.5)],np.c_[np.full_like(a,-.5),-a]))
+    x=np.linspace(0,L,axial+1)
+    scale=np.interp(x/L,[0,.15,.35,.65,.85,1],[1,1,narrow,narrow,1,1])
+    w=scale*W;h=scale*H;nr=radial;nt=len(ring)
+    grid=np.empty((len(x),nr+1,nt,3));grid[...,0]=x[:,None,None]
+    d=np.linspace(2*t,0,nr+1)
+    grid[...,1]=(w[:,None]-d[None,:])[...,None]*ring[:,0]
+    grid[...,2]=(h[:,None]-d[None,:])[...,None]*ring[:,1]
+    ids=np.arange(grid.size//3).reshape(grid.shape[:-1]);cells=[]
+    for k in range(len(x)-1):
+        for j in range(nr):
+            for i in range(nt):
+                n=(i+1)%nt
+                cells.append([ids[k,j,i],ids[k,j+1,i],ids[k,j+1,n],ids[k,j,n],ids[k+1,j,i],ids[k+1,j+1,i],ids[k+1,j+1,n],ids[k+1,j,n]])
+    return validate_hex(grid.reshape(-1,3),cells)
+
+
+def profiled_material_coupon(g):
+    """Rectangular dogbone material coupon, reduced gauge and tapered shoulders.
+
+    Piecewise-linear shoulders and solid volume cells (no cosmetic fillet).
+    Actual grip-end and gauge dimensions are specified.
+    """
+    L=g["length_m"];W=g["grip_width_m"];H=g["depth_m"];ratio=g["gauge_ratio"]
+    if min(L,W,H)<=0 or not .4<ratio<.9:raise ValueError("invalid coupon geometry")
+    x=L*np.unique(np.r_[np.linspace(0,1,25),.18,.32,.68,.82])
+    width=W*np.interp(x/L,[0,.18,.32,.68,.82,1],[1,1,ratio,ratio,1,1])
+    v=np.linspace(-.5,.5,5);w=np.linspace(-.5,.5,3)
+    grid=np.empty((len(x),len(v),len(w),3));grid[...,0]=x[:,None,None]
+    grid[...,1]=(width[:,None]*v[None,:])[...,None];grid[...,2]=H*w[None,None,:]
+    ids=np.arange(grid.size//3).reshape(grid.shape[:-1]);cells=[]
+    for i in range(len(x)-1):
+        for j in range(len(v)-1):
+            for k in range(len(w)-1):
+                cells.append([ids[i,j,k],ids[i+1,j,k],ids[i+1,j+1,k],ids[i,j+1,k],ids[i,j,k+1],ids[i+1,j,k+1],ids[i+1,j+1,k+1],ids[i,j+1,k+1]])
+    return validate_hex(grid.reshape(-1,3),cells)

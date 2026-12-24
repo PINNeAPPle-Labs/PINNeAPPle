@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "metal_rolling_bite_refined": ("rolling_refined", "attention", "Full-cross-section paired rounded work-roll local indentation; two-face cooling, optional friction."),
     "integrated_pipe_integrity": ("pipe_integrity", "attention", "Axial hydraulic/thermal fluid and radial evolving wall, pressure-only Lamé and cycle damage."),
     "layered_biot_consolidation": ("biot_consolidation", "attention", "Native coupled 1D layered oedometric Biot depletion/repressurization."),
     "transient_gas_liquid_flowline": ("transient_flow_assurance", "attention", "Actual 1-D two compressible gas/liquid masses and mixture momentum, transient reservoir ghost events."),
@@ -842,6 +843,23 @@ def verify_saved_run(out, *, prediction_reports=None):
                     SurrogateGateResult("native_reference.sheet_force_closure",force<=.03,force,.03,"Native reactions balance.").to_dict(),
                     SurrogateGateResult("native_reference.sheet_moment_closure",moment<=.03,moment,.03,"Native deformed-coordinate reaction moment balance.").to_dict(),
                     SurrogateGateResult("native_reference.sheet_punch_release",release<=.03,release,.03,"Native tool reaction after geometric clearance.").to_dict()])
+        if case_name == "metal_rolling_bite_refined":
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.refined_roll_balance",None,
+                    detail="No hash-verified paired native roll thermal/reaction histories.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError("Refined paired-roll raw data hash mismatch")
+                prefix=(__package__+".") if __package__ else ""
+                mod=importlib.import_module(prefix+"rolling_refined")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                heat,force=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                results.extend([
+                    SurrogateGateResult("native_reference.paired_roll_heat_balance",heat<=.025,heat,.025,"Independent two-face sensible heat ledger.").to_dict(),
+                    SurrogateGateResult("native_reference.paired_roll_force_balance",force<=.03,force,.03,"Independent opposed roll reaction magnitude and contact checks.").to_dict()])
         if case_name == "metal_rolling_bite":
             native_field_path=out/"native"/label/"native_fields.npz"
             expected=native_cases.get(label, {}).get("files", {}).get("native_fields.npz", {}).get("sha256")

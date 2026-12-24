@@ -14,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-PRIMARY = {"iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
+PRIMARY = {"metal_rolling_bite_refined": "equivalent_plastic_strain", "iron_reduction_axisymmetric": "oxygen_removal_fraction", "integrated_pipe_integrity": "remaining_thickness_m", "layered_biot_consolidation": "peak_compaction_m", "transient_gas_liquid_flowline": "gas_volume_fraction", "binary_compositional_displacement": "co2_mole_fraction", "reservoir_history_match_fv": "water_saturation", "civil_virtual_pulse_echo": "echo_peak_pa", "machining_tool_wear": "temperature_k", "metal_layerwise_additive": "peak_liquid_fraction", "multipass_welding_section": "section_sigma_xx_pa", "sheet_punch_springback": "uz_residual_m", "refractory_recession_life": "temperature_k", "binary_phase_heat_treatment": "beta_fraction", "steel_continuous_casting": "liquid_fraction", "metal_rolling_bite": "equivalent_plastic_strain", "iron_reduction_shaft": "oxygen_removal_fraction", "exchanger_cht": "temperature_k", "furnace_wall": "temperature_k",
            "drill_pipe": "sigma_zz", "automotive_impact": "sigma_xx",
            "oil_reservoir": "water_saturation", "civil_hull_panel": "von_mises",
            "elastoplastic_coupon": "equivalent_plastic_strain", "oil_reservoir_corner_point": "water_saturation",
@@ -185,6 +185,19 @@ def _mesh_context(case, root, record):
             edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
             segments.extend(xyz[np.asarray(edges)].tolist())
         return segments,{"representation":"actual initial sheet, returned punch, and residual springback exterior mesh",
+            "files":{name:files[name]["sha256"] for name in names}}
+    if case == "metal_rolling_bite_refined":
+        names=("geometry.npz","upper_roll/geometry.npz","lower_roll/geometry.npz","deformed_strip/geometry.npz")
+        segments=[]
+        for name in names:
+            p=_checked(native,name,files[name]["sha256"])
+            with np.load(p,allow_pickle=False) as d:
+                xyz=_xyz(d["vertices_m"]);faces=d["surface_quad_faces"]
+            if faces.ndim!=2 or faces.shape[1]!=4 or faces.min()<0 or faces.max()>=len(xyz):
+                raise ValueError("Invalid paired-roll native topology")
+            edges=sorted({tuple(sorted((int(row[i]),int(row[(i+1)%4])))) for row in faces for i in range(4)})
+            segments.extend(xyz[np.asarray(edges)].tolist())
+        return segments,{"representation":"actual full-cross-section half-bite strip and opposed rounded work-roll segments, including native deformed strip",
             "files":{name:files[name]["sha256"] for name in names}}
     if case == "metal_rolling_bite":
         names=("geometry.npz","roll_geometry/geometry.npz")

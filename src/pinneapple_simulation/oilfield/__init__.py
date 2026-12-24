@@ -5,6 +5,12 @@ The monitoring model itself is not a multiphase simulator. Explicit OPM Flow
 bridges run an installed external reservoir solver with separate contracts.
 """
 
+from .axisymmetric_integrity import (
+    AxisymmetricIntegrityConfig,
+    AxisymmetricIntegrityResult,
+    audit_axisymmetric,
+    solve_axisymmetric_integrity,
+)
 from .biot_consolidation import (
     BiotConfig,
     BiotResult,
@@ -66,6 +72,10 @@ from .thermal_flowline import (
 from .transient_flow_assurance import FlowAssuranceConfig, FlowAssuranceResult, solve_flow_assurance
 
 __all__ = [
+    "AxisymmetricIntegrityConfig",
+    "AxisymmetricIntegrityResult",
+    "solve_axisymmetric_integrity",
+    "audit_axisymmetric",
     "ThermalFlowlineConfig",
     "ThermalFlowlineResult",
     "solve_thermal_flowline",

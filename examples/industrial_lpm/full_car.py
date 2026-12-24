@@ -244,11 +244,20 @@ def impact_deck(g, o):
     # after nominal first touch. Not rebound, rear-reached wave, crash
     # completion, plastic crush, or occupant safety.
     end = gap / speed + 0.12 * L / c
-    dt = 0.09 * h / c
-    if not np.isfinite(dt) or dt <= 0 or end / dt > 20000:
+    stable_dt = 0.09 * h / c
+    if not np.isfinite(stable_dt) or stable_dt <= 0 or end / stable_dt > 20000:
         raise ValueError("explicit impact increment budget exceeded")
-    inc = int(np.ceil(end / dt)) + 1000
-    freq = max(1, int(end / dt / 100))
+    # CCX prints dynamic energy at the requested frequency, whereas it
+    # also emits FRD/DAT on the final fractional increment. Arrange an
+    # integer multiple of exactly 100 output blocks and round the step
+    # downward so the native energy history includes the endpoint.
+    freq = max(1, int(np.ceil(end / stable_dt / 100)))
+    nsteps = 100 * freq
+    dt = float(np.floor((end / nsteps) * 1e15) / 1e15)
+    end = dt * nsteps
+    if dt <= 0 or dt > stable_dt or nsteps > 20000:
+        raise ValueError("invalid aligned explicit impact schedule")
+    inc = nsteps + 1000
     lines = [
         "*HEADING",
         "Civil full-length passenger-car equivalent body early-contact low-speed impact",
@@ -335,6 +344,15 @@ def simulate_native(g, o, folder):
     stress = _aligned_frames(result, "STRESS", time)
     force = _aligned_frames(result, "FORC", time)
     contact = _aligned_frames(result, "CONTACT", time)
+    required_components = {
+        "DISP": ("D1", "D2", "D3"),
+        "VELO": ("V1", "V2", "V3"),
+        "FORC": ("F1", "F2", "F3"),
+        "CONTACT": ("COPEN", "CSLIP1", "CSLIP2", "CPRESS", "CSHEAR1", "CSHEAR2"),
+    }
+    for name, components in required_components.items():
+        if any(frame.components != components for frame in result.frd.fields if frame.name == name):
+            raise ValueError(f"unexpected native component order: {name}")
     ids = result.frd.node_ids
     front = order[np.isclose(mesh.nodes[:, 0], g["length_m"], atol=1e-8, rtol=0)]
     mass_weights = _lumped_mass(generated, o["density_kg_m3"])

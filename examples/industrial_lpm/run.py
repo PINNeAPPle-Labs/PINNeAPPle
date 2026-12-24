@@ -782,8 +782,8 @@ def verify_saved_run(out, *, prediction_reports=None):
             cfg=mod.config_for(record["geometry"],record["operating"])
             area=surface(cfg)[2]
             d,e,n=[names.index(k) for k in ("contact_mass_flux_kg_m2_s","impact_power_w_m2","normal_impact_power_w_m2")]
-            scales=(1e-4,1e-10,1e-10)
-            undershoot=float(max(0.,*(-predicted[:,j].min()/scale for j,scale in zip((d,e,n),scales))))
+            bend_scales=(1e-4,1e-10,1e-10)
+            undershoot=float(max(0.,*(-predicted[:,j].min()/scale for j,scale in zip((d,e,n),bend_scales))))
             power_violation=float(max(0.,np.max(predicted[:,n]-predicted[:,e]))/1e-10)
             mass_violation=float(max(0.,float(area@predicted[:,d])/cfg.solids_rate_kg_s-1.))
             results.extend([

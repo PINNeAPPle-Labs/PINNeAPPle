@@ -21,7 +21,7 @@ from typing import Literal
 
 import numpy as np
 
-from .opm import _record, _restart_keywords
+from .opm import _record, _restart_keywords, _validate_report_times
 
 
 @dataclass(frozen=True)
@@ -642,6 +642,29 @@ class OpmReservoirFields:
     native: OpmNativeRun
     summary: OpmSummary
     gas_saturation: np.ndarray | None = None
+    requested_time_s: np.ndarray | None = None  # schedule only, no synthetic initial report
+
+
+def _validate_summary_time_coverage(summary_days: np.ndarray, restart_days: np.ndarray) -> None:
+    """Compare native summary TIME vectors to actual restart dates, not requested dates.
+
+    OPM writes REAL (single precision) summary TIME or may use DOUB; accept
+    only its rounding precision, measured against each DOUBHEAD timestamp.
+    An optional time-zero restart need not appear in the summary.
+    """
+    times = np.asarray(summary_days, dtype=float)
+    reports = np.asarray(restart_days, dtype=float)
+    reports = reports[reports > 0.]
+    if (times.ndim != 1 or not len(times) or not len(reports) or not np.isfinite(times).all()
+            or times[0] < 0. or np.any(np.diff(times) <= 0.)):
+        raise ValueError("summary time coverage is inconsistent with native report days")
+    ulp = np.abs(np.spacing(reports.astype(np.float32))).astype(float)
+    tolerance = np.maximum(1e-10, .51 * ulp)
+    if (not np.isfinite(tolerance).all()
+            or abs(times[-1] - reports[-1]) > tolerance[-1]
+            or any(not np.any(np.abs(times - d) <= tol)
+                   for d, tol in zip(reports, tolerance, strict=True))):
+        raise ValueError("summary time coverage is inconsistent with native report days")
 
 
 def run_opm_reservoir(case: OpmReservoirCase, workdir: str | Path, *, executable: str = 'flow',
@@ -685,19 +708,12 @@ def run_opm_reservoir(case: OpmReservoirCase, workdir: str | Path, *, executable
         waters.append(s.astype(float).reshape(shape, order='F'))
         days.append(float(d[0]))
         steps.append(int(record['SEQNUM'][0]))
-    expected = list(case.report_days)
-    if days and days[0] == 0.:
-        expected.insert(0, 0.)
-    if (not days or len(days) != len(expected) or not np.allclose(days, expected, rtol=0., atol=1e-7)
-            or any(b <= a for a, b in zip(steps, steps[1:], strict=False))):
-        raise ValueError('restart does not contain all requested report days in order')
+    actual_s = _validate_report_times(days, case.report_days, steps)
     x, y, z = case.grid.centers
     p, s = np.stack(pressures), np.stack(waters)
     sg = np.stack(gases) if gas else None
     oil = 1. - s if sg is None else 1. - s - sg
     summary = read_opm_summary(native)
-    times = summary.time_s / 86400.
-    if (np.any(np.diff(times) <= 0.) or not np.isclose(times[-1], days[-1], rtol=1e-6, atol=1e-7)
-            or any(not np.any(np.isclose(times, d, rtol=1e-6, atol=1e-7)) for d in case.report_days)):
-        raise ValueError('summary time coverage is inconsistent with requested report days')
-    return OpmReservoirFields(np.asarray(days) * 86400, x, y, z, p, s, oil, native, summary, sg)
+    _validate_summary_time_coverage(summary.time_s / 86400., np.asarray(days))
+    return OpmReservoirFields(actual_s, x, y, z, p, s, oil, native, summary, sg,
+                              np.asarray(case.report_days) * 86400.)

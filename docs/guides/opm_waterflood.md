@@ -25,7 +25,12 @@ fields.
 The result arrays use axes `(report_time, x, y, depth)`, cell centers, SI
 pressure and time, and dimensionless water and complementary oil saturation.
 Depth is positive downward. The run does not invent a time-zero snapshot if
-the solver did not write it. Restart decoding follows the Eclipse binary record
+the solver did not write it. Flow can truncate an absolute report date to
+whole seconds. The returned time axis preserves actual report times; compare
+it to the input `config.report_days`. Validation accepts exact timestamps or
+one-second whole-second truncation (with a tiny capped numerical allowance),
+never missing, collapsed or reordered reports.
+Restart decoding follows the Eclipse binary record
 format and OPM's public INTEHEAD/DOUBHEAD vector conventions; only this generated,
 fully active grid in METRIC units is supported. Arbitrary decks, inactive cells,
 local grid refinements, three-phase or compositional simulations need their own

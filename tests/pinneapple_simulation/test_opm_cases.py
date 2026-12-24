@@ -21,6 +21,8 @@ from pinneapple_simulation.oilfield import (
     run_opm_reservoir,
     waterflood_deck,
 )
+from pinneapple_simulation.oilfield.opm import _validate_report_times
+from pinneapple_simulation.oilfield.opm_cases import _validate_summary_time_coverage
 
 FLOW = os.getenv('OPM_FLOW_TEST_EXECUTABLE')
 requires_flow = pytest.mark.skipif(not FLOW, reason='set OPM_FLOW_TEST_EXECUTABLE to run native Flow')
@@ -286,3 +288,68 @@ def test_native_verified_linear_solver_variants(tmp_path, solver):
     _check_fields(simple_case(), r)
     assert '--linear-solver=' + solver in r.native.arguments
     assert r.pressure_pa[-1].max() < 200e5
+
+
+def test_native_time_quantization_preserves_actual_and_requested_dates():
+    expected_s = np.array([3600.9, 7201.8, 10802.7])
+    actual_s = np.array([3600., 7201., 10802.])
+    got = _validate_report_times(actual_s / 86400., expected_s / 86400., [1, 2, 3])
+    np.testing.assert_allclose(got, actual_s, rtol=0., atol=1e-8)
+    np.testing.assert_allclose(_validate_report_times(expected_s / 86400., expected_s / 86400.,
+                                                      [1, 2, 3]), expected_s, rtol=0., atol=1e-8)
+    # Optional native initial report is not required or manufactured.
+    np.testing.assert_allclose(_validate_report_times(np.r_[0., actual_s] / 86400.,
+                                                      expected_s / 86400., [0, 1, 2, 3]),
+                               np.r_[0., actual_s], rtol=0., atol=1e-8)
+
+
+@pytest.mark.parametrize('actual,expected,steps', [
+    ([100., 199., 298.], [100., 200., 300.], [1, 2, 3]),  # cumulative drift > 1s not permitted
+    ([100.5, 200.5], [101., 201.], [1, 2]),  # wrong subsecond values, not quantized native seconds
+    ([101., 202.], [100., 200.], [1, 2]),  # ahead of requested
+    ([100., 100.], [100.1, 100.9], [1, 2]),  # collapsed quantized reports
+    ([100., 300.], [100., 200., 300.], [1, 3]),  # missing report
+    ([200., 100.], [100., 200.], [1, 2]),  # reversed actual time
+    ([100., 200.], [100., 200.], [2, 1]),  # reversed report sequence
+    ([0., 100.], [.5, 100.], [1, 2]),  # don't confuse collapsed requested report with initial state
+])
+def test_quantization_rejects_missing_collapsed_wrong_or_out_of_order_reports(actual, expected, steps):
+    with pytest.raises(ValueError):
+        _validate_report_times(np.asarray(actual) / 86400., np.asarray(expected) / 86400., steps)
+
+
+def test_summary_matches_native_actual_dates_at_real_precision_not_nominal_request():
+    actual = np.array([201599., 403199., 604799.]) / 86400.
+    summary = np.r_[1., actual].astype(np.float32).astype(float)  # includes genuine mini-step
+    _validate_summary_time_coverage(summary, actual)
+    incorrect = np.array([201600., 403200., 604800.]) / 86400.
+    with pytest.raises(ValueError, match='summary time coverage'):
+        _validate_summary_time_coverage(incorrect, actual)
+    with pytest.raises(ValueError):
+        _validate_summary_time_coverage(summary[[0, 2, 3]], actual)
+
+
+@requires_flow
+@pytest.mark.parametrize('requested_s', [
+    (201600., 403200., 604800.), (3600.9, 7201.8, 10802.7),
+])
+def test_native_fractional_report_schedule_quantization(tmp_path, requested_s):
+    # 7/3,14/3,7 days trigger a real 1-second Flow 2024.10 truncation
+    # because generated TSTEP intervals are represented with finite precision.
+    # Fractional-second schedule confirms the bound is per absolute time.
+    case = simple_case(schedule=tuple(
+        OpmScheduleInterval(s / 86400., {'PROD': OpmControl('BHP', 192.)}) for s in requested_s))
+    result = run_opm_reservoir(case, tmp_path, executable=FLOW)
+    np.testing.assert_allclose(result.requested_time_s, requested_s, rtol=0., atol=1e-8)
+    actual = result.time_s[-len(requested_s):]
+    diff = np.asarray(requested_s) - actual
+    assert np.all(diff >= -1e-6) and np.all(diff <= 1. + 1e-6)
+    assert np.all(np.diff(actual) > 0.)
+    # Check the result's actual dates are exactly those decoded from Flow's
+    # restart, not substituted nominal request days.
+    from pinneapple_simulation.oilfield.opm import _restart_keywords
+
+    native_s = np.asarray([float(a[0]) * 86400. for k, a in _restart_keywords(result.native.restart)
+                           if k == 'DOUBHEAD'])
+    np.testing.assert_array_equal(result.time_s, native_s)
+    _validate_summary_time_coverage(result.summary.time_s / 86400., native_s / 86400.)

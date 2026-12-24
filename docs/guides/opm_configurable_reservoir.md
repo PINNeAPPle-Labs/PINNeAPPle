@@ -82,9 +82,19 @@ print(res.native.version, res.native.arguments, res.native.hashes["RESERVOIR.DAT
 `res.pressure_pa`, `res.water_saturation`, `res.oil_saturation` and, only
 for a gas case, `res.gas_saturation` are indexed
 `(report_time, i, j, k)`. Native pressure is converted from bar to Pa and
-native report days to seconds. `res.summary` is a separate native summary
+native report days to seconds. Flow 2024.10 can quantize an absolute report
+date to whole seconds. For example, a schedule at 7/3, 14/3, and 7 days
+produced native timestamps 201599, 403199, and 604799 seconds instead of
+nominal 201600, 403200, and 604800. The result retains these native values
+in `res.time_s`; `res.requested_time_s` contains the requested schedule
+without an invented initial snapshot. Validation requires exact coverage or
+whole-second truncation at most 1 second behind each absolute requested
+time (with only a tiny capped numerical allowance, not cumulative tolerance).
+Missing, collapsed, misordered, or substantially shifted reports are rejected.
+`res.summary` is a separate native summary
 record axis that may contain internal mini-steps; it is not assumed equal to
-the restart-time axis. It retains column metadata and the actual source units
+the restart-time axis. Its report coverage is checked against the **actual**
+restart dates at native REAL summary precision. It retains column metadata and the actual source units
 (e.g. SM3/DAY, SM3, BARSA), including per-well BHP, rates and cumulative
 production/injection. No inferred initial snapshot or missing input field is
 fabricated. Summary unit labels are not converted silently; its `time_s`

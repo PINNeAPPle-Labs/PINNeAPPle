@@ -1,0 +1,906 @@
+{
+ "schema": "pinneapple.native_visualization_evidence/1",
+ "members": [
+  {
+   "name": "3D_Interativo/LEIA-ME.txt",
+   "sha256": "ec270b0335e6c96609b93f69676ee966b324944044da8b07a7b460d851d9b4be",
+   "size": 1035,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "LEIA-ME.txt"
+  },
+  {
+   "name": "3D_Interativo/exchanger/field-00.png",
+   "sha256": "7a17f022e84e5e36c8f3bb0704b135cbc7fa7886c9fff2ada276f350972032e6",
+   "size": 404599,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "exchanger/field-00.png"
+  },
+  {
+   "name": "3D_Interativo/exchanger/interactive.html",
+   "sha256": "2d1f705e5c0d53f40d2d11c2aba1806a5c4be230b9de034076414a884fe5958f",
+   "size": 92036,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "exchanger/interactive.html"
+  },
+  {
+   "name": "3D_Interativo/exchanger/native_query_fields.ply",
+   "sha256": "0310347597e21fa8a3a68b9fb386e5074a4131cb9cb7586e9d934a073065cdc9",
+   "size": 70301,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "exchanger/native_query_fields.ply"
+  },
+  {
+   "name": "3D_Interativo/exchanger/render_status.json",
+   "sha256": "4c2ebc43c25f4449aacbe5c281d1ae2172cb13bd423de27d09816180357e63b0",
+   "size": 1460,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "exchanger/render_status.json"
+  },
+  {
+   "name": "3D_Interativo/furnace/field-00.png",
+   "sha256": "ec29f0e6678bed734c8d899ee32cf228025e771959c1e49608a7b90d35b7f65d",
+   "size": 495368,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "furnace/field-00.png"
+  },
+  {
+   "name": "3D_Interativo/furnace/interactive.html",
+   "sha256": "52f2525622cd6d57918e33768a455c5dce7b56e3a2a23b8fa436003c37bfa49b",
+   "size": 222889,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "furnace/interactive.html"
+  },
+  {
+   "name": "3D_Interativo/furnace/native_query_fields.ply",
+   "sha256": "bd690e053b8c2ac6bcf4b93ad010566df137263c7bff461c21e6d1522d5d5c11",
+   "size": 60232,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "furnace/native_query_fields.ply"
+  },
+  {
+   "name": "3D_Interativo/furnace/render_status.json",
+   "sha256": "c19354d803db9c2df017332d12af519a4ed11fecea037848e8e4a0be9b80bfc0",
+   "size": 1577,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "furnace/render_status.json"
+  },
+  {
+   "name": "3D_Interativo/reservoir/field-00.png",
+   "sha256": "8b9619ef60e9e05a2f9011eb9f3ab1b2d6e5a0d352d315b2a6c8e5e639967ee8",
+   "size": 256736,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "reservoir/field-00.png"
+  },
+  {
+   "name": "3D_Interativo/reservoir/field-01.png",
+   "sha256": "014f94560959c260562e8ed99681c247d301e34c624ee907b822269a2f044332",
+   "size": 250517,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "reservoir/field-01.png"
+  },
+  {
+   "name": "3D_Interativo/reservoir/interactive.html",
+   "sha256": "dee82b48f4e627d51afa76ec995d2286ef1d4c772bd47d6a5b6184b62818bed6",
+   "size": 41436,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "reservoir/interactive.html"
+  },
+  {
+   "name": "3D_Interativo/reservoir/native_query_fields.ply",
+   "sha256": "d37c3b475c130cf73ed3a6da1b2b3f8a995a39787b070f02739837628508a64f",
+   "size": 4894,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "reservoir/native_query_fields.ply"
+  },
+  {
+   "name": "3D_Interativo/reservoir/render_status.json",
+   "sha256": "3e311b57f316a94ac93f083522c19d64e3482eb2dc3f79b4dd647fe40f54aadc",
+   "size": 1991,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "reservoir/render_status.json"
+  },
+  {
+   "name": "3D_Interativo/drill_pipe/field-00.png",
+   "sha256": "df940ecc0a66f3a9000fe3d17f5d4471af1a2f7ce36952bca9250362f3b59d29",
+   "size": 313865,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "drill_pipe/field-00.png"
+  },
+  {
+   "name": "3D_Interativo/drill_pipe/field-01.png",
+   "sha256": "dc4bbc10b30b88320aa511dd8758b422b467d3ff4cb48cceb29e31a24fddedaf",
+   "size": 316695,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "drill_pipe/field-01.png"
+  },
+  {
+   "name": "3D_Interativo/drill_pipe/field-02.png",
+   "sha256": "3408cdf53338173954020ab788e12c22e244e0a82d32226f96765fb89f434b88",
+   "size": 309178,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "drill_pipe/field-02.png"
+  },
+  {
+   "name": "3D_Interativo/drill_pipe/field-03.png",
+   "sha256": "5d67de92cb18d3f5d54d3e44c9c9774506caabd22be166f7b90bf6a2677f85e6",
+   "size": 319176,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "drill_pipe/field-03.png"
+  },
+  {
+   "name": "3D_Interativo/drill_pipe/interactive.html",
+   "sha256": "bd76729f5d64ce897c220347f304723ce5edfaeec34994ba1b217713f326f164",
+   "size": 231178,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "drill_pipe/interactive.html"
+  },
+  {
+   "name": "3D_Interativo/drill_pipe/native_query_fields.ply",
+   "sha256": "b3f96f25c0ab91f984e6fda4bf1abaa6d16de6e81e8e1fccbc2296e2ea5a4706",
+   "size": 45671,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "drill_pipe/native_query_fields.ply"
+  },
+  {
+   "name": "3D_Interativo/drill_pipe/render_status.json",
+   "sha256": "3f368ac3d976ae39dc3096782cd821efcd91f2e836135a40ae51544528b8d0c6",
+   "size": 2797,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "drill_pipe/render_status.json"
+  },
+  {
+   "name": "3D_Interativo/impact/field-00.png",
+   "sha256": "6fb991300c5281fd1a298646695912223d071b99635a3dbe8defa6845883e1ed",
+   "size": 289129,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "impact/field-00.png"
+  },
+  {
+   "name": "3D_Interativo/impact/field-01.png",
+   "sha256": "b2b33505e099978999903468949174278d3c966b8fa5f66d43d5f483096e6319",
+   "size": 285244,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "impact/field-01.png"
+  },
+  {
+   "name": "3D_Interativo/impact/field-02.png",
+   "sha256": "08dc931c58f5d9feeedf20d2489826a2081fa92d7e3312a1f0bfc1d9cdec26f2",
+   "size": 287817,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "impact/field-02.png"
+  },
+  {
+   "name": "3D_Interativo/impact/field-03.png",
+   "sha256": "f49d543bad51044e1bb5d71827aae44a1b606b6bb2ee8218e81bcc6c48d54f89",
+   "size": 289077,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "impact/field-03.png"
+  },
+  {
+   "name": "3D_Interativo/impact/interactive.html",
+   "sha256": "3db6ab649136386cde7516c0331b380ba6c1e92caead11390bec266407fea93d",
+   "size": 55507,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "impact/interactive.html"
+  },
+  {
+   "name": "3D_Interativo/impact/native_query_fields.ply",
+   "sha256": "947a1fb65915b5738156a5aff086cf7f1f56f29316098fc545f59e8a4b9a88f0",
+   "size": 9798,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "impact/native_query_fields.ply"
+  },
+  {
+   "name": "3D_Interativo/impact/render_status.json",
+   "sha256": "cdb0b2a20994d749ebd6c43840e1994b4b0cc6446ff2fb1a81e5ab31c95c8e10",
+   "size": 2789,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "impact/render_status.json"
+  },
+  {
+   "name": "3D_Interativo/ship/field-00.png",
+   "sha256": "942dd47267cf3902a668fcec06e0718c73d3c868493ca0cd2d6f382af4fbf616",
+   "size": 387513,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "ship/field-00.png"
+  },
+  {
+   "name": "3D_Interativo/ship/field-01.png",
+   "sha256": "6fc24d85272b031425105215c32531f1f1d3ac0ebd802bd11f44d6a9fe945fc0",
+   "size": 386500,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "ship/field-01.png"
+  },
+  {
+   "name": "3D_Interativo/ship/field-02.png",
+   "sha256": "8aa919f3d62c47ced54b675aa91dca0ab6917ba70bfaafb55e86e3d5f4295c5e",
+   "size": 382923,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "ship/field-02.png"
+  },
+  {
+   "name": "3D_Interativo/ship/field-03.png",
+   "sha256": "ac0286f57d5ff2afa06cc5bec45f75939e409fb04aea41d0bac82e22fa1eb31f",
+   "size": 388610,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "ship/field-03.png"
+  },
+  {
+   "name": "3D_Interativo/ship/interactive.html",
+   "sha256": "dc1813c0897b7f52fdc734c7b8678b99d45542cf2f8992523c533288241c8b8c",
+   "size": 212348,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "ship/interactive.html"
+  },
+  {
+   "name": "3D_Interativo/ship/native_query_fields.ply",
+   "sha256": "793cdcdece554ef7c8f68e9f8df279469a4ae398994e5ed2181bd5b25e027e5d",
+   "size": 42182,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "ship/native_query_fields.ply"
+  },
+  {
+   "name": "3D_Interativo/ship/render_status.json",
+   "sha256": "c3bf818abfaee242e21d1abeafd4878e1688120b926e44a40ad1d8e791b1c740",
+   "size": 2803,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "ship/render_status.json"
+  },
+  {
+   "name": "3D_Interativo/elastoplastic/field-00.png",
+   "sha256": "64544f6268df85a2b36829aa1be141d64b46d44e2a838c93ba7b9b287a4890fd",
+   "size": 174052,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "elastoplastic/field-00.png"
+  },
+  {
+   "name": "3D_Interativo/elastoplastic/field-01.png",
+   "sha256": "319e273beb841517ec6ffe696c95f0dfee65278b6987a335c55292def3db54ec",
+   "size": 179483,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "elastoplastic/field-01.png"
+  },
+  {
+   "name": "3D_Interativo/elastoplastic/interactive.html",
+   "sha256": "6b72c4b81af8916a17735dce0b432302791458a576382cb7d10db60a08d2ba5d",
+   "size": 19896,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "elastoplastic/interactive.html"
+  },
+  {
+   "name": "3D_Interativo/elastoplastic/native_query_fields.ply",
+   "sha256": "af8bd16d8d7390c5584ca4f90d9d794be42ec518b70222e4b4c33f7543006dac",
+   "size": 2645,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "elastoplastic/native_query_fields.ply"
+  },
+  {
+   "name": "3D_Interativo/elastoplastic/render_status.json",
+   "sha256": "ebbb3f5dbf899fef0e838277fe18d3ed5bba1c9673e3d5c386526427953496c5",
+   "size": 2709,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "elastoplastic/render_status.json"
+  },
+  {
+   "name": "3D_Interativo/SHA256SUMS.txt",
+   "sha256": "fbb89e41db1b16b0320dbc767ad2dfe094bceccc8e661df65c7e797f818f5546",
+   "size": 3581,
+   "original_archive_sha256": "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+   "original_archive_member": "SHA256SUMS.txt"
+  },
+  {
+   "name": "Cenas_Blender/LEIA-ME.txt",
+   "sha256": "ec270b0335e6c96609b93f69676ee966b324944044da8b07a7b460d851d9b4be",
+   "size": 1035,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "LEIA-ME.txt"
+  },
+  {
+   "name": "Cenas_Blender/exchanger/scene.json",
+   "sha256": "b670f032bc91141535954fea1ede70df1172ef27a5ea49a91f0f6429c9db906f",
+   "size": 95999,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "exchanger/scene.json"
+  },
+  {
+   "name": "Cenas_Blender/furnace/scene.json",
+   "sha256": "dc37ba8b7a7f2baa78ee1ba748b775f8e2d51bee34328e6392c6c2d14fe38000",
+   "size": 233266,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "furnace/scene.json"
+  },
+  {
+   "name": "Cenas_Blender/reservoir/scene.json",
+   "sha256": "5cf98b7e60c738aa4dc9f1c485e0f33d5d8c5452885a16f019b3a6132ef84f3e",
+   "size": 43213,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "reservoir/scene.json"
+  },
+  {
+   "name": "Cenas_Blender/drill_pipe/scene.json",
+   "sha256": "c17caeabe3f9b5d46648419abbe0b82ddff900f0c10b4b74c796200b67c7b35a",
+   "size": 242888,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "drill_pipe/scene.json"
+  },
+  {
+   "name": "Cenas_Blender/impact/scene.json",
+   "sha256": "bcdcab8c2d72c8c0d486ea77f8c2ac7fa7efdcec4b4e04575ebc2b2df83d8193",
+   "size": 58361,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "impact/scene.json"
+  },
+  {
+   "name": "Cenas_Blender/ship/scene.json",
+   "sha256": "1b4cd10a45cc7a9dbbe0eaf7b47c9d9a2859d2b8bc1a10177e539e596035d43f",
+   "size": 223769,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "ship/scene.json"
+  },
+  {
+   "name": "Cenas_Blender/elastoplastic/scene.json",
+   "sha256": "2204a26728dcfbb653f728b89e026f79d00266d083b360236207a2a44297d4c7",
+   "size": 20406,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "elastoplastic/scene.json"
+  },
+  {
+   "name": "Cenas_Blender/render_scene.py",
+   "sha256": "b2ee38a343a3990e0410dd4665c2c84319085b0f3b7a9a70138359eb878ae295",
+   "size": 6409,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "render_scene.py"
+  },
+  {
+   "name": "Cenas_Blender/SHA256SUMS.txt",
+   "sha256": "e882d5835036c6847bdd33e81788e115c0de4daa0f3f5d7691fc825b1b269006",
+   "size": 1297,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "SHA256SUMS.txt"
+  },
+  {
+   "name": "Renders_Blender/LEIA-ME.txt",
+   "sha256": "ec270b0335e6c96609b93f69676ee966b324944044da8b07a7b460d851d9b4be",
+   "size": 1035,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "LEIA-ME.txt"
+  },
+  {
+   "name": "Renders_Blender/exchanger/Blender.png.public.png",
+   "sha256": "52932fd29d5f99aa17f7455c504b615dbc025a2a0a80162cf77527c7475508cd",
+   "size": 1606621,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "exchanger/Blender.png",
+   "original_name": "Renders_Blender/exchanger/Blender.png",
+   "original_sha256": "4940ef72fd1f42462912bae0badde5eba822b6f747a9ad79561c90ee09923b09",
+   "transform": "metadata removed, original pixel array unchanged"
+  },
+  {
+   "name": "Renders_Blender/furnace/Blender.png.public.png",
+   "sha256": "57fbc4b4044c6ddff686ddf0a5fd80c7795361e7bcaa8103a6de448e87e244ea",
+   "size": 1735689,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "furnace/Blender.png",
+   "original_name": "Renders_Blender/furnace/Blender.png",
+   "original_sha256": "103a39a31739de552a6fa24e14ad7a76aced2e105a780eb7cb507d6a61f34875",
+   "transform": "metadata removed, original pixel array unchanged"
+  },
+  {
+   "name": "Renders_Blender/reservoir/Blender.png.public.png",
+   "sha256": "8df18cedd19ab8ec0cbf03279cca95f39c811f92c834a2d298d8f4c3028808a7",
+   "size": 1324348,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "reservoir/Blender.png",
+   "original_name": "Renders_Blender/reservoir/Blender.png",
+   "original_sha256": "0282a40124f6b591a8725fbf38ec227d272415efb4f535937a673fc9d86e32c3",
+   "transform": "metadata removed, original pixel array unchanged"
+  },
+  {
+   "name": "Renders_Blender/drill_pipe/Blender.png.public.png",
+   "sha256": "b5568f030e60916ef897f2c769c3d6a537059efec38c2613b6bfbcf434ef3a16",
+   "size": 1681002,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "drill_pipe/Blender.png",
+   "original_name": "Renders_Blender/drill_pipe/Blender.png",
+   "original_sha256": "41c7f34ad1284d972b93c9e58f748e603cc6505a951753cc321b659a9bae76fe",
+   "transform": "metadata removed, original pixel array unchanged"
+  },
+  {
+   "name": "Renders_Blender/impact/Blender.png.public.png",
+   "sha256": "34a54af22ded1532262b6b359a1dea8e3d8827e813f5ca41352d070674400f12",
+   "size": 1379031,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "impact/Blender.png",
+   "original_name": "Renders_Blender/impact/Blender.png",
+   "original_sha256": "84807db1803a72f823d6554454417bb66b231bb92f81612122cd9602010b98d7",
+   "transform": "metadata removed, original pixel array unchanged"
+  },
+  {
+   "name": "Renders_Blender/ship/Blender.png.public.png",
+   "sha256": "6386cf40206f20447729351609f745a9a0c49835ea4b815d90b920515862886f",
+   "size": 1478028,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "ship/Blender.png",
+   "original_name": "Renders_Blender/ship/Blender.png",
+   "original_sha256": "79729a61d6796bf8f25077c0983b79d771bbb5732152382296207da83bee8699",
+   "transform": "metadata removed, original pixel array unchanged"
+  },
+  {
+   "name": "Renders_Blender/elastoplastic/Blender.png.public.png",
+   "sha256": "b8896d541e5b2d81d13986b58e0d41a14c8efe021d3aae12e417b6bb963df22d",
+   "size": 1325929,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "elastoplastic/Blender.png",
+   "original_name": "Renders_Blender/elastoplastic/Blender.png",
+   "original_sha256": "6da761e710589bdc2e6e5e4663026c5121a3f359ffd2a6b67f0e7d2de7288741",
+   "transform": "metadata removed, original pixel array unchanged"
+  },
+  {
+   "name": "Renders_Blender/SHA256SUMS.txt",
+   "sha256": "31e5eef89f3dc82bf54d205c317236b22aae0ffa858e1c6f6749d10ef26aec9f",
+   "size": 611,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "SHA256SUMS.txt"
+  }
+ ],
+ "compact_omitted_members": [
+  {
+   "name": "Cenas_Blender/exchanger/scene.blend",
+   "sha256": "299a1edfaafe7aac2f4b225c17163d7da7aa96cbcb347bc9ee51eca9ee997a38",
+   "size": 3709160,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "exchanger/scene.blend",
+   "reason": "Embedded runtime-local path in original compressed Blender binary; original retained privately. Scene JSON available."
+  },
+  {
+   "name": "Cenas_Blender/furnace/scene.blend",
+   "sha256": "a8914b0964b5e1d99cae3a7d5d2b1be20fd9a366b10193bc106aa96dc60564ea",
+   "size": 2459878,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "furnace/scene.blend",
+   "reason": "Embedded runtime-local path in original compressed Blender binary; original retained privately. Scene JSON available."
+  },
+  {
+   "name": "Cenas_Blender/reservoir/scene.blend",
+   "sha256": "55ef1ad041b8e00054fa19420a2102bb68cc2afd23da5761072366919fc5f3e2",
+   "size": 191340,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "reservoir/scene.blend",
+   "reason": "Embedded runtime-local path in original compressed Blender binary; original retained privately. Scene JSON available."
+  },
+  {
+   "name": "Cenas_Blender/drill_pipe/scene.blend",
+   "sha256": "74450f6b4f3a94839c1d210d897a0a81666be9865655ef0fae726e30ec11e209",
+   "size": 1744632,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "drill_pipe/scene.blend",
+   "reason": "Embedded runtime-local path in original compressed Blender binary; original retained privately. Scene JSON available."
+  },
+  {
+   "name": "Cenas_Blender/impact/scene.blend",
+   "sha256": "3648200f8d7af2325417ad1b7fb2d3392945db6d4038da5d824e94b0175cc003",
+   "size": 285074,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "impact/scene.blend",
+   "reason": "Embedded runtime-local path in original compressed Blender binary; original retained privately. Scene JSON available."
+  },
+  {
+   "name": "Cenas_Blender/ship/scene.blend",
+   "sha256": "77cb3b214d99875f49dc0277b2d4eb1da64ebc903f97f2a70c2767f66be35c9f",
+   "size": 1709388,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "ship/scene.blend",
+   "reason": "Embedded runtime-local path in original compressed Blender binary; original retained privately. Scene JSON available."
+  },
+  {
+   "name": "Cenas_Blender/elastoplastic/scene.blend",
+   "sha256": "258c88c6074bf4194f5b8adeca4f06061eb451894aad3c099260613ee096a2f2",
+   "size": 152758,
+   "original_archive_sha256": "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+   "original_archive_member": "elastoplastic/scene.blend",
+   "reason": "Embedded runtime-local path in original compressed Blender binary; original retained privately. Scene JSON available."
+  },
+  {
+   "name": "Renders_Blender/exchanger/Blender.png",
+   "sha256": "4940ef72fd1f42462912bae0badde5eba822b6f747a9ad79561c90ee09923b09",
+   "size": 2072129,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "exchanger/Blender.png",
+   "reason": "Runtime-local image metadata; exact source retained privately."
+  },
+  {
+   "name": "Renders_Blender/furnace/Blender.png",
+   "sha256": "103a39a31739de552a6fa24e14ad7a76aced2e105a780eb7cb507d6a61f34875",
+   "size": 2129301,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "furnace/Blender.png",
+   "reason": "Runtime-local image metadata; exact source retained privately."
+  },
+  {
+   "name": "Renders_Blender/reservoir/Blender.png",
+   "sha256": "0282a40124f6b591a8725fbf38ec227d272415efb4f535937a673fc9d86e32c3",
+   "size": 1759893,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "reservoir/Blender.png",
+   "reason": "Runtime-local image metadata; exact source retained privately."
+  },
+  {
+   "name": "Renders_Blender/drill_pipe/Blender.png",
+   "sha256": "41c7f34ad1284d972b93c9e58f748e603cc6505a951753cc321b659a9bae76fe",
+   "size": 2044068,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "drill_pipe/Blender.png",
+   "reason": "Runtime-local image metadata; exact source retained privately."
+  },
+  {
+   "name": "Renders_Blender/impact/Blender.png",
+   "sha256": "84807db1803a72f823d6554454417bb66b231bb92f81612122cd9602010b98d7",
+   "size": 1815805,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "impact/Blender.png",
+   "reason": "Runtime-local image metadata; exact source retained privately."
+  },
+  {
+   "name": "Renders_Blender/ship/Blender.png",
+   "sha256": "79729a61d6796bf8f25077c0983b79d771bbb5732152382296207da83bee8699",
+   "size": 1925639,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "ship/Blender.png",
+   "reason": "Runtime-local image metadata; exact source retained privately."
+  },
+  {
+   "name": "Renders_Blender/elastoplastic/Blender.png",
+   "sha256": "6da761e710589bdc2e6e5e4663026c5121a3f359ffd2a6b67f0e7d2de7288741",
+   "size": 1765149,
+   "original_archive_sha256": "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e",
+   "original_archive_member": "elastoplastic/Blender.png",
+   "reason": "Runtime-local image metadata; exact source retained privately."
+  }
+ ],
+ "compact_distribution": {
+  "kind": "visualization_derivative_original_archive",
+  "original_member_count": 67,
+  "distributed_member_count": 60,
+  "private_staged_member_count": 14,
+  "private_staged_member_bytes": 23764214,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true,
+  "distributed_original_member_count": 53,
+  "distributed_derivative_member_count": 7
+ },
+ "source_archive_sha256": [
+  "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+  "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+  "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e"
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
+ "source_commit": "3bea6756a5469fad286f11a2f089a2392710f393",
+ "cases": {
+  "exchanger": {
+   "label": "custom-0000008",
+   "source_sha256": {
+    "locked_prediction": "ba28753f20111bc7abe901cff15c563247299297c211f122e6652c67203d12ee",
+    "dataset": "d986a0e37680e8e32a939c235082bd37bcaf8c0c37315940ded861eab13818e9",
+    "veriphysics": "436e64ef6159cac01ce93d1877cb7c01fafb08bbd8241b6d28a5c2d8c40ab46f"
+   },
+   "matched_original_sources": {
+    "locked_prediction": [
+     {
+      "dataset": "campaign_exchanger_cht_expanded_data",
+      "member": "locked_predictions/custom-0000008.npz"
+     }
+    ],
+    "dataset": [
+     {
+      "dataset": "campaign_exchanger_cht_expanded_data",
+      "member": "dataset/designs/custom-0000008.npz"
+     }
+    ],
+    "veriphysics": [
+     {
+      "dataset": "campaign_exchanger_cht_expanded_data",
+      "member": "locked_veriphysics.json"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "temperature_k",
+     "unit": "K"
+    }
+   ],
+   "geometry_context": {
+    "representation": "native surface samples only; no topology reconstructed"
+   },
+   "verdict": "REJECT"
+  },
+  "furnace": {
+   "label": "custom-0000002",
+   "source_sha256": {
+    "locked_prediction": "9c3f72736492f7257d3b55570738112a25f51dac4cba63245dc905d482f3b6b3",
+    "dataset": "2a6f967c80cecd6a20716572457a2fe59c52382796f8998bd959e690995c0ec2",
+    "veriphysics": "38d0c71b6075027f7e69c5f4d725fc03ab5c5f616a79aa2219b9b3e841bf84c0"
+   },
+   "matched_original_sources": {
+    "locked_prediction": [
+     {
+      "dataset": "campaign_furnace_wall_expanded_data",
+      "member": "locked_predictions/custom-0000002.npz"
+     }
+    ],
+    "dataset": [
+     {
+      "dataset": "campaign_furnace_wall_expanded_data",
+      "member": "dataset/designs/custom-0000002.npz"
+     }
+    ],
+    "veriphysics": [
+     {
+      "dataset": "campaign_furnace_wall_expanded_data",
+      "member": "locked_veriphysics.json"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "temperature_k",
+     "unit": "K"
+    }
+   ],
+   "geometry_context": {
+    "representation": "archived native FEM cell edges",
+    "file": "native/custom-0000002/native_fields.npz",
+    "sha256": "dc529b285fa96041b055516586552d2cbbdd147f763f74e3200992a549c675c6"
+   },
+   "verdict": "REJECT"
+  },
+  "reservoir": {
+   "label": "custom-0000002",
+   "source_sha256": {
+    "locked_prediction": "b66ee3c052f1f8f1f94caf48ed886980cb58e796ae98c99f2d125bac4e07cbe8",
+    "dataset": "a63d72754de5c82290c1c4530d3d2f535308286afe4ad2d4c79eb6cce24a2535",
+    "veriphysics": "105ed1a536538ef08fec90a54530c216d7edd08efbdb4f114a639b88c4c75650"
+   },
+   "matched_original_sources": {
+    "locked_prediction": [
+     {
+      "dataset": "campaign_oil_reservoir_expanded_data",
+      "member": "locked_predictions/custom-0000002.npz"
+     }
+    ],
+    "dataset": [
+     {
+      "dataset": "campaign_oil_reservoir_expanded_data",
+      "member": "dataset/designs/custom-0000002.npz"
+     }
+    ],
+    "veriphysics": [
+     {
+      "dataset": "campaign_oil_reservoir_expanded_data",
+      "member": "locked_veriphysics.json"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "pressure_pa",
+     "unit": "Pa"
+    },
+    {
+     "name": "water_saturation",
+     "unit": "1"
+    }
+   ],
+   "geometry_context": {
+    "representation": "archived native rectilinear OPM cell grid edges",
+    "file": "native/custom-0000002/geometry.npz",
+    "sha256": "15ff91a0f22934c40b5fd6416d015c4debc979a5892d06cfe097547b4b31ab8e"
+   },
+   "verdict": "REJECT"
+  },
+  "drill_pipe": {
+   "label": "custom-0000006",
+   "source_sha256": {
+    "locked_prediction": "3c660df463c6f533768a8992836e22416f9ebb0d3ad11a2182a0caad933f8191",
+    "dataset": "4ae90f1d95a2d3b03359c567c8ee26ad687135deb957d2d9c49ae10d3966645b",
+    "veriphysics": "88b20a45f721d8a97884220d3a8c44e19b8743fca1c4c2caebc31c357c32f9b6"
+   },
+   "matched_original_sources": {
+    "locked_prediction": [
+     {
+      "dataset": "campaign_drill_pipe_expanded_data",
+      "member": "locked_predictions/custom-0000006.npz"
+     }
+    ],
+    "dataset": [
+     {
+      "dataset": "campaign_drill_pipe_expanded_data",
+      "member": "dataset/designs/custom-0000006.npz"
+     }
+    ],
+    "veriphysics": [
+     {
+      "dataset": "campaign_drill_pipe_expanded_data",
+      "member": "locked_veriphysics.json"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "ux",
+     "unit": "m"
+    },
+    {
+     "name": "uy",
+     "unit": "m"
+    },
+    {
+     "name": "uz",
+     "unit": "m"
+    },
+    {
+     "name": "sigma_zz",
+     "unit": "Pa"
+    }
+   ],
+   "geometry_context": {
+    "representation": "native CalculiX hexahedral mesh edges",
+    "file": "native/custom-0000006/ccx/job.inp",
+    "sha256": "6e61ee1f4728cf9e4fd6184dbe5e82fe8c5cc1d3045df7c074bdb0afb6bf4350"
+   },
+   "verdict": "REJECT"
+  },
+  "impact": {
+   "label": "custom-0000000",
+   "source_sha256": {
+    "locked_prediction": "6fd73b2fc988f97e83449bb7ed7c57a9b5ecc674dbce8c8d8360706613a505d6",
+    "dataset": "822804dfa337a3a9cd918609f12e5ac887e624c08bd0324b77a976617db654d6",
+    "veriphysics": "9159e6a6976aff1e58fb60bcd6776c0087aa98bba3af3ea8caf0bb4fd5433bdc"
+   },
+   "matched_original_sources": {
+    "locked_prediction": [
+     {
+      "dataset": "campaign_automotive_impact_expanded_data",
+      "member": "locked_predictions/custom-0000000.npz"
+     }
+    ],
+    "dataset": [
+     {
+      "dataset": "campaign_automotive_impact_expanded_data",
+      "member": "dataset/designs/custom-0000000.npz"
+     }
+    ],
+    "veriphysics": [
+     {
+      "dataset": "campaign_automotive_impact_expanded_data",
+      "member": "locked_veriphysics.json"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "ux",
+     "unit": "m"
+    },
+    {
+     "name": "vx",
+     "unit": "m/s"
+    },
+    {
+     "name": "sigma_xx",
+     "unit": "Pa"
+    },
+    {
+     "name": "kinetic_energy_density",
+     "unit": "J/m^3"
+    }
+   ],
+   "geometry_context": {
+    "representation": "native CalculiX hexahedral mesh edges",
+    "file": "native/custom-0000000/ccx/job.inp",
+    "sha256": "30190c143a093e2ffd2922d0ff5b481392d3470f95d8a9dce1ae626696c8a719"
+   },
+   "verdict": "REJECT"
+  },
+  "ship": {
+   "label": "custom-0000002",
+   "source_sha256": {
+    "locked_prediction": "1df069b54c60923154ba5fc95ff8bc49c43b4125cfcbac5e428508958186aef1",
+    "dataset": "a2188608c2743db7c32c1226cd982848fa9309baebc27fe2c2a8b9bc49261aa3",
+    "veriphysics": "76bf3828cc09ced75b694a829dfbdace1b675cf6f7755f48fcab3a404dc70a62"
+   },
+   "matched_original_sources": {
+    "locked_prediction": [
+     {
+      "dataset": "campaign_civil_hull_panel_expanded_data",
+      "member": "locked_predictions/custom-0000002.npz"
+     }
+    ],
+    "dataset": [
+     {
+      "dataset": "campaign_civil_hull_panel_expanded_data",
+      "member": "dataset/designs/custom-0000002.npz"
+     }
+    ],
+    "veriphysics": [
+     {
+      "dataset": "campaign_civil_hull_panel_expanded_data",
+      "member": "locked_veriphysics.json"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "ux",
+     "unit": "m"
+    },
+    {
+     "name": "uy",
+     "unit": "m"
+    },
+    {
+     "name": "uz",
+     "unit": "m"
+    },
+    {
+     "name": "von_mises",
+     "unit": "Pa"
+    }
+   ],
+   "geometry_context": {
+    "representation": "native CalculiX hexahedral mesh edges",
+    "file": "native/custom-0000002/ccx/job.inp",
+    "sha256": "07682402ad0fbfb24b378247b6023d383493ca3c5bbd11d855cb7ae4fd9042cc"
+   },
+   "verdict": "REJECT"
+  },
+  "elastoplastic": {
+   "label": "custom-0000004",
+   "source_sha256": {
+    "locked_prediction": "c1ed8eb37f029387c5535af3481fcdc8452162a21d942bfe77e93da1d002109c",
+    "dataset": "49d9ab0c54bc2415284b9b5b4ec748003cdc5d17ad9b894b4ebdaff94eb50a87",
+    "veriphysics": "ed1a77f40fb403031adadd6938113e29faf86da461d90ddbdb4accc2c3c0e736"
+   },
+   "matched_original_sources": {
+    "locked_prediction": [
+     {
+      "dataset": "campaign_elastoplastic_coupon_expanded_data",
+      "member": "locked_predictions/custom-0000004.npz"
+     }
+    ],
+    "dataset": [
+     {
+      "dataset": "campaign_elastoplastic_coupon_expanded_data",
+      "member": "dataset/designs/custom-0000004.npz"
+     }
+    ],
+    "veriphysics": [
+     {
+      "dataset": "campaign_elastoplastic_coupon_expanded_data",
+      "member": "locked_veriphysics.json"
+     }
+    ]
+   },
+   "fields": [
+    {
+     "name": "ux",
+     "unit": "m"
+    },
+    {
+     "name": "equivalent_plastic_strain",
+     "unit": "1"
+    }
+   ],
+   "geometry_context": {
+    "representation": "native CalculiX hexahedral mesh edges",
+    "file": "native/custom-0000004/ccx/job.inp",
+    "sha256": "97fc88dbef52cc9c9f2ae8eef7c8d7eed4be911266aefbc961fbf816f792d40c"
+   },
+   "verdict": "REJECT"
+  }
+ },
+ "model_generated": false,
+ "omitted": [],
+ "publication_blockers": [],
+ "redaction_transformations": []
+}

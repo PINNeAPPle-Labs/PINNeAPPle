@@ -1,0 +1,280 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_native_industrial_visual_derivatives_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "model_generated": false,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
+   "source_commit": "3bea6756a5469fad286f11a2f089a2392710f393",
+   "title": "Original industrial LPM visual comparison derivatives (seven cases)",
+   "description": "Exact original scene JSON, signed numerical comparison arrays, PNGs, offline HTML and point-cloud PLY, all derived from already registered expanded research models. No new native labels, simulated geometry or trained checkpoint. Original compressed scene binaries with runtime-local paths remain private.",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
+   "license": "apache-2.0",
+   "verification": "All seven original model source reports REJECT; visualization only, not independent validation.",
+   "experimental": true,
+   "tabular": false,
+   "tags": [
+    "experimental",
+    "visualization derivative",
+    "no trained model"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-industrial-visual-derivatives-data",
+   "repo_type": "dataset",
+   "files": {
+    "evidence.zip": {
+     "size": 16460743,
+     "sha256": "e336c1e04706d9e62c1176f09e40e4b0b0ac348b35cf5c562a4224d4a47559e7",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0000",
+       "sha256": "e7f2270d9af477aac25a287af615e3f7b4dbc356a4c47678bb4244333ba75d54",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0001",
+       "sha256": "edf5a4c5340703e1175bd37e5703e4fc35fb6951a1afd002a191fa4a78ccc6ad",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0002",
+       "sha256": "ed8155675460da0c3fbb595b3d0e494e22b39e152d6deb384d65a9c83cb070b2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0003",
+       "sha256": "8a248bae81a48ac3dea22dd1fe67b83af04352c2c68b92b78755a29c237a680e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0004",
+       "sha256": "c49619c69f1ddc8e88a82262f8b03e073314ceeed13ab50c93621ec7d8e725c6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0005",
+       "sha256": "ede6a83d19834338d23f9dc550f1b8e49bc36d484b6b573b7e8bac7a1c2cb7db",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0006",
+       "sha256": "062b99ab24ad1cec9feb109ce64c9f6666e82dc53faef0e97eb000281af061fd",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0007",
+       "sha256": "dc7141989d8dc3a8c559ca792384dd107835efe443fe4cbba9658a5bcc0ec88e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0008",
+       "sha256": "7358736291bf0073bec0183b2944fbfb11df51f872686507f9e3461ccead9d68",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0009",
+       "sha256": "36968893fdea8f067e8cf4dfd17e024614283d4b42281ee470e62d0b53fac017",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0010",
+       "sha256": "a089dc4f4e013927df8014ea2bc448132908670701e3b091032ea98a0bd6ba8a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0011",
+       "sha256": "c9ac4ca77f365e8103994307229193c42f1549fc0293306471065efaf012aacf",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0012",
+       "sha256": "0bd5de8578577c9c64bf5dd321f50cf5362db64fcb3bca9fe122beaa6e447c89",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0013",
+       "sha256": "ef4a2c5b08843ce1985a23e583d0c29f85b3970805da024d25b73f943e170ca5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0014",
+       "sha256": "9b63296d5e836c03f2345ae28f91b5bbc0f2b92dd846bce71604025af826fbec",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0015",
+       "sha256": "78c6267d831521500c7eada1a380ea4f76cec5396a717ba3d829cb74e4ef0dd0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0016",
+       "sha256": "9b254d2ea4c47d7ed1e70a3c107130f7449c7c02c7e0df77aeeff6a5067a17b9",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0017",
+       "sha256": "0b25f9630f12ab1f5719b92cea51ccaf2338c6b9d96903b42a491a71971ef571",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0018",
+       "sha256": "67b53b83def95c767e35d0df444e787d7982db5b184068d3bd3bc81d1c9b3a87",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0019",
+       "sha256": "e0c5c5dafe9d318aff27e700572e9913d50496c2d4618cc2353336fc89032775",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0020",
+       "sha256": "6edf104d268bccaf714c07f3deef78851bde272e478936d0ac0b0a5c95ab519c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0021",
+       "sha256": "ee137ba98c13f34056fbc42ebaf23a96c69ad155c81607c36f8bd3249d59df22",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0022",
+       "sha256": "43d2e680c20506207ae4241532c2b1f8fbfa1286042934b2e3de49f4eb275a09",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0023",
+       "sha256": "4cdacecac300e27f3a60c0b2e84a2ce1a4fd4440dc52bec788481e1896779dcc",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0024",
+       "sha256": "06df1fd108765743b99afcc5a8e5904b5a1f04c7eb34f0876cc91ea6e148f33c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0025",
+       "sha256": "7ebb28f3ac630021c9f6d7b03f96cec96e85ad507715cb1d6ddef999154918bd",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0026",
+       "sha256": "242c4bb376157c5dad7d93afb86b50f30935ff390ec252782b2559c455560897",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0027",
+       "sha256": "ed831e8cc2f5f362b6b556e7f27876f8614ec7f418a8ce79c66ae617d42ea39d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0028",
+       "sha256": "11e1670218a77b004d6ec890634290fc8420014972f8ec0e1a2c43a74c71f41e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0029",
+       "sha256": "735a96ce8992543bd44f35ba5ce8a17c5852c327405d65fee906c05d7a76f9c6",
+       "size": 510743
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 35855,
+     "sha256": "2c98a7d5bcc02d88107b16d6f297ff81a4b55efdbd7accadb40d0a2239334717",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.json.part0000",
+       "sha256": "2c98a7d5bcc02d88107b16d6f297ff81a4b55efdbd7accadb40d0a2239334717",
+       "size": 35855
+      }
+     ]
+    },
+    "data.npz": {
+     "size": 77828,
+     "sha256": "5a71dc591ac681d8d98af8775455ca4b954ab18aeaab74f5f5f4d5e954469523",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_industrial_visual_derivatives_data/data.npz.part0000",
+       "sha256": "5a71dc591ac681d8d98af8775455ca4b954ab18aeaab74f5f5f4d5e954469523",
+       "size": 77828
+      }
+     ]
+    }
+   },
+   "splits": {
+    "exchanger": {
+     "n": 528,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "furnace": {
+     "n": 464,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "reservoir": {
+     "n": 36,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "drill_pipe": {
+     "n": 360,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "impact": {
+     "n": 84,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "ship": {
+     "n": 351,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "elastoplastic": {
+     "n": 20,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    }
+   },
+   "split_rule": "Seven already archived locked comparison examples; not new training/evaluation groups.",
+   "columns": {
+    "query_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    },
+    "native": {
+     "unit": "Original field units (see scene JSON)",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    },
+    "prediction": {
+     "unit": "Original field units (see scene JSON)",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    },
+    "error": {
+     "unit": "Original field units (see scene JSON)",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "visualization_derivative_original_archive",
+    "original_member_count": 67,
+    "distributed_member_count": 60,
+    "private_staged_member_count": 14,
+    "private_staged_member_bytes": 23764214,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true,
+    "distributed_original_member_count": 53,
+    "distributed_derivative_member_count": 7
+   },
+   "source_archive_sha256": [
+    "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+    "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+    "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e"
+   ],
+   "publication_blockers": [],
+   "redacted_log_derivatives": 0
+  }
+ }
+}

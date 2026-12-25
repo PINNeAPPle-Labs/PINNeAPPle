@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "abstract_weak_integral_elliptic": ("abstract_weak_integral_elliptic", "attention", "Pure dimensionless mixed-boundary scalar elliptic weak integral."),
     "abstract_rectangular_eigenvalues": ("abstract_rectangular_eigenvalues", "attention", "Pure dimensionless rectangular Dirichlet Laplacian generalized eigenproblem."),
     "civil_round_ac_conductor": ("civil_round_ac_conductor", "attention", "Low-frequency civil round AC conductor RMS current and internal Joule losses."),
     "visible_glass_microrod": ("visible_glass_microrod", "attention", "Visible transparent glass microrod educational near-field scalar optical FEM."),
@@ -1314,6 +1315,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "abstract_weak_integral_elliptic":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"abstract_weak_integral_elliptic")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("weak_residual_relative",.05),("dirichlet_relative",.01),("weak_energy_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("abstract_weak_integral."+key,val<=limit,val,limit,"Unmodified learned abstract scalar Galerkin weak residual, boundary and energy identity.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.abstract_weak_integral",None,detail="Missing hash-verified abstract mesh/weak load and scalar.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native abstract integral evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("weak_residual_relative","dirichlet_relative","weak_energy_relative","global_balance_relative","mesh_measure_relative","volume_load_archive_relative","natural_load_archive_relative","reaction_archive_relative","analytic_l2_relative","analytic_h1_seminorm_relative","analytic_net_dirichlet_flux_relative"):
+                    val=float(diag[key]);limit=.1 if key.startswith("analytic_") else 1e-8
+                    results.append(SurrogateGateResult("native_reference.abstract_weak_integral."+key,val<=limit,val,limit,"Abstract finite-element weak equation, independent continuous manufactured integral quadrature and boundary flux.").to_dict())
         if case_name == "abstract_rectangular_eigenvalues":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"abstract_rectangular_eigenvalues")

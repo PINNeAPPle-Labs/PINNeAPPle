@@ -1,0 +1,27 @@
+{
+  "adapter": "lpm_campaign",
+  "model": {
+    "dim": 2,
+    "n_fields": 3,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 3,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "field_scales": [
+    10000.0,
+    1.6e-05,
+    10000.0
+  ],
+  "campaign_verdict": "REJECT"
+}

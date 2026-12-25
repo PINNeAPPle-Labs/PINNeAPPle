@@ -49,6 +49,7 @@ class DatasetInfo:
     published: bool = True
     storage: str = ""
     artifact_commit: str = ""
+    native_evidence_scope: dict[str, Any] = field(default_factory=builtins.dict)
 
     def to_markdown(self) -> str:
         size = sum(f.get("size", 0) for f in self.files.values())
@@ -66,6 +67,11 @@ class DatasetInfo:
                  "", "## Provenance", "", self.source, "", "## Verification", "", self.verification, ""]
         if self.split_rule:
             lines += ["Split rule: " + self.split_rule, ""]
+        if self.native_evidence_scope:
+            q = self.native_evidence_scope
+            lines += ["Native evidence distribution: compact subset of exact originals; full original remains staged privately.",
+                      f"{q['distributed_member_count']} distributed members / {q['original_member_count']} original; "
+                      f"{q['private_staged_member_count']} original members are not distributed. Exact omission hashes in evidence.json.", ""]
         card = audit_card(self.name)
         if card is not None:
             lines += [_audit_markdown(card), ""]
@@ -145,7 +151,8 @@ def info(name: str) -> DatasetInfo:
                        columns=e["columns"], citation=e.get("citation", ""), tags=e.get("tags", []),
                        hf_repo=e["hf_repo"], revision=e["revision"], files=e["files"],
                        split_rule=e.get("split_rule", ""), published=e.get("published", True),
-                       storage=e.get("storage", ""), artifact_commit=e.get("artifact_commit", ""))
+                       storage=e.get("storage", ""), artifact_commit=e.get("artifact_commit", ""),
+                       native_evidence_scope=e.get("native_evidence_scope", {}))
 
 
 def split_files(name: str, split: str | None = None) -> builtins.list[str]:
@@ -285,7 +292,7 @@ def evidence_member(name: str, member: str, *, offline: bool | None = None) -> b
         members[member] = {"sha256": index["original_member_sha256"][member]}
     m = members[member]
     with zipfile.ZipFile(artifact(name, m.get("archive", "evidence.zip"), offline=offline)) as z:
-        raw = z.read(member)
+        raw = z.read(m.get("stored_name", member))
     if hashlib.sha256(raw).hexdigest() != m["sha256"] or ("size" in m and len(raw) != m["size"]):
         raise art.ChecksumMismatchError(f"{name}: original/derived member {member} differs from index")
     return raw
@@ -308,6 +315,11 @@ def native_case(name: str, label: str, *, offline: bool | None = None) -> dict[s
     prefix = f"native/{label}/"
     members = [m for m in index.get("members", []) if m["name"].startswith(prefix)]
     if not members:
+        omitted = [m for m in index.get("compact_omitted_members", []) if m["name"].startswith(prefix)]
+        if index.get("compact_distribution") and omitted:
+            return {"native_evidence_scope": index["compact_distribution"], "omitted_native_files": omitted,
+                    "missing_standardized_files": ["geometry.npz", "native_fields.npz", "provenance.json"],
+                    "native_files": []}
         raise KeyError(f"{name}: native case {label!r} was not distributed")
     result = {}
     missing = []
@@ -331,6 +343,10 @@ def native_case(name: str, label: str, *, offline: bool | None = None) -> dict[s
         else:
             with np.load(io.BytesIO(raw), allow_pickle=False) as payload:
                 result[key] = {k: payload[k] for k in payload.files}
+    if index.get("compact_distribution"):
+        result["native_evidence_scope"] = index["compact_distribution"]
+        result["omitted_native_files"] = [m for m in index.get("compact_omitted_members", [])
+                                           if m["name"].startswith(prefix)]
     if missing:
         # Earlier native solvers retained INP/FRD and solver-specific arrays, not
         # necessarily the later common geometry/native_fields NPZ contract.

@@ -57,7 +57,7 @@ def copy_public(stage: Path, out: Path):
                 with zipfile.ZipFile(src / archive) as original:
                     for member in members:
                         n = member["name"]
-                        raw = original.read(n)
+                        raw = original.read(member.get("stored_name", n))
                         if any(marker in raw for marker in SENSITIVE):
                             if not n.lower().endswith((".log", ".json", ".dbg", ".prt")):
                                 raise ValueError("unreviewed non-public artifact; not eligible for GitHub")
@@ -68,7 +68,7 @@ def copy_public(stage: Path, out: Path):
                 if not any(m["name"] in blockers for m in members):
                     with zipfile.ZipFile(src / archive) as original:
                         for member in members:
-                            raw = original.read(member["name"])
+                            raw = original.read(member.get("stored_name", member["name"]))
                             if sha(raw) != member["sha256"] or len(raw) != member["size"]:
                                 raise ValueError("original archive member hash mismatch")
                             if any(marker in raw for marker in SENSITIVE):
@@ -78,7 +78,7 @@ def copy_public(stage: Path, out: Path):
                 with zipfile.ZipFile(src / archive) as original, zipfile.ZipFile(dest / archive, "w", zipfile.ZIP_DEFLATED) as public:
                     for member in members:
                         n = member["name"]
-                        raw = original.read(n)
+                        raw = original.read(member.get("stored_name", n))
                         if sha(raw) != member["sha256"] or len(raw) != member["size"]:
                             raise ValueError("original archive member hash mismatch")
                         derived = dict(member)
@@ -97,6 +97,7 @@ def copy_public(stage: Path, out: Path):
                             derived = {**member, "name": n + suffix, "sha256": sha(redacted),
                                        "size": len(redacted), "original_name": n, "original_sha256": sha(raw),
                                        "transform": "runtime path redaction; byte-distinct public derivative"}
+                            derived.pop("stored_name", None)
                             transformed.append({"original_name": n, "original_sha256": sha(raw),
                                                 "derived_name": derived["name"], "derived_sha256": derived["sha256"],
                                                 "transform": derived["transform"]})
@@ -104,7 +105,11 @@ def copy_public(stage: Path, out: Path):
                             raw = redacted
                         zi = zipfile.ZipInfo(derived["name"], date_time=(2026, 1, 1, 0, 0, 0))
                         zi.compress_type = zipfile.ZIP_DEFLATED
-                        public.writestr(zi, raw)
+                        if "stored_name" in derived:
+                            # Binary alias refers to the same verified physical archive member.
+                            zi.filename = derived["stored_name"]
+                        if zi.filename not in public.namelist():
+                            public.writestr(zi, raw)
                         new_members.append(derived)
             if blockers != {r["original_name"] for r in transformed}:
                 raise ValueError("required transformation set is incomplete")

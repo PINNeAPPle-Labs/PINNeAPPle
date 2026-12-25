@@ -1,0 +1,12 @@
+{
+ "code_hash": "c96a050603f3fc86",
+ "figures": [],
+ "id": "dataset:campaign_abstract_two_body_hamiltonian_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.06,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Abstract isolated dimensionless two-mass Hamiltonian original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

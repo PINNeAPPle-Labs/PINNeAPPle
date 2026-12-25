@@ -1,0 +1,12 @@
+{
+ "code_hash": "56d4ef6a1d5a624a",
+ "figures": [],
+ "id": "dataset:campaign_abstract_rectangular_eigenvalues_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.69,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Pure dimensionless rectangular Dirichlet Laplacian eigenproblem original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

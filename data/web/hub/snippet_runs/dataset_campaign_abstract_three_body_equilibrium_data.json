@@ -1,0 +1,12 @@
+{
+ "code_hash": "ae05118c1e551350",
+ "figures": [],
+ "id": "dataset:campaign_abstract_three_body_equilibrium_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.28,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Abstract dimensionless three-body equilibrium perturbation exercise original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

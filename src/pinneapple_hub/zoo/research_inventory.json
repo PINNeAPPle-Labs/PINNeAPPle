@@ -107,16 +107,32 @@
    "number": 6,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3800",
    "title": "[6/15] Native localized sheet punch forming and springback",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "staged_model_identifier": "campaign_sheet_punch_springback",
    "checkpoint_sha256": "e79f7d9eb6a0738ab7edb3213362cfb43ff6a95294936783a333e495abd437a7",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 1.0108768218127375,
    "original_report_verdict": "REJECT",
    "source_commit": "55522ae7419e0f3d3b4d34cf0cca23618233deee",
    "production_approved": false,
-   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source"
+   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_sheet_punch_springback",
+   "dataset": "campaign_sheet_punch_springback_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "20762fb0bc9e56d5559784e96e6dcbca5f98a9858d300d82ae5f7cd091cffdda",
+    "original_member_count": 137,
+    "distributed_member_count": 69,
+    "distinct_distributed_members": 69,
+    "private_staged_member_count": 68,
+    "private_staged_member_bytes": 73675665,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1956614,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "industrial_initial_7",
@@ -125,16 +141,32 @@
    "number": 7,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3801",
    "title": "Industrial 7/15: native 3-D multipass thermal and longitudinal sectional plasticity",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "staged_model_identifier": "campaign_multipass_welding_section",
    "checkpoint_sha256": "b51df3b4952da823785621491a663b1cf82544d93aebc4d6e989160173f285e9",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.9837398533808123,
    "original_report_verdict": "REJECT",
    "source_commit": "192a7556a27a8ecbce34d763e23309b808dc8504",
    "production_approved": false,
-   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source"
+   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_multipass_welding_section",
+   "dataset": "campaign_multipass_welding_section_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "6a31157af73c95c3f5503e9b53201bf489426d2271aa5009a38e1c6936a46871",
+    "original_member_count": 44,
+    "distributed_member_count": 27,
+    "distinct_distributed_members": 27,
+    "private_staged_member_count": 17,
+    "private_staged_member_bytes": 8936486,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1910080,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "industrial_initial_8",
@@ -185,16 +217,32 @@
    "number": 10,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3804",
    "title": "[10/15] Native heterogeneous acoustic virtual pulse-echo inspection",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "staged_model_identifier": "campaign_civil_virtual_pulse_echo",
    "checkpoint_sha256": "5b306fcd1c6441b467853c5b2e2faba9457ed658060628d4d5beb5a727d0ad34",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 1.47002319365316,
    "original_report_verdict": "REJECT",
    "source_commit": "ec17efd8c9c06a894d25121344009a10d264086d",
    "production_approved": false,
-   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source"
+   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_civil_virtual_pulse_echo",
+   "dataset": "campaign_civil_virtual_pulse_echo_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "fb1fc27a907b09e9b4a7d2c932f8c82259faf01b5e862df9045d6b42c3cbc022",
+    "original_member_count": 41,
+    "distributed_member_count": 20,
+    "distinct_distributed_members": 20,
+    "private_staged_member_count": 21,
+    "private_staged_member_bytes": 23183486,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 83718,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "industrial_initial_11",
@@ -300,7 +348,16 @@
    "number": 1,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3811",
    "title": "Refinement 1/15: axisymmetric iron reduction shaft and mesh/time validation",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_iron_reduction_axisymmetric",
+   "checkpoint_sha256": "abdf8fea486d09c3b0e9a4e2e6797ac173f836025c9dc2f08901e6638f55316f",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.06025822908458748,
+   "original_report_verdict": "REJECT",
+   "source_commit": "fd4926d34e51bf4fd8f2fbb88a1c0be22e6cd3a7",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_2",
@@ -309,7 +366,16 @@
    "number": 2,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3812",
    "title": "[Refinement 2/15] Full-section paired work-roll thermomechanical reference",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_metal_rolling_bite_refined",
+   "checkpoint_sha256": "37bae77224941e37d9d8a37be3b0c99e2a4e4869ee671fec94ad313fc8f4c553",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.41642536779552514,
+   "original_report_verdict": "REJECT",
+   "source_commit": "5e369e85469ed7a6ebb9d7a72e50457881a6d695",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_3",
@@ -318,7 +384,16 @@
    "number": 3,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3814",
    "title": "Refinement 3/15: graded 3-D continuous casting with facewise cooling",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_steel_casting_graded",
+   "checkpoint_sha256": "da9e57815e9c3e4623596d60e14f2504110d1859f96f67df473c5831e236672f",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.045703563064315125,
+   "original_report_verdict": "REJECT",
+   "source_commit": "54f7c10ab4f51e8491614968e5bf49b60f40e949",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_4",
@@ -327,7 +402,16 @@
    "number": 4,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3815",
    "title": "[Refinement 4/15] Full-section coupled latent heat treatment and optional actual TDB",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_binary_phase_heat_treatment_refined",
+   "checkpoint_sha256": "61270740d2af8672102600d2853e1c2b2db83f8f4ab9943a825ec9e1823664ad",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.44253261757393675,
+   "original_report_verdict": "REJECT",
+   "source_commit": "0c9f340368a8cc6b419158b898655fa36520b35f",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_5",
@@ -336,7 +420,16 @@
    "number": 5,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3818",
    "title": "Refinement 5/15: nonmatching r-z refractory recession and slag-line exposure",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_refractory_recession_rz",
+   "checkpoint_sha256": "793bb17aabcd9ba4d9cb9f58b7187c5df89938c555220ee12738fb54abe2d1a1",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.2169334739155405,
+   "original_report_verdict": "REJECT",
+   "source_commit": "c703d9cf6f68dc1e178a1390530decf5c73d2eeb",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_6",
@@ -345,7 +438,17 @@
    "number": 6,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3819",
    "title": "Industrial refinement 6/15: native three-tool frictional sheet bending and free springback",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_sheet_three_tool_bending_frictionless",
+   "checkpoint_sha256": "b4b71f7e457aada93fd28160ed0de5f52543c6f734af1293510029fdba3a73b4",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.9780423962510948,
+   "original_report_verdict": "REJECT",
+   "source_commit": "5740912d3a778e02fa032204885c6ecc7a744a51",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive",
+   "scope_note": "Separate explicitly frictionless research only; frictional campaign failed and generated no trained model."
   },
   {
    "id": "industrial_refinement_7",
@@ -354,7 +457,16 @@
    "number": 7,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3820",
    "title": "Refinement 7/15: activated multipass deposition enthalpy and solid-fibre mechanics",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_multipass_welding_deposited",
+   "checkpoint_sha256": "4f8f978c6bd522b9ff4ed40a8ccf851b52fef65a7d249f3e8f35f3b2b8de4f76",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.44078917654750116,
+   "original_report_verdict": "REJECT",
+   "source_commit": "74f3c8bd6e0cf9687b24cf910b5cd6593742a15b",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_8",
@@ -363,7 +475,16 @@
    "number": 8,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3822",
    "title": "Industrial refinement 8/15: graded 3D hatch-segment metal additive enthalpy FV",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_metal_hatch_additive",
+   "checkpoint_sha256": "bda60ec8d90ca6ea22f9abe6e7b1172682a7a0337952ded935e971a328360ebf",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.9165003069592125,
+   "original_report_verdict": "REJECT",
+   "source_commit": "488294adfc725b3cf73d85d587bb381c4601bdd4",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_9",
@@ -372,7 +493,16 @@
    "number": 9,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3823",
    "title": "Refinement 9/15: localized 3D machining insert-holder thermal and wear",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_machining_tool_holder_3d",
+   "checkpoint_sha256": "0f74db34554d01aa372e9c769e5df691e4e4b43afdf8425e39b0ab5d5e6c5b12",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.0444217795069897,
+   "original_report_verdict": "REJECT",
+   "source_commit": "46877e8f6c96db9d7ca54705f89ebd8256225ee5",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_10",
@@ -381,7 +511,16 @@
    "number": 10,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3824",
    "title": "Industrial refinement 10/15: native 3D finite-aperture ultrasonic pressure-wave NDT",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_civil_virtual_pulse_echo_3d",
+   "checkpoint_sha256": "6cea3362e60c3d393e98db5343cd49c7dc8f1767e1bf905f0c7bd5bb9c6c732b",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.3922386426439171,
+   "original_report_verdict": "REJECT",
+   "source_commit": "7150fa1101d7b0df415f632915ec328da5bcf552",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_11",
@@ -390,7 +529,16 @@
    "number": 11,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3825",
    "title": "Refinement 11/15: layered 3D reservoir cross-grid history matching",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_reservoir_layered_history_match",
+   "checkpoint_sha256": "dfc3ebd5baaa5db5e51ea9a118b0293dbf8c89154b79610b29dab284f10c89fb",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.3533307809443602,
+   "original_report_verdict": "REJECT",
+   "source_commit": "5d3dad553fa1ce430935f41c6a9609343def2b8f",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_12",
@@ -399,7 +547,17 @@
    "number": 12,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3826",
    "title": "Industrial refinement 12/15: conservative layered 2D compressible compositional and thermal forecast",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_layered_compositional_2d",
+   "checkpoint_sha256": "7d7c5b0d67581cfb9fc03f0d0bba8c02dbffedbae37af50c077e9cf06a398aaf",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.04849218755053746,
+   "original_report_verdict": "REJECT",
+   "source_commit": "729597629bc38fd9f2295ad0579321553bdb7905",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive",
+   "scope_note": "Original exact recovered checkpoint, archived dataset regeneration on fixed parameters; no retraining. Runtime environment/time not recorded in recovered model card."
   },
   {
    "id": "industrial_refinement_13",
@@ -408,7 +566,16 @@
    "number": 13,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3827",
    "title": "Refinement 13: thermal variable-area gas-liquid flowline",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_thermal_gas_liquid_flowline",
+   "checkpoint_sha256": "9ddfd7791f10e1da4c36a7a3f0c52be05b2e4efc818e5832fc0f3e2a13872634",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.0057108545114794036,
+   "original_report_verdict": "REJECT",
+   "source_commit": "9032cdc289abaa1b5a5261440ef4edc7994dafaf",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_14",
@@ -417,7 +584,16 @@
    "number": 14,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3828",
    "title": "Industrial refinement 14/15: coupled 2D plane-strain Biot reservoir geomechanics",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_layered_biot_2d",
+   "checkpoint_sha256": "443f1f8235bef333634fc5e2d23484eae5f520941a8025dddfe1094bc3ae1cad",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.05204960630135575,
+   "original_report_verdict": "REJECT",
+   "source_commit": "0f0d8c7e2aad85275e3a1ec10cca7f429fc3fbcf",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "industrial_refinement_15",
@@ -426,7 +602,16 @@
    "number": 15,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3829",
    "title": "Refinement 15: axisymmetric pipe integrity thermoelasticity and moving thermal FV",
-   "status": "source_evidence_pending_artifact_reconciliation"
+   "status": "verified_private_staging_pending_distribution",
+   "staged_model_identifier": "campaign_axisymmetric_pipe_integrity",
+   "checkpoint_sha256": "0c015d5af20bfeab5df56f2002622b6799088fd8eb941e02bc5e5eb69c495aae",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.1672472849213606,
+   "original_report_verdict": "REJECT",
+   "source_commit": "a39610161522767db73fec0622e9dc90f350d087",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
   },
   {
    "id": "preset_1",
@@ -435,7 +620,7 @@
    "number": 1,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3831",
    "title": "Preset fidelity 001: conservative baffled two-pass shell-and-tube thermal reference",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "public_checkpoint_sha256": "3d16f78555a3812334837793b44d07e2d4c1e6237cb70aaefae2acf4940ea330",
    "staged_model_identifier": "campaign_shell_tube_cooler_baffled",
    "checkpoint_sha256": "3d16f78555a3812334837793b44d07e2d4c1e6237cb70aaefae2acf4940ea330",
@@ -445,7 +630,23 @@
    "original_report_verdict": "REJECT",
    "source_commit": "f8d2cb87fe0e3af007a04d942d466407437c91f6",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_shell_tube_cooler_baffled",
+   "dataset": "campaign_shell_tube_cooler_baffled_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "a7d4fc523833c1f3b7904de1a87ba04693d4504438a581e8c344799d357c1e69",
+    "original_member_count": 103,
+    "distributed_member_count": 51,
+    "distinct_distributed_members": 41,
+    "private_staged_member_count": 52,
+    "private_staged_member_bytes": 8137248,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1838174,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "preset_2",
@@ -472,7 +673,7 @@
    "number": 3,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3833",
    "title": "Preset fidelity 003: conservative elevated civil water-main transient",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "staged_model_identifier": "campaign_civil_water_main_transient",
    "checkpoint_sha256": "1baafbcdd5771a0c1be8c94da96b8a503c5e63248f9b726453345d56093bb47b",
    "api_metric_reproduced": true,
@@ -481,7 +682,23 @@
    "original_report_verdict": "REJECT",
    "source_commit": "c910304d620d137728e57eea86280d7246ec99b0",
    "production_approved": false,
-   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_civil_water_main_transient",
+   "dataset": "campaign_civil_water_main_transient_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "f9fe81df88a892d1b195b20723f7c0f7f878a76e5f2ae0f6ce9332f474ad6830",
+    "original_member_count": 125,
+    "distributed_member_count": 58,
+    "distinct_distributed_members": 48,
+    "private_staged_member_count": 67,
+    "private_staged_member_bytes": 363219660,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 406871,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "preset_4",
@@ -578,17 +795,20 @@
    "number": 9,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3840",
    "title": "Refine preset #9: native 3D conjugate plate-fin electronics cooling",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "9446070e5be039bed950542a3ec841827e05200b1b66cfee840eb5c67f785c0c",
    "staged_model_identifier": "campaign_plate_fin_heatsink_conjugate",
    "checkpoint_sha256": "9446070e5be039bed950542a3ec841827e05200b1b66cfee840eb5c67f785c0c",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.0725816070639521,
    "original_report_verdict": "REJECT",
    "source_commit": "e8558117e5eebd2ec51fc5decb5841fc0c656841",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_plate_fin_heatsink_conjugate",
+   "dataset": "campaign_plate_fin_heatsink_conjugate_data"
   },
   {
    "id": "preset_10",
@@ -703,7 +923,7 @@
    "number": 16,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3850",
    "title": "Add separate 3D stationary civil laboratory coupon Stokes reference",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_civil_stationary_duct_coupon",
    "checkpoint_sha256": "7089c49d0dc39dd00e2ba1fdbea0936f79212b8a98561b25882016d9e9d19c2b",
    "api_metric_reproduced": true,
@@ -717,7 +937,10 @@
     "19e14bac7653c8162f17949e3094705fdded306c811826bc701a271eb7416fa7",
     "5f71e1d13da96c607b44cff96410f7dbed46bb3847560db39a04d01f177d13f0",
     "11130de177cbc14d98adea355fb2b8d1685118eb8456449793684071fc3d6bd6"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_stationary_duct_coupon",
+   "dataset": "campaign_civil_stationary_duct_coupon_data"
   },
   {
    "id": "preset_17",
@@ -726,17 +949,20 @@
    "number": 17,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3851",
    "title": "Add stationary civil hollow building member 3D structural reference",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "2ee7d0341f9095baa117b9323aa4e327cd29ffe062bb51d67899e6eb1b86d9e4",
    "staged_model_identifier": "campaign_civil_stationary_building_box",
    "checkpoint_sha256": "2ee7d0341f9095baa117b9323aa4e327cd29ffe062bb51d67899e6eb1b86d9e4",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.588072555604427,
    "original_report_verdict": "REJECT",
    "source_commit": "526c824e285c0900200a3efa0c0742e46cf0b4cc",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_stationary_building_box",
+   "dataset": "campaign_civil_stationary_building_box_data"
   },
   {
    "id": "preset_18",
@@ -745,7 +971,7 @@
    "number": 18,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3852",
    "title": "Add stationary civil porous ventilation screen bank reference",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_civil_porous_screen_bank",
    "checkpoint_sha256": "6bc6bf43794f690b6da78a2681d49f2b82b09f4a1408252779abe2e3104165af",
    "api_metric_reproduced": true,
@@ -759,7 +985,10 @@
     "1f07d7e58c9dc0b1174576324b9e6c1864db26307328bc006aed876d3f264b47",
     "e127ed042b5a180a4c4c9caac669dfd5474851265ac199884931afd5419342c1",
     "3eec4175bbd2ee1aca4ae9301bb24e8da08f6af0dd211e3b34515b381ee4ef50"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_porous_screen_bank",
+   "dataset": "campaign_civil_porous_screen_bank_data"
   },
   {
    "id": "preset_19",
@@ -768,17 +997,20 @@
    "number": 19,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3854",
    "title": "Civil stationary compressed-air utility receiver native thermal reference",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "5dc05a02de2f86eb50ef941485c24e370d2b164931966bd5ff31029862ac64a3",
    "staged_model_identifier": "campaign_civil_stationary_air_utility",
    "checkpoint_sha256": "5dc05a02de2f86eb50ef941485c24e370d2b164931966bd5ff31029862ac64a3",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.04987301962228658,
    "original_report_verdict": "REJECT",
    "source_commit": "4371e8253f8b92d39476397c2a1435331be1765f",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_stationary_air_utility",
+   "dataset": "campaign_civil_stationary_air_utility_data"
   },
   {
    "id": "preset_20",
@@ -787,7 +1019,7 @@
    "number": 20,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3855",
    "title": "Add separate stationary civil 3D viscous laboratory distributor",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_civil_stationary_flow_distributor",
    "checkpoint_sha256": "3c259b214950948e34e4b110c70db99347be3bc8e768a54385be48399672a708",
    "api_metric_reproduced": true,
@@ -801,7 +1033,10 @@
     "2361af6ce1b09951af6f063a8183d44e87fb811a3fed45e77bfa5260c79b4a0f",
     "6a7e47aa5681f7a0fc1b396fe7a8bbd5fea4b814950d5b329b35a6977f17c5b5",
     "24c8183143207aee66bef45cd8f7de6ea2965f6b068f77c9c5efac11099b1aa2"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_stationary_flow_distributor",
+   "dataset": "campaign_civil_stationary_flow_distributor_data"
   },
   {
    "id": "preset_21",
@@ -828,7 +1063,7 @@
    "number": 22,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3867",
    "title": "Add separate civilian agricultural soil-bin contact reference",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_civil_agricultural_soil_bin",
    "checkpoint_sha256": "6652afc2d461ab6daa0572102466dd748f3688bedc1c307b876a62633566d797",
    "api_metric_reproduced": true,
@@ -842,7 +1077,10 @@
     "f3d32629f4fb8b60b3fdc575b70d2a242c39fcb7f58865b40e617389e93499da",
     "e0c2fee659791617931e8383d8fced398b623c69a80e9cae50a300bccb964f26",
     "2f95a97c2993427c170ddaa8c64c6eea3b4b47ef15d53c9598a9e6d4d8fd92b9"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_agricultural_soil_bin",
+   "dataset": "campaign_civil_agricultural_soil_bin_data"
   },
   {
    "id": "preset_23",
@@ -1039,7 +1277,7 @@
    "number": 32,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3877",
    "title": "Refine preset 32: abstract three-body equilibrium invariant exercise",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_abstract_three_body_equilibrium",
    "checkpoint_sha256": "95facea75523e3cc20e89f82cd7029e229ad495f6a244982ebfd9b06f99d0de2",
    "api_metric_reproduced": true,
@@ -1053,7 +1291,10 @@
     "b7637686531eb9e4672cc907956a8782f615d3943cb4aada700cc8cdbc4aac14",
     "9656ee1260c6037ea354cf9d0dcd15545f95547ae1aab48a746ca9b154eb9429",
     "28c637b966b9eb539946133525df47a6d9de6c4c06ab0d38e6ba5c07d6cac869"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_abstract_three_body_equilibrium",
+   "dataset": "campaign_abstract_three_body_equilibrium_data"
   },
   {
    "id": "preset_33",
@@ -1081,7 +1322,7 @@
    "number": 34,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3879",
    "title": "Refine preset 34: heterogeneous aligned-anisotropic 3D Darcy pressure",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_heterogeneous_darcy3d",
    "checkpoint_sha256": "2d42d506a53a21d1ac4e466391120bd7f769224e4bff11fe3517caf577522180",
    "api_metric_reproduced": true,
@@ -1095,7 +1336,10 @@
     "bd65b34b052cd3db67166f0d6ca75b745d28e68a7dda7d3ab0ebb5dd4fbc769d",
     "304849b1722218ca97cc237a18cd92b677981f3d3d86d825d78e83e3746270d5",
     "326691a86acb1b25d4228137610ba48a283c642476a4d72e352536dc3738c193"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_heterogeneous_darcy3d",
+   "dataset": "campaign_heterogeneous_darcy3d_data"
   },
   {
    "id": "preset_35",
@@ -1104,7 +1348,7 @@
    "number": 35,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3880",
    "title": "Refine preset 35: civil contained rack-row porous ventilation and cooldown",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_civil_rack_ventilation",
    "checkpoint_sha256": "38688ef7a517438b813bab4cece4278c116270a8e425ef5670a6b50b37f61e88",
    "api_metric_reproduced": true,
@@ -1113,7 +1357,10 @@
    "original_report_verdict": "REJECT",
    "source_commit": "7203f861abce8b2568530cc67c77d3ffdd955e18",
    "production_approved": false,
-   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_rack_ventilation",
+   "dataset": "campaign_civil_rack_ventilation_data"
   },
   {
    "id": "preset_36",
@@ -1206,7 +1453,7 @@
    "number": 40,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3885",
    "title": "Refine preset 40: civil low-frequency round AC conductor",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_civil_round_ac_conductor",
    "checkpoint_sha256": "1f9e5a127a618378a4097c861bff7d31e501ad769436a9ad2852c0c68cdffbd0",
    "api_metric_reproduced": true,
@@ -1220,7 +1467,10 @@
     "239c43ab7eec886c4bbb431f7d0a3b632821db16e071dfc4775e5ab62af24066",
     "e1c2b646f39da4dc9423f1667a5b1b04dce6a88c6d53ecee9de113d262a9871a",
     "6bae98511937d0959a261f80596d0043894eaec16a89a302983c47e1b1c36066"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_round_ac_conductor",
+   "dataset": "campaign_civil_round_ac_conductor_data"
   },
   {
    "id": "preset_41",
@@ -1229,17 +1479,20 @@
    "number": 41,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3886",
    "title": "Refine preset 41: pure dimensionless rectangular Dirichlet Laplacian eigenpairs",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "16bbcfeab5a155de213e3ec5f30960c9d0809788329aa079ad26eaed71e21468",
    "staged_model_identifier": "campaign_abstract_rectangular_eigenvalues",
    "checkpoint_sha256": "16bbcfeab5a155de213e3ec5f30960c9d0809788329aa079ad26eaed71e21468",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.09123828827223826,
    "original_report_verdict": "REJECT",
    "source_commit": "aba10ff9b5cc4a881856f2ba333e95c41c48094e",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_abstract_rectangular_eigenvalues",
+   "dataset": "campaign_abstract_rectangular_eigenvalues_data"
   },
   {
    "id": "preset_42",
@@ -1248,7 +1501,7 @@
    "number": 42,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3887",
    "title": "Refine preset 42: abstract mixed-boundary scalar weak integral",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_abstract_weak_integral_elliptic",
    "checkpoint_sha256": "4014d84a3be43930e429f7029b2fcf3604b3c1401a42b20f2e07c2ae851b5072",
    "api_metric_reproduced": true,
@@ -1262,7 +1515,10 @@
     "18933193ae34c400aaac4b5108ebdac86d0831ea4dea76a5163677e4f3dc2cf7",
     "91f4cb48dc454e442683eac62660f6ea1c82e634a7be675c0bc8e167ddb53bfd",
     "9428b004878ef206c9395ef473053bbe037e229d9e95e338784f21fc3d3e13f1"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_abstract_weak_integral_elliptic",
+   "dataset": "campaign_abstract_weak_integral_elliptic_data"
   },
   {
    "id": "preset_43",
@@ -1271,17 +1527,20 @@
    "number": 43,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3888",
    "title": "Refine preset 43: low-voltage classroom layered weak reference",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "9fe0d76df0e8df11f470cb4dfc4b3b5dfec83ff8381a1dbef01c7e78f708734d",
    "staged_model_identifier": "campaign_low_voltage_layered_dielectric",
    "checkpoint_sha256": "9fe0d76df0e8df11f470cb4dfc4b3b5dfec83ff8381a1dbef01c7e78f708734d",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.44533567975953114,
    "original_report_verdict": "REJECT",
    "source_commit": "4651474c8b93dfb069fa9e183a5f0c70d304aebf",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_low_voltage_layered_dielectric",
+   "dataset": "campaign_low_voltage_layered_dielectric_data"
   },
   {
    "id": "preset_44",
@@ -1290,7 +1549,7 @@
    "number": 44,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3889",
    "title": "Refine preset 44: low-voltage unfitted differential dielectric scalar",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_classroom_dielectric_differential",
    "checkpoint_sha256": "d1b1c0cfd47d1854381d6d789e90ffa024786ee7de053c9d84e725eec4854613",
    "api_metric_reproduced": true,
@@ -1304,7 +1563,10 @@
     "c0189e9297c51ed2d3f87926d0a379d15f2eb761331c5052c53a21227960788b",
     "2d022815453b2c5593d13ec5a46c2d2b23b6820bce833d9ddef991d562921916",
     "6e2383dcaf6dae267dfbde0348b51b14c802b35cd420f84305491011b87c452d"
-   ]
+   ],
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_classroom_dielectric_differential",
+   "dataset": "campaign_classroom_dielectric_differential_data"
   },
   {
    "id": "preset_45",
@@ -1313,16 +1575,19 @@
    "number": 45,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3890",
    "title": "Refine preset 45: low-current static classroom scalar wire",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_classroom_static_wire",
    "checkpoint_sha256": "1bce1c724a3e5f08d30cc406dcfc719a606e1b43c946cd3fcabb3f6ba54a97dd",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.10574175756648119,
    "original_report_verdict": "REJECT",
    "source_commit": "16749ee37fa2deeed42984181151731a9dcfef4b",
    "production_approved": false,
-   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source"
+   "checkpoint_digest_provenance": "computed from original authorized archived checkpoint; not separately stated in public source",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_classroom_static_wire",
+   "dataset": "campaign_classroom_static_wire_data"
   },
   {
    "id": "preset_46",
@@ -1516,17 +1781,20 @@
    "number": 55,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3901",
    "title": "Refine preset 55: isolated abstract dimensionless two-mass Hamiltonian",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "49cb1dcd9395f945dd94dc2b33b348e7cacce661c700ebfbb5fd67c6b7e9ad3c",
    "staged_model_identifier": "campaign_abstract_two_body_hamiltonian",
    "checkpoint_sha256": "49cb1dcd9395f945dd94dc2b33b348e7cacce661c700ebfbb5fd67c6b7e9ad3c",
    "api_metric_reproduced": true,
-   "max_relative_diff": 0.0,
+   "max_relative_diff": 0,
    "locked_relative_l2": 0.24776227070138657,
    "original_report_verdict": "REJECT",
    "source_commit": "22c4891f3d884d2acc60c423d71c57d579316f70",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_abstract_two_body_hamiltonian",
+   "dataset": "campaign_abstract_two_body_hamiltonian_data"
   },
   {
    "id": "preset_56",
@@ -1604,7 +1872,7 @@
    "number": 60,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3906",
    "title": "Refine preset 60: civil nonconvex L shelf support FEA",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "staged_model_identifier": "campaign_civil_shelf_bracket",
    "checkpoint_sha256": "cc56a764a5b7f3f0b6c7fefc9acef7e2d78156b5041366984e1e3a323e5f79b2",
    "source_commit": "a54fbb51f74c2e7b1f316d98c309f5a698ff9a6d",
@@ -1613,7 +1881,10 @@
    "locked_relative_l2": 0.3106295095947049,
    "original_report_verdict": "REJECT",
    "production_approved": false,
-   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive"
+   "checkpoint_digest_provenance": "computed from original authorized checkpoint archive",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_shelf_bracket",
+   "dataset": "campaign_civil_shelf_bracket_data"
   },
   {
    "id": "preset_61",
@@ -1817,7 +2088,7 @@
    "number": 72,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3919",
    "title": "Civil lining thermal bridges",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "e8470c939c99b79b414fdb96920c7c705dc1db4fdfff8494b1a423cd9bb22639",
    "staged_model_identifier": "campaign_civil_lining_thermal_bridges",
    "checkpoint_sha256": "e8470c939c99b79b414fdb96920c7c705dc1db4fdfff8494b1a423cd9bb22639",
@@ -1827,7 +2098,10 @@
    "original_report_verdict": "REJECT",
    "source_commit": "82445ff580575e3690b0de56462f921ed91356bf",
    "production_approved": false,
-   "checkpoint_digest_provenance": "public PR confirmed"
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_civil_lining_thermal_bridges",
+   "dataset": "campaign_civil_lining_thermal_bridges_data"
   },
   {
    "id": "preset_73",
@@ -1855,7 +2129,7 @@
    "number": 74,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3921",
    "title": "Independent bounded abstract annular scalar exercise",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "public_checkpoint_sha256": "c2effce8382e7142b1d5ad36482d63e7790de2a41a841dde9b70c9594b74dded",
    "scope_note": "Independent dimensionless mathematical case only; no operational association, alias, or validation.",
    "staged_model_identifier": "campaign_academic_annular_harmonic",
@@ -1866,7 +2140,153 @@
    "original_report_verdict": "REJECT",
    "source_commit": "e25f3dc345f63f94b9d1453b3bb5f5bcc312d473",
    "production_approved": false,
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "artifact_commit": "6b4ae6942227bd461dfae2af2e73a0243b38814b",
+   "model": "campaign_academic_annular_harmonic",
+   "dataset": "campaign_academic_annular_harmonic_data"
+  },
+  {
+   "id": "preset_75",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 75,
+   "title": "Abstract bounded weak-parameter scalar quadrature",
+   "status": "registered_bundled",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3922",
+   "public_checkpoint_sha256": "8814561fdef0776594cffcc5c397d4f3a2a193cc42b49b7339b68bcd86f151fd",
+   "staged_model_identifier": "campaign_abstract_bounded_weak_parameter_integral",
+   "checkpoint_sha256": "8814561fdef0776594cffcc5c397d4f3a2a193cc42b49b7339b68bcd86f151fd",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.12042870209763931,
+   "original_report_verdict": "REJECT",
+   "source_commit": "9e12184f453bf6796e16e5458e6157aa1b38cfa1",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "model": "campaign_abstract_bounded_weak_parameter_integral",
+   "dataset": "campaign_abstract_bounded_weak_parameter_integral_data"
+  },
+  {
+   "id": "preset_76",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 76,
+   "title": "Normalized thin-disc mathematical radial quadrature",
+   "status": "registered_bundled",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3923",
+   "public_checkpoint_sha256": "b6e84eea06c5de398dd798f7db6d5325fc9ec03968f0cd234e80ea1860a77075",
+   "staged_model_identifier": "campaign_academic_disk_radial",
+   "checkpoint_sha256": "b6e84eea06c5de398dd798f7db6d5325fc9ec03968f0cd234e80ea1860a77075",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.10855550694307549,
+   "original_report_verdict": "REJECT",
+   "source_commit": "f14b5e842a7d95da538c2c6f694e625f9f7d9a91",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "model": "campaign_academic_disk_radial",
+   "dataset": "campaign_academic_disk_radial_data"
+  },
+  {
+   "id": "preset_77",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 77,
+   "title": "Abstract three-state bilinear mathematical exchange",
+   "status": "registered_bundled",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3924",
+   "public_checkpoint_sha256": "f0dc2e723ee3918fc3ba5df62f8ce653f79fdd52afdcf0b27cae3fedc4179991",
+   "staged_model_identifier": "campaign_abstract_three_state_bilinear_exchange",
+   "checkpoint_sha256": "f0dc2e723ee3918fc3ba5df62f8ce653f79fdd52afdcf0b27cae3fedc4179991",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.18262669381611268,
+   "original_report_verdict": "REJECT",
+   "source_commit": "db960e7c8e5d9bdd36a5726323d94dc42cbb7fc7",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "public PR confirmed",
+   "model": "campaign_abstract_three_state_bilinear_exchange",
+   "dataset": "campaign_abstract_three_state_bilinear_exchange_data"
+  },
+  {
+   "id": "preset_78",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 78,
+   "title": "Normalized mathematical conservation exercise",
+   "status": "verified_private_staging_pending_distribution",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3925",
+   "public_checkpoint_sha256": "f934c611db61e90ebaaee381d2e3053124bb3546f7ef96a893868522f08f72d2",
+   "staged_model_identifier": "campaign_academic_riemann_conservation",
+   "checkpoint_sha256": "f934c611db61e90ebaaee381d2e3053124bb3546f7ef96a893868522f08f72d2",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.22710210287683122,
+   "original_report_verdict": "REJECT",
+   "source_commit": "1eccfd86652d01d09cfe1e17ad4cc2c52470aeeb",
+   "production_approved": false,
    "checkpoint_digest_provenance": "public PR confirmed"
+  },
+  {
+   "id": "preset_79",
+   "kind": "excluded",
+   "group": "preset",
+   "number": 79,
+   "title": "Excluded operational scope, no new artifacts",
+   "status": "excluded_no_generated_artifacts",
+   "model_generated": false,
+   "data_generated": false,
+   "validation_performed": false,
+   "scope_note": "No new source, model, data or reference; original unchanged and not validated."
+  },
+  {
+   "id": "preset_80",
+   "kind": "excluded",
+   "group": "preset",
+   "number": 80,
+   "title": "Excluded operational scope, no new artifacts",
+   "status": "excluded_no_generated_artifacts",
+   "model_generated": false,
+   "data_generated": false,
+   "validation_performed": false,
+   "scope_note": "No new source, model, data or reference; original unchanged and not validated."
+  },
+  {
+   "id": "preset_81",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 81,
+   "title": "Civil solid thermal service opening",
+   "status": "verified_private_staging_pending_distribution",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3926",
+   "public_checkpoint_sha256": "dfb314c014485ec9b99b1288d6ec349750bd561bc4ed435fbd4eb910fa9ba58c",
+   "staged_model_identifier": "campaign_civil_solid_heat_opening",
+   "checkpoint_sha256": "dfb314c014485ec9b99b1288d6ec349750bd561bc4ed435fbd4eb910fa9ba58c",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.4261591598902681,
+   "original_report_verdict": "REJECT",
+   "source_commit": "f18ce3f692567bdcba0aab91c15eed3d5ca146ae",
+   "production_approved": false,
+   "checkpoint_digest_provenance": "public PR confirmed"
+  },
+  {
+   "id": "preset_82",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 82,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3927",
+   "title": "Civil thermoelastic tapered coupon",
+   "status": "verified_private_staging_pending_distribution",
+   "public_checkpoint_sha256": "7627ef5800f04910f210321ad33da375a5a5db460834e1672df5938117297035",
+   "checkpoint_sha256": "7627ef5800f04910f210321ad33da375a5a5db460834e1672df5938117297035",
+   "source_commit": "9ab151208586d6d732341f7c3ac747f56abe6a77",
+   "staged_model_identifier": "campaign_civil_thermoelastic_coupon",
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.3062725905325031,
+   "original_report_verdict": "REJECT",
+   "production_approved": false
   },
   {
    "id": "campaign_exchanger_cht_smoke",
@@ -1906,10 +2326,26 @@
    "private_log_blockers": 48,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_exchanger_cht_expanded",
+   "dataset": "campaign_exchanger_cht_expanded_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "8ac1c6a8037b39e1bb97c5a7eaf4509fd59673cca6620533db2ab83212ea721c",
+    "original_member_count": 313,
+    "distributed_member_count": 109,
+    "distinct_distributed_members": 85,
+    "private_staged_member_count": 204,
+    "private_staged_member_bytes": 15085267,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1965614,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "campaign_furnace_wall_smoke",
@@ -2018,10 +2454,26 @@
    "private_log_blockers": 12,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_automotive_impact_smoke",
+   "dataset": "campaign_automotive_impact_smoke_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "75dd5642a6387caf89ad21d3dca1f9cc44b0cf0fe1e4867694bbfd957a67e579",
+    "original_member_count": 171,
+    "distributed_member_count": 62,
+    "distinct_distributed_members": 62,
+    "private_staged_member_count": 109,
+    "private_staged_member_bytes": 53544097,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1999445,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "campaign_automotive_impact_expanded",
@@ -2038,10 +2490,26 @@
    "private_log_blockers": 48,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_automotive_impact_expanded",
+   "dataset": "campaign_automotive_impact_expanded_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "63df3d55f631104109a4fc9c5694009bac9c3c1fec4d3b33c24325de58e14984",
+    "original_member_count": 647,
+    "distributed_member_count": 94,
+    "distinct_distributed_members": 94,
+    "private_staged_member_count": 553,
+    "private_staged_member_bytes": 219944849,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1999561,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "campaign_drill_pipe_smoke",
@@ -2173,17 +2641,33 @@
    "private_log_blockers": 144,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_elastoplastic_coupon_expanded",
+   "dataset": "campaign_elastoplastic_coupon_expanded_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "eb8688bba23bec9f4cfcf368fd9ca15cb19a622492a1a6f07b6092113c052d0b",
+    "original_member_count": 695,
+    "distributed_member_count": 87,
+    "distinct_distributed_members": 87,
+    "private_staged_member_count": 608,
+    "private_staged_member_bytes": 105484232,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1999754,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "civil_full_ship_smoke",
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "checkpoint_sha256": "798e68b862b82f0b82d3c06ad3f8d2c82935de71af29b9d92ceddda9bbfac756",
    "designs": 12,
    "groups": 6,
@@ -2192,14 +2676,30 @@
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
    "locked_relative_l2": 1.216650199175007,
-   "staged_model_identifier": "campaign_civil_full_ship_smoke"
+   "staged_model_identifier": "campaign_civil_full_ship_smoke",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_civil_full_ship_smoke",
+   "dataset": "campaign_civil_full_ship_smoke_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "84f5dfe5fddcad9006f869f77eb11ef95df323e294792a163e4e38d5a30a17c7",
+    "original_member_count": 195,
+    "distributed_member_count": 45,
+    "distinct_distributed_members": 30,
+    "private_staged_member_count": 150,
+    "private_staged_member_bytes": 41769851,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1998575,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "civil_full_ship_80epochs",
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "checkpoint_sha256": "27f94684a5e59edcb80f0dc40bf40e34abd84f396acb521861486b41166480b1",
    "designs": 12,
    "groups": 6,
@@ -2208,7 +2708,23 @@
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
    "locked_relative_l2": 0.6932220304970623,
-   "staged_model_identifier": "campaign_civil_full_ship_80epochs"
+   "staged_model_identifier": "campaign_civil_full_ship_80epochs",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_civil_full_ship_80epochs",
+   "dataset": "campaign_civil_full_ship_80epochs_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "212838006dba4c370acca2a664e9a2d84f07d6f790063c8be81a4a4ba8e35e6c",
+    "original_member_count": 196,
+    "distributed_member_count": 46,
+    "distinct_distributed_members": 31,
+    "private_staged_member_count": 150,
+    "private_staged_member_bytes": 41822548,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1999755,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "civil_ground_storage_smoke",
@@ -2253,7 +2769,7 @@
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github_compact",
    "checkpoint_sha256": "eefdb46d66ffcfdbb93310ab37d52ddfefd295328f01a13251c618232efcf336",
    "designs": 6,
    "groups": 6,
@@ -2262,7 +2778,23 @@
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
    "locked_relative_l2": 0.9493879061049632,
-   "staged_model_identifier": "campaign_automotive_full_car_impact"
+   "staged_model_identifier": "campaign_automotive_full_car_impact",
+   "artifact_commit": "d23b6ee029ccb07526ba66657f64d0f0f0bf0e8c",
+   "model": "campaign_automotive_full_car_impact",
+   "dataset": "campaign_automotive_full_car_impact_data",
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "593af6c2a0cc533fd28f5b638eeb6a89e4de6bfefab7734558e2177df22889fd",
+    "original_member_count": 111,
+    "distributed_member_count": 35,
+    "distinct_distributed_members": 35,
+    "private_staged_member_count": 76,
+    "private_staged_member_bytes": 561893932,
+    "original_byte_budget": 2000000,
+    "distributed_original_payload_bytes": 1999492,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   }
   },
   {
    "id": "drill_tool_joint",

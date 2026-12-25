@@ -1,0 +1,275 @@
+{
+  "name": "campaign_civil_rack_ventilation",
+  "version": "0.1.0",
+  "task": "Civil contained rack row reduced ventilation",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "u_m_s",
+      "unit": "m/s"
+    },
+    {
+      "name": "v_m_s",
+      "unit": "m/s"
+    },
+    {
+      "name": "pressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "peak_temperature_rise_k",
+      "unit": "K"
+    },
+    {
+      "name": "end_temperature_rise_k",
+      "unit": "K"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "cold_width_m": [
+        1.0,
+        1.4
+      ],
+      "hot_width_m": [
+        0.9,
+        1.3
+      ],
+      "rack_depth_m": [
+        0.85,
+        1.15
+      ],
+      "rack_pitch_width_m": [
+        0.58,
+        0.72
+      ],
+      "bypass_m": [
+        0.07,
+        0.14
+      ]
+    },
+    "operating": {
+      "supply_m3_s": [
+        3.8,
+        5.2
+      ],
+      "rack_power_w": [
+        10000.0,
+        15000.0
+      ],
+      "rack_alpha_pa_s_m2": [
+        24.0,
+        36.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 5,
+    "n_params": 8,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 48,
+    "code": 24,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.3677123188972473,
+    "loss_last": 0.03626276180148125,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 3.0,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 65612,
+    "wall_time_s": 3.0
+  },
+  "data_lineage": {
+    "dataset": "campaign_civil_rack_ventilation_data",
+    "source_commit": "7203f861abce8b2568530cc67c77d3ffdd955e18",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3880",
+    "runtime_commit": "09231a2",
+    "checkpoint_sha256": "38688ef7a517438b813bab4cece4278c116270a8e425ef5670a6b50b37f61e88",
+    "dataset_manifest_sha256": "53956339ffee91d5bf800f367c57296f42341a7cd995f42c5211289c4ab3056d",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--fit-existing",
+        "../campaign"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000018",
+          "custom-0000019"
+        ],
+        "validation": [
+          "custom-0000008",
+          "custom-0000009"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000012",
+          "custom-0000013"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "validation": [
+          4
+        ],
+        "locked": [
+          2,
+          6
+        ]
+      },
+      "design_count": {
+        "train": 14,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 7,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "campaign/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.1751748703575362,
+    "locked/relative_l2": 0.18398119637086546
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3880",
+  "trust_report": {
+    "modelo": "campaign_civil_rack_ventilation",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:53956339ffee91d5bf800f367c57296f42341a7cd995f42c5211289c4ab3056d",
+    "commit": "7203f861abce8b2568530cc67c77d3ffdd955e18",
+    "runtime_commit": "09231a2"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-25T01:03:02+00:00"
+  }
+}

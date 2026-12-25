@@ -72,7 +72,7 @@ class ArchiveMembers:
         self.close()
 
 
-def read_archives(*paths, archive_prefix=None, verified_native_overlay=False):
+def read_archives(*paths, archive_prefix=None, verified_native_overlay=False, allow_snapshot_status_conflicts=False):
     out = ArchiveMembers()
     expected_native = {}
     for archive_no, path in enumerate(paths):
@@ -105,6 +105,23 @@ def read_archives(*paths, archive_prefix=None, verified_native_overlay=False):
             if verified_native_overlay and archive_no > 0 and not n.startswith("native/"):
                 continue
             if n in out and out[n] != z.read(i):
+                if allow_snapshot_status_conflicts and n in {"pipeline_status.json", "configuration.json"}:
+                    # Only run status and training-epoch configuration snapshots are
+                    # eligible. Geometry/problem or other pipeline changes fail closed.
+                    if n == "configuration.json":
+                        before, incoming = json.loads(out[n]), json.loads(z.read(i))
+                        for cfg in (before, incoming):
+                            cfg.pop("recovery_note", None)
+                            cfg.get("pipeline", {}).pop("epochs", None)
+                        if before != incoming:
+                            raise ValueError("configuration differs beyond recorded recovery note and training epochs")
+                    snapshot = f"source_snapshots/archive_{archive_no:03d}/{n}"
+                    out.members[snapshot] = (z, i)
+                    out.overlay_selections.append({"name": n, "kept_source_sha256": sha(out[n]),
+                                                  "supplemental_snapshot_sha256": sha(z.read(i)),
+                                                  "supplemental_snapshot_name": snapshot,
+                                                  "reason": "distinct run/training configuration snapshot; scientific fields untouched"})
+                    continue
                 if not verified_native_overlay or n not in expected_native:
                     raise ValueError(f"conflicting artifact: {n}")
                 original_sha, incoming_sha = sha(out[n]), sha(z.read(i))
@@ -128,7 +145,7 @@ def read_archives(*paths, archive_prefix=None, verified_native_overlay=False):
 
 
 def register(archives, pr, source, expected, library_version, expected_archive=None, stage_dir=None,
-             archive_prefix=None, name_suffix=None, verified_native_overlay=False, recovery_summary=None):
+             archive_prefix=None, name_suffix=None, verified_native_overlay=False, recovery_summary=None, allow_snapshot_status_conflicts=False):
     if not re.fullmatch(r"[0-9a-f]{40}", source) or not re.fullmatch(r"[0-9a-f]{64}", expected):
         raise ValueError("exact source commit and checkpoint SHA-256 required")
     staged = stage_dir is not None
@@ -141,7 +158,8 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     if expected_archives and (len(archives) != len(expected_archives) or
                               any(sha_file(p) != h for p, h in zip(archives, expected_archives, strict=True))):
         raise ValueError("public source-archive SHA-256 mismatch")
-    a = read_archives(*archives, archive_prefix=archive_prefix, verified_native_overlay=verified_native_overlay)
+    a = read_archives(*archives, archive_prefix=archive_prefix, verified_native_overlay=verified_native_overlay,
+                      allow_snapshot_status_conflicts=allow_snapshot_status_conflicts)
     card = json.loads(a["model/card.json"])
     if recovery_summary:
         if Path(recovery_summary).name != recovery_summary:
@@ -261,7 +279,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     for n in sorted(a):
         allowed = (n in required_native or (n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu",
                    ".vtk", ".stp", ".step", ".obj", ".stl", ".ply")) and
-                   (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "convergence/", "inverse/"))
+                   (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "convergence/", "convergence_scaled/", "inverse/", "inverse_final/", "source_snapshots/"))
                     or "/" not in n)))
         if allowed:
             raw = a[n]
@@ -315,13 +333,17 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                            "operating":card["family"]["operating_params"]},
          "architecture":card["model"]["class"],"architecture_config":payload["config"],
          "training_config":card["training"],"cost":{"trainable_parameters":summary["model_parameters"],
-                                                  "wall_time_s":card["training"]["seconds"]},
+                                                  **({"wall_time_s":card["training"]["seconds"]} if "seconds" in card["training"] else {})},
          "data_lineage":{"dataset":ds,"source_commit":source,"source_pr":source_pr,"runtime_commit":card["commit"],
                          "checkpoint_sha256":expected,"dataset_manifest_sha256":summary["dataset"]["dataset_manifest_sha256"],
-                         "environment":card["environment"],"split":summary["split"],
+                         **({"environment":card["environment"]} if "environment" in card else
+                            {"environment_note":"Training runtime environment was not recorded in recovered source card"}),
+                         "split":summary["split"],
                          "archive_prefix":archive_prefix,"original_summary_verdict":original_summary_verdict},
          "reference_source":"Original held-out numerical labels, not independent experimental measurements",
-         "validation_metrics":metrics,"known_limitations":[summary["limits"],summary["uq_note"],
+         "validation_metrics":metrics,"known_limitations":[summary.get("limits", card["family"]["reference"].get("provenance", "See original archived case metadata")),
+                         summary.get("uq_note", (card.get("ensemble_spread") or {}).get("note", "Uncertainty qualification not recorded in recovered source metadata")),
+                         *([summary["recovery"]] if isinstance(summary.get("recovery"), str) else []),
                          "Original VeriPhysics "+verdict+"; no production approval"],
          "license":"apache-2.0","tags":["LPM","native campaign","experimental","research-only"],"citation":source_pr,
          "trust_report":tr.to_dict(),
@@ -330,7 +352,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                        "seed":card["training"]["seed"],"data_hash":"sha256:"+summary["dataset"]["dataset_manifest_sha256"],
                        "commit":source,"runtime_commit":card["commit"]},
          "trust_override":{"reason":"Experimental research artifact only; original verdict preserved, no deployment approval.",
-                           "by":"scripts/zoo/import_campaign.py","decision":verdict,"at":card["created_at"]}})
+                           "by":"scripts/zoo/import_campaign.py","decision":verdict,"at":card.get("created_at", "")}})
     model["models"][name] = {**meta,"adapter":"lpm_campaign","tier":"experimental",
         "group":"native research campaigns","dataset":ds,"task":card["family"]["title"],
         "tags":["native campaign","experimental","LPM"],"guard_metrics":["locked/relative_l2"],
@@ -364,6 +386,8 @@ if __name__ == "__main__":
     p.add_argument("--verified-native-overlay",action="store_true",
                    help="choose conflicting native byte sequence only when exact final native-manifest digest matches")
     p.add_argument("--recovery-summary",help="explicit original archive-root recovery summary for legacy recovered campaign")
+    p.add_argument("--allow-snapshot-status-conflicts",action="store_true",
+                   help="explicitly record a conflicting pipeline status snapshot rather than override scientific data")
     a=p.parse_args()
     register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256,a.stage_only_dir,
-             a.archive_prefix,a.name_suffix,a.verified_native_overlay,a.recovery_summary)
+             a.archive_prefix,a.name_suffix,a.verified_native_overlay,a.recovery_summary,a.allow_snapshot_status_conflicts)

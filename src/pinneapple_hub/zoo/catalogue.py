@@ -21,6 +21,8 @@ def _size(entry: dict) -> str:
 
 
 def _where(entry: dict) -> str:
+    if entry.get("native_evidence_scope"):
+        return "GitHub raw; compact native evidence"
     return ("GitHub raw" if entry.get("storage") == "github-raw" else
             "bundled" if all(f.get("bundled") for f in entry["files"].values()) else "Hub-only")
 

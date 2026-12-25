@@ -1,0 +1,12 @@
+{
+ "code_hash": "c53c9e85d7e854c4",
+ "figures": [],
+ "id": "dataset:campaign_academic_disk_radial_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.97,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "8 rows; ['label', 'geometry_id', 'conditioning', 'point_offsets', 'query_offsets', 'points', 'normals', 'query']\napache-2.0",
+ "timed_out": false
+}

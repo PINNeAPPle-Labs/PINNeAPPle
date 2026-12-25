@@ -13,6 +13,9 @@ import pinneapple as pp
 from pinneapple_hub.zoo import _artifacts, publish
 
 CAMPAIGNS = {
+    "campaign_abstract_bounded_weak_parameter_integral": ("8814561fdef0776594cffcc5c397d4f3a2a193cc42b49b7339b68bcd86f151fd", .12042870209763931, (14,2,4)),
+    "campaign_academic_disk_radial": ("b6e84eea06c5de398dd798f7db6d5325fc9ec03968f0cd234e80ea1860a77075", .10855550694307549, (8,4,4)),
+    "campaign_abstract_three_state_bilinear_exchange": ("f0dc2e723ee3918fc3ba5df62f8ce653f79fdd52afdcf0b27cae3fedc4179991", .18262669381611268, (14,2,4)),
     "campaign_academic_nfw_radial": ("74055e6ce34ae49a0beca94727bd388bc27425ef29519840fa528d57c58977b2", .5786422987737371, (8,4,4)),
     "campaign_abstract_two_compartment_transfer": ("5ece2d4d82b0fba2df78ef0efd3d6116df9ac7ec91d140580844f251f60d0a1b", .1748254423256417, (14,2,4)),
     "campaign_civil_plane_strain_hole": ("414e33b2d5f1871db43dcbc5ec5aa00ad6fe7317fd002544171a1b38b8d1d8dc", .3145752498970325, (8,4,4)),
@@ -177,3 +180,36 @@ def test_legacy_native_files_and_explicit_redacted_provenance(tmp_path, monkeypa
         ds.native_file("fixture",label,"provenance.json",offline=True)
     with pytest.raises(KeyError):
         ds.native_case("fixture","missing",offline=True)
+
+
+def test_compact_native_evidence_preserves_alias_digest_and_explicit_omissions(tmp_path, monkeypatch):
+    import pinneapple_hub.zoo.datasets as ds
+
+    label = "original"
+    prefix = f"native/{label}/"
+    payload = io.BytesIO()
+    np.savez(payload, hex_cells=np.array([[0,1,2,3,4,5,6,7]]))
+    raw = payload.getvalue()
+    prov = b'{"source":"original"}'
+    omitted = {"name":prefix+"native_fields.npz","size":3000000,"sha256":"f"*64,
+               "reason":"original staged privately; compact budget"}
+    members = [
+        {"name":"native/another/geometry.npz","sha256":hashlib.sha256(raw).hexdigest(),"size":len(raw)},
+        {"name":prefix+"geometry.npz","stored_name":"native/another/geometry.npz",
+         "sha256":hashlib.sha256(raw).hexdigest(),"size":len(raw)},
+        {"name":prefix+"provenance.json","sha256":hashlib.sha256(prov).hexdigest(),"size":len(prov)}]
+    q={"kind":"compact_original_evidence","original_member_count":4,"distributed_member_count":3,
+       "private_staged_member_count":1,"full_original_evidence_available":False}
+    with zipfile.ZipFile(tmp_path/"evidence.zip","w") as z:
+        z.writestr("native/another/geometry.npz",raw)
+        z.writestr(prefix+"provenance.json",prov)
+    (tmp_path/"evidence.json").write_text(json.dumps({"members":members,"compact_distribution":q,
+                                                      "compact_omitted_members":[omitted]}))
+    monkeypatch.setattr(ds,"artifact",lambda _name,filename,**kw:tmp_path/filename)
+    c=ds.native_case("fixture",label,offline=True)
+    np.testing.assert_array_equal(c["geometry"]["hex_cells"],[[0,1,2,3,4,5,6,7]])
+    assert c["native_evidence_scope"]["full_original_evidence_available"] is False
+    assert c["omitted_native_files"]==[omitted] and c["missing_standardized_files"]==["native_fields.npz"]
+    assert "native_fields" not in c
+    with pytest.raises(KeyError):
+        ds.native_file("fixture",label,"native_fields.npz",offline=True)

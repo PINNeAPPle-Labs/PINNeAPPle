@@ -1,0 +1,12 @@
+{
+ "code_hash": "abe7d4ef13d80c8c",
+ "figures": [],
+ "id": "dataset:campaign_sheet_punch_springback_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.57,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Local sheet bending and springback original native data\n{'train': 4, 'validation': 1, 'locked': 1} apache-2.0",
+ "timed_out": false
+}

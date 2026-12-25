@@ -1,0 +1,12 @@
+{
+ "code_hash": "4e7170f196a13d81",
+ "figures": [],
+ "id": "dataset:campaign_civil_full_ship_smoke_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.07,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil full cargo ship supported hull original native data\n{'train': 6, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

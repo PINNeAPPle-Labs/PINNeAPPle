@@ -1,0 +1,12 @@
+{
+ "code_hash": "8836c97bee27d117",
+ "figures": [],
+ "id": "dataset:campaign_civil_stationary_flow_distributor_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.69,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Stationary civil viscous laboratory flow distributor original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

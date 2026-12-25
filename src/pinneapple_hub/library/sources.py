@@ -204,13 +204,15 @@ def datasets() -> list[dict[str, Any]]:
                         "source": "zoo manifest"} if d.get("verification") else None,
             "code": S.dataset(name, split if bundled else None),
             "results": {"splits": {k: v.get("n") for k, v in splits.items()}, "split_rule": d.get("split_rule", ""),
-                        "columns": d.get("columns", {})},
+                        "columns": d.get("columns", {}),
+                        "native_evidence_scope": d.get("native_evidence_scope", {})},
             "examples": used_by_examples(name) + ([f"model:{users[name]}"] if name in users else []),
             "files": flist + ([{"label": "Hugging Face dataset", "url": hub, "format": "hub"}] if hub else [])
                      + ([{"label": "Verified pinned GitHub raw parts", "url": raw, "format": "github"}] if raw else []),
             "links": {"guide": "docs/guides/zoo_catalogue.md", "hub": hub, "artifact": raw},
             "extra": {"license": d.get("license"), "citation": d.get("citation"), "source": d.get("source"),
-                      "bundled": bundled, "bytes": sum(f.get("size", 0) for f in files.values())},
+                      "bundled": bundled, "bytes": sum(f.get("size", 0) for f in files.values()),
+                      "native_evidence_scope": d.get("native_evidence_scope", {})},
         })
     return out
 

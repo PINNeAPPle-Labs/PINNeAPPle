@@ -1,0 +1,12 @@
+{
+ "code_hash": "38b2fa94f7a3db8d",
+ "figures": [],
+ "id": "dataset:campaign_civil_water_main_transient_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.82,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil elevated elastic water-main valve transient original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

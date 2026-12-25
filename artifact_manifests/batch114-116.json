@@ -1,0 +1,925 @@
+{
+ "models": {
+  "campaign_stochastic_oscillator_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953",
+   "source_commit": "efbc1427f7d0fcd9b24eb8cb7b7eb3bc65ba6d31",
+   "adapter": "external_stochastic_oscillator_forecast",
+   "dataset": "campaign_stochastic_oscillator_forecast_data",
+   "task": "Dimensionless mathematical stochastic oscillator",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h1",
+    "locked/coverage_h1"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-stochastic-oscillator-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "5569ad084c5c810c6680a2b05290b1d16319e461952b74e33a81d7ad40dc2c11",
+     "size": 30193,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_stochastic_oscillator_forecast/weights.pt.part0000",
+       "sha256": "5569ad084c5c810c6680a2b05290b1d16319e461952b74e33a81d7ad40dc2c11",
+       "size": 30193
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "cf09aeb5ea81d6139cd8af533dcabc0f615914610f7970c4e34398606a14740a",
+     "size": 18058,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_stochastic_oscillator_forecast/model_card.json.part0000",
+       "sha256": "cf09aeb5ea81d6139cd8af533dcabc0f615914610f7970c4e34398606a14740a",
+       "size": 18058
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "5d7591460ac435e8ffbe8a01f8fe445dd12c94304a27afb0feb86b4d9fbfd063",
+     "size": 345,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_stochastic_oscillator_forecast/config.json.part0000",
+       "sha256": "5d7591460ac435e8ffbe8a01f8fe445dd12c94304a27afb0feb86b4d9fbfd063",
+       "size": 345
+      }
+     ]
+    }
+   }
+  },
+  "campaign_sunspots_historical_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3954",
+   "source_commit": "95726ca516e6a9f47631668aedd6b56e2b5fef3f",
+   "adapter": "external_historical_sunspots_forecast",
+   "dataset": "campaign_sunspots_historical_forecast_data",
+   "task": "Historical public-domain NOAA sunspot numbers",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/h1_rmse_model",
+    "locked/h1_rmse_ridge"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-sunspots-historical-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "93fdf245ae9c0c641cb9c2f4522345304e96c7d510bd217d8c59ef468482ea30",
+     "size": 3401,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_sunspots_historical_forecast/weights.pt.part0000",
+       "sha256": "93fdf245ae9c0c641cb9c2f4522345304e96c7d510bd217d8c59ef468482ea30",
+       "size": 3401
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "bc943d4be99ae095ed5aeb512aea3dcd2472e24ac161a175892376163300fe71",
+     "size": 11099,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_sunspots_historical_forecast/model_card.json.part0000",
+       "sha256": "bc943d4be99ae095ed5aeb512aea3dcd2472e24ac161a175892376163300fe71",
+       "size": 11099
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "19045b3e92f47115f1f801e9f1a653b5841f9a9f26257c0832d69fb0eccfa950",
+     "size": 2084,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_sunspots_historical_forecast/config.json.part0000",
+       "sha256": "19045b3e92f47115f1f801e9f1a653b5841f9a9f26257c0832d69fb0eccfa950",
+       "size": 2084
+      }
+     ]
+    }
+   }
+  },
+  "campaign_fx_historical_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3955",
+   "source_commit": "358b64264bbeb6c8f7e4083c8e75e340945e62ba",
+   "adapter": "external_historical_fx_forecast",
+   "dataset": "campaign_fx_historical_forecast_data",
+   "task": "Historical DEXUSEU log-difference retrospective audit",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h1",
+    "locked/coverage_h1"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-fx-historical-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e",
+     "size": 29681,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_fx_historical_forecast/weights.pt.part0000",
+       "sha256": "a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e",
+       "size": 29681
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "1e0253c5dffa9781aee23fc2fb8bbe4076f3145679a9ffad707a451257e3cf6e",
+     "size": 16157,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_fx_historical_forecast/model_card.json.part0000",
+       "sha256": "1e0253c5dffa9781aee23fc2fb8bbe4076f3145679a9ffad707a451257e3cf6e",
+       "size": 16157
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "f0c10719de94b9f40977f77e0a270e964cf7859d1b90052f226b0f91b73c44c3",
+     "size": 249,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_fx_historical_forecast/config.json.part0000",
+       "sha256": "f0c10719de94b9f40977f77e0a270e964cf7859d1b90052f226b0f91b73c44c3",
+       "size": 249
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_stochastic_oscillator_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953",
+   "source_commit": "efbc1427f7d0fcd9b24eb8cb7b7eb3bc65ba6d31",
+   "title": "Dimensionless mathematical stochastic oscillator reference data",
+   "description": "Original native observations and exact original causal window derivatives.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953",
+   "verification": "Original archived numerical/statistical metrics; REJECT, no physical or prospective qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "research",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-stochastic-oscillator-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 2508,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    },
+    "dev": {
+     "n": 836,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    },
+    "locked": {
+     "n": 836,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    }
+   },
+   "split_rule": "Original disjoint source trajectory groups or strictly disjoint complete historical blocks.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_12": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_13": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_14": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_15": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_17": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_18": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_19": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_20": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_21": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_22": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_23": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_24": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_25": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_26": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_27": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_28": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_29": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_30": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_31": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h8": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h32": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h64": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "98458cc2dd269c915f9e11cc0c0a1568ea7cc3bc975ca2546b00627bc626e82c",
+     "size": 1162042,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_stochastic_oscillator_forecast_data/evidence.zip.part0000",
+       "sha256": "57ad1ac8adcfbb7fd056f7773ddb6354f19bc48e9fba076a83e9aab6171e49cc",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_stochastic_oscillator_forecast_data/evidence.zip.part0001",
+       "sha256": "91bb8dc553bd3f6466d516d9a503d0df1406b8017e9fabe5c903d49a5f1cfb94",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_stochastic_oscillator_forecast_data/evidence.zip.part0002",
+       "sha256": "947c63e2550a2cbbb9502ab07f226d3ae89d167a67b555dd6befbabc33a8afca",
+       "size": 62042
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "2d7d1f630be10e5ed4a6d026d920953700c636853a1f47ab570608955ec41806",
+     "size": 2986,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_stochastic_oscillator_forecast_data/evidence.json.part0000",
+       "sha256": "2d7d1f630be10e5ed4a6d026d920953700c636853a1f47ab570608955ec41806",
+       "size": 2986
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "051c630f644dc10e4206d20f6ffdd1e7855038f9aa5935aeaf833b880329f7a3",
+     "size": 1279893,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_stochastic_oscillator_forecast_data/data.npz.part0000",
+       "sha256": "73149961cea79be2c5c6020d83d302f8724880ab896ae5905a601da4208b24d8",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_stochastic_oscillator_forecast_data/data.npz.part0001",
+       "sha256": "cf23e40913f326a584a7fb89ff96fc5d17f9400461abadb85f0f17953b1ddee9",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_stochastic_oscillator_forecast_data/data.npz.part0002",
+       "sha256": "0bf40b5c07039dc47ab5a298b0d5b7ea87dbddc165e1a0566969a4df547a7798",
+       "size": 179893
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1
+  },
+  "campaign_sunspots_historical_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3954",
+   "source_commit": "95726ca516e6a9f47631668aedd6b56e2b5fef3f",
+   "title": "Historical public-domain NOAA sunspot numbers reference data",
+   "description": "Original native observations and exact original causal window derivatives.",
+   "license": "public-domain",
+   "source": "https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv",
+   "citation": "public domain; NOAA NGDC via statsmodels v0.14.4",
+   "verification": "Original archived numerical/statistical metrics; REJECT, no physical or prospective qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "research",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-sunspots-historical-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 174,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    },
+    "dev": {
+     "n": 44,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    },
+    "locked": {
+     "n": 43,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    }
+   },
+   "split_rule": "Original disjoint source trajectory groups or strictly disjoint complete historical blocks.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h5": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "origin_year": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "1f28745dc8099a677d32ad8ff1f3ba17c03bf0af6b24578275ad5184875a88f6",
+     "size": 232600,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_sunspots_historical_forecast_data/evidence.zip.part0000",
+       "sha256": "1f28745dc8099a677d32ad8ff1f3ba17c03bf0af6b24578275ad5184875a88f6",
+       "size": 232600
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "67be778801f03bad4bb7812aa9074c2e5d243070b203c07ae58c0169ddf28562",
+     "size": 2176,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_sunspots_historical_forecast_data/evidence.json.part0000",
+       "sha256": "67be778801f03bad4bb7812aa9074c2e5d243070b203c07ae58c0169ddf28562",
+       "size": 2176
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "25f3397418302e9efdccff68b9046e4dc1ddc8b56390007f1e71b13574768b9d",
+     "size": 23712,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_sunspots_historical_forecast_data/data.npz.part0000",
+       "sha256": "25f3397418302e9efdccff68b9046e4dc1ddc8b56390007f1e71b13574768b9d",
+       "size": 23712
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_fx_historical_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3955",
+   "source_commit": "358b64264bbeb6c8f7e4083c8e75e340945e62ba",
+   "title": "Historical DEXUSEU log-difference retrospective audit reference data",
+   "description": "Original native observations and exact original causal window derivatives.",
+   "license": "ODC-PDDL-1.0",
+   "source": "https://fred.stlouisfed.org/series/DEXUSEU",
+   "citation": "Board of Governors H.10 via FRED DEXUSEU; pinned datasets/exchange-rates public-domain ODC-PDDL-1.0 snapshot",
+   "verification": "Original archived numerical/statistical metrics; REJECT, no physical or prospective qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "research",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-fx-historical-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 1985,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    },
+    "dev": {
+     "n": 599,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    },
+    "locked": {
+     "n": 599,
+     "description": "Exact original causal observation windows within independent groups or disjoint historical blocks"
+    }
+   },
+   "split_rule": "Original disjoint source trajectory groups or strictly disjoint complete historical blocks.",
+   "columns": {
+    "obs_00": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_01": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_02": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_03": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_04": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_05": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_06": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_07": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_08": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_09": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_10": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_11": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_12": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_13": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_14": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_15": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_16": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_17": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_18": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_19": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_20": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_21": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_22": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_23": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_24": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_25": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_26": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_27": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_28": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_29": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_30": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_31": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_logdiff_h1": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_logdiff_h2": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_logdiff_h5": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_logdiff_h10": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_logdiff_h20": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "origin_date": {
+     "unit": "1",
+     "dtype": "<U10",
+     "description": "Original source observation/target or causal origin"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "10fd0f064b64acffe3a363aff80270f125ddfa39eb88a5729fed1cecc1e287a9",
+     "size": 482925,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_fx_historical_forecast_data/evidence.zip.part0000",
+       "sha256": "10fd0f064b64acffe3a363aff80270f125ddfa39eb88a5729fed1cecc1e287a9",
+       "size": 482925
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d1d608297b0854e971c15f79149cc4c208f665679b95c1792db68732aa21a275",
+     "size": 3378,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_fx_historical_forecast_data/evidence.json.part0000",
+       "sha256": "d1d608297b0854e971c15f79149cc4c208f665679b95c1792db68732aa21a275",
+       "size": 3378
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "f5873e2b05b0609e44deb026044ae2e09d8a78afa127adf3535e1800435ac1d5",
+     "size": 927558,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_fx_historical_forecast_data/data.npz.part0000",
+       "sha256": "0dbf50c1840699b4ffac006cbb37bfe94dc3285d8b3ac9445ed9a5a76e9381fa",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_fx_historical_forecast_data/data.npz.part0001",
+       "sha256": "682f09219a0b68bd36a758dd49ffba94b24819c7978d70889122512377b7e54b",
+       "size": 377558
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1
+  }
+ }
+}

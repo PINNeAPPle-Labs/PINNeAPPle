@@ -1,0 +1,62 @@
+{
+ "schema": "pinneapple.forecast_research/1",
+ "members": [
+  {
+   "name": "sunspots.csv",
+   "sha256": "f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b",
+   "size": 2944
+  },
+  {
+   "name": "curve.npz",
+   "sha256": "3e7035a125ac69c6e60a43718006ab8de789c0a954e193dc250461ad2c82c072",
+   "size": 897
+  },
+  {
+   "name": "dataset.npz",
+   "sha256": "cf15e73aa327e377232acc21496c7d3423bc74ea48c2ef6249df9aeb528e35ce",
+   "size": 7020
+  },
+  {
+   "name": "historical_backtest.png",
+   "sha256": "a2c06bf603271f2cae0892ecfbcdf40305db418e72ce6d7f6ce2b375fa7e4993",
+   "size": 221597
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "79a652b3fd2737cf79468eac2fab244d6011aaff8e93b4cf39cd7b63be3bef32",
+   "size": 4430
+  },
+  {
+   "name": "normalizers.npz",
+   "sha256": "2634512a5a1a649b7665875be86e7bd2a15f55f77918a6dd063e5eaed1a621b4",
+   "size": 1709
+  },
+  {
+   "name": "report.json",
+   "sha256": "8ef446108a7ff2d70a783e88f01e0c235a55554fcb19b2df7bdcdc4b07195add",
+   "size": 5688
+  },
+  {
+   "name": "sha256.json",
+   "sha256": "3d279884c7d33fa572c29eea77b1eda8253a5294101b0ad808bf41ad5a5499b1",
+   "size": 620
+  }
+ ],
+ "source_archives_sha256": [
+  "32e7991fd9f126482e1a9367c413eb5953114361302af894be2d323f78a7b10a",
+  "f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b"
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3954",
+ "source_commit": "95726ca516e6a9f47631668aedd6b56e2b5fef3f",
+ "final_evidence_commit": "677b2f5e7419c04db7094f7bf066f9c4c33a58f4",
+ "original_data_sha256": "cf15e73aa327e377232acc21496c7d3423bc74ea48c2ef6249df9aeb528e35ce",
+ "original_checkpoint_sha256": "93fdf245ae9c0c641cb9c2f4522345304e96c7d510bd217d8c59ef468482ea30",
+ "source_csv_sha256": "f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b",
+ "source_url": "https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv",
+ "source_attribution": "public domain; NOAA NGDC via statsmodels v0.14.4",
+ "publication_blockers": [],
+ "geometry": null,
+ "geometry_reason": "scalar or mathematical trajectory, no CAD/mesh",
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -1,0 +1,97 @@
+{
+ "schema": "pinneapple.forecast_research/1",
+ "members": [
+  {
+   "name": "dev_predictions.npz",
+   "sha256": "d9e8c3ac082b46b9e9373252792c09797e909cd88d2af5386d8bc308ccb71ff3",
+   "size": 54348
+  },
+  {
+   "name": "data.sha256",
+   "sha256": "ea653afb51e75ea0e4910a33f82dcbd78cb2f88b70caef72fa675444ba3077d7",
+   "size": 64
+  },
+  {
+   "name": "model_card.json",
+   "sha256": "5cc30bac585274bc43297b2045038180bf023d06720a08564156653a99b057c7",
+   "size": 8300
+  },
+  {
+   "name": "reference.json",
+   "sha256": "e4ae812f54b41fc9b6f52df8948c46dc38c7c9eaaf83c4091870f8cdb3bcc3fd",
+   "size": 444
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "e8d86efc4713a1048ab8cb166293b8e41d2213e296d1bb8510164d83284f20ec",
+   "size": 54292
+  },
+  {
+   "name": "campaign.png",
+   "sha256": "49b970fe4d0c3b5369ae2cba5a9e35dc1f9ff2044e80f4e7b8282b914e171c2e",
+   "size": 181084
+  },
+  {
+   "name": "train_predictions.npz",
+   "sha256": "dd91330097c89f264f4a898699fbf94f3cb3cd19d3c3cc00dcbcb52181d012a7",
+   "size": 175426
+  },
+  {
+   "name": "tests.log.public.txt",
+   "sha256": "877e269ccbc878010ff8ff18e23685a11bb0642ae632f1dfd249a4655b8afbd0",
+   "size": 596,
+   "original_name": "tests.log",
+   "original_sha256": "f8e3ac9993862bfb917239159559f9ef95eb942aeec686997b45f8d00e278ecc",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "generate.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "fit.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "data.npz",
+   "sha256": "1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2",
+   "size": 36829
+  }
+ ],
+ "source_archives_sha256": [
+  "5d79ec79da94e6784bda3ecf9fa51dc2044e891b48cd7e0f9404f43e3e93f7b8",
+  "4eae821f1157ab46f736bc434e1a74005e8e6f684af49398f475507d707d5d5c"
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3955",
+ "source_commit": "c023dd8b8f879610641a7391c0394c3bbb42d0f7",
+ "final_evidence_commit": "5276cf476bedebe1a730e61d7b9755c7dbba1287",
+ "original_data_sha256": "1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2",
+ "original_checkpoint_sha256": "a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e",
+ "source_csv_sha256": "68349ef41ecc0cf35fa00ba0d9d63ec93b45a5182c37d2bb9a368fcd654bfeaa",
+ "source_url": "https://fred.stlouisfed.org/series/DEXUSEU",
+ "source_attribution": "Board of Governors H.10 via FRED DEXUSEU; pinned datasets/exchange-rates public-domain ODC-PDDL-1.0 snapshot",
+ "historical_cutoff": "2024-12-31",
+ "prior_source_exposure": true,
+ "full_source_csv_redistributed": false,
+ "publication_blockers": [],
+ "geometry": null,
+ "geometry_reason": "scalar or mathematical trajectory, no CAD/mesh",
+ "omitted": [
+  {
+   "name": "tests.log",
+   "sha256": "f8e3ac9993862bfb917239159559f9ef95eb942aeec686997b45f8d00e278ecc",
+   "reason": "original remains private"
+  }
+ ],
+ "redaction_transformations": [
+  {
+   "original_name": "tests.log",
+   "original_sha256": "f8e3ac9993862bfb917239159559f9ef95eb942aeec686997b45f8d00e278ecc",
+   "derived_name": "tests.log.public.txt",
+   "derived_sha256": "877e269ccbc878010ff8ff18e23685a11bb0642ae632f1dfd249a4655b8afbd0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

@@ -1,0 +1,785 @@
+{
+ "name": "campaign_stochastic_oscillator_forecast",
+ "version": "0.1.0",
+ "task": "Dimensionless mathematical stochastic oscillator",
+ "description": "Exact archived original checkpoint, no refitting.",
+ "inputs": [
+  {
+   "name": "obs_00",
+   "unit": "1"
+  },
+  {
+   "name": "obs_01",
+   "unit": "1"
+  },
+  {
+   "name": "obs_02",
+   "unit": "1"
+  },
+  {
+   "name": "obs_03",
+   "unit": "1"
+  },
+  {
+   "name": "obs_04",
+   "unit": "1"
+  },
+  {
+   "name": "obs_05",
+   "unit": "1"
+  },
+  {
+   "name": "obs_06",
+   "unit": "1"
+  },
+  {
+   "name": "obs_07",
+   "unit": "1"
+  },
+  {
+   "name": "obs_08",
+   "unit": "1"
+  },
+  {
+   "name": "obs_09",
+   "unit": "1"
+  },
+  {
+   "name": "obs_10",
+   "unit": "1"
+  },
+  {
+   "name": "obs_11",
+   "unit": "1"
+  },
+  {
+   "name": "obs_12",
+   "unit": "1"
+  },
+  {
+   "name": "obs_13",
+   "unit": "1"
+  },
+  {
+   "name": "obs_14",
+   "unit": "1"
+  },
+  {
+   "name": "obs_15",
+   "unit": "1"
+  },
+  {
+   "name": "obs_16",
+   "unit": "1"
+  },
+  {
+   "name": "obs_17",
+   "unit": "1"
+  },
+  {
+   "name": "obs_18",
+   "unit": "1"
+  },
+  {
+   "name": "obs_19",
+   "unit": "1"
+  },
+  {
+   "name": "obs_20",
+   "unit": "1"
+  },
+  {
+   "name": "obs_21",
+   "unit": "1"
+  },
+  {
+   "name": "obs_22",
+   "unit": "1"
+  },
+  {
+   "name": "obs_23",
+   "unit": "1"
+  },
+  {
+   "name": "obs_24",
+   "unit": "1"
+  },
+  {
+   "name": "obs_25",
+   "unit": "1"
+  },
+  {
+   "name": "obs_26",
+   "unit": "1"
+  },
+  {
+   "name": "obs_27",
+   "unit": "1"
+  },
+  {
+   "name": "obs_28",
+   "unit": "1"
+  },
+  {
+   "name": "obs_29",
+   "unit": "1"
+  },
+  {
+   "name": "obs_30",
+   "unit": "1"
+  },
+  {
+   "name": "obs_31",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "future_h1",
+   "unit": "1"
+  },
+  {
+   "name": "future_h2",
+   "unit": "1"
+  },
+  {
+   "name": "future_h4",
+   "unit": "1"
+  },
+  {
+   "name": "future_h8",
+   "unit": "1"
+  },
+  {
+   "name": "future_h16",
+   "unit": "1"
+  },
+  {
+   "name": "future_h32",
+   "unit": "1"
+  },
+  {
+   "name": "future_h64",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "obs_00": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_01": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_02": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_03": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_04": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_05": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_06": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_07": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_08": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_09": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_10": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_11": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_12": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_13": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_14": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_15": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_16": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_17": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_18": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_19": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_20": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_21": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_22": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_23": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_24": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_25": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_26": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_27": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_28": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_29": [
+   -2.0692560688130266,
+   2.088938595065259
+  ],
+  "obs_30": [
+   -2.070332485354476,
+   2.1882358668364215
+  ],
+  "obs_31": [
+   -2.0692560688130266,
+   2.088938595065259
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: known-law and ridge beat all seven locked horizons.",
+  "Original 6 callable PASS/4 NOT RUN not physical validation.",
+  "Development-only empirical intervals; no guarantee.",
+  "No physical, industrial or production qualification, no CAD/mesh."
+ ],
+ "architecture": "32→64→64→7 tanh MLP",
+ "architecture_config": {
+  "input_count": 32,
+  "output_count": 7
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 11417,
+  "train_only_scaling": true
+ },
+ "cost": {
+  "trainable_parameters": 6727
+ },
+ "validation_metrics": {
+  "train/rmse_h1": 0.10599230037464469,
+  "train/coverage_h1": 0.9370015948963317,
+  "train/known_law_rmse_h1": 0.10248590010057172,
+  "train/rmse_h2": 0.1388277269205736,
+  "train/coverage_h2": 0.9250398724082934,
+  "train/known_law_rmse_h2": 0.13831007057995437,
+  "train/rmse_h4": 0.22166622433214037,
+  "train/coverage_h4": 0.9258373205741627,
+  "train/known_law_rmse_h4": 0.22147330857957168,
+  "train/rmse_h8": 0.3347918148354855,
+  "train/coverage_h8": 0.9246411483253588,
+  "train/known_law_rmse_h8": 0.3358666662825746,
+  "train/rmse_h16": 0.37990238612346144,
+  "train/coverage_h16": 0.9019138755980861,
+  "train/known_law_rmse_h16": 0.38467948056808443,
+  "train/rmse_h32": 0.4830114659645384,
+  "train/coverage_h32": 0.8927432216905901,
+  "train/known_law_rmse_h32": 0.4930155614226482,
+  "train/rmse_h64": 0.5462031127591617,
+  "train/coverage_h64": 0.90311004784689,
+  "train/known_law_rmse_h64": 0.572598377766015,
+  "dev/rmse_h1": 0.11302992441900356,
+  "dev/coverage_h1": 0.9019138755980861,
+  "dev/known_law_rmse_h1": 0.10517060918732155,
+  "dev/rmse_h2": 0.15285648360720536,
+  "dev/coverage_h2": 0.9019138755980861,
+  "dev/known_law_rmse_h2": 0.14501622009466622,
+  "dev/rmse_h4": 0.2358998264137547,
+  "dev/coverage_h4": 0.9019138755980861,
+  "dev/known_law_rmse_h4": 0.2240175177429093,
+  "dev/rmse_h8": 0.34697097755317663,
+  "dev/coverage_h8": 0.9019138755980861,
+  "dev/known_law_rmse_h8": 0.3329885353220301,
+  "dev/rmse_h16": 0.37984744345216664,
+  "dev/coverage_h16": 0.9019138755980861,
+  "dev/known_law_rmse_h16": 0.3726256388356297,
+  "dev/rmse_h32": 0.4912109772611917,
+  "dev/coverage_h32": 0.9019138755980861,
+  "dev/known_law_rmse_h32": 0.47029476869471615,
+  "dev/rmse_h64": 0.5712486847249342,
+  "dev/coverage_h64": 0.9019138755980861,
+  "dev/known_law_rmse_h64": 0.5506258598773632,
+  "locked/rmse_h1": 0.10869436585329773,
+  "locked/coverage_h1": 0.9258373205741627,
+  "locked/known_law_rmse_h1": 0.10212585847955988,
+  "locked/rmse_h2": 0.14694695065537433,
+  "locked/coverage_h2": 0.9114832535885168,
+  "locked/known_law_rmse_h2": 0.14374977676937933,
+  "locked/rmse_h4": 0.2335742759922752,
+  "locked/coverage_h4": 0.9174641148325359,
+  "locked/known_law_rmse_h4": 0.22831195459252202,
+  "locked/rmse_h8": 0.3496720145552351,
+  "locked/coverage_h8": 0.9019138755980861,
+  "locked/known_law_rmse_h8": 0.3410739034989841,
+  "locked/rmse_h16": 0.39590490995947314,
+  "locked/coverage_h16": 0.8935406698564593,
+  "locked/known_law_rmse_h16": 0.39259246330551956,
+  "locked/rmse_h32": 0.506412210883633,
+  "locked/coverage_h32": 0.8779904306220095,
+  "locked/known_law_rmse_h32": 0.49636322805403454,
+  "locked/rmse_h64": 0.5256884714133775,
+  "locked/coverage_h64": 0.916267942583732,
+  "locked/known_law_rmse_h64": 0.5044665886037829
+ },
+ "reference_source": "Exact original mathematical or historical reference, archived causal windows",
+ "data_lineage": {
+  "dataset": "campaign_stochastic_oscillator_forecast_data",
+  "original_data_sha256": "2abac0ad9bfcdee226706a3300322e23821ab3c4e2127074740dfa2dd5fda624",
+  "original_checkpoint_sha256": "5569ad084c5c810c6680a2b05290b1d16319e461952b74e33a81d7ad40dc2c11",
+  "original_report": {
+   "groups": 20,
+   "epochs": 80,
+   "seconds": 0.48161809299972447,
+   "seed": 11417,
+   "horizons": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+   ],
+   "parameters": 6727,
+   "observation_scale": 0.0628199169357309,
+   "metrics": {
+    "train": {
+     "windows": 2508,
+     "rmse": {
+      "model": [
+       0.10599230037464469,
+       0.1388277269205736,
+       0.22166622433214037,
+       0.3347918148354855,
+       0.37990238612346144,
+       0.4830114659645384,
+       0.5462031127591617
+      ],
+      "known_law": [
+       0.10248590010057172,
+       0.13831007057995437,
+       0.22147330857957168,
+       0.3358666662825746,
+       0.38467948056808443,
+       0.4930155614226482,
+       0.572598377766015
+      ],
+      "mean": [
+       0.6275881148576674,
+       0.6263269741257345,
+       0.6266027673762851,
+       0.6237118196303133,
+       0.6214724967135121,
+       0.6143079746935195,
+       0.6065251238730671
+      ],
+      "persistence": [
+       0.17845979570960468,
+       0.32067298473405464,
+       0.5973942265890371,
+       1.019096880734014,
+       1.0905641864633688,
+       0.9099820327612758,
+       1.0074356611320456
+      ],
+      "ridge": [
+       0.10177211512756158,
+       0.13704764425685687,
+       0.21928574149379704,
+       0.33319189760998835,
+       0.3816619976799076,
+       0.48761183831117927,
+       0.5643950987518337
+      ]
+     },
+     "coverage": [
+      0.9370015948963317,
+      0.9250398724082934,
+      0.9258373205741627,
+      0.9246411483253588,
+      0.9019138755980861,
+      0.8927432216905901,
+      0.90311004784689
+     ],
+     "trajectory_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+     ]
+    },
+    "dev": {
+     "windows": 836,
+     "rmse": {
+      "model": [
+       0.11302992441900356,
+       0.15285648360720536,
+       0.2358998264137547,
+       0.34697097755317663,
+       0.37984744345216664,
+       0.4912109772611917,
+       0.5712486847249342
+      ],
+      "known_law": [
+       0.10517060918732155,
+       0.14501622009466622,
+       0.2240175177429093,
+       0.3329885353220301,
+       0.3726256388356297,
+       0.47029476869471615,
+       0.5506258598773632
+      ],
+      "mean": [
+       0.6109276610906474,
+       0.6182570567575856,
+       0.6188480922014203,
+       0.6183695230098918,
+       0.616115572499521,
+       0.6155523127282151,
+       0.6258173731599154
+      ],
+      "persistence": [
+       0.17166379188799044,
+       0.3183489291095565,
+       0.5900278283008019,
+       1.0074312091858197,
+       1.081538816537674,
+       0.901969729609849,
+       1.0654031738905059
+      ],
+      "ridge": [
+       0.10574039794118371,
+       0.14616776433591036,
+       0.2255477872172623,
+       0.332740173315995,
+       0.37252039300148365,
+       0.4736952358984682,
+       0.5573390169545956
+      ]
+     },
+     "coverage": [
+      0.9019138755980861,
+      0.9019138755980861,
+      0.9019138755980861,
+      0.9019138755980861,
+      0.9019138755980861,
+      0.9019138755980861,
+      0.9019138755980861
+     ],
+     "trajectory_ids": [
+      12,
+      13,
+      14,
+      15
+     ]
+    },
+    "locked": {
+     "windows": 836,
+     "rmse": {
+      "model": [
+       0.10869436585329773,
+       0.14694695065537433,
+       0.2335742759922752,
+       0.3496720145552351,
+       0.39590490995947314,
+       0.506412210883633,
+       0.5256884714133775
+      ],
+      "known_law": [
+       0.10212585847955988,
+       0.14374977676937933,
+       0.22831195459252202,
+       0.3410739034989841,
+       0.39259246330551956,
+       0.49636322805403454,
+       0.5044665886037829
+      ],
+      "mean": [
+       0.591845587523871,
+       0.5969150148143438,
+       0.5964695315380873,
+       0.5919712701663179,
+       0.5850813716099104,
+       0.5824034081396864,
+       0.5574551182763994
+      ],
+      "persistence": [
+       0.16762129815105778,
+       0.3068656064282161,
+       0.5665580711783996,
+       0.9617505557652406,
+       1.0309983458207814,
+       0.8718041633502229,
+       0.9668037721700883
+      ],
+      "ridge": [
+       0.1023099634849349,
+       0.14467919492297024,
+       0.22893438208239844,
+       0.34254320019299234,
+       0.39403294173537823,
+       0.495820079479951,
+       0.5016126956510464
+      ]
+     },
+     "coverage": [
+      0.9258373205741627,
+      0.9114832535885168,
+      0.9174641148325359,
+      0.9019138755980861,
+      0.8935406698564593,
+      0.8779904306220095,
+      0.916267942583732
+     ],
+     "trajectory_ids": [
+      16,
+      17,
+      18,
+      19
+     ]
+    }
+   },
+   "validation_radius": [
+    0.19276548300815516,
+    0.24869486155504983,
+    0.3964626517735432,
+    0.5853695537451084,
+    0.636040745703425,
+    0.7892308618927493,
+    0.9273770078978858
+   ],
+   "gates": {
+    "beats_known_law_all_horizons": false,
+    "beats_train_mean_all_horizons": true,
+    "beats_persistence_all_horizons": true,
+    "beats_ridge_all_horizons": false,
+    "coverage_at_least_0.85_all_horizons": true
+   },
+   "veriphysics": {
+    "title": "External model verification",
+    "subject": "Forecast (torch, float32 on cpu)",
+    "status": "pass",
+    "coverage": 0.6,
+    "results": [
+     {
+      "name": "output shape",
+      "status": "pass",
+      "value": 371.0,
+      "threshold": 371.0,
+      "unit": "",
+      "message": "predict(53, 32) -> (53, 7), contract says (53, 7)",
+      "evidence": []
+     },
+     {
+      "name": "finite outputs",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "non-finite values",
+      "message": "every output is finite",
+      "evidence": []
+     },
+     {
+      "name": "deterministic in evaluation mode",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "",
+      "message": "evaluated twice on the same probes",
+      "evidence": []
+     },
+     {
+      "name": "units declared",
+      "status": "pass",
+      "value": 39.0,
+      "threshold": null,
+      "unit": "",
+      "message": "every input and output has a declared unit",
+      "evidence": []
+     },
+     {
+      "name": "analytic gradient against finite differences",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "the model declares 'none': there is no second derivative source to compare against",
+      "evidence": []
+     },
+     {
+      "name": "stateful protocol",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "the model declares no state: the history checks cannot follow it",
+      "evidence": []
+     },
+     {
+      "name": "output dtype and device",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "",
+      "message": "float32 on cpu in, the same out",
+      "evidence": []
+     },
+     {
+      "name": "sensitivity to every declared input",
+      "status": "pass",
+      "value": 0.10394511446198078,
+      "threshold": 1e-06,
+      "unit": "",
+      "message": "every declared input moves the output; the weakest by 1.04e-01 of the strongest",
+      "evidence": []
+     },
+     {
+      "name": "bounds",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "no output declares a range and the model cannot supply one: pass Field(..., bounds=(low, high)) on the outputs whose physical range you know",
+      "evidence": []
+     },
+     {
+      "name": "physics residuum",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=",
+      "evidence": []
+     }
+    ],
+    "notes": [
+     "A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.",
+     "Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.",
+     "The probes are the caller's batch of 53 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."
+    ]
+   },
+   "decision": "REJECT",
+   "note": "Overlapping windows cluster within independent trajectories; no formal conformal guarantee or physical validation.",
+   "sha256": {
+    "dataset": "2abac0ad9bfcdee226706a3300322e23821ab3c4e2127074740dfa2dd5fda624",
+    "checkpoint": "5569ad084c5c810c6680a2b05290b1d16319e461952b74e33a81d7ad40dc2c11"
+   }
+  },
+  "source_commit": "efbc1427f7d0fcd9b24eb8cb7b7eb3bc65ba6d31",
+  "final_evidence_commit": "befaaeaf1fac454a75c50b9c48fb24edc712951c"
+ },
+ "provenance": {
+  "solver": "original mathematical numerical or historical statistical study",
+  "seed": 11417,
+  "library_version": "1.2.0",
+  "commit": "efbc1427f7d0fcd9b24eb8cb7b7eb3bc65ba6d31",
+  "data_hash": "sha256:2abac0ad9bfcdee226706a3300322e23821ab3c4e2127074740dfa2dd5fda624"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953",
+ "tags": [
+  "experimental",
+  "research",
+  "forecast"
+ ],
+ "trust_report": {
+  "modelo": "campaign_stochastic_oscillator_forecast",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original numerical/statistical forecast qualification: falhou (crítica)",
+   "independent physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original numerical/statistical forecast qualification",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

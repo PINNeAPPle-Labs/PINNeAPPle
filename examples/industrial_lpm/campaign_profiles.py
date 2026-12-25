@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "cpu_package_cooldown": (128, 6, "PINNeAPPle conforming 3D solid thermal FV", "Die/TIM/spreader/base/fin contact resistance, transient independent local and global heat ledgers, planar series resistance, mesh and temporal convergence; no product qualification"),
     "transient_beta_plane_gyre": (192, 6, "PINNeAPPle transient linear beta-plane vorticity midpoint", "Native signed vorticity/circulation, impermeable streamfunction transport, dimensional energy drag/wind and skew beta, independent continuous manufactured mode and space/time sensitivity; learned wall flow and shutdown energy decay, idealized not climate forecast."),
     "local_atmospheric_shallow_water": (128, 6, "PINNeAPPle MUSCL SSPRK2 rotating FV", "Local SI hydrostatic mass and momentum closure; energy dissipation, spatial/time and independent linear wave controls; no forecast qualification"),
     "transient_rectangular_duct": (192, 6, "PINNeAPPle 3D transient staggered Stokes implicit midpoint", "Native face continuity, dimensional kinetic/dissipation/pressure work and momentum, independent developed rectangular transient Fourier solution, spatial/temporal refinement; learned time snapshots and active pressure, distinct from legacy developing-flow pressure-gradient contract."),

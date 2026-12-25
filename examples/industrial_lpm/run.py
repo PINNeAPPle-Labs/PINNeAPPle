@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "cpu_package_cooldown": ("cpu_package_cooldown", "attention", "Actual finite silicon/TIM/spreader/base/fins with transient heating and cooldown, prescribed films."),
     "transient_beta_plane_gyre": ("transient_beta_plane_gyre", "attention", "Idealized transient linear barotropic beta-plane gyre and manufactured reference."),
     "local_atmospheric_shallow_water": ("atmospheric_channel", "attention", "Local Cartesian rotating hydrostatic wet-layer channel, conservative FV."),
     "transient_rectangular_duct": ("transient_rectangular_duct", "attention", "Actual 3D pressure-driven transient rectangular Stokes duct startup/step/shutdown."),
@@ -1198,6 +1199,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "cpu_package_cooldown":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"cpu_package_cooldown")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("negative_rise_scaled",.001),("end_exceeds_peak_scaled",.01),
+                              ("final_excess_energy_scaled",.01),("final_negative_energy_scaled",.001)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("cpu_cooldown."+key,val<=limit,val,limit,"Peak/end field consistency, nonnegative heating and final stored energy bound; not transient PDE residual.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.cpu_cooldown_ledger",None,detail="Missing hash-verified 3D solid temperature and face flux history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native CPU evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("local_residual_relative","energy_residual_relative","energy_step_relative","volume_relative")))
+                results.append(SurrogateGateResult("native_reference.cpu_cooldown_ledger",res<=1e-8,res,1e-8,"Actual independently assembled local flux/energy, geometry and source closure.").to_dict())
         if case_name == "local_atmospheric_shallow_water":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"atmospheric_channel")

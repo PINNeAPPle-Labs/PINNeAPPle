@@ -35,8 +35,11 @@ class CampaignModel(ZooModel):
         Stored design labels are accepted too. This is an experimental model, not a certified physical solver.
         """
         import torch
+
         from pinneapple_neural.lpm import Design
         arrays = named if inputs is None else inputs
+        if isinstance(arrays, Mapping) and set(arrays) == {"label"}:
+            arrays = str(arrays["label"])
         if isinstance(arrays, str):
             arrays = datasets.design(self.card.data_lineage["dataset"], arrays)
         if not isinstance(arrays, Mapping):

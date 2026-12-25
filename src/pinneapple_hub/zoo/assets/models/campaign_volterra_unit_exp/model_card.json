@@ -249,5 +249,19 @@
     "min_coverage": 0.6,
     "min_score": 0.8
   },
-  "trust_override": {}
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-25T03:20:09+00:00"
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:d131a633828d61e435e9c05536216a33f25b74b3a80e2f49ac654368fda50c09",
+    "commit": "04d9488a6f50aca9d8ba6f27221f105c20b574b4",
+    "runtime_commit": "b1f432c"
+  }
 }

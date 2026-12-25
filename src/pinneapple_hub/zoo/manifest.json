@@ -673,8 +673,8 @@
      "bundled": "models/campaign_fredholm_unit_exp/weights.pt"
     },
     "model_card.json": {
-     "sha256": "b8095862abc7208179f04ae1da50e2b7ef6203a6c0541f38af17bb46a1942944",
-     "size": 5855,
+     "sha256": "d415ed9924c5cb1d5a6b42a013a0494789cc7f79aeeeae89b899928b18ced931",
+     "size": 6395,
      "bundled": "models/campaign_fredholm_unit_exp/model_card.json"
     },
     "config.json": {
@@ -716,8 +716,8 @@
      "bundled": "models/campaign_volterra_unit_exp/weights.pt"
     },
     "model_card.json": {
-     "sha256": "5f66cc23a4eb4facdae17e2cf9c676ea88b4e3a91aba3bc99d7c734a2702ee55",
-     "size": 5844,
+     "sha256": "a8694b15110473194c1b8a879856c4ef5b0108d8ac276ecacec6306a722b19ac",
+     "size": 6384,
      "bundled": "models/campaign_volterra_unit_exp/model_card.json"
     },
     "config.json": {
@@ -759,8 +759,8 @@
      "bundled": "models/campaign_academic_lane_emden/weights.pt"
     },
     "model_card.json": {
-     "sha256": "7ed18301164b4e8963ac6261d94fc59efaf058df68598ab70385bb4971079a22",
-     "size": 5808,
+     "sha256": "0fa214d464695f16d34c286494349edb6e43c661f956414dd212d899880b014a",
+     "size": 6348,
      "bundled": "models/campaign_academic_lane_emden/model_card.json"
     },
     "config.json": {

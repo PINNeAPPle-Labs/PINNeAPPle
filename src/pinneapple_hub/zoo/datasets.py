@@ -26,7 +26,7 @@ import numpy as np
 
 from . import _artifacts as art
 
-__all__ = ["list", "info", "load", "DatasetInfo", "DatasetSplit", "status", "split_files"]
+__all__ = ["list", "info", "load", "DatasetInfo", "DatasetSplit", "status", "split_files", "artifacts", "artifact", "design", "native_case"]
 
 
 @dataclass
@@ -46,13 +46,15 @@ class DatasetInfo:
     revision: str = ""
     files: dict[str, dict[str, Any]] = field(default_factory=dict)
     split_rule: str = ""
+    published: bool = True
 
     def to_markdown(self) -> str:
         size = sum(f.get("size", 0) for f in self.files.values())
         where = "bundled with the package" if all(f.get("bundled") for f in self.files.values()) else \
             "downloaded on first use"
+        location = f"Hub `{self.hf_repo}` @ {self.revision}" if self.published else "bundled (Hub not published)"
         lines = [f"# {self.title}", "", self.description, "",
-                 f"`{self.name}` v{self.version} · licence {self.license} · Hub `{self.hf_repo}` @ {self.revision} · "
+                 f"`{self.name}` v{self.version} · licence {self.license} · {location} · "
                  f"{len(self.files)} file(s), {size / 1e6:.1f} MB, {where}", "",
                  "## Splits", "", "| Split | Rows | Content |", "|---|---|---|",
                  *(f"| `{s}` | {d['n']} | {d['description']} |" for s, d in self.splits.items()), "",
@@ -139,7 +141,7 @@ def info(name: str) -> DatasetInfo:
                        license=e["license"], source=e["source"], verification=e["verification"], splits=e["splits"],
                        columns=e["columns"], citation=e.get("citation", ""), tags=e.get("tags", []),
                        hf_repo=e["hf_repo"], revision=e["revision"], files=e["files"],
-                       split_rule=e.get("split_rule", ""))
+                       split_rule=e.get("split_rule", ""), published=e.get("published", True))
 
 
 def split_files(name: str, split: str | None = None) -> builtins.list[str]:
@@ -261,3 +263,32 @@ def design(name: str, label: str, *, split: str | None = None,
         except KeyError:
             continue
     raise KeyError(f"{name}: no design {label!r}")
+
+def native_case(name: str, label: str, *, offline: bool | None = None) -> dict[str, Any]:
+    """Return the exact original native geometry, fields and provenance associated with a stored label.
+
+    All files and archive members are checked against their recorded SHA-256. A study with no
+    physical CAD returns only its actual numerical geometry; no connectivity or CAD is synthesized.
+    """
+    import hashlib
+    import io
+    import zipfile
+
+    index = json.loads(artifact(name, "evidence.json", offline=offline).read_text())
+    members = {m["name"]: m for m in index["members"]}
+    result = {}
+    with zipfile.ZipFile(artifact(name, "evidence.zip", offline=offline)) as z:
+        for key, ext in (("geometry", "npz"), ("native_fields", "npz"), ("provenance", "json")):
+            path = f"native/{label}/{key}.{ext}"
+            if path not in members:
+                raise KeyError(f"{name}: native artifact {path!r} was not bundled")
+            raw = z.read(path)
+            m = members[path]
+            if hashlib.sha256(raw).hexdigest() != m["sha256"] or len(raw) != m["size"]:
+                raise art.ChecksumMismatchError(f"{name}: original member {path} differs from index")
+            if ext == "json":
+                result[key] = json.loads(raw)
+            else:
+                with np.load(io.BytesIO(raw), allow_pickle=False) as payload:
+                    result[key] = {k: payload[k] for k in payload.files}
+    return result

@@ -5,8 +5,8 @@ import argparse
 import hashlib
 import io
 import json
-from pathlib import Path
 import zipfile
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -50,7 +50,7 @@ def read_archives(*paths):
     return out
 
 
-def register(archives, pr, source, expected):
+def register(archives, pr, source, expected, library_version):
     a = read_archives(*archives)
     card = json.loads(a["model/card.json"])
     summary = json.loads(a["industrial_summary.json"])
@@ -78,19 +78,19 @@ def register(archives, pr, source, expected):
     assert set(labels) == {"train", "validation", "locked"}
     assert set().union(*map(set, labels.values())) == set(rows)
     assert sum(map(len, labels.values())) == len(rows)
-    groups = [{rows[l]["geometry_id"] for l in v} for v in labels.values()]
+    groups = [{rows[label]["geometry_id"] for label in v} for v in labels.values()]
     assert not any(g & h for i, g in enumerate(groups) for h in groups[i+1:])
     data_files = {}
     cols = {}
     for split, ls in labels.items():
         arrays = []
-        for l in ls:
-            r = rows[l]
+        for label in ls:
+            r = rows[label]
             raw = a["dataset/" + r["file"]]
             assert sha(raw) == r["sha256"]
             with np.load(io.BytesIO(raw), allow_pickle=False) as z:
                 arrays.append({k: z[k] for k in z.files})
-        out = {"label": np.asarray(ls), "geometry_id": np.asarray([rows[l]["geometry_id"] for l in ls]),
+        out = {"label": np.asarray(ls), "geometry_id": np.asarray([rows[label]["geometry_id"] for label in ls]),
                "conditioning": np.stack([v["params"] for v in arrays]),
                "point_offsets": np.r_[0, np.cumsum([len(v["points"]) for v in arrays])],
                "query_offsets": np.r_[0, np.cumsum([len(v["query"]) for v in arrays])]}
@@ -157,7 +157,13 @@ def register(archives, pr, source, expected):
          "validation_metrics":metrics,"known_limitations":[summary["limits"],summary["uq_note"],
                          "Original VeriPhysics "+verdict+"; no production approval"],
          "license":"apache-2.0","tags":["LPM","native campaign","experimental","research-only"],"citation":source_pr,
-         "trust_report":tr.to_dict(),"trust_override":{}})
+         "trust_report":tr.to_dict(),
+         "pinneapple_version":library_version,
+         "provenance":{"solver":"LargePhysicsModel","library_version":library_version,
+                       "seed":card["training"]["seed"],"data_hash":"sha256:"+summary["dataset"]["dataset_manifest_sha256"],
+                       "commit":source,"runtime_commit":card["commit"]},
+         "trust_override":{"reason":"Experimental research artifact only; original verdict preserved, no deployment approval.",
+                           "by":"scripts/zoo/import_campaign.py","decision":verdict,"at":card["created_at"]}})
     model["models"][name] = {**meta,"adapter":"lpm_campaign","tier":"experimental",
         "group":"native research campaigns","dataset":ds,"task":card["family"]["title"],
         "tags":["native campaign","experimental","LPM"],"guard_metrics":["locked/relative_l2"],
@@ -182,5 +188,6 @@ if __name__ == "__main__":
     p.add_argument("--pr",required=True,type=int)
     p.add_argument("--source",required=True)
     p.add_argument("--checkpoint-sha256",required=True)
+    p.add_argument("--library-version",required=True,help="verify from exact source commit pyproject.toml")
     a=p.parse_args()
-    register(a.archives,a.pr,a.source,a.checkpoint_sha256)
+    register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version)

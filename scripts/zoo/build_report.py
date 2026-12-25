@@ -70,6 +70,12 @@ def _call(name: str, entry: dict, card) -> list[str]:
     import pinneapple as pp
 
     m = pp.zoo.load(name)
+    if entry.get("adapter") == "lpm_campaign":
+        label = m.example()["inputs"]["label"]
+        return ["import pinneapple as pp", "", f"model = pp.zoo.load({name!r})",
+                f"out = model.predict_case({label!r}, split='locked')",
+                f"print(pp.zoo.evaluate({name!r}))",
+                "# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW."]
 
     def works(kwargs: dict) -> bool:
         try:
@@ -125,6 +131,9 @@ def _call(name: str, entry: dict, card) -> list[str]:
 
 def _finetune(name: str, entry: dict, card) -> list[str]:
     """The lines that fine-tune one model, in the shape that model's ``finetune`` actually takes."""
+    if entry.get("adapter") == "lpm_campaign":
+        return ["# Fine-tuning is not offered through pp.zoo for this research campaign.",
+                "# Use its original grouped pipeline, with an independent new locked split."]
     if entry.get("adapter") == "lpm_family":
         dataset = entry.get("dataset") or ""
         return [
@@ -158,6 +167,12 @@ def _load_block(name: str) -> list[str]:
     info = pp.datasets.info(name)
     first = next(iter(info.splits))
     cols = list(info.columns)
+    if "point_offsets" in cols:
+        return ["import pinneapple as pp", f"d = pp.datasets.load({name!r}, split='locked')",
+                f"a = pp.datasets.design({name!r}, str(d['label'][0]), split='locked')",
+                f"raw = pp.datasets.native_case({name!r}, str(d['label'][0]))",
+                f"files = pp.datasets.artifacts({name!r})",
+                "# Original normalized model inputs + native geometry/fields/provenance, research-only."]
     lines = ["import pinneapple as pp", "",
              f'every = pp.datasets.load("{name}")            # {{split: DatasetSplit}}',
              f'{first} = every["{first}"]                    # {info.splits[first]["n"]} rows, {len(cols)} columns']

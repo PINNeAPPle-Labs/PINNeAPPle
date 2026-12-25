@@ -33,7 +33,9 @@ BUNDLED_DATASETS = ["airfoil_rans_cst_re4e6", "heatsink_forced_convection", "hea
 HUB_ONLY_DATASETS = ["burgers_1d_li2021", "darcy_2d_li2021", "navier_stokes_2d_li2021_nu1e-3",   # downloaded on first
                      "thermal_channel_cfd", "airfoil_rans_cst_re4e6_fields", "cylinder_wake_lbm"]  # use, never bundled
 BLACKHOLE_DATASETS = ["blackhole_riaf_density_256"]                 # Hub-only too, one file per split
-DATASETS = (BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
+CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "campaign_academic_lane_emden"]
+CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
+DATASETS = (CAMPAIGN_DATASETS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 
 
@@ -48,9 +50,9 @@ def isolated_cache(tmp_path, monkeypatch):
 # ------------------------------------------------------------------ catalogue
 def test_lazy_shortcuts_and_listing():
     assert pp.zoo is zoo and pp.datasets is zoo.datasets
-    assert zoo.list() == sorted(MODELS + LPM_MODELS + INDUSTRIAL_MODELS)
+    assert zoo.list() == sorted(MODELS + LPM_MODELS + INDUSTRIAL_MODELS + CAMPAIGN_MODELS)
     assert zoo.list(tier="verified") == sorted(MODELS + ["zhu_solidification_1d"])
-    assert zoo.list(tier="experimental") == sorted(LPM_MODELS + ["coldplate_pod_nn", "windfarm_fno"])
+    assert zoo.list(tier="experimental") == sorted(LPM_MODELS + CAMPAIGN_MODELS + ["coldplate_pod_nn", "windfarm_fno"])
     assert "aerodynamics" in zoo.groups() and "heat transfer" in zoo.groups()
     assert pp.datasets.list() == sorted(DATASETS)
     assert zoo.list(task="terramechanics") == ["rover_contact_grc1_viper"]
@@ -88,7 +90,7 @@ def test_model_card_is_complete(name):
     assert "Validity range" in md and "Inputs" in md and "Training data" in md
 
 
-@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS)
+@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS + CAMPAIGN_DATASETS)
 def test_dataset_schema_and_splits(name):
     info = pp.datasets.info(name)
     splits = pp.datasets.load(name)

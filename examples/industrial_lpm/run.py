@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "abstract_rectangular_eigenvalues": ("abstract_rectangular_eigenvalues", "attention", "Pure dimensionless rectangular Dirichlet Laplacian generalized eigenproblem."),
     "civil_round_ac_conductor": ("civil_round_ac_conductor", "attention", "Low-frequency civil round AC conductor RMS current and internal Joule losses."),
     "visible_glass_microrod": ("visible_glass_microrod", "attention", "Visible transparent glass microrod educational near-field scalar optical FEM."),
     "synthetic_passive_tracer_sheet": ("synthetic_passive_tracer_sheet", "attention", "Dimensionless synthetic sheet passive tracer and linear removal inventory."),
@@ -1313,6 +1314,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "abstract_rectangular_eigenvalues":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"abstract_rectangular_eigenvalues")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("fundamental_sign_scaled",.001),("fundamental_boundary_scaled",.02),
+                              ("fundamental_norm_error",.05),("pair_density_negative_scaled",.001),
+                              ("pair_boundary_scaled",.02),("pair_density_norm_error",.05),
+                              ("eigenvalue_nonconstant_scaled",.02),("eigenvalue_negative_scaled",.0),
+                              ("eigenvalue_order_scaled",.001),("fundamental_rayleigh_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("abstract_eigen."+key,val<=limit,val,limit,"Observed normalized mathematical eigenfield, boundary, pair density and approximate query-grid Rayleigh quotient.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.abstract_eigen_ledger",None,detail="Missing hash-verified numerical eigenpairs.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native abstract eigen evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("equation_relative","mass_orthogonality_max","rayleigh_relative","mesh_area_relative","fundamental_sign_violation")))
+                results.append(SurrogateGateResult("native_reference.abstract_eigen_ledger",res<=1e-8,res,1e-8,"Actual generalized eigenvalue residual, mass orthogonality, Rayleigh and mesh measure.").to_dict())
+                err=float(max(diag[k] for k in ("eigenvalue_max_relative","fundamental_continuous_l2","pair_density_continuous_l2","pair_principal_sin_angle")))
+                results.append(SurrogateGateResult("native_reference.abstract_eigen_analytic",err<=.05,err,.05,"Independent analytic dimensionless eigenvalues, sine mode and pair-invariant density/subspace.").to_dict())
         if case_name == "visible_glass_microrod":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"visible_glass_microrod")

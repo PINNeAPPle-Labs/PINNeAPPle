@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "abstract_rectangular_eigenvalues": (128, 6, "PINNeAPPle pure dimensionless P1 generalized eigensystem", "Independent exact mathematical sine modes/eigenvalues and separable FD eigenvalues, normalized fundamental and pair-invariant density/subspace, spatial convergence only"),
     "visible_glass_microrod": (128, 6, "PINNeAPPle fitted scalar complex visible optical FEM", "Independent near-field cylindrical transmission, fitted mesh and outer-boundary approximation refinement, lossless contour flux; no measured optical qualification"),
     "server_multi_thermal": (128, 6, "PINNeAPPle coupled multi-component solid/air thermal FV", "Actual board/chassis footprints/contact, air lane conservation, local/global thermal balance, independent RC and plug controls; transient/mesh convergence, no measured product qualification"),
     "civil_rack_ventilation": (128, 6, "PINNeAPPle nonlinear reduced porous resistance FV + thermal", "Native civil ventilation effective pressure losses, mass/work, heat closure, independent plug limit and sensitivity; full high-Re CFD and rack calibration separate"),

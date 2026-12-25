@@ -2493,3 +2493,14 @@ The native radial query line and cylindrical exterior describe the axisymmetric 
 ### Abstract rectangular Laplacian eigenproblem (preset refinement 41)
 
 `abstract_rectangular_eigenvalues` is a purely mathematical, dimensionless homogeneous Dirichlet rectangle eigensystem. The legacy `em_tm_cavity` and its alias are unchanged and not validated by this case; the new problem has no physical frequency conversion, driven source, electromagnetic device, equipment or application. The numerical P1 generalized sparse eigensolver computes the first six eigenpairs and independently compares analytic sine products/eigenvalues and separable finite-difference eigenvalues. Fundamental sign is fixed by positive integral. The second/third pair is represented by rotation-invariant density and principal subspace angle, including degenerate square geometry. `height_scale` simply varies the mathematical domain within base geometry groups; no physical operation. LPM labels normalized fundamental, sorted first-three eigenvalues and second/third pair density; generic coordinate field names `*_m` contain dimensionless coordinates in this case. Run `python -m examples.industrial_lpm.run --case abstract_rectangular_eigenvalues --out runs/abstract_eigen`; `abstract_rectangular_eigenvalues.run_convergence(folder)` evaluates square and nonsquare mesh refinement. Numerical mathematics only.
+
+
+### Abstract mathematical mixed-boundary weak integral
+
+`abstract_weak_integral_elliptic` is a purely dimensionless scalar elliptic Galerkin exercise, distinct from the prior rectangular eigenproblem and from the legacy Maxwell integral preset. No physical conversion, electromagnetic fields, frequencies, applied equipment or use. On an abstract rectangle the mathematical equation is minus the scalar Laplacian plus linear reaction equals a manufactured source, zero scalar on vertical boundaries and manufactured nonzero normal derivative on horizontal boundaries. P1 finite elements assemble volume and Neumann terms by quadrature. Independent higher-order continuous triangular quadrature checks the L2/H1 field errors; analytic integrated Dirichlet reaction, energy, global balance and measure are also checked.
+
+```bash
+python -m examples.industrial_lpm.run --case abstract_weak_integral_elliptic --profile smoke --out out/weak_integral --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+Native data retain nodes, triangles, boundary tags, scalar, volume/natural loads and Dirichlet reactions. Coordinates are dimensionless, z=0 is display embedding. The model's unmodified nodal scalar is assessed with known assembled weak operators and boundary values, not hidden native labels. The measured surrogate remains rejected; numerical verification of the reference does not validate the original Maxwell preset.

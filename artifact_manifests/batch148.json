@@ -1,0 +1,477 @@
+{
+ "models": {
+  "campaign_civil_converter_lining_pointwise": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3967",
+   "source_commit": "e2b12c56c62a82632eb2b402cdbbf5741b7e4e4c",
+   "adapter": "external_civil_pointwise_research",
+   "dataset": "campaign_civil_converter_lining_pointwise_data",
+   "task": "Indicative civil converter lining local thermal-column pointwise surrogate",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "guard_metrics": [
+    "train/model_scaled_rmse_wear_m",
+    "train/model_scaled_rmse_outer_rise_K",
+    "train/model_scaled_rmse_stored_J_m2",
+    "train/model_scaled_rmse_heat_in_J_m2",
+    "train/model_scaled_rmse_heat_out_J_m2",
+    "train/ridge_scaled_rmse_wear_m",
+    "train/ridge_scaled_rmse_outer_rise_K",
+    "train/ridge_scaled_rmse_stored_J_m2",
+    "train/ridge_scaled_rmse_heat_in_J_m2",
+    "train/ridge_scaled_rmse_heat_out_J_m2",
+    "train/model_rmse_wear_m",
+    "train/model_rmse_outer_rise_K",
+    "train/model_rmse_stored_J_m2",
+    "train/model_rmse_heat_in_J_m2",
+    "train/model_rmse_heat_out_J_m2",
+    "dev/model_scaled_rmse_wear_m",
+    "dev/model_scaled_rmse_outer_rise_K",
+    "dev/model_scaled_rmse_stored_J_m2",
+    "dev/model_scaled_rmse_heat_in_J_m2",
+    "dev/model_scaled_rmse_heat_out_J_m2",
+    "dev/ridge_scaled_rmse_wear_m",
+    "dev/ridge_scaled_rmse_outer_rise_K",
+    "dev/ridge_scaled_rmse_stored_J_m2",
+    "dev/ridge_scaled_rmse_heat_in_J_m2",
+    "dev/ridge_scaled_rmse_heat_out_J_m2",
+    "dev/model_rmse_wear_m",
+    "dev/model_rmse_outer_rise_K",
+    "dev/model_rmse_stored_J_m2",
+    "dev/model_rmse_heat_in_J_m2",
+    "dev/model_rmse_heat_out_J_m2",
+    "locked/model_scaled_rmse_wear_m",
+    "locked/model_scaled_rmse_outer_rise_K",
+    "locked/model_scaled_rmse_stored_J_m2",
+    "locked/model_scaled_rmse_heat_in_J_m2",
+    "locked/model_scaled_rmse_heat_out_J_m2",
+    "locked/ridge_scaled_rmse_wear_m",
+    "locked/ridge_scaled_rmse_outer_rise_K",
+    "locked/ridge_scaled_rmse_stored_J_m2",
+    "locked/ridge_scaled_rmse_heat_in_J_m2",
+    "locked/ridge_scaled_rmse_heat_out_J_m2",
+    "locked/model_rmse_wear_m",
+    "locked/model_rmse_outer_rise_K",
+    "locked/model_rmse_stored_J_m2",
+    "locked/model_rmse_heat_in_J_m2",
+    "locked/model_rmse_heat_out_J_m2",
+    "locked/coverage_wear_m",
+    "locked/coverage_outer_rise_K",
+    "locked/coverage_stored_J_m2",
+    "locked/coverage_heat_in_J_m2",
+    "locked/coverage_heat_out_J_m2",
+    "locked/surrogate_max_energy_residual"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-converter-lining-pointwise",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "e653563f08ee17f7d22666840a8dab0fb637ac5ea1945b1a0e81a11cfe6bfa6c",
+     "size": 25957,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_converter_lining_pointwise/weights.pt.part0000",
+       "sha256": "e653563f08ee17f7d22666840a8dab0fb637ac5ea1945b1a0e81a11cfe6bfa6c",
+       "size": 25957
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "af731c28f87388d7f7c152aa7b057d660436462556c34d228fb0a7235395dc8d",
+     "size": 13561,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_converter_lining_pointwise/model_card.json.part0000",
+       "sha256": "af731c28f87388d7f7c152aa7b057d660436462556c34d228fb0a7235395dc8d",
+       "size": 13561
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "c27edfe63312aaa80749a0b25172b283b2c6b8171d5679da037ff7e092ddba23",
+     "size": 303,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_converter_lining_pointwise/config.json.part0000",
+       "sha256": "c27edfe63312aaa80749a0b25172b283b2c6b8171d5679da037ff7e092ddba23",
+       "size": 303
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_converter_lining_pointwise_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3967",
+   "source_commit": "e2b12c56c62a82632eb2b402cdbbf5741b7e4e4c",
+   "title": "Indicative civil converter lining local thermal-column pointwise surrogate reference data",
+   "description": "All original 61,200 cell rows and all 20 original triangular surface meshes and fields via checksummed evidence members; original failed sample separately recorded.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3967",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3967",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-converter-lining-pointwise-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 36720,
+     "description": "All original cells of disjoint design groups"
+    },
+    "dev": {
+     "n": 12240,
+     "description": "All original cells of disjoint design groups"
+    },
+    "locked": {
+     "n": 12240,
+     "description": "All original cells of disjoint design groups"
+    }
+   },
+   "split_rule": "Original disjoint configuration groups 12/4/4; training normalizers sampled every fourth cell in training groups only",
+   "columns": {
+    "center_x_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "center_y_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "center_z_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "lining_thickness_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_0": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_3": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_5": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "radial_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "axial_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "thickness_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "prescribed_hot_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "prescribed_recession_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "phase_rad": {
+     "unit": "rad",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "wear_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "outer_rise_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "stored_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "heat_in_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "heat_out_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "cell_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original data input, output, grouping or cell index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "b30960a40e165d458285e30dcbe03cf0feed57a5e673452378fa167fe0f53b49",
+     "size": 16774006,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0000",
+       "sha256": "d25760af04f5bc505b37bd893a53ee4a8ea282f67a0ca406c7f65668813e09f7",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0001",
+       "sha256": "d4364f7338567eb89c4c20656c53700c1dd5c4093c8a17b359a13af4a04baf85",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0002",
+       "sha256": "3bfa059f977e4baf66e2b9ed3209c5785a2a39aa37d4ba61fc095eb6b9d0c3f3",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0003",
+       "sha256": "a5b0257f9929a31b0c82521e4ebc371c790527a5dde9707b372298f145db4b48",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0004",
+       "sha256": "56226097b8245201644824c42ff858138e87e0ae7dfa3452fe39787e42de3b72",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0005",
+       "sha256": "cbe2936f98f45c9d6bcd7fb4e1459a5a847d149980b795b78ce294d8e7ab3046",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0006",
+       "sha256": "2ec4e23c1d009294c552a559ae9532afd430dc1e6cc7001d0e497718bdbf0cbb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0007",
+       "sha256": "7f68a4a7aabca81e8fc3e81c0d72dd0830d2ba038900a7dd84e05f469d2f1dc2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0008",
+       "sha256": "ef45a0dffbca36a0ff596fd468270902f59da5d922675bad74f06f7b14b62e9c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0009",
+       "sha256": "154be33e10fa60b5a528f529afb7dccbf5ee80331683007baf54261d2de9ce23",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0010",
+       "sha256": "5ae596ea5b06061f094ce402eb3cd9dfc8f1fcdbd483e36302bf923d368a6462",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0011",
+       "sha256": "3fe6cbdd0d99ed9284345c7f97246b9e66757b36f62f7453ff2264db585629d5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0012",
+       "sha256": "5d4bd6d0569eea1e47e1daeb3f7b77890d23628e70dce0993815b0ffca6c4bb0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0013",
+       "sha256": "2aee9feb416627db24c34bd7c12f19be8fe317cccb68ca3ef54791013194f7d1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0014",
+       "sha256": "62ef8d5d0c47acee90570146fb9e36735dfba41bf96da1cdd891a3572b9c7adc",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0015",
+       "sha256": "d0dcb60e152372614bce516e8ee4584e8da76af64695eb9a6cd383758b2ff2c7",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0016",
+       "sha256": "d5df83212964aa10c539854cd3a695d71c644dcf1d0fe3248b87a621ff1e8266",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0017",
+       "sha256": "414f98bfea0f1b2e1493060aaf7e144392c8d130c45f435fcd181b6c4afe6c40",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0018",
+       "sha256": "ba6f87aeb468161c7f8d220635206fc57d4d1929d295edb90395880cea37c894",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0019",
+       "sha256": "a76c6a40110ce74b7b803bdd7bd90f7c7c49585c59202528f91a16746f896149",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0020",
+       "sha256": "ecd06afc161a3a74779cb5774c1bbe213a3770b51789715f2ba62bc801eb57a8",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0021",
+       "sha256": "fe2bc4027aaa7d22f4644c3acb0abf2489d8ff0436d4b69222113366e9472fc1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0022",
+       "sha256": "5bb3ea2645bc777223d0b35d0694c280f8fae791c72bfe1dbaab59a43166929a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0023",
+       "sha256": "86901694ba78991ad9e12d0ca857f67d9521fdca74ca074d1e0dedcdf8de3c26",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0024",
+       "sha256": "55f3a65b06e9bb2fb0c57bee4ffb6de1f9b7e30c6819170fb744fcc30b1cb31f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0025",
+       "sha256": "3f31cb21bf7f348fdda0d71c30b0b937da83ecd2408d20b221f5ff1369d8d1dd",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0026",
+       "sha256": "3e7f7379974c6e1d166b21fd737d096165731de78b2eb86e19da807e8a6c8a71",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0027",
+       "sha256": "bfd9ff19ba06f1b69fb678e2e39bf840af86fdfa505c0f79b9897c01bef9d70c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0028",
+       "sha256": "32854023ca627a123f2882d203f24ee97b226422a6135652c5a234bbeae8b45d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0029",
+       "sha256": "69cb392d589f98af729068724290de745d06c3baee2b873aa58ae97be7ee3159",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.zip.part0030",
+       "sha256": "f764353a577b9e81636766cbd5cb846ab57ca1f72f85aa51bec64f7964f7096a",
+       "size": 274006
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "175a27316861f70eb1057b2e5c7a75e4b8b7f5f1ceabe52c16798374888f96c4",
+     "size": 4804,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/evidence.json.part0000",
+       "sha256": "175a27316861f70eb1057b2e5c7a75e4b8b7f5f1ceabe52c16798374888f96c4",
+       "size": 4804
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "bf845980231d5652bff4a6004498a302404ccb0690666a47d5532bd275dfdbe7",
+     "size": 2509426,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/data.npz.part0000",
+       "sha256": "b1a3ba6320dc944811967ca990141e0abfe0c088bde647cac0c670812d740f33",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/data.npz.part0001",
+       "sha256": "302a28b225c51072164c2de28bad198e85aea8cf1d54487d87fbf882e06a1a0d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/data.npz.part0002",
+       "sha256": "01f9250efc59788fe45981957e330388d8b518a250ada41dc86af55f41de2a52",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/data.npz.part0003",
+       "sha256": "4802f49640118f757657c771122faac5b70a8f1f658cf68517605c289be85002",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_converter_lining_pointwise_data/data.npz.part0004",
+       "sha256": "d521450d1bb971ef12c6927fa9d3b8b0a957f23cb6a31857192da56a2994c943",
+       "size": 309426
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

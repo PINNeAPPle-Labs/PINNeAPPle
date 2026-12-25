@@ -1,0 +1,157 @@
+{
+ "schema": "pinneapple.civil_pointwise_research/1",
+ "original_hash_manifest_sha256": "7fd053626f205567705ad27ace03ceaab9bee2df0d75a5a0785d4b32368bb6c6",
+ "original_checkpoint_sha256": "e653563f08ee17f7d22666840a8dab0fb637ac5ea1945b1a0e81a11cfe6bfa6c",
+ "source_commit": "e2b12c56c62a82632eb2b402cdbbf5741b7e4e4c",
+ "native_source_commit": "30d7f49309c2d0fd3eeaf51ede039f922b837984",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3967",
+ "source_archive_sha256": "784ad3bfaf2bdf1ac6ecc841f11a20e94c5f71a69cd6f359adfe1637b6901b95",
+ "native_archive_sha256": "950f3f32ab95281bfedf03487b284df959327493c0a756b55caa5e6afe702ea0",
+ "members": [
+  {
+   "name": "native_00.npz",
+   "sha256": "a6ce378e69b2627902dd1bddd0d2f5d40dc10fa371125d330d87890fd2c91c95",
+   "size": 753764
+  },
+  {
+   "name": "native_01.npz",
+   "sha256": "24502b62055b9c85fc6ca29b4c52c5f2f92dea7c01b7c1ebf67c520e1336ecac",
+   "size": 754274
+  },
+  {
+   "name": "native_12.npz",
+   "sha256": "8f384ed6381f7ad405bd447c7dfb3758e5071977bfdd34d943639b2eaa77cdb8",
+   "size": 749403
+  },
+  {
+   "name": "native_10.npz",
+   "sha256": "6304c06c97d6567b9e0fa1f30efc9b401a58bbdf83081fef5abaa7ce45efc892",
+   "size": 762689
+  },
+  {
+   "name": "native_14.npz",
+   "sha256": "2d3066089fc02bc80185b42f51818ee4c781382e06e3f9db3e7c3f144a3d6b68",
+   "size": 750863
+  },
+  {
+   "name": "native_03.npz",
+   "sha256": "84dc179b0ee4b03bede899fdeda94ad4d8a128c4793dca445001f1b857534a51",
+   "size": 759464
+  },
+  {
+   "name": "native_05.npz",
+   "sha256": "397fc6ab12658f21b302195c59f7103b88d1e5f97a4cbdf70ce10bcaeca6bf65",
+   "size": 754025
+  },
+  {
+   "name": "native_13.npz",
+   "sha256": "37bb53a171c0cada1029b3813dccd40213eacd6fb301c31fdc427088defbd48b",
+   "size": 761489
+  },
+  {
+   "name": "native_04.npz",
+   "sha256": "ee5733abcb09722d348a420a6ac55bc0b903782b11bd516fb8db3a7e955bba97",
+   "size": 759357
+  },
+  {
+   "name": "native_19.npz",
+   "sha256": "65acab8fe032ad0a01bb9b1dba28be62fd5d965a8e484d7aa12d835afa31bddc",
+   "size": 761317
+  },
+  {
+   "name": "native_07.npz",
+   "sha256": "5aaa40ff47c091a2c82facc7929c4fc6f525fd9e4149f32a3ea52d458e781bee",
+   "size": 764662
+  },
+  {
+   "name": "native_08.npz",
+   "sha256": "8cc75d6f9456ee3e95d6e09dccd757fa278aaacc6a4f0ebb10919256d9bf1ee3",
+   "size": 754726
+  },
+  {
+   "name": "native_02.npz",
+   "sha256": "0650c83dd76e826a7e5372254b6f0e5740815de08e0c5746ce420168db4ee6b6",
+   "size": 756331
+  },
+  {
+   "name": "native_15.npz",
+   "sha256": "fc555233eb437b50bb2a77441793377b24228f9e9cfe359162c0b203a4d74975",
+   "size": 759588
+  },
+  {
+   "name": "native_06.npz",
+   "sha256": "2f9e69eee13709536eaaf8fecc5e9fcd24c082c8569a6edf4b0d22040b429856",
+   "size": 754973
+  },
+  {
+   "name": "native_11.npz",
+   "sha256": "a720774e993a75b85cadab81251ad03bd00918875db8947f4d840be6afec101d",
+   "size": 757126
+  },
+  {
+   "name": "native_16.npz",
+   "sha256": "7b7753742cf1ed54ddcc75d76552271785b2da583aa7754ee70f7779ce047524",
+   "size": 760043
+  },
+  {
+   "name": "native_09.npz",
+   "sha256": "852d0effdc09c3be42e04360ee3a161b58b820421bb2545e3cf3988995cf11b3",
+   "size": 753195
+  },
+  {
+   "name": "native_18.npz",
+   "sha256": "2148c5d4b9de5a65555b7e3145aa78bb88e87361dc577b85b6ac2b2d3abd6ccf",
+   "size": 753558
+  },
+  {
+   "name": "native_17.npz",
+   "sha256": "23b1e7084d9843d52943158f84a924d94f9d037bdc2ac2b98f43f19faaa6d326",
+   "size": 754398
+  },
+  {
+   "name": "hashes.json",
+   "sha256": "7fd053626f205567705ad27ace03ceaab9bee2df0d75a5a0785d4b32368bb6c6",
+   "size": 1742
+  },
+  {
+   "name": "study.json",
+   "sha256": "5ae9f009e868559595cb1c705b80d26465e7ece84663dc658508ef28c9ee1fa5",
+   "size": 1604
+  },
+  {
+   "name": "parameters.json",
+   "sha256": "cdac7d7ba7414a9d16affb9d0a4c2e986dbf2f79ada82270871c8610cfed2476",
+   "size": 3654
+  },
+  {
+   "name": "report.json",
+   "sha256": "5045f18d0b8aa55c90abf13c5bf8d233af627e35f2344883c30ebf3a59a308ee",
+   "size": 6009
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "93a5e457c05b10bf9b3f086bca68f68de5337f7a7d175160731ecaa5ca8dd887",
+   "size": 1148235
+  },
+  {
+   "name": "vessel.png",
+   "sha256": "95c64116a322ec330fa876e74d3b9af6159b635df79ee1f1a1d5750bf7d8a298",
+   "size": 607571
+  },
+  {
+   "name": "failed_train06.npz",
+   "sha256": "5d2b5b9c0250e6e000eea9c900dd80300db91efd22a6abf6e015ba88569b3a66",
+   "size": 755538
+  },
+  {
+   "name": "failure_provenance.json",
+   "sha256": "7e98632eb6a0e41718124cb19cb411d27d060eee016e9adfbd0e48d00d9ff5da",
+   "size": 1455
+  }
+ ],
+ "geometry": "All 20 genuine original 3D triangular surfaces; actual local 12-depth-cell thermal axes and fields, no CAD",
+ "publication_blockers": [],
+ "failure_provenance": "failed_train06.npz and failure_provenance.json; original full failed archive retained privately",
+ "omitted": [],
+ "redaction_transformations": []
+}

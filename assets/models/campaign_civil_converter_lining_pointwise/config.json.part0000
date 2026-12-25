@@ -1,0 +1,19 @@
+{
+ "adapter": "external_civil_pointwise_research",
+ "stride": 4,
+ "energy_indices": [
+  2,
+  3,
+  4
+ ],
+ "validation_radius": [
+  0.012156941742899873,
+  2.569729172775658,
+  51797918.41068144,
+  52314934.28808282,
+  352942.3132788456
+ ],
+ "original_verification": {
+  "research_verdict": "REJECT"
+ }
+}

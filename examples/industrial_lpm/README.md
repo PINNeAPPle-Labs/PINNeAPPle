@@ -2634,3 +2634,8 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Academic periodic Taylor–Green vortex
 
 `academic_periodic_taylor_green` complements unchanged `ns_incompressible_2d` parabolic inlet/no-slip/outlet dp/dn=0; periodic dimensionless chart has no walls or inlet/outlet. Native conservative Arakawa vorticity/streamfunction FDM, RK4, second-order discrete pressure Poisson with zero-mean gauge, independent exact continuum and semidiscrete mode decay, divergence/mean/circulation/enstrophy, mesh and time studies. Single-mode vorticity advection cancels; separate nonparallel bracket invariant test, no turbulent or open-boundary validation. Final snapshot learned gates cannot approve a complete transient. Use `--case academic_periodic_taylor_green`.
+
+
+### Abstract mathematical bistable reaction diffusion
+
+`abstract_bistable_diffusion` is a pure dimensionless Allen–Cahn polynomial reaction-diffusion numerical benchmark, complementary to the unchanged `opinion_dynamics_2d` legacy equation. It does not model actual people, population dynamics, social influence or political behavior. Compatible cosine initial field, homogeneous Neumann boundaries, bounded explicit SSPRK2 finite-volume flux. Reaction changes total scalar integral, so verify source balance rather than conservation of u alone. Pure diffusion cosine and spatially homogeneous reaction exact limits; nonlinear mesh/time sensitivity, complete time history, energy/flux/source ledger and snapshot-only learned checks. Grid is a normalized mathematical rectangle, not geography. Use grouped flags with `--case abstract_bistable_diffusion`.

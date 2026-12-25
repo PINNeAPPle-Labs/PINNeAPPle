@@ -1,4 +1,4 @@
-"""Native OPM Flow corner-point incompressible carrier balance reference.
+"""Native OPM Flow corner-point nearly incompressible carrier balance reference.
 Separate from the legacy compressible dead-oil and Cartesian cases.
 Ordinary synthetic oil/water, closed boundaries, no field calibration.
 """
@@ -25,7 +25,7 @@ LIMITS={"pore_volume_relative":.001,"water_balance_relative":.005,
         "oil_balance_relative":.005,"total_carrier_balance_relative":.005,
         "summary_well_balance_relative":.005,"saturation_violation":1e-7}
 LIMITATIONS=("Synthetic fully active dipping/undulating five-layer corner-point waterflood, "
-    "constant unit formation volume factors, rigid rock, ordinary immiscible oil/water, no dissolved gas. "
+    "unit water formation volume factor and weakly pressure-dependent oil FVF, rigid rock, ordinary immiscible oil/water, no dissolved gas. "
     "Closed external boundaries. Not legacy compressible PVT, no field/history matching, reserve or production qualification.")
 
 def make_deck(g,o,*,shape=SHAPE,substeps=1):
@@ -56,7 +56,7 @@ def make_deck(g,o,*,shape=SHAPE,substeps=1):
         schedule.extend(OpmScheduleInterval(float(end),control) for end in np.linspace(start,day,substeps+1)[1:])
         start=day
     depth=m.nodes[m.cells].mean(1)[:,2].reshape(shape,order="F")
-    fluid=OpmDeadOilFluid(pvtw=(200.,1.,0.,1.,0.),pvdo=((50.,1.,5.),(400.,1.,5.)),rock_compressibility_per_bar=0.)
+    fluid=OpmDeadOilFluid(pvtw=(200.,1.,0.,1.,0.),pvdo=((50.,1.000001,5.),(400.,.999999,5.0001)),rock_compressibility_per_bar=0.)
     cfg=OpmReservoirCase(grid=placeholder,fluid=fluid,porosity=poro,permx_md=k,permy_md=.7*k,permz_md=.07*k,
         initial_pressure_bar=220.+800.*9.80665*depth/1e5,initial_water=.2,wells=wells,schedule=tuple(schedule))
     deck=reservoir_deck(cfg)
@@ -91,20 +91,23 @@ def native_grid(path,coord,zcorn,grid,shape):
     if not seen.all():raise ValueError("incomplete native grid")
     return native
 
-def carrier_balance(pv,sw,summary_volumes,initial_sw):
-    """Independent surface-volume balance; Bw=Bo=1 and rigid pore volumes only."""
+def carrier_balance(pv,sw,summary_volumes,initial_sw,*,inv_bo=1.,initial_inv_bo=1.):
+    """Independent surface-volume balance; Bw=1, rigid rock, pressure-dependent inverse Bo."""
     pv=np.asarray(pv,float);sw=np.asarray(sw,float);q=np.asarray(summary_volumes,float)
     if pv.ndim!=1 or sw.ndim!=2 or sw.shape[1]!=len(pv) or q.shape!=(len(sw),3) or not np.isfinite(pv).all() or not np.isfinite(sw).all() or not np.isfinite(q).all() or (pv<=0).any():
         raise ValueError("Complete finite pore/saturation/cumulative carrier ledgers required")
     initial_sw=np.broadcast_to(initial_sw,pv.shape)
     water=(sw-initial_sw)@pv
-    oil=-water
+    inv_bo=np.broadcast_to(inv_bo,sw.shape)
+    initial_inv_bo=np.broadcast_to(initial_inv_bo,pv.shape)
+    if not np.isfinite(inv_bo).all() or not np.isfinite(initial_inv_bo).all() or (inv_bo<=0).any() or (initial_inv_bo<=0).any():raise ValueError("Invalid inverse oil FVF")
+    oil=((1-sw)*inv_bo-(1-initial_sw)*initial_inv_bo)@pv
     # cumulative FOPT, FWPT, FWIT, actual native integrated surface volumes
     oil_net=-q[:,0]; water_net=q[:,2]-q[:,1]; total_net=water_net+oil_net
     scale=np.maximum(np.abs(q).sum(axis=1),1.)
     return dict(water_balance_relative=float(np.max(np.abs(water-water_net)/scale)),
                 oil_balance_relative=float(np.max(np.abs(oil-oil_net)/scale)),
-                total_carrier_balance_relative=float(np.max(np.abs(total_net)/scale)),
+                total_carrier_balance_relative=float(np.max(np.abs(water+oil-total_net)/scale)),
                 saturation_violation=max(float(sw.max()-1),float(-sw.min()),0.),
                 water_inventory_change_m3=float(water[-1]),oil_inventory_change_m3=float(oil[-1]),
                 field_oil_produced_m3=float(q[-1,0]),field_water_produced_m3=float(q[-1,1]),field_water_injected_m3=float(q[-1,2]))
@@ -144,14 +147,18 @@ def read_native(flow,mesh,shape,cfg):
     target=np.column_stack((press[-1],sw[-1]))
     return dict(query_m=q,target=target,time_s=time,pressure_pa=np.asarray(press),water_saturation=np.asarray(sw),
         native_pore_volume_m3=pv,geometry_pore_volume_m3=mesh.volumes*cfg.porosity.ravel(order="F"),
-        initial_sw=cfg.initial_water.ravel(order="F"),field_cumulative_m3=field,well_cumulative_m3=well,
+        initial_sw=cfg.initial_water.ravel(order="F"),initial_pressure_pa=cfg.initial_pressure_bar.ravel(order="F")*1e5,oil_pvdo=np.asarray(cfg.fluid.pvdo),field_cumulative_m3=field,well_cumulative_m3=well,
         permx_md=cfg.permx_md,permy_md=cfg.permy_md,permz_md=cfg.permz_md,porosity=cfg.porosity,
         summary_values=summary.values,summary_time_s=summary.time_s)
 
 def audit_fields(r):
     pv=r["native_pore_volume_m3"];gpv=r["geometry_pore_volume_m3"]
     if pv.shape!=gpv.shape or not np.isfinite(gpv).all() or (gpv<=0).any():raise ValueError("invalid geometric pore volume")
-    d=carrier_balance(pv,r["water_saturation"],r["field_cumulative_m3"],r["initial_sw"])
+    table=r["oil_pvdo"]
+    def inv_bo(p):
+        if np.min(p)<table[0,0]*1e5 or np.max(p)>table[-1,0]*1e5:raise ValueError("Pressure outside declared PVT range")
+        return np.interp(p,table[:,0]*1e5,1/table[:,1])
+    d=carrier_balance(pv,r["water_saturation"],r["field_cumulative_m3"],r["initial_sw"],inv_bo=inv_bo(r["pressure_pa"]),initial_inv_bo=inv_bo(r["initial_pressure_pa"]))
     d["pore_volume_relative"]=float(np.max(abs(pv-gpv)/gpv))
     field=r["field_cumulative_m3"];well=r["well_cumulative_m3"]
     d["summary_well_balance_relative"]=float(np.max(abs(field-well)/np.maximum(abs(field),1.)))

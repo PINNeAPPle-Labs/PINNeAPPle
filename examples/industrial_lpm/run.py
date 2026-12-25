@@ -1437,7 +1437,7 @@ def verify_saved_run(out, *, prediction_reports=None):
                 if _hash(_contained(out,native_field_path))!=expected:
                     raise ValueError(f"Native circular pipe evidence hash mismatch: {label}")
                 d=mod.predicted_ledger(cfg,native_field_path,query,predicted)
-                for key,limit in (("section_flow_relative",.05),("section_flow_variation_relative",.05),("pressure_gradient_relative",.10),("transverse_velocity_relative",.05)):
+                for key,limit in (("section_flow_relative",.05),("bulk_section_flow_relative",.05),("section_flow_variation_relative",.05),("pressure_gradient_relative",.10),("transverse_velocity_relative",.05)):
                     val=float(d[key])
                     results.append(SurrogateGateResult("civil_circular_pipe."+key,val<=limit,val,limit,"Unmodified learned cell centres, section-integrated flow estimate and independent Hagen-Poiseuille pressure slope/transverse velocity; not predicted PISO face flux or wall BC.").to_dict())
                 diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)

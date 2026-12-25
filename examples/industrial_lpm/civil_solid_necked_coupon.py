@@ -35,34 +35,40 @@ def config_for(g, o):
 
 def profile(c):
     p, _ = mesh(c)
-    outer = p[-(c.nz + 1):]
-    return np.vstack(([0., 0.], outer, [0., c.height_m]))
+    outer = p[-(c.nz + 1) :]
+    return np.vstack(([0.0, 0.0], outer, [0.0, c.height_m]))
 
 
 def geometry(c):
     # Actual revolved solid external surface and two non-degenerate cap fans.
     outline = profile(c)[1:-1]
-    theta = np.arange(32)*2*np.pi/32
+    theta = np.arange(32) * 2 * np.pi / 32
     cs, sn = np.cos(theta), np.sin(theta)
-    dr = np.gradient(outline[:,0],outline[:,1])
-    p=[]; normals=[]; faces=[]
-    for i,(rad,z) in enumerate(outline):
-        p.extend(np.column_stack([rad*cs,rad*sn,np.full(32,z)]))
-        normal=np.column_stack([cs,sn,np.full(32,-dr[i])])
-        normals.extend(normal/np.linalg.norm(normal,axis=1)[:,None])
+    dr = np.gradient(outline[:, 0], outline[:, 1])
+    p = []
+    normals = []
+    faces = []
+    for i, (rad, z) in enumerate(outline):
+        p.extend(np.column_stack([rad * cs, rad * sn, np.full(32, z)]))
+        normal = np.column_stack([cs, sn, np.full(32, -dr[i])])
+        normals.extend(normal / np.linalg.norm(normal, axis=1)[:, None])
         if i:
             for j in range(32):
-                k=(j+1)%32
-                a=(i-1)*32+j;b=(i-1)*32+k;c0=i*32+j;d=i*32+k
-                faces.extend([(a,b,d),(a,d,c0)])
-    bottom=len(p);top=bottom+1
-    p.extend([[0.,0.,0.],[0.,0.,c.height_m]])
-    normals.extend([[0.,0.,-1.],[0.,0.,1.]])
-    last=(len(outline)-1)*32
+                k = (j + 1) % 32
+                a = (i - 1) * 32 + j
+                b = (i - 1) * 32 + k
+                c0 = i * 32 + j
+                d = i * 32 + k
+                faces.extend([(a, b, d), (a, d, c0)])
+    bottom = len(p)
+    top = bottom + 1
+    p.extend([[0.0, 0.0, 0.0], [0.0, 0.0, c.height_m]])
+    normals.extend([[0.0, 0.0, -1.0], [0.0, 0.0, 1.0]])
+    last = (len(outline) - 1) * 32
     for j in range(32):
-        k=(j+1)%32
-        faces.extend([(bottom,k,j),(top,last+j,last+k)])
-    return np.asarray(p),np.asarray(normals),np.asarray(faces)
+        k = (j + 1) % 32
+        faces.extend([(bottom, k, j), (top, last + j, last + k)])
+    return np.asarray(p), np.asarray(normals), np.asarray(faces)
 
 
 def targets(r):
@@ -110,7 +116,8 @@ def simulate_native(g, o, folder, *, config=None, screen=True):
                 "configuration": asdict(c),
                 "diagnostics": d,
                 "solver": "Native sparse 3x3 quadrature axisymmetric Q4 elasticity, physical 2pi*r weight, shared Lamé and recovery",
-                "scope": LIMITATIONS + " Original proprietary TC50 PIN is untouched, not validated, and not mapped.",
+                "scope": LIMITATIONS
+                + " Original proprietary TC50 PIN is untouched, not validated, and not mapped.",
                 "licence": "Apache-2.0",
                 "production_approved": False,
                 "query_semantics": "Actual meridian coordinates (r,0,z), no full 3D volumetric mesh; revolved geometry context.",
@@ -120,8 +127,10 @@ def simulate_native(g, o, folder, *, config=None, screen=True):
         )
         + "\n"
     )
-    (folder / "solver_input.json").write_text(json.dumps(asdict(c),indent=2)+"\n")
-    (folder / "solver.log").write_text("Native civil solid tensile Q4 solve\n"+json.dumps(d,indent=2,allow_nan=False)+"\n")
+    (folder / "solver_input.json").write_text(json.dumps(asdict(c), indent=2) + "\n")
+    (folder / "solver.log").write_text(
+        "Native civil solid tensile Q4 solve\n" + json.dumps(d, indent=2, allow_nan=False) + "\n"
+    )
     if screen:
         native_check(d)
     return p[::5], n[::5], q, y
@@ -147,8 +156,8 @@ def audit_native(path, g, o, q, target, *, config=None, screen=True):
 
 def predicted_ledger(c, q, predicted):
     p, _ = mesh(c)
-    expected=np.column_stack([p[:,0],np.zeros(len(p)),p[:,1]])
-    if np.asarray(predicted).shape!=p.shape or not np.allclose(q,expected,rtol=1e-6,atol=1e-9):
+    expected = np.column_stack([p[:, 0], np.zeros(len(p)), p[:, 1]])
+    if np.asarray(predicted).shape != p.shape or not np.allclose(q, expected, rtol=1e-6, atol=1e-9):
         raise ValueError("Complete solid coupon meridian query required")
     return diagnostics(c, predicted)
 

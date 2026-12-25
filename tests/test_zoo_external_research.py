@@ -306,3 +306,19 @@ def test_plate_and_rod_native_geometry_inference(name,posterior,raw_name,inf_sha
     assert hashlib.sha256(raw).hexdigest()==data_sha
     report=json.loads(pp.datasets.evidence_member(name,"report.json",offline=True))
     assert report.get("status",report.get("decision"))=="REVIEW"
+
+def test_original_symbolic_heat_exact():
+    n="campaign_symbolic_heat_grouped"
+    m=pp.zoo.load(n,offline=True)
+    d=n+"_data"
+    assert hashlib.sha256(pp.datasets.evidence_member(d,"data.npz",offline=True)).hexdigest()=="65ed846c698ede5de9791d747c5af3c13ed35ec2deb3973c82692f6722fcaa94"
+    for role,ids in (("train",range(12)),("dev",range(12,16)),("locked",range(16,20))):
+        s=pp.datasets.load(d,role,offline=True)
+        assert set(s["group"])==set(ids)
+        assert s["native_u"].shape==(len(ids),41,33,33)
+    r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"]
+    assert len(r["metrics"])==36
+    assert r["metrics"]["locked/group18_symbolic_residual_relative"]>.05
+    assert r["metrics"]["locked/group19_independent_discrete_residual_relative"]>.05
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"

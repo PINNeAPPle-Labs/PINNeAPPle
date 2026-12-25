@@ -33410,3 +33410,32 @@ Split rule: Original 12/4/4 independent paired geometry groups; base truth maske
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963
+
+### campaign_symbolic_heat_grouped
+
+Experimental only. Original 1281-parameter hybrid checkpoint, 80 epochs, compiler residual and hard initial/boundary constraints. REJECT: two held-out configurations exceed both residual thresholds.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_symbolic_heat_grouped")
+m.predict(x=.5, y=.5, t=.01, alpha=.1, a=0.)
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Exact original archived checkpoint, inference only. The original study source is linked in the model card.
+
+### campaign_symbolic_heat_grouped_data
+
+Original 20 CN fields with actual dimensionless axes and independent split groups 12/4/4. No physical experimental qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_symbolic_heat_grouped_data", "locked")
+print(d["native_u"].shape, d["x"].shape, d["t"].shape)
+```

@@ -27978,3 +27978,177 @@ Native evidence distribution: compact subset of exact originals; full original r
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938
+
+
+---
+
+## Additional axisymmetric countercurrent CHT research (not 3D)
+
+<a id="campaign-countercurrent-axisymmetric-cht"></a>
+
+### campaign_countercurrent_axisymmetric_cht
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_countercurrent_axisymmetric_cht')
+out = model.predict_case('custom-0000005', split='locked')
+print(pp.zoo.evaluate('campaign_countercurrent_axisymmetric_cht'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_countercurrent_axisymmetric_cht
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Independent axisymmetric water countercurrent CHT reference
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `final_temperature_rise_k` | K |  |
+| `previous_temperature_rise_k` | K |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'inner_radius_m': [0.018, 0.025], 'wall_thickness_m': [0.002, 0.004], 'cold_gap_m': [0.012, 0.02], 'length_m': [0.45, 0.65]}
+- `operating`: {'hot_mass_kg_s': [0.008, 0.012], 'cold_mass_kg_s': [0.01, 0.016], 'hot_inlet_k': [318.0, 333.0], 'cold_inlet_k': [288.0, 300.0], 'wall_conductivity_w_m_k': [12.0, 20.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+- Single-phase constant-property water, prescribed fully developed laminar axial profiles; no entrance momentum development, buoyancy, headers, turbulence, fouling or external losses. Axisymmetric reference is not the original 3D OpenFOAM case or industrial qualification. Original requested 3-D OpenFOAM field unavailable after reset; no 3-D result or legacy alias validation, all conclusions axisymmetric only.
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 2, "n_params": 9, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.158372666198578 |
+| locked/relative_l2 | 0.15609342148929753 |
+
+## Cost
+- trainable_parameters: 29944
+- wall_time_s: 19.65
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_countercurrent_axisymmetric_cht_data
+- source_commit: 6d046893517b1c19e333e0100bb415820fec8b74
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939
+- runtime_commit: 6d04689
+- checkpoint_sha256: f978032ca59debb62d262bf3555f311c0d2e2df2ee04de65ebcd08fb87edf6d6
+- dataset_manifest_sha256: 6b4f57daf592577d19c14a3fc5b2dcac2f5eab434364a61d867b6d7f38d2c014
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': ['--fit-existing', '../campaign']}
+- split: {'labels': {'train': ['custom-0000001', 'custom-0000002', 'custom-0000004', 'custom-0000007', 'custom-0000008', 'custom-0000009', 'custom-0000010', 'custom-0000015'], 'validation': ['custom-0000000', 'custom-0000003', 'custom-0000012', 'custom-0000013'], 'locked': ['custom-0000005', 'custom-0000006', 'custom-0000011', 'custom-0000014']}, 'geometry_ids': {'train': [1, 2, 4, 7, 8, 9, 10, 15], 'validation': [0, 3, 12, 13], 'locked': [5, 6, 11, 14]}, 'design_count': {'train': 8, 'validation': 4, 'locked': 4}, 'geometry_count': {'train': 8, 'validation': 4, 'locked': 4}, 'locked_used_for_selection': False}
+- archive_prefix: None
+- original_summary_verdict: REJECT
+- final_evidence_commit: a0725b8a87e0fd9f4d4c34a03d71603b46fec926
+- measured_source_commit: 6d046893517b1c19e333e0100bb415820fec8b74
+- reference_dimension_scope: axisymmetric thermal CHT; no 3D OpenFOAM result
+- mesh_time_sensitivity: {'source_sha256': '286f66b8d4d247fc6a9e1f1e1ae4caf8b6291c1882067309573c0d0c9ef4fd21', 'checks': {'space.hot_advective_loss_w': {'relative_change': 0.0025182016112804445, 'limit': 0.05, 'passed': True}, 'space.cold_advective_gain_w': {'relative_change': 0.008837450478889545, 'limit': 0.05, 'passed': True}, 'space.hot_wall_heat_j': {'relative_change': 0.014713234477590544, 'limit': 0.05, 'passed': True}, 'space.wall_cold_heat_j': {'relative_change': 0.011933349662231196, 'limit': 0.05, 'passed': True}, 'time.hot_advective_loss_w': {'relative_change': 0.00013626079821307973, 'limit': 0.05, 'passed': True}, 'time.cold_advective_gain_w': {'relative_change': 0.0003311494191516668, 'limit': 0.05, 'passed': True}, 'time.hot_wall_heat_j': {'relative_change': 0.0003387942606997681, 'limit': 0.05, 'passed': True}, 'time.wall_cold_heat_j': {'relative_change': 0.0003343312823340252, 'limit': 0.05, 'passed': True}}, 'scope': 'Single-phase constant-property water, prescribed fully developed laminar axial profiles; no entrance momentum development, buoyancy, headers, turbulence, fouling or external losses. Axisymmetric reference is not the original 3D OpenFOAM case or industrial qualification.'}
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939
+```
+
+<a id="campaign-countercurrent-axisymmetric-cht-data"></a>
+
+### campaign_countercurrent_axisymmetric_cht_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_countercurrent_axisymmetric_cht_data', split='locked')
+a = pp.datasets.design('campaign_countercurrent_axisymmetric_cht_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_countercurrent_axisymmetric_cht_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_countercurrent_axisymmetric_cht_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Independent axisymmetric water countercurrent CHT reference original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only. All 16 original numerical geometries and provenance, one complete original native thermal history, complete normalized grouped arrays; remaining original native fields retained privately with omission hashes. No 3D or former alias result.
+
+`campaign_countercurrent_axisymmetric_cht_data` v0.1.0 · licence apache-2.0 · GitHub raw @ c4aa9237a52e37efe55242f6bd01c5ab94832a35 (Hub not published) · 16 file(s), 8.9 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 8 | original grouped train designs |
+| `validation` | 4 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939
+
+## Verification
+
+Original axisymmetric thermal finite-volume numerical evidence; no 3D OpenFOAM field result or independent experimental qualification.
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+Native evidence distribution: compact subset of exact originals; full original remains staged privately.
+109 distributed members / 196 original; 87 original members are not distributed. Exact omission hashes in evidence.json.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939

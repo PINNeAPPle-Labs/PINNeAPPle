@@ -265,3 +265,14 @@ def test_profiled_coupon_recovery_preserves_failed_scope_and_distinct_new_datase
     info = pp.datasets.info(m.data_lineage['dataset'])
     assert info.native_evidence_scope['kind'] == 'compact_original_evidence_direct'
     assert info.splits['train']['n'] + info.splits['validation']['n'] + info.splits['locked']['n'] == 16
+
+
+def test_axisymmetric_countercurrent_reference_is_not_3d_or_legacy_alias():
+    m = pp.zoo.info('campaign_countercurrent_axisymmetric_cht')
+    assert m.data_lineage['measured_source_commit'] == '6d046893517b1c19e333e0100bb415820fec8b74'
+    assert m.data_lineage['final_evidence_commit'] == 'a0725b8a87e0fd9f4d4c34a03d71603b46fec926'
+    assert 'no 3D OpenFOAM result' in m.data_lineage['reference_dimension_scope']
+    assert all(v['passed'] for v in m.data_lineage['mesh_time_sensitivity']['checks'].values())
+    assert m.trust_decision == 'REJECT'
+    assert m.data_lineage['dataset'] != 'campaign_exchanger_cht_expanded_data'
+    assert 'no 3D OpenFOAM field result' in pp.datasets.info(m.data_lineage['dataset']).verification

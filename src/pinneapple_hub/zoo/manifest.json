@@ -10030,6 +10030,72 @@
    "storage": "github-raw",
    "artifact_commit": "cbe5552d8fd68bc2ac62689fe246bd425f1fafde",
    "github_available": true
+  },
+  "campaign_countercurrent_axisymmetric_cht": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "6d046893517b1c19e333e0100bb415820fec8b74",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_countercurrent_axisymmetric_cht_data",
+   "task": "Independent axisymmetric water countercurrent CHT reference",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-countercurrent-axisymmetric-cht",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "f978032ca59debb62d262bf3555f311c0d2e2df2ee04de65ebcd08fb87edf6d6",
+     "size": 137417,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/models/campaign_countercurrent_axisymmetric_cht/weights.pt.part0000",
+       "sha256": "f978032ca59debb62d262bf3555f311c0d2e2df2ee04de65ebcd08fb87edf6d6",
+       "size": 137417
+      }
+     ]
+    },
+    "model_card.json": {
+     "size": 7830,
+     "sha256": "23c426a647c9945ddb8cb4623af4ac0819e82d21a833e7d8ca3b4e022dc45b2a",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/models/campaign_countercurrent_axisymmetric_cht/model_card.json.part0000",
+       "sha256": "23c426a647c9945ddb8cb4623af4ac0819e82d21a833e7d8ca3b4e022dc45b2a",
+       "size": 7830
+      }
+     ],
+     "bundled": "models/campaign_countercurrent_axisymmetric_cht/model_card.json"
+    },
+    "config.json": {
+     "sha256": "b42f203d6be7377218ffc98b871dbf58fcd3c367c3ab37e528ab60f620e6ea1b",
+     "size": 398,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/models/campaign_countercurrent_axisymmetric_cht/config.json.part0000",
+       "sha256": "b42f203d6be7377218ffc98b871dbf58fcd3c367c3ab37e528ab60f620e6ea1b",
+       "size": 398
+      }
+     ],
+     "bundled": "models/campaign_countercurrent_axisymmetric_cht/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "c4aa9237a52e37efe55242f6bd01c5ab94832a35",
+   "github_available": true
   }
  },
  "datasets": {
@@ -42886,6 +42952,345 @@
    "redacted_log_derivatives": 50,
    "storage": "github-raw",
    "artifact_commit": "cbe5552d8fd68bc2ac62689fe246bd425f1fafde",
+   "github_available": true
+  },
+  "campaign_countercurrent_axisymmetric_cht_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "6d046893517b1c19e333e0100bb415820fec8b74",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939",
+   "title": "Independent axisymmetric water countercurrent CHT reference original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only. All 16 original numerical geometries and provenance, one complete original native thermal history, complete normalized grouped arrays; remaining original native fields retained privately with omission hashes. No 3D or former alias result.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939",
+   "verification": "Original axisymmetric thermal finite-volume numerical evidence; no 3D OpenFOAM field result or independent experimental qualification.",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-countercurrent-axisymmetric-cht-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "4888db38b827fdba6f8c16f81a5b9d4f2f246788775cd52dded2c11aea266493",
+     "size": 477255,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/train.npz.part0000",
+       "sha256": "4888db38b827fdba6f8c16f81a5b9d4f2f246788775cd52dded2c11aea266493",
+       "size": 477255
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "516eeb6a298ab7ced704dc533929dd110d0cae9682ea9886383464c40b71b7fa",
+     "size": 253956,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/validation.npz.part0000",
+       "sha256": "516eeb6a298ab7ced704dc533929dd110d0cae9682ea9886383464c40b71b7fa",
+       "size": 253956
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "afd17ada8d7a9aa9e04a64459a162dfbbfc1eaa37f5b74170798ec6886ed1c4d",
+     "size": 239393,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/locked.npz.part0000",
+       "sha256": "afd17ada8d7a9aa9e04a64459a162dfbbfc1eaa37f5b74170798ec6886ed1c4d",
+       "size": 239393
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "b7c863930ded68413ffa4a93ecc5cffd3ae842d3357d826e8c975eff2b12e688",
+     "size": 81408,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-00.zip.part0000",
+       "sha256": "b7c863930ded68413ffa4a93ecc5cffd3ae842d3357d826e8c975eff2b12e688",
+       "size": 81408
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "d5778b8e780715e29baca11cf5c13d2b12548f9c249b220a58a810f99b6d0e2b",
+     "size": 6419550,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0000",
+       "sha256": "93b0ba12201d569d1e45ac896998030f04d6d43b83cf8bd6f0360895fb6430d1",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0001",
+       "sha256": "111563a5d5918ad0533ebb95b4849858cf54e50cc81eeeb539b3bdad1408e810",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0002",
+       "sha256": "389e6b80f6c2eeec2ea077e0e2201964f3fd23db5932159f9e2db14d4be21992",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0003",
+       "sha256": "bbb35ee9f2a1c91e781c11864f58166a24ce00ca8f15dabdc30f1ce03d48b47b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0004",
+       "sha256": "7914a2272096a0a5ceb2531090bec2d7e068bb69228fc4ed4fe24b29d62281e0",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0005",
+       "sha256": "215502fd34512443e091de1107e40e98cdee0566f0c25a77151fd9a2de496857",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0006",
+       "sha256": "03ae677d5de9fd09ca793c82a57809d776310d5aaf99ac038f2dd80f68284799",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0007",
+       "sha256": "b151d72a1ab24394f31750127c125e6faa5b67f606742bfd2d14fe4a3d3720ac",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0008",
+       "sha256": "f0a26010af0450e4bb3d32986b325a81a9ee1eac587d74c8534c7e1aac5dddf0",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0009",
+       "sha256": "1315d339e29f29b55d7add8207d85a9897bf49d6506b94f8ea0b1b9bacc4a2c3",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0010",
+       "sha256": "2e46ce455c34e0d341664a2a64c6667b8c706fba87bc65d2a2cee85407dabb0c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-01.zip.part0011",
+       "sha256": "cdef9db0f5b3b21517c8bfbf96f17b01d789395306a7d108d951fa455be66d90",
+       "size": 369550
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "35b8b227b9e9619a3c2ffbd925d12599ad0ca465effdb957f769611eeb04eb90",
+     "size": 2158,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-02.zip.part0000",
+       "sha256": "35b8b227b9e9619a3c2ffbd925d12599ad0ca465effdb957f769611eeb04eb90",
+       "size": 2158
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "b34e22d3ca049509b92618ca5184153f3ffc3954b484f72595a84623b8bb5b35",
+     "size": 120105,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-03.zip.part0000",
+       "sha256": "b34e22d3ca049509b92618ca5184153f3ffc3954b484f72595a84623b8bb5b35",
+       "size": 120105
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "97f913811ea967d1fbd75702ef4815e7616a2238c5f371ca91a905df0c6066cb",
+     "size": 68031,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-04.zip.part0000",
+       "sha256": "97f913811ea967d1fbd75702ef4815e7616a2238c5f371ca91a905df0c6066cb",
+       "size": 68031
+      }
+     ]
+    },
+    "evidence-05.zip": {
+     "sha256": "355f9d0c669b741e26a98108fc184c07a31556b57c11c7291cb57a8250edf205",
+     "size": 119767,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-05.zip.part0000",
+       "sha256": "355f9d0c669b741e26a98108fc184c07a31556b57c11c7291cb57a8250edf205",
+       "size": 119767
+      }
+     ]
+    },
+    "evidence-06.zip": {
+     "sha256": "f4bc5685c9e12097f46e3adc8ee02b49caf0aa569199d470f6a439321cca93b6",
+     "size": 68537,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-06.zip.part0000",
+       "sha256": "f4bc5685c9e12097f46e3adc8ee02b49caf0aa569199d470f6a439321cca93b6",
+       "size": 68537
+      }
+     ]
+    },
+    "evidence-07.zip": {
+     "sha256": "18e0da1e74f736effeb53d06d71b1093a693ccb6c4ad19098c9480a74c336d19",
+     "size": 119951,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-07.zip.part0000",
+       "sha256": "18e0da1e74f736effeb53d06d71b1093a693ccb6c4ad19098c9480a74c336d19",
+       "size": 119951
+      }
+     ]
+    },
+    "evidence-08.zip": {
+     "sha256": "c02145849a370c24496595118a1e66944de5a70b51ba099d2960851726696ff8",
+     "size": 277236,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-08.zip.part0000",
+       "sha256": "c02145849a370c24496595118a1e66944de5a70b51ba099d2960851726696ff8",
+       "size": 277236
+      }
+     ]
+    },
+    "evidence-09.zip": {
+     "sha256": "382036545c524dc9ac380711be16cd41a462119211cd3bc1df7034b343c0c26f",
+     "size": 275517,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-09.zip.part0000",
+       "sha256": "382036545c524dc9ac380711be16cd41a462119211cd3bc1df7034b343c0c26f",
+       "size": 275517
+      }
+     ]
+    },
+    "evidence-10.zip": {
+     "sha256": "99b4c3a0b741baf5bc53b2836537078e8f56c2b58b0e35710768ec7185db3ad3",
+     "size": 276756,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-10.zip.part0000",
+       "sha256": "99b4c3a0b741baf5bc53b2836537078e8f56c2b58b0e35710768ec7185db3ad3",
+       "size": 276756
+      }
+     ]
+    },
+    "evidence-11.zip": {
+     "sha256": "fd167dde8237b60b9dffe4c268eb0cbde21491a8f3aa08b28aa2b160f5afc631",
+     "size": 89198,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence-11.zip.part0000",
+       "sha256": "fd167dde8237b60b9dffe4c268eb0cbde21491a8f3aa08b28aa2b160f5afc631",
+       "size": 89198
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "af7ede8b77172bc008481248d43dcf8f680ed8801d5bbbad6d6c8a31f6b6903c",
+     "size": 42901,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data/evidence.json.part0000",
+       "sha256": "af7ede8b77172bc008481248d43dcf8f680ed8801d5bbbad6d6c8a31f6b6903c",
+       "size": 42901
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence_direct",
+    "original_member_count": 196,
+    "distributed_member_count": 109,
+    "private_staged_member_count": 87,
+    "private_staged_member_bytes": 191546356,
+    "original_byte_budget": 12000000,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "c4aa9237a52e37efe55242f6bd01c5ab94832a35",
    "github_available": true
   }
  }

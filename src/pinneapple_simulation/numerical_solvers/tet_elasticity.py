@@ -13,18 +13,19 @@ from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from scipy import sparse
+from scipy.sparse import csgraph
+from scipy.sparse import linalg as spla
+
 from pinneapple_simulation.immersed.bcs import (
     Displacement,
     Force,
     Pressure,
     Traction,
+    _arity,
     evaluate,
-    select,
 )
 from pinneapple_simulation.immersed.elasticity import _traction, elasticity_matrix
-from scipy import sparse
-from scipy.sparse import csgraph
-from scipy.sparse import linalg as spla
 
 from .tet_fem import (
     _EDGES,
@@ -47,11 +48,7 @@ class ElasticMaterial:
     nu: float
 
     def __post_init__(self):
-        if (
-            not np.isfinite([self.E, self.nu]).all()
-            or self.E <= 0
-            or not -1 < self.nu < 0.5
-        ):
+        if not np.isfinite([self.E, self.nu]).all() or self.E <= 0 or not -1 < self.nu < 0.5:
             raise ValueError("material requires finite E > 0 Pa and -1 < nu < 0.5")
 
 
@@ -96,9 +93,7 @@ class RegionalElasticityResult:
                 "location": "nodal",
                 "coords": {"coordinates": self.mesh.nodes},
             },
-            schema={
-                "units": {"displacement": "m", "reaction": "N", "applied_load": "N"}
-            },
+            schema={"units": {"displacement": "m", "reaction": "N", "applied_load": "N"}},
             provenance={
                 "source": "native_regional_tet_elasticity",
                 "solver_status": "completed",
@@ -147,23 +142,11 @@ class RegionalElasticityResult:
 def _validated_mesh(mesh):
     nodes = np.asarray(mesh.nodes, dtype=float)
     raw = np.asarray(mesh.tets)
-    if (
-        mesh.order not in (1, 2)
-        or nodes.ndim != 2
-        or nodes.shape[1] != 3
-        or not len(nodes)
-    ):
+    if mesh.order not in (1, 2) or nodes.ndim != 2 or nodes.shape[1] != 3 or not len(nodes):
         raise ValueError("expected nonempty 3D P1 or P2 TetMesh")
     width = 4 if mesh.order == 1 else 10
-    if (
-        raw.ndim != 2
-        or raw.shape[1] != width
-        or not len(raw)
-        or raw.dtype.kind not in "iu"
-    ):
-        raise ValueError(
-            "tet connectivity must contain positional integer P1/P2 node indices"
-        )
+    if raw.ndim != 2 or raw.shape[1] != width or not len(raw) or raw.dtype.kind not in "iu":
+        raise ValueError("tet connectivity must contain positional integer P1/P2 node indices")
     if not np.isfinite(nodes).all() or raw.min() < 0 or raw.max() >= len(nodes):
         raise ValueError("mesh has nonfinite coordinates or out-of-range connectivity")
     cells = raw.astype(np.int64, copy=True)
@@ -174,10 +157,23 @@ def _validated_mesh(mesh):
     corners = cells[:, :4]
     if len(np.unique(np.sort(corners, axis=1), axis=0)) != len(cells):
         raise ValueError("duplicate tetrahedra")
-    keys = np.sort(corners[:, _FACES].reshape(-1, 3), axis=1)
-    _, counts = np.unique(keys, axis=0, return_counts=True)
+    faces = corners[:, _FACES].reshape(-1, 3)
+    keys = np.sort(faces, axis=1)
+    _, face_ids, counts = np.unique(keys, axis=0, return_inverse=True, return_counts=True)
     if counts.max() > 2:
         raise ValueError("nonmanifold tetrahedral face")
+    # Positive oriented tets sharing a face have opposite local winding.
+    parity = (
+        (faces[:, 0] > faces[:, 1]).astype(int)
+        + (faces[:, 0] > faces[:, 2]).astype(int)
+        + (faces[:, 1] > faces[:, 2]).astype(int)
+    ) % 2
+    owners = np.argsort(face_ids).ravel()
+    offsets = np.cumsum(np.r_[0, counts[:-1]])
+    pairs = offsets[counts == 2]
+    first, second = owners[pairs], owners[pairs + 1]
+    if np.any(parity[first] == parity[second]):
+        raise ValueError("shared tetrahedral face has inconsistent orientation")
     if mesh.order == 2:
         edge_to_mid, mid_to_edge = {}, {}
         corner_ids = set(corners.ravel())
@@ -191,16 +187,19 @@ def _validated_mesh(mesh):
                     or mid_to_edge.setdefault(mid, edge) != edge
                 ):
                     raise ValueError("nonconforming P2 edge-node connectivity")
-    # Components use all positional nodes; reject a singular disconnected part later.
-    a = np.repeat(cells[:, 0], width - 1)
-    b = cells[:, 1:].ravel()
-    graph = sparse.coo_matrix((np.ones(len(a)), (a, b)), shape=(len(nodes), len(nodes)))
-    ncomp, labels = csgraph.connected_components(graph, directed=False)
-    return (
-        TetMesh(nodes.copy(), cells, mesh.order, mesh.meshing_s, dict(mesh.info)),
-        ncomp,
-        labels,
+    # A continuum component is connected by faces. A merely edge/point
+    # touching assembly would have unconstrained mechanisms or require a
+    # contact law; reject that ambiguous mesh rather than merge its DOFs.
+    graph = sparse.coo_matrix(
+        (np.ones(len(first)), (first // 4, second // 4)), shape=(len(cells), len(cells))
     )
+    ncomp, cell_labels = csgraph.connected_components(graph, directed=False)
+    labels = np.full(len(nodes), -1, dtype=int)
+    for cell, label in zip(cells, cell_labels, strict=True):
+        if np.any((labels[cell] != -1) & (labels[cell] != label)):
+            raise ValueError("tetrahedral components touch only at nodes or edges")
+        labels[cell] = label
+    return TetMesh(nodes.copy(), cells, mesh.order, mesh.meshing_s, dict(mesh.info)), ncomp, labels
 
 
 def _material_table(region_ids, materials, m):
@@ -210,14 +209,10 @@ def _material_table(region_ids, materials, m):
     if not isinstance(materials, Mapping):
         raise TypeError("materials must map explicit region labels to ElasticMaterial")
     for label in np.unique(raw):
-        if int(label) not in materials or not isinstance(
-            materials[int(label)], ElasticMaterial
-        ):
+        if int(label) not in materials or not isinstance(materials[int(label)], ElasticMaterial):
             raise ValueError(f"missing ElasticMaterial for region {label}")
     keys, inverse = np.unique(raw, return_inverse=True)
-    D = np.stack(
-        [elasticity_matrix(materials[int(k)].E, materials[int(k)].nu, 3) for k in keys]
-    )
+    D = np.stack([elasticity_matrix(materials[int(k)].E, materials[int(k)].nu, 3) for k in keys])
     return raw.copy(), D, inverse
 
 
@@ -228,9 +223,7 @@ def _quadrature(mesh, sl, lam, ref_w, shape_table, deriv):
     den = np.prod(np.linalg.norm(J, axis=2), axis=-1)
     scaled = np.divide(det, den, out=np.full_like(det, -np.inf), where=den > 0)
     if not np.isfinite(scaled).all() or np.any(det <= 0) or np.any(scaled < 1e-12):
-        raise ValueError(
-            "nonpositive, reversed or degenerate sampled tetrahedral Jacobian"
-        )
+        raise ValueError("nonpositive, reversed or degenerate sampled tetrahedral Jacobian")
     G = np.einsum("qbj,mqji->mqbi", deriv, np.linalg.inv(J))
     points = np.einsum("qb,mbi->mqi", shape_table, X)
     return (
@@ -293,16 +286,33 @@ def _boundary(mesh, bcs, nodal_constraints, nodal_loads):
     for dof, value in (nodal_constraints or {}).items():
         prescribe(dof, value)
     F = _faces(mesh, nq=3 if mesh.order == 1 else 4)
-    if not np.isfinite(F.w).all() or np.any(F.w <= 0) or not np.isfinite(F.n).all():
+    if (
+        not np.isfinite(F.w).all()
+        or np.any(F.w <= 0)
+        or not np.isfinite(F.n).all()
+        or not np.allclose(np.linalg.norm(F.n, axis=-1), 1.0, rtol=1e-10, atol=1e-10)
+    ):
         raise ValueError("nonpositive or nonfinite sampled boundary face geometry")
     centers = F.X.mean(axis=1)
     normals = F.n.mean(axis=1)
-    normals /= np.linalg.norm(normals, axis=1)[:, None]
+    norm = np.linalg.norm(normals, axis=1)
+    if np.any(norm == 0) or not np.isfinite(norm).all():
+        raise ValueError("invalid sampled outward boundary normals")
+    normals /= norm[:, None]
     counts = []
     for bc in bcs:
         if not isinstance(bc, (Displacement, Traction, Pressure, Force)):
             raise TypeError("unsupported elasticity boundary condition")
-        chosen = np.flatnonzero(select(bc.where, centers, normals))
+        mask = (
+            np.ones(len(centers), dtype=bool)
+            if bc.where is None
+            else np.asarray(
+                bc.where(centers, normals) if _arity(bc.where) >= 2 else bc.where(centers)
+            )
+        )
+        if mask.dtype.kind != "b":
+            raise ValueError("boundary selector must return a Boolean mask")
+        chosen = np.flatnonzero(np.broadcast_to(mask, (len(centers),)))
         if not len(chosen):
             raise ValueError(f"{type(bc).__name__} selector matched no boundary face")
         fn = F.nodes[chosen]
@@ -312,9 +322,7 @@ def _boundary(mesh, bcs, nodal_constraints, nodal_loads):
             if (
                 not comps
                 or len(set(comps)) != len(comps)
-                or not all(
-                    isinstance(k, (int, np.integer)) and 0 <= k < 3 for k in comps
-                )
+                or not all(isinstance(k, (int, np.integer)) and 0 <= k < 3 for k in comps)
             ):
                 raise ValueError("invalid displacement components")
             ids = np.unique(fn)
@@ -333,6 +341,10 @@ def _boundary(mesh, bcs, nodal_constraints, nodal_loads):
             X = F.X[chosen].reshape(-1, 3)
             normals_q = F.n[chosen].reshape(-1, 3)
             w = F.w[chosen]
+            if isinstance(bc, Force) and (
+                np.shape(bc.total) != (3,) or not np.isfinite(bc.total).all()
+            ):
+                raise ValueError("total face force must be a finite 3-vector")
             tr = _traction(bc, X, normals_q, w.ravel(), 3).reshape(w.shape + (3,))
             if not np.isfinite(tr).all():
                 raise ValueError("nonfinite surface traction")
@@ -352,10 +364,7 @@ def _check_rigid_modes(mesh, ncomp, labels, fixed):
             modes[:, :, 3 + k] = np.cross(e, x)
         dofs = (ids[:, None] * 3 + np.arange(3)).ravel()
         constrained = np.array([int(d) in fixed for d in dofs])
-        if (
-            constrained.sum() < 6
-            or np.linalg.matrix_rank(modes.reshape(-1, 6)[constrained]) < 6
-        ):
+        if constrained.sum() < 6 or np.linalg.matrix_rank(modes.reshape(-1, 6)[constrained]) < 6:
             raise ValueError(f"unconstrained rigid body modes in mesh component {c}")
 
 
@@ -381,11 +390,7 @@ def solve_elasticity_regions(
     components can overlap if values agree, and explicit surface loads add.
     No automatic solver fallback. The checked Jacobian positivity is sampled.
     """
-    if (
-        solver not in ("direct", "cg")
-        or not isinstance(chunk_size, int)
-        or chunk_size < 1
-    ):
+    if solver not in ("direct", "cg") or not isinstance(chunk_size, int) or chunk_size < 1:
         raise ValueError("solver must be direct or cg and chunk_size positive")
     if (
         not np.isfinite(tolerance)
@@ -399,9 +404,7 @@ def solve_elasticity_regions(
     regions, D, inverse = _material_table(region_ids, materials, m)
     q = (2 if mesh.order == 1 else 3) if quadrature_order is None else quadrature_order
     if not isinstance(q, int) or q < (2 if mesh.order == 1 else 3) or q > 6:
-        raise ValueError(
-            "quadrature order too low for element type or above supported bound"
-        )
+        raise ValueError("quadrature order too low for element type or above supported bound")
     lam, w = _rule(3, q)
     N, deriv = shape(mesh.order, lam), dshape(mesh.order, lam)
     conn = (mesh.tets[:, :, None] * 3 + np.arange(3)).reshape(m, -1)
@@ -467,9 +470,7 @@ def solve_elasticity_regions(
     r = A @ U - f
     reaction = np.zeros_like(r)
     reaction[idx] = r[idx]
-    force_scale = max(
-        float(np.linalg.norm(f) + np.linalg.norm(reaction)), np.finfo(float).tiny
-    )
+    force_scale = max(float(np.linalg.norm(f) + np.linalg.norm(reaction)), np.finfo(float).tiny)
     free_relative = float(np.linalg.norm(r[free]) / force_scale)
     if not np.isfinite(free_relative) or free_relative > max(10 * tolerance, 1e-10):
         raise RuntimeError("elastic sparse solve residual exceeds tolerance")
@@ -499,12 +500,8 @@ def solve_elasticity_regions(
         np.finfo(float).tiny,
     )
     center = mesh.nodes.mean(axis=0)
-    size = max(
-        float(np.linalg.norm(mesh.nodes - center, axis=1).max()), np.finfo(float).tiny
-    )
-    energy_scale = max(
-        abs(energy), abs(external_work), abs(elastic_work), np.finfo(float).tiny
-    )
+    size = max(float(np.linalg.norm(mesh.nodes - center, axis=1).max()), np.finfo(float).tiny)
+    energy_scale = max(abs(energy), abs(external_work), abs(elastic_work), np.finfo(float).tiny)
     diagnostics = {
         "solver": solver,
         "iterations": iterations,
@@ -520,12 +517,9 @@ def solve_elasticity_regions(
         "free_residual_relative": free_relative,
         "applied_force_N": f.reshape(n, 3).sum(axis=0).tolist(),
         "reaction_force_N": reaction.reshape(n, 3).sum(axis=0).tolist(),
-        "force_balance_relative": float(
-            np.linalg.norm(forces.sum(axis=0)) / total_scale
-        ),
+        "force_balance_relative": float(np.linalg.norm(forces.sum(axis=0)) / total_scale),
         "moment_balance_relative": float(
-            np.linalg.norm(np.cross(mesh.nodes - center, forces).sum(axis=0))
-            / (total_scale * size)
+            np.linalg.norm(np.cross(mesh.nodes - center, forces).sum(axis=0)) / (total_scale * size)
         ),
         "strain_energy_J": energy,
         "elastic_work_J": elastic_work,

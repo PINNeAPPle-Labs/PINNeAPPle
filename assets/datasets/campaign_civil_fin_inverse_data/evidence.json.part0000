@@ -1,0 +1,64 @@
+{
+ "schema": "pinneapple.civil_fin_inverse_research/1",
+ "members": [
+  {
+   "name": "report.json",
+   "sha256": "8e5b857ad36fb1a0547eec8f00f0a5d0b86026de993f4fee4547611ccfd7aa1c",
+   "size": 13645
+  },
+  {
+   "name": "inference.png",
+   "sha256": "8da250303dd15b77da877cb3eb777ad32e3e3adecc26ae7258170e50fc9236a9",
+   "size": 94304
+  },
+  {
+   "name": "inference.npz",
+   "sha256": "5939f2bf3a65e7540eeb8de5ae6131e7d05ac682493a3bd46f733619530133be",
+   "size": 11839
+  },
+  {
+   "name": "data.npz",
+   "sha256": "e572dba0e1f80627122b3312bf21c4b9a7fec5ae6911eecbd76d25fd840ef9a0",
+   "size": 72224
+  },
+  {
+   "name": "tests.log.public.txt",
+   "sha256": "27daf80ce2f8a38da04c05ff4ba18a5c2aca288e32fe213593404ec88d90b9f1",
+   "size": 596,
+   "original_name": "tests.log",
+   "original_sha256": "48cc1384f5366c4d465fe88ce96a27d4b1bf1e6aca349c5c77b36f5fffd2e087",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "run.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961",
+ "source_commit": "2369bbf005d212d6962c1205ac07fbf9781938e2",
+ "final_evidence_commit": "faf7056374220865b3383cf19fd8b8730ec0a47e",
+ "original_data_sha256": "e572dba0e1f80627122b3312bf21c4b9a7fec5ae6911eecbd76d25fd840ef9a0",
+ "original_inference_sha256": "5939f2bf3a65e7540eeb8de5ae6131e7d05ac682493a3bd46f733619530133be",
+ "source_archive_sha256": "bad9fe1bd18b2bae556c342a342b20317476da1d943f6199255079a56a724e02",
+ "original_report_verdict": "REVIEW",
+ "geometry": "original 1D axial node coordinates and connectivity, circular analytical section; no 3D CAD",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [
+  {
+   "name": "tests.log",
+   "sha256": "48cc1384f5366c4d465fe88ce96a27d4b1bf1e6aca349c5c77b36f5fffd2e087",
+   "reason": "original remains private"
+  }
+ ],
+ "redaction_transformations": [
+  {
+   "original_name": "tests.log",
+   "original_sha256": "48cc1384f5366c4d465fe88ce96a27d4b1bf1e6aca349c5c77b36f5fffd2e087",
+   "derived_name": "tests.log.public.txt",
+   "derived_sha256": "27daf80ce2f8a38da04c05ff4ba18a5c2aca288e32fe213593404ec88d90b9f1",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

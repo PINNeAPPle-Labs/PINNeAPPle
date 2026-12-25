@@ -1,0 +1,46 @@
+{
+ "schema": "pinneapple.cooling_inverse_research/1",
+ "members": [
+  {
+   "name": "cooling.png",
+   "sha256": "8deb59f733685b4c682770082f7a9479eaa359bed785006d66026d5d424d1956",
+   "size": 130726
+  },
+  {
+   "name": "report.json",
+   "sha256": "a1f79203253565ca92fde59703df32067bb2f6a007555b8c52d4f60e84cd4b5f",
+   "size": 7866
+  },
+  {
+   "name": "sha256.json",
+   "sha256": "a9616abf3e65dff3ef88495d130c278202148337f866344fdbf9d70fa7ec39ea",
+   "size": 431
+  },
+  {
+   "name": "source.npz",
+   "sha256": "2e3e0867420ea1625464711ddcf0c9d0cb2d3484f90dc42824992f9af8c3d5fd",
+   "size": 13651
+  },
+  {
+   "name": "source.sha256",
+   "sha256": "d745d4ded4e8b972f7b9c9bf62ff0197453dd40b05d51c6e1dd2505b36f1386f",
+   "size": 64
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960",
+ "source_commit": "c8aba6d5f131bc10258189077bf987bed717cbd7",
+ "final_evidence_commit": "f4dedeff16345e2f1626c36c988fafcae71fe098",
+ "original_data_sha256": "2e3e0867420ea1625464711ddcf0c9d0cb2d3484f90dc42824992f9af8c3d5fd",
+ "original_inference_sha256": "49bc212c63d619acc475f55f9722c854200f2c00170733cd6cdf17f9a1cb35e0",
+ "source_archives_sha256": [
+  "f22f005d8bcc25aa92b61f8028657a51f214a659e217f783d12685c085d003c6",
+  "87083d64a8aeb64704c6aab2246f128343814781dc956d6bb9e033b949a92fb7"
+ ],
+ "original_report_verdict": "REJECT",
+ "publication_blockers": [],
+ "geometry": null,
+ "trained_neural_model": false,
+ "inference_direct_file": "posterior.npz",
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -1,0 +1,434 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_cooling_ratio_inference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960",
+   "source_commit": "c8aba6d5f131bc10258189077bf987bed717cbd7",
+   "title": "Low-temperature civil lumped cooling ratio identifiability, posterior archive",
+   "description": "20 original synthetic bench cases with actual 401-point normalized posterior and 2048 draws; not a pretrained neural model.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960",
+   "verification": "Original REJECT: individually unknown h/C structurally nonidentifiable; archived posterior and held-out rate/forecast summaries reproduced, no physical measurements.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil",
+    "thermal",
+    "inverse",
+    "inference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-cooling-ratio-inference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original disjoint synthetic civilian bench case groups"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original disjoint synthetic civilian bench case groups"
+    },
+    "locked": {
+     "n": 4,
+     "description": "Original disjoint synthetic civilian bench case groups"
+    }
+   },
+   "split_rule": "Original independent synthetic configuration groups 12/4/4; eight future observations withheld from calibration.",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "heat_transfer_h": {
+     "unit": "W/(m^2*K)",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "heat_capacity_C": {
+     "unit": "J/K",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "initial_temperature": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "ambient_temperature": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "time": {
+     "unit": "s",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "latent_temperature": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "observed_temperature": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "posterior_future_mean": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "posterior_future_width": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "least_squares_baseline": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    },
+    "posterior_median_rate": {
+     "unit": "1/s",
+     "dtype": "float64",
+     "description": "Original synthetic source observation or archived posterior summary"
+    }
+   },
+   "publication_blockers": [],
+   "inference_artifact": "posterior.npz",
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "f801cd8d2c9de7be88198f2ec7cfa3e58ace5f6226730b1c5cc1c2db92493a85",
+     "size": 138454,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/evidence.zip.part0000",
+       "sha256": "f801cd8d2c9de7be88198f2ec7cfa3e58ace5f6226730b1c5cc1c2db92493a85",
+       "size": 138454
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "8306ba36f39e41d0e843a925d639a871faac2f021f4a44a7260c3fcdee1e5418",
+     "size": 1512,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/evidence.json.part0000",
+       "sha256": "8306ba36f39e41d0e843a925d639a871faac2f021f4a44a7260c3fcdee1e5418",
+       "size": 1512
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "a323aef91561275e31370e98c5281a4f45d970edb30904bbc2f3f7f549194cd2",
+     "size": 25259,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/data.npz.part0000",
+       "sha256": "a323aef91561275e31370e98c5281a4f45d970edb30904bbc2f3f7f549194cd2",
+       "size": 25259
+      }
+     ]
+    },
+    "posterior.npz": {
+     "sha256": "49bc212c63d619acc475f55f9722c854200f2c00170733cd6cdf17f9a1cb35e0",
+     "size": 3790872,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/posterior.npz.part0000",
+       "sha256": "bdea0eec6141d110f2fa5308e85d66ab8e5b6d3e9e69af0278deda98c3f5b72f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/posterior.npz.part0001",
+       "sha256": "a7a25315d5b874c6c1396f90fca807fb45b37b71b31bbc12a1ddc2ed3d2abdfb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/posterior.npz.part0002",
+       "sha256": "c6a2b1039faec924c624f21de70f98d2ba669be8152b2865205d4f6f250938d1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/posterior.npz.part0003",
+       "sha256": "357e3ac400eaa8b057927b663530f2e246d97f75301f1c6ddf53ea7bfed03cae",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/posterior.npz.part0004",
+       "sha256": "de631856cbefb8c39d38b68ad92f3e74be81b01bf2de390d5c5abe7e8188e3e0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/posterior.npz.part0005",
+       "sha256": "043ebc80ecff056d6fe37706df27d0e0c57b9de05894e663554bec0fb29449e0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_cooling_ratio_inference_data/posterior.npz.part0006",
+       "sha256": "223ccd3272bc331b74167e38fe1a799752540c37408c5f4f2da1a2d359e5f3ea",
+       "size": 490872
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_fin_inverse_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961",
+   "source_commit": "2369bbf005d212d6962c1205ac07fbf9781938e2",
+   "title": "Civil low-temperature 1D fin inverse observability, native mesh and posterior archive",
+   "description": "20 actual original nodal FV cylinder configurations, 257 nodes/256 cells each, three posterior modes and native fields; not neural training or 3D CAD.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961",
+   "verification": "Original REVIEW; all native FV fields and 60 original posterior fits replayed, no physical experiment qualification; temperature-only ratio ambiguity.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "thermal",
+    "civil",
+    "inverse",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-fin-inverse-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original separate synthetic civil fin geometries"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original separate synthetic civil fin geometries"
+    },
+    "locked": {
+     "n": 4,
+     "description": "Original separate synthetic civil fin geometries"
+    }
+   },
+   "split_rule": "Original separate 12/4/4 synthetic fin geometry configurations.",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "log_h": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "log_k": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "diameter_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "length_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "base_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "ambient_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "nodes_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "connectivity": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "temperature_field_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "calibration_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "holdout_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "flux_observed_W": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "flux_holdout_W": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "flux_true_W": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "energy_residual": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "h_known_k_log_parameters": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "h_known_k_cov": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "h_known_k_pred": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "h_known_k_sd": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "h_known_k_dev_multiplier": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_temp_log_parameters": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_temp_cov": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_temp_pred": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_temp_sd": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_temp_dev_multiplier": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_flux_log_parameters": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_flux_cov": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_flux_pred": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_flux_sd": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    },
+    "hk_flux_dev_multiplier": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native geometry/field/observation or posterior summary"
+    }
+   },
+   "publication_blockers": [],
+   "inference_artifact": "inference.npz",
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "b4a1eabff93197c7437ac1ab5362192040e21fc2f03681000034f10b3091a3ab",
+     "size": 170907,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_fin_inverse_data/evidence.zip.part0000",
+       "sha256": "b4a1eabff93197c7437ac1ab5362192040e21fc2f03681000034f10b3091a3ab",
+       "size": 170907
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "8709c1ecfee0beb8dc46caa1b7708294a580c95825bbf0584e841d7abb4a1c52",
+     "size": 2311,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_fin_inverse_data/evidence.json.part0000",
+       "sha256": "8709c1ecfee0beb8dc46caa1b7708294a580c95825bbf0584e841d7abb4a1c52",
+       "size": 2311
+      }
+     ]
+    },
+    "inference.npz": {
+     "sha256": "5939f2bf3a65e7540eeb8de5ae6131e7d05ac682493a3bd46f733619530133be",
+     "size": 11839,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_fin_inverse_data/inference.npz.part0000",
+       "sha256": "5939f2bf3a65e7540eeb8de5ae6131e7d05ac682493a3bd46f733619530133be",
+       "size": 11839
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "915373d4f0762b687ee5ae75fa9d38a0be924999edbcad3727c6b5d655648d44",
+     "size": 99688,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_fin_inverse_data/data.npz.part0000",
+       "sha256": "915373d4f0762b687ee5ae75fa9d38a0be924999edbcad3727c6b5d655648d44",
+       "size": 99688
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1
+  }
+ }
+}

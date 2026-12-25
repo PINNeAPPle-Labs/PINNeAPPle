@@ -195,12 +195,21 @@ BUILTIN_PHYSICS = {"darcy": DARCY}
 # ---------------------------------------------------------------------------------------------- diversity
 def _flat(x: np.ndarray) -> np.ndarray:
     x = np.asarray(x, float)
-    return x.reshape(len(x), -1)
+    return x.reshape(len(x), int(np.prod(x.shape[1:])))  # -1 cannot be resolved for an empty array
+
+
+def _far_scale(top: float) -> int:
+    """Power-of-two exponent that brings ``top`` near 1 when it is far from unit scale, where squares overflow or
+    underflow; 0 otherwise, so results in the usual range are unchanged."""
+    return int(np.frexp(top)[1]) if top > 1e100 or 0 < top < 1e-100 else 0
 
 
 def _standardise(*xs: np.ndarray) -> list[np.ndarray]:
     ref = xs[0]
-    mu, sd = ref.mean(0), ref.std(0)
+    ok = np.isfinite(ref).all(1)                         # one NaN row would make a whole column NaN in every split
+    if not ok.any():                                     # no reference row: the other splits keep their values
+        return list(xs)
+    mu, sd = ref[ok].mean(0), ref[ok].std(0)
     sd = np.where(sd > 0, sd, 1.0)
     return [(x - mu) / sd for x in xs]
 
@@ -212,6 +221,7 @@ def effective_sample_count(x: np.ndarray) -> float:
     X = _flat(x)
     if not np.isfinite(X).all():                         # the eigensolver may raise on non-finite input
         return float("nan")
+    X = np.ldexp(X, -_far_scale(float(np.abs(X).max()) if X.size else 0.0))   # the ratio does not depend on scale
     X = X - X.mean(0)
     if len(X) > X.shape[1]:
         lam = np.linalg.eigvalsh(X.T @ X)
@@ -243,30 +253,56 @@ def _nn(a: np.ndarray, b: np.ndarray | None = None, chunk: int = 512) -> tuple[n
     return d_out, i_out
 
 
+def _finite_rows(X: np.ndarray) -> tuple[np.ndarray, dict[str, Any]]:
+    """Indices of the rows of ``X`` with every value finite, and the count and first 20 indices of the others."""
+    ok = np.isfinite(X).all(1) if X.size else np.ones(len(X), bool)
+    return np.nonzero(ok)[0], {"n_valid": int(ok.sum()), "excluded": np.nonzero(~ok)[0][:20].tolist()}
+
+
 def near_duplicates(x: np.ndarray, near: float = 1e-3) -> dict[str, Any]:
-    """Exact and near duplicates inside one set (rows), relative to the median nearest-neighbour distance."""
+    """Exact and near duplicates inside one set (rows), relative to the median nearest-neighbour distance. Rows
+    holding NaN or inf have no distance: they are left out (``n_valid``, ``excluded``: the first 20); indices are
+    rows of ``x``."""
     X = _flat(x)
+    rows, valid = _finite_rows(X)
+    n = len(X)
+    X = X[rows] if len(rows) < n else X                  # no copy when every row is finite
     if len(X) < 2:
-        return {"n": len(X), "exact": 0, "near": 0, "pairs": [], "median_nn": float("nan")}
+        return {"n": n, **valid, "exact": 0, "near": 0, "pairs": [], "median_nn": float("nan")}
     d, j = _nn(X)
     med = float(np.median(d))
     exact = d <= 1e-12 * max(float(np.abs(X).max()), 1.0)
     close = d <= near * med if med > 0 else exact
-    pairs = [(int(i), int(j[i]), float(d[i])) for i in np.nonzero(close)[0] if i < j[i] or not close[j[i]]]
-    return {"n": len(X), "exact": int(exact.sum()), "near": int(close.sum()), "pairs": pairs[:20], "median_nn": med}
+    pairs = [(int(rows[i]), int(rows[j[i]]), float(d[i])) for i in np.nonzero(close)[0]
+             if i < j[i] or not close[j[i]]]
+    return {"n": n, **valid, "exact": int(exact.sum()), "near": int(close.sum()), "pairs": pairs[:20],
+            "median_nn": med}
 
 
 def leakage(train: np.ndarray, test: np.ndarray, near: float = 1e-3) -> dict[str, Any]:
     """Nearest training sample of each test sample; a test sample closer than ``near`` x the median training
-    nearest-neighbour distance is a (near) copy."""
+    nearest-neighbour distance is a (near) copy. Rows holding NaN or inf are left out of both sets
+    (``n_valid_train`` / ``excluded_train``, ``n_valid_test`` / ``excluded_test``: the first 20); indices are rows of
+    the inputs."""
     tr, te = _flat(train), _flat(test)
+    rows_tr, v_tr = _finite_rows(tr)
+    rows_te, v_te = _finite_rows(te)
+    valid = {"n_valid_train": v_tr["n_valid"], "excluded_train": v_tr["excluded"],
+             "n_valid_test": v_te["n_valid"], "excluded_test": v_te["excluded"]}
+    n_test = len(te)
+    tr = tr[rows_tr] if len(rows_tr) < len(tr) else tr  # no copy when every row is finite
+    te = te[rows_te] if len(rows_te) < n_test else te
+    if not len(tr):                                      # no training row to measure against
+        return {"n_test": n_test, **valid, "n_flagged": 0, "fraction": 0.0, "pairs": [],
+                "median_train_nn": float("nan"), "min_ratio": float("nan")}
     d_tr, _ = _nn(tr)
     med = float(np.median(d_tr))
     d, j = _nn(te, tr)
     ratio = d / med if med > 0 else np.where(d > 0, np.inf, 0.0)
     flagged = np.nonzero(ratio <= near)[0]
-    return {"n_test": len(te), "n_flagged": int(len(flagged)), "fraction": float(len(flagged) / max(len(te), 1)),
-            "pairs": [(int(i), int(j[i]), float(ratio[i])) for i in flagged[:20]],
+    return {"n_test": n_test, **valid, "n_flagged": int(len(flagged)),
+            "fraction": float(len(flagged) / max(len(te), 1)),
+            "pairs": [(int(rows_te[i]), int(rows_tr[j[i]]), float(ratio[i])) for i in flagged[:20]],
             "median_train_nn": med, "min_ratio": float(ratio.min()) if len(ratio) else float("nan")}
 
 
@@ -423,16 +459,35 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
         X = dict(zip(keys, _standardise(*[X[k] for k in keys]), strict=True))
     if train in X:
         dup = {s: near_duplicates(x, tol["near"]) for s, x in X.items() if s in duplicate_splits}
-        frac = max(v["near"] / max(v["n"], 1) for v in dup.values())
-        st = FAIL if frac > tol["duplicates"] else PASS
-        checks.append(AuditCheck("diversity.duplicates", st,
-                                 "; ".join(f"{s}: {v['exact']} exact, {v['near']} near copies of {v['n']}"
-                                           for s, v in dup.items()), value=frac, threshold=tol["duplicates"],
-                                 evidence={s: {k: v[k] for k in ("exact", "near", "pairs", "median_nn")}
-                                           for s, v in dup.items()}))
-        eff = effective_sample_count(X[train])
-        ev: dict[str, Any] = {"effective": eff, "n": len(X[train])}
-        if not np.isfinite(eff):                             # NaN would compare as "not below" and pass
+        # a copy needs a pair: a split with fewer than two rows without NaN or inf has nothing to compare, which is
+        # not the same as zero copies found
+        compared = {s: v for s, v in dup.items() if v["n_valid"] >= 2}
+
+        def copies(s: str, v: dict[str, Any]) -> str:
+            if s not in compared:
+                return f"{s}: not compared ({v['n_valid']} of {v['n']} rows without NaN or inf; a pair needs two)"
+            left = v["n"] - v["n_valid"]
+            return (f"{s}: {v['exact']} exact, {v['near']} near copies of {v['n_valid']}"
+                    + (f" ({left} left out for NaN or inf)" if left else ""))
+
+        summ = "; ".join(copies(s, v) for s, v in dup.items())
+        ev_dup = {s: {k: v[k] for k in ("exact", "near", "pairs", "median_nn", "n_valid", "excluded")}
+                  for s, v in dup.items()}
+        if not compared:
+            checks.append(AuditCheck("diversity.duplicates", NA, "no split has a pair of rows to compare"
+                                     + (f": {summ}" if summ else ""), evidence=ev_dup))
+        else:
+            frac = max(v["near"] / max(v["n_valid"], 1) for v in compared.values())
+            checks.append(AuditCheck("diversity.duplicates", FAIL if frac > tol["duplicates"] else PASS, summ,
+                                     value=frac, threshold=tol["duplicates"], evidence=ev_dup))
+        n_train = len(X[train])
+        eff = effective_sample_count(X[train]) if n_train >= 2 else float("nan")
+        ev: dict[str, Any] = {"effective": eff, "n": n_train}
+        if n_train < 2:                                      # no spread to measure, with or without a generator
+            checks.append(AuditCheck("diversity.effective", NA, f"the {train} split has {n_train} sample"
+                                     f"{'' if n_train == 1 else 's'}: an effective sample count needs at least two",
+                                     value=eff, evidence=ev))
+        elif not np.isfinite(eff):                           # NaN would compare as "not below" and pass
             checks.append(AuditCheck("diversity.effective", NA, "effective sample count is not finite: the inputs "
                                      "hold NaN or infinite values (see the finite check)", value=eff, evidence=ev))
         elif generator is not None:
@@ -443,8 +498,12 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                 checks.append(AuditCheck("diversity.effective", NA, "the generator's effective sample count is "
                                          "not finite: its samples hold NaN or infinite values", value=eff_g,
                                          evidence=ev))
+            elif len(g) < 2 or not np.ptp(_flat(g), axis=0).any() or eff_g == 0:   # no baseline to compare with
+                # spread tested exactly: the count of identical rows is 0 or, after round-off in the mean, 1
+                checks.append(AuditCheck("diversity.effective", NA, f"the generator's samples do not vary ({len(g)} "
+                                         "drawn), so the ratio to it is undefined", value=eff_g, evidence=ev))
             else:
-                ratio = eff / max(eff_g, 1e-300)
+                ratio = eff / eff_g
                 ev["ratio"] = ratio
                 st = FAIL if ratio < tol["diversity"] else PASS
                 summ = f"effective sample count {eff:.3g} (generator: {eff_g:.3g}, ratio {ratio:.2f})"
@@ -453,15 +512,23 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
                 xin = np.asarray(splits[train][inputs[0] if inputs else phys.columns[0]], float) if (inputs or phys) \
                     else None
                 if xin is not None and xin.ndim >= 2 and g.shape[1:] == xin.shape[1:]:
-                    Ed, Eg = _radial_spectrum(xin), _radial_spectrum(g)
+                    # one power-of-two scale for both: the ratio is unchanged and the squares stay in range
+                    e = _far_scale(max(float(np.abs(xin).max()), float(np.abs(g).max())))
+                    Ed, Eg = _radial_spectrum(np.ldexp(xin, -e)), _radial_spectrum(np.ldexp(g, -e))
                     k = np.arange(1, min(len(Ed), len(Eg)))
-                    k = k[Eg[k] > 1e-12 * Eg[1:].max()]
-                    r = Ed[k] / Eg[k]
-                    worst = float(np.max(np.maximum(r, 1 / np.maximum(r, 1e-300))))
-                    checks.append(AuditCheck("diversity.spectrum", FAIL if worst > tol["spectrum"] else PASS,
-                                             f"input spectrum within a factor {worst:.3g} of the generator's "
-                                             f"(shells 1-{int(k.max())})", value=worst, threshold=tol["spectrum"],
-                                             evidence={"ratio_per_shell": r.tolist()}))
+                    top = float(Eg[1:].max()) if len(Eg) > 1 else 0.0
+                    # shells beyond the mean at round-off of the mean shell (an FFT of constant fields) are empty
+                    k = k[Eg[k] > 1e-12 * top] if top > 1e-12 * float(Eg.max()) else k[:0]
+                    if not len(k):                           # nothing beyond the mean shell to compare with
+                        checks.append(AuditCheck("diversity.spectrum", NA, "the generator's spectrum is zero beyond "
+                                                 "the mean (shell 0), so there is no shell to compare"))
+                    else:
+                        r = Ed[k] / Eg[k]
+                        worst = float(np.max(np.maximum(r, 1 / np.maximum(r, 1e-300))))
+                        checks.append(AuditCheck("diversity.spectrum", FAIL if worst > tol["spectrum"] else PASS,
+                                                 f"input spectrum within a factor {worst:.3g} of the generator's "
+                                                 f"(shells 1-{int(k.max())})", value=worst,
+                                                 threshold=tol["spectrum"], evidence={"ratio_per_shell": r.tolist()}))
         else:
             # the count cannot exceed the rank: n - 1, nor the number of input directions that vary at all
             achievable = min(len(X[train]) - 1, np.count_nonzero(np.ptp(X[train], axis=0)))
@@ -492,10 +559,18 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
         checks.append(AuditCheck("diversity.duplicates", NA, f"no {train!r} split"))
     if train in X and test in X:
         lk = leakage(X[train], X[test], tol["near"])
-        st = FAIL if lk["fraction"] > tol["leakage"] else PASS
-        checks.append(AuditCheck("leakage", st, f"{lk['n_flagged']} of {lk['n_test']} {test} samples are (near) copies "
-                                 f"of {train} samples (closest: {lk['min_ratio']:.3g} x the median train spacing)",
-                                 value=lk["fraction"], threshold=tol["leakage"], evidence=lk))
+        left = {s: n - v for s, n, v in ((train, len(X[train]), lk["n_valid_train"]),
+                                          (test, lk["n_test"], lk["n_valid_test"])) if n > v}
+        note = "; left out for NaN or inf: " + ", ".join(f"{n} {s}" for s, n in left.items()) if left else ""
+        if not lk["n_valid_train"] or not lk["n_valid_test"]:   # nothing compared, not zero copies found
+            checks.append(AuditCheck("leakage", NA, f"nothing to compare: {lk['n_valid_train']} {train} and "
+                                     f"{lk['n_valid_test']} {test} rows without NaN or inf" + note, evidence=lk))
+        else:
+            st = FAIL if lk["fraction"] > tol["leakage"] else PASS
+            checks.append(AuditCheck("leakage", st, f"{lk['n_flagged']} of {lk['n_valid_test']} {test} samples are "
+                                     f"(near) copies of {train} samples (closest: {lk['min_ratio']:.3g} x the median "
+                                     f"train spacing){note}", value=lk["fraction"], threshold=tol["leakage"],
+                                     evidence=lk))
     else:
         checks.append(AuditCheck("leakage", NA, f"needs both {train!r} and {test!r} splits"))
     # ---- units

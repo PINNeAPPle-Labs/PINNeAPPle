@@ -857,7 +857,8 @@ def _groups(x: np.ndarray, rtol: float = 1e-6) -> list[int]:
 def _group_fields(x: np.ndarray, rtol: float = 1e-6) -> list[list[int]]:
     x, _ = _batch(x)
     flat = x.reshape(len(x), -1)
-    scale = max(float(np.max(np.abs(flat))), 1e-300)
+    finite = np.abs(flat[np.isfinite(flat)])            # a NaN scale would make no two fields equal
+    scale = max(float(finite.max()) if finite.size else 0.0, 1e-300)
     groups: list[list[int]] = []
     for i in range(len(flat)):
         for g in groups:
@@ -927,7 +928,8 @@ def check_nodal_darcy_batch(k: np.ndarray, u: np.ndarray, f: float = 1.0, dx: fl
     audit = _audit()                                               # diversity: the dataset audit's own measures
     dup = audit.near_duplicates(k)
     div = {"n_fields": len(k), "n_distinct": len(_groups(k)), "exact_copies": dup["exact"],
-           "near_copies": dup["near"], "effective_sample_count": audit.effective_sample_count(k)}
+           "near_copies": dup["near"], "non_finite_fields": len(k) - dup["n_valid"],
+           "effective_sample_count": audit.effective_sample_count(k)}
     data["distinct_coefficients"] = {**div, "passed": dup["near"] == 0                 # centred: rank <= n - 1
                                      and div["effective_sample_count"] >= min(2.0, len(k) - 1) - 1e-9}
     alt = {}

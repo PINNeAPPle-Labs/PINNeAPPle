@@ -20,7 +20,7 @@ class FurnaceThermalConfig:
     length_m: float=3.
     height_m: float=1.6
     stock_fraction: float=.18
-    heat_power_w: float=60000.
+    heat_power_w: float=9000.
     circulation_m2_s: float=.12
     interface_h: float=28.
     duration_s: float=480.
@@ -32,7 +32,7 @@ class FurnaceThermalConfig:
 
     def __post_init__(self):
         if not (2 <= self.length_m <= 4 and 1.2 <= self.height_m <= 2 and .12 <= self.stock_fraction <= .24
-                and 0 <= self.heat_power_w <= 90000 and 0 <= self.circulation_m2_s <= .25
+                and 0 <= self.heat_power_w <= 14000 and 0 <= self.circulation_m2_s <= .25
                 and 10 <= self.interface_h <= 55 and 240 <= self.duration_s <= 720
                 and 12 <= self.steps <= 1920 and 4 <= self.nx <= 96
                 and 2 <= self.stock_ny <= 20 and 3 <= self.gas_ny <= 48

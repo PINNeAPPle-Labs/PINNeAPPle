@@ -74,27 +74,25 @@ def columns(working,exposure,*,nwork=8,nback=4,steps=96,duration=86400.,constant
     diag[:,1:]+=conductance
     diag[:,0]+=ghot
     diag[:,-1]+=gcold
-    t=np.full_like(dx,300.)
-    initial=(cap*t).sum(1)
+    t=np.zeros_like(dx)
     ein=np.zeros(n)
     eout=np.zeros(n)
     max_residual=0.
     for j in range(steps):
-        prescribed=hot if constant else 300+(hot-300)*(.6+.4*np.sin(np.pi*(j+.5)/steps))
+        prescribed=hot-300 if constant else (hot-300)*(.6+.4*np.sin(np.pi*(j+.5)/steps))
         rhs=cap*t/dt
         rhs[:,0]+=ghot*prescribed
-        rhs[:,-1]+=gcold*300
         new=thomas(-conductance,diag,-conductance,rhs)
         inward=dt*ghot*(prescribed-new[:,0])
-        outward=dt*gcold*(new[:,-1]-300)
+        outward=dt*gcold*new[:,-1]
         change=np.sum(cap*(new-t),axis=1)
         max_residual=max(max_residual,float(np.max(np.abs(change-inward+outward)/np.maximum(np.abs(inward)+np.abs(outward),1.))))
         ein+=inward
         eout+=outward
         t=new
-    stored=(cap*t).sum(1)-initial
+    stored=(cap*t).sum(1)
     residual=np.abs(stored-ein+eout)/np.maximum(np.abs(ein)+np.abs(eout),1.)
-    return dict(temperature=t,stored=stored,heat_in=ein,heat_out=eout,residual=residual,
+    return dict(temperature=t+300,stored=stored,heat_in=ein,heat_out=eout,residual=residual,
                 max_step_residual=max_residual,depth=np.cumsum(dx,axis=1)-dx/2)
 
 
@@ -130,7 +128,7 @@ def case(parameters):
     c=s["centers"]
     angle=np.arctan2(-c[:,2],c[:,0])
     y=c[:,1]/max(c[:,1])
-    exposure=hot*(.75+.18*np.cos(angle-phase)+.07*y)
+    exposure=300+(hot-300)*(.75+.18*np.cos(angle-phase)+.07*y)
     # Prescribed synthetic recession map, independent of the thermal solve. Not a life law.
     wear=wear_amplitude*(.55+.25*np.cos(angle-phase)+.2*y)
     remaining=scale*s["thickness"]-wear

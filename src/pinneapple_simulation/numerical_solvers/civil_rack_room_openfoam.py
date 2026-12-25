@@ -1,0 +1,99 @@
+"""Native OpenFOAM 3D forced thermal rack-room laboratory analogue.
+
+Scaled highly viscous fluid, laminar constant properties (not full air room/RANS).
+Two solid racks with warm fixed-temperature surfaces, aisle/overhead bypass.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import numpy as np
+
+LIMITATIONS=("Actual OpenFOAM v1912 buoyantBoussinesqSimpleFoam; controlled laminar viscous-fluid "
+"analogue with beta=0, constant rho/cp/nu/Pr, two fixed-temperature rectangular racks, "
+"no buoyancy, heat load inference, turbulence, fan curves, operational data-center validation or high-Re original preset validation.")
+@dataclass(frozen=True)
+class RackRoomConfig:
+    length_m: float=3.
+    width_m: float=2.5
+    height_m: float=1.8
+    rack_height_fraction: float=.67
+    rack_width_fraction: float=.18
+    inlet_speed_m_s: float=.055
+    supply_temperature_k: float=293.
+    rack_temperature_k: float=313.
+    viscosity_m2_s: float=.04
+    prandtl: float=.71
+    density_kg_m3: float=1.2
+    cp_j_kg_k: float=1006.
+    n: int=2
+    iterations: int=500
+
+    def validate(self):
+        v=np.array([self.length_m,self.width_m,self.height_m,self.rack_height_fraction,self.rack_width_fraction,self.inlet_speed_m_s,self.supply_temperature_k,self.rack_temperature_k,self.viscosity_m2_s,self.prandtl,self.density_kg_m3,self.cp_j_kg_k])
+        if not np.all(np.isfinite(v)) or np.min(v)<=0 or self.rack_temperature_k<self.supply_temperature_k or not .3<self.rack_height_fraction<.85 or not .1<self.rack_width_fraction<.24 or self.inlet_speed_m_s*self.height_m/self.viscosity_m2_s>20 or not isinstance(self.n,int) or not 1<=self.n<=6 or not isinstance(self.iterations,int) or not 100<=self.iterations<=2500:
+            raise ValueError("Outside controlled laminar rack-room analogue")
+def axes(c):
+    c.validate()
+    w=c.rack_width_fraction
+    return (np.array([0,.3,.7,1.])*c.length_m,
+            np.array([0,.15,.15+w,.85-w,.85,1.])*c.width_m,
+            np.array([0,c.rack_height_fraction,1.])*c.height_m)
+def blockmesh(c):
+    ax=axes(c);shape=tuple(len(a)-1 for a in ax)
+    ids=np.arange(np.prod([len(a) for a in ax])).reshape(tuple(len(a) for a in ax))
+    verts=np.stack(np.meshgrid(*ax,indexing="ij"),axis=-1).reshape(-1,3)
+    solid={(1,1,0),(1,3,0)}
+    patches={k:[] for k in ("inlet","outlet","walls","racks")}
+    blocks=[]
+    # standard hex outward face order
+    offsets=((0,0,0),(1,0,0),(1,1,0),(0,1,0),(0,0,1),(1,0,1),(1,1,1),(0,1,1))
+    sides=((0,-1,(0,4,7,3)),(0,1,(1,2,6,5)),(1,-1,(0,1,5,4)),(1,1,(3,7,6,2)),(2,-1,(0,3,2,1)),(2,1,(4,5,6,7)))
+    for a in np.ndindex(shape):
+        if a in solid: continue
+        v=[int(ids[tuple(np.array(a)+b)]) for b in offsets]
+        blocks.append("hex ("+" ".join(map(str,v))+f") ({2*c.n} {2*c.n} {2*c.n}) simpleGrading (1 1 1)")
+        for axis,side,idx in sides:
+            b=list(a);b[axis]+=side;b=tuple(b)
+            if b in solid: key="racks"
+            elif b[axis]<0 or b[axis]>=shape[axis]:
+                key=("inlet" if side<0 else "outlet") if axis==0 else "walls"
+            else: continue
+            patches[key].append(tuple(v[i] for i in idx))
+    vertices="\n".join("("+" ".join(map(str,p))+")" for p in verts)
+    boundary="\n".join(k+" { type "+("patch" if k in ("inlet","outlet") else "wall")+"; faces ("+" ".join("("+ " ".join(map(str,p))+")" for p in ps)+"); }" for k,ps in patches.items())
+    return "convertToMeters 1; vertices (\n"+vertices+"\n); blocks (\n"+"\n".join(blocks)+"\n); edges (); boundary (\n"+boundary+"\n); mergePatchPairs ();"
+def header(name,klass="dictionary"):
+    return f"FoamFile {{ version 2.0; format ascii; class {klass}; object {name}; }}\n"
+def put(folder,path,text,klass="dictionary"):
+    p=folder/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(header(p.name,klass)+text+"\n")
+def field(folder,name,dim,value,patch,klass="volScalarField"):
+    put(folder,"0/"+name,f"dimensions {dim}; internalField uniform {value}; boundaryField {{\n"+"\n".join(k+" { "+v+" }" for k,v in patch.items())+"\n}",klass)
+def write_case(c,folder):
+    c.validate();folder=Path(folder);folder.mkdir(parents=True,exist_ok=False)
+    put(folder,"system/blockMeshDict",blockmesh(c))
+    put(folder,"system/controlDict",f"application buoyantBoussinesqSimpleFoam; startFrom startTime; startTime 0; stopAt endTime; endTime {c.iterations}; deltaT 1; writeControl timeStep; writeInterval {c.iterations}; purgeWrite 0; writeFormat ascii; writePrecision 12; writeCompression off; timeFormat general; runTimeModifiable false;")
+    put(folder,"system/fvSchemes","ddtSchemes { default steadyState; } gradSchemes { default Gauss linear; } divSchemes { default none; div(phi,U) Gauss upwind; div(phi,T) Gauss upwind; div((nuEff*dev2(T(grad(U))))) Gauss linear; } laplacianSchemes { default Gauss linear orthogonal; } interpolationSchemes { default linear; } snGradSchemes { default orthogonal; }")
+    put(folder,"system/fvSolution","solvers { p_rgh { solver GAMG; tolerance 1e-12; relTol 0; smoother GaussSeidel; } U { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-12; relTol 0; } T { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-12; relTol 0; } } SIMPLE { nNonOrthogonalCorrectors 0; pRefCell 0; pRefValue 0; } relaxationFactors { fields { p_rgh 0.3; } equations { U 0.7; T 0.9; } }")
+    put(folder,"constant/transportProperties",f"transportModel Newtonian; nu [0 2 -1 0 0 0 0] {c.viscosity_m2_s}; beta [0 0 0 -1 0 0 0] 0; TRef [0 0 0 1 0 0 0] {c.supply_temperature_k}; Pr [0 0 0 0 0 0 0] {c.prandtl}; Prt [0 0 0 0 0 0 0] 0.85;")
+    put(folder,"constant/turbulenceProperties","simulationType laminar;")
+    put(folder,"constant/g","dimensions [0 1 -2 0 0 0 0]; value (0 0 0);","uniformDimensionedVectorField")
+    field(folder,"U","[0 1 -1 0 0 0 0]","(0 0 0)",{"inlet":f"type fixedValue; value uniform ({c.inlet_speed_m_s} 0 0);","outlet":"type zeroGradient;","walls":"type noSlip;","racks":"type noSlip;"},"volVectorField")
+    field(folder,"p_rgh","[0 2 -2 0 0 0 0]","0",{"inlet":"type zeroGradient;","outlet":"type fixedValue; value uniform 0;","walls":"type zeroGradient;","racks":"type zeroGradient;"})
+    field(folder,"T","[0 0 0 1 0 0 0]",f"{c.supply_temperature_k}",{"inlet":f"type fixedValue; value uniform {c.supply_temperature_k};","outlet":"type zeroGradient;","walls":"type zeroGradient;","racks":f"type fixedValue; value uniform {c.rack_temperature_k};"})
+    field(folder,"alphat","[0 2 -1 0 0 0 0]","0",{k:"type calculated; value uniform 0;" for k in ("inlet","outlet","walls","racks")})
+def run_case(c,folder,*,env=None):
+    folder=Path(folder).resolve();write_case(c,folder)
+    for command in ("blockMesh","checkMesh","buoyantBoussinesqSimpleFoam"):
+        if not shutil.which(command,path=(env or os.environ).get("PATH")):
+            raise RuntimeError("OpenFOAM executable unavailable: "+command)
+        with (folder/(command+".log")).open("w") as out:
+            proc=subprocess.run([command,"-case",str(folder)],env=env,stdout=out,stderr=subprocess.STDOUT,timeout=180,check=False)
+        if proc.returncode:
+            raise RuntimeError(command+" failed; see native log")
+    if "Mesh OK" not in (folder/"checkMesh.log").read_text() or "End" not in (folder/"buoyantBoussinesqSimpleFoam.log").read_text():
+        raise RuntimeError("Native mesh/solver did not complete")
+    return folder/str(c.iterations)

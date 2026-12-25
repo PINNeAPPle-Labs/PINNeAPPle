@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "server_multi_thermal": (128, 6, "PINNeAPPle coupled multi-component solid/air thermal FV", "Actual board/chassis footprints/contact, air lane conservation, local/global thermal balance, independent RC and plug controls; transient/mesh convergence, no measured product qualification"),
     "civil_rack_ventilation": (128, 6, "PINNeAPPle nonlinear reduced porous resistance FV + thermal", "Native civil ventilation effective pressure losses, mass/work, heat closure, independent plug limit and sensitivity; full high-Re CFD and rack calibration separate"),
     "gray_angular_phonon_slab": (128, 6, "PINNeAPPle gray angular ordinate FV", "Independent collisionless flight-front and stationary characteristic limits; angular/space/time refinement and dimensional energy/wall closure, no material calibration"),
     "cpu_package_cooldown": (128, 6, "PINNeAPPle conforming 3D solid thermal FV", "Die/TIM/spreader/base/fin contact resistance, transient independent local and global heat ledgers, planar series resistance, mesh and temporal convergence; no product qualification"),

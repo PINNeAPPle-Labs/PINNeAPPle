@@ -15,6 +15,7 @@ from pinneapple_simulation.numerical_solvers.civil_cavity_openfoam import (
     CavityConfig,
     blockmesh,
     diagnostics,
+    grid,
     load_native,
 )
 
@@ -56,3 +57,18 @@ def test_native_cavity_and_tamper(tmp_path):
     np.savez_compressed(folder / "native_fields.npz", **r)
     with pytest.raises(ValueError, match="archive mismatch"):
         audit_native(folder / "native_fields.npz", {}, {}, q, y, config=c)
+
+
+def test_roundoff_grid_index_and_bad_location():
+    c = CavityConfig(length_m=0.812345678961, n=8, steps=80)
+    delta = np.array([c.length_m, c.width_m, c.height_m]) / c.n
+    index = np.indices((c.n, c.n, c.n)).reshape(3, -1).T
+    centers = (index + 0.5) * delta
+    centers[::2, 0] += 2e-13
+    centers[1::2, 0] -= 2e-13
+    values = np.arange(len(centers), dtype=float)
+    _, actual = grid(c, {"centers_m": centers}, values)
+    assert np.array_equal(actual.ravel(), values)
+    centers[1, 0] += 1e-3
+    with pytest.raises(ValueError, match="uniform tensor grid"):
+        grid(c, {"centers_m": centers}, values)

@@ -71,6 +71,7 @@ EXTERNAL_MODELS += ["campaign_abstract_unilateral_variation", "campaign_civil_pl
 EXTERNAL_MODELS += ["campaign_civil_double_interface_contact", "campaign_civil_static_inclined_coupon_contact", "campaign_civil_passive_dye_reference"]
 EXTERNAL_MODELS += ["campaign_civil_laminar_elbow"]
 EXTERNAL_MODELS += ["campaign_civil_3d_elastic_plate_coupon"]
+EXTERNAL_MODELS += ["campaign_civil_bonded_thermal_coupon"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
                 "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data", "campaign_native_five_engine_cad_geometry_data",

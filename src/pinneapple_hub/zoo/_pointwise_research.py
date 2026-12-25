@@ -292,8 +292,8 @@ class CivilPlanarCouponResearch(ExternalResearch):
         self.mean = np.asarray(state["mean"], float)
         self.scale = np.asarray(state["scale"], float)
         if (
-            self.mean.shape != (8,)
-            or self.scale.shape != (8,)
+            self.mean.shape != (len(self.input_names),)
+            or self.scale.shape != (len(self.input_names),)
             or not np.isfinite(self.mean).all()
             or not np.isfinite(self.scale).all()
             or np.any(self.scale <= 0)
@@ -483,4 +483,48 @@ class CivilElasticPlateResearch(CivilPlanarCouponResearch):
                 result[f"{role}/{k}_baseline"] = relative_l2(b[:, :, j], y[:, :, j])
             if role == "locked":
                 result["locked/predicted_left_axial_bc"] = float(np.max(abs(p[:, :48, 1])))
+        return result
+
+
+class CivilBondedThermalResearch(CivilPlanarCouponResearch):
+    """Original civil low-temperature bonded-layer thermal/vertical pointwise model."""
+
+    adapter = "external_civil_bonded_thermal_research"
+
+    def _build(self, config):
+        from torch import nn
+
+        return nn.Sequential(
+            nn.Linear(9, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, 2)
+        )
+
+    def evaluate_splits(self, splits=("train", "dev", "locked"), *, offline=None):
+        from pinneapple_veriphysics.surrogate_gates import relative_l2
+
+        from . import datasets
+
+        name = self.card.data_lineage["dataset"]
+        train = datasets.load(name, "train", offline=offline)
+        _, y = train.xy(self.input_names, self.output_names)
+        baseline = y.reshape(-1, 500, 2).mean(0)
+        result = {}
+        for role in splits:
+            d = datasets.load(name, role, offline=offline)
+            x, y = d.xy(self.input_names, self.output_names)
+            p = np.column_stack([self._forward(x)[k] for k in self.output_names]).reshape(
+                -1, 500, 2
+            )
+            y = y.reshape(-1, 500, 2)
+            b = np.broadcast_to(baseline, y.shape)
+            for j, k in enumerate(self.output_names):
+                result[f"{role}/{k}_model"] = relative_l2(p[:, :, j], y[:, :, j])
+                result[f"{role}/{k}_baseline"] = relative_l2(b[:, :, j], y[:, :, j])
+            if role == "locked":
+                xx = x.reshape(-1, 500, 9)
+                root = xx[:, :, 0] == 0
+                result["locked/predicted_root"] = float(np.max(abs(p[:, :, 1][root])))
+                T = p[:, :, 0] * 20
+                result["locked/predicted_temperature_bounds_K"] = float(
+                    max(0.0, np.max(xx[:, :, 7] - T), np.max(T - xx[:, :, 8]))
+                )
         return result

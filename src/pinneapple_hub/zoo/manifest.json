@@ -12173,6 +12173,84 @@
    "storage": "github-raw",
    "artifact_commit": "7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65",
    "github_available": true
+  },
+  "campaign_civil_bonded_thermal_coupon": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3984",
+   "source_commit": "c4cf0374cd290c99f04c9f2aced0075216a5cc92",
+   "adapter": "external_civil_bonded_thermal_research",
+   "dataset": "campaign_civil_bonded_thermal_coupon_data",
+   "task": "Original low-temperature civil bonded-layer heat and elastic pointwise surrogate",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "guard_metrics": [
+    "train/temperature_rise_over_20K_model",
+    "train/temperature_rise_over_20K_baseline",
+    "train/vertical_displacement_over_0p01L_model",
+    "train/vertical_displacement_over_0p01L_baseline",
+    "dev/temperature_rise_over_20K_model",
+    "dev/temperature_rise_over_20K_baseline",
+    "dev/vertical_displacement_over_0p01L_model",
+    "dev/vertical_displacement_over_0p01L_baseline",
+    "locked/temperature_rise_over_20K_model",
+    "locked/temperature_rise_over_20K_baseline",
+    "locked/vertical_displacement_over_0p01L_model",
+    "locked/vertical_displacement_over_0p01L_baseline",
+    "locked/predicted_root",
+    "locked/predicted_temperature_bounds_K"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-bonded-thermal-coupon",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "49dacf8896521fd369300992e8b1eb968ce7610b59a60b47f8c1b3ab80dfc48a",
+     "size": 22845,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/models/campaign_civil_bonded_thermal_coupon/weights.pt.part0000",
+       "sha256": "49dacf8896521fd369300992e8b1eb968ce7610b59a60b47f8c1b3ab80dfc48a",
+       "size": 22845
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "bd5a5d32b30325cf5335cc6c4efd36cf23e6267457ae01b4e050fa341e496f5a",
+     "size": 37209,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/models/campaign_civil_bonded_thermal_coupon/model_card.json.part0000",
+       "sha256": "bd5a5d32b30325cf5335cc6c4efd36cf23e6267457ae01b4e050fa341e496f5a",
+       "size": 37209
+      }
+     ],
+     "bundled": "models/campaign_civil_bonded_thermal_coupon/model_card.json"
+    },
+    "config.json": {
+     "sha256": "e7e710a74c75e70c36164dbaeffcbff0c8427b4a19925ecc832579e69b755021",
+     "size": 136,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/models/campaign_civil_bonded_thermal_coupon/config.json.part0000",
+       "sha256": "e7e710a74c75e70c36164dbaeffcbff0c8427b4a19925ecc832579e69b755021",
+       "size": 136
+      }
+     ],
+     "bundled": "models/campaign_civil_bonded_thermal_coupon/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "6dd3066aa9a85a05db17e7ab3a7b303cbeb96979",
+   "github_available": true
   }
  },
  "datasets": {
@@ -56061,6 +56139,180 @@
    "redacted_log_derivatives": 0,
    "storage": "github-raw",
    "artifact_commit": "dec6d49d5925304880753460a46beeb8cdf5943c",
+   "github_available": true
+  },
+  "campaign_civil_bonded_thermal_coupon_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3984",
+   "source_commit": "c4cf0374cd290c99f04c9f2aced0075216a5cc92",
+   "title": "Original low-temperature civil bonded-layer heat and elastic pointwise surrogate reference data",
+   "description": "8000 actual original native nodal sample rows, all 16 real sequential heat/elastic meshes and fields and 3 mesh-level comparisons, original thermal and elastic native decks/logs and geometry coordinates/connectivity.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3984",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3984",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-bonded-thermal-coupon-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 5000,
+     "description": "Original disjoint civil synthetic bonded-layer coupon groups"
+    },
+    "dev": {
+     "n": 1500,
+     "description": "Original disjoint civil synthetic bonded-layer coupon groups"
+    },
+    "locked": {
+     "n": 1500,
+     "description": "Original disjoint civil synthetic bonded-layer coupon groups"
+    }
+   },
+   "split_rule": "Original disjoint 10/3/3 configurations",
+   "columns": {
+    "x_over_L": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "y_over_W": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "z_over_h": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "L_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "W_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "t1_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "t2_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "bottom_rise_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "top_rise_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "temperature_rise_over_20K": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "vertical_displacement_over_0p01L": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "coords_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native sample, node index or numerical coordinate"
+    },
+    "node_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native sample, node index or numerical coordinate"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "3001b8b213f2ed7bb21a3d606f96081cb3b61c23d81c59ec3fac570d3986d610",
+     "size": 3161321,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/evidence.zip.part0000",
+       "sha256": "5ba0177b8778e0fb478e5ca53086c8be323a50ae3dd0e9bc046cb4ec2e5ea798",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/evidence.zip.part0001",
+       "sha256": "625780a247fc386439e6d27af34d5801a877fbcc4e7e9864af6d7cacbc1cf5de",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/evidence.zip.part0002",
+       "sha256": "5135e7d71b5cd3ffa59170c5e8f61fe8639c2179b949fe9ea9d69e968c0b11ca",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/evidence.zip.part0003",
+       "sha256": "509b48523245226ad61acfc8088a5f87ff055b1435da32609a0c74f40b02c157",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/evidence.zip.part0004",
+       "sha256": "3ca8dc6c6242b8e81cd1004597aed59fafa79acadf5eb955c7d581f38189f167",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/evidence.zip.part0005",
+       "sha256": "7eb3afd23cd28992081c43fed63ec6521d5887d093fcb5ebdc1180611c9998d7",
+       "size": 411321
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "23c6c1e03cc9dbe29f16f6d3ef126a883b9ed578048cb91eb5dfc3248e03557f",
+     "size": 37994,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/evidence.json.part0000",
+       "sha256": "23c6c1e03cc9dbe29f16f6d3ef126a883b9ed578048cb91eb5dfc3248e03557f",
+       "size": 37994
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "01322e12aa3609aa3e8f5e4461701cc821149a9bfaa2fbc9e470ff844ad7b0d9",
+     "size": 70366,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data/data.npz.part0000",
+       "sha256": "01322e12aa3609aa3e8f5e4461701cc821149a9bfaa2fbc9e470ff844ad7b0d9",
+       "size": 70366
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "6dd3066aa9a85a05db17e7ab3a7b303cbeb96979",
    "github_available": true
   }
  }

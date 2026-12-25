@@ -551,3 +551,19 @@ def test_adjunct_legacy_fin_heat():
         assert hashlib.sha256(a).hexdigest()==report["file_sha256"][f"tier{i}/fields.npz"]
         with np.load(io.BytesIO(a),allow_pickle=False) as f:
             assert f["native_flux"].shape==f["coords"].shape
+
+
+def test_adjunct_civil_bonded_thermal_coupon():
+    n = "campaign_civil_bonded_thermal_coupon"; d = n + "_data"
+    m = pp.zoo.load(n, offline=True); r = pp.zoo.evaluate(m, offline=True)
+    assert r["matches_card"] and len(r["metrics"]) == 14
+    assert pp.zoo.validate(m, offline=True).decisao == "REJECT"
+    assert pp.datasets.load(d, "train", offline=True).n_rows == 5000
+    assert pp.datasets.load(d, "locked", offline=True).n_rows == 1500
+    meta = json.loads(pp.datasets.evidence_member(d, "native_archive_manifest.json", offline=True))
+    for i in range(16):
+        path = f"campaign/case_{i:02d}/fields.npz"; b = pp.datasets.evidence_member(d, path, offline=True)
+        assert hashlib.sha256(b).hexdigest() == meta["original_member_hashes"][path]
+        with np.load(io.BytesIO(b), allow_pickle=False) as a:
+            assert a["connectivity"].shape == (288, 8) and a["temperature_K"].shape == (500,)
+            assert a["displacement_m"].shape == (500, 3)

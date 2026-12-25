@@ -33861,3 +33861,31 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_legacy_fin_heat_reference_data", "reference")
 print(d.n_rows)
 ```
+
+### campaign_civil_bonded_thermal_coupon
+
+Native numerical civilian bonded thermal coupon, original 80-epoch checkpoint and grouped split; REJECT, experimental only.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_bonded_thermal_coupon")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only archive.
+
+### campaign_civil_bonded_thermal_coupon_data
+
+8000 original native sampled rows, complete original heat and elastic numerical geometry and fields, no physical qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_bonded_thermal_coupon_data", "locked")
+print(d.n_rows)
+```

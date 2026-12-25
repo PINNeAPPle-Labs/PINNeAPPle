@@ -26,7 +26,7 @@ import numpy as np
 
 from . import _artifacts as art
 
-__all__ = ["list", "info", "load", "DatasetInfo", "DatasetSplit", "status", "split_files", "artifacts", "artifact", "design", "native_case"]
+__all__ = ["list", "info", "load", "DatasetInfo", "DatasetSplit", "status", "split_files", "artifacts", "artifact", "design", "native_case", "native_file"]
 
 
 @dataclass
@@ -264,31 +264,37 @@ def design(name: str, label: str, *, split: str | None = None,
             continue
     raise KeyError(f"{name}: no design {label!r}")
 
-def native_case(name: str, label: str, *, offline: bool | None = None) -> dict[str, Any]:
-    """Return the exact original native geometry, fields and provenance associated with a stored label.
-
-    All files and archive members are checked against their recorded SHA-256. A study with no
-    physical CAD returns only its actual numerical geometry; no connectivity or CAD is synthesized.
-    """
+def native_file(name: str, label: str, filename: str, *, offline: bool | None = None) -> bytes:
+    """Read an original native file (for example surface.obj) and verify its recorded member SHA-256."""
     import hashlib
-    import io
     import zipfile
 
     index = json.loads(artifact(name, "evidence.json", offline=offline).read_text())
     members = {m["name"]: m for m in index["members"]}
+    path = f"native/{label}/{filename}"
+    if path not in members:
+        raise KeyError(f"{name}: native artifact {path!r} was not bundled")
+    m = members[path]
+    with zipfile.ZipFile(artifact(name, m.get("archive", "evidence.zip"), offline=offline)) as z:
+        raw = z.read(path)
+    if hashlib.sha256(raw).hexdigest() != m["sha256"] or len(raw) != m["size"]:
+        raise art.ChecksumMismatchError(f"{name}: original member {path} differs from index")
+    return raw
+
+
+def native_case(name: str, label: str, *, offline: bool | None = None) -> dict[str, Any]:
+    """Return exact original native geometry, fields and provenance associated with a stored label.
+
+    No connectivity/CAD is synthesized. A study with no physical CAD returns only original numerical geometry.
+    """
+    import io
+
     result = {}
-    with zipfile.ZipFile(artifact(name, "evidence.zip", offline=offline)) as z:
-        for key, ext in (("geometry", "npz"), ("native_fields", "npz"), ("provenance", "json")):
-            path = f"native/{label}/{key}.{ext}"
-            if path not in members:
-                raise KeyError(f"{name}: native artifact {path!r} was not bundled")
-            raw = z.read(path)
-            m = members[path]
-            if hashlib.sha256(raw).hexdigest() != m["sha256"] or len(raw) != m["size"]:
-                raise art.ChecksumMismatchError(f"{name}: original member {path} differs from index")
-            if ext == "json":
-                result[key] = json.loads(raw)
-            else:
-                with np.load(io.BytesIO(raw), allow_pickle=False) as payload:
-                    result[key] = {k: payload[k] for k in payload.files}
+    for key, ext in (("geometry", "npz"), ("native_fields", "npz"), ("provenance", "json")):
+        raw = native_file(name, label, f"{key}.{ext}", offline=offline)
+        if ext == "json":
+            result[key] = json.loads(raw)
+        else:
+            with np.load(io.BytesIO(raw), allow_pickle=False) as payload:
+                result[key] = {k: payload[k] for k in payload.files}
     return result

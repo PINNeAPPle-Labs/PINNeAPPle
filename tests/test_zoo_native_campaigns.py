@@ -13,15 +13,18 @@ import pinneapple as pp
 from pinneapple_hub.zoo import _artifacts, publish
 
 CAMPAIGNS = {
-    "campaign_fredholm_unit_exp": ("8f45bfbb8efe11f1dc85a6e2e4e2d55dc52243772c71abdea8a237afe602328d", .13180066971298635),
-    "campaign_volterra_unit_exp": ("2c022247eeca158e1f4c519c9a4066d7a2c04aa6c0f8b61e4a05579d04a2f38a", .1261917220582955),
-    "campaign_academic_lane_emden": ("420065b35a71a7081e2b3a2c1e65d3974da6fa5610341f9364dce9b19eed76cb", .3621705163024934),
+    "campaign_fredholm_unit_exp": ("8f45bfbb8efe11f1dc85a6e2e4e2d55dc52243772c71abdea8a237afe602328d", .13180066971298635, (8,4,4)),
+    "campaign_volterra_unit_exp": ("2c022247eeca158e1f4c519c9a4066d7a2c04aa6c0f8b61e4a05579d04a2f38a", .1261917220582955, (8,4,4)),
+    "campaign_academic_lane_emden": ("420065b35a71a7081e2b3a2c1e65d3974da6fa5610341f9364dce9b19eed76cb", .3621705163024934, (8,4,4)),
+    "campaign_steel_footbridge_frame": ("6d2539eae2639bb40bf04b898d11b63cbf4529b72a5ae34cb54ea678fd01697c", .14212892378515626, (14,2,4)),
+    "campaign_iron_reduction_shaft": ("206d8b6fc70ed7928406583f0c53af42e0cebaab3f89a0a93bbb85084ef68743", .9842885286890958, (3,1,2)),
+    "campaign_reservoir_history_match_fv": ("fd78fa40d632869edb0343e1226be7330b522355a848d935f7297716f0544a6a", .5108996866228018, (3,1,2)),
 }
 
 
 @pytest.mark.parametrize("name", CAMPAIGNS)
 def test_model_loaded_offline_and_card_reproduced(name):
-    expected, l2 = CAMPAIGNS[name]
+    expected, l2, _counts = CAMPAIGNS[name]
     assert name in pp.zoo.list(tier="experimental") and name not in pp.zoo.list(tier="verified")
     assert _artifacts.sha256_file(_artifacts.fetch("models", name, "weights.pt", offline=True)) == expected
     card = pp.zoo.info(name, offline=True)
@@ -41,25 +44,45 @@ def test_original_grouped_splits_and_native_array_integrity(name):
     ds = name + "_data"
     splits = pp.datasets.load(ds, offline=True)
     groups = [{int(g) for g in d["geometry_id"]} for d in splits.values()]
-    assert {s:d.n_rows for s,d in splits.items()} == {"train":8,"validation":4,"locked":4}
+    assert {s:d.n_rows for s,d in splits.items()} == dict(zip(("train", "validation", "locked"), CAMPAIGNS[name][2], strict=True))
     assert not any(g & h for i,g in enumerate(groups) for h in groups[i+1:])
     assert not pp.datasets.info(ds).published
     assert "Hub not published" in pp.datasets.info(ds).to_markdown()
     idx = json.loads(pp.datasets.artifact(ds,"evidence.json",offline=True).read_text())
-    with zipfile.ZipFile(pp.datasets.artifact(ds,"evidence.zip",offline=True)) as z:
-        for row in idx["members"]:
+    original = {}
+    for row in idx["members"]:
+        with zipfile.ZipFile(pp.datasets.artifact(ds,row.get("archive","evidence.zip"),offline=True)) as z:
             raw = z.read(row["name"])
-            assert hashlib.sha256(raw).hexdigest() == row["sha256"]
-            assert len(raw) == row["size"]
-        for split,data in splits.items():
-            for label in data["label"]:
-                label=str(label)
-                got = pp.datasets.design(ds,label,split=split,offline=True)
-                with np.load(io.BytesIO(z.read(f"dataset/designs/{label}.npz")),allow_pickle=False) as orig:
-                    assert set(got)==set(orig.files)
-                    for key in got:
-                        np.testing.assert_array_equal(got[key],orig[key])
-                native = pp.datasets.native_case(ds,label,offline=True)
-                assert native["geometry"] and native["native_fields"] and native["provenance"]
-    assert pp.datasets.artifacts(ds)["evidence.zip"]["sha256"]
+        assert hashlib.sha256(raw).hexdigest() == row["sha256"]
+        assert len(raw) == row["size"]
+        original[row["name"]] = raw
+    nm = json.loads(original["native_manifest.json"])
+    vp = json.loads(original["model/industrial_veriphysics.json"])
+    assert hashlib.sha256(original["locked_veriphysics.json"]).hexdigest() == vp["sha256"]
+    for split,data in splits.items():
+        for label in data["label"]:
+            label=str(label)
+            got = pp.datasets.design(ds,label,split=split,offline=True)
+            with np.load(io.BytesIO(original[f"dataset/designs/{label}.npz"]),allow_pickle=False) as orig:
+                assert set(got)==set(orig.files)
+                for key in got:
+                    np.testing.assert_array_equal(got[key],orig[key])
+            native = pp.datasets.native_case(ds,label,offline=True)
+            assert native["geometry"] and native["native_fields"] and native["provenance"]
+            for filename, row in nm["cases"][label]["files"].items():
+                raw = pp.datasets.native_file(ds,label,filename,offline=True)
+                assert hashlib.sha256(raw).hexdigest() == row["sha256"] and len(raw) == row["bytes"]
+    assert any(k.endswith(".zip") for k in pp.datasets.artifacts(ds))
     assert all(i["name"] not in {name,ds} for i in publish.plan(need_files=False))
+
+
+def test_actual_civil_connectivity_not_fabricated():
+    d = pp.datasets.load("campaign_reservoir_history_match_fv_data", split="locked")
+    label = str(d["label"][0])
+    n = pp.datasets.native_case(d.name, label)
+    assert n["geometry"]["hex_cells"].shape == (40, 8)
+    assert n["geometry"]["vertices_m"].shape == (108, 3)
+    assert b"\nv " in pp.datasets.native_file(d.name,label,"surface.obj") and b"\nf " in pp.datasets.native_file(d.name,label,"surface.obj")
+    f = pp.datasets.load("campaign_steel_footbridge_frame_data",split="locked")
+    g = pp.datasets.native_case(f.name,str(f["label"][0]))["geometry"]
+    assert g["surface_triangles"].shape == (912,3)

@@ -37,24 +37,39 @@ def read_archives(*paths):
     out = {}
     for path in paths:
         with zipfile.ZipFile(path) as z:
+            roots = [n.removesuffix("industrial_summary.json") for n in z.namelist()
+                     if n.endswith("industrial_summary.json")]
+            if len(roots) > 1:
+                raise ValueError("multiple campaign roots in a single artifact")
+            prefix = roots[0] if roots else ""
             for i in z.infolist():
                 if i.is_dir():
                     continue
                 p = Path(i.filename)
                 if p.is_absolute() or ".." in p.parts:
                     raise ValueError("unsafe archive path")
-                n = p.as_posix().removeprefix("campaign/")
+                n = p.as_posix().removeprefix(prefix) if prefix else p.as_posix()
                 if n in out and out[n] != z.read(i):
                     raise ValueError(f"conflicting artifact: {n}")
                 out[n] = z.read(i)
     return out
 
 
-def register(archives, pr, source, expected, library_version):
+def register(archives, pr, source, expected, library_version, expected_archive=None):
+    if expected_archive and (len(archives) != 1 or sha(archives[0].read_bytes()) != expected_archive):
+        raise ValueError("public source-archive SHA-256 mismatch")
     a = read_archives(*archives)
     card = json.loads(a["model/card.json"])
     summary = json.loads(a["industrial_summary.json"])
     report = json.loads(a["locked_veriphysics.json"])
+    assert json.loads(a["model/industrial_veriphysics.json"])["sha256"] == sha(a["locked_veriphysics.json"])
+    nm = json.loads(a["native_manifest.json"])
+    required_native = set()
+    for row in nm["cases"].values():
+        for filename, expected_file in row["files"].items():
+            key = row["native_dir"] + "/" + filename
+            assert sha(a[key]) == expected_file["sha256"] and len(a[key]) == expected_file["bytes"]
+            required_native.add(key)
     dm = json.loads(a["dataset/manifest.json"])
     checkpoint = a["model/model.pt"]
     assert sha(checkpoint) == expected
@@ -78,6 +93,7 @@ def register(archives, pr, source, expected, library_version):
     assert set(labels) == {"train", "validation", "locked"}
     assert set().union(*map(set, labels.values())) == set(rows)
     assert sum(map(len, labels.values())) == len(rows)
+    assert set(nm["cases"]) == set(rows)
     groups = [{rows[label]["geometry_id"] for label in v} for v in labels.values()]
     assert not any(g & h for i, g in enumerate(groups) for h in groups[i+1:])
     data_files = {}
@@ -107,23 +123,42 @@ def register(archives, pr, source, expected, library_version):
         p = data_dir / f"{split}.npz"
         np.savez_compressed(p, **{f"{split}__{k}": v for k, v in out.items()})
         data_files[p.name] = spec(p)
-    # Evidence retains byte-exact files, separate from the re-packed API splits.
-    evidence = []
-    archive = data_dir / "evidence.zip"
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
-        for n, raw in sorted(a.items()):
-            if n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu", ".vtk", ".stp", ".step")) and (
-                n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/")) or
-                ("/" not in n and n.endswith(".json"))
-            ):
+    # Keep exact bytes; bounded archives avoid large individual repository blobs.
+    evidence, pending, omitted = [], [], []
+    def flush():
+        if not pending:
+            return
+        archive = data_dir / f"evidence-{len(data_files)-3:02d}.zip"
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+            for n, raw in pending:
                 zi = zipfile.ZipInfo(n, date_time=(2026, 1, 1, 0, 0, 0))
                 zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, raw)
-                evidence.append({"name": n, "sha256": sha(raw), "size": len(raw)})
-    data_files[archive.name] = spec(archive)
+                evidence.append({"name": n, "archive": archive.name, "sha256": sha(raw), "size": len(raw)})
+        data_files[archive.name] = spec(archive)
+        pending.clear()
+    for n, raw in sorted(a.items()):
+        allowed = (n in required_native or (n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu",
+                   ".vtk", ".stp", ".step", ".obj", ".stl", ".ply")) and
+                   (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "inverse/"))
+                    or "/" not in n)))
+        if allowed:
+            if n.endswith((".json", ".txt", ".log", ".csv")) and any(
+                marker in raw for marker in (b"/workspace/", b"/home/agent/", b"/opt/codex", b"libfile_", b"HF_TOKEN",
+                                              b"Authorization:", b"ghp_")):
+                if n in required_native:
+                    raise ValueError("required raw native file contains a non-public runtime locator; review manually")
+                omitted.append({"name": n, "sha256": sha(raw), "reason": "runtime-local locator, not distributed"})
+                continue
+            if sum(len(b) for _, b in pending) + len(raw) > 650_000:
+                flush()
+            pending.append((n, raw))
+    flush()
     p = data_dir / "evidence.json"
     dump(p, {"schema": "pinneapple.campaign_evidence/1", "members": evidence,
              "checkpoint_sha256": expected, "source_commit": source, "source_pr": f"{REPO}/pull/{pr}",
+             "source_archives": [{"sha256": sha(p.read_bytes()), "size": p.stat().st_size} for p in archives],
+             "source_archive_verified_public_sha256": expected_archive, "omitted": omitted,
              "verdict": verdict})
     data_files[p.name] = spec(p)
     source_pr = f"{REPO}/pull/{pr}"
@@ -189,5 +224,6 @@ if __name__ == "__main__":
     p.add_argument("--source",required=True)
     p.add_argument("--checkpoint-sha256",required=True)
     p.add_argument("--library-version",required=True,help="verify from exact source commit pyproject.toml")
+    p.add_argument("--source-archive-sha256", help="optional entire source archive SHA recorded publicly")
     a=p.parse_args()
-    register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version)
+    register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256)

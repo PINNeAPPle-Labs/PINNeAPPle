@@ -400,15 +400,17 @@
       "name": "split_audit.json",
       "sha256": "773beca3b8d764a28e7790fd941d9d0a6bdeeeb2b1fa16d285f36b4fdb8d093e",
       "size": 913
-    },
-    {
-      "name": "summary.json",
-      "sha256": "0b417d53d46e820632dac4074b52019cd69fb7bcf1a3c0bba74c8e48974de6c4",
-      "size": 1225
     }
   ],
   "checkpoint_sha256": "420065b35a71a7081e2b3a2c1e65d3974da6fa5610341f9364dce9b19eed76cb",
   "source_commit": "0947e9e0877be52554440d615952d3c4748ec6cf",
   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902",
-  "verdict": "REJECT"
+  "verdict": "REJECT",
+  "omitted": [
+    {
+      "name": "summary.json",
+      "sha256": "0b417d53d46e820632dac4074b52019cd69fb7bcf1a3c0bba74c8e48974de6c4",
+      "reason": "runtime-local locator, not distributed"
+    }
+  ]
 }

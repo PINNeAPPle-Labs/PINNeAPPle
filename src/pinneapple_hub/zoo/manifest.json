@@ -769,6 +769,135 @@
      "bundled": "models/campaign_academic_lane_emden/config.json"
     }
    }
+  },
+  "campaign_steel_footbridge_frame": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "62d9b50315974cbe2c8d046db944f3a244687476",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3842",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_steel_footbridge_frame_data",
+   "task": "Civil steel pedestrian bridge twin-girder frame",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-steel-footbridge-frame",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "6d2539eae2639bb40bf04b898d11b63cbf4529b72a5ae34cb54ea678fd01697c",
+     "size": 285817,
+     "bundled": "models/campaign_steel_footbridge_frame/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "7c2070c86becddbda0a15383f5ddd32ce97a4b9c760060c144142c5bb7f33103",
+     "size": 7166,
+     "bundled": "models/campaign_steel_footbridge_frame/model_card.json"
+    },
+    "config.json": {
+     "sha256": "8784258c0d4fabda8f740ea32d6fed7c66ffe8d5455f350382f6da47305030f6",
+     "size": 406,
+     "bundled": "models/campaign_steel_footbridge_frame/config.json"
+    }
+   }
+  },
+  "campaign_iron_reduction_shaft": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "fcca8667b6b21f3cb0f0a9f611a922f5c005bac6",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3795",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_iron_reduction_shaft_data",
+   "task": "Civil iron reduction shaft: cross-section-averaged transient fields",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-iron-reduction-shaft",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "206d8b6fc70ed7928406583f0c53af42e0cebaab3f89a0a93bbb85084ef68743",
+     "size": 85361,
+     "bundled": "models/campaign_iron_reduction_shaft/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "a11e1637b44c2062d07c591de251494e7bfd3c23bb7b5db972952aa55d126113",
+     "size": 6636,
+     "bundled": "models/campaign_iron_reduction_shaft/model_card.json"
+    },
+    "config.json": {
+     "sha256": "82d43a1e64e2cd59f7e0714cdc8d74fef48d5079de7d38f0a5a807ff090749bf",
+     "size": 456,
+     "bundled": "models/campaign_iron_reduction_shaft/config.json"
+    }
+   }
+  },
+  "campaign_reservoir_history_match_fv": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "c84c6c8b713ced1d0db0a8ad55a8619d33e58751",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_reservoir_history_match_fv_data",
+   "task": "Heterogeneous 2-D two-phase reference for history matching",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-reservoir-history-match-fv",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "fd78fa40d632869edb0343e1226be7330b522355a848d935f7297716f0544a6a",
+     "size": 109705,
+     "bundled": "models/campaign_reservoir_history_match_fv/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "a4c874f95e24c0fb8de101db05a8a07352f5ccd51b88265a3467f41c43dedc83",
+     "size": 6081,
+     "bundled": "models/campaign_reservoir_history_match_fv/model_card.json"
+    },
+    "config.json": {
+     "sha256": "17674a6cdda9653a85c59608832707fbe55a4d07a0cfe59ed6353209eec90d7d",
+     "size": 403,
+     "bundled": "models/campaign_reservoir_history_match_fv/config.json"
+    }
+   }
   }
  },
  "datasets": {
@@ -3493,13 +3622,13 @@
      "bundled": "datasets/campaign_fredholm_unit_exp_data/locked.npz"
     },
     "evidence.zip": {
-     "sha256": "5570e1f826543cb948064996504a8560b7d6636ffbbf8cfe069bf7d22c76b82c",
-     "size": 219018,
+     "sha256": "107e775c100da923db74ba07792fe9f13642a2eb88229289604b0d136168928c",
+     "size": 218335,
      "bundled": "datasets/campaign_fredholm_unit_exp_data/evidence.zip"
     },
     "evidence.json": {
-     "sha256": "46c745a90aaaa8b9cbc4a33dbe3a91d3e6f2090bb1e632a194d05762547162c1",
-     "size": 13896,
+     "sha256": "210aa52801a14b8b3db7f51bf0e7a62ecb89a892b7eca36578933b4f2c68a860",
+     "size": 13953,
      "bundled": "datasets/campaign_fredholm_unit_exp_data/evidence.json"
     }
    }
@@ -3611,13 +3740,13 @@
      "bundled": "datasets/campaign_volterra_unit_exp_data/locked.npz"
     },
     "evidence.zip": {
-     "sha256": "a03b38099e818acc27305de7522648cc3390aebf04e8a930e06e5d409e013b01",
-     "size": 243584,
+     "sha256": "5f5260ed5163e0c27b9cc73e1e960e1ed5d60f5cc65f6f082d0e0758424b51ca",
+     "size": 242900,
      "bundled": "datasets/campaign_volterra_unit_exp_data/evidence.zip"
     },
     "evidence.json": {
-     "sha256": "7cdb63e9f689333e7f83113cf0c8f62d3a4c619e991c3dbe41747c2249ed470a",
-     "size": 13896,
+     "sha256": "7b7c521ae6229131f5885224f5c9d4630a5cf4671d112ff13c4948e3b3dec5b4",
+     "size": 13953,
      "bundled": "datasets/campaign_volterra_unit_exp_data/evidence.json"
     }
    }
@@ -3729,14 +3858,373 @@
      "bundled": "datasets/campaign_academic_lane_emden_data/locked.npz"
     },
     "evidence.zip": {
-     "sha256": "dbed8402eac6939be0cef31a5e8d3aa758436a203b6b232961e7d5eecf074f33",
-     "size": 406922,
+     "sha256": "f8571bcdb9b4b9c096ee8bf9887bdab888fde34af9a9f2bafb3346c86f5a3705",
+     "size": 406220,
      "bundled": "datasets/campaign_academic_lane_emden_data/evidence.zip"
     },
     "evidence.json": {
-     "sha256": "3f31978628596876f8892adad4ad8e47d5b8871c67a1d18ab76e5baaedee4434",
-     "size": 13896,
+     "sha256": "64464a735e1e014ba74744b69e334a2a89195f4a1d3c0c209a30f8d515aaf4ed",
+     "size": 13953,
      "bundled": "datasets/campaign_academic_lane_emden_data/evidence.json"
+    }
+   }
+  },
+  "campaign_steel_footbridge_frame_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "62d9b50315974cbe2c8d046db944f3a244687476",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3842",
+   "title": "Civil steel pedestrian bridge twin-girder frame original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3842",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3842",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-steel-footbridge-frame-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "f10aacb1bcb2664009861423db331b02681d2a0437a98f6e96b9676d938a562a",
+     "size": 20190,
+     "bundled": "datasets/campaign_steel_footbridge_frame_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "c532fb1968c17b9296fea86194ed20ee1d548b10ad47e5dd9d66fdce91ce7ea1",
+     "size": 5183,
+     "bundled": "datasets/campaign_steel_footbridge_frame_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "a1428fabd5f1d687decef1104f48e496d8ab067eb73bb5e5bdd129bfdfa698f4",
+     "size": 7642,
+     "bundled": "datasets/campaign_steel_footbridge_frame_data/locked.npz"
+    },
+    "evidence-00.zip": {
+     "sha256": "fc6c7289a716925fce67195ec34adcc3fb4dfd434de3ef14c7ebc2089da0c39f",
+     "size": 255729,
+     "bundled": "datasets/campaign_steel_footbridge_frame_data/evidence-00.zip"
+    },
+    "evidence-01.zip": {
+     "sha256": "90ea61bf1c2572064e507fdccf2b03c7409ecd0cf1260001bd57dd685744dd0c",
+     "size": 369061,
+     "bundled": "datasets/campaign_steel_footbridge_frame_data/evidence-01.zip"
+    },
+    "evidence.json": {
+     "sha256": "4c128cd3338ef7f29a2da54c4e2568077b97ae5bcfe32c94dd0ce42fea5dae00",
+     "size": 23056,
+     "bundled": "datasets/campaign_steel_footbridge_frame_data/evidence.json"
+    }
+   }
+  },
+  "campaign_iron_reduction_shaft_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "fcca8667b6b21f3cb0f0a9f611a922f5c005bac6",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3795",
+   "title": "Civil iron reduction shaft: cross-section-averaged transient fields original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3795",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3795",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-iron-reduction-shaft-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 3,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 1,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 2,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "4a2171b801d2d17cd0a9e623196101008702f67a6ae94971ca9aaafe5a1b6671",
+     "size": 10694,
+     "bundled": "datasets/campaign_iron_reduction_shaft_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "5333ee21ad2d79972a36e8e96eade0f4397c22f8bafb267f5b672ab6dae43bff",
+     "size": 5344,
+     "bundled": "datasets/campaign_iron_reduction_shaft_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "ad63a65651dc185e8b13c2ca7508d03b0dfdedd7bb8c9d12aa910595d566f562",
+     "size": 8018,
+     "bundled": "datasets/campaign_iron_reduction_shaft_data/locked.npz"
+    },
+    "evidence-00.zip": {
+     "sha256": "b56dff861194fec9c3f89e91d3e7bee07bf231a17239eabf44845223595c179f",
+     "size": 471287,
+     "bundled": "datasets/campaign_iron_reduction_shaft_data/evidence-00.zip"
+    },
+    "evidence.json": {
+     "sha256": "bab8d1bb802b22c3f5aff44c46dd7acc468b32fe43971a2c6c6380912600fc40",
+     "size": 10012,
+     "bundled": "datasets/campaign_iron_reduction_shaft_data/evidence.json"
+    }
+   }
+  },
+  "campaign_reservoir_history_match_fv_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "c84c6c8b713ced1d0db0a8ad55a8619d33e58751",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805",
+   "title": "Heterogeneous 2-D two-phase reference for history matching original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-reservoir-history-match-fv-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 3,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 1,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 2,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "4a779f2e1c7b051175e4972d6f86b0dcfb30fc0e8517b62e253c844ea412e333",
+     "size": 6578,
+     "bundled": "datasets/campaign_reservoir_history_match_fv_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "523543c92f78670c3f0639bafb893849170d005166f9780452813ff0a379c8af",
+     "size": 3900,
+     "bundled": "datasets/campaign_reservoir_history_match_fv_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "46cf172692f082a40576ce2bc81f843ed292f7355310699ee012385aece0de91",
+     "size": 5271,
+     "bundled": "datasets/campaign_reservoir_history_match_fv_data/locked.npz"
+    },
+    "evidence-00.zip": {
+     "sha256": "218a8901fce77cd89457808c221fb4da470b1ea54b485be138f7e8af3ce2812d",
+     "size": 268263,
+     "bundled": "datasets/campaign_reservoir_history_match_fv_data/evidence-00.zip"
+    },
+    "evidence.json": {
+     "sha256": "53519f0bc01726aa51553cb9825734558fe2f6a0cc0058dedcf4fc387bf89014",
+     "size": 13292,
+     "bundled": "datasets/campaign_reservoir_history_match_fv_data/evidence.json"
     }
    }
   }

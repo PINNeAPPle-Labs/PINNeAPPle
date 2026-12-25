@@ -23,6 +23,9 @@ Every pre-trained model and dataset of `pp.zoo` / `pp.datasets`, generated from 
 | `campaign_fredholm_unit_exp` | experimental | 0.1.0 | Academic constant-kernel Fredholm exponential Nyström integral | locked/relative_l2 0.132 | REJECT | 0.14 MB | bundled (not published) |
 | `campaign_volterra_unit_exp` | experimental | 0.1.0 | Academic causal Volterra exponential Nyström integral | locked/relative_l2 0.126 | REJECT | 0.14 MB | bundled (not published) |
 | `campaign_academic_lane_emden` | experimental | 0.1.0 | Academic dimensionless Lane–Emden regular centre | locked/relative_l2 0.362 | REJECT | 0.14 MB | bundled (not published) |
+| `campaign_steel_footbridge_frame` | experimental | 0.1.0 | Civil steel pedestrian bridge twin-girder frame | locked/relative_l2 0.142 | REJECT | 0.29 MB | bundled (not published) |
+| `campaign_iron_reduction_shaft` | experimental | 0.1.0 | Civil iron reduction shaft: cross-section-averaged transient fields | locked/relative_l2 0.984 | REJECT | 92 kB | bundled (not published) |
+| `campaign_reservoir_history_match_fv` | experimental | 0.1.0 | Heterogeneous 2-D two-phase reference for history matching | locked/relative_l2 0.511 | REJECT | 0.12 MB | bundled (not published) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
@@ -58,10 +61,13 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `sim_openfoam_cht_heat_exchanger` | 1.0.0 | Heat exchanger: a converged conjugate heat transfer run (three regions) | regions 24000 | apache-2.0 | 0.13 MB (bundled) | bundled (not published) |
 | `sim_openfoam_channel_jet` | 1.0.0 | Channel jet: an interFoam run of liquid into a channel | blocks 32000 | apache-2.0 | 1.01 MB (bundled) | bundled (not published) |
 | `campaign_fredholm_unit_exp_data` | 0.1.0 | Academic constant-kernel Fredholm exponential Nyström integral original native data | train 8, validation 4, locked 4 | apache-2.0 | 0.28 MB (bundled) | bundled (not published) |
-| `campaign_volterra_unit_exp_data` | 0.1.0 | Academic causal Volterra exponential Nyström integral original native data | train 8, validation 4, locked 4 | apache-2.0 | 0.31 MB (bundled) | bundled (not published) |
+| `campaign_volterra_unit_exp_data` | 0.1.0 | Academic causal Volterra exponential Nyström integral original native data | train 8, validation 4, locked 4 | apache-2.0 | 0.30 MB (bundled) | bundled (not published) |
 | `campaign_academic_lane_emden_data` | 0.1.0 | Academic dimensionless Lane–Emden regular centre original native data | train 8, validation 4, locked 4 | apache-2.0 | 0.48 MB (bundled) | bundled (not published) |
+| `campaign_steel_footbridge_frame_data` | 0.1.0 | Civil steel pedestrian bridge twin-girder frame original native data | train 14, validation 2, locked 4 | apache-2.0 | 0.68 MB (bundled) | bundled (not published) |
+| `campaign_iron_reduction_shaft_data` | 0.1.0 | Civil iron reduction shaft: cross-section-averaged transient fields original native data | train 3, validation 1, locked 2 | apache-2.0 | 0.51 MB (bundled) | bundled (not published) |
+| `campaign_reservoir_history_match_fv_data` | 0.1.0 | Heterogeneous 2-D two-phase reference for history matching original native data | train 3, validation 1, locked 2 | apache-2.0 | 0.30 MB (bundled) | bundled (not published) |
 
-17 models and 30 datasets, 1772.7 MB in total (26.8 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+20 models and 33 datasets, 1774.7 MB in total (28.8 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

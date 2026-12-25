@@ -33,7 +33,9 @@ BUNDLED_DATASETS = ["airfoil_rans_cst_re4e6", "heatsink_forced_convection", "hea
 HUB_ONLY_DATASETS = ["burgers_1d_li2021", "darcy_2d_li2021", "navier_stokes_2d_li2021_nu1e-3",   # downloaded on first
                      "thermal_channel_cfd", "airfoil_rans_cst_re4e6_fields", "cylinder_wake_lbm"]  # use, never bundled
 BLACKHOLE_DATASETS = ["blackhole_riaf_density_256"]                 # Hub-only too, one file per split
-CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "campaign_academic_lane_emden"]
+CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "campaign_academic_lane_emden",
+                   "campaign_steel_footbridge_frame", "campaign_iron_reduction_shaft",
+                   "campaign_reservoir_history_match_fv"]
 CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
 DATASETS = (CAMPAIGN_DATASETS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)

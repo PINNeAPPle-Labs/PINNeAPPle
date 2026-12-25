@@ -1,0 +1,59 @@
+{
+ "schema": "pinneapple.forecast_research/1",
+ "members": [
+  {
+   "name": "normalizers.npz",
+   "sha256": "385bce48aa0b4bc7747b86660eb8af066beffe2b2f33f3c4d22d719cf3c27f38",
+   "size": 5079
+  },
+  {
+   "name": "curve.npz",
+   "sha256": "ec935700f883917a44a2f2ece3ab2c1aeddf1b210b5aa4fdea96502fddaa5360",
+   "size": 870
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "9506fa94c906906e215440ba873ccf32954de9f6e85db04001515a65da099059",
+   "size": 1032926
+  },
+  {
+   "name": "forecast.png",
+   "sha256": "e2688d7c1ad94f2173f68499fcd25c92881878adfe7b18edc00092655366f65c",
+   "size": 267684
+  },
+  {
+   "name": "report.json",
+   "sha256": "b371132234f0e8eb1f58fbb7d01cfb5ac2dfb8c4e64d84192cbd7ee21b90ec35",
+   "size": 22943
+  },
+  {
+   "name": "sha256.json",
+   "sha256": "e24bf5cc628f21e1947cca4e9cc320ff505254736b82e10d9b0cf78e033ccdbd",
+   "size": 698
+  },
+  {
+   "name": "study.json",
+   "sha256": "62d11bf7759fccc1236f9acf18d7a2cee4546a70638bd42e89de1ca6e99c9b0a",
+   "size": 390
+  },
+  {
+   "name": "trajectories.npz",
+   "sha256": "f8d109896f3eb21762b66c96bd1501714810d47d7ad1b97bd1bde890d6ee16c1",
+   "size": 1114659
+  }
+ ],
+ "source_archives_sha256": [
+  "e359e62fabbf4a635460d547d4e6435b71d649683dde5f6c99bad9ad81a2b322",
+  "ba4968f4335707bbf3ab4b2b9a5d56f1f9c4c679e33ba8065289b13820e25b02"
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948",
+ "source_commit": "41e30664927202372d81e0f7442bb4e5f9844af9",
+ "final_evidence_commit": "2339f94c754783bcf10308ecfa574a17589b0c3b",
+ "original_data_sha256": "f8d109896f3eb21762b66c96bd1501714810d47d7ad1b97bd1bde890d6ee16c1",
+ "original_checkpoint_sha256": "3c909d85073d8b0a03e67c8455c0ba5667d8a90930c5b6c40362beb9dd85927d",
+ "publication_blockers": [],
+ "geometry": null,
+ "geometry_reason": "dimensionless mathematical trajectories, no CAD/mesh",
+ "omitted": [],
+ "redaction_transformations": []
+}

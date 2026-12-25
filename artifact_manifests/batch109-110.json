@@ -1,0 +1,2344 @@
+{
+ "models": {
+  "campaign_lorenz63_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948",
+   "source_commit": "41e30664927202372d81e0f7442bb4e5f9844af9",
+   "adapter": "external_lorenz63_forecast",
+   "dataset": "campaign_lorenz63_forecast_data",
+   "task": "Dimensionless mathematical Lorenz-63 forecast (archived research)",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/noise0.3_h40_relative_l2"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-lorenz63-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "3c909d85073d8b0a03e67c8455c0ba5667d8a90930c5b6c40362beb9dd85927d",
+     "size": 29821,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_lorenz63_forecast/weights.pt.part0000",
+       "sha256": "3c909d85073d8b0a03e67c8455c0ba5667d8a90930c5b6c40362beb9dd85927d",
+       "size": 29821
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "ef2a2a78067dcd9d7cffbac5655f9386811b35ac35f2198ef9a793741dd5bbef",
+     "size": 32074,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_lorenz63_forecast/model_card.json.part0000",
+       "sha256": "ef2a2a78067dcd9d7cffbac5655f9386811b35ac35f2198ef9a793741dd5bbef",
+       "size": 32074
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "6289c16efa9d91ec435de9999afc91bc2ff2b20f7d144a40cf17891d0235941e",
+     "size": 13184,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_lorenz63_forecast/config.json.part0000",
+       "sha256": "6289c16efa9d91ec435de9999afc91bc2ff2b20f7d144a40cf17891d0235941e",
+       "size": 13184
+      }
+     ]
+    }
+   }
+  },
+  "campaign_lorenz96_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949",
+   "source_commit": "ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15",
+   "adapter": "external_lorenz96_forecast",
+   "dataset": "campaign_lorenz96_forecast_data",
+   "task": "Dimensionless mathematical Lorenz-96 forecast (archived research)",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h64",
+    "locked/coverage_h64"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-lorenz96-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "501dab6b3e6099b4033276966f9feb60f349b519a75f2a19d56be72b72b818ad",
+     "size": 106225,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_lorenz96_forecast/weights.pt.part0000",
+       "sha256": "501dab6b3e6099b4033276966f9feb60f349b519a75f2a19d56be72b72b818ad",
+       "size": 106225
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "b549173d175b80a5bec01440d962fb2959deece1e011f8906728cd202d8a7e14",
+     "size": 49116,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_lorenz96_forecast/model_card.json.part0000",
+       "sha256": "b549173d175b80a5bec01440d962fb2959deece1e011f8906728cd202d8a7e14",
+       "size": 49116
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "b4353f90c54ae42a70f4ccb82e712b609c0c099b186faacd755e6921fa25fc45",
+     "size": 283,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_lorenz96_forecast/config.json.part0000",
+       "sha256": "b4353f90c54ae42a70f4ccb82e712b609c0c099b186faacd755e6921fa25fc45",
+       "size": 283
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_lorenz63_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948",
+   "source_commit": "41e30664927202372d81e0f7442bb4e5f9844af9",
+   "title": "Dimensionless mathematical Lorenz-63 forecast (archived research) reference observations",
+   "description": "Exact original causal windows, native trajectories and original evidence.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948",
+   "verification": "Original numerical metrics; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-lorenz63-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 9972,
+     "description": "Exact causal windows from original disjoint trajectory groups"
+    },
+    "dev": {
+     "n": 3324,
+     "description": "Exact causal windows from original disjoint trajectory groups"
+    },
+    "locked": {
+     "n": 3324,
+     "description": "Exact causal windows from original disjoint trajectory groups"
+    }
+   },
+   "split_rule": "Exact original disjoint trajectory groups 12/4/4; no shared groups across splits.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_12": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_13": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_14": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_15": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_17": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_18": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_19": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_20": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_21": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_22": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_23": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "noise_level": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h1_x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h1_y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h1_z": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h4_x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h4_y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h4_z": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h10_x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h10_y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h10_z": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h20_x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h20_y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h20_z": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h40_x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h40_y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h40_z": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal observation/target or source index"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal observation/target or source index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "108f9dd2c37961bd70c790626fd95ce918eb559fcc2c0e465ca914c6e9a7e619",
+     "size": 2406713,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/evidence.zip.part0000",
+       "sha256": "d8ddbcc0bd1700124191fe95d1f33a1a42ae7f1be4d0081b119581c26e97080b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/evidence.zip.part0001",
+       "sha256": "2f19a0ecfd38dac692c2c53c195a28b5fb1c512815f157d71a91199b77b4b2ad",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/evidence.zip.part0002",
+       "sha256": "413d52bc80381af77dc6d84279b6fdf744e45002a3f27f913e14123e7494d373",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/evidence.zip.part0003",
+       "sha256": "f6b3629d40330d820a696f95d62e4d5898c05933a27f8bbf984d37afe0365d79",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/evidence.zip.part0004",
+       "sha256": "e9357c70a81ca6740cead121397307a80f6382f0d46e38f7d7c095cfeb98e930",
+       "size": 206713
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "f1e30a5e1e6ac3881248882b47df8c88d5dd6c2e2c6e659ea10cfc9e5b15b090",
+     "size": 1888,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/evidence.json.part0000",
+       "sha256": "f1e30a5e1e6ac3881248882b47df8c88d5dd6c2e2c6e659ea10cfc9e5b15b090",
+       "size": 1888
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "a169e39d24d8a1c5435044093c664d74036adfff9690249d0aa324355e999867",
+     "size": 3737329,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/data.npz.part0000",
+       "sha256": "f9a2eb8a470ba26272866fbe31d28aa18b6687ad4df00a1c0374c6b70c35ad6c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/data.npz.part0001",
+       "sha256": "fed25df13beb86c5895d4330910c972af270ac5255fa6aea76ab09c81b575be3",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/data.npz.part0002",
+       "sha256": "b110047f7fca716a3c5678a6077dc8cf7f24935f2c7abc3e13b5abeb600d6ce2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/data.npz.part0003",
+       "sha256": "fcf6b31fd162b1e2c37c176e9eba9fbce04028f231137706e6efd9039bfb0cda",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/data.npz.part0004",
+       "sha256": "7b05047df70f17d14cb161542874184d26633331d027d3485f3857314335c87b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/data.npz.part0005",
+       "sha256": "15feb8aae8c8da8a275039c4c6ed997e9cd811c161f501d1622d3150354742a2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz63_forecast_data/data.npz.part0006",
+       "sha256": "92022aeb5afb2477c3c84b6ab7e0e354ad8122c06f8167157232961d926d1c92",
+       "size": 437329
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_lorenz96_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949",
+   "source_commit": "ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15",
+   "title": "Dimensionless mathematical Lorenz-96 forecast (archived research) reference observations",
+   "description": "Exact original causal windows, native trajectories and original evidence.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949",
+   "verification": "Original numerical metrics; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-lorenz96-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 2652,
+     "description": "Exact causal windows from original disjoint trajectory groups"
+    },
+    "dev": {
+     "n": 884,
+     "description": "Exact causal windows from original disjoint trajectory groups"
+    },
+    "locked": {
+     "n": 884,
+     "description": "Exact causal windows from original disjoint trajectory groups"
+    }
+   },
+   "split_rule": "Exact original disjoint trajectory groups 12/4/4; no shared groups across splits.",
+   "columns": {
+    "obs_000": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_001": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_002": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_003": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_004": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_005": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_006": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_007": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_008": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_009": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_010": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_011": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_012": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_013": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_014": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_015": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_016": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_017": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_018": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_019": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_020": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_021": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_022": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_023": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_024": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_025": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_026": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_027": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_028": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_029": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_030": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_031": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_032": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_033": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_034": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_035": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_036": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_037": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_038": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_039": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_040": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_041": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_042": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_043": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_044": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_045": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_046": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_047": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_048": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_049": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_050": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_051": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_052": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_053": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_054": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_055": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_056": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_057": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_058": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_059": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_060": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_061": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_062": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_063": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_064": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_065": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_066": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_067": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_068": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_069": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_070": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_071": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_072": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_073": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_074": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_075": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_076": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_077": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_078": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_079": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_080": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_081": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_082": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_083": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_084": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_085": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_086": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_087": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_088": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_089": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_090": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_091": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_092": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_093": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_094": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_095": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_096": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_097": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_098": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_099": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_100": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_101": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_102": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_103": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_104": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_105": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_106": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_107": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_108": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_109": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_110": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_111": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_112": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_113": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_114": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_115": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_116": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_117": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_118": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_119": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_120": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_121": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_122": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_123": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_124": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_125": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_126": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_127": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_128": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_129": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_130": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_131": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_132": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_133": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_134": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_135": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_136": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_137": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_138": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_139": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_140": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_141": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_142": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_143": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_144": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_145": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_146": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_147": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_148": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_149": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_150": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_151": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_152": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_153": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_154": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_155": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_156": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_157": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_158": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_159": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_160": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_161": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_162": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_163": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_164": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_165": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_166": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_167": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_168": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_169": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_170": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_171": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_172": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_173": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_174": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_175": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_176": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_177": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_178": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_179": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_180": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_181": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_182": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_183": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_184": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_185": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_186": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_187": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_188": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_189": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_190": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_191": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_192": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_193": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_194": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_195": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_196": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_197": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_198": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_199": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_200": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_201": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_202": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_203": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_204": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_205": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_206": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_207": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_208": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_209": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_210": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_211": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_212": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_213": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_214": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_215": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_216": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_217": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_218": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_219": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_220": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_221": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_222": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_223": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_224": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_225": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_226": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_227": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_228": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_229": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_230": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_231": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_232": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_233": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_234": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_235": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_236": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_237": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_238": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_239": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_240": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_241": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_242": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_243": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_244": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_245": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_246": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_247": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_248": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_249": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_250": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_251": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_252": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_253": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_254": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_255": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_256": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_257": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_258": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_259": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_260": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_261": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_262": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_263": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_264": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_265": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_266": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_267": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_268": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_269": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_270": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_271": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_272": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_273": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_274": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_275": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_276": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_277": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_278": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_279": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_280": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_281": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_282": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_283": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_284": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_285": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_286": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_287": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_288": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_289": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_290": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_291": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_292": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_293": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_294": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_295": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_296": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_297": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_298": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_299": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_300": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_301": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_302": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_303": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_304": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_305": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_306": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_307": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_308": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_309": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_310": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_311": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_312": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_313": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_314": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_315": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_316": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_317": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_318": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "obs_319": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h8": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h32": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "future_h64": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observation/target or source index"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal observation/target or source index"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal observation/target or source index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "57a9e3937684ca3fa14ab543c7f4d57ef39ee81376064e3bf9dfdb263895cbee",
+     "size": 7089311,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0000",
+       "sha256": "f63df063f2fd2fb9b87e54412acbd609eb658e94830272316efe8f4ef749afc2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0001",
+       "sha256": "5acbdbafcfdba6274d77f02dafb42b4d798bfc306645417d082c7ffac20716ee",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0002",
+       "sha256": "7df7d75f6f5344cd29d1771248b7f7c2d7dccc2b7b53a8a5cb215577089c8a81",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0003",
+       "sha256": "ffd2fb1ae03690a2cc2dada89c7fc687d92d4d6d0140cc273732f887a1d0c2a5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0004",
+       "sha256": "720de2920fa9551f34ee298674b0efa15f09bf6e63f89dc641b4be3814eda3a1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0005",
+       "sha256": "d8b6720c09fa1c0510dc76c5b88c25075c11b6940d1e7f0fea55e3908b8ce4e7",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0006",
+       "sha256": "d65528445c9543265b8649e4b5f2a4cdea3aa6e378b1e91952a1fb3893eb5144",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0007",
+       "sha256": "6290dae46ec90669d8a5e6c81440a84b90d85f80ca5b50eecd44fe8514a17751",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0008",
+       "sha256": "098362d7fbf1358a2de0f725a872cb9eef2c2c35d2090f02f12e179c4cc73a92",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0009",
+       "sha256": "91a7dcfc873a629ae85e8a655a67a7e67ab7de8651483b7b7aeb5d1fa163702b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0010",
+       "sha256": "0d97748b424c28bbf5241533126e8029e6c338955f9d70f4040b56b3dadb4db4",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0011",
+       "sha256": "45e0ab1995cf29282d9df449ad70428f995e194f87f8f8b4715cb748920149bf",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.zip.part0012",
+       "sha256": "897a0e6c45e6b2e80cfc25e7ffd732e2d82402234eb5a034e41e66a1b0a4b5aa",
+       "size": 489311
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "3af70c4bf22da6db305c1fba5de801ca62c9871d2d439f53f0aba9a2af12cbb6",
+     "size": 3120,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/evidence.json.part0000",
+       "sha256": "3af70c4bf22da6db305c1fba5de801ca62c9871d2d439f53f0aba9a2af12cbb6",
+       "size": 3120
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "7aa2847404ccb20feafc5de10aac01dcca05ec2ca8ea453f04c6b44910679c40",
+     "size": 11414425,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0000",
+       "sha256": "6fab65b5da624b8dac0fd0319475d4ea6534fa3c68db8049a8fdcd0e12d6d035",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0001",
+       "sha256": "f15b09cb22edbb7fd73157e26f8e53c51228ee7e1cc83190b75cb57ea4f19707",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0002",
+       "sha256": "85bc346c9c6f7869bf054748695d6cd589f266ac19fd57dcf9943e84e772208e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0003",
+       "sha256": "36ab66f88da27ddd7d809300e060c439b029b1856511d2ae1279e515bdb7f544",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0004",
+       "sha256": "4d5cc961bba1a01193860cd92c96a9c1dce4b53d3822917ef44276b43cccd3a0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0005",
+       "sha256": "d7a7e9284e96f1b8d081f7ff4e64966a838ef03d931f16403f614220565a1ef4",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0006",
+       "sha256": "b5facc48ab1e8cbf84a67f888fcafce8b7b24af575832258221aec17471fd3a5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0007",
+       "sha256": "2940569f5634e929c9c6e40302d61414fb73ae982ae939ad859bca5829ea576b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0008",
+       "sha256": "863ff9b5a05a0621561289818c01f6daa9c079258e3604b7dc4f55a06e7cd389",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0009",
+       "sha256": "d6e8655d33d0e96ef167929692934b60f0df21bd995fa23f2e596a5ef65d1259",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0010",
+       "sha256": "59ac9087f64432e3f73d8ab6dba0c4592be47d80cb70101dc87cdd7173f73a33",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0011",
+       "sha256": "9b4e8525b074155cf19a3fc43841b00f6cf2672809c78ac49f5682329a59f4db",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0012",
+       "sha256": "f24df43d26bf8137e4d52aafcc90e087972c9d933537a1190da5105ef4ad70f6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0013",
+       "sha256": "5cca2afcf26a7cdc059f28ba7f6aaa828511dda3902fcdf328cf109a37a25420",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0014",
+       "sha256": "9a2c4f7c154be1486fd1e81de6b93757343a22a0cd2e77c4d519f3effb70e6bd",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0015",
+       "sha256": "847fb044e31721a40f5c8b681a8517c119dcf59765f766aed9bb44d8b1e3c43c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0016",
+       "sha256": "121637668d9e6fd10e80406f607d96c5738aabfce4a1fe30b3e958a33d5de8f7",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0017",
+       "sha256": "1bda6355d761f4cc0bed3205defa80e588332fbbce36a3656d752356ae6f4741",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0018",
+       "sha256": "4e98cb74d2ca5419291b9341a5053b075b5cba6ff9c67957d849262b4ea94a04",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0019",
+       "sha256": "4ec254aa48263189fc789c4b795fb06a070281c4ae7b4348352399dd804fa597",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_lorenz96_forecast_data/data.npz.part0020",
+       "sha256": "73438fa0806cd95d1fbc79d33680f967dd45e219343325c00bdc7240844ddb35",
+       "size": 414425
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1
+  }
+ }
+}

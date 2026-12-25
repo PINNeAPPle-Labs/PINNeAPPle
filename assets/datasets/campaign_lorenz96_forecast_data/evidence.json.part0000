@@ -1,0 +1,96 @@
+{
+ "schema": "pinneapple.forecast_research/1",
+ "members": [
+  {
+   "name": "model_card.json",
+   "sha256": "2602b222c0f768b41ea4daa1912d6f708e49e4b02d38fccaf61f4897f7df3e46",
+   "size": 9423
+  },
+  {
+   "name": "campaign.png",
+   "sha256": "cf111e0b12307f8c993c17a2c8a5963956aceee4ae29914fbe618dd97e1d0a0c",
+   "size": 256209
+  },
+  {
+   "name": "reference.json",
+   "sha256": "becd44826b5085f7b19f6c2a88755107c657b068cfb05a7c1f087ea107025fac",
+   "size": 248
+  },
+  {
+   "name": "data.sha256",
+   "sha256": "a0749f90ec0af0921b0a3103b2d0a31abe8e059c2236289cfbe3706993d6c950",
+   "size": 64
+  },
+  {
+   "name": "train_predictions.npz",
+   "sha256": "73ee584a863f1368223b4055e41566c9c5901531552c075d549b9b6589c54b48",
+   "size": 303719
+  },
+  {
+   "name": "dev_predictions.npz",
+   "sha256": "607aa09b44337e2a372b7713ca7db08589df3580c385513cef88e946d81b96cd",
+   "size": 102262
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "a498e54479c0dfcee99e87a5e397956df861d0338f51e684d663166aece23cf6",
+   "size": 102263
+  },
+  {
+   "name": "tests.log.public.txt",
+   "sha256": "d0da5a6f8fa994a8c7bcd690f3c6b5fc065d70790a41c6b3280c3c00e1c8478f",
+   "size": 596,
+   "original_name": "tests.log",
+   "original_sha256": "532684ccc3d6a55a703f2c8bd4a0455f0d7ebf13dc42d3bcb3fd4bf6d6770615",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "lint.log",
+   "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+   "size": 19
+  },
+  {
+   "name": "generate.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "fit.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "data.npz",
+   "sha256": "3776483fd1f26311ec784d4a1a8dfaefbb5aeb010062068d49a991e59729e3e6",
+   "size": 6352808
+  }
+ ],
+ "source_archives_sha256": [
+  "e2de989230dc0af3e1fafd91947171f1d5e4f37391a8607bb453abe5ef114e1c",
+  "82e2d483906782ccadf2c9128df1ded7aa8214eca00fbdb0ce903115856edcc9"
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949",
+ "source_commit": "ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15",
+ "final_evidence_commit": "ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15",
+ "original_data_sha256": "3776483fd1f26311ec784d4a1a8dfaefbb5aeb010062068d49a991e59729e3e6",
+ "original_checkpoint_sha256": "501dab6b3e6099b4033276966f9feb60f349b519a75f2a19d56be72b72b818ad",
+ "publication_blockers": [],
+ "geometry": null,
+ "geometry_reason": "dimensionless mathematical trajectories, no CAD/mesh",
+ "omitted": [
+  {
+   "name": "tests.log",
+   "sha256": "532684ccc3d6a55a703f2c8bd4a0455f0d7ebf13dc42d3bcb3fd4bf6d6770615",
+   "reason": "original remains private"
+  }
+ ],
+ "redaction_transformations": [
+  {
+   "original_name": "tests.log",
+   "original_sha256": "532684ccc3d6a55a703f2c8bd4a0455f0d7ebf13dc42d3bcb3fd4bf6d6770615",
+   "derived_name": "tests.log.public.txt",
+   "derived_sha256": "d0da5a6f8fa994a8c7bcd690f3c6b5fc065d70790a41c6b3280c3c00e1c8478f",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

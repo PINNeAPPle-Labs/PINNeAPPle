@@ -5,7 +5,13 @@ import numpy as np
 import pytest
 
 from pinneapple_arena.fieldbench.drivaerml_scalar_audit import (
-    FEATURES, SPLITS, TARGETS, audit_splits, normalize_train, read_table, scalar_metrics,
+    FEATURES,
+    SPLITS,
+    TARGETS,
+    audit_splits,
+    normalize_train,
+    read_table,
+    scalar_metrics,
 )
 
 

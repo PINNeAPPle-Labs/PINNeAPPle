@@ -164,6 +164,26 @@ class Sweep:
         measured = json.loads(measured_path.read_text())["measured"]
         if not isinstance(measured, dict):
             raise ValueError(f"{cid}: measured outputs missing")
+        from pinneapple_tools.automation.record import file_record
+
+        # The preparation directory is intentionally mutated by native solvers.
+        # Its immutable scripts and subsequent CAD/mesh/final fields/logs/post
+        # artifacts are checked against the original Runner receipts.
+        for step in run["steps"]:
+            records = step.get("artifacts") or []
+            if not records:
+                raise ValueError(f"{cid}: missing artifact receipts for {step['id']}")
+            for artifact in records:
+                relative = Path(artifact["path"])
+                if step["id"] == "case" and relative.as_posix() == "case/case":
+                    continue
+                actual = (out / relative).resolve()
+                if relative.is_absolute() or not actual.is_relative_to(out.resolve()) or not actual.exists():
+                    raise ValueError(f"{cid}: missing or unsafe artifact path {relative}")
+                current = file_record(actual, out)
+                if (current.sha256, current.bytes, current.kind) != (
+                        artifact.get("sha256"), artifact.get("bytes"), artifact.get("kind")):
+                    raise ValueError(f"{cid}: native evidence artifact changed: {relative}")
         # Runner records SHA256 for declared artifacts, including measured.json.
         post = next(s for s in run["steps"] if s["id"] == "post")
         measured_sha = _file_sha(measured_path)

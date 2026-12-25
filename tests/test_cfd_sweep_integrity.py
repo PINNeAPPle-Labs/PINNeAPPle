@@ -123,3 +123,43 @@ def test_case_evidence_not_overwritten_on_stale_identity(tmp_path):
     manifest = json.loads((tmp_path / "sweep_identity.json").read_text())
     assert manifest["cases"][0]["inputs"]["Pr"] == 2.0
     assert len(manifest["cases"][0]["geometry_group"]) == 64
+
+
+def _native_log(name, steps, fields, residual):
+    lines = ["Build : 1912", f"Exec : {name}", "Version: v1912"]
+    for t in steps:
+        lines += [f"Time = {t}"]
+        lines += [f"PCG: Solving for {v}, Initial residual = {residual}, Final residual = 1e-13, No Iterations 2"
+                  for v in fields]
+    return "\n".join(lines + ["End", ""])
+
+
+def test_scalar_time_and_residual_gate(tmp_path):
+    from pinneapple_simulation.pipelines.freecad_openfoam.steps import validate_native_completion
+    (tmp_path / "log.simpleFoam").write_text(_native_log("simpleFoam", [113, 114], ["Ux", "Uy", "Uz", "p"], 9e-7))
+    scalar_log = tmp_path / "log.scalarTransport"
+    scalar_log.write_text(_native_log("scalarTransportFoam", [133, 134], ["T"], 9e-8))
+    snapshot, field_time = tmp_path / "flow_snapshot", tmp_path / "134"
+    snapshot.mkdir()
+    field_time.mkdir()
+    (snapshot / "flow_time").write_text("114")
+    for name in ("U", "p", "phi"):
+        for d in (snapshot, field_time):
+            (d / name).write_text(name)
+    physics = {"solver": "simpleFoam", "residual_tol": 1e-6, "scalar": {"name": "T"}}
+    with pytest.raises(ValueError, match="not the final native"):
+        validate_native_completion(tmp_path, physics, 120)
+    assert validate_native_completion(tmp_path, physics, 134)["native_scalar_final_time"] == 134
+    (field_time / "U").write_text("tampered")
+    with pytest.raises(ValueError, match="frozen flow"):
+        validate_native_completion(tmp_path, physics, 134)
+    scalar_log.write_text(_native_log("scalarTransportFoam", [133, 134], ["T"], 2e-6))
+    with pytest.raises(ValueError, match="exceeds declared"):
+        validate_native_completion(tmp_path, physics, 134)
+
+
+def test_scalar_native_export_requires_exact_final_snapshot():
+    from pinneapple_simulation.pipelines.freecad_openfoam.mesh import allrun_script
+    run = allrun_script("simpleFoam", 1, scalar=True)
+    assert "writeInterval 1;" in run and 'N=$((L + 20))' in run
+    assert '[ -f "$N/T" ]' in run and 'flow_snapshot/flow_time' in run

@@ -76,3 +76,52 @@ serving qualification policy; this PR deliberately does not rebrand that
 workflow as industrially validated. The existing exchanger F3 verifier already
 marks external evidence unauthenticated and returns no deployment authorization,
 but is not yet integrated as a mandatory case-specific training gate here.
+
+## Professional workflow: simulation qualification before surrogate training
+
+| Stage | Required evidence before numerical labels are admitted | Optional or additional evidence |
+|---|---|---|
+| Define the question | Civil application, intended outputs and units, regime/model assumptions, domain and relevant length/time scales; declared operating and geometric envelope | Calibration and experimentally justified uncertainty, signed engineering plan |
+| Construct the physical case | Geometry source/version, actual dimensions and units, named nonoverlapping boundary patches, fluid/material properties, equation/closure/solver selection, initial and boundary conditions, solver/time and convergence criteria | Licensed production CAD, measured material properties and inlet profiles |
+| Mesh | Saved real connectivity/geometry, quality and positive volumes, patch mapping, dimensions in metres, representative mesh convergence | Formal grid convergence index/uncertainty, near-wall resolution checks appropriate to turbulence regime |
+| Native solve | Actual executable/version and logs, no fallback analytical labels, successful completion and finite appropriate residual histories, exact final field time, native U/p/phi dimensions and aligned finite fields; separate scalar stage log, exact final T and frozen flow | Additional nonlinear convergence, wall-y+ regime, transient timestep study and stationarity checks appropriate to the modeled physics |
+| Verify numerical case | Discrete cell and boundary mass balance, relevant thermal/force/flux checks, independent analytical/manufactured or published reference at matched conditions; quarantine rejected, missing or stale outputs | A validated high-fidelity reference and quantified modeling/discretization errors on each representative design region; thermal energy closure for coupled heat-transfer cases |
+| Generate campaign | Predeclared bounds, physical parameter groups, solver settings, deterministic identity for every case, attached provenance receipts and hashes, report all failures | Adaptive sampling only with a separately frozen evaluation split, per-design mesh convergence, real experimental labels |
+| Model and evaluate | Only admitted finite labels, physical groups disjoint across train/development/test/unseen geometry, train-only preprocessing/baseline, validation-only candidate selection, independent heldout metrics and limitations, refuse out-of-envelope inference | Independent external test, validation-only calibrated grouped uncertainty, field/BC/conservation checks on predictions, operational robustness and engineering review |
+
+A verified numerical record is a necessary condition, never a sufficient one,
+for industrial deployment. A low residual is not a proof of correct physics;
+an unvalidated mesh, wrong BC or intermediate field can be numerically smooth
+and still yield a wrong training target. Record the final output files as well
+as log histories. For the passive scalar sequence, the old script's 20-step
+write interval could save iteration 120 when the scalar solver actually ended at
+134; such snapshots are quarantined. The corrected script writes each scalar
+iteration (retaining two), requires the exact final temperature and frozen
+native flow fields, and independently checks final-iteration residuals including
+the logged scalar linear tolerance. This is a dimensionless passive-scalar
+reference, **not** a conjugate heat-transfer qualification. Scalar field names
+other than native `T` are rejected rather than silently mapped.
+
+The sweep's terminal evidence record rechecks the original Runner's immutable
+CAD, mesh, final field, log and postprocess receipts; the intentionally mutable
+initial case directory is not treated as a final-state checksum. Save raw case
+inputs, logs, native mesh/fields, result and manifest as a separate archive.
+Hashes detect discrepancies, not maliciously rewritten evidence. Actual vendor
+code, system libraries and environment must be pinned externally for long-term
+reproducibility. Qualification and deployment authorization remain explicitly
+false; a qualified CFD engineer must review modeling choices and applicability.
+
+Run the small, separately labeled native benchmarks:
+```bash
+python examples/cfd_civil_evidence/run.py --folder civil-refinement
+python examples/cfd_civil_evidence/campaign.py --folder civil-campaign --parallel 2
+```
+The first uses three spatial resolutions of **one** geometry: it is not a
+training dataset. The second freezes 12 independent geometry designs and
+runs the medium resolution; per-design convergence is not claimed. It trains
+only if at least eight independent accepted groups are available. It uses an
+80-optimizer-step MLP and a polynomial ridge candidate, with validation-only
+selection, shared split and train-only mean baseline. It evaluates numerical
+scalar indicators only; it does not train field LPMs or qualify a physical
+heat-exchanger model. The `--fit-existing` option rechecks native labels and
+identity before fitting; it does not run the solver again.

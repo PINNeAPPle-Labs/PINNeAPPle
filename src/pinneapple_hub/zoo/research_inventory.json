@@ -5920,6 +5920,141 @@
       ],
       "validation_only_calibration": true,
       "native_evidence_scope": "complete original mathematical trajectories, checkpoint, predictions, reports and exact causal derived rows; no CAD"
+    },
+    {
+      "id": "preset_114",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 114,
+      "title": "Dimensionless mathematical stochastic oscillator",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953",
+      "source_commit": "efbc1427f7d0fcd9b24eb8cb7b7eb3bc65ba6d31",
+      "final_evidence_commit": "befaaeaf1fac454a75c50b9c48fb24edc712951c",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_stochastic_oscillator_forecast",
+      "dataset": "campaign_stochastic_oscillator_forecast_data",
+      "checkpoint_sha256": "5569ad084c5c810c6680a2b05290b1d16319e461952b74e33a81d7ad40dc2c11",
+      "original_dataset_sha256": "2abac0ad9bfcdee226706a3300322e23821ab3c4e2127074740dfa2dd5fda624",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "c70e4aa27da7f42b83eb24fa6e743511c5f9cc28",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        512,
+        2
+      ],
+      "causal_windows": [
+        2508,
+        836,
+        836
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete relevant original native/chronological data, checkpoint, original predictions/reports and exact causal derived rows; no CAD",
+      "split_groups": [
+        12,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "preset_115",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 115,
+      "title": "Historical public-domain NOAA sunspot numbers",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3954",
+      "source_commit": "95726ca516e6a9f47631668aedd6b56e2b5fef3f",
+      "final_evidence_commit": "677b2f5e7419c04db7094f7bf066f9c4c33a58f4",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_sunspots_historical_forecast",
+      "dataset": "campaign_sunspots_historical_forecast_data",
+      "checkpoint_sha256": "93fdf245ae9c0c641cb9c2f4522345304e96c7d510bd217d8c59ef468482ea30",
+      "original_dataset_sha256": "cf15e73aa327e377232acc21496c7d3423bc74ea48c2ef6249df9aeb528e35ce",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "c70e4aa27da7f42b83eb24fa6e743511c5f9cc28",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        309
+      ],
+      "causal_windows": [
+        174,
+        44,
+        43
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete relevant original native/chronological data, checkpoint, original predictions/reports and exact causal derived rows; no CAD",
+      "source_csv_sha256": "f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b",
+      "source_license": "public domain",
+      "prior_source_exposure": true,
+      "historical_only": true,
+      "chronological_blocks": {
+        "train": [
+          1700,
+          1889
+        ],
+        "dev": [
+          1890,
+          1949
+        ],
+        "locked": [
+          1950,
+          2008
+        ]
+      }
+    },
+    {
+      "id": "preset_116",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 116,
+      "title": "Historical DEXUSEU log-difference retrospective audit",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3955",
+      "source_commit": "358b64264bbeb6c8f7e4083c8e75e340945e62ba",
+      "final_evidence_commit": "5276cf476bedebe1a730e61d7b9755c7dbba1287",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_fx_historical_forecast",
+      "dataset": "campaign_fx_historical_forecast_data",
+      "checkpoint_sha256": "a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e",
+      "original_dataset_sha256": "1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "c70e4aa27da7f42b83eb24fa6e743511c5f9cc28",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        6520
+      ],
+      "causal_windows": [
+        1985,
+        599,
+        599
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete relevant original native/chronological data, checkpoint, original predictions/reports and exact causal derived rows; no CAD",
+      "source_csv_sha256": "68349ef41ecc0cf35fa00ba0d9d63ec93b45a5182c37d2bb9a368fcd654bfeaa",
+      "source_license": "ODC-PDDL-1.0; Board of Governors H.10 public domain via FRED",
+      "prior_source_exposure": true,
+      "historical_only": true,
+      "chronological_blocks": {
+        "train": [
+          "1999-01-01",
+          "2014-12-31"
+        ],
+        "dev": [
+          "2015-01-01",
+          "2019-12-31"
+        ],
+        "locked": [
+          "2020-01-01",
+          "2024-12-31"
+        ]
+      },
+      "historical_cutoff": "2024-12-31",
+      "full_multi_country_csv_redistributed": false
     }
   ]
 }

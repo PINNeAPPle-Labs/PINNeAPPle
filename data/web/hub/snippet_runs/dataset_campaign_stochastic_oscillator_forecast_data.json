@@ -1,0 +1,12 @@
+{
+ "code_hash": "6ec8cff0adbd2178",
+ "figures": [],
+ "id": "dataset:campaign_stochastic_oscillator_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.93,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Dimensionless mathematical stochastic oscillator reference data\n{'train': 2508, 'dev': 836, 'locked': 836} apache-2.0",
+ "timed_out": false
+}

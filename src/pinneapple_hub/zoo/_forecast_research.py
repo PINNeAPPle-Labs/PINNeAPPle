@@ -255,3 +255,136 @@ class RandomWalkForecast(Lorenz63Forecast):
             result[f"coverage_h{h}"] = float(np.mean(np.abs(err[:,i])<=width[i]))
             result[f"known_law_coverage_h{h}"] = float(np.mean(np.abs(Y[:,i])<=exact[i]))
         return result
+
+
+class StochasticOscillatorForecast(DoubleWellForecast):
+    adapter = "external_stochastic_oscillator_forecast"
+    horizons = (1,2,4,8,16,32,64)
+    reference_outputs = [f"future_h{h}" for h in horizons]
+
+    @staticmethod
+    def _phi(t):
+        """Original fixed dimensionless two-component mathematical transition."""
+        d, w = 0.05, np.sqrt(1-0.05**2)
+        return np.exp(-d*t)*np.array([[np.cos(w*t)+d/w*np.sin(w*t),np.sin(w*t)/w],
+                                      [-np.sin(w*t)/w,np.cos(w*t)-d/w*np.sin(w*t)]])
+
+    @classmethod
+    def _transition(cls, t):
+        p = cls._phi(t)
+        stationary = np.diag([.3**2/(4*.05),.3**2/(4*.05)])
+        q = stationary - p @ stationary @ p.T
+        return p, (q+q.T)*.5
+
+    def known_law(self, inputs, origin_index):
+        """Original conditional mean needs the archived history's origin."""
+        X = self.as_array(inputs)
+        origin = np.asarray(origin_index)
+        if origin.shape != (len(X),) or not np.isfinite(origin).all() or np.any(origin < 31) or np.any(origin != origin.astype(int)):
+            raise ValueError("one valid original origin index per causal history required")
+        obs_std = self.config["observation_scale"]
+        p,q = self._transition(.25)
+        result = np.empty((len(X),len(self.horizons)))
+        for i,(row,t) in enumerate(zip(X,origin,strict=True)):
+            t0 = int(t)-31
+            if t0:
+                p0,cov = self._transition(t0*.25)
+                mu = p0 @ [1.,0.]
+            else:
+                mu = np.array([1.,0.])
+                cov = np.zeros((2,2))
+            for j,value in enumerate(row):
+                gain = cov[:,0]/(cov[0,0]+obs_std**2)
+                mu += gain*(value-mu[0])
+                cov -= np.outer(gain,cov[0,:])
+                if j<31:
+                    mu = p @ mu
+                    cov = p @ cov @ p.T + q
+            result[i] = [(self._phi(h*.25) @ mu)[0] for h in self.horizons]
+        return result
+
+    def evaluate_splits(self, splits=("locked",), *, offline=None):
+        from . import datasets
+
+        result = super().evaluate_splits(splits, offline=offline)
+        for role in splits:
+            d = datasets.load(self.card.data_lineage["dataset"], role, offline=offline)
+            x,y = d.xy(self.input_names,self.output_names)
+            rmse = np.sqrt(np.mean((self.known_law(x,d["origin_index"])-y)**2,axis=0))
+            result.update({f"{role}/known_law_rmse_h{h}":float(v) for h,v in zip(self.horizons,rmse,strict=True)})
+        return result
+
+
+class HistoricalSunspotsForecast(ExternalResearch):
+    adapter = "external_historical_sunspots_forecast"
+    horizons = (1,2,4,5)
+    reference_outputs = [f"future_h{h}" for h in horizons]
+
+    def _build(self, config):
+        from torch import nn
+
+        self.norm = {k:np.asarray(config["normalizers"][k],dtype=float)
+                     for k in ("center","scale","xm","ym","ridge","dev_halfwidth")}
+        for key,shape in (("center",()),("scale",()),("xm",(12,)),("ym",(4,)),("ridge",(12,4)),("dev_halfwidth",(4,))):
+            if self.norm[key].shape != shape or not np.isfinite(self.norm[key]).all():
+                raise ValueError("invalid archived historical normalizer")
+        if self.norm["scale"] <= 0 or np.any(self.norm["dev_halfwidth"] < 0):
+            raise ValueError("invalid archived historical scale")
+        return nn.Sequential(nn.Linear(12,16),nn.GELU(),nn.Linear(16,4))
+
+    def _load_state(self, state):
+        import torch
+
+        if set(state)!={"state_dict","seed","epochs"} or state["seed"]!=9231 or state["epochs"]!=80:
+            raise ValueError("unexpected historical checkpoint")
+        expected=self.module.state_dict()
+        if set(expected)!=set(state["state_dict"]):
+            raise ValueError("unexpected historical checkpoint layout")
+        for key,v in state["state_dict"].items():
+            if v.shape!=expected[key].shape or v.dtype!=expected[key].dtype or not torch.isfinite(v).all():
+                raise ValueError("unexpected historical tensor layout")
+        self.module.load_state_dict(state["state_dict"],strict=True)
+
+    def _forward(self,X):
+        import torch
+
+        if not np.isfinite(X).all():
+            raise ValueError("finite historical inputs required")
+        z=(X-float(self.norm["center"]))/float(self.norm["scale"])
+        with torch.no_grad():
+            pred=self.module(torch.as_tensor(z,dtype=torch.float32)).numpy()*float(self.norm["scale"])+float(self.norm["center"])
+        return {k:pred[:,i] for i,k in enumerate(self.reference_outputs)}
+
+    def interval(self,inputs):
+        p=self.predict(inputs)
+        return {k:np.column_stack((p[k]-w,p[k]+w)) for k,w in zip(self.reference_outputs,self.norm["dev_halfwidth"],strict=True)}
+
+    def evaluate_xy(self,X,Y):
+        X=self.as_array(X)
+        center,scale=float(self.norm["center"]),float(self.norm["scale"])
+        z=(X-center)/scale
+        prediction=self._forward(X)
+        p=np.column_stack([prediction[k] for k in self.reference_outputs])
+        ridge=((z-self.norm["xm"])@self.norm["ridge"]+self.norm["ym"])*scale+center
+        persistence=np.repeat(X[:,-1:],4,axis=1)
+        seasonal=X[:,np.asarray(self.horizons)-11+12-1]
+        mean=np.full_like(p,center)
+        result={}
+        err=p-Y
+        for i,h in enumerate(self.horizons):
+            for key,v in (("model",p),("ridge",ridge),("persistence",persistence),("seasonal11",seasonal),("train_mean",mean)):
+                result[f"h{h}_rmse_{key}"]=float(np.sqrt(np.mean((v[:,i]-Y[:,i])**2)))
+            result[f"h{h}_coverage"]=float(np.mean(abs(err[:,i])<=self.norm["dev_halfwidth"][i]))
+            result[f"h{h}_bias"]=float(np.mean(err[:,i]))
+        return result
+
+    def save(self,directory):
+        raise NotImplementedError("exact original historical checkpoint is available as a checksummed artifact")
+
+
+class HistoricalFXForecast(DoubleWellForecast):
+    """Archived retrospective historical software audit, not a live forecast service."""
+
+    adapter = "external_historical_fx_forecast"
+    horizons = (1,2,5,10,20)
+    reference_outputs = [f"historical_logdiff_h{h}" for h in horizons]

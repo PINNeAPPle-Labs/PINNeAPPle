@@ -31439,3 +31439,890 @@ Split rule: Original disjoint trajectory groups 12/4/4; no shared groups between
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952
+
+<a id="campaign-stochastic-oscillator-forecast"></a>
+
+### campaign_stochastic_oscillator_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_stochastic_oscillator_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": 0.901693,
+    "obs_01": 1.02216,
+    "obs_02": 0.820058,
+    "obs_03": 0.644963,
+    "obs_04": 0.463526,
+    "obs_05": 0.387606,
+    "obs_06": -0.0161424,
+    "obs_07": -0.237104,
+    "obs_08": -0.518458,
+    "obs_09": -0.651004,
+    "obs_10": -0.824809,
+    "obs_11": -0.992071,
+    "obs_12": -1.01346,
+    "obs_13": -1.10389,
+    "obs_14": -1.11281,
+    "obs_15": -0.845603,
+    "obs_16": -0.877803,
+    "obs_17": -0.671185,
+    "obs_18": -0.237414,
+    "obs_19": -0.043243,
+    "obs_20": 0.164182,
+    "obs_21": 0.496056,
+    "obs_22": 0.608959,
+    "obs_23": 0.58738,
+    "obs_24": 0.59299,
+    "obs_25": 0.442118,
+    "obs_26": 0.277119,
+    "obs_27": 0.151967,
+    "obs_28": -0.0675003,
+    "obs_29": -0.252999,
+    "obs_30": -0.469867,
+    "obs_31": -0.5059,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_stochastic_oscillator_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_stochastic_oscillator_forecast
+
+Exact archived original checkpoint, no refitting.
+
+**Task:** Dimensionless mathematical stochastic oscillator
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | 1 |  |
+| `obs_01` | 1 |  |
+| `obs_02` | 1 |  |
+| `obs_03` | 1 |  |
+| `obs_04` | 1 |  |
+| `obs_05` | 1 |  |
+| `obs_06` | 1 |  |
+| `obs_07` | 1 |  |
+| `obs_08` | 1 |  |
+| `obs_09` | 1 |  |
+| `obs_10` | 1 |  |
+| `obs_11` | 1 |  |
+| `obs_12` | 1 |  |
+| `obs_13` | 1 |  |
+| `obs_14` | 1 |  |
+| `obs_15` | 1 |  |
+| `obs_16` | 1 |  |
+| `obs_17` | 1 |  |
+| `obs_18` | 1 |  |
+| `obs_19` | 1 |  |
+| `obs_20` | 1 |  |
+| `obs_21` | 1 |  |
+| `obs_22` | 1 |  |
+| `obs_23` | 1 |  |
+| `obs_24` | 1 |  |
+| `obs_25` | 1 |  |
+| `obs_26` | 1 |  |
+| `obs_27` | 1 |  |
+| `obs_28` | 1 |  |
+| `obs_29` | 1 |  |
+| `obs_30` | 1 |  |
+| `obs_31` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `future_h1` | 1 |  |
+| `future_h2` | 1 |  |
+| `future_h4` | 1 |  |
+| `future_h8` | 1 |  |
+| `future_h16` | 1 |  |
+| `future_h32` | 1 |  |
+| `future_h64` | 1 |  |
+
+## Validity range
+
+- `obs_00`: [-2.070332485354476, 2.1882358668364215]
+- `obs_01`: [-2.0692560688130266, 2.088938595065259]
+- `obs_02`: [-2.070332485354476, 2.1882358668364215]
+- `obs_03`: [-2.0692560688130266, 2.088938595065259]
+- `obs_04`: [-2.070332485354476, 2.1882358668364215]
+- `obs_05`: [-2.0692560688130266, 2.088938595065259]
+- `obs_06`: [-2.070332485354476, 2.1882358668364215]
+- `obs_07`: [-2.0692560688130266, 2.088938595065259]
+- `obs_08`: [-2.070332485354476, 2.1882358668364215]
+- `obs_09`: [-2.0692560688130266, 2.088938595065259]
+- `obs_10`: [-2.070332485354476, 2.1882358668364215]
+- `obs_11`: [-2.0692560688130266, 2.088938595065259]
+- `obs_12`: [-2.070332485354476, 2.1882358668364215]
+- `obs_13`: [-2.0692560688130266, 2.088938595065259]
+- `obs_14`: [-2.070332485354476, 2.1882358668364215]
+- `obs_15`: [-2.0692560688130266, 2.088938595065259]
+- `obs_16`: [-2.070332485354476, 2.1882358668364215]
+- `obs_17`: [-2.0692560688130266, 2.088938595065259]
+- `obs_18`: [-2.070332485354476, 2.1882358668364215]
+- `obs_19`: [-2.0692560688130266, 2.088938595065259]
+- `obs_20`: [-2.070332485354476, 2.1882358668364215]
+- `obs_21`: [-2.0692560688130266, 2.088938595065259]
+- `obs_22`: [-2.070332485354476, 2.1882358668364215]
+- `obs_23`: [-2.0692560688130266, 2.088938595065259]
+- `obs_24`: [-2.070332485354476, 2.1882358668364215]
+- `obs_25`: [-2.0692560688130266, 2.088938595065259]
+- `obs_26`: [-2.070332485354476, 2.1882358668364215]
+- `obs_27`: [-2.0692560688130266, 2.088938595065259]
+- `obs_28`: [-2.070332485354476, 2.1882358668364215]
+- `obs_29`: [-2.0692560688130266, 2.088938595065259]
+- `obs_30`: [-2.070332485354476, 2.1882358668364215]
+- `obs_31`: [-2.0692560688130266, 2.088938595065259]
+
+## Known limitations
+
+- Original REJECT: known-law and ridge beat all seven locked horizons.
+- Original 6 callable PASS/4 NOT RUN not physical validation.
+- Development-only empirical intervals; no guarantee.
+- No physical, industrial or production qualification, no CAD/mesh.
+
+## Architecture
+- `32→64→64→7 tanh MLP` — `{"input_count": 32, "output_count": 7}`
+
+## Physics
+
+## Validation
+Reference: Exact original mathematical or historical reference, archived causal windows
+
+| Metric | Value |
+|---|---|
+| train/rmse_h1 | 0.10599230037464469 |
+| train/coverage_h1 | 0.9370015948963317 |
+| train/known_law_rmse_h1 | 0.10248590010057172 |
+| train/rmse_h2 | 0.1388277269205736 |
+| train/coverage_h2 | 0.9250398724082934 |
+| train/known_law_rmse_h2 | 0.13831007057995437 |
+| train/rmse_h4 | 0.22166622433214037 |
+| train/coverage_h4 | 0.9258373205741627 |
+| train/known_law_rmse_h4 | 0.22147330857957168 |
+| train/rmse_h8 | 0.3347918148354855 |
+| train/coverage_h8 | 0.9246411483253588 |
+| train/known_law_rmse_h8 | 0.3358666662825746 |
+| train/rmse_h16 | 0.37990238612346144 |
+| train/coverage_h16 | 0.9019138755980861 |
+| train/known_law_rmse_h16 | 0.38467948056808443 |
+| train/rmse_h32 | 0.4830114659645384 |
+| train/coverage_h32 | 0.8927432216905901 |
+| train/known_law_rmse_h32 | 0.4930155614226482 |
+| train/rmse_h64 | 0.5462031127591617 |
+| train/coverage_h64 | 0.90311004784689 |
+| train/known_law_rmse_h64 | 0.572598377766015 |
+| dev/rmse_h1 | 0.11302992441900356 |
+| dev/coverage_h1 | 0.9019138755980861 |
+| dev/known_law_rmse_h1 | 0.10517060918732155 |
+| dev/rmse_h2 | 0.15285648360720536 |
+| dev/coverage_h2 | 0.9019138755980861 |
+| dev/known_law_rmse_h2 | 0.14501622009466622 |
+| dev/rmse_h4 | 0.2358998264137547 |
+| dev/coverage_h4 | 0.9019138755980861 |
+| dev/known_law_rmse_h4 | 0.2240175177429093 |
+| dev/rmse_h8 | 0.34697097755317663 |
+| dev/coverage_h8 | 0.9019138755980861 |
+| dev/known_law_rmse_h8 | 0.3329885353220301 |
+| dev/rmse_h16 | 0.37984744345216664 |
+| dev/coverage_h16 | 0.9019138755980861 |
+| dev/known_law_rmse_h16 | 0.3726256388356297 |
+| dev/rmse_h32 | 0.4912109772611917 |
+| dev/coverage_h32 | 0.9019138755980861 |
+| dev/known_law_rmse_h32 | 0.47029476869471615 |
+| dev/rmse_h64 | 0.5712486847249342 |
+| dev/coverage_h64 | 0.9019138755980861 |
+| dev/known_law_rmse_h64 | 0.5506258598773632 |
+| locked/rmse_h1 | 0.10869436585329773 |
+| locked/coverage_h1 | 0.9258373205741627 |
+| locked/known_law_rmse_h1 | 0.10212585847955988 |
+| locked/rmse_h2 | 0.14694695065537433 |
+| locked/coverage_h2 | 0.9114832535885168 |
+| locked/known_law_rmse_h2 | 0.14374977676937933 |
+| locked/rmse_h4 | 0.2335742759922752 |
+| locked/coverage_h4 | 0.9174641148325359 |
+| locked/known_law_rmse_h4 | 0.22831195459252202 |
+| locked/rmse_h8 | 0.3496720145552351 |
+| locked/coverage_h8 | 0.9019138755980861 |
+| locked/known_law_rmse_h8 | 0.3410739034989841 |
+| locked/rmse_h16 | 0.39590490995947314 |
+| locked/coverage_h16 | 0.8935406698564593 |
+| locked/known_law_rmse_h16 | 0.39259246330551956 |
+| locked/rmse_h32 | 0.506412210883633 |
+| locked/coverage_h32 | 0.8779904306220095 |
+| locked/known_law_rmse_h32 | 0.49636322805403454 |
+| locked/rmse_h64 | 0.5256884714133775 |
+| locked/coverage_h64 | 0.916267942583732 |
+| locked/known_law_rmse_h64 | 0.5044665886037829 |
+
+## Cost
+- trainable_parameters: 6727
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original numerical/statistical forecast qualification: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_stochastic_oscillator_forecast_data
+- original_data_sha256: 2abac0ad9bfcdee226706a3300322e23821ab3c4e2127074740dfa2dd5fda624
+- original_checkpoint_sha256: 5569ad084c5c810c6680a2b05290b1d16319e461952b74e33a81d7ad40dc2c11
+- original_report: {'groups': 20, 'epochs': 80, 'seconds': 0.48161809299972447, 'seed': 11417, 'horizons': [1, 2, 4, 8, 16, 32, 64], 'parameters': 6727, 'observation_scale': 0.0628199169357309, 'metrics': {'train': {'windows': 2508, 'rmse': {'model': [0.10599230037464469, 0.1388277269205736, 0.22166622433214037, 0.3347918148354855, 0.37990238612346144, 0.4830114659645384, 0.5462031127591617], 'known_law': [0.10248590010057172, 0.13831007057995437, 0.22147330857957168, 0.3358666662825746, 0.38467948056808443, 0.4930155614226482, 0.572598377766015], 'mean': [0.6275881148576674, 0.6263269741257345, 0.6266027673762851, 0.6237118196303133, 0.6214724967135121, 0.6143079746935195, 0.6065251238730671], 'persistence': [0.17845979570960468, 0.32067298473405464, 0.5973942265890371, 1.019096880734014, 1.0905641864633688, 0.9099820327612758, 1.0074356611320456], 'ridge': [0.10177211512756158, 0.13704764425685687, 0.21928574149379704, 0.33319189760998835, 0.3816619976799076, 0.48761183831117927, 0.5643950987518337]}, 'coverage': [0.9370015948963317, 0.9250398724082934, 0.9258373205741627, 0.9246411483253588, 0.9019138755980861, 0.8927432216905901, 0.90311004784689], 'trajectory_ids': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}, 'dev': {'windows': 836, 'rmse': {'model': [0.11302992441900356, 0.15285648360720536, 0.2358998264137547, 0.34697097755317663, 0.37984744345216664, 0.4912109772611917, 0.5712486847249342], 'known_law': [0.10517060918732155, 0.14501622009466622, 0.2240175177429093, 0.3329885353220301, 0.3726256388356297, 0.47029476869471615, 0.5506258598773632], 'mean': [0.6109276610906474, 0.6182570567575856, 0.6188480922014203, 0.6183695230098918, 0.616115572499521, 0.6155523127282151, 0.6258173731599154], 'persistence': [0.17166379188799044, 0.3183489291095565, 0.5900278283008019, 1.0074312091858197, 1.081538816537674, 0.901969729609849, 1.0654031738905059], 'ridge': [0.10574039794118371, 0.14616776433591036, 0.2255477872172623, 0.332740173315995, 0.37252039300148365, 0.4736952358984682, 0.5573390169545956]}, 'coverage': [0.9019138755980861, 0.9019138755980861, 0.9019138755980861, 0.9019138755980861, 0.9019138755980861, 0.9019138755980861, 0.9019138755980861], 'trajectory_ids': [12, 13, 14, 15]}, 'locked': {'windows': 836, 'rmse': {'model': [0.10869436585329773, 0.14694695065537433, 0.2335742759922752, 0.3496720145552351, 0.39590490995947314, 0.506412210883633, 0.5256884714133775], 'known_law': [0.10212585847955988, 0.14374977676937933, 0.22831195459252202, 0.3410739034989841, 0.39259246330551956, 0.49636322805403454, 0.5044665886037829], 'mean': [0.591845587523871, 0.5969150148143438, 0.5964695315380873, 0.5919712701663179, 0.5850813716099104, 0.5824034081396864, 0.5574551182763994], 'persistence': [0.16762129815105778, 0.3068656064282161, 0.5665580711783996, 0.9617505557652406, 1.0309983458207814, 0.8718041633502229, 0.9668037721700883], 'ridge': [0.1023099634849349, 0.14467919492297024, 0.22893438208239844, 0.34254320019299234, 0.39403294173537823, 0.495820079479951, 0.5016126956510464]}, 'coverage': [0.9258373205741627, 0.9114832535885168, 0.9174641148325359, 0.9019138755980861, 0.8935406698564593, 0.8779904306220095, 0.916267942583732], 'trajectory_ids': [16, 17, 18, 19]}}, 'validation_radius': [0.19276548300815516, 0.24869486155504983, 0.3964626517735432, 0.5853695537451084, 0.636040745703425, 0.7892308618927493, 0.9273770078978858], 'gates': {'beats_known_law_all_horizons': False, 'beats_train_mean_all_horizons': True, 'beats_persistence_all_horizons': True, 'beats_ridge_all_horizons': False, 'coverage_at_least_0.85_all_horizons': True}, 'veriphysics': {'title': 'External model verification', 'subject': 'Forecast (torch, float32 on cpu)', 'status': 'pass', 'coverage': 0.6, 'results': [{'name': 'output shape', 'status': 'pass', 'value': 371.0, 'threshold': 371.0, 'unit': '', 'message': 'predict(53, 32) -> (53, 7), contract says (53, 7)', 'evidence': []}, {'name': 'finite outputs', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': 'non-finite values', 'message': 'every output is finite', 'evidence': []}, {'name': 'deterministic in evaluation mode', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'evaluated twice on the same probes', 'evidence': []}, {'name': 'units declared', 'status': 'pass', 'value': 39.0, 'threshold': None, 'unit': '', 'message': 'every input and output has a declared unit', 'evidence': []}, {'name': 'analytic gradient against finite differences', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "the model declares 'none': there is no second derivative source to compare against", 'evidence': []}, {'name': 'stateful protocol', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'the model declares no state: the history checks cannot follow it', 'evidence': []}, {'name': 'output dtype and device', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'float32 on cpu in, the same out', 'evidence': []}, {'name': 'sensitivity to every declared input', 'status': 'pass', 'value': 0.10394511446198078, 'threshold': 1e-06, 'unit': '', 'message': 'every declared input moves the output; the weakest by 1.04e-01 of the strongest', 'evidence': []}, {'name': 'bounds', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'no output declares a range and the model cannot supply one: pass Field(..., bounds=(low, high)) on the outputs whose physical range you know', 'evidence': []}, {'name': 'physics residuum', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=", 'evidence': []}], 'notes': ['A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.', 'Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.', "The probes are the caller's batch of 53 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."]}, 'decision': 'REJECT', 'note': 'Overlapping windows cluster within independent trajectories; no formal conformal guarantee or physical validation.', 'sha256': {'dataset': '2abac0ad9bfcdee226706a3300322e23821ab3c4e2127074740dfa2dd5fda624', 'checkpoint': '5569ad084c5c810c6680a2b05290b1d16319e461952b74e33a81d7ad40dc2c11'}}
+- source_commit: efbc1427f7d0fcd9b24eb8cb7b7eb3bc65ba6d31
+- final_evidence_commit: befaaeaf1fac454a75c50b9c48fb24edc712951c
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953
+```
+
+<a id="campaign-stochastic-oscillator-forecast-data"></a>
+
+### campaign_stochastic_oscillator_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_stochastic_oscillator_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 2508 rows, 41 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (2508), dev (836), locked (836)
+pp.datasets.info("campaign_stochastic_oscillator_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Dimensionless mathematical stochastic oscillator reference data
+
+Original native observations and exact original causal window derivatives.
+
+`campaign_stochastic_oscillator_forecast_data` v0.1.0 · licence apache-2.0 · GitHub raw @ c70e4aa27da7f42b83eb24fa6e743511c5f9cc28 (Hub not published) · 3 file(s), 2.4 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 2508 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+| `dev` | 836 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+| `locked` | 836 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_01` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_02` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_03` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_04` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_05` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_06` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_07` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_08` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_09` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_10` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_11` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_12` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_13` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_14` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_15` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_16` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_17` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_18` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_19` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_20` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_21` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_22` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_23` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_24` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_25` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_26` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_27` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_28` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_29` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_30` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_31` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h1` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h2` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h4` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h8` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h16` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h32` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h64` | 1 | float64 | Original source observation/target or causal origin |
+| `trajectory_id` | 1 | int64 | Original source observation/target or causal origin |
+| `origin_index` | 1 | int64 | Original source observation/target or causal origin |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953
+
+## Verification
+
+Original archived numerical/statistical metrics; REJECT, no physical or prospective qualification
+
+Split rule: Original disjoint source trajectory groups or strictly disjoint complete historical blocks.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953
+
+
+<a id="campaign-sunspots-historical-forecast"></a>
+
+### campaign_sunspots_historical_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_sunspots_historical_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": 83.9,
+    "obs_01": 69.4,
+    "obs_02": 31.5,
+    "obs_03": 13.9,
+    "obs_04": 4.4,
+    "obs_05": 38,
+    "obs_06": 141.7,
+    "obs_07": 190.2,
+    "obs_08": 184.8,
+    "obs_09": 159,
+    "obs_10": 112.3,
+    "obs_11": 53.9,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_sunspots_historical_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_sunspots_historical_forecast
+
+Exact archived original checkpoint, no refitting.
+
+**Task:** Historical public-domain NOAA sunspot numbers
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | 1 |  |
+| `obs_01` | 1 |  |
+| `obs_02` | 1 |  |
+| `obs_03` | 1 |  |
+| `obs_04` | 1 |  |
+| `obs_05` | 1 |  |
+| `obs_06` | 1 |  |
+| `obs_07` | 1 |  |
+| `obs_08` | 1 |  |
+| `obs_09` | 1 |  |
+| `obs_10` | 1 |  |
+| `obs_11` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `future_h1` | 1 |  |
+| `future_h2` | 1 |  |
+| `future_h4` | 1 |  |
+| `future_h5` | 1 |  |
+
+## Validity range
+
+- `obs_00`: [0.0, 154.4]
+- `obs_01`: [0.0, 154.4]
+- `obs_02`: [0.0, 154.4]
+- `obs_03`: [0.0, 154.4]
+- `obs_04`: [0.0, 154.4]
+- `obs_05`: [0.0, 154.4]
+- `obs_06`: [0.0, 154.4]
+- `obs_07`: [0.0, 154.4]
+- `obs_08`: [0.0, 154.4]
+- `obs_09`: [0.0, 154.4]
+- `obs_10`: [0.0, 154.4]
+- `obs_11`: [0.0, 154.4]
+
+## Known limitations
+
+- Original REJECT, negative outputs preserved; all choices before locked backtest.
+- Historical empirical statistical backtest, no prospective prediction or physical validation.
+- Original NOAA NGDC public-domain source via statsmodels v0.14.4, exact CSV included.
+- No physical, industrial or production qualification, no CAD/mesh.
+
+## Architecture
+- `12→16→4 GELU MLP` — `{"input_count": 12, "output_count": 4}`
+
+## Physics
+
+## Validation
+Reference: Exact original mathematical or historical reference, archived causal windows
+
+| Metric | Value |
+|---|---|
+| locked/h1_rmse_model | 23.679404070446672 |
+| locked/h1_rmse_ridge | 18.487879092877133 |
+| locked/h1_rmse_persistence | 30.26236053443748 |
+| locked/h1_rmse_seasonal11 | 36.221749216169414 |
+| locked/h1_rmse_train_mean | 53.14984020877805 |
+| locked/h1_coverage | 0.5813953488372093 |
+| locked/h1_bias | -16.330654951583508 |
+| locked/h2_rmse_model | 32.56788219025536 |
+| locked/h2_rmse_ridge | 25.153381412401806 |
+| locked/h2_rmse_persistence | 53.423457525262144 |
+| locked/h2_rmse_seasonal11 | 35.89565627669849 |
+| locked/h2_rmse_train_mean | 53.18525436927786 |
+| locked/h2_coverage | 0.5813953488372093 |
+| locked/h2_bias | -22.97056489988815 |
+| locked/h4_rmse_model | 33.926346181537234 |
+| locked/h4_rmse_ridge | 28.81695778538551 |
+| locked/h4_rmse_persistence | 83.74199163377175 |
+| locked/h4_rmse_seasonal11 | 35.88912836617408 |
+| locked/h4_rmse_train_mean | 53.3517003927628 |
+| locked/h4_coverage | 0.7209302325581395 |
+| locked/h4_bias | -21.27454183711562 |
+| locked/h5_rmse_model | 35.084595243454736 |
+| locked/h5_rmse_ridge | 29.354089649071444 |
+| locked/h5_rmse_persistence | 88.85539205740088 |
+| locked/h5_rmse_seasonal11 | 35.96404535281779 |
+| locked/h5_rmse_train_mean | 53.537928576881455 |
+| locked/h5_coverage | 0.7441860465116279 |
+| locked/h5_bias | -17.538573642109718 |
+
+## Cost
+- trainable_parameters: 276
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original numerical/statistical forecast qualification: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_sunspots_historical_forecast_data
+- original_data_sha256: cf15e73aa327e377232acc21496c7d3423bc74ea48c2ef6249df9aeb528e35ce
+- original_checkpoint_sha256: 93fdf245ae9c0c641cb9c2f4522345304e96c7d510bd217d8c59ef468482ea30
+- source_csv_sha256: f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b
+- source_url: https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv
+- source_attribution: public domain; NOAA NGDC via statsmodels v0.14.4
+- original_report: {'case': 'sunspots_historical_blocks', 'source_url': 'https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv', 'source_sha256': 'f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b', 'source_license': 'public domain; NOAA NGDC via statsmodels v0.14.4', 'source_units': 'yearly sunspot number', 'blocks': {'train': [1700, 1889], 'dev': [1890, 1949], 'locked': [1950, 2008]}, 'horizons_years': [1, 2, 4, 5], 'lags': 12, 'epochs': 80, 'seed': 9231, 'parameters': 276, 'train_mean': 44.080000000000005, 'train_std': 35.043326866819264, 'window_counts': {'train': 174, 'dev': 44, 'locked': 43}, 'metrics': {'1': {'rmse': {'model': 23.679404070446672, 'ridge': 18.487879092877133, 'persistence': 30.26236053443748, 'seasonal11': 36.221749216169414, 'train_mean': 53.14984020877805}, 'coverage': 0.5813953488372093, 'dev_halfwidth': 18.394702148437503, 'model_rmse_over_train_std': 0.6757179237131019, 'model_bias': -16.330654951583508}, '2': {'rmse': {'model': 32.56788219025536, 'ridge': 25.153381412401806, 'persistence': 53.423457525262144, 'seasonal11': 35.89565627669849, 'train_mean': 53.18525436927786}, 'coverage': 0.5813953488372093, 'dev_halfwidth': 24.91573486328125, 'model_rmse_over_train_std': 0.9293604546745311, 'model_bias': -22.97056489988815}, '4': {'rmse': {'model': 33.926346181537234, 'ridge': 28.81695778538551, 'persistence': 83.74199163377175, 'seasonal11': 35.88912836617408, 'train_mean': 53.3517003927628}, 'coverage': 0.7209302325581395, 'dev_halfwidth': 29.951906585693358, 'model_rmse_over_train_std': 0.9681257236355706, 'model_bias': -21.27454183711562}, '5': {'rmse': {'model': 35.084595243454736, 'ridge': 29.354089649071444, 'persistence': 88.85539205740088, 'seasonal11': 35.96404535281779, 'train_mean': 53.537928576881455}, 'coverage': 0.7441860465116279, 'dev_halfwidth': 33.855017089843756, 'model_rmse_over_train_std': 1.0011776386640547, 'model_bias': -17.538573642109718}}, 'gates': [{'check_id': 'h=1:beats_all_baselines', 'passed': False, 'value': 23.679404070446672, 'tolerance': 18.487879092877133, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=1:nonnegative', 'passed': False, 'value': 15.616729736328125, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=1:coverage_shortfall', 'passed': False, 'value': 0.3186046511627907, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=2:beats_all_baselines', 'passed': False, 'value': 32.56788219025536, 'tolerance': 25.153381412401806, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=2:nonnegative', 'passed': False, 'value': 16.19879913330078, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=2:coverage_shortfall', 'passed': False, 'value': 0.3186046511627907, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=4:beats_all_baselines', 'passed': False, 'value': 33.926346181537234, 'tolerance': 28.81695778538551, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=4:nonnegative', 'passed': True, 'value': 0.0, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=4:coverage_shortfall', 'passed': False, 'value': 0.17906976744186054, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=5:beats_all_baselines', 'passed': False, 'value': 35.084595243454736, 'tolerance': 29.354089649071444, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=5:nonnegative', 'passed': True, 'value': 0.0, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=5:coverage_shortfall', 'passed': False, 'value': 0.15581395348837213, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'physical_validation', 'passed': None, 'value': None, 'tolerance': None, 'detail': 'Historical empirical statistical backtest without physical equations.', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'not run'}], 'status': 'REJECT'}
+- source_commit: 95726ca516e6a9f47631668aedd6b56e2b5fef3f
+- final_evidence_commit: 677b2f5e7419c04db7094f7bf066f9c4c33a58f4
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3954
+```
+
+<a id="campaign-sunspots-historical-forecast-data"></a>
+
+### campaign_sunspots_historical_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_sunspots_historical_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 174 rows, 17 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (174), dev (44), locked (43)
+pp.datasets.info("campaign_sunspots_historical_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Historical public-domain NOAA sunspot numbers reference data
+
+Original native observations and exact original causal window derivatives.
+
+`campaign_sunspots_historical_forecast_data` v0.1.0 · licence public-domain · GitHub raw @ c70e4aa27da7f42b83eb24fa6e743511c5f9cc28 (Hub not published) · 3 file(s), 0.3 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 174 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+| `dev` | 44 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+| `locked` | 43 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_01` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_02` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_03` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_04` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_05` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_06` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_07` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_08` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_09` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_10` | 1 | float64 | Original source observation/target or causal origin |
+| `obs_11` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h1` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h2` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h4` | 1 | float64 | Original source observation/target or causal origin |
+| `future_h5` | 1 | float64 | Original source observation/target or causal origin |
+| `origin_year` | 1 | int64 | Original source observation/target or causal origin |
+
+## Provenance
+
+https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv
+
+## Verification
+
+Original archived numerical/statistical metrics; REJECT, no physical or prospective qualification
+
+Split rule: Original disjoint source trajectory groups or strictly disjoint complete historical blocks.
+
+## Citation
+
+public domain; NOAA NGDC via statsmodels v0.14.4
+
+
+<a id="campaign-fx-historical-forecast"></a>
+
+### campaign_fx_historical_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_fx_historical_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": -0.0670166,
+    "obs_01": -0.122981,
+    "obs_02": 0.435341,
+    "obs_03": 0.189173,
+    "obs_04": 0.100006,
+    "obs_05": -0.111123,
+    "obs_06": -0.178055,
+    "obs_07": 0.077938,
+    "obs_08": -0.267469,
+    "obs_09": 0.256339,
+    "obs_10": 0.344464,
+    "obs_11": -0.0332834,
+    "obs_12": 0.099817,
+    "obs_13": 0.398275,
+    "obs_14": 0.132407,
+    "obs_15": 0.0661376,
+    "obs_16": 0.0991244,
+    "obs_17": 0.0440238,
+    "obs_18": -0.253402,
+    "obs_19": -0.453315,
+    "obs_20": 0.177148,
+    "obs_21": 0.176835,
+    "obs_22": 0.330725,
+    "obs_23": 0.241838,
+    "obs_24": 0.263158,
+    "obs_25": 0.317061,
+    "obs_26": -0.0109164,
+    "obs_27": 0.218103,
+    "obs_28": 0.413089,
+    "obs_29": 0.0867491,
+    "obs_30": 0.216544,
+    "obs_31": 0.19449,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_fx_historical_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_fx_historical_forecast
+
+Exact archived original checkpoint, no refitting.
+
+**Task:** Historical DEXUSEU log-difference retrospective audit
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | % |  |
+| `obs_01` | % |  |
+| `obs_02` | % |  |
+| `obs_03` | % |  |
+| `obs_04` | % |  |
+| `obs_05` | % |  |
+| `obs_06` | % |  |
+| `obs_07` | % |  |
+| `obs_08` | % |  |
+| `obs_09` | % |  |
+| `obs_10` | % |  |
+| `obs_11` | % |  |
+| `obs_12` | % |  |
+| `obs_13` | % |  |
+| `obs_14` | % |  |
+| `obs_15` | % |  |
+| `obs_16` | % |  |
+| `obs_17` | % |  |
+| `obs_18` | % |  |
+| `obs_19` | % |  |
+| `obs_20` | % |  |
+| `obs_21` | % |  |
+| `obs_22` | % |  |
+| `obs_23` | % |  |
+| `obs_24` | % |  |
+| `obs_25` | % |  |
+| `obs_26` | % |  |
+| `obs_27` | % |  |
+| `obs_28` | % |  |
+| `obs_29` | % |  |
+| `obs_30` | % |  |
+| `obs_31` | % |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `historical_logdiff_h1` | % |  |
+| `historical_logdiff_h2` | % |  |
+| `historical_logdiff_h5` | % |  |
+| `historical_logdiff_h10` | % |  |
+| `historical_logdiff_h20` | % |  |
+
+## Validity range
+
+- `obs_00`: [-4.628282250239469, 3.0000137301119887]
+- `obs_01`: [-2.962992142672316, 2.682970312243582]
+- `obs_02`: [-4.628282250239469, 3.0000137301119887]
+- `obs_03`: [-2.962992142672316, 2.682970312243582]
+- `obs_04`: [-4.628282250239469, 3.0000137301119887]
+- `obs_05`: [-2.962992142672316, 2.682970312243582]
+- `obs_06`: [-4.628282250239469, 3.0000137301119887]
+- `obs_07`: [-2.962992142672316, 2.682970312243582]
+- `obs_08`: [-4.628282250239469, 3.0000137301119887]
+- `obs_09`: [-2.962992142672316, 2.682970312243582]
+- `obs_10`: [-4.628282250239469, 3.0000137301119887]
+- `obs_11`: [-2.962992142672316, 2.682970312243582]
+- `obs_12`: [-4.628282250239469, 3.0000137301119887]
+- `obs_13`: [-2.962992142672316, 2.682970312243582]
+- `obs_14`: [-4.628282250239469, 3.0000137301119887]
+- `obs_15`: [-2.962992142672316, 2.682970312243582]
+- `obs_16`: [-4.628282250239469, 3.0000137301119887]
+- `obs_17`: [-2.962992142672316, 2.682970312243582]
+- `obs_18`: [-4.628282250239469, 3.0000137301119887]
+- `obs_19`: [-2.962992142672316, 2.682970312243582]
+- `obs_20`: [-4.628282250239469, 3.0000137301119887]
+- `obs_21`: [-2.962992142672316, 2.682970312243582]
+- `obs_22`: [-4.628282250239469, 3.0000137301119887]
+- `obs_23`: [-2.962992142672316, 2.682970312243582]
+- `obs_24`: [-4.628282250239469, 3.0000137301119887]
+- `obs_25`: [-2.962992142672316, 2.682970312243582]
+- `obs_26`: [-4.628282250239469, 3.0000137301119887]
+- `obs_27`: [-2.962992142672316, 2.682970312243582]
+- `obs_28`: [-4.628282250239469, 3.0000137301119887]
+- `obs_29`: [-2.962992142672316, 2.682970312243582]
+- `obs_30`: [-4.628282250239469, 3.0000137301119887]
+- `obs_31`: [-2.962992142672316, 2.682970312243582]
+
+## Known limitations
+
+- Original REJECT: zero, mean and ridge beat every locked historical horizon.
+- Retrospective software audit of previously exposed historical source, not newly unseen or economic validation.
+- No current/feed/prospective prediction, trading or investment advice; no returns/gains claim.
+- Exact source subset preserved and full original source SHA recorded; unrelated other-country/current rows not redistributed.
+- No physical, industrial or production qualification, no CAD/mesh.
+
+## Architecture
+- `32→64→64→5 tanh MLP` — `{"input_count": 32, "output_count": 5}`
+
+## Physics
+
+## Validation
+Reference: Exact original mathematical or historical reference, archived causal windows
+
+| Metric | Value |
+|---|---|
+| train/rmse_h1 | 0.49680888551658453 |
+| train/coverage_h1 | 0.9335012594458438 |
+| train/rmse_h2 | 0.49063708991362665 |
+| train/coverage_h2 | 0.9284634760705289 |
+| train/rmse_h5 | 0.4888864219564808 |
+| train/coverage_h5 | 0.9511335012594458 |
+| train/rmse_h10 | 0.48993470712803233 |
+| train/coverage_h10 | 0.9395465994962217 |
+| train/rmse_h20 | 0.5056760534133417 |
+| train/coverage_h20 | 0.9249370277078086 |
+| dev/rmse_h1 | 0.5710732095583941 |
+| dev/coverage_h1 | 0.9015025041736227 |
+| dev/rmse_h2 | 0.5748614129394416 |
+| dev/coverage_h2 | 0.9015025041736227 |
+| dev/rmse_h5 | 0.5924765265326839 |
+| dev/coverage_h5 | 0.9015025041736227 |
+| dev/rmse_h10 | 0.574699350012999 |
+| dev/coverage_h10 | 0.9015025041736227 |
+| dev/rmse_h20 | 0.5586279669605665 |
+| dev/coverage_h20 | 0.9015025041736227 |
+| locked/rmse_h1 | 0.5206909405534897 |
+| locked/coverage_h1 | 0.9215358931552587 |
+| locked/rmse_h2 | 0.5609447757160637 |
+| locked/coverage_h2 | 0.8964941569282137 |
+| locked/rmse_h5 | 0.5398058699920699 |
+| locked/coverage_h5 | 0.9248747913188647 |
+| locked/rmse_h10 | 0.5387886209082985 |
+| locked/coverage_h10 | 0.9081803005008348 |
+| locked/rmse_h20 | 0.5312226438853351 |
+| locked/coverage_h20 | 0.9181969949916527 |
+
+## Cost
+- trainable_parameters: 6597
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original numerical/statistical forecast qualification: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_fx_historical_forecast_data
+- original_data_sha256: 1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2
+- original_checkpoint_sha256: a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e
+- source_csv_sha256: 68349ef41ecc0cf35fa00ba0d9d63ec93b45a5182c37d2bb9a368fcd654bfeaa
+- source_commit: 358b64264bbeb6c8f7e4083c8e75e340945e62ba
+- source_url: https://fred.stlouisfed.org/series/DEXUSEU
+- source_attribution: Board of Governors H.10 via FRED DEXUSEU; pinned datasets/exchange-rates public-domain ODC-PDDL-1.0 snapshot
+- historical_cutoff: 2024-12-31
+- prior_source_exposure: True
+- full_source_csv_redistributed: False
+- original_report: {'historical_blocks': {'train': ['1999-01-01', '2014-12-31'], 'dev': ['2015-01-01', '2019-12-31'], 'locked': ['2020-01-01', '2024-12-31']}, 'epochs': 80, 'seconds': 0.3851999829998931, 'seed': 11617, 'horizons': [1, 2, 5, 10, 20], 'parameters': 6597, 'source_series': 'DEXUSEU historical locked snapshot', 'metrics': {'train': {'windows': 1985, 'rmse': {'model': [0.49680888551658453, 0.49063708991362665, 0.4888864219564808, 0.48993470712803233, 0.5056760534133417], 'zero': [0.6297236656363868, 0.6304408900540062, 0.6302752407636371, 0.6302697772302598, 0.6302572810871583], 'mean': [0.6297064047748457, 0.6303565309705854, 0.6302532811138211, 0.6301626581299651, 0.630159414793231], 'persistence': [0.8882452362125898, 0.9136639239024544, 0.9036181416268403, 0.9102279486074861, 0.884475498205767], 'ridge': [0.6228075255586137, 0.6226205596273876, 0.622818980131257, 0.622425837654167, 0.6232320974892012]}, 'coverage': [0.9335012594458438, 0.9284634760705289, 0.9511335012594458, 0.9395465994962217, 0.9249370277078086], 'first_origin': '1999-02-19', 'last_origin': '2014-11-28'}, 'dev': {'windows': 599, 'rmse': {'model': [0.5710732095583941, 0.5748614129394416, 0.5924765265326839, 0.574699350012999, 0.5586279669605665], 'zero': [0.5317340302417924, 0.5104284389279234, 0.5316304879255268, 0.5103568745294822, 0.5072377904118349], 'mean': [0.5315718447726185, 0.5102069135273729, 0.5314654332657343, 0.5101328601024764, 0.5069305471696188], 'persistence': [0.7481590565019952, 0.7232929966798748, 0.7503254155425773, 0.7256136178165383, 0.7446450366819141], 'ridge': [0.5381428607167617, 0.5176228670601689, 0.5365488526124729, 0.5192150584383428, 0.5136652572327318]}, 'coverage': [0.9015025041736227, 0.9015025041736227, 0.9015025041736227, 0.9015025041736227, 0.9015025041736227], 'first_origin': '2015-02-19', 'last_origin': '2019-12-02'}, 'locked': {'windows': 599, 'rmse': {'model': [0.5206909405534897, 0.5609447757160637, 0.5398058699920699, 0.5387886209082985, 0.5312226438853351], 'zero': [0.461581062617523, 0.48950281009107, 0.46189326339320824, 0.4846683282722429, 0.476791653414051], 'mean': [0.46162205511378634, 0.4897358933002506, 0.461951309447024, 0.4850838386445051, 0.47715210039038947], 'persistence': [0.6650394376535342, 0.7162326695215302, 0.6681258989049015, 0.7006523000967714, 0.6992286268473648], 'ridge': [0.4670732392420041, 0.49661629576147887, 0.4673811721459334, 0.49291516761596454, 0.4834278202991892]}, 'coverage': [0.9215358931552587, 0.8964941569282137, 0.9248747913188647, 0.9081803005008348, 0.9181969949916527], 'first_origin': '2020-02-19', 'last_origin': '2024-12-02'}}, 'validation_radius': [0.9276873173866986, 0.908290246913468, 0.9726320533003612, 0.9351567833675399, 0.9043476285985946], 'gates': {'beats_zero_all_horizons': False, 'beats_train_mean_all_horizons': False, 'beats_persistence_all_horizons': True, 'beats_ridge_all_horizons': False, 'coverage_at_least_0.85_all_horizons': True}, 'veriphysics': {'title': 'External model verification', 'subject': 'Forecast (torch, float32 on cpu)', 'status': 'pass', 'coverage': 0.6, 'results': [{'name': 'output shape', 'status': 'pass', 'value': 190.0, 'threshold': 190.0, 'unit': '', 'message': 'predict(38, 32) -> (38, 5), contract says (38, 5)', 'evidence': []}, {'name': 'finite outputs', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': 'non-finite values', 'message': 'every output is finite', 'evidence': []}, {'name': 'deterministic in evaluation mode', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'evaluated twice on the same probes', 'evidence': []}, {'name': 'units declared', 'status': 'pass', 'value': 37.0, 'threshold': None, 'unit': '', 'message': 'every input and output has a declared unit', 'evidence': []}, {'name': 'analytic gradient against finite differences', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "the model declares 'none': there is no second derivative source to compare against", 'evidence': []}, {'name': 'stateful protocol', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'the model declares no state: the history checks cannot follow it', 'evidence': []}, {'name': 'output dtype and device', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'float32 on cpu in, the same out', 'evidence': []}, {'name': 'sensitivity to every declared input', 'status': 'pass', 'value': 0.510831025220786, 'threshold': 1e-06, 'unit': '', 'message': 'every declared input moves the output; the weakest by 5.11e-01 of the strongest', 'evidence': []}, {'name': 'bounds', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'no output declares a range and the model cannot supply one: pass Field(..., bounds=(low, high)) on the outputs whose physical range you know', 'evidence': []}, {'name': 'physics residuum', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=", 'evidence': []}], 'notes': ['A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.', 'Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.', "The probes are the caller's batch of 38 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."]}, 'decision': 'REJECT', 'note': 'One historical series; dependent windows, historical exposure in legacy report, no formal conformal guarantee, economic advice or physical validation.', 'sha256': {'dataset': '1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2', 'checkpoint': 'a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e'}}
+- final_evidence_commit: 5276cf476bedebe1a730e61d7b9755c7dbba1287
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3955
+```
+
+<a id="campaign-fx-historical-forecast-data"></a>
+
+### campaign_fx_historical_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_fx_historical_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 1985 rows, 38 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (1985), dev (599), locked (599)
+pp.datasets.info("campaign_fx_historical_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Historical DEXUSEU log-difference retrospective audit reference data
+
+Original native observations and exact original causal window derivatives.
+
+`campaign_fx_historical_forecast_data` v0.1.0 · licence ODC-PDDL-1.0 · GitHub raw @ c70e4aa27da7f42b83eb24fa6e743511c5f9cc28 (Hub not published) · 3 file(s), 1.4 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 1985 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+| `dev` | 599 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+| `locked` | 599 | Exact original causal observation windows within independent groups or disjoint historical blocks |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | % | float64 | Original source observation/target or causal origin |
+| `obs_01` | % | float64 | Original source observation/target or causal origin |
+| `obs_02` | % | float64 | Original source observation/target or causal origin |
+| `obs_03` | % | float64 | Original source observation/target or causal origin |
+| `obs_04` | % | float64 | Original source observation/target or causal origin |
+| `obs_05` | % | float64 | Original source observation/target or causal origin |
+| `obs_06` | % | float64 | Original source observation/target or causal origin |
+| `obs_07` | % | float64 | Original source observation/target or causal origin |
+| `obs_08` | % | float64 | Original source observation/target or causal origin |
+| `obs_09` | % | float64 | Original source observation/target or causal origin |
+| `obs_10` | % | float64 | Original source observation/target or causal origin |
+| `obs_11` | % | float64 | Original source observation/target or causal origin |
+| `obs_12` | % | float64 | Original source observation/target or causal origin |
+| `obs_13` | % | float64 | Original source observation/target or causal origin |
+| `obs_14` | % | float64 | Original source observation/target or causal origin |
+| `obs_15` | % | float64 | Original source observation/target or causal origin |
+| `obs_16` | % | float64 | Original source observation/target or causal origin |
+| `obs_17` | % | float64 | Original source observation/target or causal origin |
+| `obs_18` | % | float64 | Original source observation/target or causal origin |
+| `obs_19` | % | float64 | Original source observation/target or causal origin |
+| `obs_20` | % | float64 | Original source observation/target or causal origin |
+| `obs_21` | % | float64 | Original source observation/target or causal origin |
+| `obs_22` | % | float64 | Original source observation/target or causal origin |
+| `obs_23` | % | float64 | Original source observation/target or causal origin |
+| `obs_24` | % | float64 | Original source observation/target or causal origin |
+| `obs_25` | % | float64 | Original source observation/target or causal origin |
+| `obs_26` | % | float64 | Original source observation/target or causal origin |
+| `obs_27` | % | float64 | Original source observation/target or causal origin |
+| `obs_28` | % | float64 | Original source observation/target or causal origin |
+| `obs_29` | % | float64 | Original source observation/target or causal origin |
+| `obs_30` | % | float64 | Original source observation/target or causal origin |
+| `obs_31` | % | float64 | Original source observation/target or causal origin |
+| `historical_logdiff_h1` | % | float64 | Original source observation/target or causal origin |
+| `historical_logdiff_h2` | % | float64 | Original source observation/target or causal origin |
+| `historical_logdiff_h5` | % | float64 | Original source observation/target or causal origin |
+| `historical_logdiff_h10` | % | float64 | Original source observation/target or causal origin |
+| `historical_logdiff_h20` | % | float64 | Original source observation/target or causal origin |
+| `origin_date` | 1 | <U10 | Original source observation/target or causal origin |
+
+## Provenance
+
+https://fred.stlouisfed.org/series/DEXUSEU
+
+## Verification
+
+Original archived numerical/statistical metrics; REJECT, no physical or prospective qualification
+
+Split rule: Original disjoint source trajectory groups or strictly disjoint complete historical blocks.
+
+## Citation
+
+Board of Governors H.10 via FRED DEXUSEU; pinned datasets/exchange-rates public-domain ODC-PDDL-1.0 snapshot

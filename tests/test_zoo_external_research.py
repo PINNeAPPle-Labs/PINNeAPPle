@@ -153,3 +153,33 @@ def test_additional_forecast_exact_original_metrics(name, verdict, shape, counts
             assert m.known_law(x[:2]).shape == y[:2].shape
         if "random_walk" in name:
             assert all(a.shape == (2,2) for a in m.known_law_interval(x[:2]).values())
+
+
+@pytest.mark.parametrize("name,counts,metric_count", [
+    ("campaign_stochastic_oscillator_forecast", (2508,836,836), 21),
+    ("campaign_sunspots_historical_forecast", (174,44,43), 28),
+    ("campaign_fx_historical_forecast", (1985,599,599), 10),
+])
+def test_mathematical_and_historical_forecast_archives(name, counts, metric_count):
+    m=pp.zoo.load(name,offline=True)
+    ds=m.card.data_lineage["dataset"]
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and r["max_rel_diff_vs_card"] < 1e-6 and len(r["metrics"]) == metric_count
+    assert hashlib.sha256(art.fetch("models",name,"weights.pt",offline=True).read_bytes()).hexdigest()==m.card.data_lineage["original_checkpoint_sha256"]
+    raw=pp.datasets.evidence_member(ds,"dataset.npz" if "sunspots" in name else "data.npz",offline=True)
+    assert hashlib.sha256(raw).hexdigest()==m.card.data_lineage["original_data_sha256"]
+    for role,n in zip(("train","dev","locked"),counts,strict=True):
+        a=pp.datasets.load(ds,role,offline=True)
+        assert a.n_rows==n
+        x,y=a.xy(m.input_names,m.output_names)
+        if "oscillator" in name:
+            assert m.known_law(x[:2],a["origin_index"][:2]).shape==y[:2].shape
+        elif "sunspots" in name:
+            lo,hi={"train":(1700,1889),"dev":(1890,1949),"locked":(1950,2008)}[role]
+            assert a["origin_year"].min()-11>=lo and a["origin_year"].max()+5<=hi
+        else:
+            lo,hi={"train":("1999-01-01","2014-12-31"),"dev":("2015-01-01","2019-12-31"),"locked":("2020-01-01","2024-12-31")}[role]
+            assert all(lo<=v<=hi for v in a["origin_date"])
+        if "sunspots" not in name:
+            assert pp.zoo.evaluate(m,split=role,offline=True)["matches_card"]

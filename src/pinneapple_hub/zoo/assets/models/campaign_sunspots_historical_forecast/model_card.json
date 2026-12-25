@@ -1,0 +1,446 @@
+{
+ "name": "campaign_sunspots_historical_forecast",
+ "version": "0.1.0",
+ "task": "Historical public-domain NOAA sunspot numbers",
+ "description": "Exact archived original checkpoint, no refitting.",
+ "inputs": [
+  {
+   "name": "obs_00",
+   "unit": "1"
+  },
+  {
+   "name": "obs_01",
+   "unit": "1"
+  },
+  {
+   "name": "obs_02",
+   "unit": "1"
+  },
+  {
+   "name": "obs_03",
+   "unit": "1"
+  },
+  {
+   "name": "obs_04",
+   "unit": "1"
+  },
+  {
+   "name": "obs_05",
+   "unit": "1"
+  },
+  {
+   "name": "obs_06",
+   "unit": "1"
+  },
+  {
+   "name": "obs_07",
+   "unit": "1"
+  },
+  {
+   "name": "obs_08",
+   "unit": "1"
+  },
+  {
+   "name": "obs_09",
+   "unit": "1"
+  },
+  {
+   "name": "obs_10",
+   "unit": "1"
+  },
+  {
+   "name": "obs_11",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "future_h1",
+   "unit": "1"
+  },
+  {
+   "name": "future_h2",
+   "unit": "1"
+  },
+  {
+   "name": "future_h4",
+   "unit": "1"
+  },
+  {
+   "name": "future_h5",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "obs_00": [
+   0.0,
+   154.4
+  ],
+  "obs_01": [
+   0.0,
+   154.4
+  ],
+  "obs_02": [
+   0.0,
+   154.4
+  ],
+  "obs_03": [
+   0.0,
+   154.4
+  ],
+  "obs_04": [
+   0.0,
+   154.4
+  ],
+  "obs_05": [
+   0.0,
+   154.4
+  ],
+  "obs_06": [
+   0.0,
+   154.4
+  ],
+  "obs_07": [
+   0.0,
+   154.4
+  ],
+  "obs_08": [
+   0.0,
+   154.4
+  ],
+  "obs_09": [
+   0.0,
+   154.4
+  ],
+  "obs_10": [
+   0.0,
+   154.4
+  ],
+  "obs_11": [
+   0.0,
+   154.4
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT, negative outputs preserved; all choices before locked backtest.",
+  "Historical empirical statistical backtest, no prospective prediction or physical validation.",
+  "Original NOAA NGDC public-domain source via statsmodels v0.14.4, exact CSV included.",
+  "No physical, industrial or production qualification, no CAD/mesh."
+ ],
+ "architecture": "12→16→4 GELU MLP",
+ "architecture_config": {
+  "input_count": 12,
+  "output_count": 4
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 9231,
+  "train_only_scaling": true
+ },
+ "cost": {
+  "trainable_parameters": 276
+ },
+ "validation_metrics": {
+  "locked/h1_rmse_model": 23.679404070446672,
+  "locked/h1_rmse_ridge": 18.487879092877133,
+  "locked/h1_rmse_persistence": 30.26236053443748,
+  "locked/h1_rmse_seasonal11": 36.221749216169414,
+  "locked/h1_rmse_train_mean": 53.14984020877805,
+  "locked/h1_coverage": 0.5813953488372093,
+  "locked/h1_bias": -16.330654951583508,
+  "locked/h2_rmse_model": 32.56788219025536,
+  "locked/h2_rmse_ridge": 25.153381412401806,
+  "locked/h2_rmse_persistence": 53.423457525262144,
+  "locked/h2_rmse_seasonal11": 35.89565627669849,
+  "locked/h2_rmse_train_mean": 53.18525436927786,
+  "locked/h2_coverage": 0.5813953488372093,
+  "locked/h2_bias": -22.97056489988815,
+  "locked/h4_rmse_model": 33.926346181537234,
+  "locked/h4_rmse_ridge": 28.81695778538551,
+  "locked/h4_rmse_persistence": 83.74199163377175,
+  "locked/h4_rmse_seasonal11": 35.88912836617408,
+  "locked/h4_rmse_train_mean": 53.3517003927628,
+  "locked/h4_coverage": 0.7209302325581395,
+  "locked/h4_bias": -21.27454183711562,
+  "locked/h5_rmse_model": 35.084595243454736,
+  "locked/h5_rmse_ridge": 29.354089649071444,
+  "locked/h5_rmse_persistence": 88.85539205740088,
+  "locked/h5_rmse_seasonal11": 35.96404535281779,
+  "locked/h5_rmse_train_mean": 53.537928576881455,
+  "locked/h5_coverage": 0.7441860465116279,
+  "locked/h5_bias": -17.538573642109718
+ },
+ "reference_source": "Exact original mathematical or historical reference, archived causal windows",
+ "data_lineage": {
+  "dataset": "campaign_sunspots_historical_forecast_data",
+  "original_data_sha256": "cf15e73aa327e377232acc21496c7d3423bc74ea48c2ef6249df9aeb528e35ce",
+  "original_checkpoint_sha256": "93fdf245ae9c0c641cb9c2f4522345304e96c7d510bd217d8c59ef468482ea30",
+  "source_csv_sha256": "f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b",
+  "source_url": "https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv",
+  "source_attribution": "public domain; NOAA NGDC via statsmodels v0.14.4",
+  "original_report": {
+   "case": "sunspots_historical_blocks",
+   "source_url": "https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv",
+   "source_sha256": "f67889b1d9002cd5227f0e0ef54e35b419cdd85a31279adef6f73fb41e5c0a9b",
+   "source_license": "public domain; NOAA NGDC via statsmodels v0.14.4",
+   "source_units": "yearly sunspot number",
+   "blocks": {
+    "train": [
+     1700,
+     1889
+    ],
+    "dev": [
+     1890,
+     1949
+    ],
+    "locked": [
+     1950,
+     2008
+    ]
+   },
+   "horizons_years": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "lags": 12,
+   "epochs": 80,
+   "seed": 9231,
+   "parameters": 276,
+   "train_mean": 44.080000000000005,
+   "train_std": 35.043326866819264,
+   "window_counts": {
+    "train": 174,
+    "dev": 44,
+    "locked": 43
+   },
+   "metrics": {
+    "1": {
+     "rmse": {
+      "model": 23.679404070446672,
+      "ridge": 18.487879092877133,
+      "persistence": 30.26236053443748,
+      "seasonal11": 36.221749216169414,
+      "train_mean": 53.14984020877805
+     },
+     "coverage": 0.5813953488372093,
+     "dev_halfwidth": 18.394702148437503,
+     "model_rmse_over_train_std": 0.6757179237131019,
+     "model_bias": -16.330654951583508
+    },
+    "2": {
+     "rmse": {
+      "model": 32.56788219025536,
+      "ridge": 25.153381412401806,
+      "persistence": 53.423457525262144,
+      "seasonal11": 35.89565627669849,
+      "train_mean": 53.18525436927786
+     },
+     "coverage": 0.5813953488372093,
+     "dev_halfwidth": 24.91573486328125,
+     "model_rmse_over_train_std": 0.9293604546745311,
+     "model_bias": -22.97056489988815
+    },
+    "4": {
+     "rmse": {
+      "model": 33.926346181537234,
+      "ridge": 28.81695778538551,
+      "persistence": 83.74199163377175,
+      "seasonal11": 35.88912836617408,
+      "train_mean": 53.3517003927628
+     },
+     "coverage": 0.7209302325581395,
+     "dev_halfwidth": 29.951906585693358,
+     "model_rmse_over_train_std": 0.9681257236355706,
+     "model_bias": -21.27454183711562
+    },
+    "5": {
+     "rmse": {
+      "model": 35.084595243454736,
+      "ridge": 29.354089649071444,
+      "persistence": 88.85539205740088,
+      "seasonal11": 35.96404535281779,
+      "train_mean": 53.537928576881455
+     },
+     "coverage": 0.7441860465116279,
+     "dev_halfwidth": 33.855017089843756,
+     "model_rmse_over_train_std": 1.0011776386640547,
+     "model_bias": -17.538573642109718
+    }
+   },
+   "gates": [
+    {
+     "check_id": "h=1:beats_all_baselines",
+     "passed": false,
+     "value": 23.679404070446672,
+     "tolerance": 18.487879092877133,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=1:nonnegative",
+     "passed": false,
+     "value": 15.616729736328125,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=1:coverage_shortfall",
+     "passed": false,
+     "value": 0.3186046511627907,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=2:beats_all_baselines",
+     "passed": false,
+     "value": 32.56788219025536,
+     "tolerance": 25.153381412401806,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=2:nonnegative",
+     "passed": false,
+     "value": 16.19879913330078,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=2:coverage_shortfall",
+     "passed": false,
+     "value": 0.3186046511627907,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=4:beats_all_baselines",
+     "passed": false,
+     "value": 33.926346181537234,
+     "tolerance": 28.81695778538551,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=4:nonnegative",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=4:coverage_shortfall",
+     "passed": false,
+     "value": 0.17906976744186054,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=5:beats_all_baselines",
+     "passed": false,
+     "value": 35.084595243454736,
+     "tolerance": 29.354089649071444,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=5:nonnegative",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=5:coverage_shortfall",
+     "passed": false,
+     "value": 0.15581395348837213,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "physical_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Historical empirical statistical backtest without physical equations.",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "status": "REJECT"
+  },
+  "source_commit": "95726ca516e6a9f47631668aedd6b56e2b5fef3f",
+  "final_evidence_commit": "677b2f5e7419c04db7094f7bf066f9c4c33a58f4"
+ },
+ "provenance": {
+  "solver": "original mathematical numerical or historical statistical study",
+  "seed": 9231,
+  "library_version": "1.2.0",
+  "commit": "95726ca516e6a9f47631668aedd6b56e2b5fef3f",
+  "data_hash": "sha256:cf15e73aa327e377232acc21496c7d3423bc74ea48c2ef6249df9aeb528e35ce"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3954",
+ "tags": [
+  "experimental",
+  "research",
+  "forecast"
+ ],
+ "trust_report": {
+  "modelo": "campaign_sunspots_historical_forecast",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original numerical/statistical forecast qualification: falhou (crítica)",
+   "independent physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original numerical/statistical forecast qualification",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

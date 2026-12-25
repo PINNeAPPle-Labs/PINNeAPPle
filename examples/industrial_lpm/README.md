@@ -2570,3 +2570,7 @@ python -m examples.industrial_lpm.run --case civil_electric_furnace_shell --prof
 ```
 
 Native archive contains actual geometry, material tags/capacities, initial face geometry, all thermal histories, electrical input and inner/outer surface exchange. The model predicts three temperature-rise snapshots only, so learned full transient and surface flux balance is explicitly not run. The actual measured model remains REJECT; independent numerical verification of native labels is not deployment approval.
+
+### Rank-one exponential Fredholm mathematical reference
+
+`fredholm_separable_exp` complements the existing `integral_fredholm_separable_exp` without changing its API/kernel/source semantics; exact legacy (u=e^x), (f=e^x-\lambda x) recovered at amplitude=exponent=1, zero perturbation. Native weighted symmetric Nyström matrix solved numerically, independent analytic exponential moment, rank-one condition and continuous residual, Gauss/trapezoidal quadrature study. Separate source perturbation reveals near-singularity amplification; continuous lambda=3 rejected regardless of numerical quadrature (compatibility does not establish uniqueness), condition >1e4 rejected before discretization. Raw rejected study cases retained. Fixed mathematical interval with auxiliary geometry tokens only, coefficient groups are not CAD. Learned integral residual computed independently by Simpson quadrature on unmodified predicted values. Use documented grouped flags with `--case fredholm_separable_exp`.

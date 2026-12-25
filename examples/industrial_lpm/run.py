@@ -23,6 +23,7 @@ CASES = {
     "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "fredholm_separable_exp": ("fredholm_separable_exp", "attention", "Academic rank-one Fredholm exponential Nyström integral."),
     "academic_heston_pde": ("academic_heston_pde", "attention", "Synthetic academic correlated Heston log-coordinate PDE."),
     "civil_furnace_thermal_load": ("civil_furnace_thermal_load", "attention", "Stationary civil prescribed heat thermal load FV."),
     "classroom_static_wire": ("classroom_static_wire", "attention", "Classroom low-current DC static circular scalar reference."),
@@ -1407,6 +1408,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
                     val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
                     results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
+        if case_name == "fredholm_separable_exp":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"fredholm_separable_exp")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("independent_integral_residual",.05),("left_source_relative",.01)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_fredholm."+key,val<=limit,val,limit,"Unmodified learned scalar, independent Simpson quadrature and endpoint identity.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_fredholm",None,detail="Missing hash-verified Nyström matrix/nodes/solution.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native Fredholm evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("discrete_residual_relative",1e-8),("continuous_residual_relative",1e-8),("exact_relative_l2",1e-8),("condition_formula_relative",1e-8),("continuous_condition",1e4),("discrete_condition",1e4)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_fredholm."+key,val<=limit,val,limit,"Native linear Nyström solve, independent continuous quadrature and exact rank-one solution/condition.").to_dict())
         if case_name == "academic_heston_pde":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_heston_pde")

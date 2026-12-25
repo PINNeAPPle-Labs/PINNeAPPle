@@ -1,0 +1,250 @@
+{
+  "name": "campaign_elastoplastic_coupon_smoke",
+  "version": "0.1.0",
+  "task": "Controlled implicit dynamic elastoplastic coupon, final free unloaded state",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ux",
+      "unit": "m"
+    },
+    {
+      "name": "equivalent_plastic_strain",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length": [
+        0.045,
+        0.055
+      ],
+      "width": [
+        0.009,
+        0.011
+      ],
+      "depth": [
+        0.009,
+        0.011
+      ]
+    },
+    "operating": {
+      "young_modulus": [
+        1800000000.0,
+        2200000000.0
+      ],
+      "yield_stress": [
+        9000000.0,
+        11000000.0
+      ],
+      "hardening_modulus": [
+        80000000.0,
+        120000000.0
+      ],
+      "peak_compression": [
+        0.014,
+        0.016
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 2,
+    "n_params": 7,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 20,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.5988774299621582,
+    "loss_last": 0.08518471568822861,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 0.95,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 29880,
+    "wall_time_s": 0.95
+  },
+  "data_lineage": {
+    "dataset": "campaign_elastoplastic_coupon_smoke_data",
+    "source_commit": "a8fbd1c5898826bc7b2fdbf58c2fba67883e4f66",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791",
+    "runtime_commit": "55fd39e1c",
+    "checkpoint_sha256": "232f339d5771422bc18398d4db6fdbd733a6de622f40c52fdd3e0730bb66674e",
+    "dataset_manifest_sha256": "150d670fefd9ba3369c7f551945c3f41ba71bb73ffc2e67663253b2211fd9c0a",
+    "environment": {
+      "python": "3.13.5",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {
+        "openfoam": "v1912",
+        "calculix": "This is Version 2.20"
+      },
+      "argv": [
+        "--out",
+        "/tmp/lpm-elastoplastic-smoke"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000008",
+          "custom-0000009"
+        ],
+        "validation": [
+          "custom-0000006",
+          "custom-0000007"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000010",
+          "custom-0000011"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 6,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "elastoplastic/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.149853867552791,
+    "locked/relative_l2": 0.15368324316631496
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791",
+  "trust_report": {
+    "modelo": "campaign_elastoplastic_coupon_smoke",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:150d670fefd9ba3369c7f551945c3f41ba71bb73ffc2e67663253b2211fd9c0a",
+    "commit": "a8fbd1c5898826bc7b2fdbf58c2fba67883e4f66",
+    "runtime_commit": "55fd39e1c"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T13:22:06+00:00"
+  }
+}

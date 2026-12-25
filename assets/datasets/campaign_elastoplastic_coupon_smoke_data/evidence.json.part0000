@@ -1,0 +1,1673 @@
+{
+ "schema": "pinneapple.campaign_evidence/1",
+ "members": [
+  {
+   "name": "configuration.json",
+   "archive": "evidence-00.zip",
+   "sha256": "7929162a638566bf72ac054d899dbf9ec2410ba5bafcda005372e2dcf3f5a612",
+   "size": 2678
+  },
+  {
+   "name": "dataset/designs/custom-0000000.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "e301027b1afeeb2c558ab49e8aae8a5ffe74d3285aeb04286410c583c58d3338",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000001.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "e0a9609dcecd9396873e7b29ed56e92271dc107eec1bc106edc094cb74e7c050",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000002.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "f494ac4f6aa3c552431e2812d5dc1141e0fa745156314667a9d58974a19335d0",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000003.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "28bf6f96a51b13637ea271b94ccc600c8c7c2f9344276adefa0b7da7bf7e30fb",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000004.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "b316eede409f77ed56d167a7bff0b661c98dca7c5828fb40e2cb6556af1ac7dd",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000005.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "e14e57f77e1557adb56f033ce903cf7a7313a9125799fd0ab9a4685de1d30a44",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000006.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "0a1d48b50500e104cab44c770964517843b9a500bdcaad9d32315a6d4f6f893d",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000007.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "29b987a086e2468800fea2954da623f1772a283786eee8f8325b74233ce24eee",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000008.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "6f8d20dd6b69f44b86e271199a9ae5d4f69415b3776ee2b11e6e01d19fd370ad",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000009.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "465606180fbd8c78b7707ca70ee757cf227c969b61401048f77ca17af37408e8",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000010.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "77d339f1d0797b59dfe9a3333e57fac237ce37201cab0ea47412cac0a83a0f4f",
+   "size": 4024
+  },
+  {
+   "name": "dataset/designs/custom-0000011.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "668fc5871a21fcad0980d6065fa8886361c9fd57cd6ec8d11f40b937495dbf15",
+   "size": 4024
+  },
+  {
+   "name": "dataset/manifest.json",
+   "archive": "evidence-00.zip",
+   "sha256": "150d670fefd9ba3369c7f551945c3f41ba71bb73ffc2e67663253b2211fd9c0a",
+   "size": 15125
+  },
+  {
+   "name": "dataset_audit.json",
+   "archive": "evidence-00.zip",
+   "sha256": "67c254434223de156469ac97cc3c21cc0d41e21a37ebd6ad9115eef7f85f1a77",
+   "size": 170
+  },
+  {
+   "name": "elastoplastic_domain_veriphysics.json",
+   "archive": "evidence-00.zip",
+   "sha256": "80068b00fa7ae49222970307a751178808ae8423abe2db4ebe2e2c15ad4a121e",
+   "size": 1969
+  },
+  {
+   "name": "industrial_summary.json",
+   "archive": "evidence-00.zip",
+   "sha256": "e4fa96b7a8d0a709acd5322aba678a5c56a8f280147ecfaeb0ddf11931e19bfa",
+   "size": 3170
+  },
+  {
+   "name": "locked_predictions/custom-0000004.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "49bcb70090cd2518023c5abfcf46517c0f7ecb4227625c9efd639de723265632",
+   "size": 1728
+  },
+  {
+   "name": "locked_predictions/custom-0000005.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "0359c18c66ed13e22031d0c32fe235495cd62bce4f55003404ea5448bf099b52",
+   "size": 1713
+  },
+  {
+   "name": "locked_predictions/custom-0000010.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "1e4973bae87c3ea09a83543094ab85de25441355c8245c58e277c1fa13ab76c1",
+   "size": 1716
+  },
+  {
+   "name": "locked_predictions/custom-0000011.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "2ccacb4fe9dd649d9285070b167259a4edda98f2680b3b1b10218e252f24c9b4",
+   "size": 1710
+  },
+  {
+   "name": "locked_veriphysics.json",
+   "archive": "evidence-00.zip",
+   "sha256": "98e3bf03f4e4abc251befa3828fab501cdbd25c8d13b052a726b344bc48c848a",
+   "size": 11300
+  },
+  {
+   "name": "model/card.json",
+   "archive": "evidence-00.zip",
+   "sha256": "c5cc9e72fed7f61b4565bf7f31d0e89d590dc4fca4ebb887398dfb75d69e387f",
+   "size": 11480
+  },
+  {
+   "name": "model/industrial_veriphysics.json",
+   "archive": "evidence-00.zip",
+   "sha256": "3d89e05ed4a61d2740105432334927f58779f6b639de4f0c32bab8dfba4ba621",
+   "size": 285
+  },
+  {
+   "name": "model/view.json",
+   "archive": "evidence-00.zip",
+   "sha256": "93a9b68a4375e56c966f04c58e951d8c721c739dbcab9e35329a694c05e77a79",
+   "size": 18422
+  },
+  {
+   "name": "native/custom-0000000/ccx/coupon_fields.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "ebd926c42cce9a45ae13fb9feeedc9373aeca2d64b61585db964f3364095b9f5",
+   "size": 178486
+  },
+  {
+   "name": "native/custom-0000000/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-00.zip",
+   "sha256": "75d1a75bddc34edcc462834aa80b460df001ec6762ba210af7a3f7b44203f830",
+   "size": 174378,
+   "original_name": "native/custom-0000000/ccx/coupon_metrics.json",
+   "original_sha256": "8affdb41e0a9382b2d1175d932edd42c28bb06e1e81620b46ba97e2acb374027",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.12d",
+   "archive": "evidence-00.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.cvg",
+   "archive": "evidence-00.zip",
+   "sha256": "796ca867a059115b55f936f1bece643b7eb69021dda8a2eb74a494476d2bb376",
+   "size": 67186
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.dat",
+   "archive": "evidence-00.zip",
+   "sha256": "2c363300db5fedb1b82b357a9c478cf7cc03b344c58ff38c11f05318ee8c85d8",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.frd",
+   "archive": "evidence-01.zip",
+   "sha256": "7b2aaedcf983e0b138e619e1581be012a969031774abaa39ef02bb0c8e836926",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.inp",
+   "archive": "evidence-02.zip",
+   "sha256": "270d5785ded75b5aa1791c88f281d57c13bd793fcdc29d3e6162e5c5337a4d3c",
+   "size": 3790
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.sta",
+   "archive": "evidence-02.zip",
+   "sha256": "c7ec24691737c6444c72c01a265d0c62063d00b43b71f969c17a3cd56b704cd1",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000000/ccx/run.json.public.json",
+   "archive": "evidence-02.zip",
+   "sha256": "4339decae98c2e2ed15abbd5961fa3261f4b232949e9a172d3476b802487ebfc",
+   "size": 151866,
+   "original_name": "native/custom-0000000/ccx/run.json",
+   "original_sha256": "798c388e42f50967ed7e5ee8b351a99b3b153fad4df4e6a93d9d6c4f5f7b2f5d",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000000/ccx/solver.log",
+   "archive": "evidence-03.zip",
+   "sha256": "d478a6b51a4c93988c7711cb9ba3ca387a5947f773854d87e9e86b295d586cdd",
+   "size": 628370
+  },
+  {
+   "name": "native/custom-0000000/ccx/spooles.out",
+   "archive": "evidence-03.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000000/lpm_fields.npz",
+   "archive": "evidence-03.zip",
+   "sha256": "d1060befd840d01335406bb5e807b5a867d0487e0c59cbbe0003a13bef7ff4cb",
+   "size": 1810
+  },
+  {
+   "name": "native/custom-0000000/provenance.json.public.json",
+   "archive": "evidence-04.zip",
+   "sha256": "35a16988d0ee5cd316a745d0c1b814a66b5f26bf5479133b22cd8977d379ec01",
+   "size": 196792,
+   "original_name": "native/custom-0000000/provenance.json",
+   "original_sha256": "7cb7a5f15e8d9630c9f64b4f557a2115755343a934960781a8a90207f51c3112",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000001/ccx/coupon_fields.npz",
+   "archive": "evidence-04.zip",
+   "sha256": "1e25e35f587e6633c213cf1ff3e3b2467d13f37f73cf64b4fcff72733226bedf",
+   "size": 178414
+  },
+  {
+   "name": "native/custom-0000001/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-04.zip",
+   "sha256": "74be936da943bcbb312e5e47f18f99d33435588df51911c0ff3304a9b22dbd79",
+   "size": 174391,
+   "original_name": "native/custom-0000001/ccx/coupon_metrics.json",
+   "original_sha256": "404ffd53ab03c7a661d1fbd412130f34dc7e76341c98f7a15d94d75fdd150d3a",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.12d",
+   "archive": "evidence-04.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.cvg",
+   "archive": "evidence-04.zip",
+   "sha256": "0bdea92b798d12dee302a2fd35ee01763b41a01a7544ac1495ce272c76327ed5",
+   "size": 67842
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.dat",
+   "archive": "evidence-04.zip",
+   "sha256": "40184ea84de867777a6f5376b6f92f674a45bea845eb4ec03743b9a90343ea9c",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.frd",
+   "archive": "evidence-05.zip",
+   "sha256": "766ca6388846dd47fbc22e7afd6f73793ddf8b0ab9f8753d6adeb6adf1ebadb2",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.inp",
+   "archive": "evidence-06.zip",
+   "sha256": "2af8f3da5859f8753a4dcd63e3540023de9bb5e083323595de886117f1bb8a68",
+   "size": 3791
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.sta",
+   "archive": "evidence-06.zip",
+   "sha256": "2be1a16b234f0431638a2f718708b93423ed676b2d4bc91692de9018af9e321e",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000001/ccx/run.json.public.json",
+   "archive": "evidence-06.zip",
+   "sha256": "af1f8c8facfa91046e0a00f0fb87beda796ff08facbafe3585d5927a76492c1d",
+   "size": 151866,
+   "original_name": "native/custom-0000001/ccx/run.json",
+   "original_sha256": "306a8ee4f8b781828db42a8f23b3336db0b598ea6c1443d15ec8d12dd0faa4a0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000001/ccx/solver.log",
+   "archive": "evidence-07.zip",
+   "sha256": "011316dc44b3f257ca460ccccaf39936d363fa8a770251b957a8a5e3521082fd",
+   "size": 632718
+  },
+  {
+   "name": "native/custom-0000001/ccx/spooles.out",
+   "archive": "evidence-07.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000001/lpm_fields.npz",
+   "archive": "evidence-07.zip",
+   "sha256": "db1c0f7e700776c38cc0d3ba2983083e588417290a9b567c397c342376175509",
+   "size": 1789
+  },
+  {
+   "name": "native/custom-0000001/provenance.json.public.json",
+   "archive": "evidence-08.zip",
+   "sha256": "87f283c97f848d86e8bc89a19c1f9a51243341d3ad30223cec3527b2f6c57245",
+   "size": 196806,
+   "original_name": "native/custom-0000001/provenance.json",
+   "original_sha256": "3a98cce2da51521c45fa7b5515cfbacf974d2921dfbb095baf8b09e0b0d42ecb",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000002/ccx/coupon_fields.npz",
+   "archive": "evidence-08.zip",
+   "sha256": "fa43d7d978fce7a14b70c102b64267ce093138848e71f96c788c61aba3d3f226",
+   "size": 178252
+  },
+  {
+   "name": "native/custom-0000002/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-08.zip",
+   "sha256": "2b11f3b16bd42974a2d81de46e988570b0291e17fc066ad2f165187f67103924",
+   "size": 174386,
+   "original_name": "native/custom-0000002/ccx/coupon_metrics.json",
+   "original_sha256": "6ab6674f1268d38dfe2798bafad075d05dd56ba074a19ad7dd9d219ecfa5f17b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.12d",
+   "archive": "evidence-08.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.cvg",
+   "archive": "evidence-08.zip",
+   "sha256": "7763d9b4a2fd17c1c0f581988cd4b99ff4dbc4ea3a6b4175fdebb1bdd44e95a7",
+   "size": 68334
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.dat",
+   "archive": "evidence-08.zip",
+   "sha256": "c9d9a8bd16738058d372df990774db789f51c02db7fd7b6dd9ade4ddc000606f",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.frd",
+   "archive": "evidence-09.zip",
+   "sha256": "65f7f99b249ae9bed4beccd0b797fbe18fe9c65081965c36f8ce9c3a941d0406",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.inp",
+   "archive": "evidence-10.zip",
+   "sha256": "17ed6a897df47ef6dd275aaa7ac662f0d4fc1f58691c131fa2ed1eb3f6c8b3d5",
+   "size": 3791
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.sta",
+   "archive": "evidence-10.zip",
+   "sha256": "d167194e077a80171b7e746c75cde72db8308e96f0e92c4c53621275c8d15c9f",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000002/ccx/run.json.public.json",
+   "archive": "evidence-10.zip",
+   "sha256": "5eabc33b58f223981f4488d5a9377bcdf342e31eebaaaefd930277cd0fbcd4a0",
+   "size": 151866,
+   "original_name": "native/custom-0000002/ccx/run.json",
+   "original_sha256": "c68b4d19dc4359fb5397760c4fb1eb17a0a5e2b522f4108affaa3d6f537c01f1",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000002/ccx/solver.log",
+   "archive": "evidence-11.zip",
+   "sha256": "994ab2c522830e56b0a46ccfbbb3c1129643d85573b85418566a5f0290bfe149",
+   "size": 636277
+  },
+  {
+   "name": "native/custom-0000002/ccx/spooles.out",
+   "archive": "evidence-11.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000002/lpm_fields.npz",
+   "archive": "evidence-11.zip",
+   "sha256": "c8d5ed474b05e7a0b62aa574dceb9b7cad2e9e887a42fb23eb2c9376f3c9e211",
+   "size": 1811
+  },
+  {
+   "name": "native/custom-0000002/provenance.json.public.json",
+   "archive": "evidence-12.zip",
+   "sha256": "043c441f5786cd2c002cbc120ef7270ea1de81cc7c25cfefbdd6cdfc04851328",
+   "size": 196801,
+   "original_name": "native/custom-0000002/provenance.json",
+   "original_sha256": "60356263e1a36e9771b9447ae51b4514244722e8332cb0b7a684bceeca44cd0e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000003/ccx/coupon_fields.npz",
+   "archive": "evidence-12.zip",
+   "sha256": "af888b83b3343611b1dc4b8deda6dc873741eef64bf8cb86a0f925b6a215baeb",
+   "size": 179062
+  },
+  {
+   "name": "native/custom-0000003/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-12.zip",
+   "sha256": "dca85505ae2a4564d32c759a6f6a92b712b0e8ba78eb722394d241e12a50e4a3",
+   "size": 174399,
+   "original_name": "native/custom-0000003/ccx/coupon_metrics.json",
+   "original_sha256": "95fedb9439ee27ba3dbfccf8b749fd944b092e99da483cb4ac65b372edb828a7",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.12d",
+   "archive": "evidence-12.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.cvg",
+   "archive": "evidence-12.zip",
+   "sha256": "829b378482abd429a960da1ef6b599cfc623913e578c4876866c5f5c87fa975b",
+   "size": 68252
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.dat",
+   "archive": "evidence-12.zip",
+   "sha256": "fb23c0a6513a8023bd8b5c2b9f4205ec771f2b22bcd30f0b5945d93b276f059e",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.frd",
+   "archive": "evidence-13.zip",
+   "sha256": "e2d05c58a473d26d0555d96d38d759cad64ec19638cd7975d4fd7119219328f6",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.inp",
+   "archive": "evidence-14.zip",
+   "sha256": "9425e44a0ee6902cdfd2a4bd388020d202ebe39959db896729e33a7151a248f8",
+   "size": 3785
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.sta",
+   "archive": "evidence-14.zip",
+   "sha256": "e219dd184fbef6f858de6d24fab749738f3763fb83f05b1c2d20374f0d0a7853",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000003/ccx/run.json.public.json",
+   "archive": "evidence-14.zip",
+   "sha256": "09d258d99fe7f0e48ab582edee2fd4d4b855c4ede850093e0fde4663a3889bf0",
+   "size": 151866,
+   "original_name": "native/custom-0000003/ccx/run.json",
+   "original_sha256": "9029a0f99068b4f9cf6b80e2ac28aba4337c63c7097211de284390beb4e0e335",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000003/ccx/solver.log",
+   "archive": "evidence-15.zip",
+   "sha256": "94a53f8e7b78085dacf3af42e9cb2d6a687ea5a3632a4fc27b61c5b53623dbeb",
+   "size": 635854
+  },
+  {
+   "name": "native/custom-0000003/ccx/spooles.out",
+   "archive": "evidence-15.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000003/lpm_fields.npz",
+   "archive": "evidence-15.zip",
+   "sha256": "14beef0005a87640fc3ef4ed5219f04222721e503a0b6886f4ba6a3af1360dc3",
+   "size": 1828
+  },
+  {
+   "name": "native/custom-0000003/provenance.json.public.json",
+   "archive": "evidence-16.zip",
+   "sha256": "70ee8495caaa7e414ea326e12e834f8a1ff6ed39f64eefa166ae4759f50bda38",
+   "size": 196812,
+   "original_name": "native/custom-0000003/provenance.json",
+   "original_sha256": "b119c60a2bfecc7744031c06b685448f4d0ba7802a1bb33d52dd608ba68d7663",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000004/ccx/coupon_fields.npz",
+   "archive": "evidence-16.zip",
+   "sha256": "cb926dd5afacbf523e91346dd7d07e49fbc258072e142c675872c754500039ca",
+   "size": 178387
+  },
+  {
+   "name": "native/custom-0000004/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-16.zip",
+   "sha256": "17094137a1e46a2e54b830dbad1a3db3f426910deebfddc0bc09c8576b376b36",
+   "size": 174391,
+   "original_name": "native/custom-0000004/ccx/coupon_metrics.json",
+   "original_sha256": "5ab211f28d0486e8fcfc30975a8fb24a59c919731b988e11387fce2e6da99aab",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.12d",
+   "archive": "evidence-16.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.cvg",
+   "archive": "evidence-16.zip",
+   "sha256": "7097bce18a0416c406f242823fd147295ac41dd2942d84c3a9f2e9cfff5a1e35",
+   "size": 67596
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.dat",
+   "archive": "evidence-16.zip",
+   "sha256": "2425852178845e84b56932e41a32ec6bbde47e1f9d69bdbd86d3b1345e86f9d7",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.frd",
+   "archive": "evidence-17.zip",
+   "sha256": "506b5bb4e4be6979d9a66f4c1834b429eff5c2a3b095d929706e8db8c8b06dc5",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.inp",
+   "archive": "evidence-18.zip",
+   "sha256": "ef9959bb878f73b0157dd5de5b5f0b3574b773a49253f16002c10202fdaa02db",
+   "size": 3766
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.sta",
+   "archive": "evidence-18.zip",
+   "sha256": "fbdbd82859d18a3ba3c18843f10ccbf3d082b402b5e1a3908a3c228a70fd720c",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000004/ccx/run.json.public.json",
+   "archive": "evidence-18.zip",
+   "sha256": "86bed2f506678642eab79d7e19c38c9ee34a8ded439e27a7a5a2ce730b3b41d0",
+   "size": 151865,
+   "original_name": "native/custom-0000004/ccx/run.json",
+   "original_sha256": "2d28096e287ce5a516f0c9708e7ee0f5059faee37414bcb0ae72efb67baa4c35",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000004/ccx/solver.log",
+   "archive": "evidence-19.zip",
+   "sha256": "768b5eff25c83f6b959690aee532c678b9632391ab94390e295a1b8d260e84aa",
+   "size": 631745
+  },
+  {
+   "name": "native/custom-0000004/ccx/spooles.out",
+   "archive": "evidence-19.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000004/lpm_fields.npz",
+   "archive": "evidence-19.zip",
+   "sha256": "4220c718c7ae840ff555113e63c2ae21482bcc9454ce5302737c1a8dd656d847",
+   "size": 1839
+  },
+  {
+   "name": "native/custom-0000004/provenance.json.public.json",
+   "archive": "evidence-20.zip",
+   "sha256": "e1f8966b71b932df6a673cf4fe699b7ea394d39cfad1f440cb6db7accbd93ae0",
+   "size": 196802,
+   "original_name": "native/custom-0000004/provenance.json",
+   "original_sha256": "ee87d26dbe51e5cb92540ecdf0e133928f078545fa64e8f8fca2c92d37a8e19c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000005/ccx/coupon_fields.npz",
+   "archive": "evidence-20.zip",
+   "sha256": "62ff9a3f3c51a94f56b59c33112885173d4d11e135bddf82c5df5b22e06b3d54",
+   "size": 177690
+  },
+  {
+   "name": "native/custom-0000005/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-20.zip",
+   "sha256": "56981a442f8bb8c5c10a088b1001d9ef58a8954abd4d0d0e34c1be8448b5db59",
+   "size": 174394,
+   "original_name": "native/custom-0000005/ccx/coupon_metrics.json",
+   "original_sha256": "02b61f6d8218bbcbfca8c2c133e680985cf63dccea25e14c5b250dc4d27dc3bb",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000005/ccx/job.12d",
+   "archive": "evidence-20.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000005/ccx/job.cvg",
+   "archive": "evidence-20.zip",
+   "sha256": "dcb666846f35d7526724b1eb3d579426a2de6eccd150f9d67e5dadf7bf1d3f1d",
+   "size": 67432
+  },
+  {
+   "name": "native/custom-0000005/ccx/job.dat",
+   "archive": "evidence-20.zip",
+   "sha256": "ecf6752f3885fae804823785674e0db964124502f7ba58f5bf44af03878f9215",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000005/ccx/job.frd",
+   "archive": "evidence-21.zip",
+   "sha256": "32160fa59d54d5985be0fe12ad5651d9ee1cec285bb2c5b884ac0a6fb9fcbd4f",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000005/ccx/job.inp",
+   "archive": "evidence-22.zip",
+   "sha256": "82cb11dc921d3d6df47a4c19e0ce40e137e18204fb841d983201d70593095ea7",
+   "size": 3771
+  },
+  {
+   "name": "native/custom-0000005/ccx/job.sta",
+   "archive": "evidence-22.zip",
+   "sha256": "ec98d2cca3a80d390bd02399193a7ca9969fe3e25ff2481c42d37306e55d0335",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000005/ccx/run.json.public.json",
+   "archive": "evidence-22.zip",
+   "sha256": "749a000001fb770c508f443ee29d9980f48e9ae8401c4149cc7f9cf3bc36e035",
+   "size": 151866,
+   "original_name": "native/custom-0000005/ccx/run.json",
+   "original_sha256": "57da95612962cb73baa6cf443bbd81c2f1b386bfec26488d1df2efeacb997d2c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000005/ccx/solver.log",
+   "archive": "evidence-23.zip",
+   "sha256": "825663be2e6092e6a5337e152a997d63197cf61f2132bba93072566ba73faccf",
+   "size": 630378
+  },
+  {
+   "name": "native/custom-0000005/ccx/spooles.out",
+   "archive": "evidence-23.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000005/lpm_fields.npz",
+   "archive": "evidence-23.zip",
+   "sha256": "3bfaee188ff8a498105a2878918d071f7092b7b4a097e6e92c79f9325979e3eb",
+   "size": 1821
+  },
+  {
+   "name": "native/custom-0000005/provenance.json.public.json",
+   "archive": "evidence-24.zip",
+   "sha256": "2e1132b1864969d1240031b5d63a76207ac172e0353e683eba870cd7f20681e7",
+   "size": 196805,
+   "original_name": "native/custom-0000005/provenance.json",
+   "original_sha256": "deab551170304d0503822e67dd2ac4cdea7b2cbf4bfaf35544aff768e5d07979",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000006/ccx/coupon_fields.npz",
+   "archive": "evidence-24.zip",
+   "sha256": "93f024613f6be0212166d04c2a77aac9e30098bc9680b0848dd7cf3715182a50",
+   "size": 178545
+  },
+  {
+   "name": "native/custom-0000006/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-24.zip",
+   "sha256": "4852b52fc643cea584da170284736ef9af6a2f538cc29407b416f9fa7a8d7bb4",
+   "size": 174391,
+   "original_name": "native/custom-0000006/ccx/coupon_metrics.json",
+   "original_sha256": "0f479bed104c0a7f16ee32236244d8957e14c86a46bf8425c354d8f4a81bcf66",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000006/ccx/job.12d",
+   "archive": "evidence-24.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000006/ccx/job.cvg",
+   "archive": "evidence-24.zip",
+   "sha256": "67d6469829a5b1c21a1a7d8d2822224d4535f3c2cf3998adcd010e0985ff0405",
+   "size": 67268
+  },
+  {
+   "name": "native/custom-0000006/ccx/job.dat",
+   "archive": "evidence-24.zip",
+   "sha256": "a6a88a2d50c239a1e6a75e47dda0eef3ad5c47d3411cb5f3c5ab22acd57be25d",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000006/ccx/job.frd",
+   "archive": "evidence-25.zip",
+   "sha256": "81143bebe82cea05461890f9cd8b7f6690f2c6c61b29f5b94c559e6a8a11567e",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000006/ccx/job.inp",
+   "archive": "evidence-26.zip",
+   "sha256": "84ac22ec7765dfdf1f7426cbdbff0972e2a03477219239a219c70085f618e2ce",
+   "size": 3787
+  },
+  {
+   "name": "native/custom-0000006/ccx/job.sta",
+   "archive": "evidence-26.zip",
+   "sha256": "65f61a79d483a3f68b9e9c61f232c264d4272ac1a46bb5abea8ddcfe30946a38",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000006/ccx/run.json.public.json",
+   "archive": "evidence-26.zip",
+   "sha256": "91acf85ea99f9ad66e0b8b890e797920ebff751958a9280619d1a44ccb318b4e",
+   "size": 151866,
+   "original_name": "native/custom-0000006/ccx/run.json",
+   "original_sha256": "35783bef080abe28b9afcab09c5765d09a92058e7ccf68d137212402cc545045",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000006/ccx/solver.log",
+   "archive": "evidence-27.zip",
+   "sha256": "ebb9183d9e09b720f8fd1c2cc95772a5675864e4733e973cbd06ace9e1b0d417",
+   "size": 628951
+  },
+  {
+   "name": "native/custom-0000006/ccx/spooles.out",
+   "archive": "evidence-27.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000006/lpm_fields.npz",
+   "archive": "evidence-27.zip",
+   "sha256": "725ca499c588d3da04f2d3cad0267ced307dabfe460b00d6189010eb5f541901",
+   "size": 1819
+  },
+  {
+   "name": "native/custom-0000006/provenance.json.public.json",
+   "archive": "evidence-28.zip",
+   "sha256": "b18de68a2ecd896ae356c977ed8ca912391a9cc23ea3ad8e03d4a65198a76364",
+   "size": 196799,
+   "original_name": "native/custom-0000006/provenance.json",
+   "original_sha256": "6584a2bfe9ecfbdbe9251fb8af261d5701cd0a585b879ccef683b0a2aaa0961a",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000007/ccx/coupon_fields.npz",
+   "archive": "evidence-28.zip",
+   "sha256": "e94e8712b320b37f46cd2ad80347df443a67bd985abb56a6c7d4d291b8989119",
+   "size": 178178
+  },
+  {
+   "name": "native/custom-0000007/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-28.zip",
+   "sha256": "015a7035b9109edc916c9e248b587a51e54fbf79a98973171617875a67d5b625",
+   "size": 174389,
+   "original_name": "native/custom-0000007/ccx/coupon_metrics.json",
+   "original_sha256": "1f6ffe283a07e1673c94a468f1a532510712aad108ab68dcab285e5b362ead1c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000007/ccx/job.12d",
+   "archive": "evidence-28.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000007/ccx/job.cvg",
+   "archive": "evidence-28.zip",
+   "sha256": "7865528d2d7a0785a6fa875b5b89ad95de428c8c8735bf6e7927849271669f6e",
+   "size": 67186
+  },
+  {
+   "name": "native/custom-0000007/ccx/job.dat",
+   "archive": "evidence-28.zip",
+   "sha256": "e24e5c5534dea0afa138974fa85292ccbe916e26a29fe71d9c3c4651338e3bc9",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000007/ccx/job.frd",
+   "archive": "evidence-29.zip",
+   "sha256": "59f1d8e642dcfc5851b760e870174797032e4b0b36e339094565e6a3e0657649",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000007/ccx/job.inp",
+   "archive": "evidence-30.zip",
+   "sha256": "2940ed0c0b5bcab2616ec7add270365ed60573dc33c345cc86484d2bf04cb2ee",
+   "size": 3786
+  },
+  {
+   "name": "native/custom-0000007/ccx/job.sta",
+   "archive": "evidence-30.zip",
+   "sha256": "88c0ceea33f48ea019338a16658b25c9d3eb5857339c3abd7549351d945852fe",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000007/ccx/run.json.public.json",
+   "archive": "evidence-30.zip",
+   "sha256": "0bdb73f96c9874dc4ac9a554a6aad21787d1b12376056680e14fb5da3f940250",
+   "size": 151866,
+   "original_name": "native/custom-0000007/ccx/run.json",
+   "original_sha256": "66cb5e759ba907b38d962de7157d9a0521b8064e1531fdf675fb855b4e20a41f",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000007/ccx/solver.log",
+   "archive": "evidence-31.zip",
+   "sha256": "24085950edbca5828ac660048c947386f7eab990a7a8dd7c35ce4decc2da4ec9",
+   "size": 628928
+  },
+  {
+   "name": "native/custom-0000007/ccx/spooles.out",
+   "archive": "evidence-31.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000007/lpm_fields.npz",
+   "archive": "evidence-31.zip",
+   "sha256": "bc3de5205ae5a87df0a8d90bd63675faecc60d09ff26701b60b333f587a8eb03",
+   "size": 1825
+  },
+  {
+   "name": "native/custom-0000007/provenance.json.public.json",
+   "archive": "evidence-32.zip",
+   "sha256": "11ecc6b981c9449f9391d53c19eb691dbf95c8a2fce8e890767db6d44b99d93c",
+   "size": 196803,
+   "original_name": "native/custom-0000007/provenance.json",
+   "original_sha256": "dedbe7c03384181319b5f97ce533c6129e1ce1cea4bccbdf2b37fbf1056ef59b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000008/ccx/coupon_fields.npz",
+   "archive": "evidence-32.zip",
+   "sha256": "4baa314dd639645f3f3df207349ff32ee8c18aa245f31a4a37e4aa86357d70bf",
+   "size": 178805
+  },
+  {
+   "name": "native/custom-0000008/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-32.zip",
+   "sha256": "e020865ee9d7f871ddd354a963866294950ec61191f0a1b5473f3e68e2326f7b",
+   "size": 174391,
+   "original_name": "native/custom-0000008/ccx/coupon_metrics.json",
+   "original_sha256": "ef580c8ab6f8c7627c2c91dda05b8a6484c749e00c5c0658b590feda634a365c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000008/ccx/job.12d",
+   "archive": "evidence-32.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000008/ccx/job.cvg",
+   "archive": "evidence-32.zip",
+   "sha256": "d9609e3c45424e4baa1af6783e957935b76d32cb42b7b37c629206685d0022e1",
+   "size": 68498
+  },
+  {
+   "name": "native/custom-0000008/ccx/job.dat",
+   "archive": "evidence-32.zip",
+   "sha256": "1cc42931ddc9a6afa9a15c7e947af23d954a0bf0dff162b0bc07fb9edc7cab9c",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000008/ccx/job.frd",
+   "archive": "evidence-33.zip",
+   "sha256": "ae9982efd9aa78cff0e800d3c38615a1bad137cfba2ad9f27e18c96213cacce1",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000008/ccx/job.inp",
+   "archive": "evidence-34.zip",
+   "sha256": "5c236965891d0d613fc5697934950e465b1465083e0c783ae9dfff367fd8378a",
+   "size": 3787
+  },
+  {
+   "name": "native/custom-0000008/ccx/job.sta",
+   "archive": "evidence-34.zip",
+   "sha256": "a316878a8c280f69bbfc335307933a3b01a9b366dce6075ab1cad200ae3568a5",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000008/ccx/run.json.public.json",
+   "archive": "evidence-34.zip",
+   "sha256": "a5583c739aae8ca3780b4ee43630de8545437a24f616d2c99a7213d2cbf5ccbd",
+   "size": 151865,
+   "original_name": "native/custom-0000008/ccx/run.json",
+   "original_sha256": "5b38698a70212322e6c05446c366ebc85fed439c8802cbbd5296235fbab351a9",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000008/ccx/solver.log",
+   "archive": "evidence-35.zip",
+   "sha256": "d8333b7ab7bd2575d3f94f4abc6efeb9b038eb560177f6bd97df0e80558678fc",
+   "size": 637320
+  },
+  {
+   "name": "native/custom-0000008/ccx/spooles.out",
+   "archive": "evidence-35.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000008/lpm_fields.npz",
+   "archive": "evidence-35.zip",
+   "sha256": "47a799d1c63c1e38bce1fca508ab3ee6a29de77c5016291f0f0856886e44b85b",
+   "size": 1809
+  },
+  {
+   "name": "native/custom-0000008/provenance.json.public.json",
+   "archive": "evidence-36.zip",
+   "sha256": "da769e709d0c7aa9d9f75d256c80c565e70cbd15a72c69f2f0296f51c063a05b",
+   "size": 196804,
+   "original_name": "native/custom-0000008/provenance.json",
+   "original_sha256": "2f28598e3e1564e3b686a6a6701e07c0cce8c8ab0c9581c10960dba3124713ac",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000009/ccx/coupon_fields.npz",
+   "archive": "evidence-36.zip",
+   "sha256": "0844236f0d1691d1ec5d1130a2e88a0f7fcde5f72b0dae6210b49cd89eb6ce4b",
+   "size": 178259
+  },
+  {
+   "name": "native/custom-0000009/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-36.zip",
+   "sha256": "83f0719a873343e49a698bfc3a2680bd2deebcea50a38bc5ac1914fbb231c89a",
+   "size": 174409,
+   "original_name": "native/custom-0000009/ccx/coupon_metrics.json",
+   "original_sha256": "77019499d2a15db1bc57fcab7128dfd5dbc30c56515bb3b22e2833d946c7dd89",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000009/ccx/job.12d",
+   "archive": "evidence-36.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000009/ccx/job.cvg",
+   "archive": "evidence-36.zip",
+   "sha256": "2b0320c29911558c778b73eee366cd268f90c648924ff503d1d15db8b160d65a",
+   "size": 67268
+  },
+  {
+   "name": "native/custom-0000009/ccx/job.dat",
+   "archive": "evidence-36.zip",
+   "sha256": "a75129b430ce544f157a1c694a40be4029de2266fd9ad718baf2cc051b2d4492",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000009/ccx/job.frd",
+   "archive": "evidence-37.zip",
+   "sha256": "31e49b49824f94f4ee141ae227aab7fe24d3f7d7850dbeb8880eac0ea11f91ef",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000009/ccx/job.inp",
+   "archive": "evidence-38.zip",
+   "sha256": "f29c0f9d6276d3f44e73d85a599b39b695c5f2498c1a49339abca2d1a9fb26d4",
+   "size": 3787
+  },
+  {
+   "name": "native/custom-0000009/ccx/job.sta",
+   "archive": "evidence-38.zip",
+   "sha256": "b1ecb42dd2014c4b2a8a23b9a34ddec7f718c43e82f423a07bc2b04270a9be5f",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000009/ccx/run.json.public.json",
+   "archive": "evidence-38.zip",
+   "sha256": "c96674a91a844dbeca6f339a8bdbf330369db8e5b877d67f791dd561000ed8e7",
+   "size": 151866,
+   "original_name": "native/custom-0000009/ccx/run.json",
+   "original_sha256": "e231a9acc159798e1503753cea467a96ddb218f08338ef58407c7c671e86f50b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000009/ccx/solver.log",
+   "archive": "evidence-39.zip",
+   "sha256": "3ca607738c1ea7a85a7ce523a6ecf13e5838716bfc34dcd5e862a4e652859d0d",
+   "size": 629574
+  },
+  {
+   "name": "native/custom-0000009/ccx/spooles.out",
+   "archive": "evidence-39.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000009/lpm_fields.npz",
+   "archive": "evidence-39.zip",
+   "sha256": "efa6e469406849fd693522bb8decaf62d3e7bb3b04b1df75c1b87607644c77d3",
+   "size": 1825
+  },
+  {
+   "name": "native/custom-0000009/provenance.json.public.json",
+   "archive": "evidence-40.zip",
+   "sha256": "a863fc0d64e273aa494ae5ebe1b2b9ca4c3d89e64b0f70253d6b7911ca6b41a2",
+   "size": 196823,
+   "original_name": "native/custom-0000009/provenance.json",
+   "original_sha256": "1ad8c8520e674588ffc60855b3dd8b5c074f6dc79ca5066fbc1d01d43679017f",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000010/ccx/coupon_fields.npz",
+   "archive": "evidence-40.zip",
+   "sha256": "e9d2e44e7ad6401b6e072424c5cd2e26fb32500ad9ee848f3456c966169baa83",
+   "size": 179162
+  },
+  {
+   "name": "native/custom-0000010/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-40.zip",
+   "sha256": "750f481d13440271b6f2249f9d95e54b6d02c6cc781399b8daaa650db80092cc",
+   "size": 174372,
+   "original_name": "native/custom-0000010/ccx/coupon_metrics.json",
+   "original_sha256": "3ed41b86a9813c0ff3ca61da523b72225ebd70e7c374453e116b28cb93985a33",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000010/ccx/job.12d",
+   "archive": "evidence-40.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000010/ccx/job.cvg",
+   "archive": "evidence-40.zip",
+   "sha256": "da0d7a801dc5d2658cc6142878c33002b444b0a70ff8a45335936c4e55b0884d",
+   "size": 68334
+  },
+  {
+   "name": "native/custom-0000010/ccx/job.dat",
+   "archive": "evidence-40.zip",
+   "sha256": "186bb6d0780f5ad7e119a76378884fc1fe96a6c6e4ad49c08d2b48e2930259b0",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000010/ccx/job.frd",
+   "archive": "evidence-41.zip",
+   "sha256": "c489aaa4e04aa0857346bfb9033c73f7733110109b921d456c05441dba73cb3e",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000010/ccx/job.inp",
+   "archive": "evidence-42.zip",
+   "sha256": "69f27c0ec36b71df8ca24eaa0e879117180c119c64435d871465ef1f00f0c2ad",
+   "size": 3791
+  },
+  {
+   "name": "native/custom-0000010/ccx/job.sta",
+   "archive": "evidence-42.zip",
+   "sha256": "12db3ef5ae58a286d8c482dfe01c0806185c7e128c10717b0bb91f1fbfdb6791",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000010/ccx/run.json.public.json",
+   "archive": "evidence-42.zip",
+   "sha256": "5c1d50d2f5a563cbe4fda1bb790a7ff2685d65b57e8e29ce929ee91eaf49aef4",
+   "size": 151866,
+   "original_name": "native/custom-0000010/ccx/run.json",
+   "original_sha256": "34858119a0be409eb6d43017c2487074fbb49474f181897bd0b4284b53a34d1b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000010/ccx/solver.log",
+   "archive": "evidence-43.zip",
+   "sha256": "09d8ed291fa3094617a1e126d838e899214634a159687e5623df28b57fbf3b19",
+   "size": 636147
+  },
+  {
+   "name": "native/custom-0000010/ccx/spooles.out",
+   "archive": "evidence-43.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000010/lpm_fields.npz",
+   "archive": "evidence-43.zip",
+   "sha256": "0d0d2a2873b25396efb993855ecc29bf3a0a038bbccdd02ff63e4d03ffecaba7",
+   "size": 1816
+  },
+  {
+   "name": "native/custom-0000010/provenance.json.public.json",
+   "archive": "evidence-44.zip",
+   "sha256": "6f35eeeaca498d26a6220379bf967d6fecc5c90814ca7e210c2f78dc1fdd6602",
+   "size": 196785,
+   "original_name": "native/custom-0000010/provenance.json",
+   "original_sha256": "8a396735517df4d912b3e246588879afa1cc0f4caf1ba789382ac9f5a63615c1",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000011/ccx/coupon_fields.npz",
+   "archive": "evidence-44.zip",
+   "sha256": "a9f8242f344af0127286831ed6e4700473f0c8e37ceba60489502d22fa643656",
+   "size": 178542
+  },
+  {
+   "name": "native/custom-0000011/ccx/coupon_metrics.json.public.json",
+   "archive": "evidence-44.zip",
+   "sha256": "576548066967579bff4b436b73f5f836bab34393208a92e8a3dcad0a65b97d43",
+   "size": 174391,
+   "original_name": "native/custom-0000011/ccx/coupon_metrics.json",
+   "original_sha256": "48d179595fc8f4810d4ccc53f3a0e78301a5be82c6b81ec060557d57d718b76a",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000011/ccx/job.12d",
+   "archive": "evidence-44.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000011/ccx/job.cvg",
+   "archive": "evidence-44.zip",
+   "sha256": "e47324b05190a02d30261ba28ababf0f90b6271946d18f47ab42414da0699c09",
+   "size": 67678
+  },
+  {
+   "name": "native/custom-0000011/ccx/job.dat",
+   "archive": "evidence-44.zip",
+   "sha256": "f74c2e373731604d79cd6b9720cb90a00f7b95385685b25522394a8752f2ccc5",
+   "size": 22400
+  },
+  {
+   "name": "native/custom-0000011/ccx/job.frd",
+   "archive": "evidence-45.zip",
+   "sha256": "8c4bab0d8f27442a075acdddc56fd40db8e707df819579a84d66164e46c0d55f",
+   "size": 771387
+  },
+  {
+   "name": "native/custom-0000011/ccx/job.inp",
+   "archive": "evidence-46.zip",
+   "sha256": "8483a89402e8aeb1219e9c1286b1e0c6025aaa92469383ea0c35aefb2b105a66",
+   "size": 3790
+  },
+  {
+   "name": "native/custom-0000011/ccx/job.sta",
+   "archive": "evidence-46.zip",
+   "sha256": "6c69771576ef9ec97f1d18eba4ab599cf55f63b3f4711a5e4d31e7bd4f6a0230",
+   "size": 28898
+  },
+  {
+   "name": "native/custom-0000011/ccx/run.json.public.json",
+   "archive": "evidence-46.zip",
+   "sha256": "fafaea44bfdfa14f2cd22473936943e88dc25e5d1a7dd495b7f819c96b853797",
+   "size": 151866,
+   "original_name": "native/custom-0000011/ccx/run.json",
+   "original_sha256": "c6e2f5447d44fcaec0e36e1c97ef531d4b9b9dcedeccf5923e37beeda27e0278",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000011/ccx/solver.log",
+   "archive": "evidence-47.zip",
+   "sha256": "040c03a12624ddf18ea03d05ed87b9438e2881d023c02238bec69c5b80a29ad3",
+   "size": 632146
+  },
+  {
+   "name": "native/custom-0000011/ccx/spooles.out",
+   "archive": "evidence-47.zip",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "native/custom-0000011/lpm_fields.npz",
+   "archive": "evidence-47.zip",
+   "sha256": "53c702cc8667414c043dc9ed9e5d45e0475ccd6777ce3ca7ba14b41952b771fb",
+   "size": 1822
+  },
+  {
+   "name": "native/custom-0000011/provenance.json.public.json",
+   "archive": "evidence-48.zip",
+   "sha256": "887b0265ddd017c1fbe573dde5c5026a870e5094daef633af878e24faed583c5",
+   "size": 196805,
+   "original_name": "native/custom-0000011/provenance.json",
+   "original_sha256": "9d5708cfc49632e5d0bbe548b12acc9926124e20ec3c69787e5fb03751e8e5a3",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native_manifest.json",
+   "archive": "evidence-48.zip",
+   "sha256": "25dadaae6d34cdaa18bff66cb7b291345549d6c06768088a3cbcac99836b8041",
+   "size": 29851
+  },
+  {
+   "name": "pipeline_status.json",
+   "archive": "evidence-48.zip",
+   "sha256": "f97d81b427e8508ea1a6e57e8aa14a4aa7bd50523854e9e0376f3dcdea50f577",
+   "size": 118
+  },
+  {
+   "name": "split_audit.json",
+   "archive": "evidence-48.zip",
+   "sha256": "49247969026648c82027fa37d2be9bbbb9bb8c967e0cd89aad7e0e7b4c2ff729",
+   "size": 721
+  },
+  {
+   "name": "summary.json",
+   "archive": "evidence-48.zip",
+   "sha256": "8f8b742c224634af34edb84095015ae2c0efecceaaadae337fceea45130daf47",
+   "size": 1167
+  }
+ ],
+ "checkpoint_sha256": "232f339d5771422bc18398d4db6fdbd733a6de622f40c52fdd3e0730bb66674e",
+ "source_commit": "a8fbd1c5898826bc7b2fdbf58c2fba67883e4f66",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791",
+ "source_archives": [
+  {
+   "sha256": "393a5bfa95574ad5218fb2f42974b1be6b486d040adaed11dc7bc13abaf043e2",
+   "size": 117560510
+  }
+ ],
+ "source_archive_verified_public_sha256": null,
+ "archive_prefix": "elastoplastic/",
+ "original_summary_verdict": "REJECT",
+ "omitted": [
+  {
+   "name": "native/custom-0000000/ccx/coupon_metrics.json",
+   "sha256": "8affdb41e0a9382b2d1175d932edd42c28bb06e1e81620b46ba97e2acb374027",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000000/ccx/run.json",
+   "sha256": "798c388e42f50967ed7e5ee8b351a99b3b153fad4df4e6a93d9d6c4f5f7b2f5d",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000000/provenance.json",
+   "sha256": "7cb7a5f15e8d9630c9f64b4f557a2115755343a934960781a8a90207f51c3112",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000001/ccx/coupon_metrics.json",
+   "sha256": "404ffd53ab03c7a661d1fbd412130f34dc7e76341c98f7a15d94d75fdd150d3a",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000001/ccx/run.json",
+   "sha256": "306a8ee4f8b781828db42a8f23b3336db0b598ea6c1443d15ec8d12dd0faa4a0",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000001/provenance.json",
+   "sha256": "3a98cce2da51521c45fa7b5515cfbacf974d2921dfbb095baf8b09e0b0d42ecb",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000002/ccx/coupon_metrics.json",
+   "sha256": "6ab6674f1268d38dfe2798bafad075d05dd56ba074a19ad7dd9d219ecfa5f17b",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000002/ccx/run.json",
+   "sha256": "c68b4d19dc4359fb5397760c4fb1eb17a0a5e2b522f4108affaa3d6f537c01f1",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000002/provenance.json",
+   "sha256": "60356263e1a36e9771b9447ae51b4514244722e8332cb0b7a684bceeca44cd0e",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000003/ccx/coupon_metrics.json",
+   "sha256": "95fedb9439ee27ba3dbfccf8b749fd944b092e99da483cb4ac65b372edb828a7",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000003/ccx/run.json",
+   "sha256": "9029a0f99068b4f9cf6b80e2ac28aba4337c63c7097211de284390beb4e0e335",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000003/provenance.json",
+   "sha256": "b119c60a2bfecc7744031c06b685448f4d0ba7802a1bb33d52dd608ba68d7663",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000004/ccx/coupon_metrics.json",
+   "sha256": "5ab211f28d0486e8fcfc30975a8fb24a59c919731b988e11387fce2e6da99aab",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000004/ccx/run.json",
+   "sha256": "2d28096e287ce5a516f0c9708e7ee0f5059faee37414bcb0ae72efb67baa4c35",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000004/provenance.json",
+   "sha256": "ee87d26dbe51e5cb92540ecdf0e133928f078545fa64e8f8fca2c92d37a8e19c",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000005/ccx/coupon_metrics.json",
+   "sha256": "02b61f6d8218bbcbfca8c2c133e680985cf63dccea25e14c5b250dc4d27dc3bb",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000005/ccx/run.json",
+   "sha256": "57da95612962cb73baa6cf443bbd81c2f1b386bfec26488d1df2efeacb997d2c",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000005/provenance.json",
+   "sha256": "deab551170304d0503822e67dd2ac4cdea7b2cbf4bfaf35544aff768e5d07979",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000006/ccx/coupon_metrics.json",
+   "sha256": "0f479bed104c0a7f16ee32236244d8957e14c86a46bf8425c354d8f4a81bcf66",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000006/ccx/run.json",
+   "sha256": "35783bef080abe28b9afcab09c5765d09a92058e7ccf68d137212402cc545045",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000006/provenance.json",
+   "sha256": "6584a2bfe9ecfbdbe9251fb8af261d5701cd0a585b879ccef683b0a2aaa0961a",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000007/ccx/coupon_metrics.json",
+   "sha256": "1f6ffe283a07e1673c94a468f1a532510712aad108ab68dcab285e5b362ead1c",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000007/ccx/run.json",
+   "sha256": "66cb5e759ba907b38d962de7157d9a0521b8064e1531fdf675fb855b4e20a41f",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000007/provenance.json",
+   "sha256": "dedbe7c03384181319b5f97ce533c6129e1ce1cea4bccbdf2b37fbf1056ef59b",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000008/ccx/coupon_metrics.json",
+   "sha256": "ef580c8ab6f8c7627c2c91dda05b8a6484c749e00c5c0658b590feda634a365c",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000008/ccx/run.json",
+   "sha256": "5b38698a70212322e6c05446c366ebc85fed439c8802cbbd5296235fbab351a9",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000008/provenance.json",
+   "sha256": "2f28598e3e1564e3b686a6a6701e07c0cce8c8ab0c9581c10960dba3124713ac",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000009/ccx/coupon_metrics.json",
+   "sha256": "77019499d2a15db1bc57fcab7128dfd5dbc30c56515bb3b22e2833d946c7dd89",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000009/ccx/run.json",
+   "sha256": "e231a9acc159798e1503753cea467a96ddb218f08338ef58407c7c671e86f50b",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000009/provenance.json",
+   "sha256": "1ad8c8520e674588ffc60855b3dd8b5c074f6dc79ca5066fbc1d01d43679017f",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000010/ccx/coupon_metrics.json",
+   "sha256": "3ed41b86a9813c0ff3ca61da523b72225ebd70e7c374453e116b28cb93985a33",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000010/ccx/run.json",
+   "sha256": "34858119a0be409eb6d43017c2487074fbb49474f181897bd0b4284b53a34d1b",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000010/provenance.json",
+   "sha256": "8a396735517df4d912b3e246588879afa1cc0f4caf1ba789382ac9f5a63615c1",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000011/ccx/coupon_metrics.json",
+   "sha256": "48d179595fc8f4810d4ccc53f3a0e78301a5be82c6b81ec060557d57d718b76a",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000011/ccx/run.json",
+   "sha256": "c6e2f5447d44fcaec0e36e1c97ef531d4b9b9dcedeccf5923e37beeda27e0278",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000011/provenance.json",
+   "sha256": "9d5708cfc49632e5d0bbe548b12acc9926124e20ec3c69787e5fb03751e8e5a3",
+   "reason": "original remains private"
+  }
+ ],
+ "publication_blockers": [],
+ "verdict": "REJECT",
+ "redaction_transformations": [
+  {
+   "original_name": "native/custom-0000000/ccx/coupon_metrics.json",
+   "original_sha256": "8affdb41e0a9382b2d1175d932edd42c28bb06e1e81620b46ba97e2acb374027",
+   "derived_name": "native/custom-0000000/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "75d1a75bddc34edcc462834aa80b460df001ec6762ba210af7a3f7b44203f830",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000000/ccx/run.json",
+   "original_sha256": "798c388e42f50967ed7e5ee8b351a99b3b153fad4df4e6a93d9d6c4f5f7b2f5d",
+   "derived_name": "native/custom-0000000/ccx/run.json.public.json",
+   "derived_sha256": "4339decae98c2e2ed15abbd5961fa3261f4b232949e9a172d3476b802487ebfc",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000000/provenance.json",
+   "original_sha256": "7cb7a5f15e8d9630c9f64b4f557a2115755343a934960781a8a90207f51c3112",
+   "derived_name": "native/custom-0000000/provenance.json.public.json",
+   "derived_sha256": "35a16988d0ee5cd316a745d0c1b814a66b5f26bf5479133b22cd8977d379ec01",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000001/ccx/coupon_metrics.json",
+   "original_sha256": "404ffd53ab03c7a661d1fbd412130f34dc7e76341c98f7a15d94d75fdd150d3a",
+   "derived_name": "native/custom-0000001/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "74be936da943bcbb312e5e47f18f99d33435588df51911c0ff3304a9b22dbd79",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000001/ccx/run.json",
+   "original_sha256": "306a8ee4f8b781828db42a8f23b3336db0b598ea6c1443d15ec8d12dd0faa4a0",
+   "derived_name": "native/custom-0000001/ccx/run.json.public.json",
+   "derived_sha256": "af1f8c8facfa91046e0a00f0fb87beda796ff08facbafe3585d5927a76492c1d",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000001/provenance.json",
+   "original_sha256": "3a98cce2da51521c45fa7b5515cfbacf974d2921dfbb095baf8b09e0b0d42ecb",
+   "derived_name": "native/custom-0000001/provenance.json.public.json",
+   "derived_sha256": "87f283c97f848d86e8bc89a19c1f9a51243341d3ad30223cec3527b2f6c57245",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000002/ccx/coupon_metrics.json",
+   "original_sha256": "6ab6674f1268d38dfe2798bafad075d05dd56ba074a19ad7dd9d219ecfa5f17b",
+   "derived_name": "native/custom-0000002/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "2b11f3b16bd42974a2d81de46e988570b0291e17fc066ad2f165187f67103924",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000002/ccx/run.json",
+   "original_sha256": "c68b4d19dc4359fb5397760c4fb1eb17a0a5e2b522f4108affaa3d6f537c01f1",
+   "derived_name": "native/custom-0000002/ccx/run.json.public.json",
+   "derived_sha256": "5eabc33b58f223981f4488d5a9377bcdf342e31eebaaaefd930277cd0fbcd4a0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000002/provenance.json",
+   "original_sha256": "60356263e1a36e9771b9447ae51b4514244722e8332cb0b7a684bceeca44cd0e",
+   "derived_name": "native/custom-0000002/provenance.json.public.json",
+   "derived_sha256": "043c441f5786cd2c002cbc120ef7270ea1de81cc7c25cfefbdd6cdfc04851328",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000003/ccx/coupon_metrics.json",
+   "original_sha256": "95fedb9439ee27ba3dbfccf8b749fd944b092e99da483cb4ac65b372edb828a7",
+   "derived_name": "native/custom-0000003/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "dca85505ae2a4564d32c759a6f6a92b712b0e8ba78eb722394d241e12a50e4a3",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000003/ccx/run.json",
+   "original_sha256": "9029a0f99068b4f9cf6b80e2ac28aba4337c63c7097211de284390beb4e0e335",
+   "derived_name": "native/custom-0000003/ccx/run.json.public.json",
+   "derived_sha256": "09d258d99fe7f0e48ab582edee2fd4d4b855c4ede850093e0fde4663a3889bf0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000003/provenance.json",
+   "original_sha256": "b119c60a2bfecc7744031c06b685448f4d0ba7802a1bb33d52dd608ba68d7663",
+   "derived_name": "native/custom-0000003/provenance.json.public.json",
+   "derived_sha256": "70ee8495caaa7e414ea326e12e834f8a1ff6ed39f64eefa166ae4759f50bda38",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000004/ccx/coupon_metrics.json",
+   "original_sha256": "5ab211f28d0486e8fcfc30975a8fb24a59c919731b988e11387fce2e6da99aab",
+   "derived_name": "native/custom-0000004/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "17094137a1e46a2e54b830dbad1a3db3f426910deebfddc0bc09c8576b376b36",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000004/ccx/run.json",
+   "original_sha256": "2d28096e287ce5a516f0c9708e7ee0f5059faee37414bcb0ae72efb67baa4c35",
+   "derived_name": "native/custom-0000004/ccx/run.json.public.json",
+   "derived_sha256": "86bed2f506678642eab79d7e19c38c9ee34a8ded439e27a7a5a2ce730b3b41d0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000004/provenance.json",
+   "original_sha256": "ee87d26dbe51e5cb92540ecdf0e133928f078545fa64e8f8fca2c92d37a8e19c",
+   "derived_name": "native/custom-0000004/provenance.json.public.json",
+   "derived_sha256": "e1f8966b71b932df6a673cf4fe699b7ea394d39cfad1f440cb6db7accbd93ae0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000005/ccx/coupon_metrics.json",
+   "original_sha256": "02b61f6d8218bbcbfca8c2c133e680985cf63dccea25e14c5b250dc4d27dc3bb",
+   "derived_name": "native/custom-0000005/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "56981a442f8bb8c5c10a088b1001d9ef58a8954abd4d0d0e34c1be8448b5db59",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000005/ccx/run.json",
+   "original_sha256": "57da95612962cb73baa6cf443bbd81c2f1b386bfec26488d1df2efeacb997d2c",
+   "derived_name": "native/custom-0000005/ccx/run.json.public.json",
+   "derived_sha256": "749a000001fb770c508f443ee29d9980f48e9ae8401c4149cc7f9cf3bc36e035",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000005/provenance.json",
+   "original_sha256": "deab551170304d0503822e67dd2ac4cdea7b2cbf4bfaf35544aff768e5d07979",
+   "derived_name": "native/custom-0000005/provenance.json.public.json",
+   "derived_sha256": "2e1132b1864969d1240031b5d63a76207ac172e0353e683eba870cd7f20681e7",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000006/ccx/coupon_metrics.json",
+   "original_sha256": "0f479bed104c0a7f16ee32236244d8957e14c86a46bf8425c354d8f4a81bcf66",
+   "derived_name": "native/custom-0000006/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "4852b52fc643cea584da170284736ef9af6a2f538cc29407b416f9fa7a8d7bb4",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000006/ccx/run.json",
+   "original_sha256": "35783bef080abe28b9afcab09c5765d09a92058e7ccf68d137212402cc545045",
+   "derived_name": "native/custom-0000006/ccx/run.json.public.json",
+   "derived_sha256": "91acf85ea99f9ad66e0b8b890e797920ebff751958a9280619d1a44ccb318b4e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000006/provenance.json",
+   "original_sha256": "6584a2bfe9ecfbdbe9251fb8af261d5701cd0a585b879ccef683b0a2aaa0961a",
+   "derived_name": "native/custom-0000006/provenance.json.public.json",
+   "derived_sha256": "b18de68a2ecd896ae356c977ed8ca912391a9cc23ea3ad8e03d4a65198a76364",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000007/ccx/coupon_metrics.json",
+   "original_sha256": "1f6ffe283a07e1673c94a468f1a532510712aad108ab68dcab285e5b362ead1c",
+   "derived_name": "native/custom-0000007/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "015a7035b9109edc916c9e248b587a51e54fbf79a98973171617875a67d5b625",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000007/ccx/run.json",
+   "original_sha256": "66cb5e759ba907b38d962de7157d9a0521b8064e1531fdf675fb855b4e20a41f",
+   "derived_name": "native/custom-0000007/ccx/run.json.public.json",
+   "derived_sha256": "0bdb73f96c9874dc4ac9a554a6aad21787d1b12376056680e14fb5da3f940250",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000007/provenance.json",
+   "original_sha256": "dedbe7c03384181319b5f97ce533c6129e1ce1cea4bccbdf2b37fbf1056ef59b",
+   "derived_name": "native/custom-0000007/provenance.json.public.json",
+   "derived_sha256": "11ecc6b981c9449f9391d53c19eb691dbf95c8a2fce8e890767db6d44b99d93c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000008/ccx/coupon_metrics.json",
+   "original_sha256": "ef580c8ab6f8c7627c2c91dda05b8a6484c749e00c5c0658b590feda634a365c",
+   "derived_name": "native/custom-0000008/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "e020865ee9d7f871ddd354a963866294950ec61191f0a1b5473f3e68e2326f7b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000008/ccx/run.json",
+   "original_sha256": "5b38698a70212322e6c05446c366ebc85fed439c8802cbbd5296235fbab351a9",
+   "derived_name": "native/custom-0000008/ccx/run.json.public.json",
+   "derived_sha256": "a5583c739aae8ca3780b4ee43630de8545437a24f616d2c99a7213d2cbf5ccbd",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000008/provenance.json",
+   "original_sha256": "2f28598e3e1564e3b686a6a6701e07c0cce8c8ab0c9581c10960dba3124713ac",
+   "derived_name": "native/custom-0000008/provenance.json.public.json",
+   "derived_sha256": "da769e709d0c7aa9d9f75d256c80c565e70cbd15a72c69f2f0296f51c063a05b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000009/ccx/coupon_metrics.json",
+   "original_sha256": "77019499d2a15db1bc57fcab7128dfd5dbc30c56515bb3b22e2833d946c7dd89",
+   "derived_name": "native/custom-0000009/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "83f0719a873343e49a698bfc3a2680bd2deebcea50a38bc5ac1914fbb231c89a",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000009/ccx/run.json",
+   "original_sha256": "e231a9acc159798e1503753cea467a96ddb218f08338ef58407c7c671e86f50b",
+   "derived_name": "native/custom-0000009/ccx/run.json.public.json",
+   "derived_sha256": "c96674a91a844dbeca6f339a8bdbf330369db8e5b877d67f791dd561000ed8e7",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000009/provenance.json",
+   "original_sha256": "1ad8c8520e674588ffc60855b3dd8b5c074f6dc79ca5066fbc1d01d43679017f",
+   "derived_name": "native/custom-0000009/provenance.json.public.json",
+   "derived_sha256": "a863fc0d64e273aa494ae5ebe1b2b9ca4c3d89e64b0f70253d6b7911ca6b41a2",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000010/ccx/coupon_metrics.json",
+   "original_sha256": "3ed41b86a9813c0ff3ca61da523b72225ebd70e7c374453e116b28cb93985a33",
+   "derived_name": "native/custom-0000010/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "750f481d13440271b6f2249f9d95e54b6d02c6cc781399b8daaa650db80092cc",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000010/ccx/run.json",
+   "original_sha256": "34858119a0be409eb6d43017c2487074fbb49474f181897bd0b4284b53a34d1b",
+   "derived_name": "native/custom-0000010/ccx/run.json.public.json",
+   "derived_sha256": "5c1d50d2f5a563cbe4fda1bb790a7ff2685d65b57e8e29ce929ee91eaf49aef4",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000010/provenance.json",
+   "original_sha256": "8a396735517df4d912b3e246588879afa1cc0f4caf1ba789382ac9f5a63615c1",
+   "derived_name": "native/custom-0000010/provenance.json.public.json",
+   "derived_sha256": "6f35eeeaca498d26a6220379bf967d6fecc5c90814ca7e210c2f78dc1fdd6602",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000011/ccx/coupon_metrics.json",
+   "original_sha256": "48d179595fc8f4810d4ccc53f3a0e78301a5be82c6b81ec060557d57d718b76a",
+   "derived_name": "native/custom-0000011/ccx/coupon_metrics.json.public.json",
+   "derived_sha256": "576548066967579bff4b436b73f5f836bab34393208a92e8a3dcad0a65b97d43",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000011/ccx/run.json",
+   "original_sha256": "c6e2f5447d44fcaec0e36e1c97ef531d4b9b9dcedeccf5923e37beeda27e0278",
+   "derived_name": "native/custom-0000011/ccx/run.json.public.json",
+   "derived_sha256": "fafaea44bfdfa14f2cd22473936943e88dc25e5d1a7dd495b7f819c96b853797",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000011/provenance.json",
+   "original_sha256": "9d5708cfc49632e5d0bbe548b12acc9926124e20ec3c69787e5fb03751e8e5a3",
+   "derived_name": "native/custom-0000011/provenance.json.public.json",
+   "derived_sha256": "887b0265ddd017c1fbe573dde5c5026a870e5094daef633af878e24faed583c5",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

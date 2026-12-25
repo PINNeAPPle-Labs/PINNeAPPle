@@ -1,0 +1,392 @@
+{
+ "models": {
+  "campaign_civil_profiled_lining_thermal": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "eb51b37284d2bc601739323f7091da22f73a6fa0",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3940",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_profiled_lining_thermal_data",
+   "task": "civil profiled lining thermal",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-profiled-lining-thermal",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "fcb6b67c7099ad2b295faeb8288a68651b0bb920615a06403db4e12b39c2f178",
+     "size": 284601,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_profiled_lining_thermal/weights.pt.part0000",
+       "sha256": "fcb6b67c7099ad2b295faeb8288a68651b0bb920615a06403db4e12b39c2f178",
+       "size": 284601
+      }
+     ]
+    },
+    "model_card.json": {
+     "size": 7074,
+     "sha256": "96ceab320e4ac4eb04e0ab6814ef1e54189c97764ad58395a7fedc25fa1ccc00",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_profiled_lining_thermal/model_card.json.part0000",
+       "sha256": "96ceab320e4ac4eb04e0ab6814ef1e54189c97764ad58395a7fedc25fa1ccc00",
+       "size": 7074
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "03063d31919817d974ce545afd8c44b16cf874d4a68c9c96052aa9958c446ed4",
+     "size": 401,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_profiled_lining_thermal/config.json.part0000",
+       "sha256": "03063d31919817d974ce545afd8c44b16cf874d4a68c9c96052aa9958c446ed4",
+       "size": 401
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_profiled_lining_thermal_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "eb51b37284d2bc601739323f7091da22f73a6fa0",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3940",
+   "title": "civil profiled lining thermal original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3940",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3940",
+   "verification": "Native three-dimensional Q1 annular thermal numerical reference only; transient cold-face heat nonconverged. Separate planar steady control is not the distinct planar transient furnace wall; no industrial qualification.",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-profiled-lining-thermal-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 10,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "adbc4631ba0308360ecff38dd288061a1f5818214dff2dbcb9c1c0c1fa72c1d0",
+     "size": 1228150,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/train.npz.part0000",
+       "sha256": "116c1b675625aa0b224da9dd0fc06f2dbe64ede554643e7fe10fe9c4012d1122",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/train.npz.part0001",
+       "sha256": "6a82b9caf96266b956cabbf5ca3487e3b8d081a849bf8cec3a78dc770477ca5f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/train.npz.part0002",
+       "sha256": "ca5fb65e7017e15be2f2a65082d51fe3e57a864878b1fbfe411c4fe9ac648635",
+       "size": 128150
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "3dd886f00e0d0f521191f453a4ade8f3eb0c7bb2e407b8791ba6262096ab866c",
+     "size": 248993,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/validation.npz.part0000",
+       "sha256": "3dd886f00e0d0f521191f453a4ade8f3eb0c7bb2e407b8791ba6262096ab866c",
+       "size": 248993
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "be5b097a8c181067ecf68e4df7bac5cce65b2442466d2e8e42407cc93cc6aa9c",
+     "size": 496329,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/locked.npz.part0000",
+       "sha256": "be5b097a8c181067ecf68e4df7bac5cce65b2442466d2e8e42407cc93cc6aa9c",
+       "size": 496329
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "287426fd3e8285d9a08ba2369387b1d4cc1d0f07d7ea5d4e38a1d73c592d65ba",
+     "size": 68353,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-00.zip.part0000",
+       "sha256": "287426fd3e8285d9a08ba2369387b1d4cc1d0f07d7ea5d4e38a1d73c592d65ba",
+       "size": 68353
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "500261909008f0331598acf1c6d01e48ffe4b24f3144dfe7f8d3ddee478dffce",
+     "size": 2128568,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-01.zip.part0000",
+       "sha256": "4e3fe13e7e6812858050c17a00be280b32bc6b943b5c2e00e0a0f76b36f4599f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-01.zip.part0001",
+       "sha256": "e6460e4f8d3a94a5359a1a41ae0013a4fbcf2576044b0650cd53747812c5d98c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-01.zip.part0002",
+       "sha256": "cc1e6442ad603a843e57886bd3187ea5d9e30cd496c590f6fead11af7881106f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-01.zip.part0003",
+       "sha256": "bea0bb5e89f4decea5d4ba4ca4f7f293051d187064a1c068ed27575eb33c4332",
+       "size": 478568
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "dc5c77e23979d36a7bd1a673440ec72b930c9b508f6bc0379c9177e27f05486e",
+     "size": 91688,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-02.zip.part0000",
+       "sha256": "dc5c77e23979d36a7bd1a673440ec72b930c9b508f6bc0379c9177e27f05486e",
+       "size": 91688
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "470177fb59afef92a2715a8c66929364c5f2d093036363d72359967d0c109689",
+     "size": 2145959,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-03.zip.part0000",
+       "sha256": "9a75af1ae05251076100e39835e68298597e36a05c70f7108646228a0b916c9e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-03.zip.part0001",
+       "sha256": "3a655955209e39a6badb08b0c799639392d0457e06151ffac736a0b1c6c8b864",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-03.zip.part0002",
+       "sha256": "0a0a807fbf92b6516af8fa4e50e3829121f8ba93ac06a0f6b456b3d48646e689",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-03.zip.part0003",
+       "sha256": "a47ddac3aed6d50f3f127808656d815b47e48fb5ea1c6d15d87354f7e2f166e5",
+       "size": 495959
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "44872c4b494797bebdc05c3d2f0c32caed85a8ca30ea4d7c9eca346b75006bb5",
+     "size": 92457,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-04.zip.part0000",
+       "sha256": "44872c4b494797bebdc05c3d2f0c32caed85a8ca30ea4d7c9eca346b75006bb5",
+       "size": 92457
+      }
+     ]
+    },
+    "evidence-05.zip": {
+     "sha256": "184fc63203ac4fef15b70491362008871535e1e826d93d7e2b422eba6c4f6b91",
+     "size": 2131678,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-05.zip.part0000",
+       "sha256": "ea797f8e352973e949214752d3901789c114e44b5b6c29585fa04341f217c111",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-05.zip.part0001",
+       "sha256": "176546d7a0ce769af6e4c2344b7bd1035d2dc5458115f8015de9f4e66532ef63",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-05.zip.part0002",
+       "sha256": "ccc39a7ac99a086160bff47409e41ea153f30cb7c71b900968b80abd62bbd17f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-05.zip.part0003",
+       "sha256": "f81df44e17a8461320fa3d9a915b69859e57db2056037c35b44d042db5765537",
+       "size": 481678
+      }
+     ]
+    },
+    "evidence-06.zip": {
+     "sha256": "48ac9839467db7a9e31312a43efccf8e6e962d8cbd7b5f5513060d36556e7ac2",
+     "size": 131294,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-06.zip.part0000",
+       "sha256": "48ac9839467db7a9e31312a43efccf8e6e962d8cbd7b5f5513060d36556e7ac2",
+       "size": 131294
+      }
+     ]
+    },
+    "evidence-07.zip": {
+     "sha256": "a43e95ac82a2a90ccdd018edede9690bda3ffe8f6435cbd11d5db1f04676e961",
+     "size": 146952,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-07.zip.part0000",
+       "sha256": "a43e95ac82a2a90ccdd018edede9690bda3ffe8f6435cbd11d5db1f04676e961",
+       "size": 146952
+      }
+     ]
+    },
+    "evidence-08.zip": {
+     "sha256": "7a48d335d9e4ee99ea6dc130b41d978f1b0c7024dea287e6edb0cf7194cdf674",
+     "size": 130725,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-08.zip.part0000",
+       "sha256": "7a48d335d9e4ee99ea6dc130b41d978f1b0c7024dea287e6edb0cf7194cdf674",
+       "size": 130725
+      }
+     ]
+    },
+    "evidence-09.zip": {
+     "sha256": "5f82617e0063f484387abacea46221087a73e08fe85c93f6d953d3655bd6a4ea",
+     "size": 387156,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-09.zip.part0000",
+       "sha256": "5f82617e0063f484387abacea46221087a73e08fe85c93f6d953d3655bd6a4ea",
+       "size": 387156
+      }
+     ]
+    },
+    "evidence-10.zip": {
+     "sha256": "7fa2be20d1b4e7af75469431dc544b9a6061ef376e31b028dbdfa13ac2d84a56",
+     "size": 122577,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence-10.zip.part0000",
+       "sha256": "7fa2be20d1b4e7af75469431dc544b9a6061ef376e31b028dbdfa13ac2d84a56",
+       "size": 122577
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "bc598e351b19c1d0a9154df68bad6584e35fcdaaecf49eaafea2ddaf6c8425d1",
+     "size": 27131,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_profiled_lining_thermal_data/evidence.json.part0000",
+       "sha256": "bc598e351b19c1d0a9154df68bad6584e35fcdaaecf49eaafea2ddaf6c8425d1",
+       "size": 27131
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence_direct",
+    "original_member_count": 121,
+    "distributed_member_count": 57,
+    "private_staged_member_count": 64,
+    "private_staged_member_bytes": 58479012,
+    "original_byte_budget": 10000000,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

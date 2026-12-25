@@ -1,7 +1,7 @@
 """Pure vector-calculus classroom checks."""
 import numpy as np
 
-from pinneapple_science.abstract_divergence_reference import exact,generate,surface,volume
+from pinneapple_science.abstract_divergence_reference import exact, generate, surface, volume
 
 
 def test_independent_unit_cube():

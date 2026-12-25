@@ -2743,3 +2743,7 @@ For this complementary coupon only, `pressure_pa` is the inherited constitutive 
 ### Civil full-car early-contact audit (preset #90)
 
 The original `automotive_full_car_impact` remains an equivalent elastic full-length passenger-car early-contact pulse, not calibrated crashworthiness/occupant model. `full_car_refinement` independently audits the actual previously archived six native cases, full input/output hash identity, stored-field mass/energy/impulse and principal-stress invariant. Optional fixed-input axial mesh subdivision and time-step subdivisions preserve original mapped shape, regions, physical mass and contact law; they do not constitute transverse mesh convergence or new vehicle design. No performance optimization, full crush/rebound, injury, rating or material qualification. Case aliases remain unchanged.
+
+### Ordinary terrestrial warm-water sensible storage cooldown
+
+`--case civil_warm_water_storage` is independent ordinary stationary nonpressurized warm-water passive storage, radially lumped axial water bins coupled with annular r-z insulation FV and radial/end ambient losses. Actual meridian volume connectivity and CAD context, independent two-capacity matrix exponential and adiabatic controls, conservative component and per-step energy. Final/temperature-time integral outputs, no learned trajectory or resolved water circulation. No pressure, aerospace, propellant, cryogenic equipment, rating or optimization. Previously measured inert ground jacket unchanged, no alias.

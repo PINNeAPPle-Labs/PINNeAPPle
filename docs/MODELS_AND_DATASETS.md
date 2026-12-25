@@ -33992,3 +33992,15 @@ d = pp.datasets.load("campaign_civil_wake_rom_archive_data", "locked")
 p = pp.datasets.artifact("campaign_civil_wake_rom_archive_data", "rom.npz")
 print(d.n_rows, p)
 ```
+
+### campaign_civil_roadcar_lbm_reference_data
+
+Original fixed procedural civil road-car geometry and all six actual numerical D3Q19 transient snapshots across three mesh levels, REJECT, not a real-road or steady validation. Dataset only.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_roadcar_lbm_reference_data", "reference")
+print(d.n_rows)
+```

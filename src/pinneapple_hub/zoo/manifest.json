@@ -58073,6 +58073,238 @@
    "storage": "github-raw",
    "artifact_commit": "43bdf70e27ee80b5a094fa38ebdfaed9cb267753",
    "github_available": true
+  },
+  "campaign_civil_roadcar_lbm_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3992",
+   "source_commit": "787bbc3e90c436cf9367db3acb649c2161555366",
+   "title": "Original fixed civil road-car low-lattice-Re transient numerical reference",
+   "description": "Three actual D3Q19 numerical grids with two snapshots each and original procedural body/wheel triangulation, masks, rho/u/Q and population reset ledger. REJECT, neither steady nor actual road Reynolds validation.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3992",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3992",
+   "verification": "Original REJECT, independent exact field, flux-proxy, mass ledger and mesh sensitivity numerical replay, no experimental qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-roadcar-lbm-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Original numerical mesh-level records, no training"
+    }
+   },
+   "split_rule": "Original three matched convective-age numerical levels",
+   "columns": {
+    "level": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "shape": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "cells": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "body_cells": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "body_voxel_volume_m3": {
+     "unit": "m^3",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "steps": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "convective_age": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "lattice_Re": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "lattice_nu": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "max_mach": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "rho_range": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "solid_speed_max": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "initial_fluid_population_mass": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "final_fluid_population_mass": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "open_boundary_population_reset_delta": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "nonboundary_mass_residual": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "axial_flux_in_proxy": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "axial_flux_out_proxy": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "axial_flux_proxy_relative_difference": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "near_wake_speed_mean_ratio": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "origin": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    },
+    "dx_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical mesh and diagnostic metric"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "aac73ce7b0a3faa321749add27af16a59b5508168da377574a509a4198b61760",
+     "size": 5650523,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0000",
+       "sha256": "527142c9a379bf2f5c6709d043fd01a83f8f302c2dee4dccada72053de84a676",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0001",
+       "sha256": "8d1aaab31318dc4273455fd56a4080a85c03fb17a204e2dc30dc29e227f59330",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0002",
+       "sha256": "b545da9243ad677de161fd0e667bbe2cca4b8f115950202dc17b4ab42e3177f8",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0003",
+       "sha256": "f74387cf1a5b66ed433e50c668408841706f39cd32e6fe5f315d73925ac83091",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0004",
+       "sha256": "ba8406cff40a7480a92d49af6e76e92ba5f10d7ca793c317ae3d9b1e854e6b51",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0005",
+       "sha256": "ce650a795fa28fd2b280162206f8a9ba54c685aa8e5d1875ee233cd8bc076b80",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0006",
+       "sha256": "309d4236c22851a5599d45ab883704ac45f06ebc609d49b41df3c6f3d0c5ed80",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0007",
+       "sha256": "20c047995d09b3c0ab20875ba34ec0b9d81ee11d21ba56620bf5dfd7a01cbfa7",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0008",
+       "sha256": "4cd7aa4f718d74e29a7f3a4d0ba684410ec0129565af0885a7f6843c6b4656b7",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0009",
+       "sha256": "d32e9aaeaaf4fcb0255258c9d6607db71a5e0769d3481f59d555e37d088c217e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.zip.part0010",
+       "sha256": "bc4e1fd1397a162b410087d6b37a99239ffc3d1c5be2b400ac4fcbc179f2c4a2",
+       "size": 150523
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "b44e2b5832bca2245aa7d46b67e30f45d05a518ee09b910c3de04b4800d9f1f6",
+     "size": 3848,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/evidence.json.part0000",
+       "sha256": "b44e2b5832bca2245aa7d46b67e30f45d05a518ee09b910c3de04b4800d9f1f6",
+       "size": 3848
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "7baa5880bd069970702066e656fc8a56b2849379b70b54df83afa862321f64cb",
+     "size": 5411,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data/data.npz.part0000",
+       "sha256": "7baa5880bd069970702066e656fc8a56b2849379b70b54df83afa862321f64cb",
+       "size": 5411
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "7c0691dd0f3b9a8a1e192f5fa511da506152f022",
+   "github_available": true
   }
  }
 }

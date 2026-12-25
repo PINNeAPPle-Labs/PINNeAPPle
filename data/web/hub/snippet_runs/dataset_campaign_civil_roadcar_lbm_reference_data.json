@@ -1,0 +1,12 @@
+{
+ "code_hash": "9f54ba5e531f0443",
+ "figures": [],
+ "id": "dataset:campaign_civil_roadcar_lbm_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.05,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original fixed civil road-car low-lattice-Re transient numerical reference\n{'reference': 3} Apache-2.0",
+ "timed_out": false
+}

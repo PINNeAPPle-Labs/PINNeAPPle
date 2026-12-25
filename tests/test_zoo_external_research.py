@@ -664,3 +664,19 @@ def test_adjunct_civil_wake_rom_archive():
         with np.load(io.BytesIO(b),allow_pickle=False) as a:
             assert a["mask"].shape==(144,60) and a["rho"].shape==((60 if i<6 else 13),144,60)
     r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True));assert r["status"]=="REJECT"
+
+
+def test_adjunct_civil_roadcar_lbm_reference():
+    n="campaign_civil_roadcar_lbm_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True)
+    assert d.n_rows==3 and d["cells"].tolist()==[10560,34560,84000]
+    r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True));assert r["decision"]=="REJECT"
+    for tier,steps in ((16,200),(24,300),(32,400)):
+        path=f"level{tier}/original_geometry.npz";b=pp.datasets.evidence_member(n,"campaign/"+path,offline=True)
+        assert hashlib.sha256(b).hexdigest()==r["file_sha256"][path]
+        with np.load(io.BytesIO(b),allow_pickle=False) as a:
+            assert a["body_vertices"].shape==(22402,3) and a["body_faces"].shape==(44800,3)
+        path=f"level{tier}/step_{steps}.npz";b=pp.datasets.evidence_member(n,"campaign/"+path,offline=True)
+        assert hashlib.sha256(b).hexdigest()==r["file_sha256"][path]
+        with np.load(io.BytesIO(b),allow_pickle=False) as a:
+            assert a["rho"].shape==a["body_mask"].shape==a["q_normalized"].shape

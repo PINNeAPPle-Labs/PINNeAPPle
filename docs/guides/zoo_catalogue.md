@@ -436,8 +436,9 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_civil_square_bar_reference_data` | 0.1.0 | Original civil educational square-section numerical reference | reference 16 | Apache-2.0 | 5.61 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data) |
 | `campaign_civil_beam_pod_archive_data` | 0.1.0 | Original civil parametric low-load POD-Galerkin archive | train 12, dev 4, locked 4 | Apache-2.0 | 2.23 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data) |
 | `campaign_civil_wake_rom_archive_data` | 0.1.0 | Original educational low-Re numerical flow POD affine ROM archive | train 6, dev 2, locked 2 | Apache-2.0 | 58 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/43bdf70e27ee80b5a094fa38ebdfaed9cb267753/assets/datasets/campaign_civil_wake_rom_archive_data) |
+| `campaign_civil_roadcar_lbm_reference_data` | 0.1.0 | Original fixed civil road-car low-lattice-Re transient numerical reference | reference 3 | Apache-2.0 | 5.66 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data) |
 
-190 models and 231 datasets, 2396.0 MB in total (45.1 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+190 models and 232 datasets, 2401.7 MB in total (45.1 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

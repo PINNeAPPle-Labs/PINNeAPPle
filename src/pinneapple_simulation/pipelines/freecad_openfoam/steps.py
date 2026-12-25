@@ -252,8 +252,17 @@ def post_step(params: dict[str, Any], step_dir: Path) -> dict[str, Any]:
         secs = [Section(s["name"], tuple(np.asarray(evaluate(s["origin"], names), float) * 1e-3),
                         tuple(np.asarray(evaluate(s["normal"], names), float)), float(evaluate(s["radius"], names)) * 1e-3)
                 for s in params.get("sections") or []]
-        r = read_case(case, dict(params["kinds"]), rho, secs, scalar, float(phys.get("nu", 1e-6)))
+        r = read_case(case, dict(params["kinds"]), rho, secs, scalar, float(phys.get("nu", 1e-6)), strict_native=True)
         res: CaseResult = r.pop("_result")
+        tol = float(params.get("mass_tol", 0.01))
+        for key in ("native_global_flux_relative_error", "native_cell_flux_l1_relative_error"):
+            value = r[key]
+            measured[key] = value
+            checks.append(_check(key, np.isfinite(value) and 0 <= value <= tol,
+                                 f"native phi residual {value:g}; tolerance {tol:g}", value, tol,
+                                 "native discrete FV face flux"))
+        for key in ("native_min_cell_volume_m3", "native_field_time"):
+            measured[key] = r[key]
         for k in ("cells", "dp_static_pa", "dp_total_pa", "inflow_m3_s", "mass_imbalance", "inlet_velocity_mean",
                   "scalar_in", "scalar_out"):
             if k in r:

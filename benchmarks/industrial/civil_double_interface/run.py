@@ -183,16 +183,27 @@ def fit(out):
                "gates": [r.to_dict() for r in report.results],
                "dataset_sha256": sha(out / "dataset.npz"), "model_sha256": sha(out / "model.pt")})
     np.savez_compressed(out / "predictions.npz", prediction=pred, baseline=baseline)
+    render(out)
+
+
+def render(out):
     import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(1, 3, figsize=(11, 3.5), constrained_layout=True)
-    g = idx[0]
-    for a, field, label in zip(ax, (y[g, :, 0], pred[g, :, 0], pred[g, :, 0]-y[g, :, 0]),
-                               ("CCX lower p/P", "Locked MLP lower p/P", "Lower error"), strict=True):
-        im = a.imshow(field[:49].reshape(7, 7).T, origin="lower", extent=[0, 1, 0, 1])
-        a.set_title(label)
-        a.set_xlabel("x / side")
-        a.set_ylabel("z / side")
-        fig.colorbar(im, ax=a)
+
+    y = np.load(out / "dataset.npz")["y"]
+    pred = np.load(out / "predictions.npz")["prediction"]
+    fig, axes = plt.subplots(2, 3, figsize=(11, 7), constrained_layout=True)
+    g = SPLIT["locked"][0]
+    for j, row in enumerate(axes):
+        sl = slice(49 * j, 49 * (j + 1))
+        r, p = y[g, sl, 0], pred[g, sl, 0]
+        side = ("lower", "upper")[j]
+        for a, field, label in zip(row, (r, p, p-r),
+                                   (f"CCX {side} p/P", f"Locked MLP {side} p/P", "Prediction error"), strict=True):
+            im = a.imshow(field.reshape(7, 7).T, origin="lower", extent=[0, 1, 0, 1])
+            a.set_title(label)
+            a.set_xlabel("x / side")
+            a.set_ylabel("z / side")
+            fig.colorbar(im, ax=a)
     fig.savefig(out / "contact.png", dpi=150)
     plt.close(fig)
 

@@ -28835,3 +28835,1825 @@ Split rule: Original disjoint trajectory groups 12/4/4, history 32, stride 2, or
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947
+
+<a id="campaign-lorenz63-forecast"></a>
+
+### campaign_lorenz63_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_lorenz63_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": 9.17323,
+    "obs_01": -0.907378,
+    "obs_02": 37.2381,
+    "obs_03": 4.70878,
+    "obs_04": -3.18766,
+    "obs_05": 31.8861,
+    "obs_06": 1.60569,
+    "obs_07": -3.2933,
+    "obs_08": 27.5164,
+    "obs_09": -0.189465,
+    "obs_10": -3.14972,
+    "obs_11": 24.109,
+    "obs_12": -1.49857,
+    "obs_13": -3.11949,
+    "obs_14": 21.1137,
+    "obs_15": -2.21009,
+    "obs_16": -3.72836,
+    "obs_17": 18.7425,
+    "obs_18": -2.93068,
+    "obs_19": -4.88334,
+    "obs_20": 17.0869,
+    "obs_21": -4.19067,
+    "obs_22": -6.58113,
+    "obs_23": 15.7479,
+    "noise_level": 0.01,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_lorenz63_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_lorenz63_forecast
+
+Exact original numerical checkpoint, no refitting.
+
+**Task:** Dimensionless mathematical Lorenz-63 forecast (archived research)
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | 1 |  |
+| `obs_01` | 1 |  |
+| `obs_02` | 1 |  |
+| `obs_03` | 1 |  |
+| `obs_04` | 1 |  |
+| `obs_05` | 1 |  |
+| `obs_06` | 1 |  |
+| `obs_07` | 1 |  |
+| `obs_08` | 1 |  |
+| `obs_09` | 1 |  |
+| `obs_10` | 1 |  |
+| `obs_11` | 1 |  |
+| `obs_12` | 1 |  |
+| `obs_13` | 1 |  |
+| `obs_14` | 1 |  |
+| `obs_15` | 1 |  |
+| `obs_16` | 1 |  |
+| `obs_17` | 1 |  |
+| `obs_18` | 1 |  |
+| `obs_19` | 1 |  |
+| `obs_20` | 1 |  |
+| `obs_21` | 1 |  |
+| `obs_22` | 1 |  |
+| `obs_23` | 1 |  |
+| `noise_level` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `future_h1_x` | 1 |  |
+| `future_h1_y` | 1 |  |
+| `future_h1_z` | 1 |  |
+| `future_h4_x` | 1 |  |
+| `future_h4_y` | 1 |  |
+| `future_h4_z` | 1 |  |
+| `future_h10_x` | 1 |  |
+| `future_h10_y` | 1 |  |
+| `future_h10_z` | 1 |  |
+| `future_h20_x` | 1 |  |
+| `future_h20_y` | 1 |  |
+| `future_h20_z` | 1 |  |
+| `future_h40_x` | 1 |  |
+| `future_h40_y` | 1 |  |
+| `future_h40_z` | 1 |  |
+
+## Validity range
+
+- `obs_00`: [-22.506119016214182, 20.365252012006493]
+- `obs_01`: [-29.48983854927537, 27.622906211446825]
+- `obs_02`: [-2.8806171464399335, 51.2603517260428]
+- `obs_03`: [-24.379450231437065, 21.68073520948866]
+- `obs_04`: [-26.81460479686512, 31.89468891631148]
+- `obs_05`: [-0.6771487928366202, 49.18178150694376]
+- `obs_06`: [-22.506119016214182, 20.365252012006493]
+- `obs_07`: [-29.48983854927537, 27.622906211446825]
+- `obs_08`: [-2.8806171464399335, 51.2603517260428]
+- `obs_09`: [-24.379450231437065, 21.68073520948866]
+- `obs_10`: [-26.81460479686512, 31.89468891631148]
+- `obs_11`: [-0.6771487928366202, 49.18178150694376]
+- `obs_12`: [-22.506119016214182, 20.365252012006493]
+- `obs_13`: [-29.48983854927537, 27.622906211446825]
+- `obs_14`: [-2.8806171464399335, 51.2603517260428]
+- `obs_15`: [-24.379450231437065, 21.68073520948866]
+- `obs_16`: [-26.81460479686512, 31.89468891631148]
+- `obs_17`: [-0.6771487928366202, 49.18178150694376]
+- `obs_18`: [-22.506119016214182, 20.365252012006493]
+- `obs_19`: [-29.48983854927537, 27.622906211446825]
+- `obs_20`: [-2.8806171464399335, 51.2603517260428]
+- `obs_21`: [-24.379450231437065, 21.68073520948866]
+- `obs_22`: [-26.81460479686512, 31.89468891631148]
+- `obs_23`: [-0.6771487928366202, 49.18178150694376]
+- `noise_level`: [0.01, 0.3]
+
+## Known limitations
+
+- Original REJECT: ten local accuracy gates fail and strict native equilibrium drift fails.
+- Three observation-noise variants share original trajectory groups; not independent datasets.
+- Noise-specific dev-only empirical intervals, not independent conformal guarantees.
+- No physical or production qualification, no CAD/mesh.
+
+## Architecture
+- `25→64→64→15 GELU MLP with original training-only input and output normalizers` — `{"layers": [25, 64, 64, 15]}`
+
+## Physics
+
+## Validation
+Reference: Exact source-native mathematical trajectories, causal group holdout
+
+| Metric | Value |
+|---|---|
+| locked/noise0.01_h1_relative_l2 | 0.02826890114315349 |
+| locked/noise0.01_h1_coverage | 0.9259927797833934 |
+| locked/noise0.01_h1_rmse_x | 0.418277069421173 |
+| locked/noise0.01_h1_rmse_y | 0.5085417339993388 |
+| locked/noise0.01_h1_rmse_z | 0.4259060046338351 |
+| locked/noise0.01_h4_relative_l2 | 0.0441219619461739 |
+| locked/noise0.01_h4_coverage | 0.901323706377858 |
+| locked/noise0.01_h4_rmse_x | 0.4846427636255811 |
+| locked/noise0.01_h4_rmse_y | 0.8477170187847827 |
+| locked/noise0.01_h4_rmse_z | 0.7345773621300689 |
+| locked/noise0.01_h10_relative_l2 | 0.17428733883276315 |
+| locked/noise0.01_h10_coverage | 0.8742478941034898 |
+| locked/noise0.01_h10_rmse_x | 1.7816557931975971 |
+| locked/noise0.01_h10_rmse_y | 3.2976015137650623 |
+| locked/noise0.01_h10_rmse_z | 3.061052455724659 |
+| locked/noise0.01_h20_relative_l2 | 0.22461529854024367 |
+| locked/noise0.01_h20_coverage | 0.8868832731648616 |
+| locked/noise0.01_h20_rmse_x | 2.9647823034399376 |
+| locked/noise0.01_h20_rmse_y | 3.9271185221845584 |
+| locked/noise0.01_h20_rmse_z | 3.826237871878145 |
+| locked/noise0.01_h40_relative_l2 | 0.4581312329157017 |
+| locked/noise0.01_h40_coverage | 0.8929001203369434 |
+| locked/noise0.01_h40_rmse_x | 7.1746902105695955 |
+| locked/noise0.01_h40_rmse_y | 8.437983467033444 |
+| locked/noise0.01_h40_rmse_z | 6.265393250745726 |
+| locked/noise0.1_h1_relative_l2 | 0.0405076027585112 |
+| locked/noise0.1_h1_coverage | 0.9034296028880866 |
+| locked/noise0.1_h1_rmse_x | 0.5329099027871478 |
+| locked/noise0.1_h1_rmse_y | 0.7604147553736162 |
+| locked/noise0.1_h1_rmse_z | 0.63284674542963 |
+| locked/noise0.1_h4_relative_l2 | 0.07121456565566021 |
+| locked/noise0.1_h4_coverage | 0.8953068592057761 |
+| locked/noise0.1_h4_rmse_x | 0.8350541125789728 |
+| locked/noise0.1_h4_rmse_y | 1.3515583348276665 |
+| locked/noise0.1_h4_rmse_z | 1.1686313980741878 |
+| locked/noise0.1_h10_relative_l2 | 0.2048131799227364 |
+| locked/noise0.1_h10_coverage | 0.8841756919374247 |
+| locked/noise0.1_h10_rmse_x | 2.4330840884267984 |
+| locked/noise0.1_h10_rmse_y | 3.8204857111775254 |
+| locked/noise0.1_h10_rmse_z | 3.438640539026665 |
+| locked/noise0.1_h20_relative_l2 | 0.25421986724722484 |
+| locked/noise0.1_h20_coverage | 0.8823706377858003 |
+| locked/noise0.1_h20_rmse_x | 3.4359483946712173 |
+| locked/noise0.1_h20_rmse_y | 4.584016538628931 |
+| locked/noise0.1_h20_rmse_z | 4.117016402225214 |
+| locked/noise0.1_h40_relative_l2 | 0.4607377171344094 |
+| locked/noise0.1_h40_coverage | 0.8941034897713598 |
+| locked/noise0.1_h40_rmse_x | 7.233556458785558 |
+| locked/noise0.1_h40_rmse_y | 8.469181925514052 |
+| locked/noise0.1_h40_rmse_z | 6.302962091480401 |
+| locked/noise0.3_h1_relative_l2 | 0.08951769558089988 |
+| locked/noise0.3_h1_coverage | 0.8880866425992779 |
+| locked/noise0.3_h1_rmse_x | 1.1672416486372605 |
+| locked/noise0.3_h1_rmse_y | 1.7052749357613606 |
+| locked/noise0.3_h1_rmse_z | 1.3770483992402374 |
+| locked/noise0.3_h4_relative_l2 | 0.16039800498883205 |
+| locked/noise0.3_h4_coverage | 0.8841756919374247 |
+| locked/noise0.3_h4_rmse_x | 1.951256524509767 |
+| locked/noise0.3_h4_rmse_y | 2.893435126552112 |
+| locked/noise0.3_h4_rmse_z | 2.7482713468881106 |
+| locked/noise0.3_h10_relative_l2 | 0.3070092870905567 |
+| locked/noise0.3_h10_coverage | 0.8763537906137184 |
+| locked/noise0.3_h10_rmse_x | 4.225875764312831 |
+| locked/noise0.3_h10_rmse_y | 5.4650755240456075 |
+| locked/noise0.3_h10_rmse_z | 4.994079667135358 |
+| locked/noise0.3_h20_relative_l2 | 0.3755351809013644 |
+| locked/noise0.3_h20_coverage | 0.8691335740072202 |
+| locked/noise0.3_h20_rmse_x | 5.281211748817597 |
+| locked/noise0.3_h20_rmse_y | 6.706565395876843 |
+| locked/noise0.3_h20_rmse_z | 5.977719591803382 |
+| locked/noise0.3_h40_relative_l2 | 0.474581212947524 |
+| locked/noise0.3_h40_coverage | 0.8968110709987966 |
+| locked/noise0.3_h40_rmse_x | 7.498952410361212 |
+| locked/noise0.3_h40_rmse_y | 8.580891783864065 |
+| locked/noise0.3_h40_rmse_z | 6.625895409184019 |
+
+## Cost
+- trainable_parameters: 6799
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original forecast qualification gate: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_lorenz63_forecast_data
+- original_checkpoint_sha256: 3c909d85073d8b0a03e67c8455c0ba5667d8a90930c5b6c40362beb9dd85927d
+- original_data_sha256: f8d109896f3eb21762b66c96bd1501714810d47d7ad1b97bd1bde890d6ee16c1
+- original_report: {'case': 'lorenz63_trajectory_holdout', 'source_aliases': ['dataset_case:lorenz63', 'forecast:lorenz63'], 'seed': 9231, 'dt': 0.05, 'epochs': 80, 'parameters': 6799, 'noise': [0.01, 0.1, 0.3], 'horizons': [1, 4, 10, 20, 40], 'groups': {'train': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'dev': [12, 13, 14, 15], 'locked': [16, 17, 18, 19]}, 'window_counts': {'train': 9972, 'dev': 3324, 'locked': 3324}, 'study': {'relative_l2': [0.008067227264736208, 0.0003821471544417725, 1.9637204196631353e-05, 1.147229174108401e-06], 'step_sizes': [0.05, 0.025, 0.0125, 0.00625], 'observed_order': [4.39987270632331, 4.282466838864219, 4.09736402121298], 'equilibrium_rhs_l2': 1.4210854715202004e-14, 'equilibrium_error': 2.0854304949580182e-09}, 'metrics': {'0.01': {'1': {'rmse_by_state': [0.418277069421173, 0.5085417339993388, 0.4259060046338351], 'relative_l2': 0.02826890114315349, 'ridge_l2': 0.11418433756092035, 'persistence_l2': 0.20001634653810232, 'marginal_coverage': 0.9259927797833934, 'interval_halfwidth': [0.717993202170998, 0.8661980022396261, 0.7773538705021359], 'group_rmse': {'16': 0.47805382935483504, '17': 0.4264061396446173, '18': 0.4358210978007922, '19': 0.46867623519010054}}, '4': {'rmse_by_state': [0.4846427636255811, 0.8477170187847827, 0.7345773621300689], 'relative_l2': 0.0441219619461739, 'ridge_l2': 0.39815656606268635, 'persistence_l2': 0.6337369154788727, 'marginal_coverage': 0.901323706377858, 'interval_halfwidth': [0.7702863905387551, 1.2990460257428946, 1.157839396679293], 'group_rmse': {'16': 0.7403009324882354, '17': 0.7161790097043564, '18': 0.6547679907348237, '19': 0.7079052935901669}}, '10': {'rmse_by_state': [1.7816557931975971, 3.2976015137650623, 3.061052455724659], 'relative_l2': 0.17428733883276315, 'ridge_l2': 0.4937202260821419, 'persistence_l2': 0.7843177525956491, 'marginal_coverage': 0.8742478941034898, 'interval_halfwidth': [1.5356798096864726, 3.378203203242312, 3.6124948920218642], 'group_rmse': {'16': 2.8989908675633167, '17': 2.6582300536880745, '18': 2.7438223350456705, '19': 2.8680639671125516}}, '20': {'rmse_by_state': [2.9647823034399376, 3.9271185221845584, 3.826237871878145], 'relative_l2': 0.22461529854024367, 'ridge_l2': 0.5067067260783873, 'persistence_l2': 0.7696275813980897, 'marginal_coverage': 0.8868832731648616, 'interval_halfwidth': [2.849596456977205, 4.4438220525975565, 5.037411029637404], 'group_rmse': {'16': 3.6199289825702023, '17': 3.557808847239245, '18': 3.5635418272228914, '19': 3.652715931328501}}, '40': {'rmse_by_state': [7.1746902105695955, 8.437983467033444, 6.265393250745726], 'relative_l2': 0.4581312329157017, 'ridge_l2': 0.5112461383613714, 'persistence_l2': 0.7993784901106805, 'marginal_coverage': 0.8929001203369434, 'interval_halfwidth': [12.400306623431927, 15.161242513673425, 9.9252718985542], 'group_rmse': {'16': 7.32992397841147, '17': 7.465980004786819, '18': 7.106238630732582, '19': 7.4793443888708095}}}, '0.1': {'1': {'rmse_by_state': [0.5329099027871478, 0.7604147553736162, 0.63284674542963], 'relative_l2': 0.0405076027585112, 'ridge_l2': 0.12833403237464613, 'persistence_l2': 0.2076688369408723, 'marginal_coverage': 0.9034296028880866, 'interval_halfwidth': [0.9099345005914898, 1.1771407937731275, 1.0647074078578669], 'group_rmse': {'16': 0.7090449665267088, '17': 0.5882370798342291, '18': 0.6713333040393604, '19': 0.6198134601727877}}, '4': {'rmse_by_state': [0.8350541125789728, 1.3515583348276665, 1.1686313980741878], 'relative_l2': 0.07121456565566021, 'ridge_l2': 0.4014111988042345, 'persistence_l2': 0.6355515240792838, 'marginal_coverage': 0.8953068592057761, 'interval_halfwidth': [1.2743465459881929, 1.8113317016144226, 1.6113764227272824], 'group_rmse': {'16': 1.2331448099664373, '17': 1.0040097968797252, '18': 1.2353042053930499, '19': 1.0637862831179827}}, '10': {'rmse_by_state': [2.4330840884267984, 3.8204857111775254, 3.438640539026665], 'relative_l2': 0.2048131799227364, 'ridge_l2': 0.49387234019455045, 'persistence_l2': 0.7850643134311415, 'marginal_coverage': 0.8841756919374247, 'interval_halfwidth': [2.4849032518471876, 4.299582901595055, 4.43233008274462], 'group_rmse': {'16': 3.079278650322991, '17': 2.9251951228742583, '18': 3.771762997707134, '19': 3.294757105712776}}, '20': {'rmse_by_state': [3.4359483946712173, 4.584016538628931, 4.117016402225214], 'relative_l2': 0.25421986724722484, 'ridge_l2': 0.5070849001385823, 'persistence_l2': 0.7707924761019945, 'marginal_coverage': 0.8823706377858003, 'interval_halfwidth': [4.143740768038477, 5.651564651900254, 5.558557880405739], 'group_rmse': {'16': 3.919844764186904, '17': 4.063629217016167, '18': 4.290169593425054, '19': 4.009307114978662}}, '40': {'rmse_by_state': [7.233556458785558, 8.469181925514052, 6.302962091480401], 'relative_l2': 0.4607377171344094, 'ridge_l2': 0.5118891009729003, 'persistence_l2': 0.8001305064566419, 'marginal_coverage': 0.8941034897713598, 'interval_halfwidth': [12.68606064182582, 15.102979868661734, 9.801396668353586], 'group_rmse': {'16': 7.293137117802963, '17': 7.577985537027751, '18': 7.182662375747413, '19': 7.494348821139853}}}, '0.3': {'1': {'rmse_by_state': [1.1672416486372605, 1.7052749357613606, 1.3770483992402374], 'relative_l2': 0.08951769558089988, 'ridge_l2': 0.20704829437165284, 'persistence_l2': 0.2541813552872578, 'marginal_coverage': 0.8880866425992779, 'interval_halfwidth': [1.8046388329804017, 2.6106415035657236, 2.4059282065592598], 'group_rmse': {'16': 1.4878197786814542, '17': 1.40530053208224, '18': 1.3857661419783713, '19': 1.4537579610693865}}, '4': {'rmse_by_state': [1.951256524509767, 2.893435126552112, 2.7482713468881106], 'relative_l2': 0.16039800498883205, 'ridge_l2': 0.43328802748521944, 'persistence_l2': 0.6531730404535715, 'marginal_coverage': 0.8841756919374247, 'interval_halfwidth': [2.762275001450192, 4.049614449643807, 3.6405677072949914], 'group_rmse': {'16': 2.510641890392271, '17': 2.6002538424895274, '18': 2.5482448530031316, '19': 2.5983888132483224}}, '10': {'rmse_by_state': [4.225875764312831, 5.4650755240456075, 4.994079667135358], 'relative_l2': 0.3070092870905567, 'ridge_l2': 0.49596286036375026, 'persistence_l2': 0.7994258470107506, 'marginal_coverage': 0.8763537906137184, 'interval_halfwidth': [4.9921967879261, 6.9185264106609345, 6.754210519542159], 'group_rmse': {'16': 4.577131048460232, '17': 4.953773816827567, '18': 5.031769347589147, '19': 5.106776981987977}}, '20': {'rmse_by_state': [5.281211748817597, 6.706565395876843, 5.977719591803382], 'relative_l2': 0.3755351809013644, 'ridge_l2': 0.5079332850695996, 'persistence_l2': 0.7875060481613463, 'marginal_coverage': 0.8691335740072202, 'interval_halfwidth': [6.6882333231948135, 9.861910306877276, 8.170812154761435], 'group_rmse': {'16': 5.545309248095575, '17': 6.529410914067407, '18': 5.568108486175104, '19': 6.357329441578722}}, '40': {'rmse_by_state': [7.498952410361212, 8.580891783864065, 6.625895409184019], 'relative_l2': 0.474581212947524, 'ridge_l2': 0.5126594590133301, 'persistence_l2': 0.8188460361285914, 'marginal_coverage': 0.8968110709987966, 'interval_halfwidth': [13.079829390473652, 15.722181815097812, 10.194109618305298], 'group_rmse': {'16': 7.5869312039595584, '17': 7.681070014069439, '18': 7.482055443331088, '19': 7.690890243129178}}}}, 'gates': [{'check_id': 'noise=0.01,h=1:accuracy_local', 'passed': True, 'value': 0.02826890114315349, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=1:beats_train_ridge', 'passed': True, 'value': 0.02826890114315349, 'tolerance': 0.11418433756092035, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=1:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=4:accuracy_local', 'passed': True, 'value': 0.0441219619461739, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=4:beats_train_ridge', 'passed': True, 'value': 0.0441219619461739, 'tolerance': 0.39815656606268635, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=4:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=10:accuracy_local', 'passed': False, 'value': 0.17428733883276315, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.01,h=10:beats_train_ridge', 'passed': True, 'value': 0.17428733883276315, 'tolerance': 0.4937202260821419, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=10:coverage_shortfall', 'passed': True, 'value': 0.025752105896510225, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=20:accuracy_local', 'passed': False, 'value': 0.22461529854024367, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.01,h=20:beats_train_ridge', 'passed': True, 'value': 0.22461529854024367, 'tolerance': 0.5067067260783873, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=20:coverage_shortfall', 'passed': True, 'value': 0.013116726835138426, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=40:accuracy_local', 'passed': False, 'value': 0.4581312329157017, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.01,h=40:beats_train_ridge', 'passed': True, 'value': 0.4581312329157017, 'tolerance': 0.5112461383613714, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=40:coverage_shortfall', 'passed': True, 'value': 0.007099879663056585, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=1:accuracy_local', 'passed': True, 'value': 0.0405076027585112, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=1:beats_train_ridge', 'passed': True, 'value': 0.0405076027585112, 'tolerance': 0.12833403237464613, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=1:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=4:accuracy_local', 'passed': True, 'value': 0.07121456565566021, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=4:beats_train_ridge', 'passed': True, 'value': 0.07121456565566021, 'tolerance': 0.4014111988042345, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=4:coverage_shortfall', 'passed': True, 'value': 0.004693140794223893, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=10:accuracy_local', 'passed': False, 'value': 0.2048131799227364, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.1,h=10:beats_train_ridge', 'passed': True, 'value': 0.2048131799227364, 'tolerance': 0.49387234019455045, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=10:coverage_shortfall', 'passed': True, 'value': 0.015824308062575287, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=20:accuracy_local', 'passed': False, 'value': 0.25421986724722484, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.1,h=20:beats_train_ridge', 'passed': True, 'value': 0.25421986724722484, 'tolerance': 0.5070849001385823, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=20:coverage_shortfall', 'passed': True, 'value': 0.01762936221419975, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=40:accuracy_local', 'passed': False, 'value': 0.4607377171344094, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.1,h=40:beats_train_ridge', 'passed': True, 'value': 0.4607377171344094, 'tolerance': 0.5118891009729003, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=40:coverage_shortfall', 'passed': True, 'value': 0.005896510228640239, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=1:accuracy_local', 'passed': True, 'value': 0.08951769558089988, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=1:beats_train_ridge', 'passed': True, 'value': 0.08951769558089988, 'tolerance': 0.20704829437165284, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=1:coverage_shortfall', 'passed': True, 'value': 0.01191335740072208, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=4:accuracy_local', 'passed': False, 'value': 0.16039800498883205, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.3,h=4:beats_train_ridge', 'passed': True, 'value': 0.16039800498883205, 'tolerance': 0.43328802748521944, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=4:coverage_shortfall', 'passed': True, 'value': 0.015824308062575287, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=10:accuracy_local', 'passed': False, 'value': 0.3070092870905567, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.3,h=10:beats_train_ridge', 'passed': True, 'value': 0.3070092870905567, 'tolerance': 0.49596286036375026, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=10:coverage_shortfall', 'passed': True, 'value': 0.02364620938628159, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=20:accuracy_local', 'passed': False, 'value': 0.3755351809013644, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.3,h=20:beats_train_ridge', 'passed': True, 'value': 0.3755351809013644, 'tolerance': 0.5079332850695996, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=20:coverage_shortfall', 'passed': True, 'value': 0.030866425992779778, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=40:accuracy_local', 'passed': False, 'value': 0.474581212947524, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'noise=0.3,h=40:beats_train_ridge', 'passed': True, 'value': 0.474581212947524, 'tolerance': 0.5126594590133301, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=40:coverage_shortfall', 'passed': True, 'value': 0.0031889290012033777, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'native_equilibrium_strict', 'passed': False, 'value': 2.0854304949580182e-09, 'tolerance': 1e-10, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'trajectory_equation_residual', 'passed': None, 'value': None, 'tolerance': None, 'detail': 'Separate multi-horizon forecasts are not a continuous trajectory.', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'not run'}, {'check_id': 'physical_validation', 'passed': None, 'value': None, 'tolerance': None, 'detail': 'Abstract numerical dynamics; no empirical physical observations.', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'not run'}], 'status': 'REJECT'}
+- original_reference_source: 41e30664927202372d81e0f7442bb4e5f9844af9
+- final_evidence_commit: 2339f94c754783bcf10308ecfa574a17589b0c3b
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948
+```
+
+<a id="campaign-lorenz63-forecast-data"></a>
+
+### campaign_lorenz63_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_lorenz63_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 9972 rows, 42 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (9972), dev (3324), locked (3324)
+pp.datasets.info("campaign_lorenz63_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Dimensionless mathematical Lorenz-63 forecast (archived research) reference observations
+
+Exact original causal windows, native trajectories and original evidence.
+
+`campaign_lorenz63_forecast_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 5c3631e720fd3c646a8c49f08cb0b97f2649457e (Hub not published) · 3 file(s), 6.1 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 9972 | Exact causal windows from original disjoint trajectory groups |
+| `dev` | 3324 | Exact causal windows from original disjoint trajectory groups |
+| `locked` | 3324 | Exact causal windows from original disjoint trajectory groups |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | 1 | float64 | Original causal observation/target or source index |
+| `obs_01` | 1 | float64 | Original causal observation/target or source index |
+| `obs_02` | 1 | float64 | Original causal observation/target or source index |
+| `obs_03` | 1 | float64 | Original causal observation/target or source index |
+| `obs_04` | 1 | float64 | Original causal observation/target or source index |
+| `obs_05` | 1 | float64 | Original causal observation/target or source index |
+| `obs_06` | 1 | float64 | Original causal observation/target or source index |
+| `obs_07` | 1 | float64 | Original causal observation/target or source index |
+| `obs_08` | 1 | float64 | Original causal observation/target or source index |
+| `obs_09` | 1 | float64 | Original causal observation/target or source index |
+| `obs_10` | 1 | float64 | Original causal observation/target or source index |
+| `obs_11` | 1 | float64 | Original causal observation/target or source index |
+| `obs_12` | 1 | float64 | Original causal observation/target or source index |
+| `obs_13` | 1 | float64 | Original causal observation/target or source index |
+| `obs_14` | 1 | float64 | Original causal observation/target or source index |
+| `obs_15` | 1 | float64 | Original causal observation/target or source index |
+| `obs_16` | 1 | float64 | Original causal observation/target or source index |
+| `obs_17` | 1 | float64 | Original causal observation/target or source index |
+| `obs_18` | 1 | float64 | Original causal observation/target or source index |
+| `obs_19` | 1 | float64 | Original causal observation/target or source index |
+| `obs_20` | 1 | float64 | Original causal observation/target or source index |
+| `obs_21` | 1 | float64 | Original causal observation/target or source index |
+| `obs_22` | 1 | float64 | Original causal observation/target or source index |
+| `obs_23` | 1 | float64 | Original causal observation/target or source index |
+| `noise_level` | 1 | float64 | Original causal observation/target or source index |
+| `future_h1_x` | 1 | float64 | Original causal observation/target or source index |
+| `future_h1_y` | 1 | float64 | Original causal observation/target or source index |
+| `future_h1_z` | 1 | float64 | Original causal observation/target or source index |
+| `future_h4_x` | 1 | float64 | Original causal observation/target or source index |
+| `future_h4_y` | 1 | float64 | Original causal observation/target or source index |
+| `future_h4_z` | 1 | float64 | Original causal observation/target or source index |
+| `future_h10_x` | 1 | float64 | Original causal observation/target or source index |
+| `future_h10_y` | 1 | float64 | Original causal observation/target or source index |
+| `future_h10_z` | 1 | float64 | Original causal observation/target or source index |
+| `future_h20_x` | 1 | float64 | Original causal observation/target or source index |
+| `future_h20_y` | 1 | float64 | Original causal observation/target or source index |
+| `future_h20_z` | 1 | float64 | Original causal observation/target or source index |
+| `future_h40_x` | 1 | float64 | Original causal observation/target or source index |
+| `future_h40_y` | 1 | float64 | Original causal observation/target or source index |
+| `future_h40_z` | 1 | float64 | Original causal observation/target or source index |
+| `trajectory_id` | 1 | int64 | Original causal observation/target or source index |
+| `origin_index` | 1 | int64 | Original causal observation/target or source index |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948
+
+## Verification
+
+Original numerical metrics; no physical qualification
+
+Split rule: Exact original disjoint trajectory groups 12/4/4; no shared groups across splits.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948
+
+
+<a id="campaign-lorenz96-forecast"></a>
+
+### campaign_lorenz96_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_lorenz96_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_000": -5.82441,
+    "obs_001": 0.242046,
+    "obs_002": 6.14345,
+    "obs_003": 3.94248,
+    "obs_004": -1.30064,
+    "obs_005": 3.96148,
+    "obs_006": 7.83556,
+    "obs_007": 3.03105,
+    "obs_008": -1.81893,
+    "obs_009": -1.86256,
+    "obs_010": 0.752415,
+    "obs_011": 1.20607,
+    "obs_012": 3.52213,
+    "obs_013": 6.35211,
+    "obs_014": -3.36503,
+    "obs_015": 1.2167,
+    "obs_016": -1.52116,
+    "obs_017": 5.70385,
+    "obs_018": 6.31278,
+    "obs_019": -0.68027,
+    "obs_020": 5.24149,
+    "obs_021": 6.57693,
+    "obs_022": 1.86639,
+    "obs_023": 4.38415,
+    "obs_024": 1.11263,
+    "obs_025": -3.2847,
+    "obs_026": 2.56993,
+    "obs_027": 5.7172,
+    "obs_028": 2.82684,
+    "obs_029": 5.08972,
+    "obs_030": -1.99154,
+    "obs_031": -0.565827,
+    "obs_032": -3.80517,
+    "obs_033": 1.54844,
+    "obs_034": 7.81296,
+    "obs_035": 0.172578,
+    "obs_036": 2.11936,
+    "obs_037": 4.27905,
+    "obs_038": 8.95805,
+    "obs_039": 0.912258,
+    "obs_040": -4.11369,
+    "obs_041": -1.2538,
+    "obs_042": 6.13776,
+    "obs_043": 4.12353,
+    "obs_044": -1.25303,
+    "obs_045": 3.88894,
+    "obs_046": 8.29037,
+    "obs_047": 0.17109,
+    "obs_048": -1.93585,
+    "obs_049": -2.58258,
+    "obs_050": 0.572169,
+    "obs_051": 1.28977,
+    "obs_052": 4.58565,
+    "obs_053": 5.54984,
+    "obs_054": -3.88963,
+    "obs_055": 2.79601,
+    "obs_056": 0.179065,
+    "obs_057": 5.157,
+    "obs_058": 7.23997,
+    "obs_059": -0.298082,
+    "obs_060": 5.91349,
+    "obs_061": 7.00309,
+    "obs_062": 1.58155,
+    "obs_063": 4.36663,
+    "obs_064": 0.254612,
+    "obs_065": -2.79385,
+    "obs_066": 2.52914,
+    "obs_067": 6.15074,
+    "obs_068": 3.28238,
+    "obs_069": 3.55985,
+    "obs_070": -2.44669,
+    "obs_071": 1.05414,
+    "obs_072": -2.44431,
+    "obs_073": 1.43423,
+    "obs_074": 8.29996,
+    "obs_075": 0.672599,
+    "obs_076": 1.95087,
+    "obs_077": 5.59334,
+    "obs_078": 7.04177,
+    "obs_079": -2.71029,
+    "obs_080": -2.2891,
+    "obs_081": -2.52593,
+    "obs_082": 4.72451,
+    "obs_083": 4.77698,
+    "obs_084": -0.538279,
+    "obs_085": 3.75563,
+    "obs_086": 9.06882,
+    "obs_087": -1.24852,
+    "obs_088": -1.0575,
+    "obs_089": -1.32966,
+    "obs_090": 0.558568,
+    "obs_091": 2.72243,
+    "obs_092": 4.80735,
+    "obs_093": 4.88116,
+    "obs_094": -3.36861,
+    "obs_095": 4.33056,
+    "obs_096": 1.93183,
+    "obs_097": 5.76957,
+    "obs_098": 7.46713,
+    "obs_099": 0.230677,
+    "obs_100": 6.44366,
+    "obs_101": 7.79017,
+    "obs_102": 1.09185,
+    "obs_103": 3.8448,
+    "obs_104": 0.00243454,
+    "obs_105": -2.07528,
+    "obs_106": 2.89618,
+    "obs_107": 7.55225,
+    "obs_108": 4.40497,
+    "obs_109": 2.0143,
+    "obs_110": -1.74524,
+    "obs_111": 1.76184,
+    "obs_112": -2.24688,
+    "obs_113": 0.582719,
+    "obs_114": 7.96509,
+    "obs_115": 1.61635,
+    "obs_116": 2.73794,
+    "obs_117": 6.33255,
+    "obs_118": 5.37365,
+    "obs_119": -4.82618,
+    "obs_120": 0.233575,
+    "obs_121": -2.46486,
+    "obs_122": 4.51641,
+    "obs_123": 4.43057,
+    "obs_124": -0.901143,
+    "obs_125": 3.91662,
+    "obs_126": 8.56026,
+    "obs_127": -3.16564,
+    "obs_128": 0.75435,
+    "obs_129": -1.15144,
+    "obs_130": 1.46708,
+    "obs_131": 4.07014,
+    "obs_132": 5.77957,
+    "obs_133": 3.14059,
+    "obs_134": -3.08453,
+    "obs_135": 3.58427,
+    "obs_136": 3.90979,
+    "obs_137": 5.73353,
+    "obs_138": 6.20359,
+    "obs_139": 0.852931,
+    "obs_140": 6.13624,
+    "obs_141": 7.91901,
+    "obs_142": 0.973474,
+    "obs_143": 3.14588,
+    "obs_144": -0.857405,
+    "obs_145": -1.60923,
+    "obs_146": 1.92235,
+    "obs_147": 7.77579,
+    "obs_148": 3.94986,
+    "obs_149": 0.765801,
+    "obs_150": -1.84471,
+    "obs_151": 2.53361,
+    "obs_152": -0.846587,
+    "obs_153": 0.483872,
+    "obs_154": 8.26201,
+    "obs_155": 2.62648,
+    "obs_156": 2.23086,
+    "obs_157": 6.30686,
+    "obs_158": 2.7749,
+    "obs_159": -6.55884,
+    "obs_160": 1.70843,
+    "obs_161": -1.51565,
+    "obs_162": 4.49302,
+    "obs_163": 5.89044,
+    "obs_164": -0.0150331,
+    "obs_165": 3.93033,
+    "obs_166": 7.47495,
+    "obs_167": -3.20463,
+    "obs_168": 1.45869,
+    "obs_169": -0.647953,
+    "obs_170": 1.50982,
+    "obs_171": 4.22603,
+    "obs_172": 5.96804,
+    "obs_173": 0.816659,
+    "obs_174": -2.97842,
+    "obs_175": 3.80551,
+    "obs_176": 5.73662,
+    "obs_177": 6.99597,
+    "obs_178": 4.90643,
+    "obs_179": 0.995265,
+    "obs_180": 5.92372,
+    "obs_181": 7.97661,
+    "obs_182": 0.334257,
+    "obs_183": 4.23884,
+    "obs_184": 0.173917,
+    "obs_185": -0.850744,
+    "obs_186": 1.53422,
+    "obs_187": 8.55845,
+    "obs_188": 3.56361,
+    "obs_189": -0.660818,
+    "obs_190": -0.980805,
+    "obs_191": 2.40389,
+    "obs_192": -0.0390041,
+    "obs_193": 0.652724,
+    "obs_194": 8.53174,
+    "obs_195": 3.94909,
+    "obs_196": 2.29609,
+    "obs_197": 6.82998,
+    "obs_198": 0.29079,
+    "obs_199": -6.35064,
+    "obs_200": 1.74645,
+    "obs_201": 0.165538,
+    "obs_202": 4.06782,
+    "obs_203": 5.8025,
+    "obs_204": -0.485881,
+    "obs_205": 4.03351,
+    "obs_206": 6.9641,
+    "obs_207": -3.52101,
+    "obs_208": 2.80425,
+    "obs_209": 0.760128,
+    "obs_210": 2.373,
+    "obs_211": 4.1114,
+    "obs_212": 5.82497,
+    "obs_213": -0.0894336,
+    "obs_214": -2.10121,
+    "obs_215": 3.01088,
+    "obs_216": 7.25126,
+    "obs_217": 6.7757,
+    "obs_218": 3.89982,
+    "obs_219": 1.63214,
+    "obs_220": 6.88779,
+    "obs_221": 7.63798,
+    "obs_222": -0.407986,
+    "obs_223": 4.28061,
+    "obs_224": 0.422021,
+    "obs_225": -1.16133,
+    "obs_226": 1.08018,
+    "obs_227": 8.80223,
+    "obs_228": 2.04425,
+    "obs_229": -1.52683,
+    "obs_230": -0.753283,
+    "obs_231": 3.11719,
+    "obs_232": 0.51477,
+    "obs_233": 1.17542,
+    "obs_234": 8.85721,
+    "obs_235": 4.90876,
+    "obs_236": 2.84415,
+    "obs_237": 6.23174,
+    "obs_238": -1.5392,
+    "obs_239": -5.65182,
+    "obs_240": 1.25416,
+    "obs_241": 1.25445,
+    "obs_242": 5.49584,
+    "obs_243": 5.80952,
+    "obs_244": -0.116876,
+    "obs_245": 4.86959,
+    "obs_246": 6.31165,
+    "obs_247": -3.43956,
+    "obs_248": 4.34022,
+    "obs_249": 1.96565,
+    "obs_250": 2.7056,
+    "obs_251": 4.61983,
+    "obs_252": 5.74853,
+    "obs_253": -1.95558,
+    "obs_254": -2.16311,
+    "obs_255": 2.41884,
+    "obs_256": 8.98841,
+    "obs_257": 7.28747,
+    "obs_258": 1.89404,
+    "obs_259": 2.60019,
+    "obs_260": 6.68705,
+    "obs_261": 7.04917,
+    "obs_262": -0.404371,
+    "obs_263": 4.37821,
+    "obs_264": 0.886604,
+    "obs_265": 0.27007,
+    "obs_266": 2.00768,
+    "obs_267": 8.71687,
+    "obs_268": 1.41843,
+    "obs_269": -1.579,
+    "obs_270": -0.762919,
+    "obs_271": 3.29158,
+    "obs_272": 0.887543,
+    "obs_273": 1.36996,
+    "obs_274": 8.68228,
+    "obs_275": 4.7713,
+    "obs_276": 0.980896,
+    "obs_277": 5.84452,
+    "obs_278": -2.54439,
+    "obs_279": -4.50363,
+    "obs_280": 0.759124,
+    "obs_281": 1.86005,
+    "obs_282": 5.40404,
+    "obs_283": 5.242,
+    "obs_284": -0.355057,
+    "obs_285": 4.52617,
+    "obs_286": 6.097,
+    "obs_287": -2.50547,
+    "obs_288": 5.86078,
+    "obs_289": 3.59572,
+    "obs_290": 1.92838,
+    "obs_291": 5.61265,
+    "obs_292": 4.54492,
+    "obs_293": -3.14129,
+    "obs_294": -0.887893,
+    "obs_295": 1.82032,
+    "obs_296": 10.3848,
+    "obs_297": 6.52174,
+    "obs_298": 0.424514,
+    "obs_299": 1.83103,
+    "obs_300": 7.71383,
+    "obs_301": 5.59487,
+    "obs_302": -1.14079,
+    "obs_303": 4.32858,
+    "obs_304": 1.04188,
+    "obs_305": -0.0197359,
+    "obs_306": 2.7945,
+    "obs_307": 8.69983,
+    "obs_308": -0.528272,
+    "obs_309": -1.24133,
+    "obs_310": -0.388613,
+    "obs_311": 3.24471,
+    "obs_312": 1.65686,
+    "obs_313": 2.03961,
+    "obs_314": 9.20652,
+    "obs_315": 4.82243,
+    "obs_316": 1.28963,
+    "obs_317": 5.05068,
+    "obs_318": -3.74947,
+    "obs_319": -2.87285,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_lorenz96_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_lorenz96_forecast
+
+Exact original numerical checkpoint, no refitting.
+
+**Task:** Dimensionless mathematical Lorenz-96 forecast (archived research)
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_000` | 1 |  |
+| `obs_001` | 1 |  |
+| `obs_002` | 1 |  |
+| `obs_003` | 1 |  |
+| `obs_004` | 1 |  |
+| `obs_005` | 1 |  |
+| `obs_006` | 1 |  |
+| `obs_007` | 1 |  |
+| `obs_008` | 1 |  |
+| `obs_009` | 1 |  |
+| `obs_010` | 1 |  |
+| `obs_011` | 1 |  |
+| `obs_012` | 1 |  |
+| `obs_013` | 1 |  |
+| `obs_014` | 1 |  |
+| `obs_015` | 1 |  |
+| `obs_016` | 1 |  |
+| `obs_017` | 1 |  |
+| `obs_018` | 1 |  |
+| `obs_019` | 1 |  |
+| `obs_020` | 1 |  |
+| `obs_021` | 1 |  |
+| `obs_022` | 1 |  |
+| `obs_023` | 1 |  |
+| `obs_024` | 1 |  |
+| `obs_025` | 1 |  |
+| `obs_026` | 1 |  |
+| `obs_027` | 1 |  |
+| `obs_028` | 1 |  |
+| `obs_029` | 1 |  |
+| `obs_030` | 1 |  |
+| `obs_031` | 1 |  |
+| `obs_032` | 1 |  |
+| `obs_033` | 1 |  |
+| `obs_034` | 1 |  |
+| `obs_035` | 1 |  |
+| `obs_036` | 1 |  |
+| `obs_037` | 1 |  |
+| `obs_038` | 1 |  |
+| `obs_039` | 1 |  |
+| `obs_040` | 1 |  |
+| `obs_041` | 1 |  |
+| `obs_042` | 1 |  |
+| `obs_043` | 1 |  |
+| `obs_044` | 1 |  |
+| `obs_045` | 1 |  |
+| `obs_046` | 1 |  |
+| `obs_047` | 1 |  |
+| `obs_048` | 1 |  |
+| `obs_049` | 1 |  |
+| `obs_050` | 1 |  |
+| `obs_051` | 1 |  |
+| `obs_052` | 1 |  |
+| `obs_053` | 1 |  |
+| `obs_054` | 1 |  |
+| `obs_055` | 1 |  |
+| `obs_056` | 1 |  |
+| `obs_057` | 1 |  |
+| `obs_058` | 1 |  |
+| `obs_059` | 1 |  |
+| `obs_060` | 1 |  |
+| `obs_061` | 1 |  |
+| `obs_062` | 1 |  |
+| `obs_063` | 1 |  |
+| `obs_064` | 1 |  |
+| `obs_065` | 1 |  |
+| `obs_066` | 1 |  |
+| `obs_067` | 1 |  |
+| `obs_068` | 1 |  |
+| `obs_069` | 1 |  |
+| `obs_070` | 1 |  |
+| `obs_071` | 1 |  |
+| `obs_072` | 1 |  |
+| `obs_073` | 1 |  |
+| `obs_074` | 1 |  |
+| `obs_075` | 1 |  |
+| `obs_076` | 1 |  |
+| `obs_077` | 1 |  |
+| `obs_078` | 1 |  |
+| `obs_079` | 1 |  |
+| `obs_080` | 1 |  |
+| `obs_081` | 1 |  |
+| `obs_082` | 1 |  |
+| `obs_083` | 1 |  |
+| `obs_084` | 1 |  |
+| `obs_085` | 1 |  |
+| `obs_086` | 1 |  |
+| `obs_087` | 1 |  |
+| `obs_088` | 1 |  |
+| `obs_089` | 1 |  |
+| `obs_090` | 1 |  |
+| `obs_091` | 1 |  |
+| `obs_092` | 1 |  |
+| `obs_093` | 1 |  |
+| `obs_094` | 1 |  |
+| `obs_095` | 1 |  |
+| `obs_096` | 1 |  |
+| `obs_097` | 1 |  |
+| `obs_098` | 1 |  |
+| `obs_099` | 1 |  |
+| `obs_100` | 1 |  |
+| `obs_101` | 1 |  |
+| `obs_102` | 1 |  |
+| `obs_103` | 1 |  |
+| `obs_104` | 1 |  |
+| `obs_105` | 1 |  |
+| `obs_106` | 1 |  |
+| `obs_107` | 1 |  |
+| `obs_108` | 1 |  |
+| `obs_109` | 1 |  |
+| `obs_110` | 1 |  |
+| `obs_111` | 1 |  |
+| `obs_112` | 1 |  |
+| `obs_113` | 1 |  |
+| `obs_114` | 1 |  |
+| `obs_115` | 1 |  |
+| `obs_116` | 1 |  |
+| `obs_117` | 1 |  |
+| `obs_118` | 1 |  |
+| `obs_119` | 1 |  |
+| `obs_120` | 1 |  |
+| `obs_121` | 1 |  |
+| `obs_122` | 1 |  |
+| `obs_123` | 1 |  |
+| `obs_124` | 1 |  |
+| `obs_125` | 1 |  |
+| `obs_126` | 1 |  |
+| `obs_127` | 1 |  |
+| `obs_128` | 1 |  |
+| `obs_129` | 1 |  |
+| `obs_130` | 1 |  |
+| `obs_131` | 1 |  |
+| `obs_132` | 1 |  |
+| `obs_133` | 1 |  |
+| `obs_134` | 1 |  |
+| `obs_135` | 1 |  |
+| `obs_136` | 1 |  |
+| `obs_137` | 1 |  |
+| `obs_138` | 1 |  |
+| `obs_139` | 1 |  |
+| `obs_140` | 1 |  |
+| `obs_141` | 1 |  |
+| `obs_142` | 1 |  |
+| `obs_143` | 1 |  |
+| `obs_144` | 1 |  |
+| `obs_145` | 1 |  |
+| `obs_146` | 1 |  |
+| `obs_147` | 1 |  |
+| `obs_148` | 1 |  |
+| `obs_149` | 1 |  |
+| `obs_150` | 1 |  |
+| `obs_151` | 1 |  |
+| `obs_152` | 1 |  |
+| `obs_153` | 1 |  |
+| `obs_154` | 1 |  |
+| `obs_155` | 1 |  |
+| `obs_156` | 1 |  |
+| `obs_157` | 1 |  |
+| `obs_158` | 1 |  |
+| `obs_159` | 1 |  |
+| `obs_160` | 1 |  |
+| `obs_161` | 1 |  |
+| `obs_162` | 1 |  |
+| `obs_163` | 1 |  |
+| `obs_164` | 1 |  |
+| `obs_165` | 1 |  |
+| `obs_166` | 1 |  |
+| `obs_167` | 1 |  |
+| `obs_168` | 1 |  |
+| `obs_169` | 1 |  |
+| `obs_170` | 1 |  |
+| `obs_171` | 1 |  |
+| `obs_172` | 1 |  |
+| `obs_173` | 1 |  |
+| `obs_174` | 1 |  |
+| `obs_175` | 1 |  |
+| `obs_176` | 1 |  |
+| `obs_177` | 1 |  |
+| `obs_178` | 1 |  |
+| `obs_179` | 1 |  |
+| `obs_180` | 1 |  |
+| `obs_181` | 1 |  |
+| `obs_182` | 1 |  |
+| `obs_183` | 1 |  |
+| `obs_184` | 1 |  |
+| `obs_185` | 1 |  |
+| `obs_186` | 1 |  |
+| `obs_187` | 1 |  |
+| `obs_188` | 1 |  |
+| `obs_189` | 1 |  |
+| `obs_190` | 1 |  |
+| `obs_191` | 1 |  |
+| `obs_192` | 1 |  |
+| `obs_193` | 1 |  |
+| `obs_194` | 1 |  |
+| `obs_195` | 1 |  |
+| `obs_196` | 1 |  |
+| `obs_197` | 1 |  |
+| `obs_198` | 1 |  |
+| `obs_199` | 1 |  |
+| `obs_200` | 1 |  |
+| `obs_201` | 1 |  |
+| `obs_202` | 1 |  |
+| `obs_203` | 1 |  |
+| `obs_204` | 1 |  |
+| `obs_205` | 1 |  |
+| `obs_206` | 1 |  |
+| `obs_207` | 1 |  |
+| `obs_208` | 1 |  |
+| `obs_209` | 1 |  |
+| `obs_210` | 1 |  |
+| `obs_211` | 1 |  |
+| `obs_212` | 1 |  |
+| `obs_213` | 1 |  |
+| `obs_214` | 1 |  |
+| `obs_215` | 1 |  |
+| `obs_216` | 1 |  |
+| `obs_217` | 1 |  |
+| `obs_218` | 1 |  |
+| `obs_219` | 1 |  |
+| `obs_220` | 1 |  |
+| `obs_221` | 1 |  |
+| `obs_222` | 1 |  |
+| `obs_223` | 1 |  |
+| `obs_224` | 1 |  |
+| `obs_225` | 1 |  |
+| `obs_226` | 1 |  |
+| `obs_227` | 1 |  |
+| `obs_228` | 1 |  |
+| `obs_229` | 1 |  |
+| `obs_230` | 1 |  |
+| `obs_231` | 1 |  |
+| `obs_232` | 1 |  |
+| `obs_233` | 1 |  |
+| `obs_234` | 1 |  |
+| `obs_235` | 1 |  |
+| `obs_236` | 1 |  |
+| `obs_237` | 1 |  |
+| `obs_238` | 1 |  |
+| `obs_239` | 1 |  |
+| `obs_240` | 1 |  |
+| `obs_241` | 1 |  |
+| `obs_242` | 1 |  |
+| `obs_243` | 1 |  |
+| `obs_244` | 1 |  |
+| `obs_245` | 1 |  |
+| `obs_246` | 1 |  |
+| `obs_247` | 1 |  |
+| `obs_248` | 1 |  |
+| `obs_249` | 1 |  |
+| `obs_250` | 1 |  |
+| `obs_251` | 1 |  |
+| `obs_252` | 1 |  |
+| `obs_253` | 1 |  |
+| `obs_254` | 1 |  |
+| `obs_255` | 1 |  |
+| `obs_256` | 1 |  |
+| `obs_257` | 1 |  |
+| `obs_258` | 1 |  |
+| `obs_259` | 1 |  |
+| `obs_260` | 1 |  |
+| `obs_261` | 1 |  |
+| `obs_262` | 1 |  |
+| `obs_263` | 1 |  |
+| `obs_264` | 1 |  |
+| `obs_265` | 1 |  |
+| `obs_266` | 1 |  |
+| `obs_267` | 1 |  |
+| `obs_268` | 1 |  |
+| `obs_269` | 1 |  |
+| `obs_270` | 1 |  |
+| `obs_271` | 1 |  |
+| `obs_272` | 1 |  |
+| `obs_273` | 1 |  |
+| `obs_274` | 1 |  |
+| `obs_275` | 1 |  |
+| `obs_276` | 1 |  |
+| `obs_277` | 1 |  |
+| `obs_278` | 1 |  |
+| `obs_279` | 1 |  |
+| `obs_280` | 1 |  |
+| `obs_281` | 1 |  |
+| `obs_282` | 1 |  |
+| `obs_283` | 1 |  |
+| `obs_284` | 1 |  |
+| `obs_285` | 1 |  |
+| `obs_286` | 1 |  |
+| `obs_287` | 1 |  |
+| `obs_288` | 1 |  |
+| `obs_289` | 1 |  |
+| `obs_290` | 1 |  |
+| `obs_291` | 1 |  |
+| `obs_292` | 1 |  |
+| `obs_293` | 1 |  |
+| `obs_294` | 1 |  |
+| `obs_295` | 1 |  |
+| `obs_296` | 1 |  |
+| `obs_297` | 1 |  |
+| `obs_298` | 1 |  |
+| `obs_299` | 1 |  |
+| `obs_300` | 1 |  |
+| `obs_301` | 1 |  |
+| `obs_302` | 1 |  |
+| `obs_303` | 1 |  |
+| `obs_304` | 1 |  |
+| `obs_305` | 1 |  |
+| `obs_306` | 1 |  |
+| `obs_307` | 1 |  |
+| `obs_308` | 1 |  |
+| `obs_309` | 1 |  |
+| `obs_310` | 1 |  |
+| `obs_311` | 1 |  |
+| `obs_312` | 1 |  |
+| `obs_313` | 1 |  |
+| `obs_314` | 1 |  |
+| `obs_315` | 1 |  |
+| `obs_316` | 1 |  |
+| `obs_317` | 1 |  |
+| `obs_318` | 1 |  |
+| `obs_319` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `future_h1` | 1 |  |
+| `future_h2` | 1 |  |
+| `future_h4` | 1 |  |
+| `future_h8` | 1 |  |
+| `future_h16` | 1 |  |
+| `future_h32` | 1 |  |
+| `future_h64` | 1 |  |
+
+## Validity range
+
+- `obs_000`: [-7.97281534981466, 12.532546635637114]
+- `obs_001`: [-7.317591269509374, 11.829001439450806]
+- `obs_002`: [-7.838213581760597, 12.312124801180664]
+- `obs_003`: [-9.587687417903743, 14.014511841007701]
+- `obs_004`: [-7.557121616136303, 12.183282913405021]
+- `obs_005`: [-7.809583234080208, 12.997014053023685]
+- `obs_006`: [-8.279675800371718, 14.191923773603182]
+- `obs_007`: [-8.475302171382005, 12.953705278099159]
+- `obs_008`: [-8.042930408120569, 12.85264410967797]
+- `obs_009`: [-7.15534003675089, 12.294073228725923]
+- `obs_010`: [-7.639067725008784, 12.535333927948738]
+- `obs_011`: [-6.77766437988203, 13.785370132323127]
+- `obs_012`: [-7.357042683350492, 13.252944070749292]
+- `obs_013`: [-7.7009947329408295, 13.064592903093915]
+- `obs_014`: [-7.894955837516903, 13.688103640713804]
+- `obs_015`: [-7.392590020135315, 13.611687333203585]
+- `obs_016`: [-8.787123201827479, 14.22618609843201]
+- `obs_017`: [-6.961918295824536, 12.288931074916666]
+- `obs_018`: [-8.167901770649522, 11.964717231395113]
+- `obs_019`: [-7.472588888832254, 12.481589003526471]
+- `obs_020`: [-9.022623515328528, 12.017946849181499]
+- `obs_021`: [-7.325940842718763, 12.752005118868892]
+- `obs_022`: [-8.248167634400698, 12.876779185235081]
+- `obs_023`: [-7.692314188345646, 11.614030703015219]
+- `obs_024`: [-7.306504935838669, 13.454778309950878]
+- `obs_025`: [-6.828856967306015, 12.448352889931526]
+- `obs_026`: [-7.588142408926003, 13.277852564588962]
+- `obs_027`: [-7.8224490074141935, 12.988294328396277]
+- `obs_028`: [-8.376263787397875, 11.980328518288486]
+- `obs_029`: [-7.212158036428493, 12.376590636303009]
+- `obs_030`: [-7.237315365243242, 12.569217462518793]
+- `obs_031`: [-7.740016039470948, 13.743090682083267]
+- `obs_032`: [-6.8752653515838755, 12.94414929896539]
+- `obs_033`: [-6.548901315068009, 11.97649291739538]
+- `obs_034`: [-7.930551329665686, 11.904496924248674]
+- `obs_035`: [-8.059682939553314, 12.04249174121564]
+- `obs_036`: [-8.442396710053341, 11.715295647677712]
+- `obs_037`: [-8.628140104838636, 14.137420294345434]
+- `obs_038`: [-7.765660449655446, 12.528412128107403]
+- `obs_039`: [-8.194350824303694, 13.209264584854237]
+- `obs_040`: [-8.226979318047242, 13.257439436687598]
+- `obs_041`: [-7.1665569824825885, 12.403030920023308]
+- `obs_042`: [-7.681260793810801, 12.08247456967636]
+- `obs_043`: [-8.201653788000625, 13.67626264966682]
+- `obs_044`: [-7.741291478693163, 12.214367216182248]
+- `obs_045`: [-8.256069542619427, 12.659272775257127]
+- `obs_046`: [-8.032451318608722, 14.182554252485355]
+- `obs_047`: [-8.09433751080856, 13.452399526410225]
+- `obs_048`: [-7.6331150420139355, 13.061740240747936]
+- `obs_049`: [-7.898067707278427, 12.401494193555825]
+- `obs_050`: [-7.032960173304841, 12.5593766789392]
+- `obs_051`: [-6.314865329349736, 13.597577921143118]
+- `obs_052`: [-7.1728419460726425, 13.492437955744592]
+- `obs_053`: [-7.17153918831806, 13.453923105586934]
+- `obs_054`: [-7.093552020344081, 13.791675455364791]
+- `obs_055`: [-7.431858500160943, 13.857175110744866]
+- `obs_056`: [-7.881808004455227, 14.005360950992198]
+- `obs_057`: [-7.026253468204194, 12.150908330522686]
+- `obs_058`: [-7.738824017609371, 11.552956394483614]
+- `obs_059`: [-6.9804706828701235, 12.584729033621036]
+- `obs_060`: [-8.37973636895835, 11.685276947557545]
+- `obs_061`: [-7.284766489455338, 12.846446765224858]
+- `obs_062`: [-8.95751869987438, 12.554797816246321]
+- `obs_063`: [-7.71578137886558, 11.519452677615321]
+- `obs_064`: [-6.6979823014654345, 13.404191918534707]
+- `obs_065`: [-7.188188111573122, 12.74485245556434]
+- `obs_066`: [-7.18379145384849, 13.445890288503623]
+- `obs_067`: [-8.087707707639899, 14.017172785700597]
+- `obs_068`: [-8.554573242712953, 12.253003049948251]
+- `obs_069`: [-6.610193586119902, 12.766810130702712]
+- `obs_070`: [-7.446589501203949, 12.306371004292409]
+- `obs_071`: [-8.126729499343627, 13.898343368835453]
+- `obs_072`: [-6.712767549519621, 12.709493666700737]
+- `obs_073`: [-7.066229769067583, 11.942621704342375]
+- `obs_074`: [-7.368162747438709, 12.731893036749625]
+- `obs_075`: [-7.801346236674801, 12.000430389463839]
+- `obs_076`: [-8.071418340634748, 12.128670078659207]
+- `obs_077`: [-7.286124241036489, 14.358860330124177]
+- `obs_078`: [-7.163616377026346, 12.534136020080815]
+- `obs_079`: [-7.998137029641832, 13.185661353968475]
+- `obs_080`: [-7.97281534981466, 12.532546635637114]
+- `obs_081`: [-7.317591269509374, 11.829001439450806]
+- `obs_082`: [-7.838213581760597, 12.312124801180664]
+- `obs_083`: [-9.587687417903743, 14.014511841007701]
+- `obs_084`: [-7.557121616136303, 12.183282913405021]
+- `obs_085`: [-7.809583234080208, 12.997014053023685]
+- `obs_086`: [-8.279675800371718, 14.191923773603182]
+- `obs_087`: [-8.475302171382005, 12.953705278099159]
+- `obs_088`: [-8.042930408120569, 12.85264410967797]
+- `obs_089`: [-7.15534003675089, 12.294073228725923]
+- `obs_090`: [-7.639067725008784, 12.535333927948738]
+- `obs_091`: [-6.77766437988203, 13.785370132323127]
+- `obs_092`: [-7.357042683350492, 13.252944070749292]
+- `obs_093`: [-7.7009947329408295, 13.064592903093915]
+- `obs_094`: [-7.894955837516903, 13.688103640713804]
+- `obs_095`: [-7.392590020135315, 13.611687333203585]
+- `obs_096`: [-8.787123201827479, 14.22618609843201]
+- `obs_097`: [-6.961918295824536, 12.288931074916666]
+- `obs_098`: [-8.359912253120095, 11.964717231395113]
+- `obs_099`: [-7.472588888832254, 12.481589003526471]
+- `obs_100`: [-9.022623515328528, 12.017946849181499]
+- `obs_101`: [-7.325940842718763, 12.752005118868892]
+- `obs_102`: [-8.248167634400698, 12.876779185235081]
+- `obs_103`: [-7.692314188345646, 11.614030703015219]
+- `obs_104`: [-7.306504935838669, 13.454778309950878]
+- `obs_105`: [-6.828856967306015, 12.448352889931526]
+- `obs_106`: [-7.588142408926003, 13.277852564588962]
+- `obs_107`: [-7.8224490074141935, 12.988294328396277]
+- `obs_108`: [-8.376263787397875, 11.980328518288486]
+- `obs_109`: [-7.212158036428493, 12.376590636303009]
+- `obs_110`: [-7.237315365243242, 12.569217462518793]
+- `obs_111`: [-7.740016039470948, 14.088224805845547]
+- `obs_112`: [-6.8752653515838755, 12.94414929896539]
+- `obs_113`: [-6.548901315068009, 11.97649291739538]
+- `obs_114`: [-7.930551329665686, 11.777259542049798]
+- `obs_115`: [-8.059682939553314, 12.04249174121564]
+- `obs_116`: [-8.442396710053341, 11.715295647677712]
+- `obs_117`: [-8.628140104838636, 14.137420294345434]
+- `obs_118`: [-7.765660449655446, 12.528412128107403]
+- `obs_119`: [-8.194350824303694, 13.209264584854237]
+- `obs_120`: [-8.226979318047242, 13.257439436687598]
+- `obs_121`: [-7.1665569824825885, 12.403030920023308]
+- `obs_122`: [-7.681260793810801, 12.08247456967636]
+- `obs_123`: [-8.201653788000625, 13.67626264966682]
+- `obs_124`: [-7.741291478693163, 12.214367216182248]
+- `obs_125`: [-8.256069542619427, 12.659272775257127]
+- `obs_126`: [-8.032451318608722, 14.182554252485355]
+- `obs_127`: [-8.09433751080856, 13.452399526410225]
+- `obs_128`: [-7.6331150420139355, 13.061740240747936]
+- `obs_129`: [-7.898067707278427, 12.401494193555825]
+- `obs_130`: [-7.032960173304841, 12.5593766789392]
+- `obs_131`: [-6.314865329349736, 13.597577921143118]
+- `obs_132`: [-7.1728419460726425, 13.492437955744592]
+- `obs_133`: [-7.17153918831806, 13.453923105586934]
+- `obs_134`: [-7.093552020344081, 13.791675455364791]
+- `obs_135`: [-7.431858500160943, 13.857175110744866]
+- `obs_136`: [-7.881808004455227, 14.005360950992198]
+- `obs_137`: [-7.026253468204194, 12.150908330522686]
+- `obs_138`: [-7.738824017609371, 11.552956394483614]
+- `obs_139`: [-6.9804706828701235, 12.584729033621036]
+- `obs_140`: [-8.37973636895835, 11.685276947557545]
+- `obs_141`: [-7.284766489455338, 12.846446765224858]
+- `obs_142`: [-8.95751869987438, 12.554797816246321]
+- `obs_143`: [-7.71578137886558, 11.519452677615321]
+- `obs_144`: [-6.6979823014654345, 13.404191918534707]
+- `obs_145`: [-7.188188111573122, 12.74485245556434]
+- `obs_146`: [-7.18379145384849, 13.445890288503623]
+- `obs_147`: [-8.087707707639899, 14.017172785700597]
+- `obs_148`: [-8.554573242712953, 12.253003049948251]
+- `obs_149`: [-6.610193586119902, 12.766810130702712]
+- `obs_150`: [-7.446589501203949, 12.306371004292409]
+- `obs_151`: [-8.126729499343627, 13.898343368835453]
+- `obs_152`: [-6.712767549519621, 12.709493666700737]
+- `obs_153`: [-7.066229769067583, 11.942621704342375]
+- `obs_154`: [-7.368162747438709, 12.731893036749625]
+- `obs_155`: [-7.801346236674801, 12.000430389463839]
+- `obs_156`: [-8.071418340634748, 12.128670078659207]
+- `obs_157`: [-7.286124241036489, 14.358860330124177]
+- `obs_158`: [-7.163616377026346, 12.534136020080815]
+- `obs_159`: [-7.998137029641832, 13.185661353968475]
+- `obs_160`: [-7.97281534981466, 12.532546635637114]
+- `obs_161`: [-7.317591269509374, 11.829001439450806]
+- `obs_162`: [-7.838213581760597, 12.312124801180664]
+- `obs_163`: [-9.587687417903743, 14.014511841007701]
+- `obs_164`: [-7.557121616136303, 12.183282913405021]
+- `obs_165`: [-7.809583234080208, 12.997014053023685]
+- `obs_166`: [-8.279675800371718, 14.191923773603182]
+- `obs_167`: [-8.475302171382005, 12.953705278099159]
+- `obs_168`: [-8.042930408120569, 12.85264410967797]
+- `obs_169`: [-7.15534003675089, 12.294073228725923]
+- `obs_170`: [-7.639067725008784, 12.535333927948738]
+- `obs_171`: [-6.77766437988203, 13.785370132323127]
+- `obs_172`: [-7.357042683350492, 13.252944070749292]
+- `obs_173`: [-7.7009947329408295, 13.064592903093915]
+- `obs_174`: [-7.894955837516903, 13.688103640713804]
+- `obs_175`: [-7.392590020135315, 13.611687333203585]
+- `obs_176`: [-8.787123201827479, 14.22618609843201]
+- `obs_177`: [-6.961918295824536, 12.288931074916666]
+- `obs_178`: [-8.359912253120095, 11.964717231395113]
+- `obs_179`: [-7.472588888832254, 12.481589003526471]
+- `obs_180`: [-9.022623515328528, 12.017946849181499]
+- `obs_181`: [-7.325940842718763, 12.752005118868892]
+- `obs_182`: [-8.248167634400698, 12.876779185235081]
+- `obs_183`: [-7.692314188345646, 11.614030703015219]
+- `obs_184`: [-7.678469795919352, 13.454778309950878]
+- `obs_185`: [-6.828856967306015, 12.448352889931526]
+- `obs_186`: [-7.588142408926003, 13.277852564588962]
+- `obs_187`: [-7.8224490074141935, 12.988294328396277]
+- `obs_188`: [-8.376263787397875, 11.980328518288486]
+- `obs_189`: [-7.212158036428493, 12.376590636303009]
+- `obs_190`: [-7.237315365243242, 12.569217462518793]
+- `obs_191`: [-7.740016039470948, 14.088224805845547]
+- `obs_192`: [-6.8752653515838755, 12.94414929896539]
+- `obs_193`: [-6.548901315068009, 11.97649291739538]
+- `obs_194`: [-7.930551329665686, 11.777259542049798]
+- `obs_195`: [-8.059682939553314, 12.04249174121564]
+- `obs_196`: [-8.442396710053341, 11.715295647677712]
+- `obs_197`: [-8.628140104838636, 14.567391831027049]
+- `obs_198`: [-7.765660449655446, 12.528412128107403]
+- `obs_199`: [-8.194350824303694, 13.209264584854237]
+- `obs_200`: [-8.226979318047242, 13.257439436687598]
+- `obs_201`: [-7.1665569824825885, 12.403030920023308]
+- `obs_202`: [-6.796264226782252, 12.08247456967636]
+- `obs_203`: [-8.201653788000625, 13.67626264966682]
+- `obs_204`: [-7.741291478693163, 12.214367216182248]
+- `obs_205`: [-8.256069542619427, 12.659272775257127]
+- `obs_206`: [-8.032451318608722, 14.182554252485355]
+- `obs_207`: [-8.09433751080856, 13.452399526410225]
+- `obs_208`: [-7.6331150420139355, 13.061740240747936]
+- `obs_209`: [-7.898067707278427, 12.401494193555825]
+- `obs_210`: [-7.032960173304841, 12.5593766789392]
+- `obs_211`: [-6.314865329349736, 13.597577921143118]
+- `obs_212`: [-7.1728419460726425, 13.492437955744592]
+- `obs_213`: [-7.17153918831806, 13.453923105586934]
+- `obs_214`: [-7.093552020344081, 13.791675455364791]
+- `obs_215`: [-7.431858500160943, 13.857175110744866]
+- `obs_216`: [-7.881808004455227, 14.005360950992198]
+- `obs_217`: [-7.026253468204194, 12.150908330522686]
+- `obs_218`: [-7.738824017609371, 11.552956394483614]
+- `obs_219`: [-6.9804706828701235, 12.584729033621036]
+- `obs_220`: [-8.37973636895835, 11.685276947557545]
+- `obs_221`: [-7.284766489455338, 12.846446765224858]
+- `obs_222`: [-8.95751869987438, 12.554797816246321]
+- `obs_223`: [-7.71578137886558, 11.519452677615321]
+- `obs_224`: [-7.571880457919452, 13.404191918534707]
+- `obs_225`: [-7.188188111573122, 12.74485245556434]
+- `obs_226`: [-7.6091304652841485, 13.445890288503623]
+- `obs_227`: [-8.087707707639899, 14.017172785700597]
+- `obs_228`: [-8.554573242712953, 12.253003049948251]
+- `obs_229`: [-6.610193586119902, 12.766810130702712]
+- `obs_230`: [-7.446589501203949, 12.306371004292409]
+- `obs_231`: [-8.126729499343627, 13.898343368835453]
+- `obs_232`: [-6.712767549519621, 12.709493666700737]
+- `obs_233`: [-7.066229769067583, 11.942621704342375]
+- `obs_234`: [-7.368162747438709, 12.731893036749625]
+- `obs_235`: [-7.801346236674801, 12.000430389463839]
+- `obs_236`: [-8.071418340634748, 12.128670078659207]
+- `obs_237`: [-7.286124241036489, 15.167824296264733]
+- `obs_238`: [-7.163616377026346, 12.534136020080815]
+- `obs_239`: [-7.998137029641832, 13.185661353968475]
+- `obs_240`: [-7.97281534981466, 12.532546635637114]
+- `obs_241`: [-7.317591269509374, 11.829001439450806]
+- `obs_242`: [-7.81475934483308, 12.312124801180664]
+- `obs_243`: [-9.587687417903743, 14.014511841007701]
+- `obs_244`: [-7.557121616136303, 12.183282913405021]
+- `obs_245`: [-7.809583234080208, 12.997014053023685]
+- `obs_246`: [-8.279675800371718, 14.191923773603182]
+- `obs_247`: [-8.475302171382005, 12.953705278099159]
+- `obs_248`: [-8.042930408120569, 12.85264410967797]
+- `obs_249`: [-7.15534003675089, 12.294073228725923]
+- `obs_250`: [-7.639067725008784, 12.535333927948738]
+- `obs_251`: [-6.77766437988203, 13.785370132323127]
+- `obs_252`: [-7.357042683350492, 13.252944070749292]
+- `obs_253`: [-7.7009947329408295, 13.064592903093915]
+- `obs_254`: [-7.894955837516903, 13.688103640713804]
+- `obs_255`: [-7.392590020135315, 13.611687333203585]
+- `obs_256`: [-8.787123201827479, 14.22618609843201]
+- `obs_257`: [-6.961918295824536, 12.288931074916666]
+- `obs_258`: [-8.359912253120095, 11.964717231395113]
+- `obs_259`: [-7.472588888832254, 12.481589003526471]
+- `obs_260`: [-9.022623515328528, 12.017946849181499]
+- `obs_261`: [-7.325940842718763, 12.752005118868892]
+- `obs_262`: [-8.248167634400698, 12.876779185235081]
+- `obs_263`: [-7.692314188345646, 11.614030703015219]
+- `obs_264`: [-7.678469795919352, 13.454778309950878]
+- `obs_265`: [-6.828856967306015, 12.448352889931526]
+- `obs_266`: [-7.686209782957154, 13.277852564588962]
+- `obs_267`: [-7.8224490074141935, 12.988294328396277]
+- `obs_268`: [-8.376263787397875, 11.980328518288486]
+- `obs_269`: [-7.212158036428493, 12.376590636303009]
+- `obs_270`: [-7.957946496506028, 12.569217462518793]
+- `obs_271`: [-7.740016039470948, 14.088224805845547]
+- `obs_272`: [-6.8752653515838755, 12.94414929896539]
+- `obs_273`: [-6.548901315068009, 11.97649291739538]
+- `obs_274`: [-7.930551329665686, 11.777259542049798]
+- `obs_275`: [-8.059682939553314, 12.04249174121564]
+- `obs_276`: [-8.442396710053341, 11.715295647677712]
+- `obs_277`: [-8.628140104838636, 14.973637277139385]
+- `obs_278`: [-7.765660449655446, 12.528412128107403]
+- `obs_279`: [-8.194350824303694, 13.209264584854237]
+- `obs_280`: [-8.226979318047242, 13.257439436687598]
+- `obs_281`: [-7.1665569824825885, 12.403030920023308]
+- `obs_282`: [-6.796264226782252, 12.08247456967636]
+- `obs_283`: [-8.201653788000625, 13.67626264966682]
+- `obs_284`: [-7.741291478693163, 12.214367216182248]
+- `obs_285`: [-8.256069542619427, 12.659272775257127]
+- `obs_286`: [-8.032451318608722, 14.182554252485355]
+- `obs_287`: [-8.09433751080856, 13.452399526410225]
+- `obs_288`: [-7.6331150420139355, 13.061740240747936]
+- `obs_289`: [-7.898067707278427, 12.401494193555825]
+- `obs_290`: [-7.032960173304841, 12.5593766789392]
+- `obs_291`: [-6.314865329349736, 13.597577921143118]
+- `obs_292`: [-7.1728419460726425, 13.492437955744592]
+- `obs_293`: [-7.17153918831806, 13.453923105586934]
+- `obs_294`: [-7.093552020344081, 13.791675455364791]
+- `obs_295`: [-7.431858500160943, 13.857175110744866]
+- `obs_296`: [-7.881808004455227, 14.005360950992198]
+- `obs_297`: [-7.026253468204194, 12.150908330522686]
+- `obs_298`: [-7.738824017609371, 11.552956394483614]
+- `obs_299`: [-6.9804706828701235, 12.584729033621036]
+- `obs_300`: [-8.37973636895835, 11.685276947557545]
+- `obs_301`: [-7.284766489455338, 12.846446765224858]
+- `obs_302`: [-8.95751869987438, 12.554797816246321]
+- `obs_303`: [-7.71578137886558, 11.519452677615321]
+- `obs_304`: [-7.571880457919452, 13.404191918534707]
+- `obs_305`: [-7.188188111573122, 12.74485245556434]
+- `obs_306`: [-7.6091304652841485, 13.445890288503623]
+- `obs_307`: [-8.087707707639899, 14.017172785700597]
+- `obs_308`: [-8.554573242712953, 12.670667224094815]
+- `obs_309`: [-6.610193586119902, 12.766810130702712]
+- `obs_310`: [-7.446589501203949, 12.196533802395235]
+- `obs_311`: [-8.126729499343627, 13.898343368835453]
+- `obs_312`: [-6.712767549519621, 12.709493666700737]
+- `obs_313`: [-7.066229769067583, 11.942621704342375]
+- `obs_314`: [-7.368162747438709, 12.731893036749625]
+- `obs_315`: [-7.801346236674801, 12.000430389463839]
+- `obs_316`: [-8.071418340634748, 12.128670078659207]
+- `obs_317`: [-7.286124241036489, 15.167824296264733]
+- `obs_318`: [-7.163616377026346, 12.534136020080815]
+- `obs_319`: [-7.998137029641832, 13.185661353968475]
+
+## Known limitations
+
+- Original REJECT: ridge beats all seven held-out horizons.
+- Four dev-only calibration trajectories, overlapping causal windows, no formal guarantee.
+- Original callable checks 6 PASS/4 NOT RUN do not establish physical validation.
+- No physical or production qualification, no CAD/mesh.
+
+## Architecture
+- `320→64→64→7 tanh MLP with original training-only input normalizers` — `{"layers": [320, 64, 64, 7]}`
+
+## Physics
+
+## Validation
+Reference: Exact source-native mathematical trajectories, causal group holdout
+
+| Metric | Value |
+|---|---|
+| train/rmse_h1 | 0.6801524443316103 |
+| train/rmse_h2 | 0.6690937574331107 |
+| train/rmse_h4 | 0.954445863456733 |
+| train/rmse_h8 | 1.0930108842641713 |
+| train/rmse_h16 | 0.9751275958739729 |
+| train/rmse_h32 | 0.9412541992894842 |
+| train/rmse_h64 | 0.8962246129657772 |
+| train/coverage_h1 | 0.998868778280543 |
+| train/coverage_h2 | 0.9996229260935143 |
+| train/coverage_h4 | 0.9992458521870287 |
+| train/coverage_h8 | 1.0 |
+| train/coverage_h16 | 1.0 |
+| train/coverage_h32 | 1.0 |
+| train/coverage_h64 | 1.0 |
+| dev/rmse_h1 | 1.4136438532352713 |
+| dev/rmse_h2 | 1.7914327293791785 |
+| dev/rmse_h4 | 2.6682527273754086 |
+| dev/rmse_h8 | 3.523704765603512 |
+| dev/rmse_h16 | 4.17422651581828 |
+| dev/rmse_h32 | 4.735232480031814 |
+| dev/rmse_h64 | 5.069113582272782 |
+| dev/coverage_h1 | 0.9015837104072398 |
+| dev/coverage_h2 | 0.9015837104072398 |
+| dev/coverage_h4 | 0.9015837104072398 |
+| dev/coverage_h8 | 0.9015837104072398 |
+| dev/coverage_h16 | 0.9015837104072398 |
+| dev/coverage_h32 | 0.9015837104072398 |
+| dev/coverage_h64 | 0.9015837104072398 |
+| locked/rmse_h1 | 1.3998154193141994 |
+| locked/rmse_h2 | 1.8132975003824163 |
+| locked/rmse_h4 | 2.696934094695412 |
+| locked/rmse_h8 | 3.7181961212732126 |
+| locked/rmse_h16 | 4.350623165239426 |
+| locked/rmse_h32 | 4.558285854926573 |
+| locked/rmse_h64 | 4.736178644634925 |
+| locked/coverage_h1 | 0.9128959276018099 |
+| locked/coverage_h2 | 0.9095022624434389 |
+| locked/coverage_h4 | 0.9140271493212669 |
+| locked/coverage_h8 | 0.8959276018099548 |
+| locked/coverage_h16 | 0.9117647058823529 |
+| locked/coverage_h32 | 0.9117647058823529 |
+| locked/coverage_h64 | 0.9140271493212669 |
+
+## Cost
+- trainable_parameters: 25159
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original forecast qualification gate: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_lorenz96_forecast_data
+- original_checkpoint_sha256: 501dab6b3e6099b4033276966f9feb60f349b519a75f2a19d56be72b72b818ad
+- original_data_sha256: 3776483fd1f26311ec784d4a1a8dfaefbb5aeb010062068d49a991e59729e3e6
+- original_report: {'groups': 20, 'epochs': 80, 'seconds': 0.7290114259999427, 'seed': 11017, 'horizons': [1, 2, 4, 8, 16, 32, 64], 'parameters': 25159, 'observation_scale': [0.37604538134298027, 0.36095930231104606, 0.3584844707174935, 0.37437017674308004, 0.35991783854692694, 0.3578106526388056, 0.3697038060994252, 0.3559715353600685, 0.37033814596299347, 0.36235901936872456, 0.3554849975127645, 0.3546591244064083, 0.3607847466163001, 0.3475333481983802, 0.3639463209396402, 0.3698711441843198, 0.37357730193350064, 0.3638295385465317, 0.3752874550978152, 0.36324064559141706, 0.35998873825529665, 0.3755867078492454, 0.36101134163171994, 0.362755772188488, 0.3720164380505937, 0.3648646784651095, 0.3615969804674152, 0.35822968036629266, 0.3726638654243313, 0.36590685616462304, 0.3585542233756265, 0.38118240655143704, 0.3609488074241706, 0.3399892371411113, 0.3547637305146936, 0.35561648535703716, 0.3539877323738418, 0.37142204930464506, 0.3703843001901937, 0.35982160686786296], 'metrics': {'train': {'windows': 2652, 'rmse': {'model': [0.6801524443316103, 0.6690937574331107, 0.954445863456733, 1.0930108842641713, 0.9751275958739729, 0.9412541992894842, 0.8962246129657772], 'mean': [3.7182530354078454, 3.7231891182858226, 3.7230055019411803, 3.7187959556604917, 3.7177381487155263, 3.7444665096291425, 3.773676209888602], 'persistence': [1.0868181891750466, 1.9133367184224175, 3.3751624539263907, 4.999720102496429, 5.756232566450545, 4.998964102540585, 5.305952193437312], 'ridge': [0.7046514796205151, 1.0906789910296364, 1.8808397026804773, 2.5745529990942173, 2.828951305134981, 3.1562219266744984, 3.3804600547242223]}, 'coverage': [0.998868778280543, 0.9996229260935143, 0.9992458521870287, 1.0, 1.0, 1.0, 1.0], 'trajectory_ids': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}, 'dev': {'windows': 884, 'rmse': {'model': [1.4136438532352713, 1.7914327293791785, 2.6682527273754086, 3.523704765603512, 4.17422651581828, 4.735232480031814, 5.069113582272782], 'mean': [3.391692083701947, 3.379783625775431, 3.3853179791425427, 3.391605601598752, 3.387467868983512, 3.3640858501449062, 3.3843971184703148], 'persistence': [1.0791839296550236, 1.8682470827362108, 3.2262605943389255, 4.6477106445741665, 5.002633533570197, 4.727884303203869, 4.820853806771416], 'ridge': [0.8706672375129902, 1.3915031052739595, 2.3999524385805526, 3.1718464555049857, 3.391081993299913, 3.7117065839786645, 3.749075360230681]}, 'coverage': [0.9015837104072398, 0.9015837104072398, 0.9015837104072398, 0.9015837104072398, 0.9015837104072398, 0.9015837104072398, 0.9015837104072398], 'trajectory_ids': [12, 13, 14, 15]}, 'locked': {'windows': 884, 'rmse': {'model': [1.3998154193141994, 1.8132975003824163, 2.696934094695412, 3.7181961212732126, 4.350623165239426, 4.558285854926573, 4.736178644634925], 'mean': [3.69531523393885, 3.723407000549686, 3.7459282285613185, 3.7656198503210803, 3.7768686080316614, 3.7702396397720443, 3.7775347562962946], 'persistence': [1.0865262157925601, 1.934020934194416, 3.3814355499036592, 4.9094230186121735, 5.6223057108620695, 5.043086275533428, 5.340339474957249], 'ridge': [0.8078739240946438, 1.2969786889058117, 2.280092323313805, 3.171166598151882, 3.7041867230202983, 3.7021283556307414, 3.9291639643610106]}, 'coverage': [0.9128959276018099, 0.9095022624434389, 0.9140271493212669, 0.8959276018099548, 0.9117647058823529, 0.9117647058823529, 0.9140271493212669], 'trajectory_ids': [16, 17, 18, 19]}}, 'validation_radius': [2.323287016864684, 2.9594510929052698, 4.424829270753044, 5.920198231031185, 7.257319305595047, 7.564549258964099, 8.188746648470776], 'gates': {'beats_train_mean_all_horizons': False, 'beats_persistence_all_horizons': False, 'beats_ridge_all_horizons': False, 'coverage_at_least_0.85_all_horizons': True}, 'veriphysics': {'title': 'External model verification', 'subject': 'Forecast (torch, float32 on cpu)', 'status': 'pass', 'coverage': 0.6, 'results': [{'name': 'output shape', 'status': 'pass', 'value': 392.0, 'threshold': 392.0, 'unit': '', 'message': 'predict(56, 320) -> (56, 7), contract says (56, 7)', 'evidence': []}, {'name': 'finite outputs', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': 'non-finite values', 'message': 'every output is finite', 'evidence': []}, {'name': 'deterministic in evaluation mode', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'evaluated twice on the same probes', 'evidence': []}, {'name': 'units declared', 'status': 'pass', 'value': 327.0, 'threshold': None, 'unit': '', 'message': 'every input and output has a declared unit', 'evidence': []}, {'name': 'analytic gradient against finite differences', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "the model declares 'none': there is no second derivative source to compare against", 'evidence': []}, {'name': 'stateful protocol', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'the model declares no state: the history checks cannot follow it', 'evidence': []}, {'name': 'output dtype and device', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'float32 on cpu in, the same out', 'evidence': []}, {'name': 'sensitivity to every declared input', 'status': 'pass', 'value': 0.22289556080726264, 'threshold': 1e-06, 'unit': '', 'message': 'every declared input moves the output; the weakest by 2.23e-01 of the strongest', 'evidence': []}, {'name': 'bounds', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'no output declares a range and the model cannot supply one: pass Field(..., bounds=(low, high)) on the outputs whose physical range you know', 'evidence': []}, {'name': 'physics residuum', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=", 'evidence': []}], 'notes': ['A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.', 'Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.', "The probes are the caller's batch of 56 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."]}, 'decision': 'REJECT', 'note': 'Overlapping windows cluster within independent trajectories; no formal conformal guarantee or physical validation.', 'sha256': {'dataset': '3776483fd1f26311ec784d4a1a8dfaefbb5aeb010062068d49a991e59729e3e6', 'checkpoint': '501dab6b3e6099b4033276966f9feb60f349b519a75f2a19d56be72b72b818ad'}}
+- original_reference_source: ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15
+- final_evidence_commit: ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949
+```
+
+<a id="campaign-lorenz96-forecast-data"></a>
+
+### campaign_lorenz96_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_lorenz96_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 2652 rows, 329 columns
+train["obs_000"].shape, train["obs_001"].shape
+
+# splits: train (2652), dev (884), locked (884)
+pp.datasets.info("campaign_lorenz96_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Dimensionless mathematical Lorenz-96 forecast (archived research) reference observations
+
+Exact original causal windows, native trajectories and original evidence.
+
+`campaign_lorenz96_forecast_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 5c3631e720fd3c646a8c49f08cb0b97f2649457e (Hub not published) · 3 file(s), 18.5 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 2652 | Exact causal windows from original disjoint trajectory groups |
+| `dev` | 884 | Exact causal windows from original disjoint trajectory groups |
+| `locked` | 884 | Exact causal windows from original disjoint trajectory groups |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_000` | 1 | float64 | Original causal observation/target or source index |
+| `obs_001` | 1 | float64 | Original causal observation/target or source index |
+| `obs_002` | 1 | float64 | Original causal observation/target or source index |
+| `obs_003` | 1 | float64 | Original causal observation/target or source index |
+| `obs_004` | 1 | float64 | Original causal observation/target or source index |
+| `obs_005` | 1 | float64 | Original causal observation/target or source index |
+| `obs_006` | 1 | float64 | Original causal observation/target or source index |
+| `obs_007` | 1 | float64 | Original causal observation/target or source index |
+| `obs_008` | 1 | float64 | Original causal observation/target or source index |
+| `obs_009` | 1 | float64 | Original causal observation/target or source index |
+| `obs_010` | 1 | float64 | Original causal observation/target or source index |
+| `obs_011` | 1 | float64 | Original causal observation/target or source index |
+| `obs_012` | 1 | float64 | Original causal observation/target or source index |
+| `obs_013` | 1 | float64 | Original causal observation/target or source index |
+| `obs_014` | 1 | float64 | Original causal observation/target or source index |
+| `obs_015` | 1 | float64 | Original causal observation/target or source index |
+| `obs_016` | 1 | float64 | Original causal observation/target or source index |
+| `obs_017` | 1 | float64 | Original causal observation/target or source index |
+| `obs_018` | 1 | float64 | Original causal observation/target or source index |
+| `obs_019` | 1 | float64 | Original causal observation/target or source index |
+| `obs_020` | 1 | float64 | Original causal observation/target or source index |
+| `obs_021` | 1 | float64 | Original causal observation/target or source index |
+| `obs_022` | 1 | float64 | Original causal observation/target or source index |
+| `obs_023` | 1 | float64 | Original causal observation/target or source index |
+| `obs_024` | 1 | float64 | Original causal observation/target or source index |
+| `obs_025` | 1 | float64 | Original causal observation/target or source index |
+| `obs_026` | 1 | float64 | Original causal observation/target or source index |
+| `obs_027` | 1 | float64 | Original causal observation/target or source index |
+| `obs_028` | 1 | float64 | Original causal observation/target or source index |
+| `obs_029` | 1 | float64 | Original causal observation/target or source index |
+| `obs_030` | 1 | float64 | Original causal observation/target or source index |
+| `obs_031` | 1 | float64 | Original causal observation/target or source index |
+| `obs_032` | 1 | float64 | Original causal observation/target or source index |
+| `obs_033` | 1 | float64 | Original causal observation/target or source index |
+| `obs_034` | 1 | float64 | Original causal observation/target or source index |
+| `obs_035` | 1 | float64 | Original causal observation/target or source index |
+| `obs_036` | 1 | float64 | Original causal observation/target or source index |
+| `obs_037` | 1 | float64 | Original causal observation/target or source index |
+| `obs_038` | 1 | float64 | Original causal observation/target or source index |
+| `obs_039` | 1 | float64 | Original causal observation/target or source index |
+| `obs_040` | 1 | float64 | Original causal observation/target or source index |
+| `obs_041` | 1 | float64 | Original causal observation/target or source index |
+| `obs_042` | 1 | float64 | Original causal observation/target or source index |
+| `obs_043` | 1 | float64 | Original causal observation/target or source index |
+| `obs_044` | 1 | float64 | Original causal observation/target or source index |
+| `obs_045` | 1 | float64 | Original causal observation/target or source index |
+| `obs_046` | 1 | float64 | Original causal observation/target or source index |
+| `obs_047` | 1 | float64 | Original causal observation/target or source index |
+| `obs_048` | 1 | float64 | Original causal observation/target or source index |
+| `obs_049` | 1 | float64 | Original causal observation/target or source index |
+| `obs_050` | 1 | float64 | Original causal observation/target or source index |
+| `obs_051` | 1 | float64 | Original causal observation/target or source index |
+| `obs_052` | 1 | float64 | Original causal observation/target or source index |
+| `obs_053` | 1 | float64 | Original causal observation/target or source index |
+| `obs_054` | 1 | float64 | Original causal observation/target or source index |
+| `obs_055` | 1 | float64 | Original causal observation/target or source index |
+| `obs_056` | 1 | float64 | Original causal observation/target or source index |
+| `obs_057` | 1 | float64 | Original causal observation/target or source index |
+| `obs_058` | 1 | float64 | Original causal observation/target or source index |
+| `obs_059` | 1 | float64 | Original causal observation/target or source index |
+| `obs_060` | 1 | float64 | Original causal observation/target or source index |
+| `obs_061` | 1 | float64 | Original causal observation/target or source index |
+| `obs_062` | 1 | float64 | Original causal observation/target or source index |
+| `obs_063` | 1 | float64 | Original causal observation/target or source index |
+| `obs_064` | 1 | float64 | Original causal observation/target or source index |
+| `obs_065` | 1 | float64 | Original causal observation/target or source index |
+| `obs_066` | 1 | float64 | Original causal observation/target or source index |
+| `obs_067` | 1 | float64 | Original causal observation/target or source index |
+| `obs_068` | 1 | float64 | Original causal observation/target or source index |
+| `obs_069` | 1 | float64 | Original causal observation/target or source index |
+| `obs_070` | 1 | float64 | Original causal observation/target or source index |
+| `obs_071` | 1 | float64 | Original causal observation/target or source index |
+| `obs_072` | 1 | float64 | Original causal observation/target or source index |
+| `obs_073` | 1 | float64 | Original causal observation/target or source index |
+| `obs_074` | 1 | float64 | Original causal observation/target or source index |
+| `obs_075` | 1 | float64 | Original causal observation/target or source index |
+| `obs_076` | 1 | float64 | Original causal observation/target or source index |
+| `obs_077` | 1 | float64 | Original causal observation/target or source index |
+| `obs_078` | 1 | float64 | Original causal observation/target or source index |
+| `obs_079` | 1 | float64 | Original causal observation/target or source index |
+| `obs_080` | 1 | float64 | Original causal observation/target or source index |
+| `obs_081` | 1 | float64 | Original causal observation/target or source index |
+| `obs_082` | 1 | float64 | Original causal observation/target or source index |
+| `obs_083` | 1 | float64 | Original causal observation/target or source index |
+| `obs_084` | 1 | float64 | Original causal observation/target or source index |
+| `obs_085` | 1 | float64 | Original causal observation/target or source index |
+| `obs_086` | 1 | float64 | Original causal observation/target or source index |
+| `obs_087` | 1 | float64 | Original causal observation/target or source index |
+| `obs_088` | 1 | float64 | Original causal observation/target or source index |
+| `obs_089` | 1 | float64 | Original causal observation/target or source index |
+| `obs_090` | 1 | float64 | Original causal observation/target or source index |
+| `obs_091` | 1 | float64 | Original causal observation/target or source index |
+| `obs_092` | 1 | float64 | Original causal observation/target or source index |
+| `obs_093` | 1 | float64 | Original causal observation/target or source index |
+| `obs_094` | 1 | float64 | Original causal observation/target or source index |
+| `obs_095` | 1 | float64 | Original causal observation/target or source index |
+| `obs_096` | 1 | float64 | Original causal observation/target or source index |
+| `obs_097` | 1 | float64 | Original causal observation/target or source index |
+| `obs_098` | 1 | float64 | Original causal observation/target or source index |
+| `obs_099` | 1 | float64 | Original causal observation/target or source index |
+| `obs_100` | 1 | float64 | Original causal observation/target or source index |
+| `obs_101` | 1 | float64 | Original causal observation/target or source index |
+| `obs_102` | 1 | float64 | Original causal observation/target or source index |
+| `obs_103` | 1 | float64 | Original causal observation/target or source index |
+| `obs_104` | 1 | float64 | Original causal observation/target or source index |
+| `obs_105` | 1 | float64 | Original causal observation/target or source index |
+| `obs_106` | 1 | float64 | Original causal observation/target or source index |
+| `obs_107` | 1 | float64 | Original causal observation/target or source index |
+| `obs_108` | 1 | float64 | Original causal observation/target or source index |
+| `obs_109` | 1 | float64 | Original causal observation/target or source index |
+| `obs_110` | 1 | float64 | Original causal observation/target or source index |
+| `obs_111` | 1 | float64 | Original causal observation/target or source index |
+| `obs_112` | 1 | float64 | Original causal observation/target or source index |
+| `obs_113` | 1 | float64 | Original causal observation/target or source index |
+| `obs_114` | 1 | float64 | Original causal observation/target or source index |
+| `obs_115` | 1 | float64 | Original causal observation/target or source index |
+| `obs_116` | 1 | float64 | Original causal observation/target or source index |
+| `obs_117` | 1 | float64 | Original causal observation/target or source index |
+| `obs_118` | 1 | float64 | Original causal observation/target or source index |
+| `obs_119` | 1 | float64 | Original causal observation/target or source index |
+| `obs_120` | 1 | float64 | Original causal observation/target or source index |
+| `obs_121` | 1 | float64 | Original causal observation/target or source index |
+| `obs_122` | 1 | float64 | Original causal observation/target or source index |
+| `obs_123` | 1 | float64 | Original causal observation/target or source index |
+| `obs_124` | 1 | float64 | Original causal observation/target or source index |
+| `obs_125` | 1 | float64 | Original causal observation/target or source index |
+| `obs_126` | 1 | float64 | Original causal observation/target or source index |
+| `obs_127` | 1 | float64 | Original causal observation/target or source index |
+| `obs_128` | 1 | float64 | Original causal observation/target or source index |
+| `obs_129` | 1 | float64 | Original causal observation/target or source index |
+| `obs_130` | 1 | float64 | Original causal observation/target or source index |
+| `obs_131` | 1 | float64 | Original causal observation/target or source index |
+| `obs_132` | 1 | float64 | Original causal observation/target or source index |
+| `obs_133` | 1 | float64 | Original causal observation/target or source index |
+| `obs_134` | 1 | float64 | Original causal observation/target or source index |
+| `obs_135` | 1 | float64 | Original causal observation/target or source index |
+| `obs_136` | 1 | float64 | Original causal observation/target or source index |
+| `obs_137` | 1 | float64 | Original causal observation/target or source index |
+| `obs_138` | 1 | float64 | Original causal observation/target or source index |
+| `obs_139` | 1 | float64 | Original causal observation/target or source index |
+| `obs_140` | 1 | float64 | Original causal observation/target or source index |
+| `obs_141` | 1 | float64 | Original causal observation/target or source index |
+| `obs_142` | 1 | float64 | Original causal observation/target or source index |
+| `obs_143` | 1 | float64 | Original causal observation/target or source index |
+| `obs_144` | 1 | float64 | Original causal observation/target or source index |
+| `obs_145` | 1 | float64 | Original causal observation/target or source index |
+| `obs_146` | 1 | float64 | Original causal observation/target or source index |
+| `obs_147` | 1 | float64 | Original causal observation/target or source index |
+| `obs_148` | 1 | float64 | Original causal observation/target or source index |
+| `obs_149` | 1 | float64 | Original causal observation/target or source index |
+| `obs_150` | 1 | float64 | Original causal observation/target or source index |
+| `obs_151` | 1 | float64 | Original causal observation/target or source index |
+| `obs_152` | 1 | float64 | Original causal observation/target or source index |
+| `obs_153` | 1 | float64 | Original causal observation/target or source index |
+| `obs_154` | 1 | float64 | Original causal observation/target or source index |
+| `obs_155` | 1 | float64 | Original causal observation/target or source index |
+| `obs_156` | 1 | float64 | Original causal observation/target or source index |
+| `obs_157` | 1 | float64 | Original causal observation/target or source index |
+| `obs_158` | 1 | float64 | Original causal observation/target or source index |
+| `obs_159` | 1 | float64 | Original causal observation/target or source index |
+| `obs_160` | 1 | float64 | Original causal observation/target or source index |
+| `obs_161` | 1 | float64 | Original causal observation/target or source index |
+| `obs_162` | 1 | float64 | Original causal observation/target or source index |
+| `obs_163` | 1 | float64 | Original causal observation/target or source index |
+| `obs_164` | 1 | float64 | Original causal observation/target or source index |
+| `obs_165` | 1 | float64 | Original causal observation/target or source index |
+| `obs_166` | 1 | float64 | Original causal observation/target or source index |
+| `obs_167` | 1 | float64 | Original causal observation/target or source index |
+| `obs_168` | 1 | float64 | Original causal observation/target or source index |
+| `obs_169` | 1 | float64 | Original causal observation/target or source index |
+| `obs_170` | 1 | float64 | Original causal observation/target or source index |
+| `obs_171` | 1 | float64 | Original causal observation/target or source index |
+| `obs_172` | 1 | float64 | Original causal observation/target or source index |
+| `obs_173` | 1 | float64 | Original causal observation/target or source index |
+| `obs_174` | 1 | float64 | Original causal observation/target or source index |
+| `obs_175` | 1 | float64 | Original causal observation/target or source index |
+| `obs_176` | 1 | float64 | Original causal observation/target or source index |
+| `obs_177` | 1 | float64 | Original causal observation/target or source index |
+| `obs_178` | 1 | float64 | Original causal observation/target or source index |
+| `obs_179` | 1 | float64 | Original causal observation/target or source index |
+| `obs_180` | 1 | float64 | Original causal observation/target or source index |
+| `obs_181` | 1 | float64 | Original causal observation/target or source index |
+| `obs_182` | 1 | float64 | Original causal observation/target or source index |
+| `obs_183` | 1 | float64 | Original causal observation/target or source index |
+| `obs_184` | 1 | float64 | Original causal observation/target or source index |
+| `obs_185` | 1 | float64 | Original causal observation/target or source index |
+| `obs_186` | 1 | float64 | Original causal observation/target or source index |
+| `obs_187` | 1 | float64 | Original causal observation/target or source index |
+| `obs_188` | 1 | float64 | Original causal observation/target or source index |
+| `obs_189` | 1 | float64 | Original causal observation/target or source index |
+| `obs_190` | 1 | float64 | Original causal observation/target or source index |
+| `obs_191` | 1 | float64 | Original causal observation/target or source index |
+| `obs_192` | 1 | float64 | Original causal observation/target or source index |
+| `obs_193` | 1 | float64 | Original causal observation/target or source index |
+| `obs_194` | 1 | float64 | Original causal observation/target or source index |
+| `obs_195` | 1 | float64 | Original causal observation/target or source index |
+| `obs_196` | 1 | float64 | Original causal observation/target or source index |
+| `obs_197` | 1 | float64 | Original causal observation/target or source index |
+| `obs_198` | 1 | float64 | Original causal observation/target or source index |
+| `obs_199` | 1 | float64 | Original causal observation/target or source index |
+| `obs_200` | 1 | float64 | Original causal observation/target or source index |
+| `obs_201` | 1 | float64 | Original causal observation/target or source index |
+| `obs_202` | 1 | float64 | Original causal observation/target or source index |
+| `obs_203` | 1 | float64 | Original causal observation/target or source index |
+| `obs_204` | 1 | float64 | Original causal observation/target or source index |
+| `obs_205` | 1 | float64 | Original causal observation/target or source index |
+| `obs_206` | 1 | float64 | Original causal observation/target or source index |
+| `obs_207` | 1 | float64 | Original causal observation/target or source index |
+| `obs_208` | 1 | float64 | Original causal observation/target or source index |
+| `obs_209` | 1 | float64 | Original causal observation/target or source index |
+| `obs_210` | 1 | float64 | Original causal observation/target or source index |
+| `obs_211` | 1 | float64 | Original causal observation/target or source index |
+| `obs_212` | 1 | float64 | Original causal observation/target or source index |
+| `obs_213` | 1 | float64 | Original causal observation/target or source index |
+| `obs_214` | 1 | float64 | Original causal observation/target or source index |
+| `obs_215` | 1 | float64 | Original causal observation/target or source index |
+| `obs_216` | 1 | float64 | Original causal observation/target or source index |
+| `obs_217` | 1 | float64 | Original causal observation/target or source index |
+| `obs_218` | 1 | float64 | Original causal observation/target or source index |
+| `obs_219` | 1 | float64 | Original causal observation/target or source index |
+| `obs_220` | 1 | float64 | Original causal observation/target or source index |
+| `obs_221` | 1 | float64 | Original causal observation/target or source index |
+| `obs_222` | 1 | float64 | Original causal observation/target or source index |
+| `obs_223` | 1 | float64 | Original causal observation/target or source index |
+| `obs_224` | 1 | float64 | Original causal observation/target or source index |
+| `obs_225` | 1 | float64 | Original causal observation/target or source index |
+| `obs_226` | 1 | float64 | Original causal observation/target or source index |
+| `obs_227` | 1 | float64 | Original causal observation/target or source index |
+| `obs_228` | 1 | float64 | Original causal observation/target or source index |
+| `obs_229` | 1 | float64 | Original causal observation/target or source index |
+| `obs_230` | 1 | float64 | Original causal observation/target or source index |
+| `obs_231` | 1 | float64 | Original causal observation/target or source index |
+| `obs_232` | 1 | float64 | Original causal observation/target or source index |
+| `obs_233` | 1 | float64 | Original causal observation/target or source index |
+| `obs_234` | 1 | float64 | Original causal observation/target or source index |
+| `obs_235` | 1 | float64 | Original causal observation/target or source index |
+| `obs_236` | 1 | float64 | Original causal observation/target or source index |
+| `obs_237` | 1 | float64 | Original causal observation/target or source index |
+| `obs_238` | 1 | float64 | Original causal observation/target or source index |
+| `obs_239` | 1 | float64 | Original causal observation/target or source index |
+| `obs_240` | 1 | float64 | Original causal observation/target or source index |
+| `obs_241` | 1 | float64 | Original causal observation/target or source index |
+| `obs_242` | 1 | float64 | Original causal observation/target or source index |
+| `obs_243` | 1 | float64 | Original causal observation/target or source index |
+| `obs_244` | 1 | float64 | Original causal observation/target or source index |
+| `obs_245` | 1 | float64 | Original causal observation/target or source index |
+| `obs_246` | 1 | float64 | Original causal observation/target or source index |
+| `obs_247` | 1 | float64 | Original causal observation/target or source index |
+| `obs_248` | 1 | float64 | Original causal observation/target or source index |
+| `obs_249` | 1 | float64 | Original causal observation/target or source index |
+| `obs_250` | 1 | float64 | Original causal observation/target or source index |
+| `obs_251` | 1 | float64 | Original causal observation/target or source index |
+| `obs_252` | 1 | float64 | Original causal observation/target or source index |
+| `obs_253` | 1 | float64 | Original causal observation/target or source index |
+| `obs_254` | 1 | float64 | Original causal observation/target or source index |
+| `obs_255` | 1 | float64 | Original causal observation/target or source index |
+| `obs_256` | 1 | float64 | Original causal observation/target or source index |
+| `obs_257` | 1 | float64 | Original causal observation/target or source index |
+| `obs_258` | 1 | float64 | Original causal observation/target or source index |
+| `obs_259` | 1 | float64 | Original causal observation/target or source index |
+| `obs_260` | 1 | float64 | Original causal observation/target or source index |
+| `obs_261` | 1 | float64 | Original causal observation/target or source index |
+| `obs_262` | 1 | float64 | Original causal observation/target or source index |
+| `obs_263` | 1 | float64 | Original causal observation/target or source index |
+| `obs_264` | 1 | float64 | Original causal observation/target or source index |
+| `obs_265` | 1 | float64 | Original causal observation/target or source index |
+| `obs_266` | 1 | float64 | Original causal observation/target or source index |
+| `obs_267` | 1 | float64 | Original causal observation/target or source index |
+| `obs_268` | 1 | float64 | Original causal observation/target or source index |
+| `obs_269` | 1 | float64 | Original causal observation/target or source index |
+| `obs_270` | 1 | float64 | Original causal observation/target or source index |
+| `obs_271` | 1 | float64 | Original causal observation/target or source index |
+| `obs_272` | 1 | float64 | Original causal observation/target or source index |
+| `obs_273` | 1 | float64 | Original causal observation/target or source index |
+| `obs_274` | 1 | float64 | Original causal observation/target or source index |
+| `obs_275` | 1 | float64 | Original causal observation/target or source index |
+| `obs_276` | 1 | float64 | Original causal observation/target or source index |
+| `obs_277` | 1 | float64 | Original causal observation/target or source index |
+| `obs_278` | 1 | float64 | Original causal observation/target or source index |
+| `obs_279` | 1 | float64 | Original causal observation/target or source index |
+| `obs_280` | 1 | float64 | Original causal observation/target or source index |
+| `obs_281` | 1 | float64 | Original causal observation/target or source index |
+| `obs_282` | 1 | float64 | Original causal observation/target or source index |
+| `obs_283` | 1 | float64 | Original causal observation/target or source index |
+| `obs_284` | 1 | float64 | Original causal observation/target or source index |
+| `obs_285` | 1 | float64 | Original causal observation/target or source index |
+| `obs_286` | 1 | float64 | Original causal observation/target or source index |
+| `obs_287` | 1 | float64 | Original causal observation/target or source index |
+| `obs_288` | 1 | float64 | Original causal observation/target or source index |
+| `obs_289` | 1 | float64 | Original causal observation/target or source index |
+| `obs_290` | 1 | float64 | Original causal observation/target or source index |
+| `obs_291` | 1 | float64 | Original causal observation/target or source index |
+| `obs_292` | 1 | float64 | Original causal observation/target or source index |
+| `obs_293` | 1 | float64 | Original causal observation/target or source index |
+| `obs_294` | 1 | float64 | Original causal observation/target or source index |
+| `obs_295` | 1 | float64 | Original causal observation/target or source index |
+| `obs_296` | 1 | float64 | Original causal observation/target or source index |
+| `obs_297` | 1 | float64 | Original causal observation/target or source index |
+| `obs_298` | 1 | float64 | Original causal observation/target or source index |
+| `obs_299` | 1 | float64 | Original causal observation/target or source index |
+| `obs_300` | 1 | float64 | Original causal observation/target or source index |
+| `obs_301` | 1 | float64 | Original causal observation/target or source index |
+| `obs_302` | 1 | float64 | Original causal observation/target or source index |
+| `obs_303` | 1 | float64 | Original causal observation/target or source index |
+| `obs_304` | 1 | float64 | Original causal observation/target or source index |
+| `obs_305` | 1 | float64 | Original causal observation/target or source index |
+| `obs_306` | 1 | float64 | Original causal observation/target or source index |
+| `obs_307` | 1 | float64 | Original causal observation/target or source index |
+| `obs_308` | 1 | float64 | Original causal observation/target or source index |
+| `obs_309` | 1 | float64 | Original causal observation/target or source index |
+| `obs_310` | 1 | float64 | Original causal observation/target or source index |
+| `obs_311` | 1 | float64 | Original causal observation/target or source index |
+| `obs_312` | 1 | float64 | Original causal observation/target or source index |
+| `obs_313` | 1 | float64 | Original causal observation/target or source index |
+| `obs_314` | 1 | float64 | Original causal observation/target or source index |
+| `obs_315` | 1 | float64 | Original causal observation/target or source index |
+| `obs_316` | 1 | float64 | Original causal observation/target or source index |
+| `obs_317` | 1 | float64 | Original causal observation/target or source index |
+| `obs_318` | 1 | float64 | Original causal observation/target or source index |
+| `obs_319` | 1 | float64 | Original causal observation/target or source index |
+| `future_h1` | 1 | float64 | Original causal observation/target or source index |
+| `future_h2` | 1 | float64 | Original causal observation/target or source index |
+| `future_h4` | 1 | float64 | Original causal observation/target or source index |
+| `future_h8` | 1 | float64 | Original causal observation/target or source index |
+| `future_h16` | 1 | float64 | Original causal observation/target or source index |
+| `future_h32` | 1 | float64 | Original causal observation/target or source index |
+| `future_h64` | 1 | float64 | Original causal observation/target or source index |
+| `trajectory_id` | 1 | int64 | Original causal observation/target or source index |
+| `origin_index` | 1 | int64 | Original causal observation/target or source index |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949
+
+## Verification
+
+Original numerical metrics; no physical qualification
+
+Split rule: Exact original disjoint trajectory groups 12/4/4; no shared groups across splits.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949

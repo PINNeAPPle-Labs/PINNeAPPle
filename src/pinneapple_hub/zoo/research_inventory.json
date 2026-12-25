@@ -5737,6 +5737,80 @@
       },
       "validation_only_calibration": true,
       "native_evidence_scope": "complete original scalar observation/state arrays, original predictions, reference, model report, plot and checkpoint; exact causal window derivatives; no CAD"
+    },
+    {
+      "id": "preset_109",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 109,
+      "title": "Dimensionless mathematical Lorenz-63 forecast (archived research)",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948",
+      "source_commit": "41e30664927202372d81e0f7442bb4e5f9844af9",
+      "final_evidence_commit": "2339f94c754783bcf10308ecfa574a17589b0c3b",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_lorenz63_forecast",
+      "dataset": "campaign_lorenz63_forecast_data",
+      "checkpoint_sha256": "3c909d85073d8b0a03e67c8455c0ba5667d8a90930c5b6c40362beb9dd85927d",
+      "original_dataset_sha256": "f8d109896f3eb21762b66c96bd1501714810d47d7ad1b97bd1bde890d6ee16c1",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "5c3631e720fd3c646a8c49f08cb0b97f2649457e",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        601,
+        3
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "causal_windows": [
+        9972,
+        3324,
+        3324
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete native original trajectories, checkpoint, evidence and exact causal derived windows; no geometry"
+    },
+    {
+      "id": "preset_110",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 110,
+      "title": "Dimensionless mathematical Lorenz-96 forecast (archived research)",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949",
+      "source_commit": "ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15",
+      "final_evidence_commit": "ed5f2e3d5970ab3ffd0b4924488c62ecfd81ba15",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_lorenz96_forecast",
+      "dataset": "campaign_lorenz96_forecast_data",
+      "checkpoint_sha256": "501dab6b3e6099b4033276966f9feb60f349b519a75f2a19d56be72b72b818ad",
+      "original_dataset_sha256": "3776483fd1f26311ec784d4a1a8dfaefbb5aeb010062068d49a991e59729e3e6",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "5c3631e720fd3c646a8c49f08cb0b97f2649457e",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        512,
+        40
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "causal_windows": [
+        2652,
+        884,
+        884
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete native original trajectories, checkpoint, evidence and exact causal derived windows; no geometry"
     }
   ]
 }

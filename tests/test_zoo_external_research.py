@@ -98,3 +98,28 @@ def test_original_double_well_forecast_and_causal_calibration():
         interval = model.interval(x[:2])
         assert all(v.shape == (2, 2) and np.all(v[:, 0] <= v[:, 1]) for v in interval.values())
     assert not art.entry("models", name)["production_approved"]
+
+
+@pytest.mark.parametrize("name,shape,counts,metric_count", [
+    ("campaign_lorenz63_forecast", (20,601,3), (9972,3324,3324), 75),
+    ("campaign_lorenz96_forecast", (20,512,40), (2652,884,884), 14),
+])
+def test_original_lorenz_forecast_checkpoint_and_split(name, shape, counts, metric_count):
+    m = pp.zoo.load(name, offline=True)
+    ds = m.card.data_lineage["dataset"]
+    assert pp.zoo.validate(m, offline=True).decisao == "REJECT"
+    r = pp.zoo.evaluate(m, offline=True)
+    assert r["matches_card"] and r["max_rel_diff_vs_card"] < 1e-6 and len(r["metrics"]) == metric_count
+    assert hashlib.sha256(art.fetch("models", name, "weights.pt", offline=True).read_bytes()).hexdigest() == m.card.data_lineage["original_checkpoint_sha256"]
+    member = "trajectories.npz" if shape[2] == 3 else "data.npz"
+    raw = pp.datasets.evidence_member(ds, member, offline=True)
+    assert hashlib.sha256(raw).hexdigest() == m.card.data_lineage["original_data_sha256"]
+    with np.load(io.BytesIO(raw), allow_pickle=False) as native:
+        assert native["clean" if shape[2] == 3 else "state"].shape == shape
+    for role, groups, count in zip(("train","dev","locked"), (range(12),range(12,16),range(16,20)), counts, strict=True):
+        data = pp.datasets.load(ds, role, offline=True)
+        assert data.n_rows == count and set(data["trajectory_id"]) == set(groups)
+        x, _ = data.xy(m.input_names, m.output_names)
+        assert all(a.shape == (2,2) for a in m.interval(x[:2]).values())
+        if shape[2] == 40:
+            assert pp.zoo.evaluate(m, split=role, offline=True)["matches_card"]

@@ -417,3 +417,33 @@ def test_original_final_civil_lining(n,cells,vertices,faces,metrics,hashfile):
                 assert f["face_cell"].shape==(3852,) and f["face_cell"].max()<cells
                 tri=f["vertices"][f["faces"]]
                 assert np.all(np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)>0)
+
+def test_adjunct_abstract_unilateral():
+    n="campaign_abstract_unilateral_variation";m=pp.zoo.load(n,offline=True)
+    r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==7 and r["metrics"]["locked/minimum_slack"]<0
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    assert hashlib.sha256(pp.datasets.evidence_member(n+"_data","dataset.npz",offline=True)).hexdigest()=="01ef8ea2f7855bc2cda59cac641e6ac04fed1b68e175a1be87e105efe229875e"
+
+def test_adjunct_civil_planar_coupon():
+    n="campaign_civil_planar_coupon_contact";d=n+"_data";m=pp.zoo.load(n,offline=True)
+    r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==16
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    assert r["metrics"]["locked/pressure_over_nominal_model"]>r["metrics"]["locked/pressure_over_nominal_baseline"]
+    red=json.loads(pp.datasets.evidence_member(d,"native_redaction_manifest.json",offline=True))
+    assert len(red["modified_members"])==24
+    for path,meta in red["modified_members"].items():
+        raw=pp.datasets.evidence_member(d,path,offline=True)
+        assert hashlib.sha256(raw).hexdigest()==meta["distributed_sha256"]
+        assert meta["original_sha256"]==red["original_member_hashes"][path]
+        assert json.loads(raw)["solver"]["binary"]=="ccx"
+    for role,ids in (("train",range(12)),("dev",range(12,16)),("locked",range(16,20))):
+        s=pp.datasets.load(d,role,offline=True);assert s.n_rows==len(ids)*49 and s["coords_mm"].shape==(s.n_rows,3)
+
+def test_adjunct_endpoint_weighted_quadrature():
+    n="campaign_abstract_endpoint_weight_quadrature_data"
+    assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True)
+    assert d["estimates"].shape==(20,5,3) and np.max(d["errors"][:,1:,2])<1e-12
+    assert hashlib.sha256(pp.datasets.evidence_member(n,"dataset.npz",offline=True)).hexdigest()=="f215bc0ac138f251527a0bf66a32b19302d6f0d20b5e33f944f629f266b84612"

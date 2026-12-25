@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 152",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate actual adjunct studies 161–163",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -6887,6 +6887,82 @@
       "geometry": "All original four-zone fixed-belt/rim/floor surfaces (7776 vertices/3852 nondegenerate triangles), face-cell map and actual depth fields, no joined CAD. Incomplete outer-cell convergence, 1.609 K.",
       "native_fields_archived": 20,
       "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_161",
+      "kind": "model_dataset",
+      "group": "adjunct",
+      "number": 161,
+      "title": "Original independent study, no alias to original applied preset",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972",
+      "source_commit": "aac88accb4b5d3175f7659174ab7a5996c267beb",
+      "final_evidence_commit": "0e914040dd53f90967071ae42905a45d7eff65c9",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_abstract_unilateral_variation",
+      "dataset": "campaign_abstract_unilateral_variation_data",
+      "original_checkpoint_sha256": "24d51c55847074f553d657f558603673c6333c19a57fd68102ef3e980a869307",
+      "original_dataset_sha256": "01ef8ea2f7855bc2cda59cac641e6ac04fed1b68e175a1be87e105efe229875e",
+      "artifact_commit": "5fe295fe06fe42ae877a9578116d20599ce9f0a6",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "geometry": "Pure dimensionless unilateral inequality, real original 20 P1 configurations, 129 nodes per function, no physical CAD/device or alias.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_162",
+      "kind": "model_dataset",
+      "group": "adjunct",
+      "number": 162,
+      "title": "Original independent study, no alias to original applied preset",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3973",
+      "source_commit": "2e6de79facf696c1fd608b78fb3fb794a236b5e8",
+      "final_evidence_commit": "2e6de79facf696c1fd608b78fb3fb794a236b5e8",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_planar_coupon_contact",
+      "dataset": "campaign_civil_planar_coupon_contact_data",
+      "original_checkpoint_sha256": "9cb201a2c0453ead660017f4f7628dd1e0159566ba9d2c6abd4607b84e81fb48",
+      "original_dataset_sha256": "7f120aacba13aca0daf83f82fac5c6502ed93785c5d7d3dd05b30b9fa6054de0",
+      "artifact_commit": "4b08aabf87fa7ee589fd0f13c2dd5f02b70c6f6a",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "geometry": "Low-load civilian planar coupon, original CCX INP/FRD/DAT/STA and interface geometry and fields. All 24 native JSON solver paths redacted with separate original/distributed hashes. 100 native checks pass; original train-only mean field comparator.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_163",
+      "kind": "native_dataset",
+      "group": "adjunct",
+      "number": 163,
+      "title": "Original abstract endpoint-weighted polynomial quadrature",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3974",
+      "source_commit": "dad98a96e4a5185e396e963622db7dd45ea19aa4",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_abstract_endpoint_weight_quadrature_data",
+      "original_dataset_sha256": "f215bc0ac138f251527a0bf66a32b19302d6f0d20b5e33f944f629f266b84612",
+      "artifact_commit": "35ea39eb4fd8c50e3302e3c731ffcac961733ed5",
+      "original_report_verdict": "REVIEW",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "configurations": 20,
+      "orders": 5,
+      "methods": 3,
+      "evaluations": 300,
+      "api_metric_reproduced": true,
+      "geometry": null
     }
   ]
 }

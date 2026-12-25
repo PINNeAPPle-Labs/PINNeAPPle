@@ -33604,3 +33604,71 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_steel_ladle_lining_pointwise_data", "locked")
 print(d.n_rows)
 ```
+
+### campaign_abstract_unilateral_variation
+
+Independent adjunct research model, exact original checkpoint, 80 epochs, original REJECT. No applied equivalence or qualification.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_abstract_unilateral_variation")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only archived original.
+
+### campaign_abstract_unilateral_variation_data
+
+Pure dimensionless unilateral inequality, real original 20 P1 configurations, 129 nodes per function, no physical CAD/device or alias.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_abstract_unilateral_variation_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_civil_planar_coupon_contact
+
+Independent adjunct research model, exact original checkpoint, 80 epochs, original REJECT. No applied equivalence or qualification.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_planar_coupon_contact")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only archived original.
+
+### campaign_civil_planar_coupon_contact_data
+
+Low-load civilian planar coupon, original CCX INP/FRD/DAT/STA and interface geometry and fields. All 24 native JSON solver paths redacted with separate original/distributed hashes. 100 native checks pass; original train-only mean field comparator.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_planar_coupon_contact_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_abstract_endpoint_weight_quadrature_data
+
+Original 300 pure mathematical weighted quadrature evaluations, 20 configurations, five orders and three methods, independent beta moments. REVIEW, no learned model or physical validation.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_abstract_endpoint_weight_quadrature_data","reference")
+print(d["estimates"].shape)
+```

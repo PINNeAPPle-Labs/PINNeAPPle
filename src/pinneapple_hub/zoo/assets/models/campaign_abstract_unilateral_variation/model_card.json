@@ -1,0 +1,274 @@
+{
+ "name": "campaign_abstract_unilateral_variation",
+ "version": "0.1.0",
+ "task": "Original abstract unilateral quadratic variational inequality model",
+ "description": "Exact original abstract dimensionless checkpoint; inference only.",
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1"
+  },
+  {
+   "name": "function_index",
+   "unit": "1"
+  },
+  {
+   "name": "parameter_0",
+   "unit": "1"
+  },
+  {
+   "name": "parameter_1",
+   "unit": "1"
+  },
+  {
+   "name": "parameter_2",
+   "unit": "1"
+  },
+  {
+   "name": "parameter_3",
+   "unit": "1"
+  },
+  {
+   "name": "parameter_4",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "u",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "x": [
+   0.0,
+   1.0
+  ],
+  "function_index": [
+   0.0,
+   1.0
+  ],
+  "parameter_0": [
+   0.7475227708473329,
+   1.9568256032229925
+  ],
+  "parameter_1": [
+   0.7140116792895859,
+   1.8576998882770022
+  ],
+  "parameter_2": [
+   -0.49574538970429866,
+   0.6378293959482606
+  ],
+  "parameter_3": [
+   -0.35780043582876486,
+   0.6587478764987234
+  ],
+  "parameter_4": [
+   -0.2774674097308357,
+   0.2920250485503406
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: analytic baseline, mathematical inequality, fixed boundary and empirical coverage fail.",
+  "Pure dimensionless mathematical functions, no device or equivalence to an applied original preset."
+ ],
+ "architecture": "7–64–64–1 GELU MLP with training-only scalers",
+ "architecture_config": {
+  "layers": [
+   7,
+   64,
+   64,
+   1
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 16117
+ },
+ "cost": {
+  "trainable_parameters": 4737
+ },
+ "validation_metrics": {
+  "locked/model_rmse": 0.011073635163649254,
+  "locked/ridge_rmse": 0.027459360980367165,
+  "locked/independent_analytic_rmse": 1.3629126337129715e-08,
+  "locked/coverage": 0.687015503875969,
+  "locked/radius": 0.010463234288201359,
+  "locked/minimum_slack": -0.0019127555948445507,
+  "locked/fixed_boundary_max": 0.014056705854824488
+ },
+ "reference_source": "Original grouped P1 numerical and independent analytical functions",
+ "data_lineage": {
+  "dataset": "campaign_abstract_unilateral_variation_data",
+  "original_dataset_sha256": "01ef8ea2f7855bc2cda59cac641e6ac04fed1b68e175a1be87e105efe229875e",
+  "original_checkpoint_sha256": "24d51c55847074f553d657f558603673c6333c19a57fd68102ef3e980a869307",
+  "source_commit": "aac88accb4b5d3175f7659174ab7a5996c267beb",
+  "final_evidence_commit": "0e914040dd53f90967071ae42905a45d7eff65c9",
+  "original_report": {
+   "groups": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "epochs": 80,
+   "parameters": 4737,
+   "errors": {
+    "model": 0.011073635163649254,
+    "ridge": 0.027459360980367165,
+    "independent_analytic": 1.3629126337129715e-08
+   },
+   "coverage": 0.687015503875969,
+   "radius": 0.010463234288201359,
+   "checks": {
+    "stationarity": 1.0658141036401503e-14,
+    "complementarity": 4.567238886679325e-18,
+    "energy_error": 2.1024848528838902e-15,
+    "negative_slack": 0.0
+   },
+   "gates": [
+    {
+     "check_id": "native_KKT",
+     "passed": true,
+     "value": 1.0658141036401503e-14,
+     "tolerance": 1e-09,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "beat_train_only_ridge",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "beat_exact_math",
+     "passed": false,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "constraint",
+     "passed": false,
+     "value": -0.0019127555948445507,
+     "tolerance": -1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "fixed_boundary",
+     "passed": false,
+     "value": 0.014056705854824488,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "dev_empirical_coverage",
+     "passed": false,
+     "value": 0.687015503875969,
+     "tolerance": 0.85,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "physical_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Abstract math only",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "decision": "REJECT",
+   "hashes": {
+    "model.pt": "24d51c55847074f553d657f558603673c6333c19a57fd68102ef3e980a869307",
+    "dataset.npz": "01ef8ea2f7855bc2cda59cac641e6ac04fed1b68e175a1be87e105efe229875e"
+   },
+   "scope": "Pure dimensionless quadratic constrained variational inequality; no operational or original preset equivalence."
+  }
+ },
+ "provenance": {
+  "solver": "Original abstract unilateral P1 numerical reference",
+  "seed": 16117,
+  "library_version": "1.2.0",
+  "commit": "aac88accb4b5d3175f7659174ab7a5996c267beb",
+  "data_hash": "sha256:01ef8ea2f7855bc2cda59cac641e6ac04fed1b68e175a1be87e105efe229875e"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972",
+ "tags": [
+  "experimental",
+  "mathematical"
+ ],
+ "trust_report": {
+  "modelo": "campaign_abstract_unilateral_variation",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original constraint and boundary gates: falhou (crítica)",
+   "physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original constraint and boundary gates",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

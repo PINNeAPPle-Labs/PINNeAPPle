@@ -639,7 +639,9 @@ ADAPTERS = {c.adapter: c for c in (AirfoilMLP, AirfoilGNN, HeatsinkForced, Heats
 #: resolved on demand, so importing the tabular adapters never drags the LPM pipeline in.
 _LAZY_ADAPTERS = {
     "external_civil_coupled_lining_research": ("pinneapple_hub.zoo._pointwise_research", "CoupledLiningResearch"),
+    "external_civil_planar_coupon_research": ("pinneapple_hub.zoo._pointwise_research", "CivilPlanarCouponResearch"),
     "external_civil_pointwise_research": ("pinneapple_hub.zoo._pointwise_research", "PointwiseResearch"),
+    "external_unilateral_math_research": ("pinneapple_hub.zoo._unilateral_math_research", "UnilateralMathResearch"),
     "external_symbolic_heat_grouped": ("pinneapple_hub.zoo._symbolic_heat_research", "SymbolicHeatResearch"),
     "external_mackey_glass_forecast": ("pinneapple_hub.zoo._forecast_research", "MackeyGlassForecast"),
     "external_ou_forecast": ("pinneapple_hub.zoo._forecast_research", "OUForecast"),

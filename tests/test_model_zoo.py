@@ -67,6 +67,7 @@ EXTERNAL_MODELS += ["campaign_symbolic_heat_grouped"]
 EXTERNAL_MODELS += ["campaign_civil_converter_lining_pointwise"]
 EXTERNAL_MODELS += ["campaign_civil_ladle_lining_coupled", "campaign_civil_rh_lining_pointwise"]
 EXTERNAL_MODELS += ["campaign_civil_stepped_shaft_lining", "campaign_civil_steel_ladle_lining_pointwise"]
+EXTERNAL_MODELS += ["campaign_abstract_unilateral_variation", "campaign_civil_planar_coupon_contact"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
                 "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data", "campaign_native_five_engine_cad_geometry_data",
@@ -78,6 +79,7 @@ NATIVE_DEMOS += ["campaign_abstract_exponential_inference_data"]
 NATIVE_DEMOS += ["campaign_cooling_ratio_inference_data", "campaign_civil_fin_inverse_data"]
 NATIVE_DEMOS += ["campaign_civil_plate_inverse_data", "campaign_civil_rod_inverse_data"]
 NATIVE_DEMOS += ["campaign_abstract_ellipse_quadrature_data", "campaign_abstract_box_divergence_data"]
+NATIVE_DEMOS += ["campaign_abstract_endpoint_weight_quadrature_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

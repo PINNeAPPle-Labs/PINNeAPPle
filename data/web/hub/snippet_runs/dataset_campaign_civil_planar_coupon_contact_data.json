@@ -1,0 +1,12 @@
+{
+ "code_hash": "3d93a0c1c03edcc3",
+ "figures": [],
+ "id": "dataset:campaign_civil_planar_coupon_contact_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.02,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original low-load civil planar coupon contact surface surrogate reference data\n{'train': 588, 'dev': 196, 'locked': 196} Apache-2.0",
+ "timed_out": false
+}

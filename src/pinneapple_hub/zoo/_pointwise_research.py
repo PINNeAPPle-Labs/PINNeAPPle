@@ -141,3 +141,121 @@ class PointwiseResearch(ExternalResearch):
 
     def save(self, directory):
         raise NotImplementedError("exact checksummed original checkpoint available")
+
+
+class CoupledLiningResearch(ExternalResearch):
+    """Original 15-48-48-6 MLP with float64 external scaling and lateral ledger."""
+
+    adapter = "external_civil_coupled_lining_research"
+
+    @property
+    def reference_outputs(self):
+        return self.output_names
+
+    def _build(self, config):
+        from torch import nn
+
+        self.norm = {k: np.asarray(v, float) for k, v in config["normalizers"].items()}
+        n_in, n_out = len(self.input_names), len(self.output_names)
+        shapes = {
+            "xm": (n_in,),
+            "xs": (n_in,),
+            "ym": (n_out,),
+            "ys": (n_out,),
+            "ridge": (n_in, n_out),
+            "width": (n_out,),
+        }
+        if (
+            any(
+                self.norm[k].shape != s or not np.isfinite(self.norm[k]).all()
+                for k, s in shapes.items()
+            )
+            or np.any(self.norm["xs"] <= 0)
+            or np.any(self.norm["ys"] <= 0)
+            or np.any(self.norm["width"] < 0)
+        ):
+            raise ValueError("invalid original normalizers")
+        return nn.Sequential(
+            nn.Linear(n_in, 48), nn.GELU(), nn.Linear(48, 48), nn.GELU(), nn.Linear(48, n_out)
+        )
+
+    def _load_state(self, state):
+        import torch
+
+        if (
+            set(state) != {"state_dict", "seed", "epochs", "targets"}
+            or state["epochs"] != 80
+            or state["seed"] != self.config["seed"]
+            or list(state["targets"]) != self.output_names
+        ):
+            raise ValueError("unexpected original checkpoint metadata")
+        ts = state["state_dict"]
+        expected = self.module.state_dict()
+        if set(ts) != set(expected) or any(
+            v.shape != expected[k].shape
+            or v.dtype != expected[k].dtype
+            or not torch.isfinite(v).all()
+            for k, v in ts.items()
+        ):
+            raise ValueError("unexpected original checkpoint layout")
+        self.module.load_state_dict(ts, strict=True)
+
+    def _predict(self, X):
+        import torch
+
+        if not np.isfinite(X).all():
+            raise ValueError("finite pointwise inputs required")
+        q = (X - self.norm["xm"]) / self.norm["xs"]
+        with torch.no_grad():
+            p = (
+                self.module(torch.as_tensor(q, dtype=torch.float32)).numpy() * self.norm["ys"]
+                + self.norm["ym"]
+            )
+        return p, q @ self.norm["ridge"] * self.norm["ys"] + self.norm["ym"]
+
+    def _forward(self, X):
+        p, _ = self._predict(X)
+        return {k: p[:, i] for i, k in enumerate(self.output_names)}
+
+    def interval(self, inputs):
+        p = self.predict(inputs)
+        return {
+            k: np.column_stack([p[k] - w, p[k] + w])
+            for k, w in zip(self.output_names, self.norm["width"], strict=True)
+        }
+
+    def evaluate_splits(self, splits=("locked",), *, offline=None):
+        from . import datasets
+
+        result = {}
+        for role in splits:
+            d = datasets.load(self.card.data_lineage["dataset"], role, offline=offline)
+            x, y = d.xy(self.input_names, self.output_names)
+            p, b = self._predict(x)
+            values = {
+                "scaled_rmse": np.sqrt(np.mean(((p - y) / self.norm["ys"]) ** 2, axis=0)),
+                "ridge_scaled_rmse": np.sqrt(np.mean(((b - y) / self.norm["ys"]) ** 2, axis=0)),
+                "coverage": np.mean(np.abs(p - y) <= self.norm["width"], axis=0),
+            }
+            for k, v in values.items():
+                result.update(
+                    {f"{role}/{k}_{o}": float(w) for o, w in zip(self.output_names, v, strict=True)}
+                )
+            numerator = p[:, 2] - p[:, 3] + p[:, 4] - p[:, 5]
+            result[f"{role}/local_energy"] = float(
+                np.linalg.norm(numerator)
+                / max(
+                    np.linalg.norm(p[:, 3]) + np.linalg.norm(p[:, 4]) + np.linalg.norm(p[:, 5]), 1.0
+                )
+            )
+            for i in np.unique(d["configuration_id"]):
+                choose = d["configuration_id"] == i
+                area = d["area_m2"][choose]
+                result[f"{role}/global_energy_{int(i)}"] = float(
+                    abs(np.sum((p[choose, 2] - p[choose, 3] + p[choose, 4]) * area))
+                    / max(np.sum((abs(p[choose, 3]) + abs(p[choose, 4])) * area), 1.0)
+                )
+        return result
+
+    def save(self, directory):
+        raise NotImplementedError("exact original archived checkpoint available")

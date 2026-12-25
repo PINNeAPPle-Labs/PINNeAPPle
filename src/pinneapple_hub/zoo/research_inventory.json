@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 148",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 150",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -6750,6 +6750,74 @@
       "geometry": "All 20 actual triangular surfaces 12240 vertices and 6120 faces each; local numeric depth fields; no plant CAD",
       "native_fields_archived": 20,
       "failed_original_sample_archived": true,
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "preset_149",
+      "kind": "model_dataset",
+      "group": "preset",
+      "number": 149,
+      "title": "Original civil lining numerical surface/pointwise research archive",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3968",
+      "source_commit": "e9df5d5a1a66a6d011eeb38d25588f2727eea013",
+      "final_evidence_commit": "b19ddb508350da1e604ca1d26f7939827f32b59c",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_ladle_lining_coupled",
+      "dataset": "campaign_civil_ladle_lining_coupled_data",
+      "original_checkpoint_sha256": "8ee9ffad55e1813d665f9881d749ef18680cf7ea565a672d6787b8a500dae4ef",
+      "original_hash_manifest_sha256": "a06ab9f9ae698501ec261e04ce0b05277fdc5dd80dfcf28b5e8ab455d0fe2995",
+      "artifact_commit": "a1d9abeaddb74f6504e4f1208ac061d4c8bda901",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "trainable_parameters": 3414,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "native_shape": [
+        20,
+        672,
+        9
+      ],
+      "geometry": "All original actual triangular surfaces (2664 vertices, 1320 faces), graph adjacency, local depth fields; not plant CAD. Failed 17.247% lateral convergence.",
+      "native_fields_archived": 20,
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "preset_150",
+      "kind": "model_dataset",
+      "group": "preset",
+      "number": 150,
+      "title": "Original civil lining numerical surface/pointwise research archive",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3969",
+      "source_commit": "f77ee9ea35a208aab6620d4622221e61cedb043c",
+      "final_evidence_commit": "f71fde75fd9a8020c9892e6aeec5e4961c5bcc46",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_rh_lining_pointwise",
+      "dataset": "campaign_civil_rh_lining_pointwise_data",
+      "original_checkpoint_sha256": "50482c089cc11da7dae8bee90f01bddc8e965d014b668a6aabe559ae504331f9",
+      "original_hash_manifest_sha256": "ea36b5494bdbac8659e7a595d0a148d3dd0c944247944c5c7d9f6c801c7b1d23",
+      "artifact_commit": "91b5247467873dd9eb8bfd06a5c0c3b816771cb6",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "trainable_parameters": 5637,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "native_shape": [
+        20,
+        1464,
+        12
+      ],
+      "geometry": "All original actual five-zone/off-axis triangular surfaces (5856 vertices, 2928 faces) and local thermal depth fields, no joined CAD. Outer-cell difference 1.609 K; incomplete convergence.",
+      "native_fields_archived": 20,
       "api_metric_reproduced": true
     }
   ]

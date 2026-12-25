@@ -368,3 +368,25 @@ def test_original_civil_converter_pointwise():
             assert f["temperature"].shape==(3060,12)
     failure=json.loads(pp.datasets.evidence_member(d,"failure_provenance.json",offline=True))
     assert hashlib.sha256(pp.datasets.evidence_member(d,"failed_train06.npz",offline=True)).hexdigest()==failure["original_member_hashes"]["failed_train06.npz"]
+
+@pytest.mark.parametrize("n,cells,depth,vertices,faces,metrics,hashfile",[
+ ("campaign_civil_ladle_lining_coupled",672,9,2664,1320,23,"native_hashes.json"),
+ ("campaign_civil_rh_lining_pointwise",1464,12,5856,2928,51,"hashes.json")])
+def test_original_additional_civil_lining(n,cells,depth,vertices,faces,metrics,hashfile):
+    d=n+"_data";m=pp.zoo.load(n,offline=True)
+    r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==metrics
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    for role,ids in (("train",range(12)),("dev",range(12,16)),("locked",range(16,20))):
+        s=pp.datasets.load(d,role,offline=True)
+        assert set(s["configuration_id"])==set(ids) and s.n_rows==len(ids)*cells
+    hashes=json.loads(pp.datasets.evidence_member(d,hashfile,offline=True))
+    assert len(hashes)==20
+    for name,digest in hashes.items():
+        raw=pp.datasets.evidence_member(d,name,offline=True)
+        assert hashlib.sha256(raw).hexdigest()==digest
+        with np.load(io.BytesIO(raw),allow_pickle=False) as f:
+            assert f["vertices"].shape==(vertices,3)
+            assert f["faces"].shape==(faces,3)
+            assert f["temperature"].shape==(cells,depth)
+            if "ladle" in n:assert f["edges"].shape==(1320,2)

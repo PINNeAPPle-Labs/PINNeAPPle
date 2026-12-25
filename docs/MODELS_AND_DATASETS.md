@@ -33492,3 +33492,59 @@ d = pp.datasets.load("campaign_civil_converter_lining_pointwise_data", "locked")
 print(d.n_rows)
 mesh = pp.datasets.evidence_member("campaign_civil_converter_lining_pointwise_data", "native_16.npz")
 ```
+
+### campaign_civil_ladle_lining_coupled
+
+Original 80-epoch 3414-parameter pointwise model, original REJECT decision, numerical metrics preserved. No physical approval.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_ladle_lining_coupled")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only exact original checkpoint, original study linked in model card.
+
+### campaign_civil_ladle_lining_coupled_data
+
+20 original configurations, 13440 true cell rows and 9 numerical depth cells. All original actual triangular surfaces (2664 vertices, 1320 faces), graph adjacency, local depth fields; not plant CAD. Failed 17.247% lateral convergence.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_ladle_lining_coupled_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_civil_rh_lining_pointwise
+
+Original 80-epoch 5637-parameter pointwise model, original REJECT decision, numerical metrics preserved. No physical approval.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_rh_lining_pointwise")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only exact original checkpoint, original study linked in model card.
+
+### campaign_civil_rh_lining_pointwise_data
+
+20 original configurations, 29280 true cell rows and 12 numerical depth cells. All original actual five-zone/off-axis triangular surfaces (5856 vertices, 2928 faces) and local thermal depth fields, no joined CAD. Outer-cell difference 1.609 K; incomplete convergence.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_rh_lining_pointwise_data", "locked")
+print(d.n_rows)
+```

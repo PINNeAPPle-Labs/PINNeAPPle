@@ -2775,3 +2775,11 @@ python -m examples.industrial_lpm.run --case countercurrent_axisymmetric_cht --p
 ### Civil profiled multilayer refractory lining thermal reference
 
 `--case civil_profiled_lining_thermal` adds an opt-in fixed actual 3D faceted profiled annular solid with material-aligned refractory/backing halves, nonuniform prescribed hot bulk history, cold film and insulated ends. Sparse Q1 trilinear conduction, row-summed sensible heat capacity and Robin trace, backward Euler. Native mesh, tags, full time history, material IDs and per-step energy inventory are saved. The final and discrete step-mean temperature rise enable an integrated learned global energy gate; the learned full history is not available. Independent straight-cylinder layered series-resistance steady control and separate planar slab limiting check. Original `furnace_lining` and distinct planar `furnace_wall` APIs unchanged; the planar helper is only a mathematical control in this campaign, not validation of that preset or a second trained campaign. No chemistry, radiative transport, fluid flow, recession, calibrated material or plant validation.
+
+### Native rigid-carrier corner-point waterflood
+
+`cornerpoint_waterflood_balance` is a separate native OPM Flow synthetic civil reservoir reference with five dipping/undulating strata, 24×16×5 fully active corner-point cells, four wells, explicit native controls, and 60-day waterflood. Unit formation volume factors and zero rock compressibility permit independent exact surface-volume oil/water carrier inventory using true native INIT pore volumes, binary restart saturation and native field/well cumulative summary totals. It does not change or validate the legacy compressible `oil_reservoir_corner_point` and distinct Cartesian `oil_reservoir` APIs. Independent geometric pore volume is also checked. Vertical stratigraphic count fixed; lateral mesh and adaptive report-cap sensitivity separate. No field/history/reserve qualification. Final learned fields check saturation, PVT pressure envelope and scheduled water-addition bound, not learned full mass balance (not run).
+
+```bash
+python -m examples.industrial_lpm.run --case cornerpoint_waterflood_balance --profile smoke --out runs/rigid_cornerpoint --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 9231 --batch-designs 2
+```

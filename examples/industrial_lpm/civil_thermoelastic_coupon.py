@@ -31,7 +31,7 @@ KEYS = (
 
 
 def config_for(g, o):
-    return ThermoCouponConfig(**g, **o)
+    return ThermoCouponConfig(n=32, **g, **o)
 
 
 def geometry(c, r):

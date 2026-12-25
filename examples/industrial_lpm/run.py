@@ -1958,7 +1958,7 @@ def verify_saved_run(out, *, prediction_reports=None):
                 with np.load(path,allow_pickle=False) as saved:
                     query=saved["query_m"]
                 diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
-                for key in mod.KEYS:
+                for key in (*mod.KEYS,"constitutive_relative","sigma_zz_relative"):
                     val=float(diag[key]);limit=1e-8
                     results.append(SurrogateGateResult("native_reference.civil_thermoelastic_coupon."+key,val<=limit,val,limit,"Native Q4 steady conduction, eigenstrain, force and energy balances.").to_dict())
         if case_name == "civil_plane_stress_tapered_coupon":

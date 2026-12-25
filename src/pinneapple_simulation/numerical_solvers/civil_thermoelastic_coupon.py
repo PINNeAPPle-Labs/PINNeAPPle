@@ -211,6 +211,18 @@ def audit(c, r):
         ):
             raise ValueError(f"Archived {k} mismatch")
     d = diagnostics(c, r["temperature_rise"], r["displacement"])
+    # Independent full 3D isotropic stress from reconstructed thickness strain.
+    el = r["strain"] - r["thermal_strain"]
+    ez = r["epsilon_zz"] - r["thermal_strain"][:, :, 0]
+    lam = c.E * c.nu / ((1 + c.nu) * (1 - 2 * c.nu))
+    mu = c.E / (2 * (1 + c.nu))
+    tr = el[:, :, 0] + el[:, :, 1] + ez
+    sig = np.stack(
+        (2 * mu * el[:, :, 0] + lam * tr, 2 * mu * el[:, :, 1] + lam * tr, mu * el[:, :, 2]), axis=2
+    )
+    scale = max(c.E * c.alpha * c.hot_rise, 1.0)
+    d["constitutive_relative"] = float(np.max(abs(sig - r["stress"])) / scale)
+    d["sigma_zz_relative"] = float(np.max(abs(2 * mu * ez + lam * tr)) / scale)
     if c.gauge_ratio == 1:
         p = r["points"]
         T = c.cold_rise + (c.hot_rise - c.cold_rise) * p[:, 1] / c.length

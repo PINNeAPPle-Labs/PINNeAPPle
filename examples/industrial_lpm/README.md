@@ -2327,3 +2327,41 @@ quadrature-consistent distal load. Native Gauss and volume-weighted element
 stress/index separately archived; all sampled Jacobians positive and force and
 energy replay checked. Nominal two-level independent comparison only, no
 asymptotic mesh convergence or revalidated P1 surrogate claim. Research only.
+
+### Transient 3D rectangular pressure-driven laboratory duct
+
+`transient_rectangular_duct` extends the stationary staggered Stokes solver
+with actual three-dimensional face-dual inertia, pressure traction and an
+implicit midpoint time integrator. The pressure drive starts from rest,
+steps to a lower positive pressure at T/4 and shuts off at T/2. All events
+align with the time grid. This is **not** the legacy developing
+`channel_flow_3d` product-parabolic inlet, steady Navier–Stokes or
+`outlet="legacy_pressure_gradient"` dp/dn=0 problem. The established
+mixed Taylor–Hood P2/P1 natural-traction reference and optional fixed-pressure
+OpenFOAM route retain their existing APIs. This separate developed
+pressure-driven creeping-flow reference does not validate them.
+
+A true sparse 3D mixed system uses one mass per staggered velocity face,
+half volumes on open normal faces, zero wall velocity, and pressure
+traction at both openings. Pressure is a midpoint Lagrange multiplier
+and archived as such; velocity is an endpoint state. Native verification
+replays momentum, local face divergence, boundary conditions and signed
+pressure work, positive discrete viscous dissipation and kinetic storage.
+No nonlinear inertia/turbulence is included. The independent double-sine
+Fourier solution of the fully-developed rectangular unsteady Stokes
+equation validates axial velocity and volumetric flow; a higher series
+truncation tests the analytical calculation. Space and fixed-grid
+temporal refinement are separate.
+
+Model queries are fixed 3D spatial cell centres with three explicitly
+declared axial snapshots (T/4, T/2, T) and active pressure at the last
+midpoint before T/4. The full native velocity and pressure midpoint
+histories remain available. Learned checks replay section-integrated flow,
+axial invariance, transverse reflection, shutdown energy, nonnegativity
+and independent active linear pressure. No full learned local transient
+PDE, learned face balance, industrial or experimental approval is implied.
+
+```bash
+python -m examples.industrial_lpm.run --case transient_rectangular_duct --profile smoke --out outputs/transient-duct --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.transient_rectangular_duct import run_convergence; run_convergence('outputs/transient-duct-study')"
+```

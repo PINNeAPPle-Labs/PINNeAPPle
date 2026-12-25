@@ -47,6 +47,7 @@ CASES = {
     "academic_riemann_conservation": ("academic_riemann_conservation","attention","Bounded dimensionless textbook mathematical conservation-law final profile."),
     "civil_solid_heat_opening": ("civil_solid_heat_opening","attention","Civil stationary 3D volumetric heating in solid with through service opening."),
     "civil_water_pipe_elastic_ring": ("civil_water_pipe_elastic_ring","attention","Separate ordinary low-service civilian water plumbing elastic plane-strain section."),
+    "civil_solid_necked_coupon": ("civil_solid_necked_coupon","attention","Separate ordinary civilian solid tensile material coupon with smooth external neck."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1628,6 +1629,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_water_pipe_elastic_ring."+key,val<=limit,val,limit,"Native civilian low-service Q4 stress/displacement reference, analytic elastic check and force/energy ledger.").to_dict())
+        if case_name == "civil_solid_necked_coupon":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_solid_necked_coupon")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("free_weak_relative",.05),("axial_force_relative",.05),("energy_relative",.05),("constraint_relative",.05),("max_strain",.005)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("civil_solid_necked_coupon."+key,val<=limit,val,limit,"Unmodified learned solid coupon meridian displacement; weak force, constraints, energy and small-strain check, no rating or proprietary validation.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_solid_necked_coupon",None,detail="Missing hash-verified solid tensile material coupon mesh/load/nodal field.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native civil coupon evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in ([(key,1e-8) for key in mod.KEYS]+[("max_strain",.005)]):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_solid_necked_coupon."+key,val<=limit,val,limit,"Native civilian axisymmetric Q4 force/energy and constitutive checks; smooth axial traction analytic control.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

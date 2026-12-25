@@ -22,6 +22,7 @@ CASES = {
     "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "academic_heston_pde": ("academic_heston_pde", "attention", "Synthetic academic correlated Heston log-coordinate PDE."),
     "civil_furnace_thermal_load": ("civil_furnace_thermal_load", "attention", "Stationary civil prescribed heat thermal load FV."),
     "classroom_static_wire": ("classroom_static_wire", "attention", "Classroom low-current DC static circular scalar reference."),
     "low_voltage_layered_dielectric": ("low_voltage_layered_dielectric", "attention", "Static classroom fitted dielectric weak scalar reference."),
@@ -1383,6 +1384,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
                     val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
                     results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
+        if case_name == "academic_heston_pde":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_heston_pde")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            d=mod.predicted_ledger(cfg,query,predicted,target)
+            for key,limit in (("lower_bound_violation",.002),("upper_bound_violation",.002),("time_order_violation",.002),("interior_l2",.1)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("academic_heston."+key,val<=limit,val,limit,"Unmodified synthetic mathematical call snapshots, bounds, time ordering and interior error; no whole-PDE residual or investment claim.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_heston",None,detail="Missing hash-verified full mathematical PDE history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native academic Heston evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("weak_step_max",1e-8),("boundary_max",1e-8),("lower_bound_violation",.002),("upper_bound_violation",.002),("interior_l2",.05),("quadrature_difference",1e-5)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_heston."+key,val<=limit,val,limit,"Native CN mixed PDE recurrence, declared boundary and independent characteristic quadrature.").to_dict())
         if case_name == "civil_furnace_thermal_load":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_furnace_thermal_load")

@@ -2553,3 +2553,7 @@ python -m examples.industrial_lpm.run --case civil_room_acoustic_pressure --prof
 ```
 
 Native archive preserves complex pressure, wall/face data and source; the model learns real and imaginary pressure only. Reconstructed flux and passive work gates use unmodified predictions and known coefficients. The observed model remains rejected, without locked tuning.
+
+### Synthetic academic Heston correlated PDE
+
+`academic_heston_pde` complements the legacy `heston_pde_2d` without changing its API or validating its Smax derivative condition. Normalized log-coordinate European call, Feller-satisfied synthetic parameters, variance zero degenerate drift, vmax reflected ghost and explicitly different truncated asymptotic Dirichlet x sides. CN/Rannacher, centered mixed term with one-sided drift when centered axial rates become negative; no unconditional positivity. Initial pure-central deterministic-limit preflight violated its bound and was retained before any campaign. Independent characteristic inversion at interior points, deterministic integrated-variance/Black–Scholes control, space/time/domain sensitivity. Raw all times and native axes, 41x21 deterministic mid/final snapshots; group identifiers refer to coefficient/truncation domain, not physical CAD. Interior and bounds separately gated; no learned full PDE claim. Synthetic mathematical exercise only — no market data, investing recommendations or transactions. Use group campaign flags with `--case academic_heston_pde`.

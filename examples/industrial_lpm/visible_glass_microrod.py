@@ -59,7 +59,7 @@ def native_check(c, d):
         > 1e-8
     ):
         raise ValueError(f"Optical native numerical consistency failed: {d}")
-    if c.boundary == "robin" and d["total_boundary_net_flux_normalized"] > 0.02:
+    if c.boundary != "exact_dirichlet" and d["total_boundary_net_flux_normalized"] > 0.02:
         raise ValueError(f"Lossless optical net-flux screen failed: {d}")
 
 

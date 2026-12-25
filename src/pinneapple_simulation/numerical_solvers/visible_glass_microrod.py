@@ -112,16 +112,33 @@ def mesh(c):
     )
 
 
-def boundary_trace(c, qp, normal, step=1e-5):
-    """Independent analytic scattered-field derivative on polygon face."""
+def boundary_trace(c, qp, normal, modes=24):
+    """Differentiate the independent exterior optical series analytically."""
     beta = 2j * np.pi - 1 / (2 * c.outer_waves)
     shape = qp.shape[:-1]
     x = qp.reshape(-1, 2)
-    n = np.broadcast_to(normal[:, None, :], qp.shape).reshape(-1, 2)
-    deriv = (analytical(c, x + step * n) - analytical(c, x - step * n)) / (2 * step)
-    dn_inc = 2j * np.pi * n[:, 0] * incident(x)
-    u = analytical(c, x) - incident(x)
-    return (deriv - dn_inc - beta * u).reshape(shape)
+    nvec = np.broadcast_to(normal[:, None, :], qp.shape).reshape(-1, 2)
+    rr = np.linalg.norm(x, axis=1)
+    theta = np.arctan2(x[:, 1], x[:, 0])
+    nr = np.sum(nvec * x / rr[:, None], axis=1)
+    nt = np.sum(nvec * np.column_stack((-x[:, 1], x[:, 0])) / rr[:, None], axis=1)
+    k = 2 * np.pi
+    index = c.refractive_index
+    a = c.radius_m / c.wavelength_m
+    ans = np.zeros(len(x), complex)
+    if index == 1:
+        return ans.reshape(shape)
+    for m in range(-modes, modes + 1):
+        v = k * a
+        aa, _ = np.linalg.solve(
+            np.array([[hankel1(m, v), -jv(m, index * v)],
+                      [h1vp(m, v), -index * jvp(m, index * v)]], complex),
+            -1j**m * np.array([jv(m, v), jvp(m, v)], complex),
+        )
+        h = hankel1(m, k * rr)
+        phase = np.exp(1j * m * theta)
+        ans += aa * phase * (nr * k * h1vp(m, k * rr) + nt * 1j * m * h / rr - beta * h)
+    return ans.reshape(shape)
 
 
 def assemble(c, g):
@@ -283,7 +300,7 @@ def audit(c, r):
         dn_u = (2j * np.pi - 1 / (2 * c.outer_waves)) * uq
         if c.boundary == "analytic_robin":
             trace = boundary_trace(c, qp, normal)
-            finer = boundary_trace(c, qp, normal, step=5e-6)
+            finer = boundary_trace(c, qp, normal, modes=32)
             trace_error = float(np.linalg.norm(trace - finer) / max(np.linalg.norm(finer), 1.0))
             dn_u += trace
         absorption_identity = abs(

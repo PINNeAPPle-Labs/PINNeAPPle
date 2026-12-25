@@ -217,9 +217,12 @@ def _surface_load(nodes, face, values):
     return f
 
 
-def design(g, o, *, longitudinal=24):
+def design(g, o, *, longitudinal=24, axial_refinement=1):
     """Native CalculiX deck; two restrained saddle rows, water and deck cargo loads."""
     m, regions, wet, deck, support = cargo_ship_geometry(g, longitudinal=longitudinal)
+    if axial_refinement != 1:
+        from .full_ship_refinement import refine_hull
+        m, regions, wet, deck, support = refine_hull(m, regions, wet, deck, support, axial_refinement)
     draft = float(o["draft_m"])
     cargo = float(o["deck_cargo_pressure_pa"])
     E = float(o["young_modulus_pa"])
@@ -277,10 +280,10 @@ def design(g, o, *, longitudinal=24):
     )
 
 
-def simulate_native(g, o, folder):
+def simulate_native(g, o, folder, *, axial_refinement=1):
     from pinneapple_simulation.external_solvers.calculix.native import NativeCase, run_native_case
 
-    deck, m, regions, wet, deck_mask, support, load, water, cargo, weight, scope = design(g, o)
+    deck, m, regions, wet, deck_mask, support, load, water, cargo, weight, scope = design(g, o, axial_refinement=axial_refinement)
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=False)
     r = run_native_case(

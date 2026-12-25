@@ -1,0 +1,273 @@
+{
+  "name": "campaign_steel_continuous_casting",
+  "version": "0.1.0",
+  "task": "3-D steel billet transient phase-change thermal transport",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "liquid_fraction",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "width_m": [
+        0.13,
+        0.2
+      ],
+      "thickness_m": [
+        0.1,
+        0.17
+      ],
+      "length_m": [
+        2.0,
+        3.0
+      ]
+    },
+    "operating": {
+      "speed_m_s": [
+        0.012,
+        0.025
+      ],
+      "duration_s": [
+        85.0,
+        140.0
+      ],
+      "inlet_temperature_k": [
+        1785.0,
+        1840.0
+      ],
+      "mould_end_fraction": [
+        0.2,
+        0.3
+      ],
+      "secondary_end_fraction": [
+        0.65,
+        0.8
+      ],
+      "mould_film_w_m2_k": [
+        650.0,
+        1050.0
+      ],
+      "spray_film_w_m2_k": [
+        180.0,
+        350.0
+      ],
+      "downstream_film_w_m2_k": [
+        20.0,
+        55.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 2,
+    "n_params": 11,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 20,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 3,
+    "loss_first": 0.7780215740203857,
+    "loss_last": 0.23140256106853485,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 1.538,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 23324,
+    "wall_time_s": 1.538
+  },
+  "data_lineage": {
+    "dataset": "campaign_steel_continuous_casting_data",
+    "source_commit": "27c608ab1ecee098425f894374cbbdf07115c6ac",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3797",
+    "runtime_commit": "c8851296",
+    "checkpoint_sha256": "6f38d153c5ce18025cd831105b56096cd63552af87aa61022546faccafc18d90",
+    "dataset_manifest_sha256": "d91633f5d4930dc90997888fa4f276c4426d2140f0032cc2da9e15adda728dd3",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "steel_continuous_casting",
+        "--profile",
+        "smoke",
+        "--out",
+        "../smoke",
+        "--geometries",
+        "6",
+        "--conditions",
+        "1",
+        "--epochs",
+        "20",
+        "--width",
+        "24",
+        "--code",
+        "12",
+        "--ensemble-heads",
+        "4"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000005"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.4163111302948778,
+    "locked/relative_l2": 0.413093808685136
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3797",
+  "trust_report": {
+    "modelo": "campaign_steel_continuous_casting",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:d91633f5d4930dc90997888fa4f276c4426d2140f0032cc2da9e15adda728dd3",
+    "commit": "27c608ab1ecee098425f894374cbbdf07115c6ac",
+    "runtime_commit": "c8851296"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T16:16:15+00:00"
+  }
+}

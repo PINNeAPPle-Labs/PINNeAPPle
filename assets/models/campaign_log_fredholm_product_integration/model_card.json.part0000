@@ -1,0 +1,247 @@
+{
+  "name": "campaign_log_fredholm_product_integration",
+  "version": "0.1.0",
+  "task": "Academic weakly singular logarithmic Fredholm product integration",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "scalar",
+      "unit": "dimensionless"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length": [
+        0.8,
+        1.18
+      ],
+      "a": [
+        0.8,
+        1.3
+      ],
+      "b": [
+        0.18,
+        0.75
+      ]
+    },
+    "operating": {
+      "lam": [
+        0.1,
+        0.7
+      ],
+      "curvature": [
+        0.03,
+        0.28
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 1,
+    "n_params": 5,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 48,
+    "code": 24,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.47225046157836914,
+    "loss_last": 0.003988283686339855,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 1.91,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 64684,
+    "wall_time_s": 1.91
+  },
+  "data_lineage": {
+    "dataset": "campaign_log_fredholm_product_integration_data",
+    "source_commit": "31466073d080b73620a66427c3ba46b05fa310d1",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3899",
+    "runtime_commit": "3146607",
+    "checkpoint_sha256": "2c793f20a631090b6ab6d6c048b9a30f9adf91bce6ba9c930581f027de72fd3f",
+    "dataset_manifest_sha256": "9d075fbdb2f58878afe7d07bf7293da0257d9960205d2ef028905eaf3da6f7b8",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--fit-existing",
+        "../campaign"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000018",
+          "custom-0000019"
+        ],
+        "validation": [
+          "custom-0000008",
+          "custom-0000009"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000012",
+          "custom-0000013"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "validation": [
+          4
+        ],
+        "locked": [
+          2,
+          6
+        ]
+      },
+      "design_count": {
+        "train": 14,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 7,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "campaign/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.08636623446121341,
+    "locked/relative_l2": 0.12205480137105
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3899",
+  "trust_report": {
+    "modelo": "campaign_log_fredholm_product_integration",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:9d075fbdb2f58878afe7d07bf7293da0257d9960205d2ef028905eaf3da6f7b8",
+    "commit": "31466073d080b73620a66427c3ba46b05fa310d1",
+    "runtime_commit": "3146607"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-25T03:14:53+00:00"
+  }
+}

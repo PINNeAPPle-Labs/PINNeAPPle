@@ -1,0 +1,277 @@
+{
+  "name": "campaign_transient_gas_liquid_flowline",
+  "version": "0.1.0",
+  "task": "Transient isothermal gas-liquid flowline",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "gas_volume_fraction",
+      "unit": "fraction"
+    },
+    {
+      "name": "axial_velocity_m_s",
+      "unit": "m/s"
+    },
+    {
+      "name": "sampled_peak_pressure_pa",
+      "unit": "Pa"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        280.0,
+        360.0
+      ],
+      "diameter_m": [
+        0.15,
+        0.22
+      ],
+      "incline_sine": [
+        0.01,
+        0.025
+      ]
+    },
+    "operating": {
+      "initial_gas_fraction": [
+        0.24,
+        0.42
+      ],
+      "inlet_head_pa": [
+        25000.0,
+        45000.0
+      ],
+      "inlet_pulse_pa": [
+        15000.0,
+        35000.0
+      ],
+      "gas_fraction_pulse": [
+        0.05,
+        0.14
+      ],
+      "outlet_pulse_pa": [
+        18000.0,
+        35000.0
+      ],
+      "darcy_friction": [
+        0.018,
+        0.035
+      ],
+      "duration_s": [
+        42.0,
+        58.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 20,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 3,
+    "loss_first": 0.613465428352356,
+    "loss_last": 0.1305752694606781,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 0.827,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 23500,
+    "wall_time_s": 0.827
+  },
+  "data_lineage": {
+    "dataset": "campaign_transient_gas_liquid_flowline_data",
+    "source_commit": "a8da8f03b613bc74afdf464c99be1e7a33faad4d",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3808",
+    "runtime_commit": "a53fcea",
+    "checkpoint_sha256": "86bae7045705923f73955ade29306361a3b88d21f13c26e252ef8878c5fd26d2",
+    "dataset_manifest_sha256": "59b8fb207b4d129d8a1918819cf5b27c9e0e8572d07088253e1d9d7c892ed431",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "transient_gas_liquid_flowline",
+        "--profile",
+        "smoke",
+        "--out",
+        "../smoke",
+        "--geometries",
+        "6",
+        "--conditions",
+        "1",
+        "--epochs",
+        "20",
+        "--width",
+        "24",
+        "--code",
+        "12",
+        "--ensemble-heads",
+        "4"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000005"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.3398448611987579,
+    "locked/relative_l2": 0.34465563210233413
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3808",
+  "trust_report": {
+    "modelo": "campaign_transient_gas_liquid_flowline",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:59b8fb207b4d129d8a1918819cf5b27c9e0e8572d07088253e1d9d7c892ed431",
+    "commit": "a8da8f03b613bc74afdf464c99be1e7a33faad4d",
+    "runtime_commit": "a53fcea"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T17:24:58+00:00"
+  }
+}

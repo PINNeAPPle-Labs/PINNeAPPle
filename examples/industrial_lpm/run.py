@@ -50,6 +50,7 @@ CASES = {
     "civil_water_pipe_elastic_ring": ("civil_water_pipe_elastic_ring","attention","Separate ordinary low-service civilian water plumbing elastic plane-strain section."),
     "civil_solid_necked_coupon": ("civil_solid_necked_coupon","attention","Separate ordinary civilian solid tensile material coupon with smooth external neck."),
     "civil_stepped_transient_solid": ("civil_stepped_transient_solid","attention","Civil true 3D stepped solid transient localized volumetric heat pulse and cooldown."),
+    "academic_wave_calibration_box": ("academic_wave_calibration_box","attention","Pure low-amplitude dimensionless 3D scalar wave mathematical calibration box."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1673,6 +1674,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_stepped_transient_solid."+key,val<=limit,val,limit,"Native 3D transient active-cell FV; full step and integrated energy, ordered peak and nonnegativity.").to_dict())
+        if case_name == "academic_wave_calibration_box":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_wave_calibration_box")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("energy_relative",.05),("boundary_relative",.01)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_wave_calibration_box."+key,val<=limit,val,limit,"Unmodified learned final scalar and staggered velocity; discrete half-step energy and boundary traces reconstructed, no learned full trajectory or physical acoustic quantities.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_wave_calibration_box",None,detail="Missing hash-verified mathematical scalar wave node history and energy.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native mathematical wave evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_wave_calibration_box."+key,val<=limit,val,limit,"Native mathematical scalar 3D leapfrog, independent continuum/semidiscrete modes, exact Dirichlet and discrete energy.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

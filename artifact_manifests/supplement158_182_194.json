@@ -1,0 +1,385 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_abstract_tgv_arena_contract_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3999",
+   "source_commit": "3fc04e70378c530f8a7bbabfe5212f3af0d6f5df",
+   "title": "Original dimensionless Arena Taylor-Green protocol audit",
+   "description": "Four actual periodic-grid reference solves and four temporal-order diagnostics, original collocation/boundary/initial/evaluation tuples. Distinct from prior translated parameterized study; no learned model or CFD device.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3999",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3999",
+   "verification": "Original REJECT 46/3/2NR; exact native field, analytical and original sample metrics replayed. Zero exact tuple overlap is not independent realization holdout.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-tgv-arena-contract-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 4,
+     "description": "Four actual mathematical numerical mesh levels; original heterogeneous fields and original coordinate tuples in evidence"
+    }
+   },
+   "split_rule": "Original groups, no neural training; see respective original protocol and evidence",
+   "columns": {
+    "n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "velocity_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "pressure_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "kinetic_decay_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "6d0be74a1d60c968785be1ab2d8f54661009bd94ee2d5d7d9e04cc5af75cfb50",
+     "size": 2317878,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_tgv_arena_contract_data/evidence.zip.part0000",
+       "sha256": "587926906194c2e4608d546f72c65fd6936a292171e04c57b13de20df235a2ad",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_tgv_arena_contract_data/evidence.zip.part0001",
+       "sha256": "5c9e07a6a6fc487f287627a7f4311a0e43e6bb5e22c1003c48cb77835e968369",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_tgv_arena_contract_data/evidence.zip.part0002",
+       "sha256": "c8c95cef1d0e65fd40462a0f95eb35badfd72e31cab9bbf21733c826532a58e6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_tgv_arena_contract_data/evidence.zip.part0003",
+       "sha256": "8c3078e141cd2d74c4a0a10b6515b994ede4dc59dee18249cf863df22343bd35",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_tgv_arena_contract_data/evidence.zip.part0004",
+       "sha256": "ac108999ef6ef697a97ee2129a8338ed577d6a8e3670274f8ef8e5872d664040",
+       "size": 117878
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "5910e817c6054eb3eff17f5678103d790ebd107bebf2b128b48bd0618bf70333",
+     "size": 2023,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_tgv_arena_contract_data/evidence.json.part0000",
+       "sha256": "5910e817c6054eb3eff17f5678103d790ebd107bebf2b128b48bd0618bf70333",
+       "size": 2023
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "c804294779991d71f7a8b87abec4dc6eadd5721ee9b6aa1a0c327bf5e880876a",
+     "size": 994,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_tgv_arena_contract_data/data.npz.part0000",
+       "sha256": "c804294779991d71f7a8b87abec4dc6eadd5721ee9b6aa1a0c327bf5e880876a",
+       "size": 994
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_abstract_duffing_contract_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4000",
+   "source_commit": "d92fa262f69d6ba63c328770f4c252baf0872184",
+   "title": "Original dimensionless Duffing numerical dataset contract",
+   "description": "Sixteen dimensionless initial conditions/coefficient groups, actual RK4 and DOP853 numerical arrays over three time resolutions (48 each), independent harmonic exact check and original default data.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4000",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4000",
+   "verification": "Original REVIEW 50/0/2NR; exact original native/reference trajectory errors, energy and harmonic comparison replayed. No model or physical validation.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-duffing-contract-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 16,
+     "description": "Original 16 independently parameterized mathematical cases, full trajectories in evidence"
+    }
+   },
+   "split_rule": "Original groups, no neural training; see respective original protocol and evidence",
+   "columns": {
+    "alpha": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "beta": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "x0": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "v0": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "errors": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "energy_drifts": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "fine_order": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "10d6b8548377e7af3b66e0d1b9228b304554e7d1eb45b9f16d68e277b13dd21a",
+     "size": 4097632,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0000",
+       "sha256": "34e16dbe103454e123facd835d29875b8fff7c758ef604c9020af870e0a1bdec",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0001",
+       "sha256": "5ab056d6f571d73068bf108c4a6aa5fbadad7ebe3e7d6afd142f5444e6c8d797",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0002",
+       "sha256": "5f16f35eeb5c2b9b0ebd760c3637ef8a4b373e4e31cddab08e29f415c1017745",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0003",
+       "sha256": "22d56e274db7226e25aabd2ceefab4f68671a39998cc006df4b07b4b0cb4bee2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0004",
+       "sha256": "291e261d39fd6fab661f2b1ca85a1a58ed97266191f66427112386dd4b7c6f6e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0005",
+       "sha256": "0b30d996226d82db247706d98dcdc55bca98f4de835567ef39046546c26203be",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0006",
+       "sha256": "15615e5f651a359b82901192a22f73e64056d660a2a922621cf0b7a23c9d66fb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.zip.part0007",
+       "sha256": "cf4c1133a65dc8eebd9b6e6fb964ed1f493c4c33c346f6f36f74eabdd6752a26",
+       "size": 247632
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "02419b3ae9d82a90d4f3007053cb6b01db6c7c607ba3121cd9b7c19f6844b79c",
+     "size": 5056,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/evidence.json.part0000",
+       "sha256": "02419b3ae9d82a90d4f3007053cb6b01db6c7c607ba3121cd9b7c19f6844b79c",
+       "size": 5056
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "c98021729485a97dc7f4c77601559c7f50551a758fc7181ef28db67e20a72578",
+     "size": 2509,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_duffing_contract_data/data.npz.part0000",
+       "sha256": "c98021729485a97dc7f4c77601559c7f50551a758fc7181ef28db67e20a72578",
+       "size": 2509
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_uci_wine_quality_grouped_audit_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4001",
+   "source_commit": "29369889c3d02579c76e4492607fd63a3d3441a7",
+   "title": "UCI wine quality grouped statistical regression audit",
+   "description": "Actual original CC BY 4.0 observational red/white samples (1599/4898), labels unchanged. Disjoint duplicate-feature groups, fixed train-only ridge and mean coefficients, historical row leakage explicitly retained. Statistical audit only, no physical simulation or neural model.",
+   "license": "cc-by-4.0",
+   "source": "https://archive.ics.uci.edu/dataset/186/wine%2Bquality",
+   "citation": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. DOI https://doi.org/10.24432/C56S3T. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Original CSVs unchanged; transformed numerical matrix, feature grouping, split and baseline metrics are this audit's derivatives.",
+   "verification": "Original REJECT from legacy row-split duplicate leakage; current declared group split has zero overlap. Exact original data, group split, coefficients, predictions and metrics replayed. No canonical official split or physical validation.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "statistical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-uci-wine-quality-grouped-audit-data",
+   "repo_type": "dataset",
+   "splits": {
+    "red_train": {
+     "n": 1118,
+     "description": "Original deterministic feature-group-disjoint statistical audit split"
+    },
+    "red_dev": {
+     "n": 241,
+     "description": "Original deterministic feature-group-disjoint statistical audit split"
+    },
+    "red_locked": {
+     "n": 240,
+     "description": "Original deterministic feature-group-disjoint statistical audit split"
+    },
+    "white_train": {
+     "n": 3401,
+     "description": "Original deterministic feature-group-disjoint statistical audit split"
+    },
+    "white_dev": {
+     "n": 729,
+     "description": "Original deterministic feature-group-disjoint statistical audit split"
+    },
+    "white_locked": {
+     "n": 768,
+     "description": "Original deterministic feature-group-disjoint statistical audit split"
+    }
+   },
+   "split_rule": "Original groups, no neural training; see respective original protocol and evidence",
+   "columns": {
+    "X": {
+     "unit": "original UCI feature units",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "group_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "original_row": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "ridge_prediction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "mean_prediction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "baseline.npz": {
+     "sha256": "5c1ceab024e48960d1c1f96d0b646605fcf032ddd288449649038b12a3bd67d2",
+     "size": 2273,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_uci_wine_quality_grouped_audit_data/baseline.npz.part0000",
+       "sha256": "5c1ceab024e48960d1c1f96d0b646605fcf032ddd288449649038b12a3bd67d2",
+       "size": 2273
+      }
+     ]
+    },
+    "evidence.zip": {
+     "sha256": "299cf19273012d96a71f01cd218f7f83a5bbe491668bfbf3310b6df4621c92dc",
+     "size": 416423,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_uci_wine_quality_grouped_audit_data/evidence.zip.part0000",
+       "sha256": "299cf19273012d96a71f01cd218f7f83a5bbe491668bfbf3310b6df4621c92dc",
+       "size": 416423
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "2ad1851b6a0e68fe376047362ace507dfba10428427d41dc3c04c5256e5c007e",
+     "size": 2383,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_uci_wine_quality_grouped_audit_data/evidence.json.part0000",
+       "sha256": "2ad1851b6a0e68fe376047362ace507dfba10428427d41dc3c04c5256e5c007e",
+       "size": 2383
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "013895cdb3ebbb3976aaf4a79efa7ccdbe845c77a843cbe39f7daa030b73417d",
+     "size": 209240,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_uci_wine_quality_grouped_audit_data/data.npz.part0000",
+       "sha256": "013895cdb3ebbb3976aaf4a79efa7ccdbe845c77a843cbe39f7daa030b73417d",
+       "size": 209240
+      }
+     ]
+    }
+   },
+   "inference_artifact": "baseline.npz",
+   "license_url": "https://creativecommons.org/licenses/by/4.0/",
+   "redacted_log_derivatives": 0
+  }
+ }
+}

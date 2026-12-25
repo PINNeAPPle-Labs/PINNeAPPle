@@ -1,0 +1,56 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "campaign/report.json",
+   "sha256": "c8a89661442e99f257cc5ebec3ce0ccc6d48e52381d29ca7cb2ee3b6dddbdd80",
+   "size": 11959
+  },
+  {
+   "name": "campaign/original_protocol.npz",
+   "sha256": "c0af43355b3b633f16af24ebd0ca525c8166db6460daeeadfa843ceb3b67e29f",
+   "size": 191716
+  },
+  {
+   "name": "campaign/native_n64.npz",
+   "sha256": "d3d3cfa81655abbd78156aa6a32b6dd684173d71b4d4d8b6f72fff60984cd85c",
+   "size": 1674718
+  },
+  {
+   "name": "campaign/native_n16.npz",
+   "sha256": "c5736a2e8d111260fdb02bdc837aea235ca72998c4b288446cb2b7e56268bf8c",
+   "size": 117393
+  },
+  {
+   "name": "campaign/native_fields.png",
+   "sha256": "c795c078500ae1990a6e12795dabba5aba0d5e09437172140f03ef67f117aa96",
+   "size": 66111
+  },
+  {
+   "name": "campaign/native_n32.npz",
+   "sha256": "840cd3e21f3a925ae367607164789c97871ebf8872103ee7f260253054c543e4",
+   "size": 415899
+  },
+  {
+   "name": "campaign/native_n8.npz",
+   "sha256": "aca1d46c5abd0899766c1f81c588d3cccb0e32ad7971a67e4dc28c2bfd4553fa",
+   "size": 35428
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3999",
+ "source_commit": "3fc04e70378c530f8a7bbabfe5212f3af0d6f5df",
+ "source_archive_sha256": "96264e74e88cf8198e2ff667d950dd16b4407383633881128ea49257f98e6edb",
+ "original_member_hashes": {
+  "campaign/native_n16.npz": "c5736a2e8d111260fdb02bdc837aea235ca72998c4b288446cb2b7e56268bf8c",
+  "campaign/native_n32.npz": "840cd3e21f3a925ae367607164789c97871ebf8872103ee7f260253054c543e4",
+  "campaign/native_n64.npz": "d3d3cfa81655abbd78156aa6a32b6dd684173d71b4d4d8b6f72fff60984cd85c",
+  "campaign/native_n8.npz": "aca1d46c5abd0899766c1f81c588d3cccb0e32ad7971a67e4dc28c2bfd4553fa",
+  "campaign/original_protocol.npz": "c0af43355b3b633f16af24ebd0ca525c8166db6460daeeadfa843ceb3b67e29f"
+ },
+ "original_report_verdict": "REJECT",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

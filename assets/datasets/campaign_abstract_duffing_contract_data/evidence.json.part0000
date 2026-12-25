@@ -1,0 +1,134 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "campaign/case_03.npz",
+   "sha256": "94f4223a606604ee4b92e362505479663181f514ce3c89fd4373c76e31e18bd6",
+   "size": 249139
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "a2105cdc7db1aea44c1ded24cf6d7f9d20533f46670748372e1fb0911ac9b297",
+   "size": 16416
+  },
+  {
+   "name": "campaign/case_15.npz",
+   "sha256": "a8cf2c7747454c5db9ae685bc1903f5fc5fc4dfd783364e81815e43d16e90a8f",
+   "size": 253342
+  },
+  {
+   "name": "campaign/case_06.npz",
+   "sha256": "9b7a5501d87f3c97d38ba228887420fe453637a2e6db38293c7138997bc9f5a1",
+   "size": 249671
+  },
+  {
+   "name": "campaign/case_07.npz",
+   "sha256": "1de126736bb210b43fdb7e2005b7c81ccc9852fc5e999927b05736c46fe6658d",
+   "size": 250520
+  },
+  {
+   "name": "campaign/fields.png",
+   "sha256": "cbeceece9f44aef147541540f6997b8058ca2efde908ddfa97819713d7c3882f",
+   "size": 104042
+  },
+  {
+   "name": "campaign/case_12.npz",
+   "sha256": "49d57337dde6a5bfa72ae756aad665d92b5679c401eef238a7f19d71f4dcb013",
+   "size": 249850
+  },
+  {
+   "name": "campaign/case_05.npz",
+   "sha256": "c9547942197ed6fa9343945254f439ebe0ae990573af5c8182f503d9013a8266",
+   "size": 249156
+  },
+  {
+   "name": "campaign/case_01.npz",
+   "sha256": "c1092d8d88bc37a90f310e69c9dc351657a43ea81b16b238a50d3350a72c2df0",
+   "size": 248069
+  },
+  {
+   "name": "campaign/harmonic.npz",
+   "sha256": "8b87ff04451dfd99409b83acef271397a30191afdc4ddc5df1ea054555a6107e",
+   "size": 66059
+  },
+  {
+   "name": "campaign/case_11.npz",
+   "sha256": "d55f114924606c46b5e14ecef3073659c8c15b9ebb3dc850012630390bbc5af9",
+   "size": 252020
+  },
+  {
+   "name": "campaign/default.npz",
+   "sha256": "0d297e9ee0fa7f5e25d8324d8a65d73fd24c9ab66a77c21317013bff529c8206",
+   "size": 66179
+  },
+  {
+   "name": "campaign/case_00.npz",
+   "sha256": "beeaeda3a498fd555becd8fac3386842d3ff4188eb257ce44e13d301af6c8794",
+   "size": 247935
+  },
+  {
+   "name": "campaign/case_04.npz",
+   "sha256": "647e6978fbe0d9c0a3feee8af0f73fac52063ff93c2eb1be1ed05f6ab1e77017",
+   "size": 248174
+  },
+  {
+   "name": "campaign/case_08.npz",
+   "sha256": "5f9e2df0dac8a2fcc9d02cca9f179c507aa0cb63b43f593a2ddcf30afac0a2d0",
+   "size": 248599
+  },
+  {
+   "name": "campaign/case_09.npz",
+   "sha256": "2c298bcf0034b0b1575757b9ffe16fc545ea5276fb6be1f8030b3cca2ff7d444",
+   "size": 249949
+  },
+  {
+   "name": "campaign/case_13.npz",
+   "sha256": "970869610f0af146c2cdd2f49e9ec6557a71b3da7e8fb30fc8ab495cbad718db",
+   "size": 250350
+  },
+  {
+   "name": "campaign/case_02.npz",
+   "sha256": "57efcbd3a026ec4474f346161c3dab1173a2698ebfba179ae20342f05e948180",
+   "size": 248717
+  },
+  {
+   "name": "campaign/case_14.npz",
+   "sha256": "a9dee7bfffc45bd1af75251661efead8d5afe5eea043fedac3c1dd17ed4f8b15",
+   "size": 252787
+  },
+  {
+   "name": "campaign/case_10.npz",
+   "sha256": "f5f1b0c477791064aaa4e91569055a87bc01bfb85cd469c4edbaa667ee036b47",
+   "size": 250676
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4000",
+ "source_commit": "d92fa262f69d6ba63c328770f4c252baf0872184",
+ "source_archive_sha256": "2c0216347a4d4108cefd040849631721340293e8ecff137ee1209af2151dc8d5",
+ "original_member_hashes": {
+  "campaign/case_00.npz": "beeaeda3a498fd555becd8fac3386842d3ff4188eb257ce44e13d301af6c8794",
+  "campaign/case_01.npz": "c1092d8d88bc37a90f310e69c9dc351657a43ea81b16b238a50d3350a72c2df0",
+  "campaign/case_02.npz": "57efcbd3a026ec4474f346161c3dab1173a2698ebfba179ae20342f05e948180",
+  "campaign/case_03.npz": "94f4223a606604ee4b92e362505479663181f514ce3c89fd4373c76e31e18bd6",
+  "campaign/case_04.npz": "647e6978fbe0d9c0a3feee8af0f73fac52063ff93c2eb1be1ed05f6ab1e77017",
+  "campaign/case_05.npz": "c9547942197ed6fa9343945254f439ebe0ae990573af5c8182f503d9013a8266",
+  "campaign/case_06.npz": "9b7a5501d87f3c97d38ba228887420fe453637a2e6db38293c7138997bc9f5a1",
+  "campaign/case_07.npz": "1de126736bb210b43fdb7e2005b7c81ccc9852fc5e999927b05736c46fe6658d",
+  "campaign/case_08.npz": "5f9e2df0dac8a2fcc9d02cca9f179c507aa0cb63b43f593a2ddcf30afac0a2d0",
+  "campaign/case_09.npz": "2c298bcf0034b0b1575757b9ffe16fc545ea5276fb6be1f8030b3cca2ff7d444",
+  "campaign/case_10.npz": "f5f1b0c477791064aaa4e91569055a87bc01bfb85cd469c4edbaa667ee036b47",
+  "campaign/case_11.npz": "d55f114924606c46b5e14ecef3073659c8c15b9ebb3dc850012630390bbc5af9",
+  "campaign/case_12.npz": "49d57337dde6a5bfa72ae756aad665d92b5679c401eef238a7f19d71f4dcb013",
+  "campaign/case_13.npz": "970869610f0af146c2cdd2f49e9ec6557a71b3da7e8fb30fc8ab495cbad718db",
+  "campaign/case_14.npz": "a9dee7bfffc45bd1af75251661efead8d5afe5eea043fedac3c1dd17ed4f8b15",
+  "campaign/case_15.npz": "a8cf2c7747454c5db9ae685bc1903f5fc5fc4dfd783364e81815e43d16e90a8f",
+  "campaign/default.npz": "0d297e9ee0fa7f5e25d8324d8a65d73fd24c9ab66a77c21317013bff529c8206",
+  "campaign/harmonic.npz": "8b87ff04451dfd99409b83acef271397a30191afdc4ddc5df1ea054555a6107e"
+ },
+ "original_report_verdict": "REVIEW",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

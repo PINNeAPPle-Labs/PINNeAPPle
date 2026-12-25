@@ -1,0 +1,67 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "source/winequality-red.csv",
+   "sha256": "4a402cf041b025d4566d954c3b9ba8635a3a8a01e039005d97d6a710278cf05e",
+   "size": 84199
+  },
+  {
+   "name": "source/winequality.names",
+   "sha256": "15d215e73b39105952380fd487e4ce1bf5a6b83a425abb285c2ec55193d3ca92",
+   "size": 3305
+  },
+  {
+   "name": "source/uci186.zip",
+   "sha256": "3ed56667f4b828242bd732d7d1dd7f2861e54432239d7fa63877014cbb0304d4",
+   "size": 91353
+  },
+  {
+   "name": "source/winequality-white.csv",
+   "sha256": "76c3f809815c17c07212622f776311faeb31e87610d52c26d87d6e361b169836",
+   "size": 264426
+  },
+  {
+   "name": "ATTRIBUTION.txt",
+   "sha256": "7bece2cc4baad6ccdf922ed519bbd288e09ef04784ba3361a5d20b352782212a",
+   "size": 718
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "11020ac04f5766802985ab0b67e68fe73fee4fb27008a9decb48cb7d8ae45e6e",
+   "size": 4952
+  },
+  {
+   "name": "campaign/white_audit.npz",
+   "sha256": "c9246435b9b5bf91f729fa97c2dd3a1efef3262f003334025de0c98fea6dfd17",
+   "size": 154340
+  },
+  {
+   "name": "campaign/baseline.png",
+   "sha256": "f86db88c0cf6888c9d6a3dead6ee0b87ddcd60b6a60b4b93ae185f048bdb20f8",
+   "size": 30389
+  },
+  {
+   "name": "campaign/red_audit.npz",
+   "sha256": "f74b4c70166d7febc08bde137ea093cf4c0592a89689bfeba5300f5012348b05",
+   "size": 56148
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4001",
+ "source_commit": "29369889c3d02579c76e4492607fd63a3d3441a7",
+ "source_archive_sha256": "6c63b22dd3b7585b1246e832290a3c890b40613af837f8262227d4cfa7fc110d",
+ "original_member_hashes": {
+  "source/winequality-red.csv": "4a402cf041b025d4566d954c3b9ba8635a3a8a01e039005d97d6a710278cf05e",
+  "source/winequality.names": "15d215e73b39105952380fd487e4ce1bf5a6b83a425abb285c2ec55193d3ca92",
+  "source/uci186.zip": "3ed56667f4b828242bd732d7d1dd7f2861e54432239d7fa63877014cbb0304d4",
+  "source/winequality-white.csv": "76c3f809815c17c07212622f776311faeb31e87610d52c26d87d6e361b169836",
+  "campaign/white_audit.npz": "c9246435b9b5bf91f729fa97c2dd3a1efef3262f003334025de0c98fea6dfd17",
+  "campaign/red_audit.npz": "f74b4c70166d7febc08bde137ea093cf4c0592a89689bfeba5300f5012348b05"
+ },
+ "original_report_verdict": "REJECT",
+ "license": "cc-by-4.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

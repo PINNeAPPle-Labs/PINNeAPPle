@@ -125,3 +125,49 @@ selection, shared split and train-only mean baseline. It evaluates numerical
 scalar indicators only; it does not train field LPMs or qualify a physical
 heat-exchanger model. The `--fit-existing` option rechecks native labels and
 identity before fitting; it does not run the solver again.
+
+### Executed research check (OpenFOAM v1912, CPU, procedural CAD)
+
+After correcting the stale scalar snapshot, the same three meshes were rerun.
+The native scalar solve now writes exactly its last iteration (165, 157, 134;
+frozen flow iterations 145, 137, 114). The final scalar initial residuals were
+1.26e-8, 4.39e-10 and 1.58e-11, and final linear residuals below 1e-12.
+All declared numerical criteria passed.
+
+| Requested cells across diameter | Actual cells | Nu | Error vs Hausen 4.691881 | Total dp [Pa] | Developed velocity relative L2 |
+|---|---:|---:|---:|---:|---:|
+| 8 | 6,656 | 4.908399 | 4.615% | 0.573088 | 4.128% |
+| 12 | 21,504 | 4.799179 | 2.287% | 0.581805 | 2.295% |
+| 16 | 53,248 | 4.749109 | 1.220% | 0.586813 | 1.691% |
+
+Independent Poiseuille pressure-gradient reference: 3.2 Pa/m; numerical
+gradients 3.191574, 3.209423 and 3.216095 Pa/m. Gradient error is small but
+not monotonic. Medium-to-fine changes: Nu 1.054%, total dp 0.853%, gradient
+0.207%. This does not establish general mesh convergence or field validity.
+The earlier intermediate snapshots and first missing-runtime dependency attempt
+are retained separately and not accepted for model training.
+
+In the predeclared twelve-design research campaign, all 12 distinct geometry
+groups executed and passed the corrected native admission. Meshes contained
+19,488–24,192 cells. Maximum global flux error 1.013e-8 and cell-wise L1 flux
+error 3.789e-7; Hausen relative error 1.783–2.543%.
+Group split: 5 train, 2 development, 3 held-out test, 2 unseen-geometry shift.
+A genuine 8,834-parameter MLP ran 80 optimizer steps (best validation step 48)
+and was chosen on validation (nRMSE 0.4280 vs polynomial ridge 1.4818).
+Locked test nRMSE 2.0046 versus train-only mean baseline 1.8647; unseen
+geometry shift nRMSE 0.4849 versus 2.1736. Generic study trust: **REJECT**.
+The out-of-envelope probe returned null, not extrapolated predictions.
+
+Run the separate existing-model VeriPhysics check (no refit):
+```bash
+python examples/cfd_civil_evidence/verify_surrogate.py --folder civil-campaign
+```
+The predeclared 5% relative L2 accuracy gate fails pressure drop (16.312%
+test, 9.804% shift), passes Nusselt (4.187%, 0.336%) and both partitions'
+finite positive QoIs. **REJECT: 4 passed, 2 failed, 5 not run** (field
+conservation, boundary/PDE residual, experimental validation and calibrated
+grouped UQ cannot be claimed for this scalar study). Do not deploy or select
+a new model on these locked results. Numerical-data admission is separate
+from the surrogate's trust decision. Multiple new geometry groups and
+representative per-design grid/physical verification, independent external
+tests, uncertainty calibration, and field-level modeling are still required.

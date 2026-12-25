@@ -43,6 +43,7 @@ CASES = {
     "academic_annular_harmonic": ("academic_annular_harmonic","attention","Pure bounded planar annular mathematical scalar harmonic exercise."),
     "academic_disk_radial": ("academic_disk_radial","attention","Dimensionless mathematical steady radial thin-disc flux profile."),
     "academic_riemann_conservation": ("academic_riemann_conservation","attention","Bounded dimensionless textbook mathematical conservation-law final profile."),
+    "civil_solid_heat_opening": ("civil_solid_heat_opening","attention","Civil stationary 3D volumetric heating in solid with through service opening."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1582,6 +1583,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.academic_riemann_conservation."+key,val<=limit,val,limit,"Native bounded mathematical FV reference; independent exact Riemann profile, full step-wise conservation and positivity.").to_dict())
+        if case_name == "civil_solid_heat_opening":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_solid_heat_opening")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("local_balance_relative",.05),("global_balance_relative",.05),("energy_identity_relative",.05),("negativity_relative",.01)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("civil_solid_heat_opening."+key,val<=limit,val,limit,"Unmodified learned solid cell temperature-rise values; conservative face heat reconstruction conditional on prescribed source/material/BCs, not learned boundary traces.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_solid_heat_opening",None,detail="Missing hash-verified solid material geometry/source/face flux and cell field.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native solid conduction evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_solid_heat_opening."+key,val<=limit,val,limit,"Native 3D active hexahedra, exact source/volume, heat balance and dissipation.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

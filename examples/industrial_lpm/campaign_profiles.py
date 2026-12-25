@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "local_atmospheric_shallow_water": (128, 6, "PINNeAPPle MUSCL SSPRK2 rotating FV", "Local SI hydrostatic mass and momentum closure; energy dissipation, spatial/time and independent linear wave controls; no forecast qualification"),
     "transient_rectangular_duct": (192, 6, "PINNeAPPle 3D transient staggered Stokes implicit midpoint", "Native face continuity, dimensional kinetic/dissipation/pressure work and momentum, independent developed rectangular transient Fourier solution, spatial/temporal refinement; learned time snapshots and active pressure, distinct from legacy developing-flow pressure-gradient contract."),
     "civil_control_arm_cyclic_lab": (192, 6, "Gmsh OCC conforming P1 solid tetrahedral linear elasticity", "Actual two-leg geometry and three bores, two fully reversed proportional laboratory load cases, independent force/moment/energy/constitutive and illustrative cycle index; beam and mesh sensitivity, no fatigue life qualification."),
     "civil_car_scale_tunnel": (192, 6, "PINNeAPPle 3D stationary Stokes finite volume with voxelized civilian passenger scale model", "Native actual part geometry, face continuity, pressure work, wall conditions, empty rectangular duct analytic limit and mesh/geometry sensitivity; learned section balance and symmetry; not road or high-Re RANS validation."),

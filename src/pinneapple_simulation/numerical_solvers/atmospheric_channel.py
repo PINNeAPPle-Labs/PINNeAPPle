@@ -74,9 +74,8 @@ def _minmod(a,b):
 def _ghost(q, axis):
     if axis == 0:
         return np.concatenate((q[-2:], q, q[:2]),axis=0)
-    lo = q[:2, :][:, ::-1].copy()
-    hi = q[:, -2:][:, ::-1].copy()
     lo = q[:, :2][:, ::-1].copy()
+    hi = q[:, -2:][:, ::-1].copy()
     lo[...,2] *= -1
     hi[...,2] *= -1
     return np.concatenate((lo,q,hi),axis=1)

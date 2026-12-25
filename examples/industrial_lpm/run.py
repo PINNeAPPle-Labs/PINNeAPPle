@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "local_atmospheric_shallow_water": ("atmospheric_channel", "attention", "Local Cartesian rotating hydrostatic wet-layer channel, conservative FV."),
     "transient_rectangular_duct": ("transient_rectangular_duct", "attention", "Actual 3D pressure-driven transient rectangular Stokes duct startup/step/shutdown."),
     "civil_car_scale_tunnel": ("civil_car_scale_tunnel", "attention", "Actual stationary civil passenger-car scale model voxelized 3D creeping-flow tunnel."),
     "burgers_fixed_wall_conservative": ("burgers_fixed_wall", "attention", "Dimensionless fixed-wall viscous Burgers conservative flux and Cole-Hopf mathematical reference."),
@@ -1172,6 +1173,29 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "local_atmospheric_shallow_water":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"atmospheric_channel")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("initial_height_scaled",.05),("initial_velocity_scaled",.05),
+                              ("mass_anomaly_scaled",.02),("height_nonpositive",0.),("energy_growth_scaled",.02)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("local_atmosphere."+key,val<=limit,val,limit,"Locked block-averaged physical field consistency; no full PDE residual or forecast validation.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.local_atmosphere_ledger",None,detail="Missing hash-verified conserved substep history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native atmospheric evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("mass_relative","momentum_step_relative","recurrence_relative","wall_mass_flux_max")))
+                results.append(SurrogateGateResult("native_reference.local_atmosphere_ledger",res<=1e-8,res,1e-8,"Native full-state finite-volume mass, wall flux, momentum impulse and recurrence.").to_dict())
+                growth=float(diag["energy_growth_relative"])
+                results.append(SurrogateGateResult("native_reference.local_atmosphere_energy_growth",growth<=.01,growth,.01,"Available energy growth screen, not exact inviscid energy conservation.").to_dict())
         if case_name == "burgers_fixed_wall_conservative":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"burgers_fixed_wall")

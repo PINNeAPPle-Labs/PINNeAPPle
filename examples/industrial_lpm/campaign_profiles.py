@@ -40,6 +40,7 @@ CASE_BUDGETS = {
     "civil_stepped_transient_solid": (192, 6, "Native true 3D stepped solid transient FV", "Step and integrated energy ledger, analytic uniform and slab controls, no full learned history"),
     "academic_wave_calibration_box": (192, 6, "Native bounded 3D mathematical scalar wave", "Independent separated modes, Dirichlet, discrete invariant; no physical acoustic device"),
     "civil_warm_water_storage": (192, 6, "Native ordinary terrestrial warm-water passive thermal storage", "Water/insulation integrated heat balance, independent two-capacity control; no pressure or aerospace"),
+    "civil_profiled_plasticity": (192, 5, "Native CalculiX C3D8 civil coupon", "Force/constitutive history, PEEQ and mesh/increment sensitivity; synthetic material only"),
     "civil_drill_joint_static": (192, 6, "Independent native static axisymmetric civil drilling component Q4", "Force/energy/constitutive and smooth pipe limit; no thread/rotation/pressure/rating"),
     "academic_poisson_mixed": (192, 6, "Native conservative mixed-boundary manufactured Poisson FV", "Explicit negative Laplacian, independent exact source/field, Neumann flux and energy; alias family dedup"),
     "academic_nfw_radial": (192, 6, "Native spherical radial NFW finite volume", "Independent exact mass/potential/gradient, flux/energy identity, central limit; normalized mathematical interval"),

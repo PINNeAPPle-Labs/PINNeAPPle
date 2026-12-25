@@ -52,6 +52,7 @@ CASES = {
     "civil_stepped_transient_solid": ("civil_stepped_transient_solid","attention","Civil true 3D stepped solid transient localized volumetric heat pulse and cooldown."),
     "academic_wave_calibration_box": ("academic_wave_calibration_box","attention","Pure low-amplitude dimensionless 3D scalar wave mathematical calibration box."),
     "civil_warm_water_storage": ("civil_warm_water_storage","attention","Ordinary terrestrial nonpressurized warm-water passive sensible heat storage."),
+    "civil_profiled_plasticity": ("civil_profiled_plasticity","attention","Refined native civil profiled specimen compression and complete release."),
     "civil_drill_joint_static": ("civil_drill_joint_static","attention","Independent unthreaded civilian drilling component static axisymmetric elasticity."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
@@ -1719,6 +1720,26 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_warm_water_storage."+key,val<=limit,val,limit,"Native axisymmetric insulation and radially lumped water bins; actual per-step and integrated component heat balance.").to_dict())
+        if case_name == "civil_profiled_plasticity":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_profiled_plasticity")
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_profiled_plasticity",None,detail="Missing hash-verified native integration-point material history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native civil coupon evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_profiled_plasticity."+key,val<=limit,val,limit,"Independent native force/constitutive/load history, not predicted full-field mechanics.").to_dict())
+            val=float(max(0.,-predicted[:,names.index("equivalent_plastic_strain")].min()))
+            results.append(SurrogateGateResult("civil_profiled_plasticity.nonnegative_peeq",val==0.,val,0.,"Unmodified final cell-mean equivalent plastic strain must be nonnegative.").to_dict())
+            for key in ("learned_force_balance","learned_constitutive_history","learned_work_balance"):
+                results.append(SurrogateGateResult("civil_profiled_plasticity."+key,None,detail="Final cell-mean axial displacement and PEEQ cannot reconstruct full stress, displacement or load history.").to_dict())
         if case_name == "civil_drill_joint_static":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_drill_joint_static")

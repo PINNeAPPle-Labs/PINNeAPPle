@@ -17,6 +17,8 @@ The SciML halves:
 * :mod:`pinneapple_simulation.julia.modelingtoolkit` -- an acausal thermal-fluid circuit built from components,
   simulated, swept into a dataset, and compared with the same circuit written in Modelica.
 
+The optional :mod:`pinneapple_simulation.julia.packages` adapters use a separate user-selected Julia project
+for WaterLily and NetworkDynamics, without changing the shared SciML session.
 The CFD solvers of #484 reuse :func:`session` and nothing else from here.
 """
 from __future__ import annotations
@@ -31,6 +33,7 @@ from .ode import (
     integrate_python,
     known_algorithms,
 )
+from .packages import PackageRuntime, passive_thermal_network, periodic_shear_flow
 from .runtime import (
     SHIPPED_PROJECT,
     JuliaNotAvailable,
@@ -46,6 +49,9 @@ from .runtime import (
 
 __all__ = [
     "JULIA_SOURCE",
+    "PackageRuntime",
+    "periodic_shear_flow",
+    "passive_thermal_network",
     "SHIPPED_PROJECT",
     "JuliaNotAvailable",
     "JuliaSession",

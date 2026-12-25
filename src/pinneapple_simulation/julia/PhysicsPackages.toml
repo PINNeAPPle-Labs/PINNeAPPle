@@ -1,0 +1,13 @@
+# Optional standalone project, not part of the shared SciML Project.toml.
+[deps]
+NetworkDynamics = "22e9dc34-2a0d-11e9-0de0-8588d035468b"
+OrdinaryDiffEqTsit5 = "b1df2697-797e-41e3-8120-5422d3b24e4a"
+SciMLBase = "0bca4576-84f4-4d90-8ffe-ffa030f20462"
+WaterLily = "ed894a53-35f9-47f1-b17f-85db9237eebd"
+
+[compat]
+NetworkDynamics = "~1.5.0"
+OrdinaryDiffEqTsit5 = "~2.2.1"
+SciMLBase = "~3.63.6"
+WaterLily = "~1.8.0"
+julia = "1.10"

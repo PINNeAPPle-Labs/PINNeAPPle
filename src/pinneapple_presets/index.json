@@ -2917,6 +2917,296 @@
    }
   },
   {
+   "name": "nc50_civil_static_research",
+   "title": "NC50-inspired: corpo de prova estático civil de conexão pino/caixa",
+   "sector": "Petróleo e gás civil / pesquisa numérica",
+   "problem": "Geometria representativa independente de pino e caixa com hélice suave e um ombro; contato sem atrito em CalculiX, ensaio estático de deslocamento prescrito.",
+   "question": "A malha e o balanço numérico reproduzem o ensaio representativo?",
+   "title_en": "NC50-inspired civil static pin/box research specimen",
+   "sector_en": "Civil Oil & Gas / numerical research",
+   "problem_en": "Independent representative pin and box with smooth helical surface and one shoulder; frictionless CalculiX contact under prescribed static laboratory displacement.",
+   "question_en": "Does the numerical discretization and balance reproduce the representative specimen?",
+   "inputs": [
+    {
+     "name": "sectors",
+     "unit": "1",
+     "default": 16,
+     "source": "Numerical circumferential mesh",
+     "lo": null,
+     "hi": null,
+     "help": "",
+     "help_en": "",
+     "choices": [
+      12,
+      16,
+      24,
+      32,
+      48
+     ]
+    },
+    {
+     "name": "cells_per_pitch",
+     "unit": "1",
+     "default": 6,
+     "source": "Numerical axial refinement",
+     "lo": null,
+     "hi": null,
+     "help": "",
+     "help_en": "",
+     "choices": [
+      4,
+      6,
+      8,
+      12
+     ]
+    },
+    {
+     "name": "radial_cells",
+     "unit": "1",
+     "default": 3,
+     "source": "Numerical radial refinement",
+     "lo": null,
+     "hi": null,
+     "help": "",
+     "help_en": "",
+     "choices": [
+      2,
+      3,
+      4,
+      6
+     ]
+    },
+    {
+     "name": "young_pa",
+     "unit": "Pa",
+     "default": 200000000000.0,
+     "source": "Illustrative elastic material",
+     "lo": 150000000000.0,
+     "hi": 220000000000.0,
+     "help": "",
+     "help_en": ""
+    },
+    {
+     "name": "poisson",
+     "unit": "1",
+     "default": 0.3,
+     "source": "Illustrative elastic material",
+     "lo": 0.24,
+     "hi": 0.34,
+     "help": "",
+     "help_en": ""
+    },
+    {
+     "name": "displacement_m",
+     "unit": "m",
+     "default": -2e-06,
+     "source": "Small prescribed compression, not service limit",
+     "lo": -5e-06,
+     "hi": -5e-07,
+     "help": "",
+     "help_en": ""
+    },
+    {
+     "name": "bore_m",
+     "unit": "m",
+     "default": 0.036,
+     "source": "Independent representative bore radius, not API data",
+     "lo": 0.034,
+     "hi": 0.038,
+     "help": "",
+     "help_en": ""
+    },
+    {
+     "name": "outer_m",
+     "unit": "m",
+     "default": 0.081,
+     "source": "Independent representative outer radius, not API data",
+     "lo": 0.078,
+     "hi": 0.085,
+     "help": "",
+     "help_en": ""
+    },
+    {
+     "name": "thread_amplitude_m",
+     "unit": "m",
+     "default": 0.0008,
+     "source": "Independent smooth helical proxy profile",
+     "lo": 0.0005,
+     "hi": 0.001,
+     "help": "",
+     "help_en": ""
+    },
+    {
+     "name": "gap_m",
+     "unit": "m",
+     "default": 1e-07,
+     "source": "Illustrative numerical interface clearance",
+     "lo": 0.0,
+     "hi": 2e-07,
+     "help": "",
+     "help_en": ""
+    }
+   ],
+   "outputs": [
+    {
+     "name": "node_count",
+     "unit": "1",
+     "help": ""
+    },
+    {
+     "name": "element_count",
+     "unit": "1",
+     "help": ""
+    },
+    {
+     "name": "volume_m3",
+     "unit": "m^3",
+     "help": ""
+    },
+    {
+     "name": "fixture_reaction_n",
+     "unit": "N",
+     "help": "Reaction under prescribed lab displacement; not load rating"
+    },
+    {
+     "name": "thread_contact_axial_n",
+     "unit": "N",
+     "help": ""
+    },
+    {
+     "name": "shoulder_contact_axial_n",
+     "unit": "N",
+     "help": ""
+    },
+    {
+     "name": "contact_pressure_max_pa",
+     "unit": "Pa",
+     "help": "Native extrapolated nodal diagnostic, not sealing or rating"
+    },
+    {
+     "name": "bulk_energy_native_j",
+     "unit": "J",
+     "help": ""
+    },
+    {
+     "name": "bulk_energy_independent_j",
+     "unit": "J",
+     "help": ""
+    },
+    {
+     "name": "bulk_energy_relative",
+     "unit": "1",
+     "help": ""
+    },
+    {
+     "name": "force_balance_relative",
+     "unit": "1",
+     "help": ""
+    },
+    {
+     "name": "contact_balance_relative",
+     "unit": "1",
+     "help": ""
+    },
+    {
+     "name": "moment_balance_relative",
+     "unit": "1",
+     "help": ""
+    },
+    {
+     "name": "external_work_j",
+     "unit": "J",
+     "help": ""
+    },
+    {
+     "name": "penalty_energy_approx_j",
+     "unit": "J",
+     "help": ""
+    },
+    {
+     "name": "work_with_approx_penalty_relative",
+     "unit": "1",
+     "help": ""
+    },
+    {
+     "name": "vm_p95_pa",
+     "unit": "Pa",
+     "help": ""
+    },
+    {
+     "name": "vm_max_pa",
+     "unit": "Pa",
+     "help": "Mesh-sensitive, not allowable stress"
+    },
+    {
+     "name": "patch_max_relative_error",
+     "unit": "1",
+     "help": "Independent affine uniaxial material patch check"
+    }
+   ],
+   "validity": "Civil oilfield educational/research coupon; representative NC50-inspired single-shoulder pin/box geometry, not API/gauge-conforming or a reproduction of the article. Smooth helical surrogate profile and illustrative materials; static prescribed laboratory displacement, no operational load limits, makeup, rotation, torque, pressure, sealing, fatigue, fracture, or certification.",
+   "pipeline": [
+    "generate native hex mesh",
+    "write independent CalculiX deck",
+    "run native CCX",
+    "strict result parse",
+    "verify reaction and energy",
+    "visualize actual fields"
+   ],
+   "library": [
+    "pinneapple_presets.cases.nc50_reference",
+    "pinneapple_simulation.external_solvers.calculix.native"
+   ],
+   "limitations": [
+    "Civil oilfield educational/research coupon; representative NC50-inspired single-shoulder pin/box geometry, not API/gauge-conforming or a reproduction of the article. Smooth helical surrogate profile and illustrative materials; static prescribed laboratory displacement, no operational load limits, makeup, rotation, torque, pressure, sealing, fatigue, fracture, or certification.",
+    "No actual gauge dimensions, licensed CAD, measured material or field test.",
+    "Contact penalty and local mesh sensitivity are numerical diagnostics.",
+    "No surrogate model or inference claimed."
+   ],
+   "capabilities": {
+    "3d": true,
+    "surrogate": false,
+    "inversion": false,
+    "optimization": false,
+    "variants": false,
+    "reason": false
+   },
+   "missing": {
+    "surrogate": "Only representative native mesh studies; no approved training campaign.",
+    "optimization": "Research specimen is not a design optimization problem.",
+    "inversion": "No validated material or experimental observations."
+   },
+   "reason_case": null,
+   "needs": [
+    "ccx"
+   ],
+   "references": [
+    {
+     "name": "annular affine uniaxial patch",
+     "params": {},
+     "output": "patch_max_relative_error",
+     "value": 0.0,
+     "unit": "1",
+     "source": "Exact affine isotropic linear elasticity in a polygonal annulus",
+     "kind": "analytic",
+     "tol": 1e-05
+    }
+   ],
+   "usage": {
+    "python": "import pinneapple as pp\nr = pp.presets.load(\"nc50_civil_static_research\").run()\nprint(r)",
+    "cli": "python -m pinneapple_presets run nc50_civil_static_research",
+    "flow": {
+     "type": "preset.run",
+     "params": {
+      "preset": "nc50_civil_static_research"
+     }
+    }
+   },
+   "results": {
+    "folder": "examples/industrial_presets/nc50_civil_static_research"
+   }
+  },
+  {
    "name": "pipe_bend_erosion",
    "title": "Joelho de tubulação com areia: taxa de erosão, perda de parede e vida pelo DNV-RP-O501",
    "sector": "Fluidos / integridade de tubulação (óleo e gás)",

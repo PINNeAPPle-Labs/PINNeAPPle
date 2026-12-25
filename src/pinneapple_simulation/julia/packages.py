@@ -29,7 +29,10 @@ class PackageRuntime:
     executable: str = "julia"
     timeout: float = 300.0
 
-    def _run(self, case: str, arrays: dict[str, Any]) -> tuple[np.ndarray, dict[str, str]]:
+    def _run(self, case: str, arrays: dict[str, Any], *, script: Path = _SCRIPT) -> tuple[np.ndarray, dict[str, str]]:
+        script = script.resolve()
+        if script.parent != _SCRIPT.parent.resolve() or script.name not in {"physics_packages.jl", "gridap_heat.jl"}:
+            raise ValueError("Only shipped native Julia adapter scripts are supported")
         executable = shutil.which(self.executable)
         project = Path(self.project).expanduser().resolve()
         if executable is None or not (project / "Project.toml").is_file():
@@ -44,7 +47,7 @@ class PackageRuntime:
             for name, values in arrays.items():
                 np.savetxt(path / name, np.atleast_2d(values), fmt="%.17g")
             command = [executable, "--startup-file=no", "--history-file=no",
-                       f"--project={project}", str(_SCRIPT), case, dirname]
+                       f"--project={project}", str(script), case, dirname]
             try:
                 completed = subprocess.run(command, check=False, capture_output=True,
                                            text=True, timeout=self.timeout,

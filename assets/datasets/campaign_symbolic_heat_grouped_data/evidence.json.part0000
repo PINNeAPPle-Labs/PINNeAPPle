@@ -1,0 +1,55 @@
+{
+ "schema": "pinneapple.symbolic_heat_research/1",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3964",
+ "original_data_sha256": "65ed846c698ede5de9791d747c5af3c13ed35ec2deb3973c82692f6722fcaa94",
+ "original_checkpoint_sha256": "eda298906e7505b3aa9f1c9920ea191875c7c5517cea705c94acf35950e0f9a2",
+ "source_commit": "d4e1c32d5e3a622e37e5b12d41cd5e3a05cdf89b",
+ "final_evidence_commit": "20b7169491a795257570bc1af0d59609f81df6c3",
+ "source_archive_sha256": "83a32ae06377551275da85bf46087ae91accb42b14ee612dceba467cd0903e2c",
+ "members": [
+  {
+   "name": "curve.npz",
+   "size": 962,
+   "sha256": "022de1d6060a0fb7804a226823b34a7e1bdffe96cd3155aadb3dc2f94c7c128e"
+  },
+  {
+   "name": "locked_predictions.npz",
+   "size": 681111,
+   "sha256": "206d47edb723577d2192e8e3185ac8162d8408a17919ce534b3f9d9943bdd7ca"
+  },
+  {
+   "name": "heat.png",
+   "size": 53635,
+   "sha256": "b5fbded8551f735e8b1b3872232daf9d2726ce54af427b9ecb4ec3f63b9edfe2"
+  },
+  {
+   "name": "report.json",
+   "size": 15030,
+   "sha256": "63b47b9037cd94f6f55ce39364ca7ebd0e9b852ab99cf14129b5b773055da80e"
+  },
+  {
+   "name": "sha256.json",
+   "size": 683,
+   "sha256": "402c0d1814d8c30cd53d96b8ae45608628b03d7d78767d52c7cf3d4b1b19775a"
+  },
+  {
+   "name": "native.json",
+   "size": 3844,
+   "sha256": "43a51fc403bd5a8e328483eb5075d7fd9ebe0ea9a0e5f4a77d50eebfb8c64fde"
+  },
+  {
+   "name": "data.npz",
+   "size": 2050617,
+   "sha256": "65ed846c698ede5de9791d747c5af3c13ed35ec2deb3973c82692f6722fcaa94"
+  },
+  {
+   "name": "data.sha256",
+   "size": 64,
+   "sha256": "d5e50d27ca73af7da2e2ff0a1bf73940c0c765b95e93b98f14f6464e43dad157"
+  }
+ ],
+ "geometry": "Original dimensionless grid axes x/y and time; no CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

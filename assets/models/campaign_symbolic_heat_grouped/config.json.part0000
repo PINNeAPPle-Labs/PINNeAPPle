@@ -1,0 +1,6 @@
+{
+ "adapter": "external_symbolic_heat_grouped",
+ "original_verification": {
+  "research_verdict": "REJECT"
+ }
+}

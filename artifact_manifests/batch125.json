@@ -1,0 +1,242 @@
+{
+ "models": {
+  "campaign_symbolic_heat_grouped": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3964",
+   "source_commit": "d4e1c32d5e3a622e37e5b12d41cd5e3a05cdf89b",
+   "adapter": "external_symbolic_heat_grouped",
+   "dataset": "campaign_symbolic_heat_grouped_data",
+   "task": "Original grouped dimensionless symbolic-heat hybrid MLP",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "symbolic"
+   ],
+   "guard_metrics": [
+    "locked/group16_relative_l2",
+    "locked/group16_mean_train_field_l2",
+    "locked/group16_initial_persistence_l2",
+    "locked/group16_symbolic_residual_relative",
+    "locked/group16_independent_discrete_residual_relative",
+    "locked/group16_boundary_max",
+    "locked/group16_initial_max",
+    "locked/group16_energy_balance_relative",
+    "locked/group16_energy_max_increase",
+    "locked/group17_relative_l2",
+    "locked/group17_mean_train_field_l2",
+    "locked/group17_initial_persistence_l2",
+    "locked/group17_symbolic_residual_relative",
+    "locked/group17_independent_discrete_residual_relative",
+    "locked/group17_boundary_max",
+    "locked/group17_initial_max",
+    "locked/group17_energy_balance_relative",
+    "locked/group17_energy_max_increase",
+    "locked/group18_relative_l2",
+    "locked/group18_mean_train_field_l2",
+    "locked/group18_initial_persistence_l2",
+    "locked/group18_symbolic_residual_relative",
+    "locked/group18_independent_discrete_residual_relative",
+    "locked/group18_boundary_max",
+    "locked/group18_initial_max",
+    "locked/group18_energy_balance_relative",
+    "locked/group18_energy_max_increase",
+    "locked/group19_relative_l2",
+    "locked/group19_mean_train_field_l2",
+    "locked/group19_initial_persistence_l2",
+    "locked/group19_symbolic_residual_relative",
+    "locked/group19_independent_discrete_residual_relative",
+    "locked/group19_boundary_max",
+    "locked/group19_initial_max",
+    "locked/group19_energy_balance_relative",
+    "locked/group19_energy_max_increase"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-symbolic-heat-grouped",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "eda298906e7505b3aa9f1c9920ea191875c7c5517cea705c94acf35950e0f9a2",
+     "size": 7933,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_symbolic_heat_grouped/weights.pt.part0000",
+       "sha256": "eda298906e7505b3aa9f1c9920ea191875c7c5517cea705c94acf35950e0f9a2",
+       "size": 7933
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "4eaf96f651ec6941c777b5cd24ed6aa297fa4342da364e47a20b543bb1554203",
+     "size": 19688,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_symbolic_heat_grouped/model_card.json.part0000",
+       "sha256": "4eaf96f651ec6941c777b5cd24ed6aa297fa4342da364e47a20b543bb1554203",
+       "size": 19688
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "d567d016aa1b48b2b5a928e87089a52ae027853a79a4514ccce36f5edcbf43b4",
+     "size": 112,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_symbolic_heat_grouped/config.json.part0000",
+       "sha256": "d567d016aa1b48b2b5a928e87089a52ae027853a79a4514ccce36f5edcbf43b4",
+       "size": 112
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_symbolic_heat_grouped_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3964",
+   "source_commit": "d4e1c32d5e3a622e37e5b12d41cd5e3a05cdf89b",
+   "title": "Original grouped dimensionless symbolic-heat hybrid MLP reference data",
+   "description": "Original CN FDM fields (20×41×33×33) and disjoint configuration splits; exact axes and native evidence.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3964",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3964",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "symbolic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-symbolic-heat-grouped-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original disjoint full mathematical configurations"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original disjoint full mathematical configurations"
+    },
+    "locked": {
+     "n": 4,
+     "description": "Original disjoint full mathematical configurations"
+    }
+   },
+   "split_rule": "Original 12/4/4 independent configurations",
+   "columns": {
+    "group": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless parameter, axis, field or group"
+    },
+    "alpha": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless parameter, axis, field or group"
+    },
+    "a": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless parameter, axis, field or group"
+    },
+    "x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless parameter, axis, field or group"
+    },
+    "t": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless parameter, axis, field or group"
+    },
+    "native_u": {
+     "unit": "1",
+     "dtype": "float32",
+     "description": "Original dimensionless parameter, axis, field or group"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "6d379a83b7e8f5d70286276f07d1ebfa34a86eb36a5cf2231f9ec955acd86ca8",
+     "size": 2337768,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/evidence.zip.part0000",
+       "sha256": "7859b4b2c222248382f2cb3f42f02ab368e136c7f9928504881815a55f3a949e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/evidence.zip.part0001",
+       "sha256": "38067933937073f81c0d7e4cd7cbedd2928598373f430e79bae07bcd49b02183",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/evidence.zip.part0002",
+       "sha256": "7636a754f19e98df2138475b3dfcbe825641c949822f48710c57517110555e64",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/evidence.zip.part0003",
+       "sha256": "9e8cd916173bc5970ce37c15c1b03619e9300ac880fc7614e1e809c88a5ac909",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/evidence.zip.part0004",
+       "sha256": "d0680d5dc38e98a6cb2ff631bd018bb8ad03ba2a6f47e2f836e3a8570afd1be0",
+       "size": 137768
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "16405f81cebedb875d3f0d1627f156cd68ea4a7e65b2fc44ac9af1c0ee7393c8",
+     "size": 1772,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/evidence.json.part0000",
+       "sha256": "16405f81cebedb875d3f0d1627f156cd68ea4a7e65b2fc44ac9af1c0ee7393c8",
+       "size": 1772
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "b6da7e484075b5551bb049783de92b9e9de75ceb53be00bd1cce8b87815a8f6c",
+     "size": 2054266,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/data.npz.part0000",
+       "sha256": "cf0ffbce2ac27d3c78f13d49d33ea3f624dbebeb52476e2c1cad5bbfe66e48fa",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/data.npz.part0001",
+       "sha256": "9bb2fddffe7a5e5b304f73884e5c3b80a56d726915ca8cb4a5a5fd943b465715",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/data.npz.part0002",
+       "sha256": "31373bafac9b22a74d1f68ff79ec1e0d0765cb86deda37b437a4951c77fee37f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_symbolic_heat_grouped_data/data.npz.part0003",
+       "sha256": "3c1604ce2d4938fe638101b7ba0790011d81261fb08672ca7f9cac674cd352f9",
+       "size": 404266
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

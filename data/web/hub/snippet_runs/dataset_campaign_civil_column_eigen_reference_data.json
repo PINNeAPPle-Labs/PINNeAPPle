@@ -1,0 +1,12 @@
+{
+ "code_hash": "d153b154b82d829e",
+ "figures": [],
+ "id": "dataset:campaign_civil_column_eigen_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.45,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original civil educational column numerical eigen reference\n{'reference': 16} Apache-2.0",
+ "timed_out": false
+}

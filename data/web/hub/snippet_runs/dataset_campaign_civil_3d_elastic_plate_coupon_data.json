@@ -1,0 +1,12 @@
+{
+ "code_hash": "23b86d50191987ac",
+ "figures": [],
+ "id": "dataset:campaign_civil_3d_elastic_plate_coupon_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.24,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original low-load civil 3D elastic perforated plate pointwise axial model reference data\n{'train': 5120, 'dev': 1536, 'locked': 1536} Apache-2.0",
+ "timed_out": false
+}

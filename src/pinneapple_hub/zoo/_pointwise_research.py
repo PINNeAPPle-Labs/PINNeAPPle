@@ -453,3 +453,34 @@ class CivilElbowSectionResearch(ExternalResearch):
 
     def save(self, directory):
         raise NotImplementedError("exact original checkpoint available")
+
+
+class CivilElasticPlateResearch(CivilPlanarCouponResearch):
+    """Original low-load civilian 3D elastic coupon axial-only pointwise model."""
+
+    adapter = "external_civil_elastic_plate_research"
+
+    def evaluate_splits(self, splits=("train", "dev", "locked"), *, offline=None):
+        from pinneapple_veriphysics.surrogate_gates import relative_l2
+
+        from . import datasets
+
+        name = self.card.data_lineage["dataset"]
+        train = datasets.load(name, "train", offline=offline)
+        _, y = train.xy(self.input_names, self.output_names)
+        baseline = y.mean(0)
+        result = {}
+        for role in splits:
+            d = datasets.load(name, role, offline=offline)
+            x, y = d.xy(self.input_names, self.output_names)
+            p = np.column_stack([self._forward(x)[k] for k in self.output_names]).reshape(
+                -1, 512, 2
+            )
+            y = y.reshape(-1, 512, 2)
+            b = np.broadcast_to(baseline, y.shape)
+            for j, k in enumerate(self.output_names):
+                result[f"{role}/{k}_model"] = relative_l2(p[:, :, j], y[:, :, j])
+                result[f"{role}/{k}_baseline"] = relative_l2(b[:, :, j], y[:, :, j])
+            if role == "locked":
+                result["locked/predicted_left_axial_bc"] = float(np.max(abs(p[:, :48, 1])))
+        return result

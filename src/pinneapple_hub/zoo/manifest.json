@@ -12096,6 +12096,83 @@
    "storage": "github-raw",
    "artifact_commit": "993bd1ca8a1e92e23ba1c39e2690b295bc68f1a3",
    "github_available": true
+  },
+  "campaign_civil_3d_elastic_plate_coupon": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "source_commit": "2219a8c5d846f2125894890739768c90d49171ca",
+   "adapter": "external_civil_elastic_plate_research",
+   "dataset": "campaign_civil_3d_elastic_plate_coupon_data",
+   "task": "Original low-load civil 3D elastic perforated plate pointwise axial model",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-elastic"
+   ],
+   "guard_metrics": [
+    "train/axial_stress_over_traction_model",
+    "train/axial_stress_over_traction_baseline",
+    "train/axial_displacement_over_nominal_model",
+    "train/axial_displacement_over_nominal_baseline",
+    "dev/axial_stress_over_traction_model",
+    "dev/axial_stress_over_traction_baseline",
+    "dev/axial_displacement_over_nominal_model",
+    "dev/axial_displacement_over_nominal_baseline",
+    "locked/axial_stress_over_traction_model",
+    "locked/axial_stress_over_traction_baseline",
+    "locked/axial_displacement_over_nominal_model",
+    "locked/axial_displacement_over_nominal_baseline",
+    "locked/predicted_left_axial_bc"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-3d-elastic-plate-coupon",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "95ec9abf3d64c1e53a585070e0b7e6ae9f7fefc68d130fcd48770422a8e89600",
+     "size": 22525,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/models/campaign_civil_3d_elastic_plate_coupon/weights.pt.part0000",
+       "sha256": "95ec9abf3d64c1e53a585070e0b7e6ae9f7fefc68d130fcd48770422a8e89600",
+       "size": 22525
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "b6d0018272f020d7a297092334f363ddfbcd7a6787ef1145761003576ac114c9",
+     "size": 24878,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/models/campaign_civil_3d_elastic_plate_coupon/model_card.json.part0000",
+       "sha256": "b6d0018272f020d7a297092334f363ddfbcd7a6787ef1145761003576ac114c9",
+       "size": 24878
+      }
+     ],
+     "bundled": "models/campaign_civil_3d_elastic_plate_coupon/model_card.json"
+    },
+    "config.json": {
+     "sha256": "72b19233041f40b7eb033d8e0e7e69944a616fe9d77b05f7c600ee394c429e9f",
+     "size": 135,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/models/campaign_civil_3d_elastic_plate_coupon/config.json.part0000",
+       "sha256": "72b19233041f40b7eb033d8e0e7e69944a616fe9d77b05f7c600ee394c429e9f",
+       "size": 135
+      }
+     ],
+     "bundled": "models/campaign_civil_3d_elastic_plate_coupon/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65",
+   "github_available": true
   }
  },
  "datasets": {
@@ -54947,6 +55024,1043 @@
    "redacted_log_derivatives": 0,
    "storage": "github-raw",
    "artifact_commit": "637066220324981ad5cd4035bbf735767b83b0be",
+   "github_available": true
+  },
+  "campaign_civil_3d_elastic_plate_coupon_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "source_commit": "2219a8c5d846f2125894890739768c90d49171ca",
+   "title": "Original low-load civil 3D elastic perforated plate pointwise axial model reference data",
+   "description": "8192 actual native sample rows, 16 design and 3 refinement geometry sources and actual complete mesh coordinates/connectivity, all original 512 query stress/displacement/strain/reaction arrays, exact representative full field files; omitted bulk originals remain private and explicitly manifested.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-elastic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-3d-elastic-plate-coupon-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 5120,
+     "description": "Original disjoint civil low-load static coupon geometry configurations"
+    },
+    "dev": {
+     "n": 1536,
+     "description": "Original disjoint civil low-load static coupon geometry configurations"
+    },
+    "locked": {
+     "n": 1536,
+     "description": "Original disjoint civil low-load static coupon geometry configurations"
+    }
+   },
+   "split_rule": "Original disjoint groups 10/3/3",
+   "columns": {
+    "x_over_L": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "y_over_W": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "z_over_t": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "L_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "W_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "t_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "hole_d_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "traction_Pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "axial_stress_over_traction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "axial_displacement_over_nominal": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "coords_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "node_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native query input, output or index/coordinates"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "31e6b6c5ebcaf0e3a87348181458371aabd9875769ec65541b0ff83486658102",
+     "size": 30217909,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0000",
+       "sha256": "a07685a57360df6a82690fa6a712ca41640ff11fcf3c71991c166d31e5c39658",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0001",
+       "sha256": "48fd2f508cad1747695662873449fffdad3be347e93acc35ed5ea0cf0b55c85b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0002",
+       "sha256": "661ccbbdcbd16da00fc92bd19c1b2ce26f488da7bfd32f38dec1555e5c05132a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0003",
+       "sha256": "70dab5e6326a293bd1f158c2e759762765afeea8452369e2589ed15838c7b140",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0004",
+       "sha256": "4f02d0b4c4e5504fa021acf23b73807d430d1baad454c1cf2a1cd1095cf02be2",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0005",
+       "sha256": "8879c771a258245a7e0882e2f850d4400e78d7e2c5f149499c1c92b2c6468274",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0006",
+       "sha256": "13db89821f95a39081b1b2d3003c837767d64f51c8b14efa2840c1f98302d88e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0007",
+       "sha256": "14e171e54024874697c9ad44888df3bf9f224123be0dbe6876ecae74a9a93350",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0008",
+       "sha256": "7d30e59169c3f8e11d7f95076ddffa3154a1ada0e1805a18f7849016a80e5239",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0009",
+       "sha256": "cc97fbe324d23390ee5ec2f28630b1241c9ee6a4356b7b31b7fa88795dcba153",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0010",
+       "sha256": "b3c0620aa49bc65cc6888842b27e02b6d27d3f159b27e4775261cfea5104245c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0011",
+       "sha256": "6fd0d63511da8b8a9d392ada7ea3cf674ca98f4bdf7c69e79e22c3b958441156",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0012",
+       "sha256": "5427e5554c32aecd956efcdacf5f6a213b7547ac297a73632c553b761e88348e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0013",
+       "sha256": "24b521fb3d23e38d00c297fb77031be95c1d72fa2d152d8791730edb98334ae0",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0014",
+       "sha256": "022cc1e1f6369a45682c82095509c25f7981955932020c206a9aeab04816ea9a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0015",
+       "sha256": "5abb188fd1ecb924267d658d29441c5c5f1aa644719390cc61549d89c010a678",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0016",
+       "sha256": "cc4f2012bbafa7f12b662e4bfe410c904bf0a36758913af28039f5aca35348ff",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0017",
+       "sha256": "48e6a6e2dd55f5448c91e38b9876070aa97da4e3621baf65754ff2fd70846e8d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0018",
+       "sha256": "1db80212a7e465bf455587ddcfb3b51119d624d754b1035a7b68027c9adbfd01",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0019",
+       "sha256": "8b925bdc234a2c9ed5199fda389860fb62edd1be5b22a6284dd2668eaa211f65",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0020",
+       "sha256": "466e4109ef4aeeb41f593b97cce9c544bc507f7cb1b10fc7b5e63abb328dcb09",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0021",
+       "sha256": "7a8fdb62f311d55607e7ae67b002e8551f7798396e276ab4af5bf3b1e9a75777",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0022",
+       "sha256": "7e59a7947fc1aad632c8ce1f2a4c4ba839b21ad57dcc114d5316b05d42c8a568",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0023",
+       "sha256": "c274e383677481e310a0602e372644bfa01e79aa20a94a9fbf2b71914c4438c4",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0024",
+       "sha256": "e5a09c2f29fa7d33044decb3b30aa908fffaa656988d92dcb9d732de2719db68",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0025",
+       "sha256": "a939426ea1b682662109a627100c46710b83d4df19bd246c3545353f117f2f3c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0026",
+       "sha256": "53417e8679da68bce55ab9087a6ec55054743503bd29f93813f72f882cfa5e58",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0027",
+       "sha256": "c609596972992f1a0d8aee960227fc97bc9590f62dacc62b66333036b28931a3",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0028",
+       "sha256": "1218660c057aa0b95730a2d460e152d5f9157216e137ab62fee69e410ec6618d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0029",
+       "sha256": "228f3363fff95ec95b5214d51542e6dba56f496ed68f7d18f67b72e86f3d9c63",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0030",
+       "sha256": "457b61608b087310135c62f526eac85281b2ab71c6a3b0f815ddbbad103893d2",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0031",
+       "sha256": "d37bc6f8066b563e749b60db624044f949933b798faab088761a0993e0206f3d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0032",
+       "sha256": "e56c11b4a80989a648a9cd3f815dae91615319fa8a682733fe1d32d0d37e2db3",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0033",
+       "sha256": "e1c769f6284f9392b6a9ffcd91754bd85844c80728357847e21e50e15f1de2bc",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0034",
+       "sha256": "c4063e921ae4eb3808630886f5fdc3266d1e81c9e92317393f716ec783f57442",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0035",
+       "sha256": "6e97755a92b1ff498748e6bd525dd89a35a18250349d71877b735914e568712b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0036",
+       "sha256": "eb73c76e55cb181c7ed3b51f34d448f6e44024f744c668984f10154f9385f5a3",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0037",
+       "sha256": "0736a8920310eb60767ee0717eb650e69c75dc067d046a2952c16cae68267655",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0038",
+       "sha256": "4623efa3a55a8c6fdb935803777f107b6e903bd8b156a131ecd904b55a063bba",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0039",
+       "sha256": "0e1e9ab7be11eb4555535575e48e25f13785fd9704616547fd07a8940357da30",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0040",
+       "sha256": "48825a71848b59ec06f4e82675fa01094af18f85808d784ea87d606bee7aff37",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0041",
+       "sha256": "d5668dbb5bca4a33c1dbaeec2a1fced3e4337116b13011d1699308d2e61c208e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0042",
+       "sha256": "77aed7b272d7813ffdf7648e2c5e4ada8a0bb765567144d37f0b4713b957038e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0043",
+       "sha256": "ff4590abb20546ee50b10ac781b51bb47b55b313c86b2d30f531a654acfd8f4b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0044",
+       "sha256": "dd91e330ccfef0ef0a66976d81c3b0f59209619f9e86c0f669bf74a78fa52416",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0045",
+       "sha256": "60b78b57b6a454f561cf4fa0367e66011eb5e06a57f407a29cc4c7a9778a35c5",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0046",
+       "sha256": "d321508c4789569c7d0cf2888d9baf2e14143915b6136d970a6012640d4d457c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0047",
+       "sha256": "299f4e3fc87cbdd38959bd3c5bdd9f4dae1efc70cb48e99c5f4e036a6ad654d7",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0048",
+       "sha256": "c839e513ec3877c0645654d8d2d42fe12f75862189ff472dbcabb6913ca496ad",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0049",
+       "sha256": "b2da471d28881690dd7495de35546d9003024dff1148045eb199e43eb7a2af97",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0050",
+       "sha256": "b5e236850559d6cfc5ea95f6ee26196beab5a8117639278323dd79a779728156",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0051",
+       "sha256": "69dd1df1ad58203a678c0f67c2bc4006ba021b1db97c4f9074f995d2f530e548",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0052",
+       "sha256": "ea3df43a977ffd9650a37a83de275cc880376777a492c4508a47ef3194040c28",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0053",
+       "sha256": "38f34d399084cb8d635bd0f6a944942e216cd65318a9ae2e82b642daffd9e12a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0054",
+       "sha256": "aa450ea59f98793dac2098167fa6fe03da905fcf769f29b955b19367a3396e86",
+       "size": 517909
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "adac0c6c5fdcd06b6447fc1e7e317b4df6167e950ea4ff9f19a6681643a8575a",
+     "size": 24480,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.json.part0000",
+       "sha256": "adac0c6c5fdcd06b6447fc1e7e317b4df6167e950ea4ff9f19a6681643a8575a",
+       "size": 24480
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "2c3643350b2a4e23e459406d9d94cd3cb2085f85787a242cb453fc7e024bb99d",
+     "size": 425101,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65/assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/data.npz.part0000",
+       "sha256": "2c3643350b2a4e23e459406d9d94cd3cb2085f85787a242cb453fc7e024bb99d",
+       "size": 425101
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "7f8b157568a8a8fc3e8a2bd3d88aba075eac8a65",
+   "github_available": true
+  },
+  "campaign_civil_fillet_shelf_native_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3981",
+   "source_commit": "6341880a07719e686295c6009c8efe1d9ae5f6b4",
+   "title": "Original low-load civilian schematic filleted shelf native elastic reference",
+   "description": "Three actual original mesh refinements at 50 N plus same-geometry 25 N native linearity check; all four exact native mesh and full displacement/stress/strain/reaction/applied field arrays accessible via evidence. No new pretrained model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3981",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3981",
+   "verification": "Original REVIEW; all 24 numeric checks pass; no original 2kN or experimental qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-elastic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-fillet-shelf-native-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 4,
+     "description": "Original three mesh refinements and half-load check; full fields via evidence member"
+    }
+   },
+   "split_rule": "Native numerical reference only, no model training",
+   "columns": {
+    "case_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native numerical summary"
+    },
+    "nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native numerical summary"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native numerical summary"
+    },
+    "mesh_size": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "load_N": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "force_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "moment_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "fixed_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "mean_top_displacement_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "max_displacement_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "section_nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native numerical summary"
+    },
+    "section_stress_Pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "section_reference_Pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "section_relative_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    },
+    "external_half_work_J": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original native numerical summary"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "38fe7ddad6e11c727bda8c627d1676162c74a3771045e2bd43f47d898df5c798",
+     "size": 26388112,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0000",
+       "sha256": "7ca0399d3a2bfdb4069237c892ce7fb9d1929b5b98fb683363126441093a4fe7",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0001",
+       "sha256": "600a03addfd7c63404da62b8ba6661129bcf7030dd03c6c1e873b63af52d5312",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0002",
+       "sha256": "3ecf3d2e1f38607428e771084203d12e358b1eba06700aceb342a622a2d2b77c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0003",
+       "sha256": "66d6b648452f908023a53b0722002d51f4e4d4ccf7b8fdfe7f105466d47b3521",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0004",
+       "sha256": "c05984c507ec4cda8a5a2ab1f186dcf27f9e0393a26f098e11d20bd1fc13b795",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0005",
+       "sha256": "7cb1ce0210e1a3e4a5c5ebf27f250bb9808aec8422f65d406f22e1bccefbeb20",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0006",
+       "sha256": "c06fe580ca8f38d62ee8ca0889500159f4c5aad536aa0540e0bf70bbfed6ca60",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0007",
+       "sha256": "547576e506f2ace9b9624fa280ca2f6f1fdcd6789e760c2704d825b41859481f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0008",
+       "sha256": "0d809ca17da23fc5d11ad2133705d39c3692e6f6faeb997749831a503ed83e43",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0009",
+       "sha256": "a842e0d417c4f67a027414f7c4d3745dfc0ca10927618ca12a909c94760acbc9",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0010",
+       "sha256": "9abf670c489c855c10e8881645ddb5753368c573c6f90121589cc59ac41f5cd6",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0011",
+       "sha256": "c8deabac6d34760635b3e854419c76167f859fa14d2bf6f1df38bb1a3d34b5c4",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0012",
+       "sha256": "3d8b77167534423a7bdde24a91df4cf3a14223271bf54837bc82cd9cecb266b8",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0013",
+       "sha256": "efa8552747d048f7af65f176fbec26b61c7c93746ef8a7c24d14e7169a866c1d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0014",
+       "sha256": "5e41e58c3a7f8a8d135b2258676af49a2bb4c616fce1a4807801b7b55645ecaa",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0015",
+       "sha256": "ad0622a23b75f2e44cc7c7c2111ef735a080c71c780b8afd2047601bf495df62",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0016",
+       "sha256": "5841d3721b92d12627c0c83a2ed0193d98260e977a33966ddbb8279a645823b4",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0017",
+       "sha256": "d436d0b008bd46387a087bc09e9b7124bfd66a6a9fb33bf465050de6f1a949c1",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0018",
+       "sha256": "bdb32ed59d10d0f3f3df0eed4e150294453e58e53fbb21adf03d2ab0c001a200",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0019",
+       "sha256": "dff6e0206f4a07bf6734d01186678ffed8db749e363550481950a8dd5bf2cda7",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0020",
+       "sha256": "772e841bfd214f4d48314dc0aa7fbe15884b1b01604246cdfa8ec101d51d1e7e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0021",
+       "sha256": "ea54792bf767eb8613a49fce86982a6cf27ec9efa42ad7879bb6fbc566f3d95a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0022",
+       "sha256": "30f6136718ddfbb72e22a65e1e967ad16c91cc0d0564d1e01c23fa9a4438c559",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0023",
+       "sha256": "4be6de3286955927acf7dc272b9be86715e43c7491652ddff28c59cbbf272572",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0024",
+       "sha256": "42717e264dd0f94143908bb856c50e27616f291a0648cc75d61e728ce5405f67",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0025",
+       "sha256": "923e456d9ffbc82e3de2f96d2ce70a43d22eb17eaf1ac220c8007bfe6c0b8fb3",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0026",
+       "sha256": "9cb928669350dae3bb514a60a6b7892cd1e154931a3a19b51facc3cf6f5b33b7",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0027",
+       "sha256": "582bcdf4d24bb1b1be7292091be35c162945bd54a2056eeabab0451bb314b777",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0028",
+       "sha256": "0f76d211784d698410c3a1a8a66aa4db8bf18bbf7fae057766f67a6ff69c53f5",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0029",
+       "sha256": "f015f8e2a5dccff129ba250df61b3b32f7297b862121d412d57c53b26fc17cf8",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0030",
+       "sha256": "a4edc3a484f9ecbe64b9e8ba19284bf24e318df25159b2514c86c2a134e9e96f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0031",
+       "sha256": "1c337a3b0d44eecbcb6daca20587cabecefb139ec70fae934131bab2fb8027c2",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0032",
+       "sha256": "3d1eda5489bd21ebacb5dee6d7d4a27a020b2f5fedf6d43f819af5e0bfee5180",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0033",
+       "sha256": "bcf7b30e5846324bbc7bc528eb50f07e79901fffcaf2b43bad247441d49b7703",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0034",
+       "sha256": "5b3f45b93f24e17af7ab1f206818c2d259c509428397254164af38bed6d4a97f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0035",
+       "sha256": "afb002caaa12c38eb2349acd47f693a91cb96c6139e9c9d29350b08b2e4377fe",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0036",
+       "sha256": "2858c76ff076606ed045a87628b006d73a4d2a339bccceca1f5aa36353573edb",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0037",
+       "sha256": "a6bab30a747db7cbba40e18bd0b884de9c2e9b1ee5e4a888d2985da4388e93f9",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0038",
+       "sha256": "4ebc920d27efcf3df0f35ad1adb767d13f12ffe6a5d6d4cb36b057302c5c4634",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0039",
+       "sha256": "068d6209f2002f6bcecd60bf25e93f1f793bddaf3b4fdc3d3f939fabf2c6c0d8",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0040",
+       "sha256": "35131755908d84c6004035ebe4012a6018b60fe2b6c84b42275e3c50b64ae34b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0041",
+       "sha256": "64441080d78c119f59d95200a86a963f378a7fdd06cdb7afbdbbfa21adda4f5a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0042",
+       "sha256": "8135d0db479c75a0f7c083990aaadb327dd91934b4a34719aedc67a2850258db",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0043",
+       "sha256": "a601e3e916734fb90524bda3120e8d790432e4481971cd3f750b0ab3bce7ba54",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0044",
+       "sha256": "88f21aae3bc67dc63ab6d1b9a72e731312683ec463539839b9c6bd37cef7f368",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0045",
+       "sha256": "a9db49e0ed679f1a3e5235944676cbe8d0ff3e61c6135e1a44d6a3357aa45f8d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0046",
+       "sha256": "5d32d1ba4998fc8a48bb063bed5a5b4ec3588e26ca03edb4f7d1ab773a1ca579",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.zip.part0047",
+       "sha256": "8d3335639a322703201dc46544b50c91e17021ac4dc794f8e8f29213b3872470",
+       "size": 538112
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "17770dc063a7c9e35bb8ce9676b89af48df5c2ace9ea3f1436cbcce07b93895f",
+     "size": 5790,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/evidence.json.part0000",
+       "sha256": "17770dc063a7c9e35bb8ce9676b89af48df5c2ace9ea3f1436cbcce07b93895f",
+       "size": 5790
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "7685272f7f0105eb80af551a4bbc55d0749d55f772c2cb3a1ebaa5a3430885ca",
+     "size": 3675,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/f851247d20e346afda11b1e97a62bff407d77994/assets/datasets/campaign_civil_fillet_shelf_native_reference_data/data.npz.part0000",
+       "sha256": "7685272f7f0105eb80af551a4bbc55d0749d55f772c2cb3a1ebaa5a3430885ca",
+       "size": 3675
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "f851247d20e346afda11b1e97a62bff407d77994",
+   "github_available": true
+  },
+  "campaign_civil_column_eigen_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3982",
+   "source_commit": "9fa95706dbbf507713c78f008f0d0ced35ae293f",
+   "title": "Original civil educational column numerical eigen reference",
+   "description": "16 actual original independent numerical configurations and 3 mesh tiers; native modes, separate zero reference state, actual original mesh/fields and analytical comparator. No model or training.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3982",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3982",
+   "verification": "Original REVIEW; numerical reference only, no physical strength or post-critical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-academic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-column-eigen-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 16,
+     "description": "All original independent numerical configurations, no model fitting"
+    }
+   },
+   "split_rule": "Deterministic numerical reference only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "L_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "a_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "mode_factors": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "euler_reference": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "eigenvalue_relative_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "pair_split_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "shape_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "mode_orthogonality": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "base_mode_displacement": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "5d3e9bcb0aca1ef35c2fc668662eb5512984845bee966303a817a11db25b412e",
+     "size": 1177907,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/1195b53d468226e33785d4b2bee9c73dce595193/assets/datasets/campaign_civil_column_eigen_reference_data/evidence.zip.part0000",
+       "sha256": "caa58a02623b36a3674ff8a53670aa27bae6727765a8f8ec3b259b5b2998f812",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/1195b53d468226e33785d4b2bee9c73dce595193/assets/datasets/campaign_civil_column_eigen_reference_data/evidence.zip.part0001",
+       "sha256": "317c799b5d9d10dd7e6044b9f053cc32eb13db166b3bc3daa95f7d83ecdf496d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/1195b53d468226e33785d4b2bee9c73dce595193/assets/datasets/campaign_civil_column_eigen_reference_data/evidence.zip.part0002",
+       "sha256": "99a4acd9af52f4ce073b4f765947e1de00898b633ae24db5a32e03a58e831b83",
+       "size": 77907
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "4fbf25add5b7119f0e9e4f395d5363e46ed32e0cd37d6c0db989f405c2e80d8b",
+     "size": 26562,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/1195b53d468226e33785d4b2bee9c73dce595193/assets/datasets/campaign_civil_column_eigen_reference_data/evidence.json.part0000",
+       "sha256": "4fbf25add5b7119f0e9e4f395d5363e46ed32e0cd37d6c0db989f405c2e80d8b",
+       "size": 26562
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "f8d9aa6c29238e7b83bb2c2082b5507d005d5f473d9d1be045ddb8cd9bf47206",
+     "size": 3671,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/1195b53d468226e33785d4b2bee9c73dce595193/assets/datasets/campaign_civil_column_eigen_reference_data/data.npz.part0000",
+       "sha256": "f8d9aa6c29238e7b83bb2c2082b5507d005d5f473d9d1be045ddb8cd9bf47206",
+       "size": 3671
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "1195b53d468226e33785d4b2bee9c73dce595193",
+   "github_available": true
+  },
+  "campaign_civil_legacy_fin_heat_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983",
+   "source_commit": "6d1c2c422b9a8aff11a62aad049955d97bfdf896",
+   "title": "Original actual civil steady fin 3D native thermal verification",
+   "description": "Original 50/400/3200 cell C3D8 thermal grids with 5466 actual original nodal T/FLUX/analytical values, independent original weak conduction/Robin energy residual and FRD output rounding envelope. No learned model or experimental qualification.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983",
+   "verification": "Original REVIEW; original numerical checks, no physical verification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-legacy-fin-heat-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 5466,
+     "description": "Three original numerical mesh refinements, no fit"
+    }
+   },
+   "split_rule": "Native numerical reference only",
+   "columns": {
+    "tier": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "node_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "coords_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "analytic_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "native_flux": {
+     "unit": "W/m^2",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "4ca8e65484e146ee9fb9632b6a32923afe6d5282f9ebb05e5794d6e66a2ce3ac",
+     "size": 496652,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/dec6d49d5925304880753460a46beeb8cdf5943c/assets/datasets/campaign_civil_legacy_fin_heat_reference_data/evidence.zip.part0000",
+       "sha256": "4ca8e65484e146ee9fb9632b6a32923afe6d5282f9ebb05e5794d6e66a2ce3ac",
+       "size": 496652
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "1265ea25fcf6c35b612c10228586472ddbf6f3bac499296b5d0f69b07b119b05",
+     "size": 5140,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/dec6d49d5925304880753460a46beeb8cdf5943c/assets/datasets/campaign_civil_legacy_fin_heat_reference_data/evidence.json.part0000",
+       "sha256": "1265ea25fcf6c35b612c10228586472ddbf6f3bac499296b5d0f69b07b119b05",
+       "size": 5140
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "70114d2bd6f8e97615e4242e3cb0359f4c84d82e632e16a75337520b36c4d857",
+     "size": 79027,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/dec6d49d5925304880753460a46beeb8cdf5943c/assets/datasets/campaign_civil_legacy_fin_heat_reference_data/data.npz.part0000",
+       "sha256": "70114d2bd6f8e97615e4242e3cb0359f4c84d82e632e16a75337520b36c4d857",
+       "size": 79027
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "dec6d49d5925304880753460a46beeb8cdf5943c",
    "github_available": true
   }
  }

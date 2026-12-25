@@ -33797,3 +33797,67 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_legacy_laminar_pipe_reference_data", "reference")
 print(d["velocity_m_s"].shape)
 ```
+
+### campaign_civil_3d_elastic_plate_coupon
+
+Exact original low-load civilian 3D numerical axial model, 80 epochs, original REJECT, no production approval.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_3d_elastic_plate_coupon")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only archive.
+
+### campaign_civil_3d_elastic_plate_coupon_data
+
+Original 8192 numerical sample rows, actual original 19 complete geometry meshes and exact query fields; two full native field archives retained publicly, other bulky originals retained privately with hashes and explicit omissions.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_3d_elastic_plate_coupon_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_civil_fillet_shelf_native_reference_data
+
+Four original native full geometry and field records, low-load 50/25 N, no new model or physical qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_fillet_shelf_native_reference_data", "reference")
+print(d.n_rows)
+```
+
+### campaign_civil_column_eigen_reference_data
+
+16 native academic specimen and three mesh tiers, original native eigenvectors, reference state and parser distinction; REVIEW, no model.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_column_eigen_reference_data", "reference")
+print(d.n_rows)
+```
+
+### campaign_civil_legacy_fin_heat_reference_data
+
+Original three native thermal mesh levels, full T/FLUX fields and original weak residual numerical verification; REVIEW, no model.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_legacy_fin_heat_reference_data", "reference")
+print(d.n_rows)
+```

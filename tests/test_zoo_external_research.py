@@ -506,3 +506,48 @@ def test_adjunct_legacy_laminar_pipe():
         with np.load(io.BytesIO(b),allow_pickle=False) as f:
             assert f["centers"].shape==(sz,3) and f["U"].shape==(sz,3)
             assert len(f["phi"])>sz
+
+def test_adjunct_civil_3d_plate():
+    n="campaign_civil_3d_elastic_plate_coupon";d=n+"_data";m=pp.zoo.load(n,offline=True)
+    r=pp.zoo.evaluate(m,offline=True);assert r["matches_card"] and len(r["metrics"])==13
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    meta=json.loads(pp.datasets.evidence_member(d,"native_derivative_manifest.json",offline=True))
+    assert len(meta["derived_members"])==19 and len(meta["modified_members"])==19
+    for path,info in meta["derived_members"].items():
+        b=pp.datasets.evidence_member(d,path,offline=True)
+        assert hashlib.sha256(b).hexdigest()==info["distributed_sha256"]
+        with np.load(io.BytesIO(b),allow_pickle=False) as m:
+            assert m["connectivity"].shape[1]==10 and m["query_stress_Pa"].shape==(512,6)
+    for k in ("case_13","mesh_2"):
+        path=f"campaign/{k}/fields.npz";b=pp.datasets.evidence_member(d,path,offline=True)
+        assert hashlib.sha256(b).hexdigest()==meta["original_member_hashes"][path]
+
+def test_adjunct_civil_fillet_shelf_native():
+    n="campaign_civil_fillet_shelf_native_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True);assert d.n_rows==4
+    m=json.loads(pp.datasets.evidence_member(n,"native_archive_manifest.json",offline=True))
+    for k in ("tier0","tier1","tier2","linearity"):
+        path=f"campaign/{k}/fields.npz";b=pp.datasets.evidence_member(n,path,offline=True)
+        assert hashlib.sha256(b).hexdigest()==m["original_member_hashes"][path]
+        with np.load(io.BytesIO(b),allow_pickle=False) as a:
+            assert a["elements"].shape[1]==10 and a["coords"].shape==a["displacement"].shape
+
+def test_adjunct_civil_column_eigen():
+    n="campaign_civil_column_eigen_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True);assert d.n_rows==16 and d["mode_factors"].shape==(16,2)
+    b=pp.datasets.evidence_member(n,"dataset.json",offline=True)
+    assert hashlib.sha256(b).hexdigest()=="a6946cfb4fd8e1ac2d4654acb28731f16325a0c28e53399f4a93264bfb632fb2"
+    a=pp.datasets.evidence_member(n,"campaign/mesh_2/fields.npz",offline=True)
+    with np.load(io.BytesIO(a),allow_pickle=False) as f:
+        assert f["modes"].shape==(2,1525,3) and f["reference_state"].shape==(1525,3)
+
+def test_adjunct_legacy_fin_heat():
+    n="campaign_civil_legacy_fin_heat_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True);assert d.n_rows==5466 and d["native_flux"].shape==(5466,3)
+    report=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True))
+    assert report["decision"]=="REVIEW"
+    for i in range(3):
+        path=f"campaign/tier{i}/fields.npz";a=pp.datasets.evidence_member(n,path,offline=True)
+        assert hashlib.sha256(a).hexdigest()==report["file_sha256"][f"tier{i}/fields.npz"]
+        with np.load(io.BytesIO(a),allow_pickle=False) as f:
+            assert f["native_flux"].shape==f["coords"].shape

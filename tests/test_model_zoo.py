@@ -70,6 +70,7 @@ EXTERNAL_MODELS += ["campaign_civil_stepped_shaft_lining", "campaign_civil_steel
 EXTERNAL_MODELS += ["campaign_abstract_unilateral_variation", "campaign_civil_planar_coupon_contact"]
 EXTERNAL_MODELS += ["campaign_civil_double_interface_contact", "campaign_civil_static_inclined_coupon_contact", "campaign_civil_passive_dye_reference"]
 EXTERNAL_MODELS += ["campaign_civil_laminar_elbow"]
+EXTERNAL_MODELS += ["campaign_civil_3d_elastic_plate_coupon"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
                 "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data", "campaign_native_five_engine_cad_geometry_data",
@@ -83,6 +84,7 @@ NATIVE_DEMOS += ["campaign_civil_plate_inverse_data", "campaign_civil_rod_invers
 NATIVE_DEMOS += ["campaign_abstract_ellipse_quadrature_data", "campaign_abstract_box_divergence_data"]
 NATIVE_DEMOS += ["campaign_abstract_endpoint_weight_quadrature_data"]
 NATIVE_DEMOS += ["campaign_civil_legacy_laminar_pipe_reference_data"]
+NATIVE_DEMOS += ["campaign_civil_fillet_shelf_native_reference_data", "campaign_civil_column_eigen_reference_data", "campaign_civil_legacy_fin_heat_reference_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

@@ -640,6 +640,7 @@ ADAPTERS = {c.adapter: c for c in (AirfoilMLP, AirfoilGNN, HeatsinkForced, Heats
 _LAZY_ADAPTERS = {
     "external_civil_coupled_lining_research": ("pinneapple_hub.zoo._pointwise_research", "CoupledLiningResearch"),
     "external_civil_elbow_section_research": ("pinneapple_hub.zoo._pointwise_research", "CivilElbowSectionResearch"),
+    "external_civil_elastic_plate_research": ("pinneapple_hub.zoo._pointwise_research", "CivilElasticPlateResearch"),
     "external_civil_planar_coupon_research": ("pinneapple_hub.zoo._pointwise_research", "CivilPlanarCouponResearch"),
     "external_civil_pointwise_research": ("pinneapple_hub.zoo._pointwise_research", "PointwiseResearch"),
     "external_passive_dye_research": ("pinneapple_hub.zoo._unilateral_math_research", "PassiveDyeResearch"),

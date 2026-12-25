@@ -2735,3 +2735,7 @@ For this complementary coupon only, `pressure_pa` is the inherited constitutive 
 ### Civil biaxial stress invariant coupon (preset #88)
 
 `civil_biaxial_stress_invariant` complements unchanged `von_mises_2d` derived-output plane-stress API. Actual thin perforated civil material coupon, self-equilibrated biaxial and shear outer tractions, free opening, 3 rigid modes removed. Reuses mapped Q4 and plane-stress constitutive operators. Independent 3D eigenvalue/deviatoric invariant, exact homogeneous rectangle mixed, equibiaxial and pure-shear controls; actual CAD/mesh and recovered nodal invariant, all stresses illustrative static linear elastic. No yield, fracture, rating or calibration. Use `--case civil_biaxial_stress_invariant`.
+
+### Pure mathematical 3D scalar wave calibration box
+
+`--case academic_wave_calibration_box` is a bounded dimensionless scalar Dirichlet wave benchmark, synthetic separated modes and explicit initial scalar and velocity, zero initial control, independent continuum/semidiscrete modes and leapfrog half-step energy. Final scalar and half-step velocity are predicted, not a full learned trajectory. No actual acoustic apparatus/materials, transducer, detection, treatment, sonar, audio, blast or operational application; original legacy API unchanged. Actual dimensionless grid, no physical CAD.

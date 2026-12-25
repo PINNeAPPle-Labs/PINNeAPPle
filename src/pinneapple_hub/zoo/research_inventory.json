@@ -7616,6 +7616,54 @@
    "description": "Representative original civil research geometry, actual native numerical fields on four mesh tiers; neither certified API geometry nor operational qualification. No independent training groups or neural model.",
    "api_metric_reproduced": true,
    "metric_replay_scope": "Four exact field hashes, native mesh connectivity counts and peak numerical stress; original physical/native gates retained rather than rerun."
+  },
+  {
+   "id": "morning_20261225_jax_diffrax_optimistix_numerical",
+   "kind": "native_dataset",
+   "group": "morning_20261225",
+   "status": "registered_pinned_github",
+   "dataset": "campaign_jax_diffrax_optimistix_numerical_data",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4009",
+   "source_commit": "275d04d30f6367ff5292ba11937f230f9393d669",
+   "artifact_commit": "a2ff632cded32897889304f88bf9f32f12fb0aaf",
+   "original_report_verdict": "REJECT",
+   "production_approved": false,
+   "trained_neural_model": false,
+   "description": "Actual native PyTree ODE trajectories, stiff scalar, implicit nonlinear root and least-squares numerical results, independent analytic/SciPy reference, original stiff tolerance REJECT retained. No trained neural model, no physical qualification.",
+   "api_metric_reproduced": true,
+   "metric_replay_scope": "Original ODE/independent/invariant errors, stiff Radau error, root residual and least-squares values/residual replayed. Original gradient evidence retained."
+  },
+  {
+   "id": "morning_20261225_jax_md_native_reference",
+   "kind": "native_dataset",
+   "group": "morning_20261225",
+   "status": "registered_pinned_github",
+   "dataset": "campaign_jax_md_native_reference_data",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "source_commit": "9d81e2c2ab1c689e3a9541cd0d4d6d5853b35f12",
+   "artifact_commit": "09226a1672001d16c1567e354c80db5b94eb8796",
+   "original_report_verdict": "REVIEW",
+   "production_approved": false,
+   "trained_neural_model": false,
+   "description": "Actual native dimensionless NVE spring-pair trajectories at 100/200/400 increments with exact reference coordinates, energy, force, momentum and convergence checks. REVIEW, no learned model or material/physical qualification.",
+   "api_metric_reproduced": true,
+   "metric_replay_scope": "Exact three MD trajectory hashes; positions, forces, energy drift, momentum and centre-of-mass checks replayed."
+  },
+  {
+   "id": "morning_20261225_jax_sph_native_reference",
+   "kind": "native_dataset",
+   "group": "morning_20261225",
+   "status": "registered_pinned_github",
+   "dataset": "campaign_jax_sph_native_reference_data",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "source_commit": "9d81e2c2ab1c689e3a9541cd0d4d6d5853b35f12",
+   "artifact_commit": "09226a1672001d16c1567e354c80db5b94eb8796",
+   "original_report_verdict": "REVIEW",
+   "production_approved": false,
+   "trained_neural_model": false,
+   "description": "Actual weakly compressible periodic dimensionless Taylor–Green numerical reference, 100/400/1600 particles, five actual snapshots each. Native HDF5 and NPZ exact, nonmonotonic velocity error retained. REVIEW, no experimental or industrial qualification or model training.",
+   "api_metric_reproduced": true,
+   "metric_replay_scope": "All fifteen native HDF5 snapshots match exact normalized NPZ data, actual returned times and velocity, kinetic energy and momentum metrics."
   }
  ]
 }

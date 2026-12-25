@@ -448,8 +448,11 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_jax_exponax_numerical_data` | 0.1.0 | Native JAX exponax numerical reference | reference 2 | Apache-2.0 | 3.94 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/606c361f07b2520d9e2d5f786e7f55dbc40a7e7b/assets/datasets/campaign_jax_exponax_numerical_data) |
 | `campaign_jax_fluxfem_numerical_data` | 0.1.0 | Native JAX fluxfem numerical reference | reference 2 | Apache-2.0 | 0.23 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/606c361f07b2520d9e2d5f786e7f55dbc40a7e7b/assets/datasets/campaign_jax_fluxfem_numerical_data) |
 | `campaign_julia_gridap_heat_numerical_data` | 0.1.0 | Native Julia Gridap Q1 heat numerical reference | gridap_8 64, gridap_16 256, gridap_32 1024 | Apache-2.0 | 0.16 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/606c361f07b2520d9e2d5f786e7f55dbc40a7e7b/assets/datasets/campaign_julia_gridap_heat_numerical_data) |
+| `campaign_jax_md_native_reference_data` | 0.1.0 | Native JAX-MD inert mathematical spring pair | reference 3 | Apache-2.0 | 0.12 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/09226a1672001d16c1567e354c80db5b94eb8796/assets/datasets/campaign_jax_md_native_reference_data) |
+| `campaign_jax_sph_native_reference_data` | 0.1.0 | Native JAX-SPH periodic mathematical reference | reference 3 | Apache-2.0 | 1.12 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/09226a1672001d16c1567e354c80db5b94eb8796/assets/datasets/campaign_jax_sph_native_reference_data) |
+| `campaign_jax_diffrax_optimistix_numerical_data` | 0.1.0 | Native Diffrax and Optimistix mathematical numerical references | ode_0 61, ode_1 61, ode_2 61, stiff 41, root 2, least_squares 5 | Apache-2.0 | 0.12 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/a2ff632cded32897889304f88bf9f32f12fb0aaf/assets/datasets/campaign_jax_diffrax_optimistix_numerical_data) |
 
-190 models and 243 datasets, 2425.4 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+190 models and 246 datasets, 2426.8 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

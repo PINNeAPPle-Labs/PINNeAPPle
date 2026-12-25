@@ -2,7 +2,7 @@
 
 # Models and datasets
 
-Catalogue snapshot: 190 pre-trained entries and 243 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
+Catalogue snapshot: 190 pre-trained entries and 246 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
 the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
 drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
@@ -500,6 +500,9 @@ access preserve original evidence and verdicts; some archived models are inferen
 | [`campaign_julia_networkdynamics_thermal_data`](#campaign-julia-networkdynamics-thermal-data) | Native Julia NetworkDynamics passive thermal network | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004 | thermal 101 |
 | [`campaign_julia_waterlily_periodic_shear_data`](#campaign-julia-waterlily-periodic-shear-data) | Native Julia WaterLily periodic shear flow | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004 | flow_16 256, flow_32 1024, flow_64 4096 |
 | [`campaign_nc50_civil_static_research_data`](#campaign-nc50-civil-static-research-data) | NC50-inspired civil static research specimen | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4005 | reference 4 |
+| [`campaign_jax_diffrax_optimistix_numerical_data`](#campaign-jax-diffrax-optimistix-numerical-data) | Native Diffrax and Optimistix mathematical numerical references | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4009 | ode_0 61, ode_1 61, ode_2 61, stiff 41, root 2, least_squares 5 |
+| [`campaign_jax_md_native_reference_data`](#campaign-jax-md-native-reference-data) | Native JAX-MD inert mathematical spring pair | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008 | reference 3 |
+| [`campaign_jax_sph_native_reference_data`](#campaign-jax-sph-native-reference-data) | Native JAX-SPH periodic mathematical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008 | reference 3 |
 
 ---
 
@@ -34901,5 +34904,59 @@ Original REJECT 45 pass, 2 fail, 2 not run; initial three-mesh sensitivity failu
 import pinneapple as pp
 d = pp.datasets.load("campaign_nc50_civil_static_research_data", "reference")
 raw = pp.datasets.evidence_member("campaign_nc50_civil_static_research_data", "study/report.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-jax-diffrax-optimistix-numerical-data"></a>
+
+### campaign_jax_diffrax_optimistix_numerical_data
+
+Actual native PyTree ODE trajectories, stiff scalar, implicit nonlinear root and least-squares numerical results, independent analytic/SciPy reference, original stiff tolerance REJECT retained. No trained neural model, no physical qualification.
+
+Original REJECT; replayed ODE/independent/invariant errors, stiff full-grid error, root values/residual, least-squares residual and normal equation. Original gradient and provider status retained; no neural training or physical approval.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jax_diffrax_optimistix_numerical_data", "ode_0")
+raw = pp.datasets.evidence_member("campaign_jax_diffrax_optimistix_numerical_data", "campaign/report.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-jax-md-native-reference-data"></a>
+
+### campaign_jax_md_native_reference_data
+
+Actual native dimensionless NVE spring-pair trajectories at 100/200/400 increments with exact reference coordinates, energy, force, momentum and convergence checks. REVIEW, no learned model or material/physical qualification.
+
+Original REVIEW; archived numeric checks reproduced, no training or physical approval.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jax_md_native_reference_data", "reference")
+raw = pp.datasets.evidence_member("campaign_jax_md_native_reference_data", "campaign/report.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-jax-sph-native-reference-data"></a>
+
+### campaign_jax_sph_native_reference_data
+
+Actual weakly compressible periodic dimensionless Taylor–Green numerical reference, 100/400/1600 particles, five actual snapshots each. Native HDF5 and NPZ exact, nonmonotonic velocity error retained. REVIEW, no experimental or industrial qualification or model training.
+
+Original REVIEW; archived numeric checks reproduced, no training or physical approval.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jax_sph_native_reference_data", "reference")
+raw = pp.datasets.evidence_member("campaign_jax_sph_native_reference_data", "campaign/report.json")
 print(d.n_rows, len(raw))
 ```

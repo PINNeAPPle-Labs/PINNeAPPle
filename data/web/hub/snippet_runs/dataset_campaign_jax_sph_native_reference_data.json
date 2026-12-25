@@ -1,0 +1,12 @@
+{
+ "code_hash": "098c7fe1c53aac34",
+ "figures": [],
+ "id": "dataset:campaign_jax_sph_native_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.11,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native JAX-SPH periodic mathematical reference\n{'reference': 3} Apache-2.0",
+ "timed_out": false
+}

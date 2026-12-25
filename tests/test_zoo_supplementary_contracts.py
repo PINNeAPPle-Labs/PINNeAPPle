@@ -73,4 +73,4 @@ def test_reconciliation_does_not_duplicate_entries():
         assert rows[f"adjunct_{q}"]["prior_inventory_id"] == f"adjunct_{p}"
         assert not rows[f"adjunct_{q}"]["new_dataset_generated"]
     assert rows["adjunct_253"]["status"] == "excluded_scope_no_generation"
-    assert len(pp.zoo.list()) == 190 and len(pp.datasets.list()) == 243
+    assert len(pp.zoo.list()) == 190 and len(pp.datasets.list()) == 246

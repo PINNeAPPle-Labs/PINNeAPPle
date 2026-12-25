@@ -11,6 +11,7 @@ from __future__ import annotations
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
     "classroom_dielectric_differential": (192, 6, "Native unfitted layer differential FV", "Normalized static <=1V scalar classroom; independent exact integrated interface resistance and analytic manufactured field, reconstructed flux and normalized identity; no physical storage or equipment."),
+    "civil_shelf_bracket": (192, 6, "Native Q1 3D nonconvex structural support", "Actual force/reaction/moment, constitutive energy, affine patch; no corner stress qualification"),
     "civil_static_elasticity_coupon": (192, 6, "Native 3D static Q1 hexahedral elasticity", "Independent Lamé constitutive stress, uniform affine nu=0, reactions and energy, mesh sensitivity; civil coupon"),
     "academic_harmonic_rectangle": (192, 6, "Native sparse five-point harmonic FDM", "Independent separated exact harmonic field, discrete Green and flux identities, boundary and mesh order; dimensionless"),
     "civil_cavity_openfoam": (192, 6, "OpenFOAM icoFoam native 3D cavity", "Actual PISO flux balance, wall BC, spanwise symmetry; separate published Re100 numerical comparison"),

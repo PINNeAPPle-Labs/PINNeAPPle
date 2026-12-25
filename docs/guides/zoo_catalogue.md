@@ -431,8 +431,10 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_civil_bonded_thermal_coupon_data` | 0.1.0 | Original low-temperature civil bonded-layer heat and elastic pointwise surrogate reference data | train 5000, dev 1500, locked 1500 | Apache-2.0 | 3.27 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6dd3066aa9a85a05db17e7ab3a7b303cbeb96979/assets/datasets/campaign_civil_bonded_thermal_coupon_data) |
 | `campaign_civil_conjugate_channel_reference_data` | 0.1.0 | Original reduced civil staggered axial conjugate heat reference reference data | train 768, dev 256, locked 256 | Apache-2.0 | 0.23 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_civil_conjugate_channel_reference_data) |
 | `campaign_inverse_heat_spectral_data` | 0.1.0 | Original independent spectral plate inverse posterior archive | train 12, dev 4, locked 5 | apache-2.0 | 4.51 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data) |
+| `campaign_civil_paired_beam_reference_data` | 0.1.0 | Original civil educational paired static/modal beam reference | reference 16 | Apache-2.0 | 4.86 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/9bdcc642da61b84b2714555e478ede9df15e71ed/assets/datasets/campaign_civil_paired_beam_reference_data) |
+| `campaign_civil_simply_supported_reference_data` | 0.1.0 | Original low-load educational simply supported numerical comparison | reference 3 | Apache-2.0 | 1.58 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/a84a6f1c210453482997f7997d7c1d9f1a59f9bb/assets/datasets/campaign_civil_simply_supported_reference_data) |
 
-190 models and 226 datasets, 2324.2 MB in total (45.1 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+190 models and 228 datasets, 2330.7 MB in total (45.1 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

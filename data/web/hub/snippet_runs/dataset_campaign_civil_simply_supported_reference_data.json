@@ -1,0 +1,12 @@
+{
+ "code_hash": "a1937f1148578c54",
+ "figures": [],
+ "id": "dataset:campaign_civil_simply_supported_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.47,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original low-load educational simply supported numerical comparison\n{'reference': 3} Apache-2.0",
+ "timed_out": false
+}

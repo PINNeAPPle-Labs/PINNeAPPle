@@ -33930,3 +33930,27 @@ d = pp.datasets.load("campaign_inverse_heat_spectral_data", "locked")
 p = pp.datasets.artifact("campaign_inverse_heat_spectral_data", "inference.npz")
 print(d.n_rows, p)
 ```
+
+### campaign_civil_paired_beam_reference_data
+
+Sixteen original paired independent low-load numerical static and unloaded modal protocols, plus three mesh levels, complete actual native fields. REVIEW, no neural model.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_paired_beam_reference_data", "reference")
+print(d.n_rows)
+```
+
+### campaign_civil_simply_supported_reference_data
+
+Three actual native mesh comparison tiers, full original static fields and support masks, lower 100 Pa only, REVIEW and no model.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_simply_supported_reference_data", "reference")
+print(d.n_rows)
+```

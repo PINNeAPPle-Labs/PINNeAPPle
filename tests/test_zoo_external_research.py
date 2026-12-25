@@ -591,3 +591,31 @@ def test_adjunct_inverse_heat_spectral_posterior():
         np.testing.assert_allclose(a["masses"].sum(1),1)
     r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True))
     assert r["decision"]=="REJECT" and r["dev_predictive_inflation"]>50000
+
+
+def test_adjunct_paired_beam_reference():
+    n="campaign_civil_paired_beam_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True)
+    assert d.n_rows==16 and d["modal_frequencies_Hz"].shape==(16,4)
+    b=pp.datasets.evidence_member(n,"dataset.json",offline=True)
+    assert hashlib.sha256(b).hexdigest()=="cfd48da412127163b213c547f846bb142bbda9890c09e2ca3768e447f916abe9"
+    meta=json.loads(pp.datasets.evidence_member(n,"native_archive_manifest.json",offline=True))
+    for i in range(16):
+        for mode in ("static","modal"):
+            path=f"campaign/case_{i:02}_{mode}/fields.npz";b=pp.datasets.evidence_member(n,path,offline=True)
+            assert hashlib.sha256(b).hexdigest()==meta["original_member_hashes"][path]
+            with np.load(io.BytesIO(b),allow_pickle=False) as a:
+                assert a["connectivity"].shape==(432,8)
+                assert a["native_modes"].shape==(4,700,3) if mode=="modal" else a["native_u_m"].shape==(700,3)
+
+def test_adjunct_simply_supported_reference():
+    n="campaign_civil_simply_supported_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True)
+    assert d.n_rows==3 and d["elements"].tolist()==[80,640,3840]
+    r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True))
+    assert r["decision"]=="REVIEW"
+    for i in range(3):
+        path=f"campaign/tier{i}/fields.npz";b=pp.datasets.evidence_member(n,path,offline=True)
+        assert hashlib.sha256(b).hexdigest()==r["file_sha256"][f"tier{i}/fields.npz"]
+        with np.load(io.BytesIO(b),allow_pickle=False) as a:
+            assert a["native_displacement"].shape==a["coords"].shape

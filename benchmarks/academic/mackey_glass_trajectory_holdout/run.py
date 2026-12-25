@@ -59,13 +59,22 @@ def integrate(parameters, times):
                 delayed = segments[idx](lag)[0]
             return [rhs(state[0], delayed)]
 
-        solution = solve_ivp(f, (start, stop), [initial], method="DOP853",
-                             rtol=2e-11, atol=2e-12, dense_output=True)
+        solution = solve_ivp(
+            f,
+            (start, stop),
+            [initial],
+            method="DOP853",
+            rtol=2e-11,
+            atol=2e-12,
+            dense_output=True,
+        )
         if not solution.success:
             raise RuntimeError(solution.message)
         segments.append(solution.sol)
         initial = solution.y[0, -1]
-    result = np.array([segments[min(int(t / TAU), len(segments)-1)](t)[0] for t in times])
+    result = np.array(
+        [segments[min(int(t / TAU), len(segments) - 1)](t)[0] for t in times]
+    )
     if not np.isfinite(result).all() or np.min(result) < 0:
         raise ValueError("invalid mathematical trajectory")
     return result[:, None]
@@ -82,54 +91,70 @@ def rk4(parameters, dt, n):
         lag = t - TAU
         if lag <= 0:
             return history(parameters, lag)
-        j = int(np.floor(lag/dt))
-        if j+1 > i:
+        j = int(np.floor(lag / dt))
+        if j + 1 > i:
             raise ValueError("noncausal interpolation")
-        q = lag/dt - j
-        return (1-q)*result[j] + q*result[j+1]
+        q = lag / dt - j
+        return (1 - q) * result[j] + q * result[j + 1]
 
     for i in range(n):
-        t, u = i*dt, result[i]
-        a = rhs(u, delayed(t,i))
-        b = rhs(u+dt*a/2, delayed(t+dt/2,i))
-        c = rhs(u+dt*b/2, delayed(t+dt/2,i))
-        d = rhs(u+dt*c, delayed(t+dt,i))
-        result[i+1] = u+dt*(a+2*b+2*c+d)/6
-    return result[:,None]
+        t, u = i * dt, result[i]
+        a = rhs(u, delayed(t, i))
+        b = rhs(u + dt * a / 2, delayed(t + dt / 2, i))
+        c = rhs(u + dt * b / 2, delayed(t + dt / 2, i))
+        d = rhs(u + dt * c, delayed(t + dt, i))
+        result[i + 1] = u + dt * (a + 2 * b + 2 * c + d) / 6
+    return result[:, None]
 
 
 def study():
-    times = np.linspace(0., 34., 69)
-    initial = np.array([1.2, .07, 1.])
+    times = np.linspace(0.0, 34.0, 69)
+    initial = np.array([1.2, 0.07, 1.0])
     reference = integrate(initial, times)
-    steps = [.5,.25,.125,.0625]
-    errors = [relative_l2(rk4(initial, dt, round(34/dt))[::round(.5/dt)],reference) for dt in steps]
-    equilibrium = np.array([1.,0.,0.])
+    steps = [0.5, 0.25, 0.125, 0.0625]
+    errors = [
+        relative_l2(rk4(initial, dt, round(34 / dt))[:: round(0.5 / dt)], reference)
+        for dt in steps
+    ]
+    equilibrium = np.array([1.0, 0.0, 0.0])
     # On the first delay interval the forcing is constant for a constant history.
-    h = np.array([1.2,0.,0.])
-    t = np.arange(18.)
-    equilibrium_forcing = 2*1.2/(1+1.2**10)
-    analytic = equilibrium_forcing + (1.2-equilibrium_forcing)*np.exp(-.1*t)
-    return {"relative_l2": errors, "step_sizes": steps,
-            "observed_order": [float(np.log2(a/b)) for a,b in pairwise(errors)],
-            "equilibrium_rhs_l2": abs(rhs(1.,1.)),
-            "equilibrium_error": float(np.max(np.abs(integrate(equilibrium,times)-1.))),
-            "first_interval_analytic_l2": relative_l2(integrate(h,t)[:,0],analytic)}
+    h = np.array([1.2, 0.0, 0.0])
+    t = np.arange(18.0)
+    equilibrium_forcing = 2 * 1.2 / (1 + 1.2**10)
+    analytic = equilibrium_forcing + (1.2 - equilibrium_forcing) * np.exp(-0.1 * t)
+    return {
+        "relative_l2": errors,
+        "step_sizes": steps,
+        "observed_order": [float(np.log2(a / b)) for a, b in pairwise(errors)],
+        "equilibrium_rhs_l2": abs(rhs(1.0, 1.0)),
+        "equilibrium_error": float(np.max(np.abs(integrate(equilibrium, times) - 1.0))),
+        "first_interval_analytic_l2": relative_l2(integrate(h, t)[:, 0], analytic),
+    }
 
 
 def generate(out):
     rng = np.random.default_rng(SEED)
-    initial = rng.uniform([.85,.03,0.],[1.35,.13,2*np.pi],size=(20,3))
-    times = np.arange(N)*DT
+    initial = rng.uniform([0.85, 0.03, 0.0], [1.35, 0.13, 2 * np.pi], size=(20, 3))
+    times = np.arange(N) * DT
     # A 510-time-unit transient is part of the same history evolution, not reset at the cut.
     burn = 510.0
-    clean = np.stack([integrate(h, times+burn) for h in initial])
-    scale = clean[list(GROUPS["train"])].reshape(-1,1).std(axis=0)
-    observed = np.stack([clean+noise*scale*rng.normal(size=clean.shape) for noise in NOISE])
-    np.savez_compressed(out/"trajectories.npz",time=times,initial_history_parameters=initial,
-                        transient=burn, delay=TAU, clean=clean, observed=observed,
-                        clean_train_scale=scale, noise=NOISE)
-    return clean,observed
+    clean = np.stack([integrate(h, times + burn) for h in initial])
+    scale = clean[list(GROUPS["train"])].reshape(-1, 1).std(axis=0)
+    observed = np.stack(
+        [clean + noise * scale * rng.normal(size=clean.shape) for noise in NOISE]
+    )
+    np.savez_compressed(
+        out / "trajectories.npz",
+        time=times,
+        initial_history_parameters=initial,
+        transient=burn,
+        delay=TAU,
+        clean=clean,
+        observed=observed,
+        clean_train_scale=scale,
+        noise=NOISE,
+    )
+    return clean, observed
 
 
 def windows(clean, observed, groups):
@@ -287,8 +312,16 @@ def fit(out):
                 check(tag + ":beats_train_ridge", rel, baselines[0]),
                 check(tag + ":coverage_shortfall", max(0.0, 0.9 - coverage), 0.05),
             ]
-    gates.append(check("native_equilibrium_strict", study()["equilibrium_error"], 1e-10))
-    gates.append(check("native_first_interval_analytic", study()["first_interval_analytic_l2"], 1e-8))
+    gates.append(
+        check("native_equilibrium_strict", study()["equilibrium_error"], 1e-10)
+    )
+    gates.append(
+        check(
+            "native_first_interval_analytic",
+            study()["first_interval_analytic_l2"],
+            1e-8,
+        )
+    )
     gates.append(
         SurrogateGateResult(
             "trajectory_equation_residual",
@@ -305,7 +338,11 @@ def fit(out):
     )
     report = {
         "case": "mackey_glass_trajectory_holdout",
-        "source_aliases": ["forecast:mackey_glass_noise0.01", "forecast:mackey_glass_noise0.1", "forecast:mackey_glass_noise0.3"],
+        "source_aliases": [
+            "forecast:mackey_glass_noise0.01",
+            "forecast:mackey_glass_noise0.1",
+            "forecast:mackey_glass_noise0.3",
+        ],
         "seed": SEED,
         "dt": DT,
         "epochs": EPOCHS,
@@ -337,8 +374,10 @@ def plot(out):
     with np.load(out / "curve.npz", allow_pickle=False) as c:
         curve = c["loss"]
     fig, ax = plt.subplots(1, 3, figsize=(12, 3.8), layout="constrained")
-    ax[0].plot(np.arange(len(state))*DT, state[:, 0], lw=0.7)
-    ax[0].set(title="Held-out mathematical path", xlabel="Dimensionless time", ylabel="x")
+    ax[0].plot(np.arange(len(state)) * DT, state[:, 0], lw=0.7)
+    ax[0].set(
+        title="Held-out mathematical path", xlabel="Dimensionless time", ylabel="x"
+    )
     for noise in NOISE:
         m = report["metrics"][str(noise)]
         ax[1].plot(

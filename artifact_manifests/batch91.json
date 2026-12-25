@@ -1,0 +1,241 @@
+{
+ "models": {
+  "campaign_civil_warm_water_storage": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "963318ec5540105de83992930f8f36b60b55549f",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3935",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_warm_water_storage_data",
+   "task": "Ordinary terrestrial nonpressurized warm-water sensible storage passive thermal cooldown",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-warm-water-storage",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "cebd79dee8614d9e99962ddc5e09bcf79bd24f2d67b9b566cf99a0187f3189c0",
+     "size": 137737,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_warm_water_storage/weights.pt.part0000",
+       "sha256": "cebd79dee8614d9e99962ddc5e09bcf79bd24f2d67b9b566cf99a0187f3189c0",
+       "size": 137737
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "f557d19fc4145ea98f21223ad846cbb6c00505ddd2370fc73bfb3574b9119509",
+     "size": 7011,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_warm_water_storage/model_card.json.part0000",
+       "sha256": "f557d19fc4145ea98f21223ad846cbb6c00505ddd2370fc73bfb3574b9119509",
+       "size": 7011
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "153bef601d1a74dfceaff169bf46f4f07fdc3dda38af29f73f95aa1abe0079fb",
+     "size": 403,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_warm_water_storage/config.json.part0000",
+       "sha256": "153bef601d1a74dfceaff169bf46f4f07fdc3dda38af29f73f95aa1abe0079fb",
+       "size": 403
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_warm_water_storage_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "963318ec5540105de83992930f8f36b60b55549f",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3935",
+   "title": "Ordinary terrestrial nonpressurized warm-water sensible storage passive thermal cooldown original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3935",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3935",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-warm-water-storage-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "11c17b3326c2ea5944baa1de6a1f8cf06be76e9f1bd2fb396943e470e79cf50d",
+     "size": 40964,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_warm_water_storage_data/train.npz.part0000",
+       "sha256": "11c17b3326c2ea5944baa1de6a1f8cf06be76e9f1bd2fb396943e470e79cf50d",
+       "size": 40964
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "37302b390e379cce48adffad4a17ce469475fd1dd5d16e71779a53095939b328",
+     "size": 22250,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_warm_water_storage_data/validation.npz.part0000",
+       "sha256": "37302b390e379cce48adffad4a17ce469475fd1dd5d16e71779a53095939b328",
+       "size": 22250
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "c709eb3796bbba25efef6bfccd9e86fff216e696ae6c4b4b841e0ceae4f5a11d",
+     "size": 22312,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_warm_water_storage_data/locked.npz.part0000",
+       "sha256": "c709eb3796bbba25efef6bfccd9e86fff216e696ae6c4b4b841e0ceae4f5a11d",
+       "size": 22312
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 57686,
+     "sha256": "0ed29d3004222db83ca5e623c43e8fd92860f48b7feda759b77da8b30afd30c1",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_warm_water_storage_data/evidence.json.part0000",
+       "sha256": "0ed29d3004222db83ca5e623c43e8fd92860f48b7feda759b77da8b30afd30c1",
+       "size": 57686
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 467872,
+     "sha256": "0ae74cc0bf6420286b28c38730f0d144fc810eadda569979ce94ec764b78bc73",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_warm_water_storage_data/evidence-essential-0000.zip.part0000",
+       "sha256": "0ae74cc0bf6420286b28c38730f0d144fc810eadda569979ce94ec764b78bc73",
+       "size": 467872
+      }
+     ]
+    },
+    "evidence-essential-0077.zip": {
+     "size": 150593,
+     "sha256": "1a4a156ae9ce6f519476ce0c79222c1bfd72f194ff369f09db60ed94c8d9a26e",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_warm_water_storage_data/evidence-essential-0077.zip.part0000",
+       "sha256": "1a4a156ae9ce6f519476ce0c79222c1bfd72f194ff369f09db60ed94c8d9a26e",
+       "size": 150593
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "706d62872a74b0d53409a416444ab2a6118a83df95104a9df6cb6e12adada8de",
+    "original_member_count": 224,
+    "distributed_member_count": 94,
+    "distinct_distributed_members": 93,
+    "private_staged_member_count": 130,
+    "private_staged_member_bytes": 5290008,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 749753,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

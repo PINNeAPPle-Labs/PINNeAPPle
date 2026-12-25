@@ -52,7 +52,7 @@ def run(out):
            gate("temperature_scale_ambiguity",ref["scaled_temperature_max_delta"],1e-10),
            gate("flux_scale_observable",abs(ref["scaled_flux_ratio"]-2),1e-10)]
     for mode in MODES:
-        def fit(i,points=121):
+        def fit(i,points=121,mode=mode):
             return posterior(data["calibration"][i],data["flux_observed"][i],data["geometry"][i],
                              mean,cov,mode,known_k=np.exp(data["theta"][i,1]) if mode=="h_known_k" else None,
                              points=points)

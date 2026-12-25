@@ -13,23 +13,23 @@ TEMP_NOISE=.5
 FLUX_NOISE=.012
 
 
-def analytic(h,k,d,l,tbase,tair,s):
+def analytic(h,k,d,length,tbase,tair,s):
     """Uniform cylinder with prescribed base and convective tip, SI units."""
     a=np.pi*d*d/4
     p=np.pi*d
     m=np.sqrt(h*p/(k*a))
     beta=h/(m*k)
-    denominator=np.cosh(m*l)+beta*np.sinh(m*l)
-    t=tair+(tbase-tair)*(np.cosh(m*l*(1-s))+beta*np.sinh(m*l*(1-s)))/denominator
-    q=k*a*m*(tbase-tair)*(np.sinh(m*l)+beta*np.cosh(m*l))/denominator
+    denominator=np.cosh(m*length)+beta*np.sinh(m*length)
+    t=tair+(tbase-tair)*(np.cosh(m*length*(1-s))+beta*np.sinh(m*length*(1-s)))/denominator
+    q=k*a*m*(tbase-tair)*(np.sinh(m*length)+beta*np.cosh(m*length))/denominator
     return t,q
 
 
-def native(h,k,d,l,tbase,tair,n=256):
+def native(h,k,d,length,tbase,tair,n=256):
     """Nodal finite volumes, base half-cell and convective tip; direct energy balance."""
     if n<4:
         raise ValueError("at least four cells required")
-    dx=l/n
+    dx=length/n
     a=np.pi*d*d/4
     p=np.pi*d
     g=k*a/dx
@@ -49,15 +49,15 @@ def native(h,k,d,l,tbase,tair,n=256):
 
 
 def study():
-    h,k,d,l,tbase,tair=25.,16.,.005,.05,80.,25.
+    h,k,d,length,tbase,tair=25.,16.,.005,.05,80.,25.
     rows=[]
     for n in (16,32,64,128,256):
-        s,t,q,balance=native(h,k,d,l,tbase,tair,n)
-        truth,qref=analytic(h,k,d,l,tbase,tair,s)
+        s,t,q,balance=native(h,k,d,length,tbase,tair,n)
+        truth,qref=analytic(h,k,d,length,tbase,tair,s)
         rows.append({"cells":n,"temp_rmse":float(np.sqrt(np.mean((t-truth)**2))),
                      "flux_relative":float(abs(q-qref)/qref),"energy_residual":balance})
-    t,q=analytic(h,k,d,l,tbase,tair,CAL)
-    t2,q2=analytic(2*h,2*k,d,l,tbase,tair,CAL)
+    t,q=analytic(h,k,d,length,tbase,tair,CAL)
+    t2,q2=analytic(2*h,2*k,d,length,tbase,tair,CAL)
     return {"mesh":rows,"scaled_temperature_max_delta":float(np.max(np.abs(t-t2))),
             "scaled_flux_ratio":float(q2/q)}
 
@@ -67,10 +67,10 @@ def generate():
     h=rng.uniform(15,40,20)
     k=rng.uniform(12,28,20)
     d=rng.uniform(.004,.006,20)
-    l=rng.uniform(.04,.06,20)
+    length=rng.uniform(.04,.06,20)
     tbase=rng.uniform(55,85,20)
     tair=rng.uniform(20,28,20)
-    geometry=np.column_stack([d,l,tbase,tair])
+    geometry=np.column_stack([d,length,tbase,tair])
     theta=np.log(np.column_stack([h,k]))
     fields,cal,hold,flux,balance=[],[],[],[],[]
     for i in range(20):

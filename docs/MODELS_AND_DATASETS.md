@@ -33889,3 +33889,44 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_bonded_thermal_coupon_data", "locked")
 print(d.n_rows)
 ```
+
+### campaign_civil_conjugate_channel_reference
+
+Original one-dimensional reduced prescribed thermal coupling MLP, experimental REJECT, not CFD.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_conjugate_channel_reference")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only archive.
+
+### campaign_civil_conjugate_channel_reference_data
+
+Original 20 axial 64-cell numerical groups and exact native/independent thermal and flux fields.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_conjugate_channel_reference_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_inverse_heat_spectral_data
+
+Actual original scalar inverse benchmark, 12/4/5 independent groups and 80 archived posterior computations (not trained weights); REJECT, no useful predictive calibration.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_inverse_heat_spectral_data", "locked")
+p = pp.datasets.artifact("campaign_inverse_heat_spectral_data", "inference.npz")
+print(d.n_rows, p)
+```

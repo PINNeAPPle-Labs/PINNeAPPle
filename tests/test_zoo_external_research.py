@@ -567,3 +567,27 @@ def test_adjunct_civil_bonded_thermal_coupon():
         with np.load(io.BytesIO(b), allow_pickle=False) as a:
             assert a["connectivity"].shape == (288, 8) and a["temperature_K"].shape == (500,)
             assert a["displacement_m"].shape == (500, 3)
+
+
+def test_adjunct_conjugate_channel_reduced():
+    n="campaign_civil_conjugate_channel_reference";d=n+"_data"
+    m=pp.zoo.load(n,offline=True);r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==9
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    assert pp.datasets.load(d,"train",offline=True).n_rows==768
+    assert pp.datasets.load(d,"locked",offline=True).n_rows==256
+    b=pp.datasets.evidence_member(d,"dataset.npz",offline=True)
+    assert hashlib.sha256(b).hexdigest()=="92cd108205d422de0043356eaed6b31e12b3bf6bb74a0e778e4e9a316e3e9b04"
+    with np.load(io.BytesIO(b),allow_pickle=False) as a:
+        assert a["faces"].shape==(20,65) and a["native"].shape==(20,64,2)
+
+def test_adjunct_inverse_heat_spectral_posterior():
+    n="campaign_inverse_heat_spectral_data";assert n not in pp.zoo.list()
+    assert {k:pp.datasets.load(n,k,offline=True).n_rows for k in ("train","dev","locked")}=={"train":12,"dev":4,"locked":5}
+    path=pp.datasets.artifact(n,"inference.npz",offline=True)
+    assert hashlib.sha256(path.read_bytes()).hexdigest()=="c8aa3c600d25c3c24eb59f2bc720606b7ff89a16e016acc0cb73b80b62cabbb4"
+    with np.load(path,allow_pickle=False) as a:
+        assert a["masses"].shape==(80,801)
+        np.testing.assert_allclose(a["masses"].sum(1),1)
+    r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True))
+    assert r["decision"]=="REJECT" and r["dev_predictive_inflation"]>50000

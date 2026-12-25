@@ -1,0 +1,12 @@
+{
+ "code_hash": "1142fbacba0c717e",
+ "figures": [],
+ "id": "dataset:campaign_civil_conjugate_channel_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.49,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original reduced civil staggered axial conjugate heat reference reference data\n{'train': 768, 'dev': 256, 'locked': 256} Apache-2.0",
+ "timed_out": false
+}

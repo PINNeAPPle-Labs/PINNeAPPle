@@ -644,6 +644,7 @@ _LAZY_ADAPTERS = {
     "external_civil_elastic_plate_research": ("pinneapple_hub.zoo._pointwise_research", "CivilElasticPlateResearch"),
     "external_civil_planar_coupon_research": ("pinneapple_hub.zoo._pointwise_research", "CivilPlanarCouponResearch"),
     "external_civil_pointwise_research": ("pinneapple_hub.zoo._pointwise_research", "PointwiseResearch"),
+    "external_conjugate_channel_research": ("pinneapple_hub.zoo._unilateral_math_research", "ConjugateChannelResearch"),
     "external_passive_dye_research": ("pinneapple_hub.zoo._unilateral_math_research", "PassiveDyeResearch"),
     "external_unilateral_math_research": ("pinneapple_hub.zoo._unilateral_math_research", "UnilateralMathResearch"),
     "external_symbolic_heat_grouped": ("pinneapple_hub.zoo._symbolic_heat_research", "SymbolicHeatResearch"),

@@ -12251,6 +12251,79 @@
    "storage": "github-raw",
    "artifact_commit": "6dd3066aa9a85a05db17e7ab3a7b303cbeb96979",
    "github_available": true
+  },
+  "campaign_civil_conjugate_channel_reference": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3985",
+   "source_commit": "78941b3547b01914430bf733e6f50a7e80e436a6",
+   "adapter": "external_conjugate_channel_research",
+   "dataset": "campaign_civil_conjugate_channel_reference_data",
+   "task": "Original reduced civil staggered axial conjugate heat reference",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "guard_metrics": [
+    "locked/model_wall",
+    "locked/model_fluid",
+    "locked/ridge_wall",
+    "locked/ridge_fluid",
+    "locked/independent_wall",
+    "locked/independent_fluid",
+    "locked/coverage_wall",
+    "locked/coverage_fluid",
+    "locked/model_max_global_balance"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-conjugate-channel-reference",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "783a7c7e32c55f7a078bfc93c24ff0e6bdcf550011bc9cecd69ab1524490352d",
+     "size": 22077,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/models/campaign_civil_conjugate_channel_reference/weights.pt.part0000",
+       "sha256": "783a7c7e32c55f7a078bfc93c24ff0e6bdcf550011bc9cecd69ab1524490352d",
+       "size": 22077
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "a04867e5af75cc6319a1f116cab6335cdb8cf3a8fcb912b39d5202a65e51dc3c",
+     "size": 6251,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/models/campaign_civil_conjugate_channel_reference/model_card.json.part0000",
+       "sha256": "a04867e5af75cc6319a1f116cab6335cdb8cf3a8fcb912b39d5202a65e51dc3c",
+       "size": 6251
+      }
+     ],
+     "bundled": "models/campaign_civil_conjugate_channel_reference/model_card.json"
+    },
+    "config.json": {
+     "sha256": "89e980ce21b9b45dca5ef1822d8b20bd7cc9846715d69d8f4c7265d7ec99bfbb",
+     "size": 187,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/models/campaign_civil_conjugate_channel_reference/config.json.part0000",
+       "sha256": "89e980ce21b9b45dca5ef1822d8b20bd7cc9846715d69d8f4c7265d7ec99bfbb",
+       "size": 187
+      }
+     ],
+     "bundled": "models/campaign_civil_conjugate_channel_reference/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "b8b5edc7fac37561268665217384eda0a8e592ab",
+   "github_available": true
   }
  },
  "datasets": {
@@ -56313,6 +56386,298 @@
    "redacted_log_derivatives": 0,
    "storage": "github-raw",
    "artifact_commit": "6dd3066aa9a85a05db17e7ab3a7b303cbeb96979",
+   "github_available": true
+  },
+  "campaign_civil_conjugate_channel_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3985",
+   "source_commit": "78941b3547b01914430bf733e6f50a7e80e436a6",
+   "title": "Original reduced civil staggered axial conjugate heat reference reference data",
+   "description": "Original 20 configurations of staggered axial 64 cell finite-volume thermal coupling, exact BVP and native flux/energy fields.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3985",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3985",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-conjugate-channel-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 768,
+     "description": "Original distinct reduced axial thermal configurations"
+    },
+    "dev": {
+     "n": 256,
+     "description": "Original distinct reduced axial thermal configurations"
+    },
+    "locked": {
+     "n": 256,
+     "description": "Original distinct reduced axial thermal configurations"
+    }
+   },
+   "split_rule": "Original disjoint 12/4/4 configurations",
+   "columns": {
+    "normalized_x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "length": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "capacity_rate": {
+     "unit": "W/K",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "exchange": {
+     "unit": "W/(m*K)",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "axial_conductance": {
+     "unit": "W*m/K",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "heater_per_length": {
+     "unit": "W/m",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "variation": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "wall": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "fluid": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "exact_wall": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "exact_fluid": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original thermal parameter, coordinate, numerical output or group"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "05fcfbe9a5c31a5f95cab6baa4820b66f0a46d9b510e3f5fe626149c89b0d4b3",
+     "size": 182814,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_civil_conjugate_channel_reference_data/evidence.zip.part0000",
+       "sha256": "05fcfbe9a5c31a5f95cab6baa4820b66f0a46d9b510e3f5fe626149c89b0d4b3",
+       "size": 182814
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "a877855a3d28d0319d20d838e0505192b02f883bd84a8db7f1f8decbf96c4387",
+     "size": 1315,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_civil_conjugate_channel_reference_data/evidence.json.part0000",
+       "sha256": "a877855a3d28d0319d20d838e0505192b02f883bd84a8db7f1f8decbf96c4387",
+       "size": 1315
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "bb94f6d88cb82b80d32a13e4c65ca372fe35b9e51b549c69aa46fc3650f6ea81",
+     "size": 49874,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_civil_conjugate_channel_reference_data/data.npz.part0000",
+       "sha256": "bb94f6d88cb82b80d32a13e4c65ca372fe35b9e51b549c69aa46fc3650f6ea81",
+       "size": 49874
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "b8b5edc7fac37561268665217384eda0a8e592ab",
+   "github_available": true
+  },
+  "campaign_inverse_heat_spectral_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3986",
+   "source_commit": "857107e129179e6fea972bc1640a94ba82d0fedf",
+   "title": "Original independent spectral plate inverse posterior archive",
+   "description": "12/4/5 independent train/dev/locked physical groups, five fixed locked groups with four seeds, two sources and two modes (80 actual posteriors), exact native fields and posterior masses. REJECT and effectively vacuous inflated predictive intervals.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3986",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3986",
+   "verification": "Original REJECT, exact posterior quantiles, field residuals and original result aggregate replay; no physical qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical",
+    "inverse"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-inverse-heat-spectral-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original distinct physical groups; representative observations only, all repeats and source modes in evidence/inference"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original distinct physical groups; representative observations only, all repeats and source modes in evidence/inference"
+    },
+    "locked": {
+     "n": 5,
+     "description": "Original distinct physical groups; representative observations only, all repeats and source modes in evidence/inference"
+    }
+   },
+   "split_rule": "Original 12/4/5 independent physical groups, repetitions not new groups",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original group identity or representative observation"
+    },
+    "power_W": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original group identity or representative observation"
+    },
+    "truth_h": {
+     "unit": "W/(m^2*K)",
+     "dtype": "float64",
+     "description": "Original group identity or representative observation"
+    },
+    "example_noisy_observation_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original group identity or representative observation"
+    },
+    "example_truth_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original group identity or representative observation"
+    }
+   },
+   "publication_blockers": [],
+   "inference_artifact": "inference.npz",
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "ea8171346ada25548f55f35c6c56f5b64d3146fc2c96f7c06c07fe43252aaea1",
+     "size": 2346444,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/evidence.zip.part0000",
+       "sha256": "59e01627c37b0f60c5d583f6352764fb1643c6461c5882dace3e1951fc1766a0",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/evidence.zip.part0001",
+       "sha256": "1da8eecfb9a4718c4b35db91194d7c2be6c17897a97456b767a36f5baed5727b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/evidence.zip.part0002",
+       "sha256": "4246ef34fd5db4457b2711303705436e3a416bbf7dd2044181017465599bdb67",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/evidence.zip.part0003",
+       "sha256": "05822cd01f510c7ef83c4c65e671bb130dddec047aba926c4ff13e9ec0511f4f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/evidence.zip.part0004",
+       "sha256": "32fd8e9e2cefe45c6801959bd561b629f1bdf638a3109b4db767f3ddfe8cbdd9",
+       "size": 146444
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "a58bc4b958900930d4a2c457a7d4b61e2f7a58a8b773bb4d6863b4406f7a7a6c",
+     "size": 1240,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/evidence.json.part0000",
+       "sha256": "a58bc4b958900930d4a2c457a7d4b61e2f7a58a8b773bb4d6863b4406f7a7a6c",
+       "size": 1240
+      }
+     ]
+    },
+    "inference.npz": {
+     "sha256": "c8aa3c600d25c3c24eb59f2bc720606b7ff89a16e016acc0cb73b80b62cabbb4",
+     "size": 2151422,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/inference.npz.part0000",
+       "sha256": "4bb6b5c2a433c45bc3572a3636b3d4df28f6648643f45f00b820c9464b117d89",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/inference.npz.part0001",
+       "sha256": "e73ac9ebd6cda216735ffeeb1f6b805d7b75942af9547a00c0293b88948ca764",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/inference.npz.part0002",
+       "sha256": "12086548260f1f594ff5b92d6bd8f7a8170a38877f215efddbf0fc374303fe6a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/inference.npz.part0003",
+       "sha256": "adf50a8d83ac572c668bd8454241fc5e2451133cf73956c228490e3481f9791b",
+       "size": 501422
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "6209510d00747c3094ba019ec298ab672bd8337d52c7ebd25a23cca427c3b7ee",
+     "size": 5954,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/b8b5edc7fac37561268665217384eda0a8e592ab/assets/datasets/campaign_inverse_heat_spectral_data/data.npz.part0000",
+       "sha256": "6209510d00747c3094ba019ec298ab672bd8337d52c7ebd25a23cca427c3b7ee",
+       "size": 5954
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "b8b5edc7fac37561268665217384eda0a8e592ab",
    "github_available": true
   }
  }

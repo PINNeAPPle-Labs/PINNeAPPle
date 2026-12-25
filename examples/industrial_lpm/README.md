@@ -2523,3 +2523,16 @@ The stored geometry and PLY are normalized, not SI meters. Native materials, exa
 ### Static classroom scalar wire reference
 
 `classroom_static_wire` complements the legacy `em_wire_az` and laboratory alias while leaving their square-domain API/gauge untouched. Separate DC <=0.5 A ordinary classroom numerical circular cross section, uniform prescribed source and homogeneous nonmagnetic medium. A_z=0 at circular numerical boundary, unlike legacy gauge A_z=0 at conductor radius. P1 fitted polygon mesh, dimensional A_z Wb/m and coordinates m, normalized scalar weak solve, independent Ampere formula, direct polygon gradient circulation distinct from assembled reaction, polygon area error and mesh convergence. No AC skin effect (see distinct prior reference), RF, pulsed fields, actuator or equipment design, current/thermal rating. Use the documented grouped LPM flags with `--case classroom_static_wire`.
+
+
+### Stationary slot-ventilated heat-flux enclosure
+
+`civil_enclosure_exchange` uses actual OpenFOAM v1912 blockMesh, checkMesh and buoyantBoussinesqSimpleFoam on a stationary rectangular enclosure with prescribed opposed lower/upper slots and a bottom fixed heat-flux panel. The controlled highly viscous laminar fluid, beta=0 and constant properties are not high-Re air/RANS, a real fan curve, rotor, blade, propulsion or rating; the legacy rotating-frame preset remains untouched. Distinct from the solid-rack and server cases, this experiment imposes heat flux rather than a fixed warm obstacle temperature. Shared OpenFOAM ASCII orthogonal-mesh parser retains previous patch defaults.
+
+Native thermal field T solves supply-relative temperature directly (affine invariance at beta=0), ensuring the exact zero-heat limit without subtraction cancellation. Reconstruct absolute T separately. A first under-relaxed high-resolution thermal solve failed conservation; the decoupled temperature is now solved without under-relaxation using PBiCGStab/DILU, verified under the same original conservation thresholds. Actual prior failure artifacts retained. Independent prescribed heat, inlet flow and volume controls, zero-heat and half-heat linearity, solver-iteration and mesh sensitivity are recorded. Peak speed/pressure mesh sensitivity remain above 5%, not silently passed. Native runtime mandatory and fail-closed; tested Debian OpenFOAM 1912.200626-3+b1.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_enclosure_exchange --profile smoke --out out/civil_enclosure --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+Full native dictionaries, mesh, fields, boundary phi and solver logs saved. Grouped model predicts cell-centered fields; it lacks the actual pressure-corrected face fluxes, so learned mass/momentum/energy verification remains not run. The observed locked model is rejected.

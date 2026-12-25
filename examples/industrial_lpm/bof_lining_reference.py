@@ -155,7 +155,7 @@ def render(out):
         # Existing y-up geometry converted to matplotlib z-up display only.
         vertices=d["vertices"][:,[0,2,1]]
         triangles=vertices[d["faces"]]
-    fig=plt.figure(figsize=(12,9))
+    fig=plt.figure(figsize=(12,10))
     panels=[(truth[:,0]*1000,truth[:,0]*1000,"Prescribed native recession (mm)","viridis"),
             (pred[:,0]*1000,truth[:,0]*1000,"Rejected surrogate recession (mm)","viridis"),
             (truth[:,1]+300,truth[:,1]+300,"Native outer-cell temperature (K)","inferno"),
@@ -171,7 +171,7 @@ def render(out):
         ax.view_init(elev=21,azim=35)
         ax.set(title=title,xlabel="x (m)",ylabel="z (m)",zlabel="height (m)")
         fig.colorbar(coll,ax=ax,shrink=.6)
-    fig.tight_layout()
+    fig.subplots_adjust(hspace=.28,wspace=.2,bottom=.06,top=.94)
     fig.savefig(out/"vessel.png",dpi=130)
     plt.close(fig)
 

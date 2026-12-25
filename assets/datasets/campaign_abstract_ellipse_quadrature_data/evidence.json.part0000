@@ -1,0 +1,32 @@
+{
+ "schema": "pinneapple.quadrature_research/1",
+ "members": [
+  {
+   "name": "quadrature.npz",
+   "size": 78095,
+   "sha256": "d68ddd7cf836b3406d273058f38696cbeb634b7daab48b32279758699e4164a1"
+  },
+  {
+   "name": "report.json",
+   "size": 1701,
+   "sha256": "f38b7493a113aeb7fa44f0fc0acc22c1af47dbd0383bc91ac892db0c2574bf6f"
+  },
+  {
+   "name": "quadrature.png",
+   "size": 112784,
+   "sha256": "587ad61ceb4d6b23f8145949bbfe00b94332f54f0f52253802f38dc3f436eb1a"
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3965",
+ "source_commit": "43af295808ea7b9bdcec80a9e792f599ca36de1d",
+ "original_dataset_sha256": "d68ddd7cf836b3406d273058f38696cbeb634b7daab48b32279758699e4164a1",
+ "source_archive_sha256": "75a895226d045a58afd947b43a4831d2a416fff6d0b0070a004588e010153b5a",
+ "geometry": "Actual abstract dimensionless polygon vertices; no physical CAD",
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "omissions": [
+  "Execution logs excluded from public compact archive"
+ ],
+ "omitted": [],
+ "redaction_transformations": []
+}

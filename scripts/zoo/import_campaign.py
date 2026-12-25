@@ -84,6 +84,11 @@ def read_archives(*paths, archive_prefix=None, verified_native_overlay=False):
             if archive_prefix not in roots:
                 raise ValueError("selected campaign root not present in source archive")
             prefix = archive_prefix
+        elif archive_prefix and not roots and any(
+                n.startswith(archive_prefix) for n in z.namelist()):
+            # Supplemental native-only split archive may retain the explicitly
+            # selected campaign root but lack its own industrial_summary.
+            prefix = archive_prefix
         elif len(roots) > 1:
             raise ValueError("multiple campaign roots; select an explicit archive prefix")
         else:

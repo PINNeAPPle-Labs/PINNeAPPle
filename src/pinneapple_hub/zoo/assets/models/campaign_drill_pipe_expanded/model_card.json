@@ -1,0 +1,320 @@
+{
+  "name": "campaign_drill_pipe_expanded",
+  "version": "0.1.0",
+  "task": "Axially loaded hollow drill-pipe segment",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ux",
+      "unit": "m"
+    },
+    {
+      "name": "uy",
+      "unit": "m"
+    },
+    {
+      "name": "uz",
+      "unit": "m"
+    },
+    {
+      "name": "sigma_zz",
+      "unit": "Pa"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "inner_radius_m": [
+        0.035,
+        0.045
+      ],
+      "outer_radius_m": [
+        0.052,
+        0.065
+      ],
+      "length_m": [
+        0.3,
+        0.55
+      ]
+    },
+    "operating": {
+      "young_modulus_pa": [
+        195000000000.0,
+        215000000000.0
+      ],
+      "poisson_ratio": [
+        0.25,
+        0.32
+      ],
+      "axial_force_n": [
+        50000.0,
+        100000.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 6,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 64,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 200,
+    "lr": 0.002,
+    "seed": 7301,
+    "batch_designs": 4,
+    "loss_first": 0.09264716506004333,
+    "loss_last": 0.00024322485842276365,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 20.077,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 70880,
+    "wall_time_s": 20.077
+  },
+  "data_lineage": {
+    "dataset": "campaign_drill_pipe_expanded_data",
+    "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+    "runtime_commit": "3285a0e54",
+    "checkpoint_sha256": "8580f4e6816540ae3adbb9e78811a1c3d890d84378de52d90e531674d70aeba0",
+    "dataset_manifest_sha256": "7b8ed6c9b083034e7ca45251a82518953ad321ee8036eaa02445c2f1080144cb",
+    "environment": {
+      "python": "3.13.5",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {
+        "openfoam": "v1912",
+        "calculix": "This is Version 2.20"
+      },
+      "argv": [
+        "--case",
+        "drill_pipe",
+        "--out",
+        "../industrial-lpm-results/structural/expanded/drill_pipe",
+        "--geometries",
+        "24",
+        "--conditions",
+        "2",
+        "--epochs",
+        "200",
+        "--seed",
+        "7301",
+        "--width",
+        "64"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000028",
+          "custom-0000029",
+          "custom-0000030",
+          "custom-0000031",
+          "custom-0000032",
+          "custom-0000033",
+          "custom-0000034",
+          "custom-0000035",
+          "custom-0000036",
+          "custom-0000037",
+          "custom-0000038",
+          "custom-0000039",
+          "custom-0000040",
+          "custom-0000041",
+          "custom-0000042",
+          "custom-0000043",
+          "custom-0000044",
+          "custom-0000045",
+          "custom-0000046",
+          "custom-0000047"
+        ],
+        "validation": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000012",
+          "custom-0000013",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000024",
+          "custom-0000025",
+          "custom-0000026",
+          "custom-0000027"
+        ],
+        "locked": [
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000009",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000018",
+          "custom-0000019",
+          "custom-0000020",
+          "custom-0000021",
+          "custom-0000022",
+          "custom-0000023"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          1,
+          2,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "validation": [
+          0,
+          6,
+          7,
+          8,
+          12,
+          13
+        ],
+        "locked": [
+          3,
+          4,
+          5,
+          9,
+          10,
+          11
+        ]
+      },
+      "design_count": {
+        "train": 24,
+        "validation": 12,
+        "locked": 12
+      },
+      "geometry_count": {
+        "train": 12,
+        "validation": 6,
+        "locked": 6
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "structural/expanded/drill_pipe/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.16210307565591497,
+    "locked/relative_l2": 0.0809031267498323
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+  "trust_report": {
+    "modelo": "campaign_drill_pipe_expanded",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 7301,
+    "data_hash": "sha256:7b8ed6c9b083034e7ca45251a82518953ad321ee8036eaa02445c2f1080144cb",
+    "commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "runtime_commit": "3285a0e54"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T13:16:11+00:00"
+  }
+}

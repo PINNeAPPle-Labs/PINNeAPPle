@@ -39,7 +39,8 @@ CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "
                    "campaign_civil_phasefield_tensile_coupon", "campaign_civil_cavity_openfoam",
                    "campaign_oil_reservoir_smoke", "campaign_oil_reservoir_expanded",
                    "campaign_furnace_wall_smoke", "campaign_furnace_wall_expanded", "campaign_drill_pipe_smoke",
-                   "campaign_academic_nfw_radial", "campaign_abstract_two_compartment_transfer", "campaign_civil_plane_strain_hole"]
+                   "campaign_academic_nfw_radial", "campaign_abstract_two_compartment_transfer", "campaign_civil_plane_strain_hole",
+                   "campaign_exchanger_cht_smoke", "campaign_drill_pipe_expanded", "campaign_civil_hull_panel_smoke", "campaign_civil_hull_panel_expanded", "campaign_elastoplastic_coupon_smoke", "campaign_civil_aerospace_ground_storage_smoke", "campaign_civil_aerospace_ground_storage_80epochs", "campaign_drill_tool_joint"]
 CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
 EXTERNAL_MODELS = ["external_torch_poisson_pinn", "external_jax_poisson_pinn", "external_torch_poisson_deeponet"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]

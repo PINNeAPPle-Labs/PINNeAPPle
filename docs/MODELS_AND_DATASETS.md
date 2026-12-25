@@ -6970,3 +6970,1274 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+
+## Earlier native engineering research (batch 3)
+
+
+### campaign_exchanger_cht_smoke
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_exchanger_cht_smoke')
+out = model.predict_case('custom-0000004', split='locked')
+print(pp.zoo.evaluate('campaign_exchanger_cht_smoke'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_exchanger_cht_smoke
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Concentric exchanger: transient conjugate heat transfer
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `temperature_k` | K |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'inner_radius_m': [0.008, 0.012], 'wall_thickness_m': [0.0015, 0.0025], 'cold_gap_m': [0.01, 0.014], 'length_m': [0.06, 0.1]}
+- `operating`: {'hot_mass_kg_s': [0.0025, 0.0035], 'cold_mass_kg_s': [0.004, 0.007], 'hot_inlet_k': [318.0, 330.0], 'cold_inlet_k': [288.0, 300.0], 'wall_conductivity_w_m_k': [12.0, 20.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 1, "n_params": 9, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.551697637602553 |
+| locked/relative_l2 | 0.5546988435795122 |
+
+## Cost
+- trainable_parameters: 29812
+- wall_time_s: 1.225
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_exchanger_cht_smoke_data
+- source_commit: ad86be18a66b4764b3b30f5b8217481046a232ed
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+- runtime_commit: 90303a133
+- checkpoint_sha256: d56aff4fe5c650d38f431243d2e28dbfb3f91cea0f7071b201ef186832132575
+- dataset_manifest_sha256: 8bd4eb84ec54096a7c5bcd96005e970727845535596742a62b01a42cc88f6efd
+- environment: {'python': '3.13.5', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {'openfoam': 'v1912', 'calculix': 'This is Version 2.20'}, 'argv': ['--case', 'exchanger_cht', '--out', '[RUNTIME_LOCATOR_REDACTED]', '--geometries', '6', '--conditions', '2', '--epochs', '20']}
+- split: {'labels': {'train': ['custom-0000000', 'custom-0000001', 'custom-0000002', 'custom-0000003', 'custom-0000008', 'custom-0000009'], 'validation': ['custom-0000006', 'custom-0000007'], 'locked': ['custom-0000004', 'custom-0000005', 'custom-0000010', 'custom-0000011']}, 'geometry_ids': {'train': [0, 1, 4], 'validation': [3], 'locked': [2, 5]}, 'design_count': {'train': 6, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 3, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: exchanger/
+- original_summary_verdict: None
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+```
+
+### campaign_drill_pipe_expanded
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_drill_pipe_expanded')
+out = model.predict_case('custom-0000006', split='locked')
+print(pp.zoo.evaluate('campaign_drill_pipe_expanded'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_drill_pipe_expanded
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Axially loaded hollow drill-pipe segment
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `uy` | m |  |
+| `uz` | m |  |
+| `sigma_zz` | Pa |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'inner_radius_m': [0.035, 0.045], 'outer_radius_m': [0.052, 0.065], 'length_m': [0.3, 0.55]}
+- `operating`: {'young_modulus_pa': [195000000000.0, 215000000000.0], 'poisson_ratio': [0.25, 0.32], 'axial_force_n': [50000.0, 100000.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 4, "n_params": 6, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 64, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.16210307565591497 |
+| locked/relative_l2 | 0.0809031267498323 |
+
+## Cost
+- trainable_parameters: 70880
+- wall_time_s: 20.077
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_drill_pipe_expanded_data
+- source_commit: ad86be18a66b4764b3b30f5b8217481046a232ed
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+- runtime_commit: 3285a0e54
+- checkpoint_sha256: 8580f4e6816540ae3adbb9e78811a1c3d890d84378de52d90e531674d70aeba0
+- dataset_manifest_sha256: 7b8ed6c9b083034e7ca45251a82518953ad321ee8036eaa02445c2f1080144cb
+- environment: {'python': '3.13.5', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {'openfoam': 'v1912', 'calculix': 'This is Version 2.20'}, 'argv': ['--case', 'drill_pipe', '--out', '../industrial-lpm-results/structural/expanded/drill_pipe', '--geometries', '24', '--conditions', '2', '--epochs', '200', '--seed', '7301', '--width', '64']}
+- split: {'labels': {'train': ['custom-0000002', 'custom-0000003', 'custom-0000004', 'custom-0000005', 'custom-0000028', 'custom-0000029', 'custom-0000030', 'custom-0000031', 'custom-0000032', 'custom-0000033', 'custom-0000034', 'custom-0000035', 'custom-0000036', 'custom-0000037', 'custom-0000038', 'custom-0000039', 'custom-0000040', 'custom-0000041', 'custom-0000042', 'custom-0000043', 'custom-0000044', 'custom-0000045', 'custom-0000046', 'custom-0000047'], 'validation': ['custom-0000000', 'custom-0000001', 'custom-0000012', 'custom-0000013', 'custom-0000014', 'custom-0000015', 'custom-0000016', 'custom-0000017', 'custom-0000024', 'custom-0000025', 'custom-0000026', 'custom-0000027'], 'locked': ['custom-0000006', 'custom-0000007', 'custom-0000008', 'custom-0000009', 'custom-0000010', 'custom-0000011', 'custom-0000018', 'custom-0000019', 'custom-0000020', 'custom-0000021', 'custom-0000022', 'custom-0000023']}, 'geometry_ids': {'train': [1, 2, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23], 'validation': [0, 6, 7, 8, 12, 13], 'locked': [3, 4, 5, 9, 10, 11]}, 'design_count': {'train': 24, 'validation': 12, 'locked': 12}, 'geometry_count': {'train': 12, 'validation': 6, 'locked': 6}, 'locked_used_for_selection': False}
+- archive_prefix: structural/expanded/drill_pipe/
+- original_summary_verdict: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+```
+
+### campaign_civil_hull_panel_smoke
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_civil_hull_panel_smoke')
+out = model.predict_case('custom-0000004', split='locked')
+print(pp.zoo.evaluate('campaign_civil_hull_panel_smoke'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_civil_hull_panel_smoke
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Civil ship hydrostatic plating panel
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `uy` | m |  |
+| `uz` | m |  |
+| `von_mises` | Pa |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [1.0, 1.3], 'height_m': [0.5, 0.7], 'thickness_m': [0.02, 0.028]}
+- `operating`: {'depth_top_m': [1.0, 3.0], 'water_density_kg_m3': [1000.0, 1030.0], 'young_modulus_pa': [190000000000.0, 210000000000.0], 'poisson': [0.28, 0.32]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 4, "n_params": 7, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.6351777302287179 |
+| locked/relative_l2 | 0.9300162049216966 |
+
+## Cost
+- trainable_parameters: 30144
+- wall_time_s: 1.21
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_civil_hull_panel_smoke_data
+- source_commit: a8fbd1c5898826bc7b2fdbf58c2fba67883e4f66
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+- runtime_commit: 3285a0e54
+- checkpoint_sha256: efc4be340743f6c55b9d975c75e46737e063bfb552aecd87672c274cb232418b
+- dataset_manifest_sha256: 9f112efc2b966e9d3f1fd289be4708d61dc899509c69534645dd3db40eedacba
+- environment: {'python': '3.13.5', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {'openfoam': 'v1912', 'calculix': 'This is Version 2.20'}, 'argv': []}
+- split: {'labels': {'train': ['custom-0000000', 'custom-0000001', 'custom-0000002', 'custom-0000003', 'custom-0000008', 'custom-0000009'], 'validation': ['custom-0000006', 'custom-0000007'], 'locked': ['custom-0000004', 'custom-0000005', 'custom-0000010', 'custom-0000011']}, 'geometry_ids': {'train': [0, 1, 4], 'validation': [3], 'locked': [2, 5]}, 'design_count': {'train': 6, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 3, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: ship/
+- original_summary_verdict: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+```
+
+### campaign_civil_hull_panel_expanded
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_civil_hull_panel_expanded')
+out = model.predict_case('custom-0000002', split='locked')
+print(pp.zoo.evaluate('campaign_civil_hull_panel_expanded'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_civil_hull_panel_expanded
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Civil ship hydrostatic plating panel
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `uy` | m |  |
+| `uz` | m |  |
+| `von_mises` | Pa |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [1.0, 1.3], 'height_m': [0.5, 0.7], 'thickness_m': [0.02, 0.028]}
+- `operating`: {'depth_top_m': [1.0, 3.0], 'water_density_kg_m3': [1000.0, 1030.0], 'young_modulus_pa': [190000000000.0, 210000000000.0], 'poisson': [0.28, 0.32]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 4, "n_params": 7, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.19658403594649837 |
+| locked/relative_l2 | 0.2072202518932103 |
+
+## Cost
+- trainable_parameters: 30144
+- wall_time_s: 13.471
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_civil_hull_panel_expanded_data
+- source_commit: a8fbd1c5898826bc7b2fdbf58c2fba67883e4f66
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+- runtime_commit: 60e280850
+- checkpoint_sha256: aaa8e21b8ba8924456293243e7b9f747f2271d56c0cdcd3d4c068c7399a822fb
+- dataset_manifest_sha256: 1e5700f1b227490ab5e2203341eaa7852b5a10ce0d345af1994ce576a725fbf0
+- environment: {'python': '3.13.5', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {'openfoam': 'v1912', 'calculix': 'This is Version 2.20'}, 'argv': []}
+- split: {'labels': {'train': ['custom-0000000', 'custom-0000001', 'custom-0000006', 'custom-0000007', 'custom-0000010', 'custom-0000011', 'custom-0000016', 'custom-0000017', 'custom-0000018', 'custom-0000019', 'custom-0000022', 'custom-0000023', 'custom-0000030', 'custom-0000031', 'custom-0000032', 'custom-0000033', 'custom-0000034', 'custom-0000035', 'custom-0000040', 'custom-0000041', 'custom-0000044', 'custom-0000045', 'custom-0000046', 'custom-0000047'], 'validation': ['custom-0000014', 'custom-0000015', 'custom-0000020', 'custom-0000021', 'custom-0000028', 'custom-0000029', 'custom-0000036', 'custom-0000037', 'custom-0000038', 'custom-0000039', 'custom-0000042', 'custom-0000043'], 'locked': ['custom-0000002', 'custom-0000003', 'custom-0000004', 'custom-0000005', 'custom-0000008', 'custom-0000009', 'custom-0000012', 'custom-0000013', 'custom-0000024', 'custom-0000025', 'custom-0000026', 'custom-0000027']}, 'geometry_ids': {'train': [0, 3, 5, 8, 9, 11, 15, 16, 17, 20, 22, 23], 'validation': [7, 10, 14, 18, 19, 21], 'locked': [1, 2, 4, 6, 12, 13]}, 'design_count': {'train': 24, 'validation': 12, 'locked': 12}, 'geometry_count': {'train': 12, 'validation': 6, 'locked': 6}, 'locked_used_for_selection': False}
+- archive_prefix: ship_expanded/
+- original_summary_verdict: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+```
+
+### campaign_elastoplastic_coupon_smoke
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_elastoplastic_coupon_smoke')
+out = model.predict_case('custom-0000004', split='locked')
+print(pp.zoo.evaluate('campaign_elastoplastic_coupon_smoke'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_elastoplastic_coupon_smoke
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Controlled implicit dynamic elastoplastic coupon, final free unloaded state
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `equivalent_plastic_strain` | 1 |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length': [0.045, 0.055], 'width': [0.009, 0.011], 'depth': [0.009, 0.011]}
+- `operating`: {'young_modulus': [1800000000.0, 2200000000.0], 'yield_stress': [9000000.0, 11000000.0], 'hardening_modulus': [80000000.0, 120000000.0], 'peak_compression': [0.014, 0.016]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 2, "n_params": 7, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.149853867552791 |
+| locked/relative_l2 | 0.15368324316631496 |
+
+## Cost
+- trainable_parameters: 29880
+- wall_time_s: 0.95
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_elastoplastic_coupon_smoke_data
+- source_commit: a8fbd1c5898826bc7b2fdbf58c2fba67883e4f66
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+- runtime_commit: 55fd39e1c
+- checkpoint_sha256: 232f339d5771422bc18398d4db6fdbd733a6de622f40c52fdd3e0730bb66674e
+- dataset_manifest_sha256: 150d670fefd9ba3369c7f551945c3f41ba71bb73ffc2e67663253b2211fd9c0a
+- environment: {'python': '3.13.5', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {'openfoam': 'v1912', 'calculix': 'This is Version 2.20'}, 'argv': ['--out', '/tmp/lpm-elastoplastic-smoke']}
+- split: {'labels': {'train': ['custom-0000000', 'custom-0000001', 'custom-0000002', 'custom-0000003', 'custom-0000008', 'custom-0000009'], 'validation': ['custom-0000006', 'custom-0000007'], 'locked': ['custom-0000004', 'custom-0000005', 'custom-0000010', 'custom-0000011']}, 'geometry_ids': {'train': [0, 1, 4], 'validation': [3], 'locked': [2, 5]}, 'design_count': {'train': 6, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 3, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: elastoplastic/
+- original_summary_verdict: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+```
+
+### campaign_civil_aerospace_ground_storage_smoke
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_civil_aerospace_ground_storage_smoke')
+out = model.predict_case('custom-0000004', split='locked')
+print(pp.zoo.evaluate('campaign_civil_aerospace_ground_storage_smoke'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_civil_aerospace_ground_storage_smoke
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Stationary civilian aerospace ground cargo thermal storage
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `temperature_k` | K |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'height_m': [3.0, 5.0], 'inner_radius_m': [0.8, 1.2], 'insulation_m': [0.12, 0.25]}
+- `operating`: {'inside_k': [290.0, 298.0], 'outside_k': [310.0, 325.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 1, "n_params": 5, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 16, "code": 16, "n_heads": 2, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.9389679627541199 |
+| locked/relative_l2 | 0.9397687106299645 |
+
+## Cost
+- trainable_parameters: 18146
+- wall_time_s: 1.518
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_civil_aerospace_ground_storage_smoke_data
+- source_commit: 6d284703940e5a136af1f6e606512293ec71bdd1
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+- runtime_commit: 6891dda
+- checkpoint_sha256: 45eb4624c340acb63016b796f72d2baec7479fde37d26d6f82b18a079d5d2691
+- dataset_manifest_sha256: d2360b89f150630fd4a3d4540522d816c3f7ae09c6f27086ed5a6bb6204a41d4
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': []}
+- split: {'labels': {'train': ['custom-0000000', 'custom-0000001', 'custom-0000002', 'custom-0000003', 'custom-0000008', 'custom-0000009'], 'validation': ['custom-0000006', 'custom-0000007'], 'locked': ['custom-0000004', 'custom-0000005', 'custom-0000010', 'custom-0000011']}, 'geometry_ids': {'train': [0, 1, 4], 'validation': [3], 'locked': [2, 5]}, 'design_count': {'train': 6, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 3, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: ground/
+- original_summary_verdict: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+```
+
+### campaign_civil_aerospace_ground_storage_80epochs
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_civil_aerospace_ground_storage_80epochs')
+out = model.predict_case('custom-0000000', split='locked')
+print(pp.zoo.evaluate('campaign_civil_aerospace_ground_storage_80epochs'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_civil_aerospace_ground_storage_80epochs
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Stationary civilian aerospace ground cargo thermal storage
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `temperature_k` | K |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'height_m': [3.0, 5.0], 'inner_radius_m': [0.8, 1.2], 'insulation_m': [0.12, 0.25]}
+- `operating`: {'inside_k': [290.0, 298.0], 'outside_k': [310.0, 325.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 1, "n_params": 5, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.028711132251155812 |
+| locked/relative_l2 | 0.032230634113037046 |
+
+## Cost
+- trainable_parameters: 29684
+- wall_time_s: 20.023
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_civil_aerospace_ground_storage_80epochs_data
+- source_commit: 6d284703940e5a136af1f6e606512293ec71bdd1
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+- runtime_commit: 6891dda
+- checkpoint_sha256: fa500879bfb7b060aea33dcc3fc966e5475024715f33ff424b507aea6b424a8e
+- dataset_manifest_sha256: a9e0fe59642f906608d511a3a7d2b16de50abda16438f4e791c201f6af67bbcb
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': []}
+- split: {'labels': {'train': ['custom-0000006', 'custom-0000007', 'custom-0000008', 'custom-0000009', 'custom-0000010', 'custom-0000011'], 'validation': ['custom-0000002', 'custom-0000003'], 'locked': ['custom-0000000', 'custom-0000001', 'custom-0000004', 'custom-0000005']}, 'geometry_ids': {'train': [3, 4, 5], 'validation': [1], 'locked': [0, 2]}, 'design_count': {'train': 6, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 3, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: ground_long/
+- original_summary_verdict: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+```
+
+### campaign_drill_tool_joint
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_drill_tool_joint')
+out = model.predict_case('custom-0000004', split='locked')
+print(pp.zoo.evaluate('campaign_drill_tool_joint'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_drill_tool_joint
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** drill tool joint
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `uy` | m |  |
+| `uz` | m |  |
+| `sigma_zz` | Pa |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [0.45, 0.65], 'inner_radius_m': [0.035, 0.042], 'outer_radius_m': [0.055, 0.065], 'upset_ratio': [1.2, 1.45]}
+- `operating`: {'young_modulus_pa': [195000000000.0, 215000000000.0], 'poisson_ratio': [0.25, 0.32], 'axial_force_n': [50000.0, 100000.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 4, "n_params": 7, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.3258412010291266 |
+| locked/relative_l2 | 0.40768700215291165 |
+
+## Cost
+- trainable_parameters: 30144
+- wall_time_s: 3.735
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_drill_tool_joint_data
+- source_commit: 6d284703940e5a136af1f6e606512293ec71bdd1
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+- runtime_commit: 6891dda
+- checkpoint_sha256: 316df1f30384ecb6997e7b25ac661cf52b7259fa342cdaf38f1aae4e5856dc37
+- dataset_manifest_sha256: 00afcb7cbc8a97d8c5d0e137331e172021d168c4ea8406b5683712844ad85f1b
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': []}
+- split: {'labels': {'train': ['custom-0000000', 'custom-0000001', 'custom-0000002', 'custom-0000003', 'custom-0000008', 'custom-0000009'], 'validation': ['custom-0000006', 'custom-0000007'], 'locked': ['custom-0000004', 'custom-0000005', 'custom-0000010', 'custom-0000011']}, 'geometry_ids': {'train': [0, 1, 4], 'validation': [3], 'locked': [2, 5]}, 'design_count': {'train': 6, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 3, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: drill_tool_joint/
+- original_summary_verdict: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+```
+
+### campaign_exchanger_cht_smoke_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_exchanger_cht_smoke_data', split='locked')
+a = pp.datasets.design('campaign_exchanger_cht_smoke_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_exchanger_cht_smoke_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_exchanger_cht_smoke_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Concentric exchanger: transient conjugate heat transfer original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_exchanger_cht_smoke_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 11 file(s), 3.3 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 6 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+
+
+### campaign_drill_pipe_expanded_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_drill_pipe_expanded_data', split='locked')
+a = pp.datasets.design('campaign_drill_pipe_expanded_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_drill_pipe_expanded_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_drill_pipe_expanded_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Axially loaded hollow drill-pipe segment original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_drill_pipe_expanded_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 21 file(s), 3.0 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 24 | original grouped train designs |
+| `validation` | 12 | original grouped validation designs |
+| `locked` | 12 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
+
+
+### campaign_civil_hull_panel_smoke_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_hull_panel_smoke_data', split='locked')
+a = pp.datasets.design('campaign_civil_hull_panel_smoke_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_civil_hull_panel_smoke_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_civil_hull_panel_smoke_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Civil ship hydrostatic plating panel original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_civil_hull_panel_smoke_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 10 file(s), 1.3 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 6 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+
+
+### campaign_civil_hull_panel_expanded_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_hull_panel_expanded_data', split='locked')
+a = pp.datasets.design('campaign_civil_hull_panel_expanded_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_civil_hull_panel_expanded_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_civil_hull_panel_expanded_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Civil ship hydrostatic plating panel original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_civil_hull_panel_expanded_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 26 file(s), 5.0 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 24 | original grouped train designs |
+| `validation` | 12 | original grouped validation designs |
+| `locked` | 12 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+
+
+### campaign_elastoplastic_coupon_smoke_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_elastoplastic_coupon_smoke_data', split='locked')
+a = pp.datasets.design('campaign_elastoplastic_coupon_smoke_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_elastoplastic_coupon_smoke_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_elastoplastic_coupon_smoke_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Controlled implicit dynamic elastoplastic coupon, final free unloaded state original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_elastoplastic_coupon_smoke_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 53 file(s), 5.4 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 6 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
+
+
+### campaign_civil_aerospace_ground_storage_smoke_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_aerospace_ground_storage_smoke_data', split='locked')
+a = pp.datasets.design('campaign_civil_aerospace_ground_storage_smoke_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_civil_aerospace_ground_storage_smoke_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_civil_aerospace_ground_storage_smoke_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Stationary civilian aerospace ground cargo thermal storage original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_civil_aerospace_ground_storage_smoke_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 35 file(s), 4.5 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 6 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+
+
+### campaign_civil_aerospace_ground_storage_80epochs_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_aerospace_ground_storage_80epochs_data', split='locked')
+a = pp.datasets.design('campaign_civil_aerospace_ground_storage_80epochs_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_civil_aerospace_ground_storage_80epochs_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_civil_aerospace_ground_storage_80epochs_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Stationary civilian aerospace ground cargo thermal storage original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_civil_aerospace_ground_storage_80epochs_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 35 file(s), 4.5 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 6 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+
+
+### campaign_drill_tool_joint_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_drill_tool_joint_data', split='locked')
+a = pp.datasets.design('campaign_drill_tool_joint_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_drill_tool_joint_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_drill_tool_joint_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# drill tool joint original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_drill_tool_joint_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ccbbf9f4317d5b4d5a9c4b44e75a1c53ec1702df (Hub not published) · 24 file(s), 3.4 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 6 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+
+## Verification
+
+Native numerical evidence, not independently qualified
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794

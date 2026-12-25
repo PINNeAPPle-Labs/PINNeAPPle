@@ -1,0 +1,232 @@
+{
+  "name": "campaign_civil_aerospace_ground_storage_80epochs",
+  "version": "0.1.0",
+  "task": "Stationary civilian aerospace ground cargo thermal storage",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "height_m": [
+        3.0,
+        5.0
+      ],
+      "inner_radius_m": [
+        0.8,
+        1.2
+      ],
+      "insulation_m": [
+        0.12,
+        0.25
+      ]
+    },
+    "operating": {
+      "inside_k": [
+        290.0,
+        298.0
+      ],
+      "outside_k": [
+        310.0,
+        325.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 1,
+    "n_params": 5,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 2,
+    "loss_first": 0.8585427403450012,
+    "loss_last": 0.0007190098403953016,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 20.023,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 29684,
+    "wall_time_s": 20.023
+  },
+  "data_lineage": {
+    "dataset": "campaign_civil_aerospace_ground_storage_80epochs_data",
+    "source_commit": "6d284703940e5a136af1f6e606512293ec71bdd1",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+    "runtime_commit": "6891dda",
+    "checkpoint_sha256": "fa500879bfb7b060aea33dcc3fc966e5475024715f33ff424b507aea6b424a8e",
+    "dataset_manifest_sha256": "a9e0fe59642f906608d511a3a7d2b16de50abda16438f4e791c201f6af67bbcb",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": []
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000009",
+          "custom-0000010",
+          "custom-0000011"
+        ],
+        "validation": [
+          "custom-0000002",
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004",
+          "custom-0000005"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5
+        ],
+        "validation": [
+          1
+        ],
+        "locked": [
+          0,
+          2
+        ]
+      },
+      "design_count": {
+        "train": 6,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "ground_long/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.028711132251155812,
+    "locked/relative_l2": 0.032230634113037046
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+  "trust_report": {
+    "modelo": "campaign_civil_aerospace_ground_storage_80epochs",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:a9e0fe59642f906608d511a3a7d2b16de50abda16438f4e791c201f6af67bbcb",
+    "commit": "6d284703940e5a136af1f6e606512293ec71bdd1",
+    "runtime_commit": "6891dda"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T15:22:07+00:00"
+  }
+}

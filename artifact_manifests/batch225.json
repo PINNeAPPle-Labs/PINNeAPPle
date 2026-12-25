@@ -1,0 +1,233 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_civil_paired_beam_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3987",
+   "source_commit": "75318dbf460666e3d8df8bb570b418f67a11a06f",
+   "title": "Original civil educational paired static/modal beam reference",
+   "description": "16 original paired distinct static/modal independent geometries and 3 mesh tiers; actual native CCX and built-in static outputs, original native modes and analytical comparison. No model or training.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3987",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3987",
+   "verification": "Original REVIEW; numerical low-load educational reference only, no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-academic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-paired-beam-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 16,
+     "description": "All original independent numerical configurations, no model fitting"
+    }
+   },
+   "split_rule": "Deterministic numerical reference only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "L": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "W": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "H": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "P": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_deflection_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_deflection_reference_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_deflection_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_stress_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_force_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_moment_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_same_mesh_displacement_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_strain_energy_J": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_half_work_J": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "static_energy_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "modal_nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "modal_elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "modal_frequencies_Hz": {
+     "unit": "Hz",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "modal_first_two_reference_Hz": {
+     "unit": "Hz",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "modal_frequency_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "modal_shape_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "modal_base_mode_displacement": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "60fb3a985634250c210bc462cdce25846f20ab4ba80ea83d370ed133b479bceb",
+     "size": 4803635,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0000",
+       "sha256": "ee5c3b9aab8ecb115c777c4c1fae205cf327e2db6681e21c4ef33ef4cb7ca9e2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0001",
+       "sha256": "9cd03b274d9f50751e4eca873e786cf0a2ff5760f7bf7cfc15758701f4a32d96",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0002",
+       "sha256": "aa5f91c8e2a7cb05ac1c3c1ecb5da9aa9a227693d63cbe2973d71792de364917",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0003",
+       "sha256": "ac1e607977dbe0e0396a594a5b09379f9c0d18db494a0a7d552ebe64e295bd8d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0004",
+       "sha256": "ccaca638fd306b7f9540c91a9c351f254e90e0b5f685b1991441fb6858a627fb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0005",
+       "sha256": "9d986f8f244a2d34e9d1a7bda7a19b2432a5d5a5a3acc0b0c02d0268811638c6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0006",
+       "sha256": "8df6fccc2f389bb8f01796fd4903d21884cc0897f0d348fc9986882a892d64b6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0007",
+       "sha256": "cb7ebaada5a2c52c65bf5706e4e4cf975e57e6de6ccba30eec20d7d4430c0f25",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.zip.part0008",
+       "sha256": "75d49b93b89e3a12a429fde1735c15d0c460ade1106ef1fb53164693cb26e5ca",
+       "size": 403635
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "f7140474ff84af42ea97dc96e30f7eadd8698ba659592c74129b2cfd66a88bd2",
+     "size": 50996,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/evidence.json.part0000",
+       "sha256": "f7140474ff84af42ea97dc96e30f7eadd8698ba659592c74129b2cfd66a88bd2",
+       "size": 50996
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "cb956d87028ee15156f7a80cb89924b751bee81e7221fb49acf81be1cb90ffcf",
+     "size": 8506,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_paired_beam_reference_data/data.npz.part0000",
+       "sha256": "cb956d87028ee15156f7a80cb89924b751bee81e7221fb49acf81be1cb90ffcf",
+       "size": 8506
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

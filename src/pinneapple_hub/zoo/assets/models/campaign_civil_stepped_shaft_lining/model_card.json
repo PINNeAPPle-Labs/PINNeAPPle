@@ -1,0 +1,810 @@
+{
+ "name": "campaign_civil_stepped_shaft_lining",
+ "version": "0.1.0",
+ "task": "Civil stepped shaft laterally coupled local lining-column pointwise surrogate",
+ "description": "Exact original archive, no retraining; local synthetic thermal research.",
+ "inputs": [
+  {
+   "name": "center_x_m",
+   "unit": "m"
+  },
+  {
+   "name": "center_y_m",
+   "unit": "m"
+  },
+  {
+   "name": "center_z_m",
+   "unit": "m"
+  },
+  {
+   "name": "zone_0",
+   "unit": "1"
+  },
+  {
+   "name": "zone_1",
+   "unit": "1"
+  },
+  {
+   "name": "zone_2",
+   "unit": "1"
+  },
+  {
+   "name": "zone_3",
+   "unit": "1"
+  },
+  {
+   "name": "zone_4",
+   "unit": "1"
+  },
+  {
+   "name": "remaining_m",
+   "unit": "m"
+  },
+  {
+   "name": "backing_m",
+   "unit": "m"
+  },
+  {
+   "name": "exposure_K",
+   "unit": "K"
+  },
+  {
+   "name": "radial_scale",
+   "unit": "1"
+  },
+  {
+   "name": "axial_scale",
+   "unit": "1"
+  },
+  {
+   "name": "working_scale",
+   "unit": "1"
+  },
+  {
+   "name": "backing_scale",
+   "unit": "1"
+  },
+  {
+   "name": "peak_K",
+   "unit": "K"
+  },
+  {
+   "name": "prescribed_recession_m",
+   "unit": "m"
+  },
+  {
+   "name": "phase_rad",
+   "unit": "rad"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "inner_K",
+   "unit": "K"
+  },
+  {
+   "name": "outer_K",
+   "unit": "K"
+  },
+  {
+   "name": "stored_J_m2",
+   "unit": "J/m^2"
+  },
+  {
+   "name": "heat_in_J_m2",
+   "unit": "J/m^2"
+  },
+  {
+   "name": "heat_out_J_m2",
+   "unit": "J/m^2"
+  },
+  {
+   "name": "lateral_J_m2",
+   "unit": "J/m^2"
+  }
+ ],
+ "validity_range": {
+  "center_x_m": [
+   -1.8651342346443236,
+   1.8651342346443234
+  ],
+  "center_y_m": [
+   -1.8651342346443236,
+   1.8651342346443236
+  ],
+  "center_z_m": [
+   0.8867186202292141,
+   12.196949345620455
+  ],
+  "zone_0": [
+   0.0,
+   1.0
+  ],
+  "zone_1": [
+   0.0,
+   1.0
+  ],
+  "zone_2": [
+   0.0,
+   1.0
+  ],
+  "zone_3": [
+   0.0,
+   1.0
+  ],
+  "zone_4": [
+   0.0,
+   1.0
+  ],
+  "remaining_m": [
+   0.3523416793196296,
+   0.5344844310679774
+  ],
+  "backing_m": [
+   0.11537791228969173,
+   0.2307880040478651
+  ],
+  "exposure_K": [
+   389.88598048564364,
+   598.6792027024767
+  ],
+  "radial_scale": [
+   0.9574636038219415,
+   1.0451268913509792
+  ],
+  "axial_scale": [
+   0.9852429113657935,
+   1.0417323284515692
+  ],
+  "working_scale": [
+   0.9533945043745857,
+   1.0495494977746147
+  ],
+  "backing_scale": [
+   0.9614826024140978,
+   1.0490363820357504
+  ],
+  "peak_K": [
+   460.2135420853277,
+   612.327997120446
+  ],
+  "prescribed_recession_m": [
+   0.01253240810896443,
+   0.03288010033733714
+  ],
+  "phase_rad": [
+   0.1925731756219915,
+   5.623958513442584
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT, surface lateral sensitivity 10.0259% exceeds 5%; original failed numerical and surrogate checks retained.",
+  "Prescribed illustrative recession and local thermal columns, not full vessel solid CAD, material lifetime, chemistry or plant qualification.",
+  "Dev-only empirical uncertainty from four independent groups; correlated cells."
+ ],
+ "architecture": "18–48–48–6 GELU MLP with external float64 training-only normalization",
+ "architecture_config": {
+  "layers": [
+   18,
+   48,
+   48,
+   6
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 15117
+ },
+ "cost": {
+  "trainable_parameters": 3558
+ },
+ "validation_metrics": {
+  "locked/scaled_rmse_inner_K": 0.11853971059670806,
+  "locked/scaled_rmse_outer_K": 0.11772834369727238,
+  "locked/scaled_rmse_stored_J_m2": 0.1484669557694996,
+  "locked/scaled_rmse_heat_in_J_m2": 0.12496219919265551,
+  "locked/scaled_rmse_heat_out_J_m2": 0.11188171343038512,
+  "locked/scaled_rmse_lateral_J_m2": 1.7929071648545496,
+  "locked/ridge_scaled_rmse_inner_K": 0.03853523157989555,
+  "locked/ridge_scaled_rmse_outer_K": 0.26856964278602175,
+  "locked/ridge_scaled_rmse_stored_J_m2": 0.0665500298771981,
+  "locked/ridge_scaled_rmse_heat_in_J_m2": 0.03636568528645348,
+  "locked/ridge_scaled_rmse_heat_out_J_m2": 0.3044380931261012,
+  "locked/ridge_scaled_rmse_lateral_J_m2": 1.0456293513182189,
+  "locked/coverage_inner_K": 0.9598651960784313,
+  "locked/coverage_outer_K": 0.9375,
+  "locked/coverage_stored_J_m2": 0.9393382352941176,
+  "locked/coverage_heat_in_J_m2": 0.9537377450980392,
+  "locked/coverage_heat_out_J_m2": 0.9166666666666666,
+  "locked/coverage_lateral_J_m2": 0.8532475490196079,
+  "locked/local_energy": 0.008292466475184983,
+  "locked/global_energy_16": 0.005559415946347808,
+  "locked/global_energy_17": 0.0008677157732963805,
+  "locked/global_energy_18": 0.0031257680010147422,
+  "locked/global_energy_19": 0.005964908609514943
+ },
+ "reference_source": "Original 20 native synthetic numerical configurations, 12/4/4 groups",
+ "data_lineage": {
+  "dataset": "campaign_civil_stepped_shaft_lining_data",
+  "original_hash_manifest_sha256": "69db8317e1484f137745f1f07e3bec360e3846b0ca663fa4ded4ca5b645c6acd",
+  "original_checkpoint_sha256": "0c7bf5774d8bb3c53c135f9f9133b16efbaabb573262f0a35ab75729c597dd18",
+  "source_commit": "e3f7892de83c05820bac214a06c6dd4577bd5636",
+  "final_evidence_commit": "7d1a25cc9798a263f0c54e995ed9fff492f21689",
+  "original_report": {
+   "case": "civil_stepped_shaft_lining",
+   "groups": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "seed": 15117,
+   "epochs": 80,
+   "parameters": 3558,
+   "targets": [
+    "inner_K",
+    "outer_K",
+    "stored_J_m2",
+    "heat_in_J_m2",
+    "heat_out_J_m2",
+    "lateral_J_m2"
+   ],
+   "native": {
+    "cases": [
+     {
+      "index": 0,
+      "cells": 816,
+      "local": 1.749085729016454e-14,
+      "global": 4.0497008032014425e-16,
+      "max_step": 1.242992440846034e-13,
+      "lateral_cancel": 4.9862330910603495e-17,
+      "stability": 0.44232781280771105,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 1,
+      "cells": 816,
+      "local": 1.4123912106062377e-14,
+      "global": 4.795490509642333e-17,
+      "max_step": 1.3436142324520056e-13,
+      "lateral_cancel": 7.986924912155997e-17,
+      "stability": 0.5036402793945336,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 2,
+      "cells": 816,
+      "local": 1.3570887514325236e-14,
+      "global": 1.421443212758857e-16,
+      "max_step": 1.4313883935340017e-13,
+      "lateral_cancel": 5.580650736200062e-17,
+      "stability": 0.49332936435363933,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 3,
+      "cells": 816,
+      "local": 1.7782021426998916e-14,
+      "global": 5.340339311253904e-17,
+      "max_step": 1.4025000482330892e-13,
+      "lateral_cancel": 6.482658933429794e-17,
+      "stability": 0.5021445810073388,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 4,
+      "cells": 816,
+      "local": 1.6553688233089883e-14,
+      "global": 4.3929432772067326e-17,
+      "max_step": 1.1702339449424884e-13,
+      "lateral_cancel": 4.5737723804833353e-17,
+      "stability": 0.4486231971971918,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 5,
+      "cells": 816,
+      "local": 1.5551549536327997e-14,
+      "global": 2.39938851906571e-16,
+      "max_step": 1.1910468489213154e-13,
+      "lateral_cancel": 5.2010354641611657e-17,
+      "stability": 0.45098196886848596,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 6,
+      "cells": 816,
+      "local": 1.6119534164415542e-14,
+      "global": 1.0981637103072525e-17,
+      "max_step": 1.2170039184673847e-13,
+      "lateral_cancel": 4.2464141108399385e-17,
+      "stability": 0.45707000862133584,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 7,
+      "cells": 816,
+      "local": 1.468437926256542e-14,
+      "global": 2.790782484144219e-16,
+      "max_step": 1.4199907890772892e-13,
+      "lateral_cancel": 5.6182180911884e-17,
+      "stability": 0.5241870650612326,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 8,
+      "cells": 816,
+      "local": 1.4751687746031078e-14,
+      "global": 1.4814993970945113e-16,
+      "max_step": 1.3211964738682868e-13,
+      "lateral_cancel": 5.88165210497213e-17,
+      "stability": 0.4464163591413527,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 9,
+      "cells": 816,
+      "local": 1.4171567589047783e-14,
+      "global": 1.976906740642584e-16,
+      "max_step": 1.297007577983124e-13,
+      "lateral_cancel": 5.3613208928840757e-17,
+      "stability": 0.4648902403260496,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 10,
+      "cells": 816,
+      "local": 1.824009504048033e-14,
+      "global": 2.2972028104065585e-16,
+      "max_step": 1.300620736444904e-13,
+      "lateral_cancel": 5.626331948197577e-17,
+      "stability": 0.43993934450279243,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 11,
+      "cells": 816,
+      "local": 1.572638556169526e-14,
+      "global": 1.0456302623224436e-16,
+      "max_step": 1.550057413149068e-13,
+      "lateral_cancel": 7.537518035348673e-17,
+      "stability": 0.48912997393761704,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 12,
+      "cells": 816,
+      "local": 1.4421742399076482e-14,
+      "global": 1.8668726154832642e-16,
+      "max_step": 1.307663768485267e-13,
+      "lateral_cancel": 5.603881578903391e-17,
+      "stability": 0.4673244763961926,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 13,
+      "cells": 816,
+      "local": 1.444137979317642e-14,
+      "global": 7.423850983653973e-17,
+      "max_step": 1.3119759893757856e-13,
+      "lateral_cancel": 5.447491837213124e-17,
+      "stability": 0.5060503577295514,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 14,
+      "cells": 816,
+      "local": 1.6721471714634377e-14,
+      "global": 2.5485034096755666e-16,
+      "max_step": 1.3346731012884666e-13,
+      "lateral_cancel": 5.4648766033482905e-17,
+      "stability": 0.44311671206358133,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 15,
+      "cells": 816,
+      "local": 1.539374967632142e-14,
+      "global": 1.206292346577119e-16,
+      "max_step": 1.453947605678004e-13,
+      "lateral_cancel": 6.143232117459552e-17,
+      "stability": 0.4607070302170271,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 16,
+      "cells": 816,
+      "local": 1.5632416265147282e-14,
+      "global": 1.6550649600691307e-16,
+      "max_step": 1.232138497751539e-13,
+      "lateral_cancel": 6.140769396564822e-17,
+      "stability": 0.46089339926225836,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 17,
+      "cells": 816,
+      "local": 1.4420808358985417e-14,
+      "global": 2.7767789952334104e-16,
+      "max_step": 1.0893546986395691e-13,
+      "lateral_cancel": 4.9254535803788356e-17,
+      "stability": 0.5134611201041681,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 18,
+      "cells": 816,
+      "local": 1.3930771123200996e-14,
+      "global": 2.423350224840235e-16,
+      "max_step": 1.2226576535741348e-13,
+      "lateral_cancel": 5.888189943913353e-17,
+      "stability": 0.48349239960808543,
+      "lateral_substeps": 2
+     },
+     {
+      "index": 19,
+      "cells": 816,
+      "local": 1.4025839168412456e-14,
+      "global": 4.257403569893765e-18,
+      "max_step": 1.3535781489193475e-13,
+      "lateral_cancel": 8.194441871977619e-17,
+      "stability": 0.4862782741627608,
+      "lateral_substeps": 2
+     }
+    ],
+    "study": {
+     "geometry": [
+      {
+       "resolution": 1,
+       "area_relative": 0.015283295961162686
+      },
+      {
+       "resolution": 2,
+       "area_relative": 0.0038427746960457707
+      },
+      {
+       "resolution": 4,
+       "area_relative": 0.0009620719952812914
+      }
+     ],
+     "surface_thermal": [
+      {
+       "resolution": 1,
+       "stored_J": 8693623498.974127,
+       "outer_area_mean_K": 315.79413484778837,
+       "lateral_absolute_J": 53213778.73441245,
+       "global_residual": 1.1012263454696353e-16
+      },
+      {
+       "resolution": 2,
+       "stored_J": 8693915068.932487,
+       "outer_area_mean_K": 315.7916704593925,
+       "lateral_absolute_J": 69426417.27476385,
+       "global_residual": 1.784466448801507e-16
+      },
+      {
+       "resolution": 4,
+       "stored_J": 8694064124.796524,
+       "outer_area_mean_K": 315.79071388542906,
+       "lateral_absolute_J": 77162695.16498849,
+       "global_residual": 7.086956387967256e-17
+      }
+     ],
+     "depth": [
+      {
+       "nwork": 4,
+       "stored_J": 8639406275.19534,
+       "outer_area_mean_K": 318.18029079565616,
+       "lateral_absolute_J": 53293115.38754648,
+       "global_residual": 7.262244953084524e-16
+      },
+      {
+       "nwork": 8,
+       "stored_J": 8702753523.523247,
+       "outer_area_mean_K": 315.83808964666457,
+       "lateral_absolute_J": 53467154.5643537,
+       "global_residual": 1.2538714473742627e-16
+      },
+      {
+       "nwork": 16,
+       "stored_J": 8717747892.986153,
+       "outer_area_mean_K": 314.67155841182193,
+       "lateral_absolute_J": 53534320.30808104,
+       "global_residual": 1.7818416002626232e-16
+      },
+      {
+       "nwork": 32,
+       "stored_J": 8721442437.209892,
+       "outer_area_mean_K": 314.0881925510074,
+       "lateral_absolute_J": 53551029.60358286,
+       "global_residual": 3.5443447736108217e-15
+      }
+     ],
+     "time": [
+      {
+       "steps": 48,
+       "stored_J": 8690897043.636063,
+       "outer_area_mean_K": 314.54913784583954,
+       "lateral_absolute_J": 52773054.926249325,
+       "global_residual": 7.300093119503951e-16
+      },
+      {
+       "steps": 96,
+       "stored_J": 8708714693.298685,
+       "outer_area_mean_K": 314.6299597002005,
+       "lateral_absolute_J": 53280286.346990675,
+       "global_residual": 2.547660730729408e-16
+      },
+      {
+       "steps": 192,
+       "stored_J": 8717747892.986153,
+       "outer_area_mean_K": 314.67155841182193,
+       "lateral_absolute_J": 53534320.30808104,
+       "global_residual": 1.7818416002626232e-16
+      },
+      {
+       "steps": 384,
+       "stored_J": 8722295785.825817,
+       "outer_area_mean_K": 314.69266330731807,
+       "lateral_absolute_J": 53661445.89573948,
+       "global_residual": 1.4444224691649702e-16
+      }
+     ],
+     "steady_series_outer_error": 2.2737367544323206e-13,
+     "equilibrium_error": 0.0
+    }
+   },
+   "surface_lateral_sensitivity": 0.10025930112579667,
+   "scaled_rmse": [
+    0.11853971059670806,
+    0.11772834369727238,
+    0.1484669557694996,
+    0.12496219919265551,
+    0.11188171343038512,
+    1.7929071648545496
+   ],
+   "ridge_scaled_rmse": [
+    0.03853523157989555,
+    0.26856964278602175,
+    0.0665500298771981,
+    0.03636568528645348,
+    0.3044380931261012,
+    1.0456293513182189
+   ],
+   "coverage": [
+    0.9598651960784313,
+    0.9375,
+    0.9393382352941176,
+    0.9537377450980392,
+    0.9166666666666666,
+    0.8532475490196079
+   ],
+   "local_energy": 0.008292466475184983,
+   "global_energy": [
+    0.005559415946347808,
+    0.0008677157732963805,
+    0.0031257680010147422,
+    0.005964908609514943
+   ],
+   "gates": [
+    {
+     "check_id": "native_local_balance",
+     "passed": true,
+     "value": 1.824009504048033e-14,
+     "tolerance": 1e-08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_global_balance",
+     "passed": true,
+     "value": 4.0497008032014425e-16,
+     "tolerance": 1e-08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_lateral_cancellation",
+     "passed": true,
+     "value": 8.194441871977619e-17,
+     "tolerance": 1e-08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_steady_series",
+     "passed": true,
+     "value": 2.2737367544323206e-13,
+     "tolerance": 1e-08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_surface_lateral_sensitivity",
+     "passed": false,
+     "value": 0.10025930112579667,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "inner_K:beats_ridge",
+     "passed": false,
+     "value": 0.11853971059670806,
+     "tolerance": 0.03853523157989555,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "outer_K:beats_ridge",
+     "passed": true,
+     "value": 0.11772834369727238,
+     "tolerance": 0.26856964278602175,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "stored_J_m2:beats_ridge",
+     "passed": false,
+     "value": 0.1484669557694996,
+     "tolerance": 0.0665500298771981,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "heat_in_J_m2:beats_ridge",
+     "passed": false,
+     "value": 0.12496219919265551,
+     "tolerance": 0.03636568528645348,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "heat_out_J_m2:beats_ridge",
+     "passed": true,
+     "value": 0.11188171343038512,
+     "tolerance": 0.3044380931261012,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "lateral_J_m2:beats_ridge",
+     "passed": false,
+     "value": 1.7929071648545496,
+     "tolerance": 1.0456293513182189,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "predicted_local_energy",
+     "passed": true,
+     "value": 0.008292466475184983,
+     "tolerance": 0.02,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "predicted_global_energy",
+     "passed": true,
+     "value": 0.005964908609514943,
+     "tolerance": 0.02,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "predicted_nonnegative_heat",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "coverage_shortfall",
+     "passed": true,
+     "value": 0.04675245098039216,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "physical_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Indicative lining and synthetic prescribed thermal exposure only.",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "status": "REJECT"
+  }
+ },
+ "provenance": {
+  "solver": "Original laterally coupled multilayer FV",
+  "seed": 15117,
+  "library_version": "1.2.0",
+  "commit": "e3f7892de83c05820bac214a06c6dd4577bd5636",
+  "data_hash": "sha256:69db8317e1484f137745f1f07e3bec360e3846b0ca663fa4ded4ca5b645c6acd"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3970",
+ "tags": [
+  "experimental",
+  "research",
+  "civil-thermal"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_stepped_shaft_lining",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original numerical convergence and surrogate gates: falhou (crítica)",
+   "physical lining qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original numerical convergence and surrogate gates",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical lining qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

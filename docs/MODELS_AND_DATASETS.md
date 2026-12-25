@@ -33548,3 +33548,59 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_rh_lining_pointwise_data", "locked")
 print(d.n_rows)
 ```
+
+### campaign_civil_stepped_shaft_lining
+
+Original 80-epoch 3558-parameter pointwise model, original REJECT decision, locked measurements reproduced. No production or physical approval.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_stepped_shaft_lining")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only exact original checkpoint. Original source linked in model card.
+
+### campaign_civil_stepped_shaft_lining_data
+
+20 original designs, 16320 actual numerical point rows and 12 depth cells. All original numerical stepped surfaces (3240 vertices/1608 faces), actual profile, graph adjacency, zonal backing and local depth fields. Lateral convergence failed 10.0259%. No solid CAD.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_stepped_shaft_lining_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_civil_steel_ladle_lining_pointwise
+
+Original 80-epoch 5573-parameter pointwise model, original REJECT decision, locked measurements reproduced. No production or physical approval.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_steel_ladle_lining_pointwise")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only exact original checkpoint. Original source linked in model card.
+
+### campaign_civil_steel_ladle_lining_pointwise_data
+
+20 original designs, 38880 actual numerical point rows and 12 depth cells. All original four-zone fixed-belt/rim/floor surfaces (7776 vertices/3852 nondegenerate triangles), face-cell map and actual depth fields, no joined CAD. Incomplete outer-cell convergence, 1.609 K.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_steel_ladle_lining_pointwise_data", "locked")
+print(d.n_rows)
+```

@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "transient_beta_plane_gyre": ("transient_beta_plane_gyre", "attention", "Idealized transient linear barotropic beta-plane gyre and manufactured reference."),
     "local_atmospheric_shallow_water": ("atmospheric_channel", "attention", "Local Cartesian rotating hydrostatic wet-layer channel, conservative FV."),
     "transient_rectangular_duct": ("transient_rectangular_duct", "attention", "Actual 3D pressure-driven transient rectangular Stokes duct startup/step/shutdown."),
     "civil_car_scale_tunnel": ("civil_car_scale_tunnel", "attention", "Actual stationary civil passenger-car scale model voxelized 3D creeping-flow tunnel."),
@@ -1124,6 +1125,30 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "transient_beta_plane_gyre":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"transient_beta_plane_gyre")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("wall_psi_scaled",.005),("wall_normal_transport_scaled",.02),
+                              ("shutdown_energy_decay_relative",.05),("shutdown_energy_growth_relative",.01)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("transient_gyre."+key,val<=limit,val,limit,"Unmodified learned streamfunction wall/edge-normal transport and idealized unforced energy-decay check.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.transient_gyre_ledger",None,detail="Missing hash-verified native vorticity/transport time history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native gyre evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("boundary_psi_relative","native_field_replay_relative",
+                    "transport_divergence_scaled","wall_normal_velocity_scaled","vorticity_equation_relative",
+                    "circulation_step_relative","circulation_global_relative","energy_step_relative",
+                    "energy_global_relative","beta_work_relative")))
+                results.append(SurrogateGateResult("native_reference.transient_gyre_ledger",res<=1e-8,res,1e-8,"Native vorticity equation and dimensional energy/circulation transport replay.").to_dict())
         if case_name == "transient_rectangular_duct":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"transient_rectangular_duct")

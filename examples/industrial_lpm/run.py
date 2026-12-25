@@ -29,6 +29,7 @@ CASES = {
     "civil_phasefield_tensile_coupon": ("civil_phasefield_tensile_coupon", "attention", "Civil laboratory unnotched diffuse material coupon."),
     "civil_static_elasticity_coupon": ("civil_static_elasticity_coupon", "attention", "Native 3D static civil material coupon."),
     "academic_harmonic_rectangle": ("academic_harmonic_rectangle", "attention", "Academic dimensionless harmonic Dirichlet rectangle."),
+    "civil_circular_pipe_openfoam": ("civil_circular_pipe_openfoam","attention","Civil straight circular water pipe actual OpenFOAM O-grid."),
     "civil_cavity_openfoam": ("civil_cavity_openfoam","attention","Native civilian 3D transient lid cavity with actual OpenFOAM."),
     "abstract_bistable_diffusion": ("abstract_bistable_diffusion","attention","Pure abstract mathematical bounded bistable reaction diffusion."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
@@ -1422,6 +1423,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
                     val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
                     results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
+        if case_name == "civil_circular_pipe_openfoam":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_circular_pipe_openfoam")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_circular_pipe",None,detail="Missing hash-verified native O-grid fields and PISO flux.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native circular pipe evidence hash mismatch: {label}")
+                d=mod.predicted_ledger(cfg,native_field_path,query,predicted)
+                for key,limit in (("section_flow_relative",.05),("section_flow_variation_relative",.05),("pressure_gradient_relative",.10),("transverse_velocity_relative",.05)):
+                    val=float(d[key])
+                    results.append(SurrogateGateResult("civil_circular_pipe."+key,val<=limit,val,limit,"Unmodified learned cell centres, section-integrated flow estimate and independent Hagen-Poiseuille pressure slope/transverse velocity; not predicted PISO face flux or wall BC.").to_dict())
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("local_mass_relative",1e-6),("global_mass_relative",1e-8),("wall_flux_relative",1e-8),("inlet_bc_relative",1e-10),("wall_bc_relative",1e-12),("outlet_pressure_relative",1e-12),("inlet_outlet_relative",1e-8),("outlet_analytic_Q_relative",.05),("velocity_exact_relative_l2",.10),("pressure_gradient_relative",.15),("pressure_exact_relative_l2",.15)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_circular_pipe."+key,val<=limit,val,limit,"Native actual PISO face mass conservation, prescribed inlet/outlet/wall and independent analytic laminar circular-pipe comparisons.").to_dict())
         if case_name == "civil_cavity_openfoam":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_cavity_openfoam")

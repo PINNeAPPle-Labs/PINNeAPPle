@@ -165,6 +165,7 @@ def thermal(
     duration=86400.0,
     lateral=True,
     constant=False,
+    backing=0.15,
 ):
     """Conservative split lateral graph plus implicit depth finite volumes.
 
@@ -175,12 +176,15 @@ def thermal(
     w = np.asarray(working)
     hot = np.asarray(exposure)
     n = len(area)
+    back = np.broadcast_to(np.asarray(backing, dtype=float), (n,))
+    if not np.isfinite(back).all() or np.any(back <= 0):
+        raise ValueError("invalid prescribed backing thickness")
     if w.shape != (n,) or hot.shape != (n,) or np.any(w <= 0) or np.any(hot < 300):
         raise ValueError("invalid generic layer/exposure")
     dx = np.column_stack(
         [
             np.repeat(w[:, None] / nwork, nwork, axis=1),
-            np.full((n, nback), 0.15 / nback),
+            np.repeat(back[:, None] / nback, nback, axis=1),
         ]
     )
     k = np.r_[np.full(nwork, 1.7), np.full(nback, 0.8)]

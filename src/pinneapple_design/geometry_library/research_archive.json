@@ -943,5 +943,24 @@
    "mesh_count": 2
   },
   "dimensions_m": {}
+ },
+ "archived_jaxsso_civil_beams": {
+  "title": "JaxSSO civil beam line meshes (archived)",
+  "category": "civil",
+  "description": "Actual three original numerical line meshes, nodes/connectivity and fields. No solid CAD or structural qualification.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+  "dataset": "campaign_jaxsso_civil_beam_reference_data",
+  "files": {
+   "npz": "fields.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 3
+  },
+  "dimensions_m": {}
  }
 }

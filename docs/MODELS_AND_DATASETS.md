@@ -2,7 +2,7 @@
 
 # Models and datasets
 
-Catalogue snapshot: 190 pre-trained entries and 246 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
+Catalogue snapshot: 190 pre-trained entries and 248 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
 the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
 drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
@@ -503,6 +503,8 @@ access preserve original evidence and verdicts; some archived models are inferen
 | [`campaign_jax_diffrax_optimistix_numerical_data`](#campaign-jax-diffrax-optimistix-numerical-data) | Native Diffrax and Optimistix mathematical numerical references | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4009 | ode_0 61, ode_1 61, ode_2 61, stiff 41, root 2, least_squares 5 |
 | [`campaign_jax_md_native_reference_data`](#campaign-jax-md-native-reference-data) | Native JAX-MD inert mathematical spring pair | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008 | reference 3 |
 | [`campaign_jax_sph_native_reference_data`](#campaign-jax-sph-native-reference-data) | Native JAX-SPH periodic mathematical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008 | reference 3 |
+| [`campaign_jax_dips_interface_reference_data`](#campaign-jax-dips-interface-reference-data) | Native JAX-DIPS passive mathematical interface reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011 | reference 3 |
+| [`campaign_jaxsso_civil_beam_reference_data`](#campaign-jaxsso-civil-beam-reference-data) | Native JaxSSO civil beam numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013 | reference 3 |
 
 ---
 
@@ -34958,5 +34960,41 @@ Original REVIEW; archived numeric checks reproduced, no training or physical app
 import pinneapple as pp
 d = pp.datasets.load("campaign_jax_sph_native_reference_data", "reference")
 raw = pp.datasets.evidence_member("campaign_jax_sph_native_reference_data", "campaign/report.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-jax-dips-interface-reference-data"></a>
+
+### campaign_jax_dips_interface_reference_data
+
+Actual dimensionless passive 3D interface advection and native geometric quadrature on 17³/25³/33³ grids, 3 frames per grid; not elliptic or Navier-Stokes solver and no learned model.
+
+Original REVIEW18/0/3 retained. Archived narrow-band and geometric sums replayed within numerical precision; no physical experiment or qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jax_dips_interface_reference_data", "reference")
+raw = pp.datasets.evidence_member("campaign_jax_dips_interface_reference_data", "campaign/report.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-jaxsso-civil-beam-reference-data"></a>
+
+### campaign_jaxsso_civil_beam_reference_data
+
+Three independently reexecuted actual JaxSSO civil Euler–Bernoulli beam configurations on 2/4/8 element line meshes, native displacement, rotation and reactions vs analytical references. No neural model or experimental qualification.
+
+Original numerical comparisons reproduced; VeriPhysics NOT_RUN (no original report). No structural qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jaxsso_civil_beam_reference_data", "reference")
+raw = pp.datasets.evidence_member("campaign_jaxsso_civil_beam_reference_data", "campaign/report.json")
 print(d.n_rows, len(raw))
 ```

@@ -451,8 +451,10 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_jax_md_native_reference_data` | 0.1.0 | Native JAX-MD inert mathematical spring pair | reference 3 | Apache-2.0 | 0.12 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/09226a1672001d16c1567e354c80db5b94eb8796/assets/datasets/campaign_jax_md_native_reference_data) |
 | `campaign_jax_sph_native_reference_data` | 0.1.0 | Native JAX-SPH periodic mathematical reference | reference 3 | Apache-2.0 | 1.12 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/09226a1672001d16c1567e354c80db5b94eb8796/assets/datasets/campaign_jax_sph_native_reference_data) |
 | `campaign_jax_diffrax_optimistix_numerical_data` | 0.1.0 | Native Diffrax and Optimistix mathematical numerical references | ode_0 61, ode_1 61, ode_2 61, stiff 41, root 2, least_squares 5 | Apache-2.0 | 0.12 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/a2ff632cded32897889304f88bf9f32f12fb0aaf/assets/datasets/campaign_jax_diffrax_optimistix_numerical_data) |
+| `campaign_jax_dips_interface_reference_data` | 0.1.0 | Native JAX-DIPS passive mathematical interface reference | reference 3 | Apache-2.0 | 0.98 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jax_dips_interface_reference_data) |
+| `campaign_jaxsso_civil_beam_reference_data` | 0.1.0 | Native JaxSSO civil beam numerical reference | reference 3 | Apache-2.0 | 0.18 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jaxsso_civil_beam_reference_data) |
 
-190 models and 246 datasets, 2426.8 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+190 models and 248 datasets, 2427.9 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

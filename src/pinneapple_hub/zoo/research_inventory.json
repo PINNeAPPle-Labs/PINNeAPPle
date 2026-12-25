@@ -7664,6 +7664,38 @@
    "description": "Actual weakly compressible periodic dimensionless Taylor–Green numerical reference, 100/400/1600 particles, five actual snapshots each. Native HDF5 and NPZ exact, nonmonotonic velocity error retained. REVIEW, no experimental or industrial qualification or model training.",
    "api_metric_reproduced": true,
    "metric_replay_scope": "All fifteen native HDF5 snapshots match exact normalized NPZ data, actual returned times and velocity, kinetic energy and momentum metrics."
+  },
+  {
+   "id": "morning_20261225_jax_dips_interface_reference",
+   "kind": "native_dataset",
+   "group": "morning_20261225",
+   "status": "registered_pinned_github",
+   "dataset": "campaign_jax_dips_interface_reference_data",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+   "source_commit": "a45a9d87e7967679af83b28314fa793a1c6574c3",
+   "artifact_commit": "6de093eeecb5ad2891d8a93b43cc7dcb25948790",
+   "original_report_verdict": "REVIEW",
+   "production_approved": false,
+   "trained_neural_model": false,
+   "description": "Actual dimensionless passive 3D interface advection and native geometric quadrature on 17³/25³/33³ grids, 3 frames per grid; not elliptic or Navier-Stokes solver and no learned model.",
+   "api_metric_reproduced": true,
+   "metric_replay_scope": "Actual narrow-band error and native geometric area/volume sums."
+  },
+  {
+   "id": "morning_20261225_jaxsso_civil_beam_reference",
+   "kind": "native_dataset",
+   "group": "morning_20261225",
+   "status": "registered_pinned_github",
+   "dataset": "campaign_jaxsso_civil_beam_reference_data",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+   "source_commit": "e963bcfa73605645d11fc960edfcbb5fb8be65a7",
+   "artifact_commit": "6de093eeecb5ad2891d8a93b43cc7dcb25948790",
+   "original_report_verdict": "NOT_RUN",
+   "production_approved": false,
+   "trained_neural_model": false,
+   "description": "Three independently reexecuted actual JaxSSO civil Euler–Bernoulli beam configurations on 2/4/8 element line meshes, native displacement, rotation and reactions vs analytical references. No neural model or experimental qualification.",
+   "api_metric_reproduced": true,
+   "metric_replay_scope": "Exact original mesh arrays and numerical displacement/rotation relative L2, tip displacement."
   }
  ]
 }

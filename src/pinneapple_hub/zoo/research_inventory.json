@@ -5660,6 +5660,44 @@
       "dataset_distributed": false,
       "production_approved": false,
       "notes": "Verified announced/coming-soon metadata only; original publication/source license statement distinct from open benchmark status. Scope exclusion; no technical source data acquired, engineering implementation, simulation, training, validation or score."
+    },
+    {
+      "id": "preset_107",
+      "kind": "historical_external_benchmark_metadata",
+      "group": "preset",
+      "number": 107,
+      "title": "WindsorML prior scalar drag evidence (unchanged, not official field score)",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3946",
+      "source_commit": "462a677fb61e43123acc2fd3f15acbaa7b022976",
+      "prior_evidence_base": "185de2db185a8be2c2c30449dddc229ec28eb595",
+      "public_report": "docs/benchmarks/windsorml_evidence_reconciliation.md",
+      "original_source": "https://huggingface.co/datasets/neashton/windsorml/tree/ba7e66955650b2ff0482517f256d84c1eda815e7",
+      "original_source_license": "CC BY-SA 4.0",
+      "original_source_doi": "10.57967/hf/7644",
+      "benchmark_contract_commit": "052c2a959df093ada80a1a0deb46701ae1a43a4a",
+      "status": "historical_existing_auxiliary_evidence_metadata_only",
+      "prior_artifact_path": "benchmarks/industrial/windsorml_drag/evidence/models.npz",
+      "prior_recorded_checkpoint_sha256": "f0499027476cbf0f0996ad46d2d1b1d694ea2ef931c30bc982aeca93495b0597",
+      "prior_checkpoint_git_blob": "71d5b276f6c9536f714c54ed8694617615d43e93",
+      "prior_artifact_present": true,
+      "prior_checkpoint_rehashed_in_reconciliation": false,
+      "prior_model_rerun": false,
+      "prior_fits": 9,
+      "prior_rbf_relative_l2": {
+        "full": 0.08945,
+        "geometry": 0.11061,
+        "high_drag": 0.17767
+      },
+      "prior_local_scalar_threshold": 0.05,
+      "original_report_verdict": "REJECT",
+      "official_field_score": null,
+      "official_submission_performed": false,
+      "model_generated": false,
+      "data_generated": false,
+      "new_model_distributed": false,
+      "new_dataset_distributed": false,
+      "production_approved": false,
+      "notes": "Historical existing auxiliary scalar artifact path verified in source reconciliation; not rehashed or rerun, no new data or model, no new catalogue download integration. Previous evidence retained without duplicating or redistributing licensed source or derivatives."
     }
   ]
 }

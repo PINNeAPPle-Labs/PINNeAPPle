@@ -1,0 +1,4910 @@
+{
+ "models": {
+  "campaign_visible_glass_microrod": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "703959f18f07de1d3882828cf198b5039eec67b5",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3884",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_visible_glass_microrod_data",
+   "task": "Visible glass microrod near-field microscopy benchmark",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-visible-glass-microrod",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "8c98aefcddd80d4ca8f78e4ee6ccd192a9c5964a18361940b3cb0378d29098fe",
+     "size": 283321,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_visible_glass_microrod/weights.pt.part0000",
+       "sha256": "8c98aefcddd80d4ca8f78e4ee6ccd192a9c5964a18361940b3cb0378d29098fe",
+       "size": 283321
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "a64b6e9985a8f8f86961c2f732e5fb18845c73e70f2a30281b46c6f8c4b872ed",
+     "size": 6236,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_visible_glass_microrod/model_card.json.part0000",
+       "sha256": "a64b6e9985a8f8f86961c2f732e5fb18845c73e70f2a30281b46c6f8c4b872ed",
+       "size": 6236
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "db25f2f07a06d7c8f4b600784c4d5ae1253c8b968c0a109494549ae28bc5554a",
+     "size": 405,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_visible_glass_microrod/config.json.part0000",
+       "sha256": "db25f2f07a06d7c8f4b600784c4d5ae1253c8b968c0a109494549ae28bc5554a",
+       "size": 405
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_static_elasticity_coupon": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "a310e4bcfd93156aa167d53ba2da1f50445a1577",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3905",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_static_elasticity_coupon_data",
+   "task": "Civil static 3D material coupon elasticity",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-static-elasticity-coupon",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "d1c7a132b927c128544b3aaa40401e4553c891f25621c5aef8496314cd5bd51c",
+     "size": 284089,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_elasticity_coupon/weights.pt.part0000",
+       "sha256": "d1c7a132b927c128544b3aaa40401e4553c891f25621c5aef8496314cd5bd51c",
+       "size": 284089
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "503b8de9d96f8dbd88db5d1c94efb311ff52bc9180c6edae31ff0f2ca09b6edc",
+     "size": 6302,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_elasticity_coupon/model_card.json.part0000",
+       "sha256": "503b8de9d96f8dbd88db5d1c94efb311ff52bc9180c6edae31ff0f2ca09b6edc",
+       "size": 6302
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "154fd7acb4a81d4e4c2892f70813f5b8a03e6c1ee2b09764799d94e0d88f7af6",
+     "size": 412,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_elasticity_coupon/config.json.part0000",
+       "sha256": "154fd7acb4a81d4e4c2892f70813f5b8a03e6c1ee2b09764799d94e0d88f7af6",
+       "size": 412
+      }
+     ]
+    }
+   }
+  },
+  "campaign_academic_periodic_taylor_green": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "9e1ab4a0e476602b09f8d75e62ca931a58ebdb63",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3910",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_academic_periodic_taylor_green_data",
+   "task": "Academic periodic Taylor–Green vortex",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-periodic-taylor-green",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "740e2b0e70b86938f2cf348e900493d80fdcb7a3063d142ba5777ac206fdeca7",
+     "size": 283577,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_periodic_taylor_green/weights.pt.part0000",
+       "sha256": "740e2b0e70b86938f2cf348e900493d80fdcb7a3063d142ba5777ac206fdeca7",
+       "size": 283577
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "6b337bbe61db291b87ff62a0b341b488ea5d4909941baa2f8097e91ddf7fb134",
+     "size": 6163,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_periodic_taylor_green/model_card.json.part0000",
+       "sha256": "6b337bbe61db291b87ff62a0b341b488ea5d4909941baa2f8097e91ddf7fb134",
+       "size": 6163
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "c44f73bc998caf8fe485dcc1091aaf38605a2c5266477e1d77739a220a6b58b1",
+     "size": 405,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_periodic_taylor_green/config.json.part0000",
+       "sha256": "c44f73bc998caf8fe485dcc1091aaf38605a2c5266477e1d77739a220a6b58b1",
+       "size": 405
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_pcb_transient_sheet": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "0db369f2e76001b36fa147d4a4996204a6e22cbc",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3912",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_pcb_transient_sheet_data",
+   "task": "Civil anisotropic electronic board workload switching",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-pcb-transient-sheet",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "10d41a5a3b8b887f1892f78fce67c849d7054e5ab81587e62bd5442292e8753b",
+     "size": 285113,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_pcb_transient_sheet/weights.pt.part0000",
+       "sha256": "10d41a5a3b8b887f1892f78fce67c849d7054e5ab81587e62bd5442292e8753b",
+       "size": 285113
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "ca616a82ec5cbfb1db829a4dcee0edec9152a49902015e82fab63e27567cc2ce",
+     "size": 6546,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_pcb_transient_sheet/model_card.json.part0000",
+       "sha256": "ca616a82ec5cbfb1db829a4dcee0edec9152a49902015e82fab63e27567cc2ce",
+       "size": 6546
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "12de4f3ccdce529dc9de9713f23cd98bf0ee741a9e4ab32a8a647820a93f5fc2",
+     "size": 409,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_pcb_transient_sheet/config.json.part0000",
+       "sha256": "12de4f3ccdce529dc9de9713f23cd98bf0ee741a9e4ab32a8a647820a93f5fc2",
+       "size": 409
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_circular_pipe_openfoam": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "0d8dcb0f6f9fbdcb4ce1cc46921b12abdb99d895",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3913",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_circular_pipe_openfoam_data",
+   "task": "Civil circular straight water-pipe OpenFOAM laminar",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-circular-pipe-openfoam",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "247445ff1f48abb56d7ccdb80db79c1bbdeb2dbd4486f5cf8fdb1c756776a4fe",
+     "size": 137481,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_circular_pipe_openfoam/weights.pt.part0000",
+       "sha256": "247445ff1f48abb56d7ccdb80db79c1bbdeb2dbd4486f5cf8fdb1c756776a4fe",
+       "size": 137481
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "782efe31f8779ee8a910b93d59f39b33c39e28cfeef46b44d4383947e85c4554",
+     "size": 6601,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_circular_pipe_openfoam/model_card.json.part0000",
+       "sha256": "782efe31f8779ee8a910b93d59f39b33c39e28cfeef46b44d4383947e85c4554",
+       "size": 6601
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "cd1e6f2f467426bd279edb2e3c70475456fe44dd50579b520ec541c5d6b07a5b",
+     "size": 417,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_circular_pipe_openfoam/config.json.part0000",
+       "sha256": "cd1e6f2f467426bd279edb2e3c70475456fe44dd50579b520ec541c5d6b07a5b",
+       "size": 417
+      }
+     ]
+    }
+   }
+  },
+  "campaign_abstract_linear_reaction_diffusion": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ab6013d58a78b30dac12223cb6be5b6b120f8313",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3918",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_abstract_linear_reaction_diffusion_data",
+   "task": "Abstract linear diffusion and decay rectangle",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-linear-reaction-diffusion",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "444e92af07f4b6f80e569d6c8011d9c0be5ee76f6cbce2e2576157ed5d9a9d14",
+     "size": 283577,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_linear_reaction_diffusion/weights.pt.part0000",
+       "sha256": "444e92af07f4b6f80e569d6c8011d9c0be5ee76f6cbce2e2576157ed5d9a9d14",
+       "size": 283577
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "64120b747f44dbd6209ecf51a5815d4992daf62168ada010b0eb07ba276775a3",
+     "size": 6313,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_linear_reaction_diffusion/model_card.json.part0000",
+       "sha256": "64120b747f44dbd6209ecf51a5815d4992daf62168ada010b0eb07ba276775a3",
+       "size": 6313
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "f3e8939cc582539572877c2bcb22071ea8b2128f408e094b1a5be48cb5a5f722",
+     "size": 396,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_linear_reaction_diffusion/config.json.part0000",
+       "sha256": "f3e8939cc582539572877c2bcb22071ea8b2128f408e094b1a5be48cb5a5f722",
+       "size": 396
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_static_annular_torsion": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "1c46308d224938fbf68950123acde9b4e8a99005",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3920",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_static_annular_torsion_data",
+   "task": "Civil stationary annular torsion material coupon",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-static-annular-torsion",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "212b069117c108769b308104d279e22f86c0adc1710ac64950bde772aa8efc8a",
+     "size": 284345,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_annular_torsion/weights.pt.part0000",
+       "sha256": "212b069117c108769b308104d279e22f86c0adc1710ac64950bde772aa8efc8a",
+       "size": 284345
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "9abfb3a8a84ff5e8f67ad237e129ab31121289bba808054bff0fbb0b7d7764d7",
+     "size": 6357,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_annular_torsion/model_card.json.part0000",
+       "sha256": "9abfb3a8a84ff5e8f67ad237e129ab31121289bba808054bff0fbb0b7d7764d7",
+       "size": 6357
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "52bc6aa5885e979cdaa141097a0650ee8a35983e929fcb078480980c409c8998",
+     "size": 411,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_annular_torsion/config.json.part0000",
+       "sha256": "52bc6aa5885e979cdaa141097a0650ee8a35983e929fcb078480980c409c8998",
+       "size": 411
+      }
+     ]
+    }
+   }
+  },
+  "campaign_academic_riemann_conservation": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "1eccfd86652d01d09cfe1e17ad4cc2c52470aeeb",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3925",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_academic_riemann_conservation_data",
+   "task": "Bounded mathematical conservation-law Riemann profile",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-riemann-conservation",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "f934c611db61e90ebaaee381d2e3053124bb3546f7ef96a893868522f08f72d2",
+     "size": 137481,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_riemann_conservation/weights.pt.part0000",
+       "sha256": "f934c611db61e90ebaaee381d2e3053124bb3546f7ef96a893868522f08f72d2",
+       "size": 137481
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "2908a41b4d9bf01a6a3856595ce7db6e000ab926cf30a84414eb4276e365501f",
+     "size": 6690,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_riemann_conservation/model_card.json.part0000",
+       "sha256": "2908a41b4d9bf01a6a3856595ce7db6e000ab926cf30a84414eb4276e365501f",
+       "size": 6690
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "a926d1e0eddb4b301e165289e12a1455721b69baf9407fc4669a48b52ac3c8b6",
+     "size": 405,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_riemann_conservation/config.json.part0000",
+       "sha256": "a926d1e0eddb4b301e165289e12a1455721b69baf9407fc4669a48b52ac3c8b6",
+       "size": 405
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_solid_heat_opening": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "f18ce3f692567bdcba0aab91c15eed3d5ca146ae",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3926",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_solid_heat_opening_data",
+   "task": "Civil steady 3D volumetrically heated solid with service opening",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-solid-heat-opening",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "dfb314c014485ec9b99b1288d6ec349750bd561bc4ed435fbd4eb910fa9ba58c",
+     "size": 136585,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_solid_heat_opening/weights.pt.part0000",
+       "sha256": "dfb314c014485ec9b99b1288d6ec349750bd561bc4ed435fbd4eb910fa9ba58c",
+       "size": 136585
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "2982649f73e7fb64fc0252abb8b7ef43cb23003462ea4366ebe11f543fc9fa05",
+     "size": 6623,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_solid_heat_opening/model_card.json.part0000",
+       "sha256": "2982649f73e7fb64fc0252abb8b7ef43cb23003462ea4366ebe11f543fc9fa05",
+       "size": 6623
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "afd7be0b13bf85975a3a5ec43ee7d0d1d1edc194bb222adc8dcd687e2a2006b7",
+     "size": 388,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_solid_heat_opening/config.json.part0000",
+       "sha256": "afd7be0b13bf85975a3a5ec43ee7d0d1d1edc194bb222adc8dcd687e2a2006b7",
+       "size": 388
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_thermoelastic_coupon": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "9ab151208586d6d732341f7c3ac747f56abe6a77",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3927",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_thermoelastic_coupon_data",
+   "task": "Civil thermal expansion thin coupon",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-thermoelastic-coupon",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "7627ef5800f04910f210321ad33da375a5a5db460834e1672df5938117297035",
+     "size": 284857,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_thermoelastic_coupon/weights.pt.part0000",
+       "sha256": "7627ef5800f04910f210321ad33da375a5a5db460834e1672df5938117297035",
+       "size": 284857
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "dc0b7e26b200da6a143d93aa47b87280416a7f6f251cd7f6a446277f3d8f7bdb",
+     "size": 6479,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_thermoelastic_coupon/model_card.json.part0000",
+       "sha256": "dc0b7e26b200da6a143d93aa47b87280416a7f6f251cd7f6a446277f3d8f7bdb",
+       "size": 6479
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "884ab125a91a079dcf99e8d918836a446bb54228782ab25ea98b9a000be723e3",
+     "size": 411,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_thermoelastic_coupon/config.json.part0000",
+       "sha256": "884ab125a91a079dcf99e8d918836a446bb54228782ab25ea98b9a000be723e3",
+       "size": 411
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_water_pipe_elastic_ring": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "5582cfeaab10167f7ee56c21660ab8c4f7252e35",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3928",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_water_pipe_elastic_ring_data",
+   "task": "Civil low-service-pressure water plumbing elastic ring",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-water-pipe-elastic-ring",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "78cc1fb8ab64f7dad9dd559e1ff69038530c2a83328db2d3344782f8015dca68",
+     "size": 136777,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_water_pipe_elastic_ring/weights.pt.part0000",
+       "sha256": "78cc1fb8ab64f7dad9dd559e1ff69038530c2a83328db2d3344782f8015dca68",
+       "size": 136777
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "4b5daccaf6b28a41dcc82e7a918806e3117cf0ca2be2c3f58d37145d786e5bb6",
+     "size": 6567,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_water_pipe_elastic_ring/model_card.json.part0000",
+       "sha256": "4b5daccaf6b28a41dcc82e7a918806e3117cf0ca2be2c3f58d37145d786e5bb6",
+       "size": 6567
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "e77ca37fb332165d40038d78c53985287fbfdf2964e9713077c8fb561a180b1d",
+     "size": 404,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_water_pipe_elastic_ring/config.json.part0000",
+       "sha256": "e77ca37fb332165d40038d78c53985287fbfdf2964e9713077c8fb561a180b1d",
+       "size": 404
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_enclosure_exchange": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "109fbae1a9dc1d75efa6beaf3f0dbce0b069fa2c",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3891",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_enclosure_exchange_data",
+   "task": "Civil stationary slot-ventilated fixed-heat-flux enclosure (native OpenFOAM)",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-enclosure-exchange",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "fd17f63b83096097d577307433c2a9911862639ce21d4b83e7453f8bb248d192",
+     "size": 139145,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_enclosure_exchange/weights.pt.part0000",
+       "sha256": "fd17f63b83096097d577307433c2a9911862639ce21d4b83e7453f8bb248d192",
+       "size": 139145
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "e0b8f9b6b0ff6128a83d6bb96615e22266d2479d2f3a457d46c62120c47fafac",
+     "size": 7112,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_enclosure_exchange/model_card.json.part0000",
+       "sha256": "e0b8f9b6b0ff6128a83d6bb96615e22266d2479d2f3a457d46c62120c47fafac",
+       "size": 7112
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "0d7254591815c391f0172aace68770c729e34baad41c70e34e7f33fa2b1e83f6",
+     "size": 431,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_enclosure_exchange/config.json.part0000",
+       "sha256": "0d7254591815c391f0172aace68770c729e34baad41c70e34e7f33fa2b1e83f6",
+       "size": 431
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_furnace_thermal_load": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "44fb2fc2591d12db386913a985badb2508aca92b",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3892",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_furnace_thermal_load_data",
+   "task": "Stationary civil industrial prescribed furnace heat and metal load",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-furnace-thermal-load",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "c8326c3ebcce6b43bb2e46fc3a1d0ceaebca9cefb408302a0c38e112b444094a",
+     "size": 283577,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_furnace_thermal_load/weights.pt.part0000",
+       "sha256": "c8326c3ebcce6b43bb2e46fc3a1d0ceaebca9cefb408302a0c38e112b444094a",
+       "size": 283577
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "a8b29d58bd7229b19dcb250589278588281f4e0e32095ae362fb7c6d1f9066b8",
+     "size": 6381,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_furnace_thermal_load/model_card.json.part0000",
+       "sha256": "a8b29d58bd7229b19dcb250589278588281f4e0e32095ae362fb7c6d1f9066b8",
+       "size": 6381
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "e5fef58aa22100de074f70abda1bdcc8f164586654d4a9c9004bd1f6e8bbf3f4",
+     "size": 400,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_furnace_thermal_load/config.json.part0000",
+       "sha256": "e5fef58aa22100de074f70abda1bdcc8f164586654d4a9c9004bd1f6e8bbf3f4",
+       "size": 400
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_room_acoustic_pressure": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "b43edca64933678183a8555c4e0b13dc4074b660",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3893",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_room_acoustic_pressure_data",
+   "task": "Civil low-amplitude audible rectangular room scalar pressure",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-room-acoustic-pressure",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "5dd1beee982e00c86c85ba95626c3d33cd6e20901c46013c5b8e75ccb8caffdb",
+     "size": 137097,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_room_acoustic_pressure/weights.pt.part0000",
+       "sha256": "5dd1beee982e00c86c85ba95626c3d33cd6e20901c46013c5b8e75ccb8caffdb",
+       "size": 137097
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "97875f1ddebbe862d5a6657108d02e66a0dc96ea74f8eac21d73323f02b9d79a",
+     "size": 6696,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_room_acoustic_pressure/model_card.json.part0000",
+       "sha256": "97875f1ddebbe862d5a6657108d02e66a0dc96ea74f8eac21d73323f02b9d79a",
+       "size": 6696
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "3a41bac82889edfe8c0cba882bc1add8da0057b546bfd9c4413425b66734ee57",
+     "size": 398,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_room_acoustic_pressure/config.json.part0000",
+       "sha256": "3a41bac82889edfe8c0cba882bc1add8da0057b546bfd9c4413425b66734ee57",
+       "size": 398
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_electric_furnace_shell": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "63e4d0ac50985220fb5611fc212c92e64567c7e8",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3896",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_electric_furnace_shell_data",
+   "task": "Civil electric solid chamber shell, door and sample warmup/cooldown",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-electric-furnace-shell",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "9596463b547b0022e175e2aa1149efba072d37aec2e6773a2d1dd03196ace806",
+     "size": 138249,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_electric_furnace_shell/weights.pt.part0000",
+       "sha256": "9596463b547b0022e175e2aa1149efba072d37aec2e6773a2d1dd03196ace806",
+       "size": 138249
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "90e6ba53507a725e62bc9b8eaec5e0b42d892484dd3330f048d51242db33162d",
+     "size": 7025,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_electric_furnace_shell/model_card.json.part0000",
+       "sha256": "90e6ba53507a725e62bc9b8eaec5e0b42d892484dd3330f048d51242db33162d",
+       "size": 7025
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "eca9308cca16c69187ebdedc5bba1019175aa415fc213a71b697d461bc6646c2",
+     "size": 409,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_electric_furnace_shell/config.json.part0000",
+       "sha256": "eca9308cca16c69187ebdedc5bba1019175aa415fc213a71b697d461bc6646c2",
+       "size": 409
+      }
+     ]
+    }
+   }
+  },
+  "campaign_server_multi_thermal": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "59deb2176c2c4ecf2edb8fbfaca603a779c2f32a",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3882",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_server_multi_thermal_data",
+   "task": "Civil server multi-component board/chassis air-lane thermal reference",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-server-multi-thermal",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "d1635dd2676fa8bbf7113032d29d221c20a0aa524aec0d5cbe660fb4e69af13d",
+     "size": 285113,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_server_multi_thermal/weights.pt.part0000",
+       "sha256": "d1635dd2676fa8bbf7113032d29d221c20a0aa524aec0d5cbe660fb4e69af13d",
+       "size": 285113
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "17c4dbae7ed74052fe05962c00a51443d63b05f1cfaea667c1dc45d939361ce6",
+     "size": 6609,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_server_multi_thermal/model_card.json.part0000",
+       "sha256": "17c4dbae7ed74052fe05962c00a51443d63b05f1cfaea667c1dc45d939361ce6",
+       "size": 6609
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "a7dfabf8d04ae7c4befb8629853198034aef7bc09190bc0ae4d7a54c5f3fc7ee",
+     "size": 409,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_server_multi_thermal/config.json.part0000",
+       "sha256": "a7dfabf8d04ae7c4befb8629853198034aef7bc09190bc0ae4d7a54c5f3fc7ee",
+       "size": 409
+      }
+     ]
+    }
+   }
+  },
+  "campaign_gray_angular_phonon_slab": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "e0c546b513708e30c9ab6a028eec71ea29c1435f",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3878",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_gray_angular_phonon_slab_data",
+   "task": "Gray angular phonon BTE dielectric slab",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-gray-angular-phonon-slab",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "ff8fbc8d3e5943288b9fa16e2de4ceccbff701ca5a268fa894226d70b9ed945c",
+     "size": 283321,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_gray_angular_phonon_slab/weights.pt.part0000",
+       "sha256": "ff8fbc8d3e5943288b9fa16e2de4ceccbff701ca5a268fa894226d70b9ed945c",
+       "size": 283321
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "08cee50a940cdddf44c9766205558ba57b0d347f3261155f47a03d771950760f",
+     "size": 6305,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_gray_angular_phonon_slab/model_card.json.part0000",
+       "sha256": "08cee50a940cdddf44c9766205558ba57b0d347f3261155f47a03d771950760f",
+       "size": 6305
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "86beef738df0a6bdbe535e8d8e187a4117f38be1532ebd9573f2638e5e9c8514",
+     "size": 407,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_gray_angular_phonon_slab/config.json.part0000",
+       "sha256": "86beef738df0a6bdbe535e8d8e187a4117f38be1532ebd9573f2638e5e9c8514",
+       "size": 407
+      }
+     ]
+    }
+   }
+  },
+  "campaign_civil_rack_room_openfoam": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "09e1ba873c0d808e2f94dc7915a4dd416d11ea54",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3881",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_rack_room_openfoam_data",
+   "task": "Civil 3D solid-rack laminar thermal analogue (native OpenFOAM)",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-rack-room-openfoam",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "bf78c1e148e37a3461d2f6f73d90956781678208cfa7d901f09efaacad874c17",
+     "size": 139145,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_rack_room_openfoam/weights.pt.part0000",
+       "sha256": "bf78c1e148e37a3461d2f6f73d90956781678208cfa7d901f09efaacad874c17",
+       "size": 139145
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "f6fb4247a7e3a26fd676db126b628ebbfde5c75b3def84b6248c2de93a26fe68",
+     "size": 7097,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_rack_room_openfoam/model_card.json.part0000",
+       "sha256": "f6fb4247a7e3a26fd676db126b628ebbfde5c75b3def84b6248c2de93a26fe68",
+       "size": 7097
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "cadf5e45a997d0724ab980099f7c6a0ee1cbfff6f747ff7dac1c6276e97fc0c5",
+     "size": 431,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_rack_room_openfoam/config.json.part0000",
+       "sha256": "cadf5e45a997d0724ab980099f7c6a0ee1cbfff6f747ff7dac1c6276e97fc0c5",
+       "size": 431
+      }
+     ]
+    }
+   }
+  },
+  "campaign_synthetic_passive_tracer_sheet": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "3560b76aaeaf0c5655522823f02fa31b5a36039c",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3883",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_synthetic_passive_tracer_sheet_data",
+   "task": "Dimensionless synthetic passive tracer diffusion sheet",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-synthetic-passive-tracer-sheet",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "c8bcb5eccc4e1423eeb174715362879c3964596b879d18e86b00aef6c380c6dd",
+     "size": 137801,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_synthetic_passive_tracer_sheet/weights.pt.part0000",
+       "sha256": "c8bcb5eccc4e1423eeb174715362879c3964596b879d18e86b00aef6c380c6dd",
+       "size": 137801
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "2db7f5b3b5d59148032215b3e516da262bfeae4f35f9740e84885f35d83c2ed9",
+     "size": 6787,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_synthetic_passive_tracer_sheet/model_card.json.part0000",
+       "sha256": "2db7f5b3b5d59148032215b3e516da262bfeae4f35f9740e84885f35d83c2ed9",
+       "size": 6787
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "409b747b2b53935f7ac686a82f07c07474dad19a5b4d8ea624e2c6799aee7b20",
+     "size": 405,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_synthetic_passive_tracer_sheet/config.json.part0000",
+       "sha256": "409b747b2b53935f7ac686a82f07c07474dad19a5b4d8ea624e2c6799aee7b20",
+       "size": 405
+      }
+     ]
+    }
+   }
+  },
+  "campaign_academic_heston_pde": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "337c899421d069b13fcbb763cc47931f0e82ec00",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3894",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_academic_heston_pde_data",
+   "task": "Academic normalized synthetic correlated Heston PDE",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-heston-pde",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "c1a9625cc7f4267a49e090740e03e4aef07709ff69175ca784a726d74c7ad293",
+     "size": 283577,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_heston_pde/weights.pt.part0000",
+       "sha256": "c1a9625cc7f4267a49e090740e03e4aef07709ff69175ca784a726d74c7ad293",
+       "size": 283577
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "31d20c6e1fe1a77a00df5db2dec1a8f638b1fb461b686eab341e33b892f303d6",
+     "size": 6326,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_heston_pde/model_card.json.part0000",
+       "sha256": "31d20c6e1fe1a77a00df5db2dec1a8f638b1fb461b686eab341e33b892f303d6",
+       "size": 6326
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "f3e8939cc582539572877c2bcb22071ea8b2128f408e094b1a5be48cb5a5f722",
+     "size": 396,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_academic_heston_pde/config.json.part0000",
+       "sha256": "f3e8939cc582539572877c2bcb22071ea8b2128f408e094b1a5be48cb5a5f722",
+       "size": 396
+      }
+     ]
+    }
+   }
+  },
+  "campaign_abstract_bistable_diffusion": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "7259ae23467a4e75a417f9b57d0f42c60c11f160",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3911",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_abstract_bistable_diffusion_data",
+   "task": "Abstract bistable scalar reaction diffusion",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-bistable-diffusion",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "73fb9c4d31d760f4f6d01623449135e1efcbe59f83cfa49778392a3330778278",
+     "size": 136969,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_bistable_diffusion/weights.pt.part0000",
+       "sha256": "73fb9c4d31d760f4f6d01623449135e1efcbe59f83cfa49778392a3330778278",
+       "size": 136969
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "308ec43c57e81a97896492ca32729346a664927e9daefffaf67c17379eec064a",
+     "size": 6596,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_bistable_diffusion/model_card.json.part0000",
+       "sha256": "308ec43c57e81a97896492ca32729346a664927e9daefffaf67c17379eec064a",
+       "size": 6596
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "09d61ab902449e8f13e58190feea87312e21ab0ac5a84dd58ecf49de4761a74f",
+     "size": 396,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_bistable_diffusion/config.json.part0000",
+       "sha256": "09d61ab902449e8f13e58190feea87312e21ab0ac5a84dd58ecf49de4761a74f",
+       "size": 396
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_visible_glass_microrod_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "703959f18f07de1d3882828cf198b5039eec67b5",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3884",
+   "title": "Visible glass microrod near-field microscopy benchmark original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3884",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3884",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-visible-glass-microrod-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "74ded9cab925a21c0611d35041f097369831f373b45b3c9af3a18ecb4d143d24",
+     "size": 470293,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_visible_glass_microrod_data/train.npz.part0000",
+       "sha256": "74ded9cab925a21c0611d35041f097369831f373b45b3c9af3a18ecb4d143d24",
+       "size": 470293
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "cac07dd8f9d0865a8235632adba95347bdd857dfd9a46090c6014729d3b8fd40",
+     "size": 73125,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_visible_glass_microrod_data/validation.npz.part0000",
+       "sha256": "cac07dd8f9d0865a8235632adba95347bdd857dfd9a46090c6014729d3b8fd40",
+       "size": 73125
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "b7d116513c426fe03339a540095cebce5de3f586621bbb53bbc50a9a272445ae",
+     "size": 139192,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_visible_glass_microrod_data/locked.npz.part0000",
+       "sha256": "b7d116513c426fe03339a540095cebce5de3f586621bbb53bbc50a9a272445ae",
+       "size": 139192
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 24808,
+     "sha256": "4a3b70677428b3dfb9066dbbacbac19b23b440bd4166d12bbe7fa2730d04972a",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_visible_glass_microrod_data/evidence.json.part0000",
+       "sha256": "4a3b70677428b3dfb9066dbbacbac19b23b440bd4166d12bbe7fa2730d04972a",
+       "size": 24808
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 404946,
+     "sha256": "f340d7757cc164c1a8528b259a5bc32b49a27a70972c32b5aa9a480a664b5e03",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_visible_glass_microrod_data/evidence-essential-0000.zip.part0000",
+       "sha256": "f340d7757cc164c1a8528b259a5bc32b49a27a70972c32b5aa9a480a664b5e03",
+       "size": 404946
+      }
+     ]
+    },
+    "evidence-essential-0048.zip": {
+     "size": 125234,
+     "sha256": "6c2c39afd22dd5226d215b4016ca1808e0f180e11a383309364caab16933f933",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_visible_glass_microrod_data/evidence-essential-0048.zip.part0000",
+       "sha256": "6c2c39afd22dd5226d215b4016ca1808e0f180e11a383309364caab16933f933",
+       "size": 125234
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "d7f111c67c7c70b33597777ff739831ba03c628c9b16cb8ea71a1b2596e2467f",
+    "original_member_count": 96,
+    "distributed_member_count": 49,
+    "distinct_distributed_members": 49,
+    "private_staged_member_count": 47,
+    "private_staged_member_bytes": 5043197,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 690000,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_static_elasticity_coupon_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "a310e4bcfd93156aa167d53ba2da1f50445a1577",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3905",
+   "title": "Civil static 3D material coupon elasticity original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3905",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3905",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-static-elasticity-coupon-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "94ed28027b07439df3328d5f4a0f9f651241ddcabd6e2c20b4f332872ac5a6ca",
+     "size": 85640,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_elasticity_coupon_data/train.npz.part0000",
+       "sha256": "94ed28027b07439df3328d5f4a0f9f651241ddcabd6e2c20b4f332872ac5a6ca",
+       "size": 85640
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "348e9044f8bfb6d0b5100ec255943b41e981426e65e48ddb7e6680558a87980b",
+     "size": 14038,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_elasticity_coupon_data/validation.npz.part0000",
+       "sha256": "348e9044f8bfb6d0b5100ec255943b41e981426e65e48ddb7e6680558a87980b",
+       "size": 14038
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "3500714b624a404257f3af4bdef09e5e8bcca07a446d827a705ba17110088bd7",
+     "size": 28041,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_elasticity_coupon_data/locked.npz.part0000",
+       "sha256": "3500714b624a404257f3af4bdef09e5e8bcca07a446d827a705ba17110088bd7",
+       "size": 28041
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 30538,
+     "sha256": "f42aeb3343f3a86d9d2cba5599c7b5bafa65972311c7eced9e5fad35ed5d7e93",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_elasticity_coupon_data/evidence.json.part0000",
+       "sha256": "f42aeb3343f3a86d9d2cba5599c7b5bafa65972311c7eced9e5fad35ed5d7e93",
+       "size": 30538
+      }
+     ]
+    },
+    "evidence-essential-0042.zip": {
+     "size": 119211,
+     "sha256": "80fc95291ef7f0162618e87cfd7a9e1ded0c6168fba5905abf1db913a417692a",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_elasticity_coupon_data/evidence-essential-0042.zip.part0000",
+       "sha256": "80fc95291ef7f0162618e87cfd7a9e1ded0c6168fba5905abf1db913a417692a",
+       "size": 119211
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 499885,
+     "sha256": "f6bc973aad4af60b1a1b51d604686c87ef749feca323d541abeb62869deaa68d",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_elasticity_coupon_data/evidence-essential-0000.zip.part0000",
+       "sha256": "f6bc973aad4af60b1a1b51d604686c87ef749feca323d541abeb62869deaa68d",
+       "size": 499885
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "4f7f51b82aedacd6515088e128a878c7d5fe12997428d44b0ec1141040492ead",
+    "original_member_count": 117,
+    "distributed_member_count": 60,
+    "distinct_distributed_members": 50,
+    "private_staged_member_count": 57,
+    "private_staged_member_bytes": 4564334,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 728790,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_academic_periodic_taylor_green_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "9e1ab4a0e476602b09f8d75e62ca931a58ebdb63",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3910",
+   "title": "Academic periodic Taylor–Green vortex original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3910",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3910",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-periodic-taylor-green-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "f98ee6c5594eb850b1fcc00b60d51d1a0d05692ab98c24a4c03d52a6535610c6",
+     "size": 212886,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_periodic_taylor_green_data/train.npz.part0000",
+       "sha256": "f98ee6c5594eb850b1fcc00b60d51d1a0d05692ab98c24a4c03d52a6535610c6",
+       "size": 212886
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "c3959cabcc0b26a361b0dbb5194b1175a1ee31199fb88678c1554a94a6445442",
+     "size": 32458,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_periodic_taylor_green_data/validation.npz.part0000",
+       "sha256": "c3959cabcc0b26a361b0dbb5194b1175a1ee31199fb88678c1554a94a6445442",
+       "size": 32458
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "1973b38ebb4ef58d29bd719ea9693cd4793dd4240d4f8fcf50f9fbcde668d8e3",
+     "size": 61863,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_periodic_taylor_green_data/locked.npz.part0000",
+       "sha256": "1973b38ebb4ef58d29bd719ea9693cd4793dd4240d4f8fcf50f9fbcde668d8e3",
+       "size": 61863
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 32598,
+     "sha256": "89378cc4e6917d82ef1dc8a4ae56ec7963a5a365f64871a5dd018989079578ab",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_periodic_taylor_green_data/evidence.json.part0000",
+       "sha256": "89378cc4e6917d82ef1dc8a4ae56ec7963a5a365f64871a5dd018989079578ab",
+       "size": 32598
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 296514,
+     "sha256": "0383600045cec27fd2050336984de8ac1496fce55c8a6abaa467e9a603eae836",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_periodic_taylor_green_data/evidence-essential-0000.zip.part0000",
+       "sha256": "0383600045cec27fd2050336984de8ac1496fce55c8a6abaa467e9a603eae836",
+       "size": 296514
+      }
+     ]
+    },
+    "evidence-essential-0039.zip": {
+     "size": 262884,
+     "sha256": "fd9fba118d8a3e66c210c520e2ee00a064866d022b863595f6afcfd9e9b64f85",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_periodic_taylor_green_data/evidence-essential-0039.zip.part0000",
+       "sha256": "fd9fba118d8a3e66c210c520e2ee00a064866d022b863595f6afcfd9e9b64f85",
+       "size": 262884
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "624abf3bfc46523ad1d71bf51c77282a56c0da42c37880f9804f9f9012517fcc",
+    "original_member_count": 124,
+    "distributed_member_count": 59,
+    "distinct_distributed_members": 49,
+    "private_staged_member_count": 65,
+    "private_staged_member_bytes": 10880806,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 700381,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_pcb_transient_sheet_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "0db369f2e76001b36fa147d4a4996204a6e22cbc",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3912",
+   "title": "Civil anisotropic electronic board workload switching original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3912",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3912",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-pcb-transient-sheet-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "a8da41854d63937e4877bbb5fd1e911d8fb6633c37fb6ee2acbc980cf2644199",
+     "size": 274167,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_pcb_transient_sheet_data/train.npz.part0000",
+       "sha256": "a8da41854d63937e4877bbb5fd1e911d8fb6633c37fb6ee2acbc980cf2644199",
+       "size": 274167
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "0f0a83d13bea0b0fe2846e043f7757a6f687eee7a573f37bce31ee20003743e7",
+     "size": 41731,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_pcb_transient_sheet_data/validation.npz.part0000",
+       "sha256": "0f0a83d13bea0b0fe2846e043f7757a6f687eee7a573f37bce31ee20003743e7",
+       "size": 41731
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "fb8ffc039cdc3e6cae63e8b9c910d8e5527dcc35a65db038628a71604df5ddd3",
+     "size": 80624,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_pcb_transient_sheet_data/locked.npz.part0000",
+       "sha256": "fb8ffc039cdc3e6cae63e8b9c910d8e5527dcc35a65db038628a71604df5ddd3",
+       "size": 80624
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 39608,
+     "sha256": "3f2c6524dceeaf077efed64aac9473d1fac5c6102de0273963a0c407da812a20",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_pcb_transient_sheet_data/evidence.json.part0000",
+       "sha256": "3f2c6524dceeaf077efed64aac9473d1fac5c6102de0273963a0c407da812a20",
+       "size": 39608
+      }
+     ]
+    },
+    "evidence-essential-0038.zip": {
+     "size": 567721,
+     "sha256": "137b3f26415794031015107a0e2f4f80bb09c0805b18ab21a633b168b4279f2c",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_pcb_transient_sheet_data/evidence-essential-0038.zip.part0000",
+       "sha256": "bd1d8f42fcca87dcd8433531b52ba40b6d456c8053112ad534d229fe80174449",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_pcb_transient_sheet_data/evidence-essential-0038.zip.part0001",
+       "sha256": "35f87ad81cd545d3c5e445cdefa9aade4a3736fbac8b9a69d5b9f4bb7fa01489",
+       "size": 17721
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 48860,
+     "sha256": "f585a0a7bc82b7c30a53b8c271ea564877219583c07780088c78fbb758bc5f08",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_pcb_transient_sheet_data/evidence-essential-0000.zip.part0000",
+       "sha256": "f585a0a7bc82b7c30a53b8c271ea564877219583c07780088c78fbb758bc5f08",
+       "size": 48860
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "643af311cac87daf2b2c654dcd1529775b562ecb21f2810788f52bb6fcda45b1",
+    "original_member_count": 150,
+    "distributed_member_count": 67,
+    "distinct_distributed_members": 56,
+    "private_staged_member_count": 83,
+    "private_staged_member_bytes": 27255508,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 726023,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_circular_pipe_openfoam_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "0d8dcb0f6f9fbdcb4ce1cc46921b12abdb99d895",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3913",
+   "title": "Civil circular straight water-pipe OpenFOAM laminar original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3913",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3913",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-circular-pipe-openfoam-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "a15d98b1c7c852919ebbe3a844758a04fef27704f50738eadea562931ece58ff",
+     "size": 659034,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_circular_pipe_openfoam_data/train.npz.part0000",
+       "sha256": "3468f04c716fd397a06f63c36e3fc207b19bf8f1cadc43636367b38770960941",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_circular_pipe_openfoam_data/train.npz.part0001",
+       "sha256": "ce1a1efae4e38ad8c8991fcd24bfd1ca1721d1fad08f44d52466eea61ed084d6",
+       "size": 109034
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "e690ef29ed15998c6e0798ccdf0c8db8c56df612825205270cbdad5013dfae18",
+     "size": 304587,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_circular_pipe_openfoam_data/validation.npz.part0000",
+       "sha256": "e690ef29ed15998c6e0798ccdf0c8db8c56df612825205270cbdad5013dfae18",
+       "size": 304587
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "98f215a2fcca99292ca297d96738940a0842b7c05393295d0189982b165fca07",
+     "size": 316933,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_circular_pipe_openfoam_data/locked.npz.part0000",
+       "sha256": "98f215a2fcca99292ca297d96738940a0842b7c05393295d0189982b165fca07",
+       "size": 316933
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 176620,
+     "sha256": "36b19f2762ec28ac4b9f72d1b968db7a8a0abcd9f6c2d555fa798fe70a834b2e",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_circular_pipe_openfoam_data/evidence.json.part0000",
+       "sha256": "36b19f2762ec28ac4b9f72d1b968db7a8a0abcd9f6c2d555fa798fe70a834b2e",
+       "size": 176620
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 117112,
+     "sha256": "7809c529b7ef0cd252797b13b47f02ec92f7928a8bc4e9476d18599acd683348",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_circular_pipe_openfoam_data/evidence-essential-0000.zip.part0000",
+       "sha256": "7809c529b7ef0cd252797b13b47f02ec92f7928a8bc4e9476d18599acd683348",
+       "size": 117112
+      }
+     ]
+    },
+    "evidence-essential-0012.zip": {
+     "size": 48970,
+     "sha256": "78a522b42ff2f1abbbd6c6ab2184e70f3ed80f265c8bfb2c4805eff46e4a87be",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_circular_pipe_openfoam_data/evidence-essential-0012.zip.part0000",
+       "sha256": "78a522b42ff2f1abbbd6c6ab2184e70f3ed80f265c8bfb2c4805eff46e4a87be",
+       "size": 48970
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "ceecb9287f2195616c95a881d639e603d0a567db3c218e3124f12b36f2c5065b",
+    "original_member_count": 598,
+    "distributed_member_count": 181,
+    "distinct_distributed_members": 76,
+    "private_staged_member_count": 417,
+    "private_staged_member_bytes": 57041621,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 749983,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_abstract_linear_reaction_diffusion_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ab6013d58a78b30dac12223cb6be5b6b120f8313",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3918",
+   "title": "Abstract linear diffusion and decay rectangle original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3918",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3918",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-linear-reaction-diffusion-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "37ee419ac7ff6d85be521d0effd28cc0ff2905a6d36bb2f553621aebd3ed65da",
+     "size": 198101,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_linear_reaction_diffusion_data/train.npz.part0000",
+       "sha256": "37ee419ac7ff6d85be521d0effd28cc0ff2905a6d36bb2f553621aebd3ed65da",
+       "size": 198101
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "5710ca333b239c6847367e1e09aaa3b5e154791df05c4cdfeffb4d80a56b495d",
+     "size": 29906,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_linear_reaction_diffusion_data/validation.npz.part0000",
+       "sha256": "5710ca333b239c6847367e1e09aaa3b5e154791df05c4cdfeffb4d80a56b495d",
+       "size": 29906
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "2d2fd168dcfb97e20780329082b8ab6555cb80132d7f6e60049d5bb9ac88317f",
+     "size": 59220,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_linear_reaction_diffusion_data/locked.npz.part0000",
+       "sha256": "2d2fd168dcfb97e20780329082b8ab6555cb80132d7f6e60049d5bb9ac88317f",
+       "size": 59220
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 34913,
+     "sha256": "495f1156d64673c0e28c2dee0c5e66c4af1c8ec8275fef2b9c58ab94ac807da2",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_linear_reaction_diffusion_data/evidence.json.part0000",
+       "sha256": "495f1156d64673c0e28c2dee0c5e66c4af1c8ec8275fef2b9c58ab94ac807da2",
+       "size": 34913
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 326531,
+     "sha256": "5af6c4a62115d1996134b255cfcb6ee872c9618abdd7589e46f1b14694afa060",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_linear_reaction_diffusion_data/evidence-essential-0000.zip.part0000",
+       "sha256": "5af6c4a62115d1996134b255cfcb6ee872c9618abdd7589e46f1b14694afa060",
+       "size": 326531
+      }
+     ]
+    },
+    "evidence-essential-0039.zip": {
+     "size": 292056,
+     "sha256": "867160f928a0374b23b30b46404dbfb643fd8e6dbf2cc0d2c362c91441beb8bd",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_linear_reaction_diffusion_data/evidence-essential-0039.zip.part0000",
+       "sha256": "867160f928a0374b23b30b46404dbfb643fd8e6dbf2cc0d2c362c91441beb8bd",
+       "size": 292056
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "1760ecde9ab33ed56f1d4ef787b74441181e571b4fa35d61f10d5ec59ddf5324",
+    "original_member_count": 133,
+    "distributed_member_count": 62,
+    "distinct_distributed_members": 52,
+    "private_staged_member_count": 71,
+    "private_staged_member_bytes": 20270129,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 725072,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_static_annular_torsion_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "1c46308d224938fbf68950123acde9b4e8a99005",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3920",
+   "title": "Civil stationary annular torsion material coupon original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3920",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3920",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-static-annular-torsion-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "f9386fa953f2bf200af1588bfc557016bf1311f86853ca52dc615fc65253c865",
+     "size": 206327,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_annular_torsion_data/train.npz.part0000",
+       "sha256": "f9386fa953f2bf200af1588bfc557016bf1311f86853ca52dc615fc65253c865",
+       "size": 206327
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "391a2e089b225e9fe9f567d10a0541835a37b59fa3bc0f92327351059defa4af",
+     "size": 32607,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_annular_torsion_data/validation.npz.part0000",
+       "sha256": "391a2e089b225e9fe9f567d10a0541835a37b59fa3bc0f92327351059defa4af",
+       "size": 32607
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "78573ac85441d1678d3dc806cbc942a1cf1701e96772d1a8edc0c9beccf25384",
+     "size": 64371,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_annular_torsion_data/locked.npz.part0000",
+       "sha256": "78573ac85441d1678d3dc806cbc942a1cf1701e96772d1a8edc0c9beccf25384",
+       "size": 64371
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 43289,
+     "sha256": "89d119e23ae2fd53e09b873eaeaf4d44cfeb9a97f808b2af76147a560d3ef81e",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_annular_torsion_data/evidence.json.part0000",
+       "sha256": "89d119e23ae2fd53e09b873eaeaf4d44cfeb9a97f808b2af76147a560d3ef81e",
+       "size": 43289
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 125079,
+     "sha256": "dad5d9dd1255f1a306f3c1f87fb157685a952a31a936049ebbb9cb312ae68076",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_annular_torsion_data/evidence-essential-0000.zip.part0000",
+       "sha256": "dad5d9dd1255f1a306f3c1f87fb157685a952a31a936049ebbb9cb312ae68076",
+       "size": 125079
+      }
+     ]
+    },
+    "evidence-essential-0058.zip": {
+     "size": 154099,
+     "sha256": "32303ac1f6c355b508602906600c233d75632bb35ba284c6068785689a332600",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_annular_torsion_data/evidence-essential-0058.zip.part0000",
+       "sha256": "32303ac1f6c355b508602906600c233d75632bb35ba284c6068785689a332600",
+       "size": 154099
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "8c044950f2f7cc0d537459edb0e6da2c76518dfeda156a7547cb340e57c55656",
+    "original_member_count": 167,
+    "distributed_member_count": 97,
+    "distinct_distributed_members": 67,
+    "private_staged_member_count": 70,
+    "private_staged_member_bytes": 7728660,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 727470,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_academic_riemann_conservation_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "1eccfd86652d01d09cfe1e17ad4cc2c52470aeeb",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3925",
+   "title": "Bounded mathematical conservation-law Riemann profile original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3925",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3925",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-riemann-conservation-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "3cbadddb42e4e32bf1c5314699bcd66342b731bcecf3a023a263092144f0ce9f",
+     "size": 46683,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_riemann_conservation_data/train.npz.part0000",
+       "sha256": "3cbadddb42e4e32bf1c5314699bcd66342b731bcecf3a023a263092144f0ce9f",
+       "size": 46683
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "4d12473c7662d26fcd5e996b3abc5150f18364b93f3f3ddc6a0e79d17408c79a",
+     "size": 25521,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_riemann_conservation_data/validation.npz.part0000",
+       "sha256": "4d12473c7662d26fcd5e996b3abc5150f18364b93f3f3ddc6a0e79d17408c79a",
+       "size": 25521
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "20acfe6cb929af7903892a213c5b2300155a61064818b033cf0fd3fac53ceecd",
+     "size": 24684,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_riemann_conservation_data/locked.npz.part0000",
+       "sha256": "20acfe6cb929af7903892a213c5b2300155a61064818b033cf0fd3fac53ceecd",
+       "size": 24684
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 41718,
+     "sha256": "dddd4e8c60f811f522174286ef4878c033b4542607b3b18a3c960276d7cd47c9",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_riemann_conservation_data/evidence.json.part0000",
+       "sha256": "dddd4e8c60f811f522174286ef4878c033b4542607b3b18a3c960276d7cd47c9",
+       "size": 41718
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 84105,
+     "sha256": "c8d43fb54cff13b22edb46e2dff52b399ae95c450a6eb4bc9a10feb5eb75dd37",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_riemann_conservation_data/evidence-essential-0000.zip.part0000",
+       "sha256": "c8d43fb54cff13b22edb46e2dff52b399ae95c450a6eb4bc9a10feb5eb75dd37",
+       "size": 84105
+      }
+     ]
+    },
+    "evidence-essential-0056.zip": {
+     "size": 515167,
+     "sha256": "038ff9987dda2be0d8d8739bc8c64dd14c121cedf43e6bb9e504310fffcf226f",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_riemann_conservation_data/evidence-essential-0056.zip.part0000",
+       "sha256": "038ff9987dda2be0d8d8739bc8c64dd14c121cedf43e6bb9e504310fffcf226f",
+       "size": 515167
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "13b372810e5be9b38557a5b159ebd151e19f407018623d0711e0fd237ff64cd4",
+    "original_member_count": 168,
+    "distributed_member_count": 96,
+    "distinct_distributed_members": 94,
+    "private_staged_member_count": 72,
+    "private_staged_member_bytes": 11299597,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 691346,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_solid_heat_opening_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "f18ce3f692567bdcba0aab91c15eed3d5ca146ae",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3926",
+   "title": "Civil steady 3D volumetrically heated solid with service opening original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3926",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3926",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-solid-heat-opening-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "f10b156b8cd0db0966f94bcfebf7812aea1feff0780a3852e9f4f42005348ef4",
+     "size": 225157,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_solid_heat_opening_data/train.npz.part0000",
+       "sha256": "f10b156b8cd0db0966f94bcfebf7812aea1feff0780a3852e9f4f42005348ef4",
+       "size": 225157
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "bd7e282922418afc3ed166f24e36bc30ded13c83d05eb46535a2df74ac9eeaf6",
+     "size": 112070,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_solid_heat_opening_data/validation.npz.part0000",
+       "sha256": "bd7e282922418afc3ed166f24e36bc30ded13c83d05eb46535a2df74ac9eeaf6",
+       "size": 112070
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "05966bac3bb28409552a5258084ef7621dd3f799dcdee5a43eb0c923e404b234",
+     "size": 112760,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_solid_heat_opening_data/locked.npz.part0000",
+       "sha256": "05966bac3bb28409552a5258084ef7621dd3f799dcdee5a43eb0c923e404b234",
+       "size": 112760
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 45405,
+     "sha256": "7038b81ddbf49734b9b47cc11650a30cd1e8f9b1050a4af186be84e4bc22a1bf",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_solid_heat_opening_data/evidence.json.part0000",
+       "sha256": "7038b81ddbf49734b9b47cc11650a30cd1e8f9b1050a4af186be84e4bc22a1bf",
+       "size": 45405
+      }
+     ]
+    },
+    "evidence-essential-0081.zip": {
+     "size": 93248,
+     "sha256": "1823385b64d7cc021ec2c6c1003bc26c6183bcfb4b4767969842e7eec44e931e",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_solid_heat_opening_data/evidence-essential-0081.zip.part0000",
+       "sha256": "1823385b64d7cc021ec2c6c1003bc26c6183bcfb4b4767969842e7eec44e931e",
+       "size": 93248
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 445714,
+     "sha256": "32e8e319c5f36cec43504270bfa2f897215f5c4ee15f8ea73853c844ac854f7c",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_solid_heat_opening_data/evidence-essential-0000.zip.part0000",
+       "sha256": "32e8e319c5f36cec43504270bfa2f897215f5c4ee15f8ea73853c844ac854f7c",
+       "size": 445714
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "6dfe0638f1b62b3b79454553827db8af9866e165d9577577d3c65ca524ec4d30",
+    "original_member_count": 184,
+    "distributed_member_count": 105,
+    "distinct_distributed_members": 105,
+    "private_staged_member_count": 79,
+    "private_staged_member_bytes": 3765354,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 749794,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_thermoelastic_coupon_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "9ab151208586d6d732341f7c3ac747f56abe6a77",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3927",
+   "title": "Civil thermal expansion thin coupon original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3927",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3927",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-thermoelastic-coupon-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "8e291ac2112d6b858a94b2cb018b015b6bea491e92d5072acac7db075e7043e3",
+     "size": 1419254,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/train.npz.part0000",
+       "sha256": "9bfdb95773f93ce95790509e009d0a18d259b8478117ab98e89d6c1af0ea05da",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/train.npz.part0001",
+       "sha256": "686551441e35a4ce20c1cd398cb0cdb22ca28b61ca600d29ee744886f03847d0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/train.npz.part0002",
+       "sha256": "f9c5a001270b0f6c1396068de0160e9dd41f1e1cd2c982d8322adb18e9565d55",
+       "size": 319254
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "9e213bc3d5dc7c3334ee4cae4b56a152c586bf12488a7ca2ae9ef7efd8471ef0",
+     "size": 215415,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/validation.npz.part0000",
+       "sha256": "9e213bc3d5dc7c3334ee4cae4b56a152c586bf12488a7ca2ae9ef7efd8471ef0",
+       "size": 215415
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "e9c12e0a31e94b24e2538996b2d2c781034027d3bfecb019fe233d6b4c43a5e4",
+     "size": 423220,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/locked.npz.part0000",
+       "sha256": "e9c12e0a31e94b24e2538996b2d2c781034027d3bfecb019fe233d6b4c43a5e4",
+       "size": 423220
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 48665,
+     "sha256": "a50b0488c3ddec9798fa6f32d739c8e9c48dcc24d781279fdf42aeb5ff834993",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/evidence.json.part0000",
+       "sha256": "a50b0488c3ddec9798fa6f32d739c8e9c48dcc24d781279fdf42aeb5ff834993",
+       "size": 48665
+      }
+     ]
+    },
+    "evidence-essential-0030.zip": {
+     "size": 33447,
+     "sha256": "66e61c2489e35d56107084e5302056327297ed40dbe24fe1b414fc655fd4b869",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/evidence-essential-0030.zip.part0000",
+       "sha256": "66e61c2489e35d56107084e5302056327297ed40dbe24fe1b414fc655fd4b869",
+       "size": 33447
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 159393,
+     "sha256": "c414d8c0bea5d168fc512c659e41e449b8ede7361fe396343b9b1414840ad8bf",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_thermoelastic_coupon_data/evidence-essential-0000.zip.part0000",
+       "sha256": "c414d8c0bea5d168fc512c659e41e449b8ede7361fe396343b9b1414840ad8bf",
+       "size": 159393
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "357faad6ea5bf6791cd252fdb1208398612da5218a6170c19dd368b9e58ce77e",
+    "original_member_count": 183,
+    "distributed_member_count": 84,
+    "distinct_distributed_members": 62,
+    "private_staged_member_count": 99,
+    "private_staged_member_bytes": 36800189,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 716399,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_water_pipe_elastic_ring_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "5582cfeaab10167f7ee56c21660ab8c4f7252e35",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3928",
+   "title": "Civil low-service-pressure water plumbing elastic ring original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3928",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3928",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-water-pipe-elastic-ring-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "9dcf9a53a4c15c4ce89ba47597104146f93a0ed925a932d3f6d55e9bfce7b55a",
+     "size": 149166,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_water_pipe_elastic_ring_data/train.npz.part0000",
+       "sha256": "9dcf9a53a4c15c4ce89ba47597104146f93a0ed925a932d3f6d55e9bfce7b55a",
+       "size": 149166
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "504fe607f79bfe93d7779eb1cb05a316de3dc587d99bd5c0120372ba805f0fef",
+     "size": 79222,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_water_pipe_elastic_ring_data/validation.npz.part0000",
+       "sha256": "504fe607f79bfe93d7779eb1cb05a316de3dc587d99bd5c0120372ba805f0fef",
+       "size": 79222
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "ca590ba96090f16905b48ae36ccc9198ec0868557a849b4f7606865510c94907",
+     "size": 77601,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_water_pipe_elastic_ring_data/locked.npz.part0000",
+       "sha256": "ca590ba96090f16905b48ae36ccc9198ec0868557a849b4f7606865510c94907",
+       "size": 77601
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 41543,
+     "sha256": "8eaf201f3d6989e184be8a42b08a5bcbd14ca24036b9238dcce37683678f7a77",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_water_pipe_elastic_ring_data/evidence.json.part0000",
+       "sha256": "8eaf201f3d6989e184be8a42b08a5bcbd14ca24036b9238dcce37683678f7a77",
+       "size": 41543
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 459968,
+     "sha256": "67e42591a7f1418afed71ab1095215962243b085870273d321553308fa1fbd94",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_water_pipe_elastic_ring_data/evidence-essential-0000.zip.part0000",
+       "sha256": "67e42591a7f1418afed71ab1095215962243b085870273d321553308fa1fbd94",
+       "size": 459968
+      }
+     ]
+    },
+    "evidence-essential-0075.zip": {
+     "size": 184533,
+     "sha256": "ea6c9a9b42e8466deca0514584eb830567ab943efb13552fde75064d5d6a53cd",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_water_pipe_elastic_ring_data/evidence-essential-0075.zip.part0000",
+       "sha256": "ea6c9a9b42e8466deca0514584eb830567ab943efb13552fde75064d5d6a53cd",
+       "size": 184533
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "a5d65bf308b0e3f8bc812ce57c7a1d1b9b36c9418aaa178b4366182c9a375a24",
+    "original_member_count": 164,
+    "distributed_member_count": 82,
+    "distinct_distributed_members": 82,
+    "private_staged_member_count": 82,
+    "private_staged_member_bytes": 3269527,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 749987,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_enclosure_exchange_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "109fbae1a9dc1d75efa6beaf3f0dbce0b069fa2c",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3891",
+   "title": "Civil stationary slot-ventilated fixed-heat-flux enclosure (native OpenFOAM) original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3891",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3891",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-enclosure-exchange-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "e9a6b6e597b84b6d31ae2673e86bf87c02fc1b50bf2456d6882ed43efeb84b2e",
+     "size": 552252,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_enclosure_exchange_data/train.npz.part0000",
+       "sha256": "1e684b40e4f55a40f82205fc882c9477091d9e9f075301399a1be6ce540a979e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_enclosure_exchange_data/train.npz.part0001",
+       "sha256": "03cafa0a928d848bc042c7dfaf7df21bed29044bbeef2c6a11501b609113b8b1",
+       "size": 2252
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "821a6f8ca2a5cfca4d45db67f290f1c849fe5200f9584899fedba3a3fa7beb6c",
+     "size": 280094,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_enclosure_exchange_data/validation.npz.part0000",
+       "sha256": "821a6f8ca2a5cfca4d45db67f290f1c849fe5200f9584899fedba3a3fa7beb6c",
+       "size": 280094
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "74279b70b43405bad4f58f097941a6ecfbd77909d8b97d3c8451ffe41de3d31a",
+     "size": 277005,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_enclosure_exchange_data/locked.npz.part0000",
+       "sha256": "74279b70b43405bad4f58f097941a6ecfbd77909d8b97d3c8451ffe41de3d31a",
+       "size": 277005
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 156520,
+     "sha256": "32ae05806d58f746a35fd05d346236fcfc4bb6899efd1c3fcd7abc9b7f32ed3c",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_enclosure_exchange_data/evidence.json.part0000",
+       "sha256": "32ae05806d58f746a35fd05d346236fcfc4bb6899efd1c3fcd7abc9b7f32ed3c",
+       "size": 156520
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 110897,
+     "sha256": "84af16df7b51412d94ff3098924a0a60e1b542824458288ed11a4c6a64b70d8b",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_enclosure_exchange_data/evidence-essential-0000.zip.part0000",
+       "sha256": "84af16df7b51412d94ff3098924a0a60e1b542824458288ed11a4c6a64b70d8b",
+       "size": 110897
+      }
+     ]
+    },
+    "evidence-essential-0017.zip": {
+     "size": 26901,
+     "sha256": "c6665653fc1cb0598d8f43c4faf47dc2567bcc93f004da2becfbbaa9e4a51da8",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_enclosure_exchange_data/evidence-essential-0017.zip.part0000",
+       "sha256": "c6665653fc1cb0598d8f43c4faf47dc2567bcc93f004da2becfbbaa9e4a51da8",
+       "size": 26901
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "a7bdb01e73e27cf4f357dddcaaa087c83214abc639e11ff55a5844debeef7d22",
+    "original_member_count": 530,
+    "distributed_member_count": 139,
+    "distinct_distributed_members": 34,
+    "private_staged_member_count": 391,
+    "private_staged_member_bytes": 23514764,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 749996,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_furnace_thermal_load_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "44fb2fc2591d12db386913a985badb2508aca92b",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3892",
+   "title": "Stationary civil industrial prescribed furnace heat and metal load original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3892",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3892",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-furnace-thermal-load-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "d1777ad820ae6d1dee5a8fb5b5891477993f5e3710a0656729c1829624fb25df",
+     "size": 155235,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_furnace_thermal_load_data/train.npz.part0000",
+       "sha256": "d1777ad820ae6d1dee5a8fb5b5891477993f5e3710a0656729c1829624fb25df",
+       "size": 155235
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "81a8474cd6b00b93b3cd66d9322ac2265a69a7c1a86726b0f2522155e5d50eec",
+     "size": 24658,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_furnace_thermal_load_data/validation.npz.part0000",
+       "sha256": "81a8474cd6b00b93b3cd66d9322ac2265a69a7c1a86726b0f2522155e5d50eec",
+       "size": 24658
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "30706334e5d60f72711773ccb21cbbea508afa2ab8178cb6793a8f31b7c9d8b8",
+     "size": 45686,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_furnace_thermal_load_data/locked.npz.part0000",
+       "sha256": "30706334e5d60f72711773ccb21cbbea508afa2ab8178cb6793a8f31b7c9d8b8",
+       "size": 45686
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 25508,
+     "sha256": "a61fcbe5621e45da97d2341664b78b6571ce46256a8407d1ef7d47dd6e2073e0",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_furnace_thermal_load_data/evidence.json.part0000",
+       "sha256": "a61fcbe5621e45da97d2341664b78b6571ce46256a8407d1ef7d47dd6e2073e0",
+       "size": 25508
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 435339,
+     "sha256": "718b5ba651ac634d22074bae7db2599a5d588f5772edbd622287d74e03eab303",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_furnace_thermal_load_data/evidence-essential-0000.zip.part0000",
+       "sha256": "718b5ba651ac634d22074bae7db2599a5d588f5772edbd622287d74e03eab303",
+       "size": 435339
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "91435d7cdc29a671a373a4e31b591174fd21668982a41aced4eded08c552a215",
+    "original_member_count": 96,
+    "distributed_member_count": 49,
+    "distinct_distributed_members": 39,
+    "private_staged_member_count": 47,
+    "private_staged_member_bytes": 8436671,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 523780,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_room_acoustic_pressure_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "b43edca64933678183a8555c4e0b13dc4074b660",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3893",
+   "title": "Civil low-amplitude audible rectangular room scalar pressure original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3893",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3893",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-room-acoustic-pressure-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "96541fbf4eb13eeb1520c6068ad24689b2725a5327cbd55d4f6e58a41f5fffca",
+     "size": 510258,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_room_acoustic_pressure_data/train.npz.part0000",
+       "sha256": "96541fbf4eb13eeb1520c6068ad24689b2725a5327cbd55d4f6e58a41f5fffca",
+       "size": 510258
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "e5be35e0ce1569e3391aaa643b904653fb2a8b15372beb240bfd9d402f5c3984",
+     "size": 260526,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_room_acoustic_pressure_data/validation.npz.part0000",
+       "sha256": "e5be35e0ce1569e3391aaa643b904653fb2a8b15372beb240bfd9d402f5c3984",
+       "size": 260526
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "afcda74ad429280db5ac1455ff85768b9c16a0f0b3eb89b3008ca83b6ddb0e73",
+     "size": 260949,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_room_acoustic_pressure_data/locked.npz.part0000",
+       "sha256": "afcda74ad429280db5ac1455ff85768b9c16a0f0b3eb89b3008ca83b6ddb0e73",
+       "size": 260949
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 26038,
+     "sha256": "4ce0ad855f4af55d58df7ef87e23a579d9db099e31b64af872487a28168f8af9",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_room_acoustic_pressure_data/evidence.json.part0000",
+       "sha256": "4ce0ad855f4af55d58df7ef87e23a579d9db099e31b64af872487a28168f8af9",
+       "size": 26038
+      }
+     ]
+    },
+    "evidence-essential-0042.zip": {
+     "size": 154891,
+     "sha256": "2e5639a9ac8151abbe30846ef6b12465c7f00a2341b34288da00fa622c2784e7",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_room_acoustic_pressure_data/evidence-essential-0042.zip.part0000",
+       "sha256": "2e5639a9ac8151abbe30846ef6b12465c7f00a2341b34288da00fa622c2784e7",
+       "size": 154891
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 360478,
+     "sha256": "a4218f83a0c83579e877096b9a4b2529f335be0c877b4d7f3bcf9f762c0aafbd",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_room_acoustic_pressure_data/evidence-essential-0000.zip.part0000",
+       "sha256": "a4218f83a0c83579e877096b9a4b2529f335be0c877b4d7f3bcf9f762c0aafbd",
+       "size": 360478
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "e956c1b8a6f329048d034eed89c46432deb9b8ac3a24fc630f0074d006343ec6",
+    "original_member_count": 99,
+    "distributed_member_count": 50,
+    "distinct_distributed_members": 50,
+    "private_staged_member_count": 49,
+    "private_staged_member_bytes": 8811211,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 710293,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_electric_furnace_shell_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "63e4d0ac50985220fb5611fc212c92e64567c7e8",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3896",
+   "title": "Civil electric solid chamber shell, door and sample warmup/cooldown original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3896",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3896",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-electric-furnace-shell-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "862f473b6605d94cdb1f3cd3aa287282d16ec15e44b93c02634086e20f618579",
+     "size": 213371,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_electric_furnace_shell_data/train.npz.part0000",
+       "sha256": "862f473b6605d94cdb1f3cd3aa287282d16ec15e44b93c02634086e20f618579",
+       "size": 213371
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "526946e15c3f6a17749a2add324b825d3fac2cf864c7898ffe3f5139ab2b58d1",
+     "size": 108930,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_electric_furnace_shell_data/validation.npz.part0000",
+       "sha256": "526946e15c3f6a17749a2add324b825d3fac2cf864c7898ffe3f5139ab2b58d1",
+       "size": 108930
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "53ef21fd24cb24a8c0cd7b72878a423a21728c862fdac0c65576267c6ce7c4a7",
+     "size": 107983,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_electric_furnace_shell_data/locked.npz.part0000",
+       "sha256": "53ef21fd24cb24a8c0cd7b72878a423a21728c862fdac0c65576267c6ce7c4a7",
+       "size": 107983
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 27053,
+     "sha256": "ef236241c8d76c2d41111bf0bcf61198609f513f0f1a785da47752638e44e9d6",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_electric_furnace_shell_data/evidence.json.part0000",
+       "sha256": "ef236241c8d76c2d41111bf0bcf61198609f513f0f1a785da47752638e44e9d6",
+       "size": 27053
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 74993,
+     "sha256": "f5e58f01b7fdd66e96c81532e36582fa489b96cdc10f68d41907ac7b41cb882c",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_electric_furnace_shell_data/evidence-essential-0000.zip.part0000",
+       "sha256": "f5e58f01b7fdd66e96c81532e36582fa489b96cdc10f68d41907ac7b41cb882c",
+       "size": 74993
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "93e918a373a371237368690f5d35553b767734c73d438d15992c17e511bbb07a",
+    "original_member_count": 102,
+    "distributed_member_count": 48,
+    "distinct_distributed_members": 47,
+    "private_staged_member_count": 54,
+    "private_staged_member_bytes": 40226915,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 201671,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_server_multi_thermal_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "59deb2176c2c4ecf2edb8fbfaca603a779c2f32a",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3882",
+   "title": "Civil server multi-component board/chassis air-lane thermal reference original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3882",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3882",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-server-multi-thermal-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "63042c744a91815f9554897a43f442b4a193b27573b4a4d9c759983171c3fd78",
+     "size": 358242,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_server_multi_thermal_data/train.npz.part0000",
+       "sha256": "63042c744a91815f9554897a43f442b4a193b27573b4a4d9c759983171c3fd78",
+       "size": 358242
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "fb0f00b13dac0587a7a05aa61f0e1ad74dd34ba9cb7301f8a8f8877a6bc712cd",
+     "size": 52714,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_server_multi_thermal_data/validation.npz.part0000",
+       "sha256": "fb0f00b13dac0587a7a05aa61f0e1ad74dd34ba9cb7301f8a8f8877a6bc712cd",
+       "size": 52714
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "6f32b8dadc8d23987a674b87716b666e3bf537344d04827b8191c8282c677545",
+     "size": 103280,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_server_multi_thermal_data/locked.npz.part0000",
+       "sha256": "6f32b8dadc8d23987a674b87716b666e3bf537344d04827b8191c8282c677545",
+       "size": 103280
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 25454,
+     "sha256": "892030c6d519b053573d30766e5ec55f544195b857e4d338e44989138c78a254",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_server_multi_thermal_data/evidence.json.part0000",
+       "sha256": "892030c6d519b053573d30766e5ec55f544195b857e4d338e44989138c78a254",
+       "size": 25454
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 84625,
+     "sha256": "395b99d44e775215b4aa0cebc9c2f78cc02bf20c25c358d2cdcb17dad12aeb9f",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_server_multi_thermal_data/evidence-essential-0000.zip.part0000",
+       "sha256": "395b99d44e775215b4aa0cebc9c2f78cc02bf20c25c358d2cdcb17dad12aeb9f",
+       "size": 84625
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "7d1669157058a042fb17268d9567a7932521ede5acc70255db050c147f929f33",
+    "original_member_count": 96,
+    "distributed_member_count": 48,
+    "distinct_distributed_members": 38,
+    "private_staged_member_count": 48,
+    "private_staged_member_bytes": 14792639,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 207724,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_gray_angular_phonon_slab_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "e0c546b513708e30c9ab6a028eec71ea29c1435f",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3878",
+   "title": "Gray angular phonon BTE dielectric slab original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3878",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3878",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-gray-angular-phonon-slab-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "ef843223c0e7460b1bce3c57397d131bb5d2c822b70fef552cb9f5dd6dcbeb39",
+     "size": 110951,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_gray_angular_phonon_slab_data/train.npz.part0000",
+       "sha256": "ef843223c0e7460b1bce3c57397d131bb5d2c822b70fef552cb9f5dd6dcbeb39",
+       "size": 110951
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "414ad3c3459025e8247a76b4ea79029706c24d8c6d568b17058eefc1cdc75f7c",
+     "size": 17853,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_gray_angular_phonon_slab_data/validation.npz.part0000",
+       "sha256": "414ad3c3459025e8247a76b4ea79029706c24d8c6d568b17058eefc1cdc75f7c",
+       "size": 17853
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "358a330f77599fe45bbf592fbd46cf2673d2c3492b7fbf0f4fbcaa38dd35d797",
+     "size": 33829,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_gray_angular_phonon_slab_data/locked.npz.part0000",
+       "sha256": "358a330f77599fe45bbf592fbd46cf2673d2c3492b7fbf0f4fbcaa38dd35d797",
+       "size": 33829
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 25474,
+     "sha256": "047ca5be5582984ddcdad4bbaf14c41bb9168378eb849c47240e834d93f615bc",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_gray_angular_phonon_slab_data/evidence.json.part0000",
+       "sha256": "047ca5be5582984ddcdad4bbaf14c41bb9168378eb849c47240e834d93f615bc",
+       "size": 25474
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 49836,
+     "sha256": "d3325e15ffee9832fa656b81ee8732670a22d7225efbfa949c676018f1eb5341",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_gray_angular_phonon_slab_data/evidence-essential-0000.zip.part0000",
+       "sha256": "d3325e15ffee9832fa656b81ee8732670a22d7225efbfa949c676018f1eb5341",
+       "size": 49836
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "26809e2686b4d53185c972e8be049afbb79c81c6b7920c936710c6c77eb66448",
+    "original_member_count": 96,
+    "distributed_member_count": 48,
+    "distinct_distributed_members": 38,
+    "private_staged_member_count": 48,
+    "private_staged_member_bytes": 39317060,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 126204,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_civil_rack_room_openfoam_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "09e1ba873c0d808e2f94dc7915a4dd416d11ea54",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3881",
+   "title": "Civil 3D solid-rack laminar thermal analogue (native OpenFOAM) original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3881",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3881",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-rack-room-openfoam-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "d6456c4c1b26b13e697650a229146827ac772dfbf9597bbdd3478917b1405da5",
+     "size": 679853,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_rack_room_openfoam_data/train.npz.part0000",
+       "sha256": "895b998a506a0f7a1aabaa9646c63952ce1f0c652e17d7c85ed9aeafdf7b22ca",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_rack_room_openfoam_data/train.npz.part0001",
+       "sha256": "a2293ad8ba4dd8d9876956f543ca4abd034db8ab37bf1c09c673a30463a381ac",
+       "size": 129853
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "6e97a8b54e56ca15d00a64cfc3595e26db8c538e1780d6f2db58c137fb3fad6c",
+     "size": 343720,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_rack_room_openfoam_data/validation.npz.part0000",
+       "sha256": "6e97a8b54e56ca15d00a64cfc3595e26db8c538e1780d6f2db58c137fb3fad6c",
+       "size": 343720
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "ff06fe0aa5f3ae5a120ac20ccf093ae0a2bbd5eace766b1b6e512df088e464d3",
+     "size": 337153,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_rack_room_openfoam_data/locked.npz.part0000",
+       "sha256": "ff06fe0aa5f3ae5a120ac20ccf093ae0a2bbd5eace766b1b6e512df088e464d3",
+       "size": 337153
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 163536,
+     "sha256": "964eddf99769fab7800e7cfc2a75bcdf9f035ad9561eb98c081af1537111a7f0",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_rack_room_openfoam_data/evidence.json.part0000",
+       "sha256": "964eddf99769fab7800e7cfc2a75bcdf9f035ad9561eb98c081af1537111a7f0",
+       "size": 163536
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 108647,
+     "sha256": "53ea41248a1c950a473abb7027254cf50d3a77498fb0b28cb6647802108a58e7",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_rack_room_openfoam_data/evidence-essential-0000.zip.part0000",
+       "sha256": "53ea41248a1c950a473abb7027254cf50d3a77498fb0b28cb6647802108a58e7",
+       "size": 108647
+      }
+     ]
+    },
+    "evidence-essential-0017.zip": {
+     "size": 43394,
+     "sha256": "68616d1c9814f34ca7a410e7705fb110476f0841c194218144d488f50c3bf36e",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_rack_room_openfoam_data/evidence-essential-0017.zip.part0000",
+       "sha256": "68616d1c9814f34ca7a410e7705fb110476f0841c194218144d488f50c3bf36e",
+       "size": 43394
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "2edb37b274073807c08d1187b1c5c70e89b98b76fbbcefb17c73a0ed92541ccc",
+    "original_member_count": 546,
+    "distributed_member_count": 145,
+    "distinct_distributed_members": 40,
+    "private_staged_member_count": 401,
+    "private_staged_member_bytes": 22789968,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 749996,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_synthetic_passive_tracer_sheet_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "3560b76aaeaf0c5655522823f02fa31b5a36039c",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3883",
+   "title": "Dimensionless synthetic passive tracer diffusion sheet original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3883",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3883",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-synthetic-passive-tracer-sheet-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "b65eaf232ea1f492a7707865e9e4fb6cb05736fefa921b549f82199388362793",
+     "size": 97439,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_synthetic_passive_tracer_sheet_data/train.npz.part0000",
+       "sha256": "b65eaf232ea1f492a7707865e9e4fb6cb05736fefa921b549f82199388362793",
+       "size": 97439
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "23d38a32520e65fc5949dc58e5f94dff4bb395feee7053faaaf1d58a4944578c",
+     "size": 49421,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_synthetic_passive_tracer_sheet_data/validation.npz.part0000",
+       "sha256": "23d38a32520e65fc5949dc58e5f94dff4bb395feee7053faaaf1d58a4944578c",
+       "size": 49421
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "d80f290e2fd453a174db1302f89d3b9fbd869cb212aa9067b28b881d0f0041d8",
+     "size": 50703,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_synthetic_passive_tracer_sheet_data/locked.npz.part0000",
+       "sha256": "d80f290e2fd453a174db1302f89d3b9fbd869cb212aa9067b28b881d0f0041d8",
+       "size": 50703
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 29424,
+     "sha256": "d568da1234e97e89a50ab429a291f8984d1c85cd8be5a4510a944c518e7f3bcd",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_synthetic_passive_tracer_sheet_data/evidence.json.part0000",
+       "sha256": "d568da1234e97e89a50ab429a291f8984d1c85cd8be5a4510a944c518e7f3bcd",
+       "size": 29424
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 59174,
+     "sha256": "d79483128ce7f24f1c9e424ec4469e1c0754a057df51bf4720f90a6be6399a30",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_synthetic_passive_tracer_sheet_data/evidence-essential-0000.zip.part0000",
+       "sha256": "d79483128ce7f24f1c9e424ec4469e1c0754a057df51bf4720f90a6be6399a30",
+       "size": 59174
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "cf9c34fefce8918b0a3a37a7f627f83f11f61b293c0e6eb03578621cf87b3824",
+    "original_member_count": 111,
+    "distributed_member_count": 51,
+    "distinct_distributed_members": 51,
+    "private_staged_member_count": 60,
+    "private_staged_member_bytes": 68337716,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 151115,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_academic_heston_pde_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "337c899421d069b13fcbb763cc47931f0e82ec00",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3894",
+   "title": "Academic normalized synthetic correlated Heston PDE original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3894",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3894",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-heston-pde-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "e347dfebfc92bab5c83e1e86acb66a7275be5ea364608f3b8a391658a672fd45",
+     "size": 217234,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_heston_pde_data/train.npz.part0000",
+       "sha256": "e347dfebfc92bab5c83e1e86acb66a7275be5ea364608f3b8a391658a672fd45",
+       "size": 217234
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "902adf756ddacceaade1b266fd81e7418b5ed0ee29075909a32818f01859f9b4",
+     "size": 33730,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_heston_pde_data/validation.npz.part0000",
+       "sha256": "902adf756ddacceaade1b266fd81e7418b5ed0ee29075909a32818f01859f9b4",
+       "size": 33730
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "e6cdb6e26045c7fc8e9837bce69f2020030fb9094ef8e1c60ff20bcde952bc61",
+     "size": 64065,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_heston_pde_data/locked.npz.part0000",
+       "sha256": "e6cdb6e26045c7fc8e9837bce69f2020030fb9094ef8e1c60ff20bcde952bc61",
+       "size": 64065
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 33032,
+     "sha256": "43f4cf8ea6f8daba2931fafa41148e85beb17c0e59048c555308051372c5a612",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_heston_pde_data/evidence.json.part0000",
+       "sha256": "43f4cf8ea6f8daba2931fafa41148e85beb17c0e59048c555308051372c5a612",
+       "size": 33032
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 64826,
+     "sha256": "cfaaf79a3de72ae20bb686eeacd5341094fa34d937c3a1f82e8a68da79e8824c",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_academic_heston_pde_data/evidence-essential-0000.zip.part0000",
+       "sha256": "cfaaf79a3de72ae20bb686eeacd5341094fa34d937c3a1f82e8a68da79e8824c",
+       "size": 64826
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "df0953b0c6805ea751a8d68c2c42b181402680eccc6c825e9c88ba6c89d00ff0",
+    "original_member_count": 121,
+    "distributed_member_count": 60,
+    "distinct_distributed_members": 49,
+    "private_staged_member_count": 61,
+    "private_staged_member_bytes": 151967388,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 154092,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_abstract_bistable_diffusion_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "7259ae23467a4e75a417f9b57d0f42c60c11f160",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3911",
+   "title": "Abstract bistable scalar reaction diffusion original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3911",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3911",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-bistable-diffusion-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "8f18f8435a365b8af6c3b9112d7bf08576fa57bc9474a72954738f3296cc50bf",
+     "size": 112334,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_bistable_diffusion_data/train.npz.part0000",
+       "sha256": "8f18f8435a365b8af6c3b9112d7bf08576fa57bc9474a72954738f3296cc50bf",
+       "size": 112334
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "e44b6ccbfa123d722d0ab8ace0de6cdb0770e1dbd41d475169ea6247f28c09bb",
+     "size": 57449,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_bistable_diffusion_data/validation.npz.part0000",
+       "sha256": "e44b6ccbfa123d722d0ab8ace0de6cdb0770e1dbd41d475169ea6247f28c09bb",
+       "size": 57449
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "ce47b2b85a281f3e138a80ed4f983c70dde33175f1379e99606509e3aa7b0184",
+     "size": 58506,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_bistable_diffusion_data/locked.npz.part0000",
+       "sha256": "ce47b2b85a281f3e138a80ed4f983c70dde33175f1379e99606509e3aa7b0184",
+       "size": 58506
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 42857,
+     "sha256": "3f3dadd055e21256a36ff2a5e43e1164dcba36d1161b5de1226191989b50e92d",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_bistable_diffusion_data/evidence.json.part0000",
+       "sha256": "3f3dadd055e21256a36ff2a5e43e1164dcba36d1161b5de1226191989b50e92d",
+       "size": 42857
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 555646,
+     "sha256": "43dac6f44a746ec1f82cf01faa980ece52793934cc764a3188650690f02ea67e",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_bistable_diffusion_data/evidence-essential-0000.zip.part0000",
+       "sha256": "19f765783124551afbfd81b8f5ad92abf348c7ce4645141d2aa1def0200cb0e4",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_bistable_diffusion_data/evidence-essential-0000.zip.part0001",
+       "sha256": "7d094688b2a345669a2d954331d92241d05ab0eb997b7d0abfe50e9d0f254f41",
+       "size": 5646
+      }
+     ]
+    },
+    "evidence-essential-0065.zip": {
+     "size": 17893,
+     "sha256": "fb45813f3e9f06c4b4b34efad4921e9c294064eacb819264cddad715a4e65645",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_bistable_diffusion_data/evidence-essential-0065.zip.part0000",
+       "sha256": "fb45813f3e9f06c4b4b34efad4921e9c294064eacb819264cddad715a4e65645",
+       "size": 17893
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "66ed223948a69c7cb59e617cde16bb2deb5fa2b2643bc5ed555045a1fa5f47b5",
+    "original_member_count": 173,
+    "distributed_member_count": 98,
+    "distinct_distributed_members": 98,
+    "private_staged_member_count": 75,
+    "private_staged_member_bytes": 23114337,
+    "original_byte_budget": 750000,
+    "distributed_original_payload_bytes": 678473,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

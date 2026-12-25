@@ -1,0 +1,9 @@
+# Civil laboratory rod inverse: spatial film and unknown base boundary
+
+The original rod_h_field (four equal axial zones with known k, base and ambient temperatures) and rod_base_bc (constant film and unknown base temperature, known k and ambient) remain unchanged. Separate ordinary low-temperature cylindrical civil laboratory companion with 20 independent paired geometries, two native solves per geometry, not experimental/industrial validation. The unmeasured true base temperature is masked before inverse prediction in base_bc. No 3D flow or thermal signature optimization.
+
+```
+python -m examples.inverse_problems.civil_rod_inverse_reference --out results/civil_rod_inverse
+```
+
+Exact piecewise transfer matrices ensure temperature/axial conductive flux continuity across film zones and a convective tip. Actual nodal finite volumes integrate piecewise lateral films over cell halves with exact aligned zone boundaries, mesh16/32/64/128/256, independent analytical comparison and base-inflow vs side/tip energy balance. Native 1D axial coordinates, segment connectivity and cylindrical dimensions preserved, no artificial CAD. Real 256-cell native fields and synthetic noisy thermocouples; calibrated against analytic forward solution (not identical numerical source). 12/4/4 geometry groups with train-only regularized moment prior and bounded nonlinear MAP fit. Local Gaussian covariance from regularized Jacobian and finite-difference predictive sensitivity; known limitations for nonlinear/bounded distributions. Data-only singular values expose local ill conditioning, not global uniqueness. Dev-only empirical max standardised residual factor; four independent dev and four locked groups mean coverage cannot be guaranteed. Prior-mean held-out baseline, actual inference arrays, mesh, observations, report and plot. No neural training claim. Actual VeriPhysics gate records and explicit NOT RUN for physical validation/global identifiability.

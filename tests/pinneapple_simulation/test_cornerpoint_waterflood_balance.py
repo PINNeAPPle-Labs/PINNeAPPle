@@ -29,7 +29,8 @@ def test_real_geometry_and_controls():
         assert "COORD" in deck and "ZCORN" in deck and "INIT" in deck
         assert cfg.fluid.rock_compressibility_per_bar==0
         assert cfg.fluid.pvtw[1:3]==(1.,0.)
-        assert all(row[1]==1. for row in cfg.fluid.pvdo)
+        assert cfg.fluid.pvdo[0][1]>cfg.fluid.pvdo[-1][1]
+        assert max(abs(row[1]-1.) for row in cfg.fluid.pvdo)<2e-6
         assert len(cfg.wells)==4
         assert cfg.report_days==(15.,30.,60.)
     _,_,_,cfg,_,_=make_deck(g,o,substeps=4)

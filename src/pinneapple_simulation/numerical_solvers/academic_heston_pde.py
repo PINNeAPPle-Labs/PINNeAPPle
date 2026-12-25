@@ -65,9 +65,17 @@ def operator(c):
             if j==0:
                 add(1,0,c.r/dx);add(0,1,2*bv);add(0,0,-c.r/dx-2*bv-c.r)
                 continue
-            add(1,0,ax+bx);add(-1,0,ax-bx)
-            add(0,0,-2*ax-2*av-c.r)
-            add(0,1,av+bv);add(0,-1,av-bv)
+            # Switch only the drift discretization where centered axial
+            # coefficients would be negative. The mixed stencil is still
+            # centered; no blanket monotonicity claim for correlated PDE.
+            xp,xm=(ax+bx,ax-bx) if ax>=abs(bx) else (ax+2*max(bx,0.),ax+2*max(-bx,0.))
+            if j==c.nv:
+                vp=vm=av
+            else:
+                vp,vm=(av+bv,av-bv) if av>=abs(bv) else (av+2*max(bv,0.),av+2*max(-bv,0.))
+            add(1,0,xp);add(-1,0,xm)
+            add(0,0,-xp-xm-vp-vm-c.r)
+            add(0,1,vp);add(0,-1,vm)
             if j<c.nv:
                 mix=c.rho*c.sigma_v*vv/(4*dx*dv)
                 for di,dj,z in ((1,1,mix),(1,-1,-mix),(-1,1,-mix),(-1,-1,mix)):

@@ -1,0 +1,13 @@
+{
+ "adapter": "external_historical_aggregate_count_forecast",
+ "original_verification": {
+  "research_verdict": "REJECT"
+ },
+ "validation_radius": [
+  52.99592447280884,
+  51.82859516143799,
+  52.1467866897583,
+  53.31616449356079,
+  52.455995082855225
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "schema": "pinneapple.forecast_research/1",
+ "members": [
+  {
+   "name": "dev_predictions.npz",
+   "sha256": "4d9365d433a89566f310b60a9eadfd08832ac2b5e0916a479186a6da5328f84d",
+   "size": 3478
+  },
+  {
+   "name": "data.sha256",
+   "sha256": "fdeaeadcde3d9bd7351b54677cdc34ecf74f9d4d789aa0b356e0f7f697d52445",
+   "size": 64
+  },
+  {
+   "name": "model_card.json",
+   "sha256": "0dcff743d5219a1cc326be44036d3a41119a3a83dcb959996de86779f9388e4e",
+   "size": 7511
+  },
+  {
+   "name": "reference.json",
+   "sha256": "44e7e15af0a8a332d25daaa6219bd159040915ed00f5239d94ac366f3b26e26a",
+   "size": 366
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "ca091f225ee35cb8baae147961856e2593cf251ceaea3fb83445658bab28f14b",
+   "size": 4138
+  },
+  {
+   "name": "campaign.png",
+   "sha256": "f843a7b372702c076667c7eb7a4d682faa27996fe6f9233fb9912f258d674002",
+   "size": 121079
+  },
+  {
+   "name": "train_predictions.npz",
+   "sha256": "6e0686e49f6450cd7c9873b7df4a2c0fa80eb1ba4e38e28137a25ccf521f2f99",
+   "size": 4582
+  },
+  {
+   "name": "data.npz",
+   "sha256": "1fae214e03b9e981d58dfe37e844e51e2950f3624aeaad4109b2df8190d007d5",
+   "size": 1538
+  },
+  {
+   "name": "tests.log.public.txt",
+   "sha256": "27daf80ce2f8a38da04c05ff4ba18a5c2aca288e32fe213593404ec88d90b9f1",
+   "size": 596,
+   "original_name": "tests.log",
+   "original_sha256": "48cc1384f5366c4d465fe88ce96a27d4b1bf1e6aca349c5c77b36f5fffd2e087",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "generate.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  },
+  {
+   "name": "fit.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  }
+ ],
+ "source_archives_sha256": [
+  "7e192c8bc93492d196bb2126579839551cc9a2dd2b04148afe018e726dd49db2",
+  "d4cd40eeb85005b733ccfd00482b43512cb866b9fbc67cd503f8920402e8ba57"
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3957",
+ "source_commit": "481bd913ee045d2bebbd10d2f2e05b8c6bf293ed",
+ "final_evidence_commit": "0714701704e0c8aad767f726d2fc651a836a323e",
+ "original_checkpoint_sha256": "7d71a92f5aabd4494d593bcd7aeddc20d72461941aa9f50ee1640d67a2de2f5d",
+ "original_data_sha256": "1fae214e03b9e981d58dfe37e844e51e2950f3624aeaad4109b2df8190d007d5",
+ "source_url": "https://www.kaggle.com/datasets/datasnaek/youtube-new",
+ "source_license": "CC0-1.0",
+ "source_snapshot_commit": "5dc260b68ed054ba460b53817faa0158e9367c5f",
+ "source_snapshot_sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2",
+ "source_attribution": "Original datasnaek dataset, CC0; only historical aggregate date/category count/total retained",
+ "full_source_retrieved_for_catalogue": false,
+ "prior_source_exposure": true,
+ "publication_blockers": [],
+ "geometry": null,
+ "geometry_reason": "scalar time series",
+ "omitted": [
+  {
+   "name": "tests.log",
+   "sha256": "48cc1384f5366c4d465fe88ce96a27d4b1bf1e6aca349c5c77b36f5fffd2e087",
+   "reason": "original remains private"
+  }
+ ],
+ "redaction_transformations": [
+  {
+   "original_name": "tests.log",
+   "original_sha256": "48cc1384f5366c4d465fe88ce96a27d4b1bf1e6aca349c5c77b36f5fffd2e087",
+   "derived_name": "tests.log.public.txt",
+   "derived_sha256": "27daf80ce2f8a38da04c05ff4ba18a5c2aca288e32fe213593404ec88d90b9f1",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

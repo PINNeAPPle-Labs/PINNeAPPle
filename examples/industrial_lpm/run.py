@@ -52,6 +52,7 @@ CASES = {
     "civil_stepped_transient_solid": ("civil_stepped_transient_solid","attention","Civil true 3D stepped solid transient localized volumetric heat pulse and cooldown."),
     "academic_wave_calibration_box": ("academic_wave_calibration_box","attention","Pure low-amplitude dimensionless 3D scalar wave mathematical calibration box."),
     "civil_warm_water_storage": ("civil_warm_water_storage","attention","Ordinary terrestrial nonpressurized warm-water passive sensible heat storage."),
+    "civil_drill_joint_static": ("civil_drill_joint_static","attention","Independent unthreaded civilian drilling component static axisymmetric elasticity."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1718,6 +1719,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_warm_water_storage."+key,val<=limit,val,limit,"Native axisymmetric insulation and radially lumped water bins; actual per-step and integrated component heat balance.").to_dict())
+        if case_name == "civil_drill_joint_static":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_drill_joint_static")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("free_weak_relative",.05),("axial_force_relative",.05),("energy_relative",.05),("constraint_relative",.05),("stress_consistency_relative",.1),("max_strain",.005)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("civil_drill_joint_static."+key,val<=limit,val,limit,"Unmodified learned civil static meridian displacements and recovered axial stress; weak force, boundary support, energy and stress consistency, no rating.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_drill_joint_static",None,detail="Missing hash-verified civil static component mesh/load/strain and stress fields.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native civil component evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_drill_joint_static."+key,val<=limit,val,limit,"Independent native axisymmetric Q4 force, energy, constitutive and geometry checks.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

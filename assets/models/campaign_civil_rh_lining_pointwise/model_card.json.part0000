@@ -1,0 +1,507 @@
+{
+ "name": "campaign_civil_rh_lining_pointwise",
+ "version": "0.1.0",
+ "task": "Indicative civil RH lining local thermal-column pointwise surrogate",
+ "description": "Exact original archive, no retraining; local research model.",
+ "inputs": [
+  {
+   "name": "center_x_m",
+   "unit": "m"
+  },
+  {
+   "name": "center_y_m",
+   "unit": "m"
+  },
+  {
+   "name": "center_z_m",
+   "unit": "m"
+  },
+  {
+   "name": "lining_thickness_m",
+   "unit": "m"
+  },
+  {
+   "name": "zone_0",
+   "unit": "1"
+  },
+  {
+   "name": "zone_1",
+   "unit": "1"
+  },
+  {
+   "name": "zone_2",
+   "unit": "1"
+  },
+  {
+   "name": "zone_3",
+   "unit": "1"
+  },
+  {
+   "name": "zone_4",
+   "unit": "1"
+  },
+  {
+   "name": "local_sin",
+   "unit": "1"
+  },
+  {
+   "name": "local_cos",
+   "unit": "1"
+  },
+  {
+   "name": "radial_scale",
+   "unit": "1"
+  },
+  {
+   "name": "axial_scale",
+   "unit": "1"
+  },
+  {
+   "name": "thickness_scale",
+   "unit": "1"
+  },
+  {
+   "name": "prescribed_hot_K",
+   "unit": "K"
+  },
+  {
+   "name": "prescribed_recession_m",
+   "unit": "m"
+  },
+  {
+   "name": "phase_rad",
+   "unit": "rad"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "wear_m",
+   "unit": "m"
+  },
+  {
+   "name": "outer_rise_K",
+   "unit": "K"
+  },
+  {
+   "name": "stored_J_m2",
+   "unit": "J/m^2"
+  },
+  {
+   "name": "heat_in_J_m2",
+   "unit": "J/m^2"
+  },
+  {
+   "name": "heat_out_J_m2",
+   "unit": "J/m^2"
+  }
+ ],
+ "validity_range": {
+  "center_x_m": [
+   -2.001767303749263,
+   2.001767303749263
+  ],
+  "center_y_m": [
+   -1.5134115521194351,
+   7.936009243901811
+  ],
+  "center_z_m": [
+   -2.001767303749263,
+   2.001767303749263
+  ],
+  "lining_thickness_m": [
+   0.25,
+   0.25
+  ],
+  "zone_0": [
+   0.0,
+   1.0
+  ],
+  "zone_1": [
+   0.0,
+   1.0
+  ],
+  "zone_2": [
+   0.0,
+   1.0
+  ],
+  "zone_3": [
+   0.0,
+   1.0
+  ],
+  "zone_4": [
+   0.0,
+   1.0
+  ],
+  "local_sin": [
+   -0.9961946980917455,
+   0.9961946980917455
+  ],
+  "local_cos": [
+   -0.9961946980917455,
+   0.9961946980917455
+  ],
+  "radial_scale": [
+   0.9212441470554408,
+   1.0752075499220692
+  ],
+  "axial_scale": [
+   0.9368168096627245,
+   1.0643773553367455
+  ],
+  "thickness_scale": [
+   0.929648553305469,
+   1.0876386278162913
+  ],
+  "prescribed_hot_K": [
+   471.19860192242663,
+   598.0734870063861
+  ],
+  "prescribed_recession_m": [
+   0.0050939504667330835,
+   0.026334895341443596
+  ],
+  "phase_rad": [
+   0.3689115401634873,
+   6.1627437900214455
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: ridge beats all five targets, surrogate energy error exceeds 2%, coverage deficient.",
+  "Prescribed synthetic recession and separate local planar columns, not full plant heat transfer, wear physics, chemistry, plant safety or life prediction.",
+  "Empirical dev-only intervals, correlated cells, no coverage guarantee."
+ ],
+ "architecture": "17–64–64–5 GELU MLP, original train-only normalizers",
+ "architecture_config": {
+  "layers": [
+   17,
+   64,
+   64,
+   5
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 15017,
+  "train_stride": 4
+ },
+ "cost": {
+  "trainable_parameters": 5637
+ },
+ "validation_metrics": {
+  "train/model_scaled_rmse_wear_m": 0.026410222898853305,
+  "train/model_scaled_rmse_outer_rise_K": 0.02338189999470503,
+  "train/model_scaled_rmse_stored_J_m2": 0.02232598156043792,
+  "train/model_scaled_rmse_heat_in_J_m2": 0.02311678737824253,
+  "train/model_scaled_rmse_heat_out_J_m2": 0.024114299841527246,
+  "train/ridge_scaled_rmse_wear_m": 0.4211177091787206,
+  "train/ridge_scaled_rmse_outer_rise_K": 0.6025440572757428,
+  "train/ridge_scaled_rmse_stored_J_m2": 0.6104165271405152,
+  "train/ridge_scaled_rmse_heat_in_J_m2": 0.6131973155132038,
+  "train/ridge_scaled_rmse_heat_out_J_m2": 0.589634000044122,
+  "train/model_rmse_wear_m": 0.00012050200176828417,
+  "train/model_rmse_outer_rise_K": 0.17617176588387148,
+  "train/model_rmse_stored_J_m2": 266296.7684334028,
+  "train/model_rmse_heat_in_J_m2": 319340.18607390445,
+  "train/model_rmse_heat_out_J_m2": 49104.06568556068,
+  "dev/model_scaled_rmse_wear_m": 0.5534975290644033,
+  "dev/model_scaled_rmse_outer_rise_K": 0.5971960856596138,
+  "dev/model_scaled_rmse_stored_J_m2": 0.5933080901860758,
+  "dev/model_scaled_rmse_heat_in_J_m2": 0.6037581355890288,
+  "dev/model_scaled_rmse_heat_out_J_m2": 0.5811618739590342,
+  "dev/ridge_scaled_rmse_wear_m": 0.4583554664088732,
+  "dev/ridge_scaled_rmse_outer_rise_K": 0.5732856719907365,
+  "dev/ridge_scaled_rmse_stored_J_m2": 0.6009409994433583,
+  "dev/ridge_scaled_rmse_heat_in_J_m2": 0.5996354790118845,
+  "dev/ridge_scaled_rmse_heat_out_J_m2": 0.5530438309116498,
+  "dev/model_rmse_wear_m": 0.0025254448052748363,
+  "dev/model_rmse_outer_rise_K": 4.499595371351967,
+  "dev/model_rmse_stored_J_m2": 7076778.535995833,
+  "dev/model_rmse_heat_in_J_m2": 8340442.476193781,
+  "dev/model_rmse_heat_out_J_m2": 1183422.741707962,
+  "locked/model_scaled_rmse_wear_m": 0.656425606090715,
+  "locked/model_scaled_rmse_outer_rise_K": 0.9397523516311073,
+  "locked/model_scaled_rmse_stored_J_m2": 0.9413947305081819,
+  "locked/model_scaled_rmse_heat_in_J_m2": 0.9688780011531617,
+  "locked/model_scaled_rmse_heat_out_J_m2": 0.8972706696702759,
+  "locked/ridge_scaled_rmse_wear_m": 0.4161679724816683,
+  "locked/ridge_scaled_rmse_outer_rise_K": 0.5676549156814628,
+  "locked/ridge_scaled_rmse_stored_J_m2": 0.5665717944535852,
+  "locked/ridge_scaled_rmse_heat_in_J_m2": 0.5697115302655892,
+  "locked/ridge_scaled_rmse_heat_out_J_m2": 0.5600572631783562,
+  "locked/model_rmse_wear_m": 0.0029950750453274,
+  "locked/model_rmse_outer_rise_K": 7.080597869200713,
+  "locked/model_rmse_stored_J_m2": 11228638.430786427,
+  "locked/model_rmse_heat_in_J_m2": 13384285.459249036,
+  "locked/model_rmse_heat_out_J_m2": 1827116.6150692552,
+  "locked/coverage_wear_m": 0.828551912568306,
+  "locked/coverage_outer_rise_K": 0.6075819672131147,
+  "locked/coverage_stored_J_m2": 0.6232923497267759,
+  "locked/coverage_heat_in_J_m2": 0.6065573770491803,
+  "locked/coverage_heat_out_J_m2": 0.6395150273224044,
+  "locked/surrogate_max_energy_residual": 0.07937178015708923
+ },
+ "reference_source": "Original 20 synthetic numerical configurations, original 12/4/4 groups",
+ "data_lineage": {
+  "dataset": "campaign_civil_rh_lining_pointwise_data",
+  "original_hash_manifest_sha256": "ea36b5494bdbac8659e7a595d0a148d3dd0c944247944c5c7d9f6c801c7b1d23",
+  "original_checkpoint_sha256": "50482c089cc11da7dae8bee90f01bddc8e965d014b668a6aabe559ae504331f9",
+  "source_commit": "f71fde75fd9a8020c9892e6aeec5e4961c5bcc46",
+  "native_source_commit": "f77ee9ea35a208aab6620d4622221e61cedb043c",
+  "original_report": {
+   "groups": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "epochs": 80,
+   "seconds": 0.5493447420003577,
+   "parameters": 5637,
+   "training_cells": 4392,
+   "stride": 4,
+   "targets": [
+    "wear_m",
+    "outer_rise_K",
+    "stored_J_m2",
+    "heat_in_J_m2",
+    "heat_out_J_m2"
+   ],
+   "metrics": {
+    "train": {
+     "model_scaled_rmse": [
+      0.026410222898853305,
+      0.02338189999470503,
+      0.02232598156043792,
+      0.02311678737824253,
+      0.024114299841527246
+     ],
+     "ridge_scaled_rmse": [
+      0.4211177091787206,
+      0.6025440572757428,
+      0.6104165271405152,
+      0.6131973155132038,
+      0.589634000044122
+     ],
+     "native_cells": 17568,
+     "model_rmse": [
+      0.00012050200176828417,
+      0.17617176588387148,
+      266296.7684334028,
+      319340.18607390445,
+      49104.06568556068
+     ]
+    },
+    "dev": {
+     "model_scaled_rmse": [
+      0.5534975290644033,
+      0.5971960856596138,
+      0.5933080901860758,
+      0.6037581355890288,
+      0.5811618739590342
+     ],
+     "ridge_scaled_rmse": [
+      0.4583554664088732,
+      0.5732856719907365,
+      0.6009409994433583,
+      0.5996354790118845,
+      0.5530438309116498
+     ],
+     "native_cells": 5856,
+     "model_rmse": [
+      0.0025254448052748363,
+      4.499595371351967,
+      7076778.535995833,
+      8340442.476193781,
+      1183422.741707962
+     ]
+    },
+    "locked": {
+     "model_scaled_rmse": [
+      0.656425606090715,
+      0.9397523516311073,
+      0.9413947305081819,
+      0.9688780011531617,
+      0.8972706696702759
+     ],
+     "ridge_scaled_rmse": [
+      0.4161679724816683,
+      0.5676549156814628,
+      0.5665717944535852,
+      0.5697115302655892,
+      0.5600572631783562
+     ],
+     "native_cells": 5856,
+     "model_rmse": [
+      0.0029950750453274,
+      7.080597869200713,
+      11228638.430786427,
+      13384285.459249036,
+      1827116.6150692552
+     ]
+    }
+   },
+   "coverage": [
+    0.828551912568306,
+    0.6075819672131147,
+    0.6232923497267759,
+    0.6065573770491803,
+    0.6395150273224044
+   ],
+   "surrogate_max_energy_residual": 0.07937178015708923,
+   "gates": [
+    {
+     "check_id": "native_energy",
+     "passed": true,
+     "value": 2.2143116395528924e-14,
+     "tolerance": 1e-09,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "all_targets_beat_ridge",
+     "passed": false,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "nonnegative_outputs",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "surrogate_energy",
+     "passed": false,
+     "value": 0.07937178015708923,
+     "tolerance": 0.02,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "coverage",
+     "passed": false,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "experimental_wear_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Prescribed synthetic wear only",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "decision": "REJECT",
+   "scope": "Indicative civil RH surfaces and off-axis leg patches, isolated local planar columns, prescribed recession; no vacuum equipment, process operation, chemistry or life qualification.",
+   "uncertainty": "Four dev geometry groups, correlated cells; no nominal coverage guarantee.",
+   "checkpoint_sha256": "50482c089cc11da7dae8bee90f01bddc8e965d014b668a6aabe559ae504331f9",
+   "native_hashes": {
+    "native_00.npz": "140c0739faada91da7f7c7213c896eab940c9b2ca71430b14af0b633e7e8de11",
+    "native_01.npz": "58c8a83499d07792be116f70568cf332f355c4579aa275694dde1e53a0d2484b",
+    "native_02.npz": "1580d7547b6fcabd1c330e93a6a97a7c67fa31a83d575832374b77b223c5f952",
+    "native_03.npz": "e6bfcc5cba9662df2da9c8385512417c19c00856dc20c322f33c164a257acabe",
+    "native_04.npz": "d4dcbfa3ddfe4dfb9bfbed89bc59b1608640b253379c06eb6861dc45b8abde89",
+    "native_05.npz": "b993fac537a9d32a5362e1fbee95defc27eeb857417e2289f61dbffe03b85d51",
+    "native_06.npz": "f655bdc0256e6431ac7557b93c9785c8b4d563b8ff1093e2a6f8c18e129eef5d",
+    "native_07.npz": "d44130de461785b266bbe90d68fde7daf937acbfde39d281650f40fbef60491f",
+    "native_08.npz": "247e99e6081f48daf9c9437dc0bab14caafc84c7bfa7d64ad316590585fb8f92",
+    "native_09.npz": "587d9458ec1f80ae806572f0295829bb510477a3f6861c2c54aac6969dab3388",
+    "native_10.npz": "370477e5a8bb8ecf47766e4a903909e866855134dd4ac80b292f576bff1d9ad8",
+    "native_11.npz": "704bdd5e89081c67af1c4fad68741dbec185f7cee8f0190bfcfd4bb272d6a76e",
+    "native_12.npz": "f033199696c6936ac0dd53459820d549e9640b83871c5a747a86e7f51f9d42f2",
+    "native_13.npz": "0a2a1bdf05654b52b2ae189fcf11d1f39e7a553187e923ffcd7dd04dc037660a",
+    "native_14.npz": "dc2f7031b6dceb1a25915e2fab1902fc3605eb44078041c8a74c5c68a7fba683",
+    "native_15.npz": "d0c86e0d781c60eed6098aad5ad1af1b38ee74ab8ee4eca357fe2b965941817b",
+    "native_16.npz": "e317d7ee99890ad4e3f38ebe9b911edc032d751667d9a3f6487492fcad0f9f80",
+    "native_17.npz": "9dbdd9f03e25fa4c3ef1c097fff3bd7dd5f497e732464bcfa74c4540edc724f0",
+    "native_18.npz": "fa81a6f9da3f7a6ec6bec84e6667682bcb9d1a4fd7da77e93c6877d473a654cf",
+    "native_19.npz": "6ac5249cf90316b898ea4cebac63f7d3c071f8cc606847e0e7be923b38209c50"
+   }
+  }
+ },
+ "provenance": {
+  "solver": "Original local multilayer FV",
+  "seed": 15017,
+  "library_version": "1.2.0",
+  "commit": "f71fde75fd9a8020c9892e6aeec5e4961c5bcc46",
+  "data_hash": "sha256:ea36b5494bdbac8659e7a595d0a148d3dd0c944247944c5c7d9f6c801c7b1d23"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3969",
+ "tags": [
+  "experimental",
+  "research",
+  "civil-thermal"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_rh_lining_pointwise",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original locked regression and balance gates: falhou (crítica)",
+   "physical wear qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original locked regression and balance gates",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical wear qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

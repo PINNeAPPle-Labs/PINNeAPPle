@@ -5494,6 +5494,58 @@
       "dataset_distributed": false,
       "production_approved": false,
       "notes": "Existing announced benchmark metadata only; source license not independently confirmed. No engineering implementation, artifact, native execution, submission or scoring performed."
+    },
+    {
+      "id": "preset_101",
+      "kind": "external_benchmark_metadata",
+      "group": "preset",
+      "number": 101,
+      "title": "DrivAerML civilian road-car auxiliary scalar force experiment (not official field score)",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3944",
+      "source_commit": "037bc865fa68523e513aba218452d1195a4e0259",
+      "final_evidence_commit": "5db81c620c4406f68b0af9782da8aff7dd555ae3",
+      "public_report": "docs/benchmarks/drivaerml_scalar_audit_20261225.md",
+      "original_source": "https://huggingface.co/datasets/neashton/drivaerml/tree/5d448b209bf654503c64ce7261c34fa125f46392",
+      "paper": "https://arxiv.org/abs/2408.11969",
+      "original_source_license": "CC BY-SA 4.0",
+      "original_source_attribution": "Ashton et al. (2024); neashton/drivaerml",
+      "benchmark_contract_commit": "052c2a959df093ada80a1a0deb46701ae1a43a4a",
+      "status": "external_license_review_private_auxiliary_artifacts_only",
+      "official_field_score": null,
+      "official_submission_performed": false,
+      "official_field_assets_acquired": false,
+      "auxiliary_model_generated": true,
+      "auxiliary_scalar_rows": 484,
+      "all_eight_test_sets_source_matched": true,
+      "auxiliary_split": {
+        "train": 400,
+        "validation": 34,
+        "locked_test": 50
+      },
+      "auxiliary_architecture": "MLP",
+      "auxiliary_parameters": 5378,
+      "auxiliary_epochs": 80,
+      "auxiliary_locked_relative_l2": {
+        "Cd": 0.015750906,
+        "Cl": 0.123849557
+      },
+      "auxiliary_locked_r2": {
+        "Cd": 0.976961694,
+        "Cl": 0.971936808
+      },
+      "auxiliary_scalar_threshold": 0.1,
+      "auxiliary_checks": {
+        "pass": 3,
+        "fail": 1,
+        "not_run": 5
+      },
+      "auxiliary_original_verdict": "REJECT",
+      "auxiliary_is_official_field_score": false,
+      "model_distributed": false,
+      "dataset_distributed": false,
+      "production_approved": false,
+      "license_review_required_before_redistribution": true,
+      "notes": "Original source and derivative redistribution/relicensing requires separate review. No original/derived source data, checkpoints, per-case identifiers, predictions or geometries distributed. Private original evidence retained. Public method and source reference only."
     }
   ]
 }

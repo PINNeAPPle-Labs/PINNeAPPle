@@ -1,0 +1,111 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "campaign/ode_1.npz",
+   "sha256": "1609684048f9e1993322dea4587fbe90600f083f6d90c3c7b04967e6fe7483d6",
+   "size": 1793
+  },
+  {
+   "name": "campaign/ode_0.npz",
+   "sha256": "9b14e90c80aa2a4d357d884f5d2d981721dc0c630c8d1082cb88f859a49519be",
+   "size": 1793
+  },
+  {
+   "name": "campaign/ode_2.npz",
+   "sha256": "b1224f7ccee9cf417e0cb71b1dd4169c23a4ac6999df2ee330b8d18baa75b18d",
+   "size": 1797
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "e1249691d7760609e1920bf4c557f873c132af40fd6df858d45ed53f4be4e0da",
+   "size": 5619
+  },
+  {
+   "name": "campaign/ode_2.json",
+   "sha256": "4cc93e0025b95edf2e6ef400ebb942eac5f29155e7e704497f70e16277394023",
+   "size": 1037
+  },
+  {
+   "name": "campaign/least_squares.npz",
+   "sha256": "3e6c6ee2d976825b647de88ccd41872259d464fb48f414e766ce733ea5149f3e",
+   "size": 447
+  },
+  {
+   "name": "campaign/stiff.json",
+   "sha256": "7dd2622c902d8bb50e3b5ce94c714753f70277e4fbc352fa49bbe943bfc6ec6a",
+   "size": 911
+  },
+  {
+   "name": "campaign/root.json",
+   "sha256": "05ec928b14912d304ac4a96f8e1039a6c238659b7b745799cb4604e58f413893",
+   "size": 1056
+  },
+  {
+   "name": "campaign/independent_references.npz",
+   "sha256": "59e2c8024250698e2e82844246541127b8991ec5559122fa886aa2fd6ca9e8ec",
+   "size": 3954
+  },
+  {
+   "name": "campaign/root.npz",
+   "sha256": "12d709d2a84a23e5f7ff013d9c97ba41151ee5714f4ea9b125a1112fd7ddb911",
+   "size": 820
+  },
+  {
+   "name": "campaign/ode_0.json",
+   "sha256": "c513a5733a2cdd4c10359c927b002fa9b105a4cc02c8eb70fb962dceb2fcb0a8",
+   "size": 1053
+  },
+  {
+   "name": "campaign/stiff.npz",
+   "sha256": "100ba7dbfb69bcf3e00fdb4a0ea4320a9314c1ad792118bc633fc9fd6b14d927",
+   "size": 867
+  },
+  {
+   "name": "campaign/numerical_evidence.png",
+   "sha256": "56ce4c187d486ea62374a1522f86f7a2e77b395be00a6dd475115f981c23a38d",
+   "size": 94434
+  },
+  {
+   "name": "campaign/ode_1.json",
+   "sha256": "f9bee692518171f5fa4112ab66b5df5312cca49ffd254aceb5dfc176f4857a92",
+   "size": 1037
+  },
+  {
+   "name": "campaign/least_squares.json",
+   "sha256": "89b6faeaf591420d1fd72cd876351f920af1f7cfbb793424e490307342a8520d",
+   "size": 886
+  },
+  {
+   "name": "source_provenance.json",
+   "sha256": "d1a0c0a72df39faa6960a90f0e5013cf3ce9a760aa05345374c9259205d40750",
+   "size": 811
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4009",
+ "source_commit": "275d04d30f6367ff5292ba11937f230f9393d669",
+ "source_archive_sha256": "d3e9e2008cc6bf37f57d6c253084ccf885bd3b56d871207473cf9cd6cbf7b4cd",
+ "original_member_hashes": {
+  "campaign/ode_1.npz": "1609684048f9e1993322dea4587fbe90600f083f6d90c3c7b04967e6fe7483d6",
+  "campaign/ode_0.npz": "9b14e90c80aa2a4d357d884f5d2d981721dc0c630c8d1082cb88f859a49519be",
+  "campaign/ode_2.npz": "b1224f7ccee9cf417e0cb71b1dd4169c23a4ac6999df2ee330b8d18baa75b18d",
+  "campaign/report.json": "e1249691d7760609e1920bf4c557f873c132af40fd6df858d45ed53f4be4e0da",
+  "campaign/ode_2.json": "4cc93e0025b95edf2e6ef400ebb942eac5f29155e7e704497f70e16277394023",
+  "campaign/least_squares.npz": "3e6c6ee2d976825b647de88ccd41872259d464fb48f414e766ce733ea5149f3e",
+  "campaign/stiff.json": "7dd2622c902d8bb50e3b5ce94c714753f70277e4fbc352fa49bbe943bfc6ec6a",
+  "campaign/root.json": "05ec928b14912d304ac4a96f8e1039a6c238659b7b745799cb4604e58f413893",
+  "campaign/independent_references.npz": "59e2c8024250698e2e82844246541127b8991ec5559122fa886aa2fd6ca9e8ec",
+  "campaign/root.npz": "12d709d2a84a23e5f7ff013d9c97ba41151ee5714f4ea9b125a1112fd7ddb911",
+  "campaign/ode_0.json": "c513a5733a2cdd4c10359c927b002fa9b105a4cc02c8eb70fb962dceb2fcb0a8",
+  "campaign/stiff.npz": "100ba7dbfb69bcf3e00fdb4a0ea4320a9314c1ad792118bc633fc9fd6b14d927",
+  "campaign/numerical_evidence.png": "56ce4c187d486ea62374a1522f86f7a2e77b395be00a6dd475115f981c23a38d",
+  "campaign/ode_1.json": "f9bee692518171f5fa4112ab66b5df5312cca49ffd254aceb5dfc176f4857a92",
+  "campaign/least_squares.json": "89b6faeaf591420d1fd72cd876351f920af1f7cfbb793424e490307342a8520d"
+ },
+ "original_report_verdict": "REJECT",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

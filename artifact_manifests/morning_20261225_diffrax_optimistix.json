@@ -1,0 +1,150 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_jax_diffrax_optimistix_numerical_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4009",
+   "source_commit": "275d04d30f6367ff5292ba11937f230f9393d669",
+   "title": "Native Diffrax and Optimistix mathematical numerical references",
+   "description": "Actual native PyTree ODE trajectories, stiff scalar, implicit nonlinear root and least-squares numerical results, independent analytic/SciPy reference, original stiff tolerance REJECT retained. No trained neural model, no physical qualification.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4009",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4009",
+   "verification": "Original REJECT; replayed ODE/independent/invariant errors, stiff full-grid error, root values/residual, least-squares residual and normal equation. Original gradient and provider status retained; no neural training or physical approval.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-diffrax-optimistix-numerical-data",
+   "repo_type": "dataset",
+   "splits": {
+    "ode_0": {
+     "n": 61,
+     "description": "Original native time trajectory at one declared tolerance"
+    },
+    "ode_1": {
+     "n": 61,
+     "description": "Original native time trajectory at one declared tolerance"
+    },
+    "ode_2": {
+     "n": 61,
+     "description": "Original native time trajectory at one declared tolerance"
+    },
+    "stiff": {
+     "n": 41,
+     "description": "Stiff native Kvaerno5 vs independent Radau; failed original tolerance retained"
+    },
+    "root": {
+     "n": 2,
+     "description": "Actual numerical root vector components, not statistical samples"
+    },
+    "least_squares": {
+     "n": 5,
+     "description": "Actual fixed numerical regression system rows, not a trained neural model or generalization test"
+    }
+   },
+   "split_rule": "Distinct original numerical problems and tolerances; no generalization split",
+   "columns": {
+    "t": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "state_0000": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "state_0001": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "exact": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "independent": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "solution": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "residual": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "design": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "target": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "prediction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "implicit_gradient": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "4062f4a3fb01074d5867eae32c40d6fa7825100dc644ec99b6591a368c000969",
+     "size": 102037,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_diffrax_optimistix_numerical_data/evidence.zip.part0000",
+       "sha256": "4062f4a3fb01074d5867eae32c40d6fa7825100dc644ec99b6591a368c000969",
+       "size": 102037
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d002afcb66a6d0cbdd798006736f482f2a140bc6294a1203a7cabb28c25b432b",
+     "size": 4213,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_diffrax_optimistix_numerical_data/evidence.json.part0000",
+       "sha256": "d002afcb66a6d0cbdd798006736f482f2a140bc6294a1203a7cabb28c25b432b",
+       "size": 4213
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "d995d5419a28955beab864600a57cac8d31c7a01744be96c07a43122cd1e67d3",
+     "size": 14179,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_diffrax_optimistix_numerical_data/data.npz.part0000",
+       "sha256": "d995d5419a28955beab864600a57cac8d31c7a01744be96c07a43122cd1e67d3",
+       "size": 14179
+      }
+     ]
+    }
+   },
+   "backend_license": "Apache-2.0 (Diffrax, Optimistix)",
+   "redacted_log_derivatives": 0
+  }
+ }
+}

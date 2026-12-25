@@ -39,6 +39,7 @@ CASE_BUDGETS = {
     "civil_solid_necked_coupon": (192, 6, "Native low-load civil solid tensile Q4 FE", "Independent smooth-cylinder limit, force and energy, no actual connector or rating"),
     "civil_stepped_transient_solid": (192, 6, "Native true 3D stepped solid transient FV", "Step and integrated energy ledger, analytic uniform and slab controls, no full learned history"),
     "academic_wave_calibration_box": (192, 6, "Native bounded 3D mathematical scalar wave", "Independent separated modes, Dirichlet, discrete invariant; no physical acoustic device"),
+    "civil_warm_water_storage": (192, 6, "Native ordinary terrestrial warm-water passive thermal storage", "Water/insulation integrated heat balance, independent two-capacity control; no pressure or aerospace"),
     "academic_poisson_mixed": (192, 6, "Native conservative mixed-boundary manufactured Poisson FV", "Explicit negative Laplacian, independent exact source/field, Neumann flux and energy; alias family dedup"),
     "academic_nfw_radial": (192, 6, "Native spherical radial NFW finite volume", "Independent exact mass/potential/gradient, flux/energy identity, central limit; normalized mathematical interval"),
     "academic_lane_emden": (192, 6, "Native regular-centre RK4 Lane–Emden", "Independent DOP853, exact n=0/1/5, integral identities, root events; dimensionless interior"),

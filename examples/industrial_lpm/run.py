@@ -24,6 +24,7 @@ CASES = {
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "fredholm_unit_exp": ("fredholm_unit_exp", "attention", "Academic constant-kernel Fredholm exponential Nyström integral."),
+    "log_fredholm_product_integration": ("log_fredholm_product_integration", "attention", "Academic weakly singular logarithmic Fredholm product integration."),
     "fredholm_separable_exp": ("fredholm_separable_exp", "attention", "Academic rank-one Fredholm exponential Nyström integral."),
     "academic_heston_pde": ("academic_heston_pde", "attention", "Synthetic academic correlated Heston log-coordinate PDE."),
     "civil_furnace_thermal_load": ("civil_furnace_thermal_load", "attention", "Stationary civil prescribed heat thermal load FV."),
@@ -1430,6 +1431,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in (("discrete_residual_relative",1e-8),("continuous_residual_relative",1e-8),("exact_relative_l2",1e-8),("condition_formula_relative",1e-8),("continuous_condition",1e4),("discrete_condition",1e4)):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.academic_constant_fredholm."+key,val<=limit,val,limit,"Native linear Nyström solve, independent continuous quadrature and exact rank-one solution/condition.").to_dict())
+        if case_name == "log_fredholm_product_integration":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"log_fredholm_product_integration")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            d=mod.predicted_ledger(cfg,query,predicted)
+            val=float(d["independent_log_residual"])
+            results.append(SurrogateGateResult("academic_log_fredholm.independent_log_residual",val<=.05,val,.05,"Unmodified learned values, independently integrated logarithmic kernel with self-cell weighted quadrature.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_log_fredholm",None,detail="Missing hash-verified product-integration matrix and nodal field.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native logarithmic integral evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                limit=1e-8 if cfg.curvature==0 else 1e-3
+                for key,tol in (("linear_system_relative",1e-8),("constant_moment_max",1e-8),("linear_moment_max",1e-8),("independent_source_max",1e-8),("exact_relative_l2",limit),("independent_residual_relative",limit),("condition",1e4)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_log_fredholm."+key,val<=tol,val,tol,"Native exact-cell singular product integration, independent adaptive residual and manufactured analytical field.").to_dict())
         if case_name == "fredholm_separable_exp":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"fredholm_separable_exp")

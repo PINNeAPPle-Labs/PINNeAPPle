@@ -2683,3 +2683,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Civil stationary annular torsion coupon
 
 `civil_static_annular_torsion` supplements unchanged `rotary_coupling_torsion` three-component traction map and free bore with actual mapped 3D annular Q1 finite elements, small static torque/axial tension and fixed base. Consistent face traction normalized by actual faceted section area and polar integral, independent circular Saint-Venant comparison, full Lamé constitutive, force/moment/energy and mesh sensitivity. Pure torsion and nu=0 combined controls separate from clamped nonzero-Poisson axial response. Actual mesh-matched SCAD/OBJ and native fields. Ordinary civil laboratory coupon only, no dynamics, joints/contact, fatigue, failure, machinery rating or propulsion. Use `--case civil_static_annular_torsion`.
+
+### Bounded planar annular mathematical scalar exercise
+
+`--case academic_annular_harmonic` is a separate pure dimensionless 2D Laplace Dirichlet exercise on a bounded annulus with periodic angular identification, Fourier boundary values and log-polar finite volumes. No physical potential, exterior domain, motions, forces, trajectory, or operational validation. In the preset audit the existing `satellite_j2_perturbation` remains out of scope, untouched and NOT validated; this is not an alias or numerical reference for that preset.

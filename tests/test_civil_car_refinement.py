@@ -48,3 +48,58 @@ def test_time_and_contact_law_fixed():
             assert dt(deck) == pytest.approx(dt(baseline) / b, rel=1e-7)
     with pytest.raises(ValueError):
         full_car.impact_deck(G, OPERATING, axial_refinement=0)
+
+
+def test_actual_archived_case_if_available():
+    import os
+    from pathlib import Path
+
+    from examples.industrial_lpm.full_car_refinement import audit_archives
+
+    native, model = os.getenv("PINNEAPPLE_CAR_NATIVE_ZIP"), os.getenv("PINNEAPPLE_CAR_MODEL_ZIP")
+    if not native or not model:
+        pytest.skip("Requires the genuine original civil native/model evidence bundles")
+    result = audit_archives(Path(native), Path(model))
+    assert len(result["cases"]) == 6
+    assert all(v["energy_relative"] < 0.05 for v in result["cases"].values())
+    assert all(v["momentum_history_relative"] < 0.05 for v in result["cases"].values())
+    assert (
+        result["model_sha256"] == "eefdb46d66ffcfdbb93310ab37d52ddfefd295328f01a13251c618232efcf336"
+    )
+
+
+def test_independent_stress_component_schema():
+    from examples.industrial_lpm.full_car_refinement import verify_stress_order
+
+    accepted = {
+        "result_blocks": [
+            {"name": "STRESS", "components": ["SXX", "SYY", "SZZ", "SXY", "SYZ", "SZX"]}
+        ]
+    }
+    verify_stress_order(accepted)
+    accepted["result_blocks"][0]["components"][0] = "SZZ"
+    with pytest.raises(ValueError, match="component order"):
+        verify_stress_order(accepted)
+
+
+def test_actual_three_level_study_if_available():
+    import json
+    import os
+    from pathlib import Path
+
+    from examples.industrial_lpm.full_car_refinement import summarize_study
+
+    root = os.getenv("PINNEAPPLE_CAR_STUDY_ROOT")
+    if not root:
+        pytest.skip("Requires four genuine native sensitivity run folders")
+    p = Path(root)
+    report = summarize_study(
+        json.loads((p / "archive_audit.json").read_text()),
+        {
+            key: [json.loads((p / f"{prefix}{i}" / "study.json").read_text()) for i in (2, 3)]
+            for key, prefix in (("axial", "mesh"), ("time", "time"))
+        },
+    )
+    assert len(report["axial"]["levels"]) == len(report["time"]["levels"]) == 3
+    assert not report["production_approved"]
+    assert report["axial"]["levels"][2]["cells"] == 3240

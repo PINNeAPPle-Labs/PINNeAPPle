@@ -80,6 +80,14 @@ def sha(x):
     return hashlib.sha256(x).hexdigest()
 
 
+def verify_stress_order(manifest):
+    blocks = [b for b in manifest["result_blocks"] if b["name"] == "STRESS"]
+    if not blocks or any(
+        b["components"] != ["SXX", "SYY", "SZZ", "SXY", "SYZ", "SZX"] for b in blocks
+    ):
+        raise ValueError("Unverified native stress component order")
+
+
 def audit_fields(generated, operating, fields, geometry):
     """Recompute independent mass, impulse and final target from stored native frames."""
     p = geometry["vertices_m"]
@@ -205,6 +213,7 @@ def audit_archives(native_zip, model_zip):
             if sha(data) != d["sha256"]:
                 raise ValueError("Archived dataset hash mismatch")
             archived = json.loads(n.read(prefix + "provenance.json"))
+            verify_stress_order(json.loads(n.read(prefix + "ccx/run.json")))
             g, o = d["geometry"], d["operating"]
             if g != archived["geometry_parameters"] or o != archived["operating_parameters"]:
                 raise ValueError("Archived case parameters mismatch")
@@ -250,6 +259,7 @@ def run_native_study_case(g, o, folder, *, axial_refinement=1, time_refinement=1
         timeout=1200.0,
     )
     _admit_native(result, g, o, folder, generated, wall, end, gap, tags)
+    verify_stress_order(result.manifest)
     with (
         np.load(folder / "native_fields.npz", allow_pickle=False) as f,
         np.load(folder / "geometry.npz", allow_pickle=False) as a,
@@ -397,3 +407,44 @@ def repeat_archived_lpm(native_zip, model_zip, out):
         },
     )
     return result
+
+
+def summarize_study(archive_audit, runs):
+    """Report successive fixed-input changes, without asserting convergence."""
+    baseline = archive_audit["cases"]["custom-0000000"]
+    metrics = (
+        "final_kinetic_j",
+        "final_mass_weighted_axial_velocity_m_s",
+        "final_mass_weighted_axial_displacement_m",
+        "final_mean_vm_pa",
+        "energy_relative",
+        "momentum_history_relative",
+    )
+    results = {}
+    for name in ("axial", "time"):
+        levels = [baseline, *runs[name]]
+        if len(levels) != 3:
+            raise ValueError("Three actual levels required for this sensitivity report")
+        for i, level in enumerate(levels):
+            if not np.isclose(level["mass_kg"], baseline["mass_kg"], rtol=1e-12):
+                raise ValueError("Native mass changed across sensitivity levels")
+            if not np.isclose(level["final_time_s"], baseline["final_time_s"], rtol=6e-6):
+                raise ValueError("Native final time changed across levels")
+            if i and (level["axial_refinement"], level["time_refinement"]) != (
+                (i + 1, 1) if name == "axial" else (1, i + 1)
+            ):
+                raise ValueError("Unexpected sensitivity level")
+        results[name] = {
+            "levels": levels,
+            "successive_relative_changes": [
+                {key: abs(a[key] - b[key]) / max(abs(b[key]), 1e-15) for key in metrics}
+                for a, b in zip(levels[:-1], levels[1:], strict=True)
+            ],
+        }
+    results["scope"] = (
+        "Actual one-direction axial-mesh and time-step sensitivity of early-contact "
+        "civil equivalent-body reference, fixed geometry, initial condition and "
+        "contact law; not full 3-D mesh convergence or crashworthiness."
+    )
+    results["production_approved"] = False
+    return results

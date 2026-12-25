@@ -2557,3 +2557,16 @@ Native archive preserves complex pressure, wall/face data and source; the model 
 ### Synthetic academic Heston correlated PDE
 
 `academic_heston_pde` complements the legacy `heston_pde_2d` without changing its API or validating its Smax derivative condition. Normalized log-coordinate European call, Feller-satisfied synthetic parameters, variance zero degenerate drift, vmax reflected ghost and explicitly different truncated asymptotic Dirichlet x sides. CN/Rannacher, centered mixed term with one-sided drift when centered axial rates become negative; no unconditional positivity. Initial pure-central deterministic-limit preflight violated its bound and was retained before any campaign. Independent characteristic inversion at interior points, deterministic integrated-variance/Black–Scholes control, space/time/domain sensitivity. Raw all times and native axes, 41x21 deterministic mid/final snapshots; group identifiers refer to coefficient/truncation domain, not physical CAD. Interior and bounds separately gated; no learned full PDE claim. Synthetic mathematical exercise only — no market data, investing recommendations or transactions. Use group campaign flags with `--case academic_heston_pde`.
+
+
+### Civil electric solid furnace chamber warmup/cooldown
+
+`civil_electric_furnace_shell` is a separate actual 3D active-solid FV reference: enclosed rectangular refractory/insulation/casing, distinct front door liner and insulation, and an idealized suspended metal sample. No gas CFD, combustion, burners, material wear, phase transformation or actual heat-treatment qualification. The illustrative campaign represents modest low-temperature warmup/cooldown, not a qualified thermal-metallurgical process. Legacy steady furnace API untouched; different from gas/load zone and refractory-life cases.
+
+Implicit conduction couples all active solid cells. Prescribed electrical power enters an ideal zero-capacitance diffuse radiant exchange node and conservative nonlinear radiation/half-cell surface resistance distributes it to all cavity-facing surfaces, including the sample. This is not a ray-traced or measured view-factor model. Outer convection/radiation is evaluated using nonlinear surface/half-cell consistency. Surface fluxes are lagged in time; exact source event integral, native local/global energy, radiation-node balance and independent surface laws are checked. Independent insulated homogeneous box cosine decay and insulated input/uniform controls are included. Mesh-sensitive ambient loss and door peak remain failed at the tested resolution.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_electric_furnace_shell --profile smoke --out out/electric_shell --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+Native archive contains actual geometry, material tags/capacities, initial face geometry, all thermal histories, electrical input and inner/outer surface exchange. The model predicts three temperature-rise snapshots only, so learned full transient and surface flux balance is explicitly not run. The actual measured model remains REJECT; independent numerical verification of native labels is not deployment approval.

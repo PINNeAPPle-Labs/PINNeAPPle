@@ -424,11 +424,11 @@
    "group": "porous media",
    "tier": "experimental",
    "dataset": "lpm_reservoir_opm_heldout",
-   "task": "SPE10 Model 1 no OPM Flow: press\u00e3o e satura\u00e7\u00f5es ao longo de cinco anos de inje\u00e7\u00e3o",
+   "task": "SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção",
    "tags": [
     "experimental",
     "LPM",
-    "reservat\u00f3rios"
+    "reservatórios"
    ],
    "guard_metrics": [
     "heldout/relative_l2"
@@ -468,11 +468,11 @@
    "group": "aerodynamics",
    "tier": "experimental",
    "dataset": "lpm_shift_wing_heldout",
-   "task": "CRM da NASA no SHIFT-Wing: Cp de superf\u00edcie em oitenta e dois variantes resolvidos fora daqui",
+   "task": "CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui",
    "tags": [
     "experimental",
     "LPM",
-    "aerodin\u00e2mica externa subs\u00f4nica"
+    "aerodinâmica externa subsônica"
    ],
    "guard_metrics": [
     "heldout/relative_l2"
@@ -640,6 +640,135 @@
    },
    "trust_decision": "REVIEW",
    "tier_reason": "measured against a Zenodo archive that is not bundled: the zoo reports the study's numbers and records that it did not recompute them"
+  },
+  "campaign_fredholm_unit_exp": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "3568c6e2eecef7d0f947055ddcc431470b8790f3",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3898",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_fredholm_unit_exp_data",
+   "task": "Academic constant-kernel Fredholm exponential Nyström integral",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-fredholm-unit-exp",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "8f45bfbb8efe11f1dc85a6e2e4e2d55dc52243772c71abdea8a237afe602328d",
+     "size": 136265,
+     "bundled": "models/campaign_fredholm_unit_exp/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "b8095862abc7208179f04ae1da50e2b7ef6203a6c0541f38af17bb46a1942944",
+     "size": 5855,
+     "bundled": "models/campaign_fredholm_unit_exp/model_card.json"
+    },
+    "config.json": {
+     "sha256": "b879fe2545e7b70f79044f345409f9e6f6c67ad70cbb509061bdc8d84822ff13",
+     "size": 387,
+     "bundled": "models/campaign_fredholm_unit_exp/config.json"
+    }
+   }
+  },
+  "campaign_volterra_unit_exp": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "04d9488a6f50aca9d8ba6f27221f105c20b574b4",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3900",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_volterra_unit_exp_data",
+   "task": "Academic causal Volterra exponential Nyström integral",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-volterra-unit-exp",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "2c022247eeca158e1f4c519c9a4066d7a2c04aa6c0f8b61e4a05579d04a2f38a",
+     "size": 136265,
+     "bundled": "models/campaign_volterra_unit_exp/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "5f66cc23a4eb4facdae17e2cf9c676ea88b4e3a91aba3bc99d7c734a2702ee55",
+     "size": 5844,
+     "bundled": "models/campaign_volterra_unit_exp/model_card.json"
+    },
+    "config.json": {
+     "sha256": "b879fe2545e7b70f79044f345409f9e6f6c67ad70cbb509061bdc8d84822ff13",
+     "size": 387,
+     "bundled": "models/campaign_volterra_unit_exp/config.json"
+    }
+   }
+  },
+  "campaign_academic_lane_emden": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "0947e9e0877be52554440d615952d3c4748ec6cf",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_academic_lane_emden_data",
+   "task": "Academic dimensionless Lane–Emden regular centre",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-lane-emden",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "420065b35a71a7081e2b3a2c1e65d3974da6fa5610341f9364dce9b19eed76cb",
+     "size": 136841,
+     "bundled": "models/campaign_academic_lane_emden/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "7ed18301164b4e8963ac6261d94fc59efaf058df68598ab70385bb4971079a22",
+     "size": 5808,
+     "bundled": "models/campaign_academic_lane_emden/model_card.json"
+    },
+    "config.json": {
+     "sha256": "48970a47c10c3b97aabf46c4fe3de7f375f36797b0721dbeee72557b4bd10690",
+     "size": 405,
+     "bundled": "models/campaign_academic_lane_emden/config.json"
+    }
+   }
   }
  },
  "datasets": {
@@ -2219,7 +2348,7 @@
     "held-out"
    ],
    "verification": "generated by the family's own reference: steady 2-D incompressible Navier-Stokes, OpenFOAM simpleFoam, verified against Ghia et al. (1982)",
-   "citation": "Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 c\u00e9lulas por altura, res\u00edduo 1e-6",
+   "citation": "Ghia, Ghia & Shin (1982), J. Comput. Phys. 48(3) 387-411, tabelas I e II (perfis u e v nas linhas centrais, Re 100 a 10000); OpenFOAM v2606, simpleFoam laminar, malha uniforme de 64 células por altura, resíduo 1e-6",
    "tabular": false,
    "splits": {
     "heldout": {
@@ -2344,7 +2473,7 @@
    "revision": "v1.0.0",
    "hf_repo": "PINNeAPPle-Labs/lpm-reservoir-opm-heldout",
    "repo_type": "dataset",
-   "title": "Held-out sample of SPE10 Model 1 no OPM Flow: press\u00e3o e satura\u00e7\u00f5es ao longo de cinco anos de inje\u00e7\u00e3o",
+   "title": "Held-out sample of SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção",
    "description": "98 held-out designs of the pp_reservoir_opm design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
    "license": "apache-2.0",
    "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
@@ -2353,7 +2482,7 @@
     "held-out"
    ],
    "verification": "generated by the family's own reference: SPE10 Model 1 black-oil, OPM Flow, eleven injection scenarios",
-   "citation": "OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830\u2026), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json",
+   "citation": "OPM Flow (flow 2026.04), Open Porous Media initiative; deck opm-data/spe10model1/SPE10_MODEL1_CP.DATA (sha-256 a321465eeab18830…), Christie & Blunt, SPE 10th Comparative Solution Project (2001); campanha PINNeAPPle-SimR, manifesto em outputs/campaign/campaign_manifest.json",
    "tabular": false,
    "splits": {
     "heldout": {
@@ -2411,7 +2540,7 @@
    "revision": "v1.0.0",
    "hf_repo": "PINNeAPPle-Labs/lpm-shift-wing-heldout",
    "repo_type": "dataset",
-   "title": "Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superf\u00edcie em oitenta e dois variantes resolvidos fora daqui",
+   "title": "Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui",
    "description": "14 held-out designs of the pp_shift_wing design space, as the campaign wrote them: the parameters, the surface points and the family's reference field.",
    "license": "apache-2.0",
    "source": "LPM campaign (/Users/yanbarros/lpm-campaign)",
@@ -2420,7 +2549,7 @@
     "held-out"
    ],
    "verification": "generated by the family's own reference: SHIFT-Wing (a commercial physics-AI platform): CRM da NASA, RANS, M = 0,5",
-   "citation": "a commercial physics-AI platform, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 \u2014 https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/",
+   "citation": "a commercial physics-AI platform, SHIFT-Wing: High-Fidelity Computational Fluid Dynamics Dataset for Transonic Wing External Aerodynamics, 2025 — https://huggingface.co/datasets/luminary-shift/Wing (amostra: 82 casos); geometria de base: NASA Common Research Model (CRM), high-speed CRM, https://commonresearchmodel.larc.nasa.gov/",
    "tabular": false,
    "splits": {
     "heldout": {
@@ -2483,7 +2612,7 @@
    "license": "apache-2.0",
    "source": "benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py::reference",
    "verification": "root finding converged to a flux residual of -4.97e-14; the front coefficient 0.007095290 m/sqrt(s) matches the paper's 0.007095 to 5e-6 relative",
-   "citation": "Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, \u00a74.1",
+   "citation": "Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, §4.1",
    "tabular": false,
    "splits": {
     "heldout": {
@@ -3254,6 +3383,360 @@
       46853
      ],
      "total_cells": 182483
+    }
+   }
+  },
+  "campaign_fredholm_unit_exp_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "3568c6e2eecef7d0f947055ddcc431470b8790f3",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3898",
+   "title": "Academic constant-kernel Fredholm exponential Nyström integral original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3898",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3898",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-fredholm-unit-exp-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "963dd21e20d4aaedb64379fbc1a5ed6867b0673764fb2d449afb4a0cde3c554c",
+     "size": 22723,
+     "bundled": "datasets/campaign_fredholm_unit_exp_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "801362a7860376fbab62a9607b89fee40c1650fa3f50054b65484b483ddd6c84",
+     "size": 12602,
+     "bundled": "datasets/campaign_fredholm_unit_exp_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "09b2a8eecc5b56553b0aedf9ed322c3c112ab737222951d38100630a3b075959",
+     "size": 12761,
+     "bundled": "datasets/campaign_fredholm_unit_exp_data/locked.npz"
+    },
+    "evidence.zip": {
+     "sha256": "5570e1f826543cb948064996504a8560b7d6636ffbbf8cfe069bf7d22c76b82c",
+     "size": 219018,
+     "bundled": "datasets/campaign_fredholm_unit_exp_data/evidence.zip"
+    },
+    "evidence.json": {
+     "sha256": "46c745a90aaaa8b9cbc4a33dbe3a91d3e6f2090bb1e632a194d05762547162c1",
+     "size": 13896,
+     "bundled": "datasets/campaign_fredholm_unit_exp_data/evidence.json"
+    }
+   }
+  },
+  "campaign_volterra_unit_exp_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "04d9488a6f50aca9d8ba6f27221f105c20b574b4",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3900",
+   "title": "Academic causal Volterra exponential Nyström integral original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3900",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3900",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-volterra-unit-exp-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "c06f2c3e2d318325332d680f845e709ce709173f60ff63774957075357ad2462",
+     "size": 22729,
+     "bundled": "datasets/campaign_volterra_unit_exp_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "c95de888a378c7a8981d1f8da134f91857c3b7c0ede3f40b8c05a2e6b56e799c",
+     "size": 12602,
+     "bundled": "datasets/campaign_volterra_unit_exp_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "14f53830832c98e72684749182163910518b33d2edbee6fdd25346bbe089b805",
+     "size": 12754,
+     "bundled": "datasets/campaign_volterra_unit_exp_data/locked.npz"
+    },
+    "evidence.zip": {
+     "sha256": "a03b38099e818acc27305de7522648cc3390aebf04e8a930e06e5d409e013b01",
+     "size": 243584,
+     "bundled": "datasets/campaign_volterra_unit_exp_data/evidence.zip"
+    },
+    "evidence.json": {
+     "sha256": "7cdb63e9f689333e7f83113cf0c8f62d3a4c619e991c3dbe41747c2249ed470a",
+     "size": 13896,
+     "bundled": "datasets/campaign_volterra_unit_exp_data/evidence.json"
+    }
+   }
+  },
+  "campaign_academic_lane_emden_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "0947e9e0877be52554440d615952d3c4748ec6cf",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902",
+   "title": "Academic dimensionless Lane–Emden regular centre original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-academic-lane-emden-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "fd022a783c39456b9f44b894a5540e36a16a4c7785dc5fe8179585d9e809c8a7",
+     "size": 29198,
+     "bundled": "datasets/campaign_academic_lane_emden_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "d5adbaa78815e8539bae05f7b18b5c9bfabb6715c4223b25265098eea6ea0bbb",
+     "size": 15968,
+     "bundled": "datasets/campaign_academic_lane_emden_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "2d799d1060fd40b490b908d506f85cea482caac7b256ab7782ba5c37439f2f63",
+     "size": 15929,
+     "bundled": "datasets/campaign_academic_lane_emden_data/locked.npz"
+    },
+    "evidence.zip": {
+     "sha256": "dbed8402eac6939be0cef31a5e8d3aa758436a203b6b232961e7d5eecf074f33",
+     "size": 406922,
+     "bundled": "datasets/campaign_academic_lane_emden_data/evidence.zip"
+    },
+    "evidence.json": {
+     "sha256": "3f31978628596876f8892adad4ad8e47d5b8871c67a1d18ab76e5baaedee4434",
+     "size": 13896,
+     "bundled": "datasets/campaign_academic_lane_emden_data/evidence.json"
     }
    }
   }

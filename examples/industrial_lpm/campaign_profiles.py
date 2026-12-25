@@ -15,6 +15,7 @@ CASE_BUDGETS = {
     "abstract_bounded_weak_parameter_integral": (192, 6, "Native bounded mathematical Simpson quadrature", "Independent asinh, Taylor remainder bound and recurrence; strictly abstract mathematical interval"),
     "civil_static_annular_torsion": (192, 6, "Native mapped 3D Q1 annular static elasticity", "Independent circle Saint-Venant limit, Lamé, forces/moments/work and mesh sensitivity; civil material test"),
     "abstract_linear_reaction_diffusion": (192, 6, "Native mathematical linear diffusion-decay CN", "Independent continuum and semidiscrete modes, mass/outflow/sink balance, positivity and mesh/time; mathematical"),
+    "civil_grooved_annular_coupon": (192, 6, "Native sparse r-weighted Q4", "Smooth annular tension exact limit, independent 3D constitutive, axial force/volume/work"),
     "civil_thermoelastic_coupon": (192, 6, "Native coupled Q4 steady conduction to thermal eigenstrain", "Free/fixed uniform expansion and linear conduction limits, heat/force/energy balances"),
     "civil_plane_stress_tapered_coupon": (192, 6, "Native shared mapped Q4 plane stress", "Independent 3D constitutive reconstruction, affine patch, rectangular control, force energy and mesh sensitivity; civil thin coupon"),
     "civil_plane_strain_hole": (192, 6, "Native mapped Q4 civil plane strain", "Actual force/moment/energy, independent sigma_zz and affine patch, plane strain not plane stress"),

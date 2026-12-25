@@ -2717,3 +2717,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Civil low-service water plumbing elastic ring
 
 `--case civil_water_pipe_elastic_ring` is a separate bounded low-service civilian water plumbing static plane-strain elastic section using native Q4 finite elements and actual circular CAD context. Illustrative material, independent analytic displacement/stress, weak force, reaction, energy and mesh checks. No rating, failure, high-pressure equipment or optimization. Existing `thick_walled_cylinder_lame` and `cilindro_lame` contain broader high-pressure scope and are excluded, untouched and NOT validated; no alias or operational mapping.
+
+### Civil grooved annular coupon (preset #84 complement)
+
+`civil_grooved_annular_coupon` is a separate generic unpressurized civil material laboratory geometry: three broad rounded circumferential bore reliefs, low static axial tensile traction, smooth annulus independent analytic control, actual native axisymmetric Q4 meridian and revolved CAD. It does not model helical threads, mating contact, proprietary TC50 profile, make-up or operating performance, and leaves `threaded_coupling_tc50_box` and its external mesh/traction interface unchanged and unvalidated. Distinct from unthreaded drill tool-joint and ring pressure/torsion studies. Use `--case civil_grooved_annular_coupon`.

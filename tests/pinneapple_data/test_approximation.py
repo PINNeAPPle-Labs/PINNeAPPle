@@ -25,7 +25,7 @@ def test_kriging_loo_matches_refits():
     gp, z = model.gp, model.x
     nugget = gp.noise**2 + 1e-10 * gp.signal**2
 
-    expected = []
+    expected, expected_std = [], []
     for i in range(len(y)):
         m = np.arange(len(y)) != i
         n = m.sum()
@@ -35,8 +35,12 @@ def test_kriging_loo_matches_refits():
         coef = np.linalg.solve(A, np.append(y[m], 0.0))
         k = gp._kernel(z[i:i + 1], z[m])
         expected.append(y[i] - (k @ coef[:-1] + coef[-1])[0])
+        rhs = np.append(k[0], 1.0)
+        var = gp.signal**2 + nugget - rhs @ np.linalg.solve(A, rhs)
+        expected_std.append(np.sqrt(var))
 
     np.testing.assert_allclose(model.loo_errors()[0], expected, rtol=1e-3, atol=1e-4)
+    np.testing.assert_allclose(model.loo_errors()[1], expected_std, rtol=1e-3, atol=1e-4)
 
 
 @pytest.mark.parametrize("cls", [RBFSurrogate, OrdinaryKriging])

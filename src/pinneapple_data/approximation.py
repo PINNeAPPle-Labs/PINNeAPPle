@@ -84,7 +84,11 @@ class OrdinaryKriging:
         return k @ self.coef[:-1] + self.coef[-1]
 
     def loo_errors(self):
-        """Errors and standard deviations, hyperparameters held fixed."""
+        """LOO errors and predictive standard deviations (including the nugget).
+
+        Hyperparameters are those fitted on the full data and are not refitted per fold,
+        so this is a diagnostic, not fully refitted cross-validation.
+        """
         d = np.diag(self.B)[:-1]
         return self.coef[:-1] / d, np.sqrt(1.0 / d)
 

@@ -2,8 +2,7 @@
 
 # Models and datasets
 
-Every pre-trained model and every dataset the PINNeAPPle library ships, with what each one does, the numbers it
-was measured at, how it was generated or trained, and the command that calls it. This page is generated from
+Catalogue snapshot: 190 pre-trained entries and 233 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
 the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
 drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
@@ -55,15 +54,191 @@ test = pp.datasets.load("airfoil_rans_cst_re4e6", split="test")
 X, Y = test.xy(["T0", "T1", "T2", "M0", "M1", "M2", "alpha_deg"], ["Cl", "Cd", "Cm"])
 ```
 
-Every command below is generated from the item it belongs to, and each model's call was executed while this
-page was built.
+Examples below are recorded from the item-specific catalogue verification. Archived research weights and dataset
+access preserve original evidence and verdicts; some archived models are inference-only.
 
 ## Models at a glance
 
 | Model | Tier | Group | What it does | Headline metric | Verdict |
 |---|---|---|---|---|---|
-| [`airfoil_cst_rans_mlp`](#airfoil-cst-rans-mlp) | verified | aerodynamics | Airfoil aerodynamic coefficients (Cl, Cd, Cm) from shape and angle of attack, 2-D steady RANS | test/Cl_mae = 0.002848; test/Cd_mape_pct = 0.5447; test/Cm_mae = 0.0004539 | APPROVED |
+| [`airfoil_cst_rans_mlp`](#airfoil-cst-rans-mlp) | verified | aerodynamics | Airfoil aerodynamic coefficients (Cl, Cd, Cm) from shape and angle of attack, 2-D steady RANS | test/Cl_mae = 0.002848; test/Cd_mape_pct = 0.5447 | APPROVED |
+| [`cad_channel_archived_operator`](#cad-channel-archived-operator) | experimental | native research campaigns | Archived CAD channel random-feature physics-informed operator | locked/relative_l2 = 7.103e-09 | REVIEW |
+| [`cad_channel_archived_pinn`](#cad-channel-archived-pinn) | experimental | native research campaigns | Archived CAD channel dimensionless tanh PINN | locked/relative_l2 = 7.008e-08 | REVIEW |
+| [`campaign_abstract_bistable_diffusion`](#campaign-abstract-bistable-diffusion) | experimental | native research campaigns | Abstract bistable scalar reaction diffusion | locked/relative_l2 = 0.5197 | REJECT |
+| [`campaign_abstract_bounded_weak_parameter_integral`](#campaign-abstract-bounded-weak-parameter-integral) | experimental | native research campaigns | Abstract bounded weak-parameter scalar integral | locked/relative_l2 = 0.1204 | REJECT |
+| [`campaign_abstract_linear_reaction_diffusion`](#campaign-abstract-linear-reaction-diffusion) | experimental | native research campaigns | Abstract linear diffusion and decay rectangle | locked/relative_l2 = 0.2198 | REJECT |
+| [`campaign_abstract_rectangular_eigenvalues`](#campaign-abstract-rectangular-eigenvalues) | experimental | native research campaigns | Pure dimensionless rectangular Dirichlet Laplacian eigenproblem | locked/relative_l2 = 0.09124 | REJECT |
+| [`campaign_abstract_three_body_equilibrium`](#campaign-abstract-three-body-equilibrium) | experimental | native research campaigns | Abstract dimensionless three-body equilibrium perturbation exercise | locked/relative_l2 = 0.5734 | REJECT |
+| [`campaign_abstract_three_state_bilinear_exchange`](#campaign-abstract-three-state-bilinear-exchange) | experimental | native research campaigns | Abstract dimensionless three-state mathematical exchange | locked/relative_l2 = 0.1826 | REJECT |
+| [`campaign_abstract_two_body_hamiltonian`](#campaign-abstract-two-body-hamiltonian) | experimental | native research campaigns | Abstract isolated dimensionless two-mass Hamiltonian | locked/relative_l2 = 0.2478 | REJECT |
+| [`campaign_abstract_two_compartment_transfer`](#campaign-abstract-two-compartment-transfer) | experimental | native research campaigns | Abstract dimensionless two-state exchange and sink | locked/relative_l2 = 0.1748 | REJECT |
+| [`campaign_abstract_unilateral_variation`](#campaign-abstract-unilateral-variation) | experimental | native research campaigns | Original abstract unilateral quadratic variational inequality model | locked/model_rmse = 0.01107; locked/ridge_rmse = 0.02746 | REJECT |
+| [`campaign_abstract_weak_integral_elliptic`](#campaign-abstract-weak-integral-elliptic) | experimental | native research campaigns | Dimensionless academic scalar weak-integral elliptic exercise | locked/relative_l2 = 0.1564 | REJECT |
+| [`campaign_academic_annular_harmonic`](#campaign-academic-annular-harmonic) | experimental | native research campaigns | Abstract bounded planar annular scalar harmonic exercise | locked/relative_l2 = 0.4873 | REJECT |
+| [`campaign_academic_disk_radial`](#campaign-academic-disk-radial) | experimental | native research campaigns | Academic normalized radial thin-disc profile | locked/relative_l2 = 0.1086 | REJECT |
+| [`campaign_academic_harmonic_rectangle`](#campaign-academic-harmonic-rectangle) | experimental | native research campaigns | Academic dimensionless harmonic Dirichlet rectangle | locked/relative_l2 = 0.6131 | REJECT |
+| [`campaign_academic_heston_pde`](#campaign-academic-heston-pde) | experimental | native research campaigns | Academic normalized synthetic correlated Heston PDE | locked/relative_l2 = 0.1226 | REJECT |
+| [`campaign_academic_lane_emden`](#campaign-academic-lane-emden) | experimental | native research campaigns | Academic dimensionless Lane–Emden regular centre | locked/relative_l2 = 0.3622 | REJECT |
+| [`campaign_academic_nfw_radial`](#campaign-academic-nfw-radial) | experimental | native research campaigns | Academic normalized spherical NFW radial Poisson | locked/relative_l2 = 0.5786 | REJECT |
+| [`campaign_academic_periodic_taylor_green`](#campaign-academic-periodic-taylor-green) | experimental | native research campaigns | Academic periodic Taylor–Green vortex | locked/relative_l2 = 0.3694 | REJECT |
+| [`campaign_academic_poisson_mixed`](#campaign-academic-poisson-mixed) | experimental | native research campaigns | Academic mixed-boundary manufactured Poisson rectangle | locked/relative_l2 = 0.4659 | REJECT |
+| [`campaign_academic_riemann_conservation`](#campaign-academic-riemann-conservation) | experimental | native research campaigns | Bounded mathematical conservation-law Riemann profile | locked/relative_l2 = 0.2271 | REJECT |
+| [`campaign_academic_wave_calibration_box`](#campaign-academic-wave-calibration-box) | experimental | native research campaigns | Abstract 3D bounded scalar wave mathematical calibration box | locked/relative_l2 = 0.3927 | REJECT |
+| [`campaign_aggregate_count_historical_forecast`](#campaign-aggregate-count-historical-forecast) | experimental | native research campaigns | Historical nonidentifying daily aggregate count audit | locked/rmse_h1 = 47.64; locked/coverage_h1 = 0.9 | REJECT |
+| [`campaign_automotive_full_car_impact`](#campaign-automotive-full-car-impact) | experimental | native research campaigns | Civil full-length passenger-car equivalent body early-contact low-speed impact | locked/relative_l2 = 0.9494 | REJECT |
+| [`campaign_automotive_full_car_impact_repeat80`](#campaign-automotive-full-car-impact-repeat80) | experimental | native research campaigns | Civil full-length passenger-car equivalent body early-contact low-speed impact — 80-epoch repeat on previously exposed split | locked/relative_l2 = 0.669 | REJECT |
+| [`campaign_automotive_impact_expanded`](#campaign-automotive-impact-expanded) | experimental | native research campaigns | Guided elastic automotive coupon impact, fixed normalized snapshot | locked/relative_l2 = 0.162 | REJECT |
+| [`campaign_automotive_impact_smoke`](#campaign-automotive-impact-smoke) | experimental | native research campaigns | Guided elastic automotive coupon impact, fixed normalized snapshot | locked/relative_l2 = 0.5695 | REJECT |
+| [`campaign_axisymmetric_pipe_integrity`](#campaign-axisymmetric-pipe-integrity) | experimental | native research campaigns | Axisymmetric moving-wall thermoelastic spool | locked/relative_l2 = 0.1672 | REJECT |
+| [`campaign_binary_compositional_displacement`](#campaign-binary-compositional-displacement) | experimental | native research campaigns | Binary compositional displacement and sensible thermal transport | locked/relative_l2 = 0.01936 | REJECT |
+| [`campaign_binary_phase_heat_treatment`](#campaign-binary-phase-heat-treatment) | experimental | native research campaigns | Binary solid-state equilibrium and heat treatment | locked/relative_l2 = 0.2764 | REJECT |
+| [`campaign_binary_phase_heat_treatment_refined`](#campaign-binary-phase-heat-treatment-refined) | experimental | native research campaigns | Refined 2D latent-coupled binary heat treatment | locked/relative_l2 = 0.4425 | REJECT |
+| [`campaign_burgers_fixed_wall_conservative`](#campaign-burgers-fixed-wall-conservative) | experimental | native research campaigns | Conservative fixed-wall viscous Burgers mathematical benchmark | locked/relative_l2 = 0.1771 | REJECT |
+| [`campaign_civil_3d_elastic_plate_coupon`](#campaign-civil-3d-elastic-plate-coupon) | experimental | native research campaigns | Original low-load civil 3D elastic perforated plate pointwise axial model | train/axial_stress_over_traction_model = 0.4806; train/axial_stress_over_traction_baseline = 0.4811 | REJECT |
+| [`campaign_civil_aerospace_ground_storage_80epochs`](#campaign-civil-aerospace-ground-storage-80epochs) | experimental | native research campaigns | Stationary civilian aerospace ground cargo thermal storage | locked/relative_l2 = 0.03223 | REJECT |
+| [`campaign_civil_aerospace_ground_storage_smoke`](#campaign-civil-aerospace-ground-storage-smoke) | experimental | native research campaigns | Stationary civilian aerospace ground cargo thermal storage | locked/relative_l2 = 0.9398 | REJECT |
+| [`campaign_civil_agricultural_soil_bin`](#campaign-civil-agricultural-soil-bin) | experimental | native research campaigns | Civil agricultural smooth-wheel soil-bin contact | locked/relative_l2 = 0.3904 | REJECT |
+| [`campaign_civil_axisymmetric_compression_coupon`](#campaign-civil-axisymmetric-compression-coupon) | experimental | native research campaigns | Civil solid compression coupon: axisymmetric meridian and hoop strain | locked/relative_l2 = 0.1329 | REJECT |
+| [`campaign_civil_biaxial_stress_invariant`](#campaign-civil-biaxial-stress-invariant) | experimental | native research campaigns | Civil biaxial static plane-stress coupon and invariant | locked/relative_l2 = 0.3861 | REJECT |
+| [`campaign_civil_bonded_thermal_coupon`](#campaign-civil-bonded-thermal-coupon) | experimental | native research campaigns | Original low-temperature civil bonded-layer heat and elastic pointwise surrogate | train/temperature_rise_over_20K_model = 0.04241; train/temperature_rise_over_20K_baseline = 0.1339 | REJECT |
+| [`campaign_civil_car_scale_tunnel`](#campaign-civil-car-scale-tunnel) | experimental | native research campaigns | Civil passenger-car stationary scale model viscous tunnel | locked/relative_l2 = 0.1694 | REJECT |
+| [`campaign_civil_cavity_openfoam`](#campaign-civil-cavity-openfoam) | experimental | native research campaigns | Civil 3D lid-driven cavity transient OpenFOAM | locked/relative_l2 = 0.5587 | REJECT |
+| [`campaign_civil_circular_pipe_openfoam`](#campaign-civil-circular-pipe-openfoam) | experimental | native research campaigns | Civil circular straight water-pipe OpenFOAM laminar | locked/relative_l2 = 0.3609 | REJECT |
+| [`campaign_civil_conjugate_channel_reference`](#campaign-civil-conjugate-channel-reference) | experimental | native research campaigns | Original reduced civil staggered axial conjugate heat reference | locked/model_wall = 2.076; locked/model_fluid = 0.6223 | REJECT |
+| [`campaign_civil_control_arm_cyclic_lab`](#campaign-civil-control-arm-cyclic-lab) | experimental | native research campaigns | Civil A-arm cyclic elastic material laboratory coupon | locked/relative_l2 = 0.3575 | REJECT |
+| [`campaign_civil_converter_lining_pointwise`](#campaign-civil-converter-lining-pointwise) | experimental | native research campaigns | Indicative civil converter lining local thermal-column pointwise surrogate | train/model_scaled_rmse_wear_m = 0.08504; train/model_scaled_rmse_outer_rise_K = 0.03495 | REJECT |
+| [`campaign_civil_curved_particle_bend`](#campaign-civil-curved-particle-bend) | experimental | native research campaigns | Civil curved viscous process pipe particle impact | locked/relative_l2 = 0.1646 | REJECT |
+| [`campaign_civil_double_interface_contact`](#campaign-civil-double-interface-contact) | experimental | native research campaigns | Original low-load civil double-interface coupon contact surface surrogate | train/pressure_over_nominal_model = 0.08669; train/pressure_over_nominal_baseline = 0.1313 | REJECT |
+| [`campaign_civil_drill_joint_static`](#campaign-civil-drill-joint-static) | experimental | native research campaigns | Independent ordinary civilian drilling component static axial elastic reference | locked/relative_l2 = 0.3176 | REJECT |
+| [`campaign_civil_electric_furnace_shell`](#campaign-civil-electric-furnace-shell) | experimental | native research campaigns | Civil electric solid chamber shell, door and sample warmup/cooldown | locked/relative_l2 = 0.5049 | REJECT |
+| [`campaign_civil_enclosure_exchange`](#campaign-civil-enclosure-exchange) | experimental | native research campaigns | Civil stationary slot-ventilated fixed-heat-flux enclosure (native OpenFOAM) | locked/relative_l2 = 0.3492 | REJECT |
+| [`campaign_civil_finite_eddy_coupon`](#campaign-civil-finite-eddy-coupon) | experimental | native research campaigns | Civil finite circular metal coupon eddy-current inspection | locked/relative_l2 = 0.2987 | REJECT |
+| [`campaign_civil_formed_head_vessel`](#campaign-civil-formed-head-vessel) | experimental | native research campaigns | Stationary civil formed-head vessel | locked/relative_l2 = 0.4294 | REJECT |
+| [`campaign_civil_full_ship_80epochs`](#campaign-civil-full-ship-80epochs) | experimental | native research campaigns | Civil full cargo ship supported hull | locked/relative_l2 = 0.6932 | REJECT |
+| [`campaign_civil_full_ship_axial_refined`](#campaign-civil-full-ship-axial-refined) | experimental | native research campaigns | Civil whole cargo hull axial-refined static reference | locked/relative_l2 = 0.6811 | REJECT |
+| [`campaign_civil_full_ship_smoke`](#campaign-civil-full-ship-smoke) | experimental | native research campaigns | Civil full cargo ship supported hull | locked/relative_l2 = 1.217 | REJECT |
+| [`campaign_civil_furnace_thermal_load`](#campaign-civil-furnace-thermal-load) | experimental | native research campaigns | Stationary civil industrial prescribed furnace heat and metal load | locked/relative_l2 = 0.3246 | REJECT |
+| [`campaign_civil_grooved_annular_coupon`](#campaign-civil-grooved-annular-coupon) | experimental | native research campaigns | Civil unpressurized rounded annular relief coupon | locked/relative_l2 = 0.3152 | REJECT |
+| [`campaign_civil_hull_panel_expanded`](#campaign-civil-hull-panel-expanded) | experimental | native research campaigns | Civil ship hydrostatic plating panel | locked/relative_l2 = 0.2072 | REJECT |
+| [`campaign_civil_hull_panel_smoke`](#campaign-civil-hull-panel-smoke) | experimental | native research campaigns | Civil ship hydrostatic plating panel | locked/relative_l2 = 0.93 | REJECT |
+| [`campaign_civil_ipm_period_loss`](#campaign-civil-ipm-period-loss) | experimental | native research campaigns | Civil road EV nonlinear V-magnet IPM full-period reference | locked/relative_l2 = 0.2574 | REJECT |
+| [`campaign_civil_ladle_lining_coupled`](#campaign-civil-ladle-lining-coupled) | experimental | native research campaigns | Civil ladle laterally coupled local lining-column pointwise surrogate | locked/scaled_rmse_inner_K = 0.07976; locked/scaled_rmse_outer_K = 0.08043 | REJECT |
+| [`campaign_civil_laminar_elbow`](#campaign-civil-laminar-elbow) | experimental | native research campaigns | Original civil laminar-water elbow numerical section-average surrogate | train/kinematic_pressure_over_straight_drop_model = 0.02926; train/kinematic_pressure_over_straight_drop_baseline = 0.03453 | REJECT |
+| [`campaign_civil_lining_thermal_bridges`](#campaign-civil-lining-thermal-bridges) | experimental | native research campaigns | Civil multilayer refractory lining with staggered thermal bridges | locked/relative_l2 = 0.1294 | REJECT |
+| [`campaign_civil_passive_dye_reference`](#campaign-civil-passive-dye-reference) | experimental | native research campaigns | Original reduced passive-dye mathematical square-cell recirculation reference | locked/model_rmse = 0.03256; locked/ridge_rmse = 0.1261 | REJECT |
+| [`campaign_civil_pcb_transient_sheet`](#campaign-civil-pcb-transient-sheet) | experimental | native research campaigns | Civil anisotropic electronic board workload switching | locked/relative_l2 = 0.4654 | REJECT |
+| [`campaign_civil_phasefield_tensile_coupon`](#campaign-civil-phasefield-tensile-coupon) | experimental | native research campaigns | Civil laboratory diffuse material coupon | locked/relative_l2 = 0.174 | REJECT |
+| [`campaign_civil_planar_coupon_contact`](#campaign-civil-planar-coupon-contact) | experimental | native research campaigns | Original low-load civil planar coupon contact surface surrogate | train/pressure_over_nominal_model = 0.07077; train/pressure_over_nominal_baseline = 0.1638 | REJECT |
+| [`campaign_civil_plane_strain_hole`](#campaign-civil-plane-strain-hole) | experimental | native research campaigns | Civil plane-strain elastic section with circular opening | locked/relative_l2 = 0.3146 | REJECT |
+| [`campaign_civil_plane_stress_tapered_coupon`](#campaign-civil-plane-stress-tapered-coupon) | experimental | native research campaigns | Civil thin tapered laboratory tensile coupon | locked/relative_l2 = 0.2172 | REJECT |
+| [`campaign_civil_porous_screen_bank`](#campaign-civil-porous-screen-bank) | experimental | native research campaigns | Stationary civil porous ventilation screen specimen | locked/relative_l2 = 0.2187 | REJECT |
+| [`campaign_civil_profiled_lining_thermal`](#campaign-civil-profiled-lining-thermal) | experimental | native research campaigns | civil profiled lining thermal | locked/relative_l2 = 0.7987 | REJECT |
+| [`campaign_civil_profiled_plasticity`](#campaign-civil-profiled-plasticity) | experimental | native research campaigns | Civil profiled elastoplastic material specimen | locked/relative_l2 = 0.1956 | REJECT |
+| [`campaign_civil_pump_meridional_npsh`](#campaign-civil-pump-meridional-npsh) | experimental | native research campaigns | Civil centrifugal pump meridional eye and radial passage | locked/relative_l2 = 0.1517 | REJECT |
+| [`campaign_civil_rack_room_openfoam`](#campaign-civil-rack-room-openfoam) | experimental | native research campaigns | Civil 3D solid-rack laminar thermal analogue (native OpenFOAM) | locked/relative_l2 = 0.148 | REJECT |
+| [`campaign_civil_rack_ventilation`](#campaign-civil-rack-ventilation) | experimental | native research campaigns | Civil contained rack row reduced ventilation | locked/relative_l2 = 0.184 | REJECT |
+| [`campaign_civil_resolved_pcb_junction`](#campaign-civil-resolved-pcb-junction) | experimental | native research campaigns | Civil resolved power PCB and dual package junctions | locked/relative_l2 = 0.9098 | REJECT |
+| [`campaign_civil_rh_lining_pointwise`](#campaign-civil-rh-lining-pointwise) | experimental | native research campaigns | Indicative civil RH lining local thermal-column pointwise surrogate | train/model_scaled_rmse_wear_m = 0.02641; train/model_scaled_rmse_outer_rise_K = 0.02338 | REJECT |
+| [`campaign_civil_room_acoustic_pressure`](#campaign-civil-room-acoustic-pressure) | experimental | native research campaigns | Civil low-amplitude audible rectangular room scalar pressure | locked/relative_l2 = 0.5045 | REJECT |
+| [`campaign_civil_round_ac_conductor`](#campaign-civil-round-ac-conductor) | experimental | native research campaigns | Civil low-frequency AC round conductor internal RMS losses | locked/relative_l2 = 0.6737 | REJECT |
+| [`campaign_civil_shelf_bracket`](#campaign-civil-shelf-bracket) | experimental | native research campaigns | Civil static L-shaped shelf support elasticity | locked/relative_l2 = 0.3106 | REJECT |
+| [`campaign_civil_solid_bolted_joint`](#campaign-civil-solid-bolted-joint) | experimental | native research campaigns | Civil solid-bolt annular plate contact | locked/relative_l2 = 0.3996 | REJECT |
+| [`campaign_civil_solid_heat_opening`](#campaign-civil-solid-heat-opening) | experimental | native research campaigns | Civil steady 3D volumetrically heated solid with service opening | locked/relative_l2 = 0.4262 | REJECT |
+| [`campaign_civil_solid_necked_coupon`](#campaign-civil-solid-necked-coupon) | experimental | native research campaigns | Civil unpressurized solid necked material tensile coupon | locked/relative_l2 = 0.3707 | REJECT |
+| [`campaign_civil_solid_rotor_pad_thermal`](#campaign-civil-solid-rotor-pad-thermal) | experimental | native research campaigns | Civil slow laboratory solid rotor and finite opposed pads | locked/relative_l2 = 0.2857 | REJECT |
+| [`campaign_civil_spm_servo_magnetic`](#campaign-civil-spm-servo-magnetic) | experimental | native research campaigns | Civil industrial surface-PM servo nonlinear magnetic cross-section | locked/relative_l2 = 0.3082 | REJECT |
+| [`campaign_civil_static_annular_torsion`](#campaign-civil-static-annular-torsion) | experimental | native research campaigns | Civil stationary annular torsion material coupon | locked/relative_l2 = 0.6028 | REJECT |
+| [`campaign_civil_static_elasticity_coupon`](#campaign-civil-static-elasticity-coupon) | experimental | native research campaigns | Civil static 3D material coupon elasticity | locked/relative_l2 = 0.3462 | REJECT |
+| [`campaign_civil_static_inclined_coupon_contact`](#campaign-civil-static-inclined-coupon-contact) | experimental | native research campaigns | Original low-load civil stationary inclined coupon contact surface surrogate | train/pressure_over_nominal_model = 0.05881; train/pressure_over_nominal_baseline = 0.05295 | REJECT |
+| [`campaign_civil_stationary_air_utility`](#campaign-civil-stationary-air-utility) | experimental | native research campaigns | Stationary civil compressed-air utility (time-encoded query) | locked/relative_l2 = 0.04987 | REJECT |
+| [`campaign_civil_stationary_building_box`](#campaign-civil-stationary-building-box) | experimental | native research campaigns | Civil stationary hollow building structural coupon | locked/relative_l2 = 0.5881 | REJECT |
+| [`campaign_civil_stationary_duct_coupon`](#campaign-civil-stationary-duct-coupon) | experimental | native research campaigns | Civil stationary laboratory finite-span rectangular coupon | locked/relative_l2 = 0.1843 | REJECT |
+| [`campaign_civil_stationary_flow_distributor`](#campaign-civil-stationary-flow-distributor) | experimental | native research campaigns | Stationary civil viscous laboratory flow distributor | locked/relative_l2 = 0.2029 | REJECT |
+| [`campaign_civil_stationary_s809_low_re`](#campaign-civil-stationary-s809-low-re) | experimental | native research campaigns | Civil stationary NREL S809 numerical viscous laboratory | locked/relative_l2 = 0.7421 | REJECT |
+| [`campaign_civil_steel_ladle_lining_pointwise`](#campaign-civil-steel-ladle-lining-pointwise) | experimental | native research campaigns | Indicative civil steel ladle lining local thermal-column pointwise surrogate | train/model_scaled_rmse_wear_m = 0.03523; train/model_scaled_rmse_outer_rise_K = 0.01994 | REJECT |
+| [`campaign_civil_stepped_shaft_lining`](#campaign-civil-stepped-shaft-lining) | experimental | native research campaigns | Civil stepped shaft laterally coupled local lining-column pointwise surrogate | locked/scaled_rmse_inner_K = 0.1185; locked/scaled_rmse_outer_K = 0.1177 | REJECT |
+| [`campaign_civil_stepped_transient_solid`](#campaign-civil-stepped-transient-solid) | experimental | native research campaigns | Civil stepped solid transient volumetric heating and cooldown | locked/relative_l2 = 0.6962 | REJECT |
+| [`campaign_civil_thermoelastic_coupon`](#campaign-civil-thermoelastic-coupon) | experimental | native research campaigns | Civil thermal expansion thin coupon | locked/relative_l2 = 0.3063 | REJECT |
+| [`campaign_civil_virtual_pulse_echo`](#campaign-civil-virtual-pulse-echo) | experimental | native research campaigns | Civil virtual pulse-echo coupon | locked/relative_l2 = 1.47 | REJECT |
+| [`campaign_civil_virtual_pulse_echo_3d`](#campaign-civil-virtual-pulse-echo-3d) | experimental | native research campaigns | Civil 3D finite aperture virtual pulse-echo | locked/relative_l2 = 0.3922 | REJECT |
+| [`campaign_civil_warm_water_storage`](#campaign-civil-warm-water-storage) | experimental | native research campaigns | Ordinary terrestrial nonpressurized warm-water sensible storage passive thermal cooldown | locked/relative_l2 = 0.6237 | REJECT |
+| [`campaign_civil_water_distribution_eps`](#campaign-civil-water-distribution-eps) | experimental | native research campaigns | Civil looped water district with tank and dual supplies | locked/relative_l2 = 0.09594 | REJECT |
+| [`campaign_civil_water_main_transient`](#campaign-civil-water-main-transient) | experimental | native research campaigns | Civil elevated elastic water-main valve transient | locked/relative_l2 = 0.09535 | REJECT |
+| [`campaign_civil_water_pipe_elastic_ring`](#campaign-civil-water-pipe-elastic-ring) | experimental | native research campaigns | Civil low-service-pressure water plumbing elastic ring | locked/relative_l2 = 0.2286 | REJECT |
+| [`campaign_classroom_dielectric_differential`](#campaign-classroom-dielectric-differential) | experimental | native research campaigns | Classroom static low-voltage differential dielectric scalar | locked/relative_l2 = 0.2245 | REJECT |
+| [`campaign_classroom_static_wire`](#campaign-classroom-static-wire) | experimental | native research campaigns | Low-current DC classroom scalar wire reference | locked/relative_l2 = 0.1057 | REJECT |
+| [`campaign_cornerpoint_waterflood_balance`](#campaign-cornerpoint-waterflood-balance) | experimental | native research campaigns | Rigid-carrier refined native OPM corner-point waterflood | locked/relative_l2 = 0.06318 | REJECT |
+| [`campaign_countercurrent_axisymmetric_cht`](#campaign-countercurrent-axisymmetric-cht) | experimental | native research campaigns | Independent axisymmetric water countercurrent CHT reference | locked/relative_l2 = 0.1561 | REJECT |
+| [`campaign_cpu_package_cooldown`](#campaign-cpu-package-cooldown) | experimental | native research campaigns | Finite CPU package and cooling fin transient | locked/relative_l2 = 0.1578 | REJECT |
+| [`campaign_double_well_forecast`](#campaign-double-well-forecast) | experimental | native research campaigns | Dimensionless mathematical double-well forecast (archived research) | locked/rmse_h128 = 1.055; locked/coverage_h128 = 0.8997 | REJECT |
+| [`campaign_drill_pipe_expanded`](#campaign-drill-pipe-expanded) | experimental | native research campaigns | Axially loaded hollow drill-pipe segment | locked/relative_l2 = 0.0809 | REJECT |
+| [`campaign_drill_pipe_smoke`](#campaign-drill-pipe-smoke) | experimental | native research campaigns | Axially loaded hollow drill-pipe segment | locked/relative_l2 = 0.2809 | REJECT |
+| [`campaign_drill_tool_joint`](#campaign-drill-tool-joint) | experimental | native research campaigns | drill tool joint | locked/relative_l2 = 0.4077 | REJECT |
+| [`campaign_elastoplastic_coupon_expanded`](#campaign-elastoplastic-coupon-expanded) | experimental | native research campaigns | Controlled implicit dynamic elastoplastic coupon, final free unloaded state | locked/relative_l2 = 0.06137 | REJECT |
+| [`campaign_elastoplastic_coupon_smoke`](#campaign-elastoplastic-coupon-smoke) | experimental | native research campaigns | Controlled implicit dynamic elastoplastic coupon, final free unloaded state | locked/relative_l2 = 0.1537 | REJECT |
+| [`campaign_european_log_price_call_put`](#campaign-european-log-price-call-put) | experimental | native research campaigns | European mathematical call-put PDE, planar log-price/time domain | locked/relative_l2 = 0.3414 | REJECT |
+| [`campaign_exchanger_cht_expanded`](#campaign-exchanger-cht-expanded) | experimental | native research campaigns | Concentric exchanger: transient conjugate heat transfer | locked/relative_l2 = 0.01638 | REJECT |
+| [`campaign_exchanger_cht_smoke`](#campaign-exchanger-cht-smoke) | experimental | native research campaigns | Concentric exchanger: transient conjugate heat transfer | locked/relative_l2 = 0.5547 | REJECT |
+| [`campaign_fredholm_separable_exp`](#campaign-fredholm-separable-exp) | experimental | native research campaigns | Academic rank-one Fredholm exponential Nyström integral | locked/relative_l2 = 0.1686 | REJECT |
+| [`campaign_fredholm_unit_exp`](#campaign-fredholm-unit-exp) | experimental | native research campaigns | Academic constant-kernel Fredholm exponential Nyström integral | locked/relative_l2 = 0.1318 | REJECT |
+| [`campaign_furnace_wall_expanded`](#campaign-furnace-wall-expanded) | experimental | native research campaigns | Industrial furnace: transient refractory wall conduction | locked/relative_l2 = 0.06265 | REJECT |
+| [`campaign_furnace_wall_smoke`](#campaign-furnace-wall-smoke) | experimental | native research campaigns | Industrial furnace: transient refractory wall conduction | locked/relative_l2 = 0.5182 | REJECT |
+| [`campaign_fx_historical_forecast`](#campaign-fx-historical-forecast) | experimental | native research campaigns | Historical DEXUSEU log-difference retrospective audit | locked/rmse_h1 = 0.5207; locked/coverage_h1 = 0.9215 | REJECT |
+| [`campaign_gray_angular_phonon_slab`](#campaign-gray-angular-phonon-slab) | experimental | native research campaigns | Gray angular phonon BTE dielectric slab | locked/relative_l2 = 0.3812 | REJECT |
+| [`campaign_heterogeneous_darcy3d`](#campaign-heterogeneous-darcy3d) | experimental | native research campaigns | Civil heterogeneous aligned-anisotropic 3D Darcy pressure block | locked/relative_l2 = 0.1515 | REJECT |
+| [`campaign_historical_log_views_forecast`](#campaign-historical-log-views-forecast) | experimental | native research campaigns | Historical nonidentifying log10 daily aggregate-view forecast audit | locked/h1_rmse_model = 0.3652; locked/h7_rmse_model = 1.552 | REJECT |
+| [`campaign_integrated_pipe_integrity`](#campaign-integrated-pipe-integrity) | experimental | native research campaigns | Integrated civil pipe thermal-hydraulic corrosion and pressure-cycle monitoring | locked/relative_l2 = 0.4597 | REJECT |
+| [`campaign_iron_reduction_axisymmetric`](#campaign-iron-reduction-axisymmetric) | experimental | native research campaigns | Civil iron reduction shaft: axisymmetric transient fields | locked/relative_l2 = 0.06026 | REJECT |
+| [`campaign_iron_reduction_shaft`](#campaign-iron-reduction-shaft) | experimental | native research campaigns | Civil iron reduction shaft: cross-section-averaged transient fields | locked/relative_l2 = 0.9843 | REJECT |
+| [`campaign_layered_biot_2d`](#campaign-layered-biot-2d) | experimental | native research campaigns | Layered 2D plane-strain coupled Biot reservoir | locked/relative_l2 = 0.05205 | REJECT |
+| [`campaign_layered_biot_consolidation`](#campaign-layered-biot-consolidation) | experimental | native research campaigns | Layered oedometric Biot reservoir consolidation | locked/relative_l2 = 0.06944 | REJECT |
+| [`campaign_layered_compositional_2d`](#campaign-layered-compositional-2d) | experimental | native research campaigns | Layered 2D compressible binary compositional forecast | locked/relative_l2 = 0.04849 | REJECT |
+| [`campaign_local_atmospheric_shallow_water`](#campaign-local-atmospheric-shallow-water) | experimental | native research campaigns | Local rotating shallow-water numerical reference | locked/relative_l2 = 0.7139 | REJECT |
+| [`campaign_log_fredholm_product_integration`](#campaign-log-fredholm-product-integration) | experimental | native research campaigns | Academic weakly singular logarithmic Fredholm product integration | locked/relative_l2 = 0.1221 | REJECT |
+| [`campaign_lorenz63_forecast`](#campaign-lorenz63-forecast) | experimental | native research campaigns | Dimensionless mathematical Lorenz-63 forecast (archived research) | locked/noise0.3_h40_relative_l2 = 0.4746 | REJECT |
+| [`campaign_lorenz96_forecast`](#campaign-lorenz96-forecast) | experimental | native research campaigns | Dimensionless mathematical Lorenz-96 forecast (archived research) | locked/rmse_h64 = 4.736; locked/coverage_h64 = 0.914 | REJECT |
+| [`campaign_low_voltage_layered_dielectric`](#campaign-low-voltage-layered-dielectric) | experimental | native research campaigns | Static classroom low-voltage two-layer scalar dielectric | locked/relative_l2 = 0.4453 | REJECT |
+| [`campaign_machining_tool_holder_3d`](#campaign-machining-tool-holder-3d) | experimental | native research campaigns | Localized 3D insert-holder thermal and equivalent wear | locked/relative_l2 = 0.04442 | REJECT |
+| [`campaign_machining_tool_wear`](#campaign-machining-tool-wear) | experimental | native research campaigns | Cyclic machining insert thermal/wear research | locked/relative_l2 = 0.455 | REJECT |
+| [`campaign_mackey_glass_forecast`](#campaign-mackey-glass-forecast) | experimental | native research campaigns | Dimensionless mathematical Mackey-Glass forecast (archived research) | locked/noise0.01_h1_relative_l2 = 0.008789; locked/noise0.01_h1_coverage = 0.9103 | REVIEW |
+| [`campaign_metal_hatch_additive`](#campaign-metal-hatch-additive) | experimental | native research campaigns | Hatch-segment activated additive coupon | locked/relative_l2 = 0.9165 | REJECT |
+| [`campaign_metal_layerwise_additive`](#campaign-metal-layerwise-additive) | experimental | native research campaigns | Activated layerwise additive coupon | locked/relative_l2 = 0.2716 | REJECT |
+| [`campaign_metal_rolling_bite`](#campaign-metal-rolling-bite) | experimental | native research campaigns | Localized thermomechanical roll-bite | locked/relative_l2 = 0.9864 | REJECT |
+| [`campaign_metal_rolling_bite_refined`](#campaign-metal-rolling-bite-refined) | experimental | native research campaigns | Refined paired work-roll local full-cross-section indentation | locked/relative_l2 = 0.4164 | REJECT |
+| [`campaign_multipass_welding_deposited`](#campaign-multipass-welding-deposited) | experimental | native research campaigns | Activated multiple filler ribbons with latent heat and sectional response | locked/relative_l2 = 0.4408 | REJECT |
+| [`campaign_multipass_welding_section`](#campaign-multipass-welding-section) | experimental | native research campaigns | Multipass moving heat-source and longitudinal section plasticity | locked/relative_l2 = 0.9837 | REJECT |
+| [`campaign_oil_reservoir_expanded`](#campaign-oil-reservoir-expanded) | experimental | native research campaigns | Layered reservoir waterflood at day 15 | locked/relative_l2 = 0.03304 | REJECT |
+| [`campaign_oil_reservoir_smoke`](#campaign-oil-reservoir-smoke) | experimental | native research campaigns | Layered reservoir waterflood at day 15 | locked/relative_l2 = 0.1568 | REJECT |
+| [`campaign_ou_forecast`](#campaign-ou-forecast) | experimental | native research campaigns | Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research) | locked/rmse_h1 = 0.343; locked/coverage_h1 = 0.88 | REJECT |
+| [`campaign_plate_fin_heatsink_conjugate`](#campaign-plate-fin-heatsink-conjugate) | experimental | native research campaigns | Civil electronic power module conjugate plate-fin heatsink | locked/relative_l2 = 0.07258 | REJECT |
+| [`campaign_random_walk_forecast`](#campaign-random-walk-forecast) | experimental | native research campaigns | Dimensionless mathematical Gaussian random-walk null forecast (archived research) | locked/rmse_h1 = 1.006; locked/conditional_mean_rmse_h1 = 0.997 | REJECT |
+| [`campaign_refractory_recession_life`](#campaign-refractory-recession-life) | experimental | native research campaigns | Receding refractory lining thermal and material-loss reference | locked/relative_l2 = 0.1954 | REJECT |
+| [`campaign_refractory_recession_rz`](#campaign-refractory-recession-rz) | experimental | native research campaigns | Receding refractory radial-axial slag-line exposure | locked/relative_l2 = 0.2169 | REJECT |
+| [`campaign_reservoir_history_match_fv`](#campaign-reservoir-history-match-fv) | experimental | native research campaigns | Heterogeneous 2-D two-phase reference for history matching | locked/relative_l2 = 0.5109 | REJECT |
+| [`campaign_reservoir_layered_history_match`](#campaign-reservoir-layered-history-match) | experimental | native research campaigns | Layered 3D conservative oil/water history-match forward reference | locked/relative_l2 = 0.3533 | REJECT |
+| [`campaign_server_multi_thermal`](#campaign-server-multi-thermal) | experimental | native research campaigns | Civil server multi-component board/chassis air-lane thermal reference | locked/relative_l2 = 0.4911 | REJECT |
+| [`campaign_sheet_punch_springback`](#campaign-sheet-punch-springback) | experimental | native research campaigns | Local sheet bending and springback | locked/relative_l2 = 1.011 | REJECT |
+| [`campaign_sheet_three_tool_bending_frictionless`](#campaign-sheet-three-tool-bending-frictionless) | experimental | native research campaigns | Three-tool sheet bending and springback | locked/relative_l2 = 0.978 | REJECT |
+| [`campaign_shell_tube_cooler_baffled`](#campaign-shell-tube-cooler-baffled) | experimental | native research campaigns | Civil baffled two-pass shell-and-tube cooler | locked/relative_l2 = 0.7525 | REJECT |
+| [`campaign_steam_pipe_insulation_multilayer`](#campaign-steam-pipe-insulation-multilayer) | experimental | native research campaigns | Civil steam line: finite multilayer thermal insulation | locked/relative_l2 = 0.1387 | REJECT |
+| [`campaign_steel_casting_graded`](#campaign-steel-casting-graded) | experimental | native research campaigns | Graded 3-D steel billet transient phase-change thermal transport | locked/relative_l2 = 0.0457 | REJECT |
+| [`campaign_steel_continuous_casting`](#campaign-steel-continuous-casting) | experimental | native research campaigns | 3-D steel billet transient phase-change thermal transport | locked/relative_l2 = 0.4131 | REJECT |
+| [`campaign_steel_footbridge_frame`](#campaign-steel-footbridge-frame) | experimental | native research campaigns | Civil steel pedestrian bridge twin-girder frame | locked/relative_l2 = 0.1421 | REJECT |
+| [`campaign_stochastic_oscillator_forecast`](#campaign-stochastic-oscillator-forecast) | experimental | native research campaigns | Dimensionless mathematical stochastic oscillator | locked/rmse_h1 = 0.1087; locked/coverage_h1 = 0.9258 | REJECT |
+| [`campaign_sunspots_historical_forecast`](#campaign-sunspots-historical-forecast) | experimental | native research campaigns | Historical public-domain NOAA sunspot numbers | locked/h1_rmse_model = 23.68; locked/h1_rmse_ridge = 18.49 | REJECT |
+| [`campaign_symbolic_heat_grouped`](#campaign-symbolic-heat-grouped) | experimental | native research campaigns | Original grouped dimensionless symbolic-heat hybrid MLP | locked/group16_relative_l2 = 0.002615; locked/group16_mean_train_field_l2 = 0.1207 | REJECT |
+| [`campaign_synthetic_passive_tracer_sheet`](#campaign-synthetic-passive-tracer-sheet) | experimental | native research campaigns | Dimensionless synthetic passive tracer diffusion sheet | locked/relative_l2 = 0.1091 | REJECT |
+| [`campaign_thermal_gas_liquid_flowline`](#campaign-thermal-gas-liquid-flowline) | experimental | native research campaigns | Variable-area thermal gas-liquid flowline | locked/relative_l2 = 0.005711 | REJECT |
+| [`campaign_transient_beta_plane_gyre`](#campaign-transient-beta-plane-gyre) | experimental | native research campaigns | Idealized transient linear barotropic beta-plane gyre | locked/relative_l2 = 0.403 | REJECT |
+| [`campaign_transient_gas_liquid_flowline`](#campaign-transient-gas-liquid-flowline) | experimental | native research campaigns | Transient isothermal gas-liquid flowline | locked/relative_l2 = 0.3447 | REJECT |
+| [`campaign_transient_rectangular_duct`](#campaign-transient-rectangular-duct) | experimental | native research campaigns | Civil transient 3D rectangular pressure-driven duct | locked/relative_l2 = 0.1557 | REJECT |
+| [`campaign_visible_glass_microrod`](#campaign-visible-glass-microrod) | experimental | native research campaigns | Visible glass microrod near-field microscopy benchmark | locked/relative_l2 = 0.4377 | REJECT |
+| [`campaign_volterra_unit_exp`](#campaign-volterra-unit-exp) | experimental | native research campaigns | Academic causal Volterra exponential Nyström integral | locked/relative_l2 = 0.1262 | REJECT |
+| [`campaign_white_noise_forecast`](#campaign-white-noise-forecast) | experimental | native research campaigns | Dimensionless mathematical white-noise null | locked/rmse_h1 = 1.014; locked/conditional_mean_rmse_h1 = 0.9942 | REJECT |
 | [`coldplate_pod_nn`](#coldplate-pod-nn) | experimental | heat transfer | Dual-chip cold plate: mid-plane temperature field from six operating conditions | published/mae_k = 1.448 | REVIEW |
+| [`external_jax_poisson_pinn`](#external-jax-poisson-pinn) | experimental | external research examples | Dimensionless manufactured one-dimensional Poisson PINN trained in JAX | locked/relative_l2 = 5.686e-05; locked/rmse = 4.021e-05 | REVIEW |
+| [`external_torch_poisson_deeponet`](#external-torch-poisson-deeponet) | experimental | external research examples | Dimensionless manufactured one-dimensional Poisson solution operator | locked/relative_l2 = 0.02667; locked/rmse = 0.001114 | REJECT |
+| [`external_torch_poisson_pinn`](#external-torch-poisson-pinn) | experimental | external research examples | Dimensionless manufactured one-dimensional Poisson PINN trained in PyTorch | locked/relative_l2 = 1.64e-05; locked/rmse = 1.16e-05 | REVIEW |
 | [`heatsink_forced_mlp`](#heatsink-forced-mlp) | verified | heat transfer | Plate-fin heat sink in ducted forced convection: base-to-air thermal resistance and pressure drop | test/R_mean_abs_pct = 0.7115; test/dP_mean_abs_pct = 1.041 | APPROVED |
 | [`heatsink_natural_mlp`](#heatsink-natural-mlp) | verified | heat transfer | Plate-fin heat sink in natural convection (vertical fins, free air): base-to-air thermal resistance | test/R_mean_abs_pct = 0.4687 | APPROVED |
 | [`lpm_airfoil`](#lpm-airfoil) | experimental | aerodynamics | Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence | heldout/relative_l2 = 0.1029 | REVIEW |
@@ -73,7 +248,7 @@ page was built.
 | [`lpm_nozzle`](#lpm-nozzle) | experimental | propulsion | Converging-diverging nozzle: wall Mach and pressure across the design space | heldout/relative_l2 = 0.04313 | REJECT |
 | [`lpm_reservoir_opm`](#lpm-reservoir-opm) | experimental | porous media | SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção | heldout/relative_l2 = 0.1568 | REJECT |
 | [`lpm_shift_wing`](#lpm-shift-wing) | experimental | aerodynamics | CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui | heldout/relative_l2 = 0.3474 | REJECT |
-| [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | verified | terramechanics | Wheel-soil contact forces of a rigid grousered wheel on lunar regolith simulant (terramechanics) | test/Fx_rmse_N = 0.2201; test/Fz_rmse_N = 0.4697; test/My_rmse_Nm = 0.07066 | APPROVED |
+| [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | verified | terramechanics | Wheel-soil contact forces of a rigid grousered wheel on lunar regolith simulant (terramechanics) | test/Fx_rmse_N = 0.2201; test/Fz_rmse_N = 0.4697 | APPROVED |
 | [`windfarm_fno`](#windfarm-fno) | experimental | wind energy | Wind farm: steady velocity plane from the turbine layout and the upstream speed | published/wake_u_rmse_m_s = 0.6825 | REVIEW |
 | [`zhu_solidification_1d`](#zhu-solidification-1d) | verified | manufacturing | 1-D sharp-interface solidification: temperature against the similarity coordinate | heldout/rmse_k = 0.003234 | APPROVED |
 
@@ -81,14 +256,220 @@ page was built.
 
 | Dataset | What it contains | Where it came from | Splits |
 |---|---|---|---|
-| [`airfoil_rans_cst_re4e6`](#airfoil-rans-cst-re4e6) | Airfoil RANS campaign, CST shapes, Re 4e6 (OpenFOAM, k-omega SST) | examples/handoff_cases/airfoil_ld/results (campaign_runs.csv | train 340, test 60, naca_reference 36, xfoil_naca2412 9, grid_study 3 |
-| [`airfoil_rans_cst_re4e6_fields`](#airfoil-rans-cst-re4e6-fields) | Airfoil RANS flow fields, CST shapes, Re 4e6 (436 OpenFOAM runs, 20064-cell O-grid) | pinneapple_design.aero.dataset.plan(100, 4) (seed 7) run wit | train 340, test 60, naca_reference 36 |
-| [`blackhole_riaf_density_256`](#blackhole-riaf-density-256) | Accretion onto a Schwarzschild black hole: 2.5-D viscous hydro density frames (256 x 128) | examples/black_hole_weather/simulate.py --nr 256 --ntheta 12 | convergence 12, grid_r 192, grid_theta 96, ood_alpha0.3 401, test 401, train 1604, val 401 |
-| [`burgers_1d_li2021`](#burgers-1d-li2021) | 1-D viscous Burgers, Li et al. (2021) operator-learning benchmark (1200 trajectories, 1024 points) | python scripts/zoo/operator_data.py generate --out DIR (inpu | train 1000, test 200 |
-| [`cylinder_wake_lbm`](#cylinder-wake-lbm) | Confined cylinder wake, lattice-Boltzmann, Re 20-100 (9 runs, 720 vorticity snapshots, 240 x 100) | python scripts/zoo/cylinder_data.py generate --out DIR; pinn | train 480, test 240 |
-| [`darcy_2d_li2021`](#darcy-2d-li2021) | 2-D Darcy flow, Li et al. (2021) operator-learning benchmark (1200 coefficient / pressure pairs, 128 x 128) | python scripts/zoo/operator_data.py generate --out DIR (inpu | train 1000, test 200 |
-| [`heatsink_forced_convection`](#heatsink-forced-convection) | Plate-fin heat sinks in ducted forced convection (6000 physics-engine solves) | apps/heatsink_sizer/artifacts/dataset_forced.json.gz (python | test 900, cal 600, val 600, train 3900 |
-| [`heatsink_natural_convection`](#heatsink-natural-convection) | Plate-fin heat sinks in natural convection (5000 physics-engine solves) | apps/heatsink_sizer/artifacts/dataset_natural.json.gz (seed  | test 750, cal 500, val 500, train 3250 |
+| [`airfoil_rans_cst_re4e6`](#airfoil-rans-cst-re4e6) | Airfoil RANS campaign, CST shapes, Re 4e6 (OpenFOAM, k-omega SST) | examples/handoff_cases/airfoil_ld/results (campaign_runs.csv, baseline/grid_study.csv, reference/xfoil_summary.json) and apps/aero_optimizer/model/surrogate.metrics.json | train 340, test 60, naca_reference 36, xfoil_naca2412 9, grid_study 3 |
+| [`airfoil_rans_cst_re4e6_fields`](#airfoil-rans-cst-re4e6-fields) | Airfoil RANS flow fields, CST shapes, Re 4e6 (436 OpenFOAM runs, 20064-cell O-grid) | pinneapple_design.aero.dataset.plan(100, 4) (seed 7) run with dataset.run_job (apps/aero_optimizer/tools/generate_dataset.py), written by pinneapple_design.aero.field_dataset.write_field_dataset; same case set-up as the 436-run campaign of airfoil_rans_cst_re4e6 | train 340, test 60, naca_reference 36 |
+| [`blackhole_riaf_density_256`](#blackhole-riaf-density-256) | Accretion onto a Schwarzschild black hole: 2.5-D viscous hydro density frames (256 x 128) | examples/black_hole_weather/simulate.py --nr 256 --ntheta 128 --viscosity SS --perturbation-kind modes --t-end 10000 --every 10 (runs and seeds in pinneapple_physics.blackhole.dataset.SPLITS); scripts/zoo/build_blackhole.py | convergence 12, grid_r 192, grid_theta 96, ood_alpha0.3 401, test 401, train 1604, val 401 |
+| [`burgers_1d_li2021`](#burgers-1d-li2021) | 1-D viscous Burgers, Li et al. (2021) operator-learning benchmark (1200 trajectories, 1024 points) | python scripts/zoo/operator_data.py generate --out DIR (inputs drawn from fixed seeds in the parent process, so the data do not depend on the number of workers); solvers in pinneapple_simulation.numerical_solvers.operator_benchmarks, written from the equations; seed 20211 | train 1000, test 200 |
+| [`cad_channel_archived_operator_data`](#cad-channel-archived-operator-data) | Archived CAD channel random-feature physics-informed operator reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813 | collocation 5000, locked 6012 |
+| [`cad_channel_archived_pinn_data`](#cad-channel-archived-pinn-data) | Archived CAD channel dimensionless tanh PINN reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813 | collocation 40, locked 501 |
+| [`campaign_abstract_allen_cahn_contract_data`](#campaign-abstract-allen-cahn-contract-data) | Original dimensionless Allen-Cahn numerical protocol contract | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995 | reference 20 |
+| [`campaign_abstract_bistable_diffusion_data`](#campaign-abstract-bistable-diffusion-data) | Abstract bistable scalar reaction diffusion original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3911 | train 8, validation 4, locked 4 |
+| [`campaign_abstract_bounded_weak_parameter_integral_data`](#campaign-abstract-bounded-weak-parameter-integral-data) | Abstract bounded weak-parameter scalar integral original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3922 | train 14, validation 2, locked 4 |
+| [`campaign_abstract_box_divergence_data`](#campaign-abstract-box-divergence-data) | Original abstract box divergence quadrature dataset | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3966 | reference 20 |
+| [`campaign_abstract_ellipse_quadrature_data`](#campaign-abstract-ellipse-quadrature-data) | Original abstract ellipse polygon quadrature dataset | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3965 | reference 20 |
+| [`campaign_abstract_endpoint_weight_quadrature_data`](#campaign-abstract-endpoint-weight-quadrature-data) | Original abstract endpoint-weighted polynomial quadrature reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3974 | reference 20 |
+| [`campaign_abstract_exponential_inference_data`](#campaign-abstract-exponential-inference-data) | Abstract dimensionless exponential identifiability, posterior inference archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959 | train 12, dev 4, locked 4 |
+| [`campaign_abstract_linear_reaction_diffusion_data`](#campaign-abstract-linear-reaction-diffusion-data) | Abstract linear diffusion and decay rectangle original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3918 | train 14, validation 2, locked 4 |
+| [`campaign_abstract_rectangular_eigenvalues_data`](#campaign-abstract-rectangular-eigenvalues-data) | Pure dimensionless rectangular Dirichlet Laplacian eigenproblem original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3886 | train 14, validation 2, locked 4 |
+| [`campaign_abstract_three_body_equilibrium_data`](#campaign-abstract-three-body-equilibrium-data) | Abstract dimensionless three-body equilibrium perturbation exercise original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3877 | train 8, validation 4, locked 4 |
+| [`campaign_abstract_three_state_bilinear_exchange_data`](#campaign-abstract-three-state-bilinear-exchange-data) | Abstract dimensionless three-state mathematical exchange original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3924 | train 14, validation 2, locked 4 |
+| [`campaign_abstract_two_body_hamiltonian_data`](#campaign-abstract-two-body-hamiltonian-data) | Abstract isolated dimensionless two-mass Hamiltonian original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3901 | train 14, validation 2, locked 4 |
+| [`campaign_abstract_two_compartment_transfer_data`](#campaign-abstract-two-compartment-transfer-data) | Abstract dimensionless two-state exchange and sink original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3914 | train 14, validation 2, locked 4 |
+| [`campaign_abstract_unilateral_variation_data`](#campaign-abstract-unilateral-variation-data) | Original abstract unilateral quadratic variational inequality model reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972 | train 3096, dev 1032, locked 1032 |
+| [`campaign_abstract_weak_integral_elliptic_data`](#campaign-abstract-weak-integral-elliptic-data) | Dimensionless academic scalar weak-integral elliptic exercise original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3887 | train 8, validation 4, locked 4 |
+| [`campaign_academic_annular_harmonic_data`](#campaign-academic-annular-harmonic-data) | Abstract bounded planar annular scalar harmonic exercise original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3921 | train 8, validation 4, locked 4 |
+| [`campaign_academic_disk_radial_data`](#campaign-academic-disk-radial-data) | Academic normalized radial thin-disc profile original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3923 | train 8, validation 4, locked 4 |
+| [`campaign_academic_harmonic_rectangle_data`](#campaign-academic-harmonic-rectangle-data) | Academic dimensionless harmonic Dirichlet rectangle original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3903 | train 14, validation 2, locked 4 |
+| [`campaign_academic_heston_pde_data`](#campaign-academic-heston-pde-data) | Academic normalized synthetic correlated Heston PDE original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3894 | train 14, validation 2, locked 4 |
+| [`campaign_academic_lane_emden_data`](#campaign-academic-lane-emden-data) | Academic dimensionless Lane–Emden regular centre original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902 | train 8, validation 4, locked 4 |
+| [`campaign_academic_nfw_radial_data`](#campaign-academic-nfw-radial-data) | Academic normalized spherical NFW radial Poisson original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3909 | train 8, validation 4, locked 4 |
+| [`campaign_academic_periodic_taylor_green_data`](#campaign-academic-periodic-taylor-green-data) | Academic periodic Taylor–Green vortex original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3910 | train 14, validation 2, locked 4 |
+| [`campaign_academic_poisson_mixed_data`](#campaign-academic-poisson-mixed-data) | Academic mixed-boundary manufactured Poisson rectangle original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3917 | train 8, validation 4, locked 4 |
+| [`campaign_academic_riemann_conservation_data`](#campaign-academic-riemann-conservation-data) | Bounded mathematical conservation-law Riemann profile original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3925 | train 8, validation 4, locked 4 |
+| [`campaign_academic_wave_calibration_box_data`](#campaign-academic-wave-calibration-box-data) | Abstract 3D bounded scalar wave mathematical calibration box original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3933 | train 8, validation 4, locked 4 |
+| [`campaign_aggregate_count_historical_forecast_data`](#campaign-aggregate-count-historical-forecast-data) | Historical nonidentifying daily aggregate count audit reference data | https://www.kaggle.com/datasets/datasnaek/youtube-new | train 47, dev 30, locked 40 |
+| [`campaign_analytical_kovasznay_reference_data`](#campaign-analytical-kovasznay-reference-data) | Original dimensionless Kovasznay mathematical analytical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3993 | reference 16 |
+| [`campaign_automotive_full_car_impact_data`](#campaign-automotive-full-car-impact-data) | Civil full-length passenger-car equivalent body early-contact low-speed impact original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794 | train 3, validation 1, locked 2 |
+| [`campaign_automotive_impact_expanded_data`](#campaign-automotive-impact-expanded-data) | Guided elastic automotive coupon impact, fixed normalized snapshot original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 24, validation 12, locked 12 |
+| [`campaign_automotive_impact_smoke_data`](#campaign-automotive-impact-smoke-data) | Guided elastic automotive coupon impact, fixed normalized snapshot original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 6, validation 2, locked 4 |
+| [`campaign_axisymmetric_pipe_integrity_data`](#campaign-axisymmetric-pipe-integrity-data) | Axisymmetric moving-wall thermoelastic spool original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3829 | train 8, validation 4, locked 4 |
+| [`campaign_binary_compositional_displacement_data`](#campaign-binary-compositional-displacement-data) | Binary compositional displacement and sensible thermal transport original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3806 | train 4, validation 1, locked 1 |
+| [`campaign_binary_phase_heat_treatment_data`](#campaign-binary-phase-heat-treatment-data) | Binary solid-state equilibrium and heat treatment original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3798 | train 10, validation 2, locked 4 |
+| [`campaign_binary_phase_heat_treatment_refined_data`](#campaign-binary-phase-heat-treatment-refined-data) | Refined 2D latent-coupled binary heat treatment original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3815 | train 14, validation 2, locked 4 |
+| [`campaign_burgers_fixed_wall_conservative_data`](#campaign-burgers-fixed-wall-conservative-data) | Conservative fixed-wall viscous Burgers mathematical benchmark original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3869 | train 8, validation 4, locked 4 |
+| [`campaign_civil_3d_elastic_plate_coupon_data`](#campaign-civil-3d-elastic-plate-coupon-data) | Original low-load civil 3D elastic perforated plate pointwise axial model reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980 | train 5120, dev 1536, locked 1536 |
+| [`campaign_civil_aerospace_ground_storage_80epochs_data`](#campaign-civil-aerospace-ground-storage-80epochs-data) | Stationary civilian aerospace ground cargo thermal storage original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794 | train 6, validation 2, locked 4 |
+| [`campaign_civil_aerospace_ground_storage_smoke_data`](#campaign-civil-aerospace-ground-storage-smoke-data) | Stationary civilian aerospace ground cargo thermal storage original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794 | train 6, validation 2, locked 4 |
+| [`campaign_civil_agricultural_soil_bin_data`](#campaign-civil-agricultural-soil-bin-data) | Civil agricultural smooth-wheel soil-bin contact original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3867 | train 8, validation 4, locked 4 |
+| [`campaign_civil_axisymmetric_compression_coupon_data`](#campaign-civil-axisymmetric-compression-coupon-data) | Civil solid compression coupon: axisymmetric meridian and hoop strain original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3856 | train 14, validation 2, locked 4 |
+| [`campaign_civil_beam_pod_archive_data`](#campaign-civil-beam-pod-archive-data) | Original civil parametric low-load POD-Galerkin archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3990 | train 12, dev 4, locked 4 |
+| [`campaign_civil_biaxial_stress_invariant_data`](#campaign-civil-biaxial-stress-invariant-data) | Civil biaxial static plane-stress coupon and invariant original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3932 | train 14, validation 2, locked 4 |
+| [`campaign_civil_bonded_thermal_coupon_data`](#campaign-civil-bonded-thermal-coupon-data) | Original low-temperature civil bonded-layer heat and elastic pointwise surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3984 | train 5000, dev 1500, locked 1500 |
+| [`campaign_civil_car_scale_tunnel_data`](#campaign-civil-car-scale-tunnel-data) | Civil passenger-car stationary scale model viscous tunnel original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3871 | train 8, validation 4, locked 4 |
+| [`campaign_civil_cavity_openfoam_data`](#campaign-civil-cavity-openfoam-data) | Civil 3D lid-driven cavity transient OpenFOAM original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904 | train 8, validation 4, locked 4 |
+| [`campaign_civil_circular_pipe_openfoam_data`](#campaign-civil-circular-pipe-openfoam-data) | Civil circular straight water-pipe OpenFOAM laminar original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3913 | train 8, validation 4, locked 4 |
+| [`campaign_civil_column_eigen_reference_data`](#campaign-civil-column-eigen-reference-data) | Original civil educational column numerical eigen reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3982 | reference 16 |
+| [`campaign_civil_conjugate_channel_reference_data`](#campaign-civil-conjugate-channel-reference-data) | Original reduced civil staggered axial conjugate heat reference reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3985 | train 768, dev 256, locked 256 |
+| [`campaign_civil_control_arm_cyclic_lab_data`](#campaign-civil-control-arm-cyclic-lab-data) | Civil A-arm cyclic elastic material laboratory coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3872 | train 14, validation 2, locked 4 |
+| [`campaign_civil_converter_lining_pointwise_data`](#campaign-civil-converter-lining-pointwise-data) | Indicative civil converter lining local thermal-column pointwise surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3967 | train 36720, dev 12240, locked 12240 |
+| [`campaign_civil_curved_particle_bend_data`](#campaign-civil-curved-particle-bend-data) | Civil curved viscous process pipe particle impact original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3836 | train 8, validation 4, locked 4 |
+| [`campaign_civil_double_interface_contact_data`](#campaign-civil-double-interface-contact-data) | Original low-load civil double-interface coupon contact surface surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975 | train 1176, dev 392, locked 392 |
+| [`campaign_civil_drill_joint_static_data`](#campaign-civil-drill-joint-static-data) | Independent ordinary civilian drilling component static axial elastic reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937 | train 8, validation 4, locked 4 |
+| [`campaign_civil_electric_furnace_shell_data`](#campaign-civil-electric-furnace-shell-data) | Civil electric solid chamber shell, door and sample warmup/cooldown original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3896 | train 8, validation 4, locked 4 |
+| [`campaign_civil_enclosure_exchange_data`](#campaign-civil-enclosure-exchange-data) | Civil stationary slot-ventilated fixed-heat-flux enclosure (native OpenFOAM) original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3891 | train 8, validation 4, locked 4 |
+| [`campaign_civil_fillet_shelf_native_reference_data`](#campaign-civil-fillet-shelf-native-reference-data) | Original low-load civilian schematic filleted shelf native elastic reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3981 | reference 4 |
+| [`campaign_civil_fin_inverse_data`](#campaign-civil-fin-inverse-data) | Civil low-temperature 1D fin inverse observability, native mesh and posterior archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961 | train 12, dev 4, locked 4 |
+| [`campaign_civil_finite_eddy_coupon_data`](#campaign-civil-finite-eddy-coupon-data) | Civil finite circular metal coupon eddy-current inspection original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3843 | train 8, validation 4, locked 4 |
+| [`campaign_civil_formed_head_vessel_data`](#campaign-civil-formed-head-vessel-data) | Stationary civil formed-head vessel original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3832 | train 8, validation 4, locked 4 |
+| [`campaign_civil_full_ship_80epochs_data`](#campaign-civil-full-ship-80epochs-data) | Civil full cargo ship supported hull original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794 | train 6, validation 2, locked 4 |
+| [`campaign_civil_full_ship_axial_refined_data`](#campaign-civil-full-ship-axial-refined-data) | Civil whole cargo hull axial-refined static reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3936 | train 10, validation 2, locked 4 |
+| [`campaign_civil_full_ship_smoke_data`](#campaign-civil-full-ship-smoke-data) | Civil full cargo ship supported hull original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794 | train 6, validation 2, locked 4 |
+| [`campaign_civil_furnace_thermal_load_data`](#campaign-civil-furnace-thermal-load-data) | Stationary civil industrial prescribed furnace heat and metal load original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3892 | train 14, validation 2, locked 4 |
+| [`campaign_civil_grooved_annular_coupon_data`](#campaign-civil-grooved-annular-coupon-data) | Civil unpressurized rounded annular relief coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3929 | train 14, validation 2, locked 4 |
+| [`campaign_civil_hull_panel_expanded_data`](#campaign-civil-hull-panel-expanded-data) | Civil ship hydrostatic plating panel original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791 | train 24, validation 12, locked 12 |
+| [`campaign_civil_hull_panel_smoke_data`](#campaign-civil-hull-panel-smoke-data) | Civil ship hydrostatic plating panel original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791 | train 6, validation 2, locked 4 |
+| [`campaign_civil_ipm_period_loss_data`](#campaign-civil-ipm-period-loss-data) | Civil road EV nonlinear V-magnet IPM full-period reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3845 | train 8, validation 4, locked 4 |
+| [`campaign_civil_ladle_lining_coupled_data`](#campaign-civil-ladle-lining-coupled-data) | Civil ladle laterally coupled local lining-column pointwise surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3968 | train 8064, dev 2688, locked 2688 |
+| [`campaign_civil_laminar_elbow_data`](#campaign-civil-laminar-elbow-data) | Original civil laminar-water elbow numerical section-average surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3978 | train 576, dev 192, locked 192 |
+| [`campaign_civil_legacy_fin_heat_reference_data`](#campaign-civil-legacy-fin-heat-reference-data) | Original actual civil steady fin 3D native thermal verification | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983 | reference 5466 |
+| [`campaign_civil_legacy_laminar_pipe_reference_data`](#campaign-civil-legacy-laminar-pipe-reference-data) | Original fixed Re500 civil laminar pipe three-mesh native reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3979 | reference 60300 |
+| [`campaign_civil_lining_thermal_bridges_data`](#campaign-civil-lining-thermal-bridges-data) | Civil multilayer refractory lining with staggered thermal bridges original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3919 | train 8, validation 4, locked 4 |
+| [`campaign_civil_paired_beam_reference_data`](#campaign-civil-paired-beam-reference-data) | Original civil educational paired static/modal beam reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3987 | reference 16 |
+| [`campaign_civil_passive_dye_reference_data`](#campaign-civil-passive-dye-reference-data) | Original reduced passive-dye mathematical square-cell recirculation reference reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977 | train 12288, dev 4096, locked 4096 |
+| [`campaign_civil_pcb_transient_sheet_data`](#campaign-civil-pcb-transient-sheet-data) | Civil anisotropic electronic board workload switching original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3912 | train 14, validation 2, locked 4 |
+| [`campaign_civil_phasefield_tensile_coupon_data`](#campaign-civil-phasefield-tensile-coupon-data) | Civil laboratory diffuse material coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908 | train 14, validation 2, locked 4 |
+| [`campaign_civil_planar_coupon_contact_data`](#campaign-civil-planar-coupon-contact-data) | Original low-load civil planar coupon contact surface surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3973 | train 588, dev 196, locked 196 |
+| [`campaign_civil_plane_strain_hole_data`](#campaign-civil-plane-strain-hole-data) | Civil plane-strain elastic section with circular opening original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3915 | train 8, validation 4, locked 4 |
+| [`campaign_civil_plane_stress_tapered_coupon_data`](#campaign-civil-plane-stress-tapered-coupon-data) | Civil thin tapered laboratory tensile coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3916 | train 14, validation 2, locked 4 |
+| [`campaign_civil_plate_inverse_data`](#campaign-civil-plate-inverse-data) | Civil thin plate independent h inverse study; numerical geometry, sensors and posterior | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962 | train 12, dev 4, locked 4 |
+| [`campaign_civil_porous_screen_bank_data`](#campaign-civil-porous-screen-bank-data) | Stationary civil porous ventilation screen specimen original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3852 | train 8, validation 4, locked 4 |
+| [`campaign_civil_profiled_lining_thermal_data`](#campaign-civil-profiled-lining-thermal-data) | civil profiled lining thermal original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3940 | train 10, validation 2, locked 4 |
+| [`campaign_civil_profiled_plasticity_data`](#campaign-civil-profiled-plasticity-data) | Civil profiled elastoplastic material specimen original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938 | train 10, validation 2, locked 4 |
+| [`campaign_civil_pump_meridional_npsh_data`](#campaign-civil-pump-meridional-npsh-data) | Civil centrifugal pump meridional eye and radial passage original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3835 | train 14, validation 2, locked 4 |
+| [`campaign_civil_rack_room_openfoam_data`](#campaign-civil-rack-room-openfoam-data) | Civil 3D solid-rack laminar thermal analogue (native OpenFOAM) original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3881 | train 8, validation 4, locked 4 |
+| [`campaign_civil_rack_ventilation_data`](#campaign-civil-rack-ventilation-data) | Civil contained rack row reduced ventilation original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3880 | train 14, validation 2, locked 4 |
+| [`campaign_civil_resolved_pcb_junction_data`](#campaign-civil-resolved-pcb-junction-data) | Civil resolved power PCB and dual package junctions original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3841 | train 8, validation 4, locked 4 |
+| [`campaign_civil_rh_lining_pointwise_data`](#campaign-civil-rh-lining-pointwise-data) | Indicative civil RH lining local thermal-column pointwise surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3969 | train 17568, dev 5856, locked 5856 |
+| [`campaign_civil_roadcar_lbm_reference_data`](#campaign-civil-roadcar-lbm-reference-data) | Original fixed civil road-car low-lattice-Re transient numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3992 | reference 3 |
+| [`campaign_civil_rod_inverse_data`](#campaign-civil-rod-inverse-data) | Civil low-temperature rod inverse, paired axial meshes and MAP archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963 | train 12, dev 4, locked 4 |
+| [`campaign_civil_room_acoustic_pressure_data`](#campaign-civil-room-acoustic-pressure-data) | Civil low-amplitude audible rectangular room scalar pressure original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3893 | train 8, validation 4, locked 4 |
+| [`campaign_civil_round_ac_conductor_data`](#campaign-civil-round-ac-conductor-data) | Civil low-frequency AC round conductor internal RMS losses original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3885 | train 8, validation 4, locked 4 |
+| [`campaign_civil_shelf_bracket_data`](#campaign-civil-shelf-bracket-data) | Civil static L-shaped shelf support elasticity original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3906 | train 8, validation 4, locked 4 |
+| [`campaign_civil_simply_supported_reference_data`](#campaign-civil-simply-supported-reference-data) | Original low-load educational simply supported numerical comparison | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3988 | reference 3 |
+| [`campaign_civil_solid_bolted_joint_data`](#campaign-civil-solid-bolted-joint-data) | Civil solid-bolt annular plate contact original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3838 | train 8, validation 4, locked 4 |
+| [`campaign_civil_solid_heat_opening_data`](#campaign-civil-solid-heat-opening-data) | Civil steady 3D volumetrically heated solid with service opening original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3926 | train 8, validation 4, locked 4 |
+| [`campaign_civil_solid_necked_coupon_data`](#campaign-civil-solid-necked-coupon-data) | Civil unpressurized solid necked material tensile coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3930 | train 8, validation 4, locked 4 |
+| [`campaign_civil_solid_rotor_pad_thermal_data`](#campaign-civil-solid-rotor-pad-thermal-data) | Civil slow laboratory solid rotor and finite opposed pads original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3870 | train 14, validation 2, locked 4 |
+| [`campaign_civil_spm_servo_magnetic_data`](#campaign-civil-spm-servo-magnetic-data) | Civil industrial surface-PM servo nonlinear magnetic cross-section original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3844 | train 14, validation 2, locked 4 |
+| [`campaign_civil_square_bar_reference_data`](#campaign-civil-square-bar-reference-data) | Original civil educational square-section numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3989 | reference 16 |
+| [`campaign_civil_static_annular_torsion_data`](#campaign-civil-static-annular-torsion-data) | Civil stationary annular torsion material coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3920 | train 14, validation 2, locked 4 |
+| [`campaign_civil_static_elasticity_coupon_data`](#campaign-civil-static-elasticity-coupon-data) | Civil static 3D material coupon elasticity original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3905 | train 14, validation 2, locked 4 |
+| [`campaign_civil_static_inclined_coupon_contact_data`](#campaign-civil-static-inclined-coupon-contact-data) | Original low-load civil stationary inclined coupon contact surface surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976 | train 588, dev 196, locked 196 |
+| [`campaign_civil_stationary_air_utility_data`](#campaign-civil-stationary-air-utility-data) | Stationary civil compressed-air utility (time-encoded query) original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3854 | train 14, validation 2, locked 4 |
+| [`campaign_civil_stationary_building_box_data`](#campaign-civil-stationary-building-box-data) | Civil stationary hollow building structural coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3851 | train 14, validation 2, locked 4 |
+| [`campaign_civil_stationary_duct_coupon_data`](#campaign-civil-stationary-duct-coupon-data) | Civil stationary laboratory finite-span rectangular coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3850 | train 8, validation 4, locked 4 |
+| [`campaign_civil_stationary_flow_distributor_data`](#campaign-civil-stationary-flow-distributor-data) | Stationary civil viscous laboratory flow distributor original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3855 | train 8, validation 4, locked 4 |
+| [`campaign_civil_stationary_s809_low_re_data`](#campaign-civil-stationary-s809-low-re-data) | Civil stationary NREL S809 numerical viscous laboratory original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3848 | train 14, validation 2, locked 4 |
+| [`campaign_civil_steel_ladle_lining_pointwise_data`](#campaign-civil-steel-ladle-lining-pointwise-data) | Indicative civil steel ladle lining local thermal-column pointwise surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3971 | train 23328, dev 7776, locked 7776 |
+| [`campaign_civil_stepped_shaft_lining_data`](#campaign-civil-stepped-shaft-lining-data) | Civil stepped shaft laterally coupled local lining-column pointwise surrogate reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3970 | train 9792, dev 3264, locked 3264 |
+| [`campaign_civil_stepped_transient_solid_data`](#campaign-civil-stepped-transient-solid-data) | Civil stepped solid transient volumetric heating and cooldown original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3931 | train 8, validation 4, locked 4 |
+| [`campaign_civil_thermoelastic_coupon_data`](#campaign-civil-thermoelastic-coupon-data) | Civil thermal expansion thin coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3927 | train 14, validation 2, locked 4 |
+| [`campaign_civil_virtual_pulse_echo_3d_data`](#campaign-civil-virtual-pulse-echo-3d-data) | Civil 3D finite aperture virtual pulse-echo original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3824 | train 14, validation 2, locked 4 |
+| [`campaign_civil_virtual_pulse_echo_data`](#campaign-civil-virtual-pulse-echo-data) | Civil virtual pulse-echo coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3804 | train 4, validation 1, locked 1 |
+| [`campaign_civil_wake_rom_archive_data`](#campaign-civil-wake-rom-archive-data) | Original educational low-Re numerical flow POD affine ROM archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3991 | train 6, dev 2, locked 2 |
+| [`campaign_civil_warm_water_storage_data`](#campaign-civil-warm-water-storage-data) | Ordinary terrestrial nonpressurized warm-water sensible storage passive thermal cooldown original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3935 | train 8, validation 4, locked 4 |
+| [`campaign_civil_water_distribution_eps_data`](#campaign-civil-water-distribution-eps-data) | Civil looped water district with tank and dual supplies original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3839 | train 14, validation 2, locked 4 |
+| [`campaign_civil_water_main_transient_data`](#campaign-civil-water-main-transient-data) | Civil elevated elastic water-main valve transient original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3833 | train 14, validation 2, locked 4 |
+| [`campaign_civil_water_pipe_elastic_ring_data`](#campaign-civil-water-pipe-elastic-ring-data) | Civil low-service-pressure water plumbing elastic ring original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3928 | train 8, validation 4, locked 4 |
+| [`campaign_classroom_dielectric_differential_data`](#campaign-classroom-dielectric-differential-data) | Classroom static low-voltage differential dielectric scalar original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3889 | train 8, validation 4, locked 4 |
+| [`campaign_classroom_static_wire_data`](#campaign-classroom-static-wire-data) | Low-current DC classroom scalar wire reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3890 | train 14, validation 2, locked 4 |
+| [`campaign_cooling_ratio_inference_data`](#campaign-cooling-ratio-inference-data) | Low-temperature civil lumped cooling ratio identifiability, posterior archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960 | train 12, dev 4, locked 4 |
+| [`campaign_cornerpoint_waterflood_balance_data`](#campaign-cornerpoint-waterflood-balance-data) | Rigid-carrier refined native OPM corner-point waterflood original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941 | train 8, validation 4, locked 4 |
+| [`campaign_countercurrent_axisymmetric_cht_data`](#campaign-countercurrent-axisymmetric-cht-data) | Independent axisymmetric water countercurrent CHT reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3939 | train 8, validation 4, locked 4 |
+| [`campaign_cpu_package_cooldown_data`](#campaign-cpu-package-cooldown-data) | Finite CPU package and cooling fin transient original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3876 | train 14, validation 2, locked 4 |
+| [`campaign_double_well_forecast_data`](#campaign-double-well-forecast-data) | Dimensionless mathematical double-well forecast (archived research) reference observations | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947 | train 2124, dev 708, locked 708 |
+| [`campaign_drill_pipe_expanded_data`](#campaign-drill-pipe-expanded-data) | Axially loaded hollow drill-pipe segment original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 24, validation 12, locked 12 |
+| [`campaign_drill_pipe_smoke_data`](#campaign-drill-pipe-smoke-data) | Axially loaded hollow drill-pipe segment original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 6, validation 2, locked 4 |
+| [`campaign_drill_tool_joint_data`](#campaign-drill-tool-joint-data) | drill tool joint original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794 | train 6, validation 2, locked 4 |
+| [`campaign_elastoplastic_coupon_expanded_data`](#campaign-elastoplastic-coupon-expanded-data) | Controlled implicit dynamic elastoplastic coupon, final free unloaded state original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791 | train 24, validation 12, locked 12 |
+| [`campaign_elastoplastic_coupon_smoke_data`](#campaign-elastoplastic-coupon-smoke-data) | Controlled implicit dynamic elastoplastic coupon, final free unloaded state original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791 | train 6, validation 2, locked 4 |
+| [`campaign_european_log_price_call_put_data`](#campaign-european-log-price-call-put-data) | European mathematical call-put PDE, planar log-price/time domain original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3868 | train 14, validation 2, locked 4 |
+| [`campaign_exchanger_cht_expanded_data`](#campaign-exchanger-cht-expanded-data) | Concentric exchanger: transient conjugate heat transfer original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 24, validation 12, locked 12 |
+| [`campaign_exchanger_cht_smoke_data`](#campaign-exchanger-cht-smoke-data) | Concentric exchanger: transient conjugate heat transfer original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 6, validation 2, locked 4 |
+| [`campaign_fredholm_separable_exp_data`](#campaign-fredholm-separable-exp-data) | Academic rank-one Fredholm exponential Nyström integral original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3897 | train 14, validation 2, locked 4 |
+| [`campaign_fredholm_unit_exp_data`](#campaign-fredholm-unit-exp-data) | Academic constant-kernel Fredholm exponential Nyström integral original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3898 | train 8, validation 4, locked 4 |
+| [`campaign_furnace_wall_expanded_data`](#campaign-furnace-wall-expanded-data) | Industrial furnace: transient refractory wall conduction original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 24, validation 12, locked 12 |
+| [`campaign_furnace_wall_smoke_data`](#campaign-furnace-wall-smoke-data) | Industrial furnace: transient refractory wall conduction original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 6, validation 2, locked 4 |
+| [`campaign_fx_historical_forecast_data`](#campaign-fx-historical-forecast-data) | Historical DEXUSEU log-difference retrospective audit reference data | https://fred.stlouisfed.org/series/DEXUSEU | train 1985, dev 599, locked 599 |
+| [`campaign_gray_angular_phonon_slab_data`](#campaign-gray-angular-phonon-slab-data) | Gray angular phonon BTE dielectric slab original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3878 | train 14, validation 2, locked 4 |
+| [`campaign_heterogeneous_darcy3d_data`](#campaign-heterogeneous-darcy3d-data) | Civil heterogeneous aligned-anisotropic 3D Darcy pressure block original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3879 | train 8, validation 4, locked 4 |
+| [`campaign_historical_log_views_forecast_data`](#campaign-historical-log-views-forecast-data) | Historical nonidentifying log10 daily aggregate-view forecast audit reference data | https://www.kaggle.com/datasets/datasnaek/youtube-new | train 47, dev 30, locked 40 |
+| [`campaign_integrated_pipe_integrity_data`](#campaign-integrated-pipe-integrity-data) | Integrated civil pipe thermal-hydraulic corrosion and pressure-cycle monitoring original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3810 | train 3, validation 1, locked 2 |
+| [`campaign_inverse_heat_spectral_data`](#campaign-inverse-heat-spectral-data) | Original independent spectral plate inverse posterior archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3986 | train 12, dev 4, locked 5 |
+| [`campaign_iron_reduction_axisymmetric_data`](#campaign-iron-reduction-axisymmetric-data) | Civil iron reduction shaft: axisymmetric transient fields original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3811 | train 8, validation 4, locked 4 |
+| [`campaign_iron_reduction_shaft_data`](#campaign-iron-reduction-shaft-data) | Civil iron reduction shaft: cross-section-averaged transient fields original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3795 | train 3, validation 1, locked 2 |
+| [`campaign_layered_biot_2d_data`](#campaign-layered-biot-2d-data) | Layered 2D plane-strain coupled Biot reservoir original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3828 | train 14, validation 2, locked 4 |
+| [`campaign_layered_biot_consolidation_data`](#campaign-layered-biot-consolidation-data) | Layered oedometric Biot reservoir consolidation original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3809 | train 4, validation 1, locked 1 |
+| [`campaign_layered_compositional_2d_data`](#campaign-layered-compositional-2d-data) | Layered 2D compressible binary compositional forecast original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3826 | train 10, validation 2, locked 4 |
+| [`campaign_local_atmospheric_shallow_water_data`](#campaign-local-atmospheric-shallow-water-data) | Local rotating shallow-water numerical reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3874 | train 14, validation 2, locked 4 |
+| [`campaign_log_fredholm_product_integration_data`](#campaign-log-fredholm-product-integration-data) | Academic weakly singular logarithmic Fredholm product integration original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3899 | train 14, validation 2, locked 4 |
+| [`campaign_lorenz63_forecast_data`](#campaign-lorenz63-forecast-data) | Dimensionless mathematical Lorenz-63 forecast (archived research) reference observations | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3948 | train 9972, dev 3324, locked 3324 |
+| [`campaign_lorenz96_forecast_data`](#campaign-lorenz96-forecast-data) | Dimensionless mathematical Lorenz-96 forecast (archived research) reference observations | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949 | train 2652, dev 884, locked 884 |
+| [`campaign_low_voltage_layered_dielectric_data`](#campaign-low-voltage-layered-dielectric-data) | Static classroom low-voltage two-layer scalar dielectric original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3888 | train 14, validation 2, locked 4 |
+| [`campaign_machining_tool_holder_3d_data`](#campaign-machining-tool-holder-3d-data) | Localized 3D insert-holder thermal and equivalent wear original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3823 | train 8, validation 4, locked 4 |
+| [`campaign_machining_tool_wear_data`](#campaign-machining-tool-wear-data) | Cyclic machining insert thermal/wear research original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3803 | train 3, validation 1, locked 2 |
+| [`campaign_mackey_glass_forecast_data`](#campaign-mackey-glass-forecast-data) | Dimensionless mathematical Mackey-Glass forecast (archived research) reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950 | train 10332, dev 3444, locked 3444 |
+| [`campaign_metal_hatch_additive_data`](#campaign-metal-hatch-additive-data) | Hatch-segment activated additive coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3822 | train 14, validation 2, locked 4 |
+| [`campaign_metal_layerwise_additive_data`](#campaign-metal-layerwise-additive-data) | Activated layerwise additive coupon original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3802 | train 4, validation 1, locked 1 |
+| [`campaign_metal_rolling_bite_data`](#campaign-metal-rolling-bite-data) | Localized thermomechanical roll-bite original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3796 | train 4, validation 1, locked 1 |
+| [`campaign_metal_rolling_bite_refined_data`](#campaign-metal-rolling-bite-refined-data) | Refined paired work-roll local full-cross-section indentation original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3812 | train 5, validation 1, locked 2 |
+| [`campaign_multipass_welding_deposited_data`](#campaign-multipass-welding-deposited-data) | Activated multiple filler ribbons with latent heat and sectional response original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3820 | train 8, validation 4, locked 4 |
+| [`campaign_multipass_welding_section_data`](#campaign-multipass-welding-section-data) | Multipass moving heat-source and longitudinal section plasticity original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3801 | train 3, validation 1, locked 2 |
+| [`campaign_native_cad_cht_geometry_data`](#campaign-native-cad-cht-geometry-data) | Original generic CAD research archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3816 | archive 4 |
+| [`campaign_native_cad_engineering_geometry_data`](#campaign-native-cad-engineering-geometry-data) | Original generic CAD research archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813 | archive 7 |
+| [`campaign_native_cad_transfer_geometry_data`](#campaign-native-cad-transfer-geometry-data) | Original generic CAD research archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3857 | archive 1 |
+| [`campaign_native_car_mesh_time_sensitivity_data`](#campaign-native-car-mesh-time-sensitivity-data) | Four native civil car early-contact mesh/time sensitivity cases and repeat evidence | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934 | mesh2 4064, mesh2_history 100, mesh3 6016, mesh3_history 100, time2 2112, time2_history 100, time3 2112, time3_history 100 |
+| [`campaign_native_five_engine_cad_geometry_data`](#campaign-native-five-engine-cad-geometry-data) | Original generic CAD research archive | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813 | archive 25 |
+| [`campaign_native_geometry_variants_data`](#campaign-native-geometry-variants-data) | Original industrial generated geometry/input variants | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793 | reservoir_corner_point 702, furnace_lining 7488, drill_tool_joint 1280, civil_stiffened_hull_panel 1131, automotive_crash_box 1008, elastoplastic_profiled_coupon 435 |
+| [`campaign_native_industrial_visual_derivatives_data`](#campaign-native-industrial-visual-derivatives-data) | Original industrial LPM visual comparison derivatives (seven cases) | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792 | exchanger 528, furnace 464, reservoir 36, drill_pipe 360, impact 84, ship 351, elastoplastic 20 |
+| [`campaign_native_particle_methods_data`](#campaign-native-particle-methods-data) | Native stationary civil particle process demonstrations | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3996 | water 11, beads 12 |
+| [`campaign_native_pic_flip_tank_data`](#campaign-native-pic-flip-tank-data) | Native 2D PIC/FLIP stationary tank | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3846 | tank 3 |
+| [`campaign_native_profiled_coupon_partial_data`](#campaign-native-profiled-coupon-partial-data) | Partial civil profiled elastoplastic coupon native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794 | custom_0000000 224, custom_0000001 224, custom_0000002 224, custom_0000003 224 |
+| [`campaign_oil_reservoir_expanded_data`](#campaign-oil-reservoir-expanded-data) | Layered reservoir waterflood at day 15 original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 24, validation 12, locked 12 |
+| [`campaign_oil_reservoir_smoke_data`](#campaign-oil-reservoir-smoke-data) | Layered reservoir waterflood at day 15 original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790 | train 6, validation 2, locked 4 |
+| [`campaign_ou_forecast_data`](#campaign-ou-forecast-data) | Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research) reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951 | train 2700, dev 900, locked 900 |
+| [`campaign_plate_fin_heatsink_conjugate_data`](#campaign-plate-fin-heatsink-conjugate-data) | Civil electronic power module conjugate plate-fin heatsink original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3840 | train 14, validation 2, locked 4 |
+| [`campaign_random_walk_forecast_data`](#campaign-random-walk-forecast-data) | Dimensionless mathematical Gaussian random-walk null forecast (archived research) reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952 | train 6924, dev 2308, locked 2308 |
+| [`campaign_refractory_recession_life_data`](#campaign-refractory-recession-life-data) | Receding refractory lining thermal and material-loss reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3799 | train 3, validation 1, locked 2 |
+| [`campaign_refractory_recession_rz_data`](#campaign-refractory-recession-rz-data) | Receding refractory radial-axial slag-line exposure original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3818 | train 10, validation 5, locked 5 |
+| [`campaign_reservoir_history_match_fv_data`](#campaign-reservoir-history-match-fv-data) | Heterogeneous 2-D two-phase reference for history matching original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805 | train 3, validation 1, locked 2 |
+| [`campaign_reservoir_layered_history_match_data`](#campaign-reservoir-layered-history-match-data) | Layered 3D conservative oil/water history-match forward reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3825 | train 8, validation 4, locked 4 |
+| [`campaign_server_multi_thermal_data`](#campaign-server-multi-thermal-data) | Civil server multi-component board/chassis air-lane thermal reference original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3882 | train 14, validation 2, locked 4 |
+| [`campaign_sheet_punch_springback_data`](#campaign-sheet-punch-springback-data) | Local sheet bending and springback original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3800 | train 4, validation 1, locked 1 |
+| [`campaign_sheet_three_tool_bending_frictionless_data`](#campaign-sheet-three-tool-bending-frictionless-data) | Three-tool sheet bending and springback original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3819 | train 4, validation 1, locked 1 |
+| [`campaign_shell_tube_cooler_baffled_data`](#campaign-shell-tube-cooler-baffled-data) | Civil baffled two-pass shell-and-tube cooler original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3831 | train 14, validation 2, locked 4 |
+| [`campaign_steam_pipe_insulation_multilayer_data`](#campaign-steam-pipe-insulation-multilayer-data) | Civil steam line: finite multilayer thermal insulation original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3837 | train 14, validation 2, locked 4 |
+| [`campaign_steel_casting_graded_data`](#campaign-steel-casting-graded-data) | Graded 3-D steel billet transient phase-change thermal transport original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3814 | train 8, validation 4, locked 4 |
+| [`campaign_steel_continuous_casting_data`](#campaign-steel-continuous-casting-data) | 3-D steel billet transient phase-change thermal transport original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3797 | train 3, validation 1, locked 2 |
+| [`campaign_steel_footbridge_frame_data`](#campaign-steel-footbridge-frame-data) | Civil steel pedestrian bridge twin-girder frame original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3842 | train 14, validation 2, locked 4 |
+| [`campaign_stochastic_oscillator_forecast_data`](#campaign-stochastic-oscillator-forecast-data) | Dimensionless mathematical stochastic oscillator reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3953 | train 2508, dev 836, locked 836 |
+| [`campaign_sunspots_historical_forecast_data`](#campaign-sunspots-historical-forecast-data) | Historical public-domain NOAA sunspot numbers reference data | https://raw.githubusercontent.com/statsmodels/statsmodels/v0.14.4/statsmodels/datasets/sunspots/sunspots.csv | train 174, dev 44, locked 43 |
+| [`campaign_symbolic_heat_grouped_data`](#campaign-symbolic-heat-grouped-data) | Original grouped dimensionless symbolic-heat hybrid MLP reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3964 | train 12, dev 4, locked 4 |
+| [`campaign_synthetic_passive_tracer_sheet_data`](#campaign-synthetic-passive-tracer-sheet-data) | Dimensionless synthetic passive tracer diffusion sheet original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3883 | train 8, validation 4, locked 4 |
+| [`campaign_thermal_gas_liquid_flowline_data`](#campaign-thermal-gas-liquid-flowline-data) | Variable-area thermal gas-liquid flowline original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3827 | train 8, validation 4, locked 4 |
+| [`campaign_transient_beta_plane_gyre_data`](#campaign-transient-beta-plane-gyre-data) | Idealized transient linear barotropic beta-plane gyre original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3875 | train 8, validation 4, locked 4 |
+| [`campaign_transient_gas_liquid_flowline_data`](#campaign-transient-gas-liquid-flowline-data) | Transient isothermal gas-liquid flowline original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3808 | train 3, validation 1, locked 2 |
+| [`campaign_transient_rectangular_duct_data`](#campaign-transient-rectangular-duct-data) | Civil transient 3D rectangular pressure-driven duct original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3873 | train 8, validation 4, locked 4 |
+| [`campaign_visible_glass_microrod_data`](#campaign-visible-glass-microrod-data) | Visible glass microrod near-field microscopy benchmark original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3884 | train 14, validation 2, locked 4 |
+| [`campaign_volterra_unit_exp_data`](#campaign-volterra-unit-exp-data) | Academic causal Volterra exponential Nyström integral original native data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3900 | train 8, validation 4, locked 4 |
+| [`campaign_white_noise_forecast_data`](#campaign-white-noise-forecast-data) | Dimensionless mathematical white-noise null reference data | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3956 | train 6924, dev 2308, locked 2308 |
+| [`cylinder_wake_lbm`](#cylinder-wake-lbm) | Confined cylinder wake, lattice-Boltzmann, Re 20-100 (9 runs, 720 vorticity snapshots, 240 x 100) | python scripts/zoo/cylinder_data.py generate --out DIR; pinneapple_simulation.numerical_solvers.cylinder_wake (the lab experiment cylinder_lbm runs the same function) | train 480, test 240 |
+| [`darcy_2d_li2021`](#darcy-2d-li2021) | 2-D Darcy flow, Li et al. (2021) operator-learning benchmark (1200 coefficient / pressure pairs, 128 x 128) | python scripts/zoo/operator_data.py generate --out DIR (inputs drawn from fixed seeds in the parent process, so the data do not depend on the number of workers); solvers in pinneapple_simulation.numerical_solvers.operator_benchmarks, written from the equations; seed 20212 | train 1000, test 200 |
+| [`external_jax_poisson_pinn_data`](#external-jax-poisson-pinn-data) | Dimensionless manufactured one-dimensional Poisson PINN trained in JAX data | Standalone synthetic analytic experiment; verifier commit 5eccf5a5b305a9a2f78e153fe89d7146980f25db | collocation 128, boundary 2, locked 401, calibration 256, uq_test 1024 |
+| [`external_torch_poisson_deeponet_data`](#external-torch-poisson-deeponet-data) | Dimensionless manufactured one-dimensional Poisson solution operator data | Standalone synthetic analytic experiment; verifier commit 5eccf5a5b305a9a2f78e153fe89d7146980f25db | train 160, validation 32, calibration 40, locked 48 |
+| [`external_torch_poisson_pinn_data`](#external-torch-poisson-pinn-data) | Dimensionless manufactured one-dimensional Poisson PINN trained in PyTorch data | Standalone synthetic analytic experiment; verifier commit 5eccf5a5b305a9a2f78e153fe89d7146980f25db | collocation 128, boundary 2, locked 257, calibration 128, uq_test 512 |
+| [`heatsink_forced_convection`](#heatsink-forced-convection) | Plate-fin heat sinks in ducted forced convection (6000 physics-engine solves) | apps/heatsink_sizer/artifacts/dataset_forced.json.gz (python -m pinneapple_design.thermal.heatsink.surrogate, seed 1) | test 900, cal 600, val 600, train 3900 |
+| [`heatsink_natural_convection`](#heatsink-natural-convection) | Plate-fin heat sinks in natural convection (5000 physics-engine solves) | apps/heatsink_sizer/artifacts/dataset_natural.json.gz (seed 2) | test 750, cal 500, val 500, train 3250 |
 | [`lpm_airfoil_heldout`](#lpm-airfoil-heldout) | Held-out sample of Cambered Joukowski airfoil: surface Cp over camber, thickness and incidence | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 150 |
 | [`lpm_car_heldout`](#lpm-car-heldout) | Held-out sample of Ahmed body at Re 7.7e4 to 2.3e5: surface Cp over a published OpenFOAM RANS campaign | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 10 |
 | [`lpm_cavity_ghia_heldout`](#lpm-cavity-ghia-heldout) | Held-out sample of Cavidade de Ghia (1982): u e v nas linhas centrais, do OpenFOAM e contra a tabela medida | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 80 |
@@ -96,8 +477,8 @@ page was built.
 | [`lpm_nozzle_heldout`](#lpm-nozzle-heldout) | Held-out sample of Converging-diverging nozzle: wall Mach and pressure across the design space | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 150 |
 | [`lpm_reservoir_opm_heldout`](#lpm-reservoir-opm-heldout) | Held-out sample of SPE10 Model 1 no OPM Flow: pressão e saturações ao longo de cinco anos de injeção | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 98 |
 | [`lpm_shift_wing_heldout`](#lpm-shift-wing-heldout) | Held-out sample of CRM da NASA no SHIFT-Wing: Cp de superfície em oitenta e dois variantes resolvidos fora daqui | LPM campaign (/Users/yanbarros/lpm-campaign) | heldout 14 |
-| [`navier_stokes_2d_li2021_nu1e-3`](#navier-stokes-2d-li2021-nu1e-3) | 2-D incompressible Navier-Stokes (vorticity), nu = 1e-3, Li et al. (2021) benchmark (1200 runs, 64 x 64, t 0-50) | python scripts/zoo/operator_data.py generate --out DIR (inpu | train 1000, test 200 |
-| [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | Wong-Reece wheel-soil contact forces, GRC-1 simulant, VIPER wheel | pinneapple_simulation.terramechanics.WongReeceModel (scripts | train 3600, test 2000 |
+| [`navier_stokes_2d_li2021_nu1e-3`](#navier-stokes-2d-li2021-nu1e-3) | 2-D incompressible Navier-Stokes (vorticity), nu = 1e-3, Li et al. (2021) benchmark (1200 runs, 64 x 64, t 0-50) | python scripts/zoo/operator_data.py generate --out DIR (inputs drawn from fixed seeds in the parent process, so the data do not depend on the number of workers); solvers in pinneapple_simulation.numerical_solvers.operator_benchmarks, written from the equations; seed 20213 | train 1000, test 200 |
+| [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | Wong-Reece wheel-soil contact forces, GRC-1 simulant, VIPER wheel | pinneapple_simulation.terramechanics.WongReeceModel (scripts/zoo/build_assets.py) | train 3600, test 2000 |
 | [`sim_calculix_pipe_param`](#sim-calculix-pipe-param) | Plate with a hole: a parametric CalculiX study (six cases) | calculix | nodes 1512, cases 6 |
 | [`sim_openfoam_ahmed_body`](#sim-openfoam-ahmed-body) | Ahmed body at 25 m/s: a decomposed OpenFOAM run, merged | openfoam | blocks 32000 |
 | [`sim_openfoam_channel_jet`](#sim-openfoam-channel-jet) | Channel jet: an interFoam run of liquid into a channel | openfoam | blocks 32000 |
@@ -105,9 +486,9 @@ page was built.
 | [`sim_openfoam_naca0012_rans_ladder`](#sim-openfoam-naca0012-rans-ladder) | NACA 0012 RANS: the three-mesh ladder of the airfoil surrogate's solver verification | openfoam | cases 18378 |
 | [`sim_opm_spe10_model1`](#sim-opm-spe10-model1) | SPE10 Model 1 under OPM Flow: the run's summary report | opm-flow | summary 720 |
 | [`sim_su2_naca0012_euler`](#sim-su2-naca0012-euler) | NACA 0012 in Euler flow: SU2 surface distribution and convergence | su2 | surface 200, history 3000, meta 1 |
-| [`single_wheel_tests`](#single-wheel-tests) | Published single-wheel testbed points (drawbar pull, sinkage, torque vs slip) | RoverDevKit, data/validation/single_wheel_experiments.csv, c | all 27 |
-| [`thermal_channel_cfd`](#thermal-channel-cfd) | Actuated heated-channel CFD, 2-D incompressible flow + heat (82 trajectories, 128 x 32, 101 snapshots) | python scripts/zoo/thermal_channel_data.py generate --out DI | train 48, val 8, test_same_family 12, test_unseen_sinusoid 8, test_unseen_edge_steps 6 |
-| [`zhu_solidification_1d_reference`](#zhu-solidification-1d-reference) | 1-D solidification: the sharp-interface similarity solution | benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py | heldout 1501 |
+| [`single_wheel_tests`](#single-wheel-tests) | Published single-wheel testbed points (drawbar pull, sinkage, torque vs slip) | RoverDevKit, data/validation/single_wheel_experiments.csv, commit ec0b198f01bca4c8ce2892577e72e9c9c65914b5 (MIT, Copyright (c) 2026 Coordinated Autonomous Systems Lab, Duke University); copy in pinneapple_simulation/terramechanics/data/single_wheel_tests.csv | all 27 |
+| [`thermal_channel_cfd`](#thermal-channel-cfd) | Actuated heated-channel CFD, 2-D incompressible flow + heat (82 trajectories, 128 x 32, 101 snapshots) | python scripts/zoo/thermal_channel_data.py generate --out DIR; recipe of PINNeAPPle-Benchmark experiment 05 (Apache-2.0) on pinneapple_simulation.numerical_solvers.thermal_channel_2d (staggered MAC grid, Chorin projection, dt 0.01), seeds per trajectory in pinneapple_simulation.numerical_solvers.thermal_channel_datasets.PLAN | train 48, val 8, test_same_family 12, test_unseen_sinusoid 8, test_unseen_edge_steps 6 |
+| [`zhu_solidification_1d_reference`](#zhu-solidification-1d-reference) | 1-D solidification: the sharp-interface similarity solution | benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py::reference | heldout 1501 |
 
 ---
 
@@ -3604,6 +3985,8 @@ Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, §4.1
 
 Original checkpoints and native labels are bundled or retrieved by verified immutable raw parts. The PDF is the previous snapshot; this Markdown includes newly added campaigns.
 
+<a id="campaign-academic-lane-emden"></a>
+
 ### campaign_academic_lane_emden
 
 **Call it**
@@ -3703,6 +4086,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902
 ```
+
+<a id="campaign-civil-cavity-openfoam"></a>
 
 ### campaign_civil_cavity_openfoam
 
@@ -3805,6 +4190,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904
 ```
 
+<a id="campaign-civil-phasefield-tensile-coupon"></a>
+
 ### campaign_civil_phasefield_tensile_coupon
 
 **Call it**
@@ -3904,6 +4291,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908
 ```
+
+<a id="campaign-civil-water-distribution-eps"></a>
 
 ### campaign_civil_water_distribution_eps
 
@@ -4005,6 +4394,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3839
 ```
 
+<a id="campaign-fredholm-unit-exp"></a>
+
 ### campaign_fredholm_unit_exp
 
 **Call it**
@@ -4102,6 +4493,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3898
 ```
+
+<a id="campaign-iron-reduction-shaft"></a>
 
 ### campaign_iron_reduction_shaft
 
@@ -4208,6 +4601,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3795
 ```
 
+<a id="campaign-reservoir-history-match-fv"></a>
+
 ### campaign_reservoir_history_match_fv
 
 **Call it**
@@ -4306,6 +4701,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805
 ```
+
+<a id="campaign-steel-footbridge-frame"></a>
 
 ### campaign_steel_footbridge_frame
 
@@ -4407,6 +4804,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3842
 ```
 
+<a id="campaign-volterra-unit-exp"></a>
+
 ### campaign_volterra_unit_exp
 
 **Call it**
@@ -4505,6 +4904,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3900
 ```
 
+<a id="external-jax-poisson-pinn"></a>
+
 ### external_jax_poisson_pinn
 
 **Call it**
@@ -4590,6 +4991,8 @@ License: apache-2.0
 
 ## Citation
 (none provided)
+
+<a id="external-torch-poisson-deeponet"></a>
 
 ### external_torch_poisson_deeponet
 
@@ -4711,6 +5114,8 @@ License: apache-2.0
 ## Citation
 (none provided)
 
+<a id="external-torch-poisson-pinn"></a>
+
 ### external_torch_poisson_pinn
 
 **Call it**
@@ -4798,6 +5203,8 @@ License: apache-2.0
 ## Citation
 (none provided)
 
+<a id="campaign-academic-lane-emden-data"></a>
+
 ### campaign_academic_lane_emden_data
 
 **Load it**
@@ -4854,6 +5261,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902
 
+
+<a id="campaign-civil-cavity-openfoam-data"></a>
 
 ### campaign_civil_cavity_openfoam_data
 
@@ -4912,6 +5321,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904
 
 
+<a id="campaign-civil-phasefield-tensile-coupon-data"></a>
+
 ### campaign_civil_phasefield_tensile_coupon_data
 
 **Load it**
@@ -4968,6 +5379,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908
 
+
+<a id="campaign-civil-water-distribution-eps-data"></a>
 
 ### campaign_civil_water_distribution_eps_data
 
@@ -5026,6 +5439,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3839
 
 
+<a id="campaign-fredholm-unit-exp-data"></a>
+
 ### campaign_fredholm_unit_exp_data
 
 **Load it**
@@ -5083,6 +5498,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3898
 
 
+<a id="campaign-iron-reduction-shaft-data"></a>
+
 ### campaign_iron_reduction_shaft_data
 
 **Load it**
@@ -5139,6 +5556,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3795
 
+
+<a id="campaign-native-geometry-variants-data"></a>
 
 ### campaign_native_geometry_variants_data
 
@@ -5198,6 +5617,8 @@ Original numerical demonstration or generated input; not independent experimenta
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793
 
 
+<a id="campaign-native-particle-methods-data"></a>
+
 ### campaign_native_particle_methods_data
 
 Exact deduplicated safe-only stationary civil water and granular beads laboratory demonstration, original coarse numerical trajectory snapshots, no learned model or experimental qualification.
@@ -5210,6 +5631,8 @@ d = pp.datasets.load("campaign_native_particle_methods_data", "water")
 print(d["positions_m"].shape)
 ```
 
+
+<a id="campaign-native-pic-flip-tank-data"></a>
 
 ### campaign_native_pic_flip_tank_data
 
@@ -5258,6 +5681,8 @@ Original numerical demonstration or generated input; not independent experimenta
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3846
 
+
+<a id="campaign-reservoir-history-match-fv-data"></a>
 
 ### campaign_reservoir_history_match_fv_data
 
@@ -5316,6 +5741,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805
 
 
+<a id="campaign-steel-footbridge-frame-data"></a>
+
 ### campaign_steel_footbridge_frame_data
 
 **Load it**
@@ -5373,6 +5800,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3842
 
 
+<a id="campaign-volterra-unit-exp-data"></a>
+
 ### campaign_volterra_unit_exp_data
 
 **Load it**
@@ -5429,6 +5858,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3900
 
+
+<a id="external-jax-poisson-pinn-data"></a>
 
 ### external_jax_poisson_pinn_data
 
@@ -5488,6 +5919,8 @@ Split rule: Original collocation, endpoint conditions, independent locked, uncer
 (none)
 
 
+<a id="external-torch-poisson-deeponet-data"></a>
+
 ### external_torch_poisson_deeponet_data
 
 **Load it**
@@ -5545,6 +5978,8 @@ Split rule: Independent fixed groups: 160 train, 32 development validation, 40 c
 
 (none)
 
+
+<a id="external-torch-poisson-pinn-data"></a>
 
 ### external_torch_poisson_pinn_data
 
@@ -5605,6 +6040,8 @@ Split rule: Original collocation, endpoint conditions, independent locked, uncer
 ## Additional experimental research (December 24–25)
 
 This Markdown appendix is current; the historical PDF is not regenerated. REJECT is retained.
+
+<a id="campaign-abstract-two-compartment-transfer"></a>
 
 ### campaign_abstract_two_compartment_transfer
 
@@ -5708,6 +6145,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3914
 ```
 
+<a id="campaign-academic-nfw-radial"></a>
+
 ### campaign_academic_nfw_radial
 
 **Call it**
@@ -5810,6 +6249,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3909
 ```
 
+<a id="campaign-civil-plane-strain-hole"></a>
+
 ### campaign_civil_plane_strain_hole
 
 **Call it**
@@ -5910,6 +6351,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3915
 ```
+
+<a id="campaign-drill-pipe-smoke"></a>
 
 ### campaign_drill_pipe_smoke
 
@@ -6014,6 +6457,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
 
+<a id="campaign-furnace-wall-expanded"></a>
+
 ### campaign_furnace_wall_expanded
 
 **Call it**
@@ -6114,6 +6559,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
 
+<a id="campaign-furnace-wall-smoke"></a>
+
 ### campaign_furnace_wall_smoke
 
 **Call it**
@@ -6213,6 +6660,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
+
+<a id="campaign-oil-reservoir-expanded"></a>
 
 ### campaign_oil_reservoir_expanded
 
@@ -6315,6 +6764,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
 
+<a id="campaign-oil-reservoir-smoke"></a>
+
 ### campaign_oil_reservoir_smoke
 
 **Call it**
@@ -6416,6 +6867,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
 
+<a id="campaign-abstract-two-compartment-transfer-data"></a>
+
 ### campaign_abstract_two_compartment_transfer_data
 
 **Load it**
@@ -6472,6 +6925,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3914
 
+
+<a id="campaign-academic-nfw-radial-data"></a>
 
 ### campaign_academic_nfw_radial_data
 
@@ -6530,6 +6985,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3909
 
 
+<a id="campaign-civil-plane-strain-hole-data"></a>
+
 ### campaign_civil_plane_strain_hole_data
 
 **Load it**
@@ -6586,6 +7043,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3915
 
+
+<a id="campaign-drill-pipe-smoke-data"></a>
 
 ### campaign_drill_pipe_smoke_data
 
@@ -6644,6 +7103,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
 
+<a id="campaign-furnace-wall-expanded-data"></a>
+
 ### campaign_furnace_wall_expanded_data
 
 **Load it**
@@ -6700,6 +7161,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
+
+<a id="campaign-furnace-wall-smoke-data"></a>
 
 ### campaign_furnace_wall_smoke_data
 
@@ -6759,6 +7222,8 @@ https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
 
 
+<a id="campaign-oil-reservoir-expanded-data"></a>
+
 ### campaign_oil_reservoir_expanded_data
 
 **Load it**
@@ -6815,6 +7280,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
+
+<a id="campaign-oil-reservoir-smoke-data"></a>
 
 ### campaign_oil_reservoir_smoke_data
 
@@ -6874,6 +7341,8 @@ https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
 ## Earlier native engineering research (batch 3)
 
+
+<a id="campaign-exchanger-cht-smoke"></a>
 
 ### campaign_exchanger_cht_smoke
 
@@ -6974,6 +7443,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
+
+<a id="campaign-drill-pipe-expanded"></a>
 
 ### campaign_drill_pipe_expanded
 
@@ -7078,6 +7549,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
 
+<a id="campaign-civil-hull-panel-smoke"></a>
+
 ### campaign_civil_hull_panel_smoke
 
 **Call it**
@@ -7180,6 +7653,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 ```
+
+<a id="campaign-civil-hull-panel-expanded"></a>
 
 ### campaign_civil_hull_panel_expanded
 
@@ -7284,6 +7759,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 ```
 
+<a id="campaign-elastoplastic-coupon-smoke"></a>
+
 ### campaign_elastoplastic_coupon_smoke
 
 **Call it**
@@ -7385,6 +7862,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 ```
 
+<a id="campaign-civil-aerospace-ground-storage-smoke"></a>
+
 ### campaign_civil_aerospace_ground_storage_smoke
 
 **Call it**
@@ -7485,6 +7964,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 ```
 
+<a id="campaign-civil-aerospace-ground-storage-80epochs"></a>
+
 ### campaign_civil_aerospace_ground_storage_80epochs
 
 **Call it**
@@ -7584,6 +8065,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 ```
+
+<a id="campaign-drill-tool-joint"></a>
 
 ### campaign_drill_tool_joint
 
@@ -7688,6 +8171,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 ```
 
+<a id="campaign-exchanger-cht-smoke-data"></a>
+
 ### campaign_exchanger_cht_smoke_data
 
 **Load it**
@@ -7744,6 +8229,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
+
+<a id="campaign-drill-pipe-expanded-data"></a>
 
 ### campaign_drill_pipe_expanded_data
 
@@ -7802,6 +8289,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
 
+<a id="campaign-civil-hull-panel-smoke-data"></a>
+
 ### campaign_civil_hull_panel_smoke_data
 
 **Load it**
@@ -7858,6 +8347,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 
+
+<a id="campaign-civil-hull-panel-expanded-data"></a>
 
 ### campaign_civil_hull_panel_expanded_data
 
@@ -7916,6 +8407,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 
 
+<a id="campaign-elastoplastic-coupon-smoke-data"></a>
+
 ### campaign_elastoplastic_coupon_smoke_data
 
 **Load it**
@@ -7972,6 +8465,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 
+
+<a id="campaign-civil-aerospace-ground-storage-smoke-data"></a>
 
 ### campaign_civil_aerospace_ground_storage_smoke_data
 
@@ -8030,6 +8525,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 
 
+<a id="campaign-civil-aerospace-ground-storage-80epochs-data"></a>
+
 ### campaign_civil_aerospace_ground_storage_80epochs_data
 
 **Load it**
@@ -8086,6 +8583,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 
+
+<a id="campaign-drill-tool-joint-data"></a>
 
 ### campaign_drill_tool_joint_data
 
@@ -8145,6 +8644,8 @@ https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 
 ## Original industrial research and mathematical presets (batch 4)
 
+
+<a id="campaign-metal-rolling-bite"></a>
 
 ### campaign_metal_rolling_bite
 
@@ -8249,6 +8750,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3796
 ```
 
+<a id="campaign-steel-continuous-casting"></a>
+
 ### campaign_steel_continuous_casting
 
 **Call it**
@@ -8349,6 +8852,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3797
 ```
+
+<a id="campaign-binary-phase-heat-treatment"></a>
 
 ### campaign_binary_phase_heat_treatment
 
@@ -8455,6 +8960,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3798
 ```
 
+<a id="campaign-refractory-recession-life"></a>
+
 ### campaign_refractory_recession_life
 
 **Call it**
@@ -8555,6 +9062,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3799
 ```
+
+<a id="campaign-metal-layerwise-additive"></a>
 
 ### campaign_metal_layerwise_additive
 
@@ -8660,6 +9169,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3802
 ```
 
+<a id="campaign-machining-tool-wear"></a>
+
 ### campaign_machining_tool_wear
 
 **Call it**
@@ -8762,6 +9273,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3803
 ```
+
+<a id="campaign-binary-compositional-displacement"></a>
 
 ### campaign_binary_compositional_displacement
 
@@ -8868,6 +9381,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3806
 ```
 
+<a id="campaign-transient-gas-liquid-flowline"></a>
+
 ### campaign_transient_gas_liquid_flowline
 
 **Call it**
@@ -8970,6 +9485,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3808
 ```
+
+<a id="campaign-layered-biot-consolidation"></a>
 
 ### campaign_layered_biot_consolidation
 
@@ -9076,6 +9593,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3809
 ```
 
+<a id="campaign-integrated-pipe-integrity"></a>
+
 ### campaign_integrated_pipe_integrity
 
 **Call it**
@@ -9181,6 +9700,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3810
 ```
 
+<a id="campaign-civil-plane-stress-tapered-coupon"></a>
+
 ### campaign_civil_plane_stress_tapered_coupon
 
 **Call it**
@@ -9282,6 +9803,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3916
 ```
 
+<a id="campaign-academic-poisson-mixed"></a>
+
 ### campaign_academic_poisson_mixed
 
 **Call it**
@@ -9381,6 +9904,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3917
 ```
+
+<a id="campaign-fredholm-separable-exp"></a>
 
 ### campaign_fredholm_separable_exp
 
@@ -9482,6 +10007,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3897
 ```
 
+<a id="campaign-log-fredholm-product-integration"></a>
+
 ### campaign_log_fredholm_product_integration
 
 **Call it**
@@ -9581,6 +10108,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3899
 ```
+
+<a id="campaign-academic-harmonic-rectangle"></a>
 
 ### campaign_academic_harmonic_rectangle
 
@@ -9682,6 +10211,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3903
 ```
 
+<a id="campaign-metal-rolling-bite-data"></a>
+
 ### campaign_metal_rolling_bite_data
 
 **Load it**
@@ -9738,6 +10269,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3796
 
+
+<a id="campaign-steel-continuous-casting-data"></a>
 
 ### campaign_steel_continuous_casting_data
 
@@ -9796,6 +10329,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3797
 
 
+<a id="campaign-binary-phase-heat-treatment-data"></a>
+
 ### campaign_binary_phase_heat_treatment_data
 
 **Load it**
@@ -9852,6 +10387,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3798
 
+
+<a id="campaign-refractory-recession-life-data"></a>
 
 ### campaign_refractory_recession_life_data
 
@@ -9910,6 +10447,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3799
 
 
+<a id="campaign-metal-layerwise-additive-data"></a>
+
 ### campaign_metal_layerwise_additive_data
 
 **Load it**
@@ -9966,6 +10505,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3802
 
+
+<a id="campaign-machining-tool-wear-data"></a>
 
 ### campaign_machining_tool_wear_data
 
@@ -10024,6 +10565,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3803
 
 
+<a id="campaign-binary-compositional-displacement-data"></a>
+
 ### campaign_binary_compositional_displacement_data
 
 **Load it**
@@ -10080,6 +10623,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3806
 
+
+<a id="campaign-transient-gas-liquid-flowline-data"></a>
 
 ### campaign_transient_gas_liquid_flowline_data
 
@@ -10138,6 +10683,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3808
 
 
+<a id="campaign-layered-biot-consolidation-data"></a>
+
 ### campaign_layered_biot_consolidation_data
 
 **Load it**
@@ -10194,6 +10741,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3809
 
+
+<a id="campaign-integrated-pipe-integrity-data"></a>
 
 ### campaign_integrated_pipe_integrity_data
 
@@ -10252,6 +10801,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3810
 
 
+<a id="campaign-civil-plane-stress-tapered-coupon-data"></a>
+
 ### campaign_civil_plane_stress_tapered_coupon_data
 
 **Load it**
@@ -10308,6 +10859,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3916
 
+
+<a id="campaign-academic-poisson-mixed-data"></a>
 
 ### campaign_academic_poisson_mixed_data
 
@@ -10366,6 +10919,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3917
 
 
+<a id="campaign-fredholm-separable-exp-data"></a>
+
 ### campaign_fredholm_separable_exp_data
 
 **Load it**
@@ -10423,6 +10978,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3897
 
 
+<a id="campaign-log-fredholm-product-integration-data"></a>
+
 ### campaign_log_fredholm_product_integration_data
 
 **Load it**
@@ -10479,6 +11036,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3899
 
+
+<a id="campaign-academic-harmonic-rectangle-data"></a>
 
 ### campaign_academic_harmonic_rectangle_data
 
@@ -10538,6 +11097,8 @@ https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3903
 
 ## Additional preset research and compact oversized native evidence (batches 5–6)
 
+
+<a id="campaign-abstract-three-body-equilibrium"></a>
 
 ### campaign_abstract_three_body_equilibrium
 
@@ -10642,6 +11203,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3877
 ```
 
+<a id="campaign-heterogeneous-darcy3d"></a>
+
 ### campaign_heterogeneous_darcy3d
 
 **Call it**
@@ -10741,6 +11304,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3879
 ```
+
+<a id="campaign-civil-round-ac-conductor"></a>
 
 ### campaign_civil_round_ac_conductor
 
@@ -10844,6 +11409,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3885
 ```
 
+<a id="campaign-abstract-weak-integral-elliptic"></a>
+
 ### campaign_abstract_weak_integral_elliptic
 
 **Call it**
@@ -10944,6 +11511,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3887
 ```
 
+<a id="campaign-classroom-dielectric-differential"></a>
+
 ### campaign_classroom_dielectric_differential
 
 **Call it**
@@ -11043,6 +11612,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3889
 ```
+
+<a id="campaign-civil-rack-ventilation"></a>
 
 ### campaign_civil_rack_ventilation
 
@@ -11147,6 +11718,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3880
 ```
+
+<a id="campaign-abstract-two-body-hamiltonian"></a>
 
 ### campaign_abstract_two_body_hamiltonian
 
@@ -11255,6 +11828,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3901
 ```
 
+<a id="campaign-classroom-static-wire"></a>
+
 ### campaign_classroom_static_wire
 
 **Call it**
@@ -11355,6 +11930,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3890
 ```
 
+<a id="campaign-low-voltage-layered-dielectric"></a>
+
 ### campaign_low_voltage_layered_dielectric
 
 **Call it**
@@ -11454,6 +12031,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3888
 ```
+
+<a id="campaign-abstract-rectangular-eigenvalues"></a>
 
 ### campaign_abstract_rectangular_eigenvalues
 
@@ -11559,6 +12138,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3886
 ```
 
+<a id="campaign-civil-stationary-building-box"></a>
+
 ### campaign_civil_stationary_building_box
 
 **Call it**
@@ -11662,6 +12243,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3851
 ```
+
+<a id="campaign-civil-stationary-air-utility"></a>
 
 ### campaign_civil_stationary_air_utility
 
@@ -11769,6 +12352,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3854
 ```
 
+<a id="campaign-plate-fin-heatsink-conjugate"></a>
+
 ### campaign_plate_fin_heatsink_conjugate
 
 **Call it**
@@ -11871,6 +12456,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3840
 ```
+
+<a id="campaign-civil-stationary-duct-coupon"></a>
 
 ### campaign_civil_stationary_duct_coupon
 
@@ -11976,6 +12563,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3850
 ```
 
+<a id="campaign-civil-porous-screen-bank"></a>
+
 ### campaign_civil_porous_screen_bank
 
 **Call it**
@@ -12078,6 +12667,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3852
 ```
+
+<a id="campaign-civil-stationary-flow-distributor"></a>
 
 ### campaign_civil_stationary_flow_distributor
 
@@ -12182,6 +12773,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3855
 ```
+
+<a id="campaign-civil-agricultural-soil-bin"></a>
 
 ### campaign_civil_agricultural_soil_bin
 
@@ -12289,6 +12882,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3867
 ```
 
+<a id="campaign-civil-shelf-bracket"></a>
+
 ### campaign_civil_shelf_bracket
 
 **Call it**
@@ -12391,6 +12986,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3906
 ```
 
+<a id="campaign-civil-lining-thermal-bridges"></a>
+
 ### campaign_civil_lining_thermal_bridges
 
 **Call it**
@@ -12490,6 +13087,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3919
 ```
+
+<a id="campaign-academic-annular-harmonic"></a>
 
 ### campaign_academic_annular_harmonic
 
@@ -12591,6 +13190,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3921
 ```
 
+<a id="campaign-exchanger-cht-expanded"></a>
+
 ### campaign_exchanger_cht_expanded
 
 **Call it**
@@ -12690,6 +13291,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
+
+<a id="campaign-automotive-impact-smoke"></a>
 
 ### campaign_automotive_impact_smoke
 
@@ -12794,6 +13397,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
 
+<a id="campaign-automotive-impact-expanded"></a>
+
 ### campaign_automotive_impact_expanded
 
 **Call it**
@@ -12897,6 +13502,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 ```
 
+<a id="campaign-elastoplastic-coupon-expanded"></a>
+
 ### campaign_elastoplastic_coupon_expanded
 
 **Call it**
@@ -12997,6 +13604,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 ```
+
+<a id="campaign-civil-full-ship-smoke"></a>
 
 ### campaign_civil_full_ship_smoke
 
@@ -13101,6 +13710,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 ```
 
+<a id="campaign-civil-full-ship-80epochs"></a>
+
 ### campaign_civil_full_ship_80epochs
 
 **Call it**
@@ -13203,6 +13814,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 ```
+
+<a id="campaign-automotive-full-car-impact"></a>
 
 ### campaign_automotive_full_car_impact
 
@@ -13308,6 +13921,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 ```
 
+<a id="campaign-sheet-punch-springback"></a>
+
 ### campaign_sheet_punch_springback
 
 **Call it**
@@ -13411,6 +14026,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3800
 ```
 
+<a id="campaign-civil-virtual-pulse-echo"></a>
+
 ### campaign_civil_virtual_pulse_echo
 
 **Call it**
@@ -13512,6 +14129,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3804
 ```
+
+<a id="campaign-multipass-welding-section"></a>
 
 ### campaign_multipass_welding_section
 
@@ -13616,6 +14235,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3801
 ```
 
+<a id="campaign-shell-tube-cooler-baffled"></a>
+
 ### campaign_shell_tube_cooler_baffled
 
 **Call it**
@@ -13717,6 +14338,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3831
 ```
+
+<a id="campaign-civil-water-main-transient"></a>
 
 ### campaign_civil_water_main_transient
 
@@ -13821,6 +14444,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3833
 ```
 
+<a id="campaign-abstract-bounded-weak-parameter-integral"></a>
+
 ### campaign_abstract_bounded_weak_parameter_integral
 
 **Call it**
@@ -13922,6 +14547,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3922
 ```
 
+<a id="campaign-academic-disk-radial"></a>
+
 ### campaign_academic_disk_radial
 
 **Call it**
@@ -14022,6 +14649,8 @@ License: apache-2.0
 ```
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3923
 ```
+
+<a id="campaign-abstract-three-state-bilinear-exchange"></a>
 
 ### campaign_abstract_three_state_bilinear_exchange
 
@@ -14125,6 +14754,8 @@ License: apache-2.0
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3924
 ```
 
+<a id="campaign-abstract-three-body-equilibrium-data"></a>
+
 ### campaign_abstract_three_body_equilibrium_data
 
 **Load it**
@@ -14181,6 +14812,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3877
 
+
+<a id="campaign-heterogeneous-darcy3d-data"></a>
 
 ### campaign_heterogeneous_darcy3d_data
 
@@ -14239,6 +14872,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3879
 
 
+<a id="campaign-civil-round-ac-conductor-data"></a>
+
 ### campaign_civil_round_ac_conductor_data
 
 **Load it**
@@ -14295,6 +14930,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3885
 
+
+<a id="campaign-abstract-weak-integral-elliptic-data"></a>
 
 ### campaign_abstract_weak_integral_elliptic_data
 
@@ -14353,6 +14990,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3887
 
 
+<a id="campaign-classroom-dielectric-differential-data"></a>
+
 ### campaign_classroom_dielectric_differential_data
 
 **Load it**
@@ -14409,6 +15048,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3889
 
+
+<a id="campaign-civil-rack-ventilation-data"></a>
 
 ### campaign_civil_rack_ventilation_data
 
@@ -14467,6 +15108,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3880
 
 
+<a id="campaign-abstract-two-body-hamiltonian-data"></a>
+
 ### campaign_abstract_two_body_hamiltonian_data
 
 **Load it**
@@ -14523,6 +15166,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3901
 
+
+<a id="campaign-classroom-static-wire-data"></a>
 
 ### campaign_classroom_static_wire_data
 
@@ -14581,6 +15226,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3890
 
 
+<a id="campaign-low-voltage-layered-dielectric-data"></a>
+
 ### campaign_low_voltage_layered_dielectric_data
 
 **Load it**
@@ -14637,6 +15284,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3888
 
+
+<a id="campaign-abstract-rectangular-eigenvalues-data"></a>
 
 ### campaign_abstract_rectangular_eigenvalues_data
 
@@ -14695,6 +15344,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3886
 
 
+<a id="campaign-civil-stationary-building-box-data"></a>
+
 ### campaign_civil_stationary_building_box_data
 
 **Load it**
@@ -14751,6 +15402,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3851
 
+
+<a id="campaign-civil-stationary-air-utility-data"></a>
 
 ### campaign_civil_stationary_air_utility_data
 
@@ -14809,6 +15462,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3854
 
 
+<a id="campaign-plate-fin-heatsink-conjugate-data"></a>
+
 ### campaign_plate_fin_heatsink_conjugate_data
 
 **Load it**
@@ -14865,6 +15520,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3840
 
+
+<a id="campaign-civil-stationary-duct-coupon-data"></a>
 
 ### campaign_civil_stationary_duct_coupon_data
 
@@ -14923,6 +15580,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3850
 
 
+<a id="campaign-civil-porous-screen-bank-data"></a>
+
 ### campaign_civil_porous_screen_bank_data
 
 **Load it**
@@ -14979,6 +15638,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3852
 
+
+<a id="campaign-civil-stationary-flow-distributor-data"></a>
 
 ### campaign_civil_stationary_flow_distributor_data
 
@@ -15037,6 +15698,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3855
 
 
+<a id="campaign-civil-agricultural-soil-bin-data"></a>
+
 ### campaign_civil_agricultural_soil_bin_data
 
 **Load it**
@@ -15093,6 +15756,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3867
 
+
+<a id="campaign-civil-shelf-bracket-data"></a>
 
 ### campaign_civil_shelf_bracket_data
 
@@ -15151,6 +15816,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3906
 
 
+<a id="campaign-civil-lining-thermal-bridges-data"></a>
+
 ### campaign_civil_lining_thermal_bridges_data
 
 **Load it**
@@ -15208,6 +15875,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3919
 
 
+<a id="campaign-academic-annular-harmonic-data"></a>
+
 ### campaign_academic_annular_harmonic_data
 
 **Load it**
@@ -15264,6 +15933,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3921
 
+
+<a id="campaign-exchanger-cht-expanded-data"></a>
 
 ### campaign_exchanger_cht_expanded_data
 
@@ -15325,6 +15996,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
 
+<a id="campaign-automotive-impact-smoke-data"></a>
+
 ### campaign_automotive_impact_smoke_data
 
 **Load it**
@@ -15384,6 +16057,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
+
+<a id="campaign-automotive-impact-expanded-data"></a>
 
 ### campaign_automotive_impact_expanded_data
 
@@ -15445,6 +16120,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
 
+<a id="campaign-elastoplastic-coupon-expanded-data"></a>
+
 ### campaign_elastoplastic_coupon_expanded_data
 
 **Load it**
@@ -15504,6 +16181,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3791
 
+
+<a id="campaign-civil-full-ship-smoke-data"></a>
 
 ### campaign_civil_full_ship_smoke_data
 
@@ -15565,6 +16244,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 
 
+<a id="campaign-civil-full-ship-80epochs-data"></a>
+
 ### campaign_civil_full_ship_80epochs_data
 
 **Load it**
@@ -15624,6 +16305,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 
+
+<a id="campaign-automotive-full-car-impact-data"></a>
 
 ### campaign_automotive_full_car_impact_data
 
@@ -15685,6 +16368,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
 
 
+<a id="campaign-sheet-punch-springback-data"></a>
+
 ### campaign_sheet_punch_springback_data
 
 **Load it**
@@ -15744,6 +16429,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3800
 
+
+<a id="campaign-civil-virtual-pulse-echo-data"></a>
 
 ### campaign_civil_virtual_pulse_echo_data
 
@@ -15805,6 +16492,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3804
 
 
+<a id="campaign-multipass-welding-section-data"></a>
+
 ### campaign_multipass_welding_section_data
 
 **Load it**
@@ -15864,6 +16553,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3801
 
+
+<a id="campaign-shell-tube-cooler-baffled-data"></a>
 
 ### campaign_shell_tube_cooler_baffled_data
 
@@ -15925,6 +16616,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3831
 
 
+<a id="campaign-civil-water-main-transient-data"></a>
+
 ### campaign_civil_water_main_transient_data
 
 **Load it**
@@ -15985,6 +16678,8 @@ Native evidence distribution: compact subset of exact originals; full original r
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3833
 
 
+<a id="campaign-abstract-bounded-weak-parameter-integral-data"></a>
+
 ### campaign_abstract_bounded_weak_parameter_integral_data
 
 **Load it**
@@ -16042,6 +16737,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3922
 
 
+<a id="campaign-academic-disk-radial-data"></a>
+
 ### campaign_academic_disk_radial_data
 
 **Load it**
@@ -16098,6 +16795,8 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3923
 
+
+<a id="campaign-abstract-three-state-bilinear-exchange-data"></a>
 
 ### campaign_abstract_three_state_bilinear_exchange_data
 
@@ -33312,6 +34011,8 @@ Split rule: Original 12/4/4 independent paired geometry groups; base truth maske
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963
 
+<a id="campaign-symbolic-heat-grouped"></a>
+
 ### campaign_symbolic_heat_grouped
 
 Experimental only. Original 1281-parameter hybrid checkpoint, 80 epochs, compiler residual and hard initial/boundary constraints. REJECT: two held-out configurations exceed both residual thresholds.
@@ -33329,6 +34030,8 @@ pp.zoo.evaluate(m)
 
 Exact original archived checkpoint, inference only. The original study source is linked in the model card.
 
+<a id="campaign-symbolic-heat-grouped-data"></a>
+
 ### campaign_symbolic_heat_grouped_data
 
 Original 20 CN fields with actual dimensionless axes and independent split groups 12/4/4. No physical experimental qualification.
@@ -33340,6 +34043,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_symbolic_heat_grouped_data", "locked")
 print(d["native_u"].shape, d["x"].shape, d["t"].shape)
 ```
+
+<a id="campaign-abstract-ellipse-quadrature-data"></a>
 
 ### campaign_abstract_ellipse_quadrature_data
 
@@ -33353,6 +34058,8 @@ d = pp.datasets.load("campaign_abstract_ellipse_quadrature_data", "reference")
 print(d["configuration_id"], d["levels"])
 ```
 
+<a id="campaign-abstract-box-divergence-data"></a>
+
 ### campaign_abstract_box_divergence_data
 
 Original dimensionless mathematical reference: 20 configurations, four refinements, actual abstract box bounds, no cad. Minimum measured order 2.00000000. REVIEW, no trained model or physical approval.
@@ -33364,6 +34071,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_abstract_box_divergence_data", "reference")
 print(d["configuration_id"], d["levels"])
 ```
+
+<a id="campaign-civil-converter-lining-pointwise"></a>
 
 ### campaign_civil_converter_lining_pointwise
 
@@ -33381,6 +34090,8 @@ pp.zoo.evaluate(m)
 
 Inference-only exact archived checkpoint. The original study source is linked in the model card.
 
+<a id="campaign-civil-converter-lining-pointwise-data"></a>
+
 ### campaign_civil_converter_lining_pointwise_data
 
 All 61,200 original rows and actual native triangular surfaces, local depth fields and numerical ledger for every configuration. The separately archived failed native sample is not used for training.
@@ -33393,6 +34104,8 @@ d = pp.datasets.load("campaign_civil_converter_lining_pointwise_data", "locked")
 print(d.n_rows)
 mesh = pp.datasets.evidence_member("campaign_civil_converter_lining_pointwise_data", "native_16.npz")
 ```
+
+<a id="campaign-civil-ladle-lining-coupled"></a>
 
 ### campaign_civil_ladle_lining_coupled
 
@@ -33410,6 +34123,8 @@ pp.zoo.evaluate(m)
 
 Inference-only exact original checkpoint, original study linked in model card.
 
+<a id="campaign-civil-ladle-lining-coupled-data"></a>
+
 ### campaign_civil_ladle_lining_coupled_data
 
 20 original configurations, 13440 true cell rows and 9 numerical depth cells. All original actual triangular surfaces (2664 vertices, 1320 faces), graph adjacency, local depth fields; not plant CAD. Failed 17.247% lateral convergence.
@@ -33421,6 +34136,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_ladle_lining_coupled_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-rh-lining-pointwise"></a>
 
 ### campaign_civil_rh_lining_pointwise
 
@@ -33438,6 +34155,8 @@ pp.zoo.evaluate(m)
 
 Inference-only exact original checkpoint, original study linked in model card.
 
+<a id="campaign-civil-rh-lining-pointwise-data"></a>
+
 ### campaign_civil_rh_lining_pointwise_data
 
 20 original configurations, 29280 true cell rows and 12 numerical depth cells. All original actual five-zone/off-axis triangular surfaces (5856 vertices, 2928 faces) and local thermal depth fields, no joined CAD. Outer-cell difference 1.609 K; incomplete convergence.
@@ -33449,6 +34168,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_rh_lining_pointwise_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-stepped-shaft-lining"></a>
 
 ### campaign_civil_stepped_shaft_lining
 
@@ -33466,6 +34187,8 @@ pp.zoo.evaluate(m)
 
 Inference-only exact original checkpoint. Original source linked in model card.
 
+<a id="campaign-civil-stepped-shaft-lining-data"></a>
+
 ### campaign_civil_stepped_shaft_lining_data
 
 20 original designs, 16320 actual numerical point rows and 12 depth cells. All original numerical stepped surfaces (3240 vertices/1608 faces), actual profile, graph adjacency, zonal backing and local depth fields. Lateral convergence failed 10.0259%. No solid CAD.
@@ -33477,6 +34200,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_stepped_shaft_lining_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-steel-ladle-lining-pointwise"></a>
 
 ### campaign_civil_steel_ladle_lining_pointwise
 
@@ -33494,6 +34219,8 @@ pp.zoo.evaluate(m)
 
 Inference-only exact original checkpoint. Original source linked in model card.
 
+<a id="campaign-civil-steel-ladle-lining-pointwise-data"></a>
+
 ### campaign_civil_steel_ladle_lining_pointwise_data
 
 20 original designs, 38880 actual numerical point rows and 12 depth cells. All original four-zone fixed-belt/rim/floor surfaces (7776 vertices/3852 nondegenerate triangles), face-cell map and actual depth fields, no joined CAD. Incomplete outer-cell convergence, 1.609 K.
@@ -33505,6 +34232,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_steel_ladle_lining_pointwise_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-abstract-unilateral-variation"></a>
 
 ### campaign_abstract_unilateral_variation
 
@@ -33522,6 +34251,8 @@ pp.zoo.evaluate(m)
 
 Inference-only archived original.
 
+<a id="campaign-abstract-unilateral-variation-data"></a>
+
 ### campaign_abstract_unilateral_variation_data
 
 Pure dimensionless unilateral inequality, real original 20 P1 configurations, 129 nodes per function, no physical CAD/device or alias.
@@ -33533,6 +34264,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_abstract_unilateral_variation_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-planar-coupon-contact"></a>
 
 ### campaign_civil_planar_coupon_contact
 
@@ -33550,6 +34283,8 @@ pp.zoo.evaluate(m)
 
 Inference-only archived original.
 
+<a id="campaign-civil-planar-coupon-contact-data"></a>
+
 ### campaign_civil_planar_coupon_contact_data
 
 Low-load civilian planar coupon, original CCX INP/FRD/DAT/STA and interface geometry and fields. All 24 native JSON solver paths redacted with separate original/distributed hashes. 100 native checks pass; original train-only mean field comparator.
@@ -33562,6 +34297,8 @@ d = pp.datasets.load("campaign_civil_planar_coupon_contact_data", "locked")
 print(d.n_rows)
 ```
 
+<a id="campaign-abstract-endpoint-weight-quadrature-data"></a>
+
 ### campaign_abstract_endpoint_weight_quadrature_data
 
 Original 300 pure mathematical weighted quadrature evaluations, 20 configurations, five orders and three methods, independent beta moments. REVIEW, no learned model or physical validation.
@@ -33573,6 +34310,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_abstract_endpoint_weight_quadrature_data","reference")
 print(d["estimates"].shape)
 ```
+
+<a id="campaign-civil-double-interface-contact"></a>
 
 ### campaign_civil_double_interface_contact
 
@@ -33590,6 +34329,8 @@ pp.zoo.evaluate(m)
 
 Inference-only original archive.
 
+<a id="campaign-civil-double-interface-contact-data"></a>
+
 ### campaign_civil_double_interface_contact_data
 
 20 actual original double-interface low-load civilian coupons, 98 interface nodes/config and 4 mesh levels; CCX decks, fields, node coordinates, 24 private solver path redactions and original hashes.
@@ -33601,6 +34342,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_double_interface_contact_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-static-inclined-coupon-contact"></a>
 
 ### campaign_civil_static_inclined_coupon_contact
 
@@ -33618,6 +34361,8 @@ pp.zoo.evaluate(m)
 
 Inference-only original archive.
 
+<a id="campaign-civil-static-inclined-coupon-contact-data"></a>
+
 ### campaign_civil_static_inclined_coupon_contact_data
 
 20 actual stationary low-load civil inclined coupons, 49 nodes/config, 4 actual CCX mesh levels and genuine numerical mesh nonconvergence 5.85%, 24 private executable path redactions with exact original/distributed hashes.
@@ -33629,6 +34374,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_static_inclined_coupon_contact_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-passive-dye-reference"></a>
 
 ### campaign_civil_passive_dye_reference
 
@@ -33646,6 +34393,8 @@ pp.zoo.evaluate(m)
 
 Inference-only original archive.
 
+<a id="campaign-civil-passive-dye-reference-data"></a>
+
 ### campaign_civil_passive_dye_reference_data
 
 Reduced distinct passive-dye mathematical grid only; actual 20 paired 32×32 scalar configurations (40 native reduced numerical runs). Original actual 3D mixer pending runtime unchanged, no alias or pressure loss.
@@ -33657,6 +34406,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_passive_dye_reference_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-laminar-elbow"></a>
 
 ### campaign_civil_laminar_elbow
 
@@ -33674,6 +34425,8 @@ pp.zoo.evaluate(m)
 
 Inference-only exact original model.
 
+<a id="campaign-civil-laminar-elbow-data"></a>
+
 ### campaign_civil_laminar_elbow_data
 
 Original 20 actual curved O-grid numerical cases, 960 actual section points, real native mesh and U/p/phi data and original mesh/straight comparison. Native geometry represented as OpenFOAM mesh, not a CAD solid.
@@ -33687,6 +34440,8 @@ print(d.n_rows)
 raw = pp.datasets.evidence_member("campaign_civil_laminar_elbow_data", "campaign/case_00/fields.npz")
 ```
 
+<a id="campaign-civil-legacy-laminar-pipe-reference-data"></a>
+
 ### campaign_civil_legacy_laminar_pipe_reference_data
 
 Original fixed Re500 serial OpenFOAM laminar pipe three-mesh native numerical reference, 60,300 original cell values plus original face flux and meshes. Native original fine default and coarse/medium failures retained; REVIEW, not a learned model or physical approval.
@@ -33698,6 +34453,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_legacy_laminar_pipe_reference_data", "reference")
 print(d["velocity_m_s"].shape)
 ```
+
+<a id="campaign-civil-3d-elastic-plate-coupon"></a>
 
 ### campaign_civil_3d_elastic_plate_coupon
 
@@ -33715,6 +34472,8 @@ pp.zoo.evaluate(m)
 
 Inference-only archive.
 
+<a id="campaign-civil-3d-elastic-plate-coupon-data"></a>
+
 ### campaign_civil_3d_elastic_plate_coupon_data
 
 Original 8192 numerical sample rows, actual original 19 complete geometry meshes and exact query fields; two full native field archives retained publicly, other bulky originals retained privately with hashes and explicit omissions.
@@ -33726,6 +34485,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_3d_elastic_plate_coupon_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-fillet-shelf-native-reference-data"></a>
 
 ### campaign_civil_fillet_shelf_native_reference_data
 
@@ -33739,6 +34500,8 @@ d = pp.datasets.load("campaign_civil_fillet_shelf_native_reference_data", "refer
 print(d.n_rows)
 ```
 
+<a id="campaign-civil-column-eigen-reference-data"></a>
+
 ### campaign_civil_column_eigen_reference_data
 
 16 native academic specimen and three mesh tiers, original native eigenvectors, reference state and parser distinction; REVIEW, no model.
@@ -33751,6 +34514,8 @@ d = pp.datasets.load("campaign_civil_column_eigen_reference_data", "reference")
 print(d.n_rows)
 ```
 
+<a id="campaign-civil-legacy-fin-heat-reference-data"></a>
+
 ### campaign_civil_legacy_fin_heat_reference_data
 
 Original three native thermal mesh levels, full T/FLUX fields and original weak residual numerical verification; REVIEW, no model.
@@ -33762,6 +34527,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_legacy_fin_heat_reference_data", "reference")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-bonded-thermal-coupon"></a>
 
 ### campaign_civil_bonded_thermal_coupon
 
@@ -33779,6 +34546,8 @@ pp.zoo.evaluate(m)
 
 Inference-only archive.
 
+<a id="campaign-civil-bonded-thermal-coupon-data"></a>
+
 ### campaign_civil_bonded_thermal_coupon_data
 
 8000 original native sampled rows, complete original heat and elastic numerical geometry and fields, no physical qualification.
@@ -33790,6 +34559,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_bonded_thermal_coupon_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-conjugate-channel-reference"></a>
 
 ### campaign_civil_conjugate_channel_reference
 
@@ -33807,6 +34578,8 @@ pp.zoo.evaluate(m)
 
 Inference-only archive.
 
+<a id="campaign-civil-conjugate-channel-reference-data"></a>
+
 ### campaign_civil_conjugate_channel_reference_data
 
 Original 20 axial 64-cell numerical groups and exact native/independent thermal and flux fields.
@@ -33818,6 +34591,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_conjugate_channel_reference_data", "locked")
 print(d.n_rows)
 ```
+
+<a id="campaign-inverse-heat-spectral-data"></a>
 
 ### campaign_inverse_heat_spectral_data
 
@@ -33832,6 +34607,8 @@ p = pp.datasets.artifact("campaign_inverse_heat_spectral_data", "inference.npz")
 print(d.n_rows, p)
 ```
 
+<a id="campaign-civil-paired-beam-reference-data"></a>
+
 ### campaign_civil_paired_beam_reference_data
 
 Sixteen original paired independent low-load numerical static and unloaded modal protocols, plus three mesh levels, complete actual native fields. REVIEW, no neural model.
@@ -33843,6 +34620,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_paired_beam_reference_data", "reference")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-simply-supported-reference-data"></a>
 
 ### campaign_civil_simply_supported_reference_data
 
@@ -33856,6 +34635,8 @@ d = pp.datasets.load("campaign_civil_simply_supported_reference_data", "referenc
 print(d.n_rows)
 ```
 
+<a id="campaign-civil-square-bar-reference-data"></a>
+
 ### campaign_civil_square_bar_reference_data
 
 Original low-load educational numerical specimen reference, sixteen independent groups and three mesh tiers, all actual original CCX and built-in fields. REVIEW, dataset only.
@@ -33867,6 +34648,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_square_bar_reference_data", "reference")
 print(d.n_rows)
 ```
+
+<a id="campaign-civil-beam-pod-archive-data"></a>
 
 ### campaign_civil_beam_pod_archive_data
 
@@ -33881,6 +34664,8 @@ p = pp.datasets.artifact("campaign_civil_beam_pod_archive_data", "rom.npz")
 print(d.n_rows, p)
 ```
 
+<a id="campaign-civil-wake-rom-archive-data"></a>
+
 ### campaign_civil_wake_rom_archive_data
 
 Ten original actual independent D2Q9 trajectory groups, exact full training/evaluation windows, original coordinate/mask and selected pilot/mesh fields with explicit compact-source manifest. Actual rank-sixteen non-neural POD/affine ROM, REJECT. Full original 100-frame raw records separately retained.
@@ -33894,6 +34679,8 @@ p = pp.datasets.artifact("campaign_civil_wake_rom_archive_data", "rom.npz")
 print(d.n_rows, p)
 ```
 
+<a id="campaign-civil-roadcar-lbm-reference-data"></a>
+
 ### campaign_civil_roadcar_lbm_reference_data
 
 Original fixed procedural civil road-car geometry and all six actual numerical D3Q19 transient snapshots across three mesh levels, REJECT, not a real-road or steady validation. Dataset only.
@@ -33905,6 +34692,8 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_roadcar_lbm_reference_data", "reference")
 print(d.n_rows)
 ```
+
+<a id="campaign-analytical-kovasznay-reference-data"></a>
 
 ### campaign_analytical_kovasznay_reference_data
 
@@ -33918,6 +34707,8 @@ d = pp.datasets.load("campaign_analytical_kovasznay_reference_data", "reference"
 print(d.n_rows)
 ```
 
+
+<a id="campaign-abstract-allen-cahn-contract-data"></a>
 
 ### campaign_abstract_allen_cahn_contract_data
 

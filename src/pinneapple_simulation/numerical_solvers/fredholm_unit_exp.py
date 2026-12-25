@@ -150,7 +150,9 @@ def audit(c, r):
         "exact_max_absolute": float(np.max(abs(field - ref))),
         "quadrature_weight_error": float(abs(w.sum() - c.length)),
         "quadrature_first_moment_error": float(abs(np.dot(w, x) - c.length**2 / 2)),
-        "constant_shift_error": float(np.max(abs((field - source(c, query)) - (field[0] - source(c, query)[0])))),
+        "constant_shift_error": float(
+            np.max(abs((field - source(c, query)) - (field[0] - source(c, query)[0])))
+        ),
         "continuous_condition": float(condition),
         "discrete_condition": cond_actual,
         "condition_formula_relative": abs(cond_actual - discrete) / discrete,

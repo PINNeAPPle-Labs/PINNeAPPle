@@ -119,7 +119,15 @@ def predicted_ledger(c, q, predicted):
         "independent_integral_residual": learned_residual(
             c, np.asarray(q)[:, 0], np.asarray(predicted)[:, 0]
         ),
-        "constant_shift_relative": float(np.max(np.abs((predicted[:,0]-c.amplitude*np.exp(c.exponent*np.asarray(q)[:,0]))-(predicted[0,0]-c.amplitude))) / max(np.linalg.norm(predicted[:,0])/np.sqrt(129), 1e-30)),
+        "constant_shift_relative": float(
+            np.max(
+                np.abs(
+                    (predicted[:, 0] - c.amplitude * np.exp(c.exponent * np.asarray(q)[:, 0]))
+                    - (predicted[0, 0] - c.amplitude)
+                )
+            )
+            / max(np.linalg.norm(predicted[:, 0]) / np.sqrt(129), 1e-30)
+        ),
     }
 
 
@@ -162,7 +170,11 @@ def run_convergence(folder):
     folder.mkdir(parents=True, exist_ok=False)
     c = FredholmConfig(amplitude=1.2, exponent=1.3, lam=0.75, perturbation=0.07)
     cases = {"legacy": FredholmConfig(), "extended_interval": replace(c, length=1.1, lam=0.65)}
-    for rule, orders in (("gauss", (2, 4, 8, 12)), ("midpoint", (8, 16, 32, 64)), ("trapezoid", (8, 16, 32, 64))):
+    for rule, orders in (
+        ("gauss", (2, 4, 8, 12)),
+        ("midpoint", (8, 16, 32, 64)),
+        ("trapezoid", (8, 16, 32, 64)),
+    ):
         for order in orders:
             cases[f"{rule}_{order}"] = replace(c, rule=rule, order=order)
     for idx, lam in enumerate((0.9, 0.99, 0.999, 0.99999, 1.0, 1.01)):
@@ -194,7 +206,12 @@ def run_convergence(folder):
         results[label] = d
     d = {
         "resolutions": results,
-        "midpoint_observed_order": float(np.log2(results["midpoint_32"]["exact_relative_l2"]/results["midpoint_64"]["exact_relative_l2"])),
+        "midpoint_observed_order": float(
+            np.log2(
+                results["midpoint_32"]["exact_relative_l2"]
+                / results["midpoint_64"]["exact_relative_l2"]
+            )
+        ),
         "trapezoid_observed_order": float(
             np.log2(
                 results["trapezoid_32"]["exact_relative_l2"]

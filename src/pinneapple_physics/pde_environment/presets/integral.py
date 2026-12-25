@@ -47,7 +47,7 @@ def _spec(kind: str, name: str, *, params: dict, u_range: tuple[float, float], r
 @register_preset("integral_fredholm_unit_exp")
 def integral_fredholm_unit_exp(lam: float = 0.5, n_col: int = 81) -> ProblemSpec:
     """``u(x) = f(x) + lam int_0^1 u ds`` with ``K = 1`` and ``u = exp(x)``: the model has to recover a curve, not a
-    constant, and the operator is full rank."""
+    constant, and the integral operator has rank one (the regular second-kind operator is invertible away from lambda=1)."""
     from pinneapple_physics.closed_form.integral_equations import fredholm_unit_exp_source
     from pinneapple_physics.pinn_solver.compiler.integral_kinds import constant_kernel
 

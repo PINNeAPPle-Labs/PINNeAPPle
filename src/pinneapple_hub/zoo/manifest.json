@@ -57086,6 +57086,222 @@
    "storage": "github-raw",
    "artifact_commit": "a84a6f1c210453482997f7997d7c1d9f1a59f9bb",
    "github_available": true
+  },
+  "campaign_civil_square_bar_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3989",
+   "source_commit": "11d3f36cbe5cbd2d2073bfdeb4c507a3e41b9bd7",
+   "title": "Original civil educational square-section numerical reference",
+   "description": "16 original independent low-load teaching configurations and 3 mesh tiers; actual native CCX and built-in meshes/fields and original analytical comparator. No model or training.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3989",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3989",
+   "verification": "Original REVIEW; illustrative low-load numerical reference only, no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-academic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-square-bar-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 16,
+     "description": "All original independent numerical configurations, no model fitting"
+    }
+   },
+   "split_rule": "Deterministic numerical reference only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "L": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "a": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "T": {
+     "unit": "N*m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "twist_rate_rad_m": {
+     "unit": "rad/m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "twist_reference_rad_m": {
+     "unit": "rad/m",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "twist_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "shear_Pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "shear_reference_Pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "shear_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "force_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "moment_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "applied_torque_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "same_mesh_displacement_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "strain_energy_J": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "half_work_J": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    },
+    "energy_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical measurement or configuration"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "3822f311dd9e467de0acf3a1dcb0c953a23edd2ba13de1ef71b81013c7afc57e",
+     "size": 5577523,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0000",
+       "sha256": "fbdbd69104b4ecc0796ee9652d8aba80491c73afe55982e066eb87298986c545",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0001",
+       "sha256": "7bec6d29008c7f0019723cd7a23de07289e41b0744d9f56b6412b41aca4a0a06",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0002",
+       "sha256": "57efe5cbf76786531ad0aa545fce9110b9d007d1bcfe28a66e0ab1ab4921e769",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0003",
+       "sha256": "fa294f0c226cd8a0fafdba47f994464fe5716be433183cb48c4b1707d971961f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0004",
+       "sha256": "3590a68e5f09a4ca53516c921d601166c9e75c778c6f678036aaada0eb306c02",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0005",
+       "sha256": "17a766a42f923e63e058d83ef22b3475784de85ed411215666dbc257197fae52",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0006",
+       "sha256": "f4aa028252b40bb6399621c61a6f7aa9a20e52c03dc7840832aec42b0d0e1f67",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0007",
+       "sha256": "8db65337e66913577e195f9a5a345d8a73de72215ad6ffc0ee2831294c2208ca",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0008",
+       "sha256": "b2524f1789a7444528ae3962c71d3e290dd52099ecce37d9c0fb0359a3165ef6",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0009",
+       "sha256": "ff72e8adfc58623a46ef6228937007ee084d5dd2fb7fba117e8d37d808d84baf",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.zip.part0010",
+       "sha256": "30b32bb468cf0e2602d23b31250d2243ae36c8a9ad78ec530690ff28b8c93475",
+       "size": 77523
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "c4e54359db19e83617a64048ca5df495fc52df01ccb1a438f4ad07220dd89c6b",
+     "size": 23883,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/evidence.json.part0000",
+       "sha256": "c4e54359db19e83617a64048ca5df495fc52df01ccb1a438f4ad07220dd89c6b",
+       "size": 23883
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "9ac7e474e779a7c74d4dca53e8717ba0b13ba769ec34f47d64030d674fa88a92",
+     "size": 6324,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/c98d265ec7f180a21a5ba4d01b0ec661196da673/assets/datasets/campaign_civil_square_bar_reference_data/data.npz.part0000",
+       "sha256": "9ac7e474e779a7c74d4dca53e8717ba0b13ba769ec34f47d64030d674fa88a92",
+       "size": 6324
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "c98d265ec7f180a21a5ba4d01b0ec661196da673",
+   "github_available": true
   }
  }
 }

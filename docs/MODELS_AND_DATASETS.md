@@ -33954,3 +33954,15 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_simply_supported_reference_data", "reference")
 print(d.n_rows)
 ```
+
+### campaign_civil_square_bar_reference_data
+
+Original low-load educational numerical specimen reference, sixteen independent groups and three mesh tiers, all actual original CCX and built-in fields. REVIEW, dataset only.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_square_bar_reference_data", "reference")
+print(d.n_rows)
+```

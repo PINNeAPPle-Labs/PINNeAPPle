@@ -89,6 +89,7 @@ NATIVE_DEMOS += ["campaign_civil_legacy_laminar_pipe_reference_data"]
 NATIVE_DEMOS += ["campaign_civil_fillet_shelf_native_reference_data", "campaign_civil_column_eigen_reference_data", "campaign_civil_legacy_fin_heat_reference_data"]
 NATIVE_DEMOS += ["campaign_inverse_heat_spectral_data"]
 NATIVE_DEMOS += ["campaign_civil_paired_beam_reference_data", "campaign_civil_simply_supported_reference_data"]
+NATIVE_DEMOS += ["campaign_civil_square_bar_reference_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

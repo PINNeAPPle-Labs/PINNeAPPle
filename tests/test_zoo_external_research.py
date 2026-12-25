@@ -619,3 +619,17 @@ def test_adjunct_simply_supported_reference():
         assert hashlib.sha256(b).hexdigest()==r["file_sha256"][f"tier{i}/fields.npz"]
         with np.load(io.BytesIO(b),allow_pickle=False) as a:
             assert a["native_displacement"].shape==a["coords"].shape
+
+
+def test_adjunct_square_bar_reference():
+    n="campaign_civil_square_bar_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True)
+    assert d.n_rows==16 and np.all(d["elements"]==864)
+    b=pp.datasets.evidence_member(n,"dataset.json",offline=True)
+    assert hashlib.sha256(b).hexdigest()=="14f1b727dd929ecb4d6cacfc6aa95609d7994bed9490c02280cca28eb0ce98b3"
+    meta=json.loads(pp.datasets.evidence_member(n,"native_archive_manifest.json",offline=True))
+    for i in range(16):
+        p=f"campaign/case_{i:02}/fields.npz";b=pp.datasets.evidence_member(n,p,offline=True)
+        assert hashlib.sha256(b).hexdigest()==meta["original_member_hashes"][p]
+        with np.load(io.BytesIO(b),allow_pickle=False) as a:
+            assert a["connectivity"].shape==(864,8) and a["native_u_m"].shape==(1225,3)

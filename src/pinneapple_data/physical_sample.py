@@ -164,7 +164,13 @@ class PhysicalSample:
         """
         import numpy as np
 
-        from .validators import _all_finite, _array, _numeric, assert_valid_physical_sample
+        from .validators import (
+            _all_finite,
+            _array,
+            _monotonic,
+            _numeric,
+            assert_valid_physical_sample,
+        )
 
         x_vars = list(x_vars)
         y_vars = list(y_vars) if y_vars is not None else []
@@ -241,8 +247,14 @@ class PhysicalSample:
                 time_dims=("time", "t", time_dim) if time_dim else None,
             )
             for name, val in c.items():
-                if _all_finite(_array(val)) is False:
+                array = _array(val)
+                if _all_finite(array) is False:
                     raise ValueError(f"Requested coordinate '{name}' contains nonfinite values")
+                is_time = name == time_dim or (
+                    str((self.domain or {}).get("type", "")).lower() == "grid" and name in {"time", "t"}
+                )
+                if is_time and _monotonic(array, strict=True) is not True:
+                    raise ValueError(f"Time coord '{name}' must be 1D and strictly increasing")
 
             def stack(vars_):
                 import torch

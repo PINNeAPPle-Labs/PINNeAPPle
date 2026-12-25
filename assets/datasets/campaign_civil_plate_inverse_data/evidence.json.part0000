@@ -1,0 +1,47 @@
+{
+ "schema": "pinneapple.civil_plate_inverse_research/1",
+ "members": [
+  {
+   "name": "plate.png",
+   "sha256": "b9c37427cc66b3632f60369cc427a65cf4586496f59e6c334ddb0d83371d82ec",
+   "size": 92105
+  },
+  {
+   "name": "report.json",
+   "sha256": "eea232fdec69d8ac533eba91cca9f2c5340ef0c6d429799d8f1135e37317af79",
+   "size": 16412
+  },
+  {
+   "name": "sha256.json",
+   "sha256": "ba398b1f71353d01c1696d4937c5bcfc430931dbeebdd0c68d78c6af7f19ae4d",
+   "size": 513
+  },
+  {
+   "name": "source.npz",
+   "sha256": "ff98c46d13501013453ee473e17f45dc409ab73c7c451617822e987face91e18",
+   "size": 825533
+  },
+  {
+   "name": "source.sha256",
+   "sha256": "23c2e791b6d98478635e1bc7af7a58cafb9e46d64aeb20268467d51dc9fc42e6",
+   "size": 64
+  },
+  {
+   "name": "study.json",
+   "sha256": "19585d85dda927355da0c11920d1f291006d9544a02ae7d6bdf445755c2ffa47",
+   "size": 1302
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962",
+ "source_commit": "1b795bc2dd369fb41ec221066e24454dcf5e9434",
+ "final_evidence_commit": "bb1e7fc4f9b3867cb85251afa50763b6945fce86",
+ "original_data_sha256": "ff98c46d13501013453ee473e17f45dc409ab73c7c451617822e987face91e18",
+ "original_inference_sha256": "d7b229d38f78e3bfc92098e7d9e65fbca37ef99d7da4d45b08b63ba8ea77a65c",
+ "source_archive_sha256": "4c425c084a5d14bb4a7332746d85090a10233914a1befa06b267b8272c209621",
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "geometry": "Actual geometry dimensions, 12 sensor points, original 96×60 structured cell-center sample axes; no explicit CAD or connectivity artifact",
+ "omitted": [],
+ "redaction_transformations": []
+}

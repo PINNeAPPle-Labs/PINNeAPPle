@@ -134,7 +134,7 @@ def solve(c):
     for load in np.linspace(0, c.strain * c.height, c.steps + 1)[1:]:
         old = phi.copy()
         oldH = H.copy()
-        for _it in range(100):
+        for _it in range(1000):
             u, psi, K, g = elastic(c, op, phi, load)
             H = np.maximum(oldH, psi)
             A, b = phase_system(c, op, H)
@@ -144,9 +144,11 @@ def solve(c):
                 break
             phi = new
         else:
-            raise ValueError("Staggered phase field did not converge")
+            raise ValueError(f"Staggered phase field did not converge at load={load}, config={c}")
         if phi.min() < -1e-9 or phi.max() > 1 + 1e-9 or np.min(phi - old) < -1e-8:
-            raise ValueError("Damage bounds or irreversible history failed")
+            raise ValueError(
+                f"Damage bounds or irreversible history failed at load={load}, config={c}, range={phi.min()},{phi.max()}, min_increment={np.min(phi - old)}"
+            )
         u, psi, K, g = elastic(c, op, phi, load)
         H = np.maximum(oldH, psi)
         histories.append(phi.copy())

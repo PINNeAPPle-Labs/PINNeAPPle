@@ -169,7 +169,7 @@ def make(case_name, native_dir):
             "nu": (0.10, 0.24),
             "Gc": (450.0, 650.0),
             "l0": (0.02, 0.028),
-            "strain": (0.00025, 0.00045),
+            "strain": (0.00025, 0.00035),
         },
         reference={
             "name": "Native P1 AT2 staggered history solve and homogeneous independent control",

@@ -28325,3 +28325,180 @@ Native evidence distribution: compact subset of exact originals; full original r
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3940
+
+
+---
+
+## Additional OPM corner-point numerical reference (local water saturation gate failed)
+
+<a id="campaign-cornerpoint-waterflood-balance"></a>
+
+### campaign_cornerpoint_waterflood_balance
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_cornerpoint_waterflood_balance')
+out = model.predict_case('custom-0000005', split='locked')
+print(pp.zoo.evaluate('campaign_cornerpoint_waterflood_balance'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_cornerpoint_waterflood_balance
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Rigid-carrier refined native OPM corner-point waterflood
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `pressure_pa` | Pa |  |
+| `water_saturation` | 1 |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [500.0, 700.0], 'width_m': [380.0, 520.0], 'thickness_m': [35.0, 50.0], 'dip_m': [15.0, 30.0], 'dome_relief_m': [8.0, 20.0]}
+- `operating`: {'base_permx_md': [70.0, 140.0], 'channel_contrast': [1.5, 3.5], 'channel_width_fraction': [0.1, 0.2], 'channel_meander': [0.1, 0.2], 'injection_m3_day': [100.0, 180.0], 'producer_bhp_bar': [195.0, 210.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+- Coarse pore-volume and local water-saturation fields remain mesh sensitive. Original locked water-saturation relative L2 0.154786 exceeds .08 criterion, despite pressure aggregate metric. Initial PVDO failed midpoint retained separately; only final admitted cases label training. No legacy compressible PVT, history matching, reserves or production qualification.
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 2, "n_params": 11, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.03829733378431957 |
+| locked/relative_l2 | 0.06317749534948279 |
+
+## Cost
+- trainable_parameters: 30008
+- wall_time_s: 13.846
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_cornerpoint_waterflood_balance_data
+- source_commit: 628315ff849f5b72817960ad2c99102e2bdb61f3
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941
+- runtime_commit: 628315f
+- checkpoint_sha256: 142d42f8ea19731e49c468530146c560e4262a88cb165f3ac93e6172b687327f
+- dataset_manifest_sha256: 378c40dc518712aaf1142db79a5b6282ba69ef85772a22fc94cbb2566934a693
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': ['--fit-existing', '../campaign']}
+- split: {'labels': {'train': ['custom-0000001', 'custom-0000002', 'custom-0000004', 'custom-0000007', 'custom-0000008', 'custom-0000009', 'custom-0000010', 'custom-0000015'], 'validation': ['custom-0000000', 'custom-0000003', 'custom-0000012', 'custom-0000013'], 'locked': ['custom-0000005', 'custom-0000006', 'custom-0000011', 'custom-0000014']}, 'geometry_ids': {'train': [1, 2, 4, 7, 8, 9, 10, 15], 'validation': [0, 3, 12, 13], 'locked': [5, 6, 11, 14]}, 'design_count': {'train': 8, 'validation': 4, 'locked': 4}, 'geometry_count': {'train': 8, 'validation': 4, 'locked': 4}, 'locked_used_for_selection': False}
+- archive_prefix: None
+- original_summary_verdict: REJECT
+- measured_source_commit: 628315ff849f5b72817960ad2c99102e2bdb61f3
+- final_evidence_commit: 67c4da4700e0c3aedb2cd05ba062bfdc4bfeeca9
+- local_saturation_converged: False
+- locked_water_saturation_relative_l2: 0.1547863517326583
+- water_saturation_tolerance: 0.08
+- mesh_time_sensitivity: {'source_sha256': 'adcc3b49427f25dd8a789df112fcdbbe1e9059156c55d7c9066081a6099d8e1e', 'pore_volume_relative': {'grid_12': 0.0018466570491162233, 'grid_24': 0.0005060881018467262, 'grid_48': 0.00013494945725111166, 'time_2': 0.0005060881018467262, 'time_4': 0.0005060881018467262}, 'max_water_saturation': {'grid_12': 0.5499768853187561, 'grid_24': 0.7393586039543152, 'grid_48': 0.8799644112586975, 'time_2': 0.752514123916626, 'time_4': 0.7596747279167175}, 'checks': {'lateral.field_oil_produced_m3': {'relative_change': 7.276430327369122e-05, 'limit': 0.05, 'passed': True}, 'lateral.field_water_produced_m3': {'relative_change': 0.0002320018935333718, 'limit': 0.05, 'passed': True}, 'lateral.field_water_injected_m3': {'relative_change': 0.0, 'limit': 0.05, 'passed': True}, 'lateral.min_pressure_pa': {'relative_change': 0.00419517869697042, 'limit': 0.05, 'passed': True}, 'lateral.max_pressure_pa': {'relative_change': 0.011478036729581729, 'limit': 0.05, 'passed': True}, 'report_step.field_oil_produced_m3': {'relative_change': 0.00012991097002261603, 'limit': 0.05, 'passed': True}, 'report_step.field_water_produced_m3': {'relative_change': 0.0004031202417071417, 'limit': 0.05, 'passed': True}, 'report_step.field_water_injected_m3': {'relative_change': 0.0, 'limit': 0.05, 'passed': True}, 'report_step.min_pressure_pa': {'relative_change': 7.326254754830914e-07, 'limit': 0.05, 'passed': True}, 'report_step.max_pressure_pa': {'relative_change': 0.0027985482630290006, 'limit': 0.05, 'passed': True}}, 'scope': 'Synthetic fully active dipping/undulating five-layer corner-point waterflood, unit water formation volume factor and weakly pressure-dependent oil FVF, rigid rock, ordinary immiscible oil/water, no dissolved gas. Closed external boundaries. Not legacy compressible PVT, no field/history matching, reserve or production qualification.', 'time_note': 'Adaptive solver report caps change; native internal timestep not forced equal to report interval. Vertical stratigraphic layer count is fixed.'}
+- initial_failed_PVDO_excluded: True
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941
+```
+
+<a id="campaign-cornerpoint-waterflood-balance-data"></a>
+
+### campaign_cornerpoint_waterflood_balance_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_cornerpoint_waterflood_balance_data', split='locked')
+a = pp.datasets.design('campaign_cornerpoint_waterflood_balance_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_cornerpoint_waterflood_balance_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_cornerpoint_waterflood_balance_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Rigid-carrier refined native OPM corner-point waterflood original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_cornerpoint_waterflood_balance_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 181b2e62c6fbbd18cd38040f33863a6ff54f3563 (Hub not published) · 36 file(s), 7.5 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 8 | original grouped train designs |
+| `validation` | 4 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941
+
+## Verification
+
+Original OPM Flow corner-point numerical reference; coarse pore-volume/local saturation nonconvergence and original water saturation gate failure. No independent experimental or field qualification.
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+Native evidence distribution: compact subset of exact originals; full original remains staged privately.
+155 distributed members / 275 original; 120 original members are not distributed. Exact omission hashes in evidence.json.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941

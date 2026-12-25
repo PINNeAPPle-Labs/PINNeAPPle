@@ -286,3 +286,19 @@ def test_refractory_cold_face_nonconvergence_and_planar_control_scope():
     assert 'distinct planar transient furnace wall' in pp.datasets.info(m.data_lineage['dataset']).verification
     assert m.trust_decision == 'REJECT'
     assert m.data_lineage['dataset'] != 'campaign_furnace_wall_expanded_data'
+
+
+def test_cornerpoint_native_opm_scope_and_water_saturation_gate(monkeypatch):
+    from pathlib import Path
+    import importlib
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/zoo'))
+    compact = importlib.import_module('compact_campaign_stage')
+    assert compact.priority('native/custom-0000000/flow/RESERVOIR.EGRID') == 1
+    assert compact.priority('native/custom-0000000/flow/RESERVOIR.DATA') == 1
+    m = pp.zoo.info('campaign_cornerpoint_waterflood_balance')
+    lineage = m.data_lineage
+    assert lineage['local_saturation_converged'] is False
+    assert lineage['locked_water_saturation_relative_l2'] > lineage['water_saturation_tolerance']
+    assert lineage['initial_failed_PVDO_excluded'] is True
+    assert lineage['dataset'] != 'campaign_oil_reservoir_expanded_data'
+    assert m.trust_decision == 'REJECT'

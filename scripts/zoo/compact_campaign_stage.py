@@ -30,7 +30,20 @@ SOURCE_METADATA = {
     "dataset_audit.json",
     "source_archive_provenance.json",
 }
-GEOMETRY = (".obj", ".stl", ".stp", ".step", ".scad", ".msh", ".vtk", ".vtu", ".ply", ".inp")
+GEOMETRY = (
+    ".obj",
+    ".stl",
+    ".stp",
+    ".step",
+    ".scad",
+    ".msh",
+    ".vtk",
+    ".vtu",
+    ".ply",
+    ".inp",
+    ".egrid",
+    ".data",
+)
 PREFERRED_NATIVE_NAMES = {
     "geometry.npz",
     "points",
@@ -88,7 +101,7 @@ def priority_key(name: str, geometry_first: bool = False):
     # High-resolution studies: prioritize distinct genuine numerical mesh
     # arrays, lightweight per-design provenance and actual native fields
     # before redundant bulky visualization surfaces or solver text decks.
-    if name.startswith("native/") and p.name == "geometry.npz":
+    if name.startswith("native/") and (p.name == "geometry.npz" or p.suffix.lower() == ".egrid"):
         return 1, name
     if name.startswith("native/") and p.name in {
         "provenance.json",

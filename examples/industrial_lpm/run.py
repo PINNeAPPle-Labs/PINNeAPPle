@@ -42,6 +42,7 @@ CASES = {
     "civil_lining_thermal_bridges": ("civil_lining_thermal_bridges","attention","Steady civil multilayer refractory lining with staggered seam heat bridges."),
     "academic_annular_harmonic": ("academic_annular_harmonic","attention","Pure bounded planar annular mathematical scalar harmonic exercise."),
     "academic_disk_radial": ("academic_disk_radial","attention","Dimensionless mathematical steady radial thin-disc flux profile."),
+    "academic_riemann_conservation": ("academic_riemann_conservation","attention","Bounded dimensionless textbook mathematical conservation-law final profile."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1560,6 +1561,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.academic_disk_radial."+key,val<=limit,val,limit,"Native normalized radial midpoint source quadrature, independent analytic profile and luminosity; no physical calibration.").to_dict())
+        if case_name == "academic_riemann_conservation":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_riemann_conservation")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("mass_balance",.05),("momentum_balance",.05),("energy_balance",.05),("positivity_violation",0.),("nonpositive_fraction",0.)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_riemann_conservation."+key,val<=limit,val,limit,"Unmodified learned final mathematical profile; integrated conservation conditional on prescribed pre-interaction boundary states and positivity. No learned time-history claim.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_riemann_conservation",None,detail="Missing hash-verified mathematical conserved history and boundary increments.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native mathematical Riemann evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_riemann_conservation."+key,val<=limit,val,limit,"Native bounded mathematical FV reference; independent exact Riemann profile, full step-wise conservation and positivity.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

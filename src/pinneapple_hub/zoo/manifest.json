@@ -10228,6 +10228,72 @@
    "storage": "github-raw",
    "artifact_commit": "181b2e62c6fbbd18cd38040f33863a6ff54f3563",
    "github_available": true
+  },
+  "campaign_double_well_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947",
+   "source_commit": "5e43fb4cdf144dc0daa0d78153b7d5cf4d6765a6",
+   "adapter": "external_double_well_forecast",
+   "dataset": "campaign_double_well_forecast_data",
+   "task": "Dimensionless mathematical double-well forecast (archived research)",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h128",
+    "locked/coverage_h128"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-double-well-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "54748cc5e5582330126e9c99a91fb8890c89a50ddd11f57558726a1359219e5b",
+     "size": 30449,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/models/campaign_double_well_forecast/weights.pt.part0000",
+       "sha256": "54748cc5e5582330126e9c99a91fb8890c89a50ddd11f57558726a1359219e5b",
+       "size": 30449
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "cc561da970a20485c95d416726476fc412ca114ca74a42eec4a92db1260ac4ad",
+     "size": 16495,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/models/campaign_double_well_forecast/model_card.json.part0000",
+       "sha256": "cc561da970a20485c95d416726476fc412ca114ca74a42eec4a92db1260ac4ad",
+       "size": 16495
+      }
+     ],
+     "bundled": "models/campaign_double_well_forecast/model_card.json"
+    },
+    "config.json": {
+     "sha256": "e54cd9b4cfa9fea23e45ef395b9e8481ab4420a7c102ec6f795bd96a4a05d41b",
+     "size": 311,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/models/campaign_double_well_forecast/config.json.part0000",
+       "sha256": "e54cd9b4cfa9fea23e45ef395b9e8481ab4420a7c102ec6f795bd96a4a05d41b",
+       "size": 311
+      }
+     ],
+     "bundled": "models/campaign_double_well_forecast/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "ed74227102389918585fe7dbd8d16802958abfdd",
+   "github_available": true
   }
  },
  "datasets": {
@@ -44260,6 +44326,310 @@
    "redacted_log_derivatives": 29,
    "storage": "github-raw",
    "artifact_commit": "181b2e62c6fbbd18cd38040f33863a6ff54f3563",
+   "github_available": true
+  },
+  "campaign_double_well_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947",
+   "source_commit": "5e43fb4cdf144dc0daa0d78153b7d5cf4d6765a6",
+   "title": "Dimensionless mathematical double-well forecast (archived research) reference observations",
+   "description": "Original native scalar trajectories plus exact causally extracted observed windows and predictions.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947",
+   "verification": "Original grouped metrics reproduced; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-double-well-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 2124,
+     "description": "Disjoint original trajectory groups; exact causal window extraction"
+    },
+    "dev": {
+     "n": 708,
+     "description": "Disjoint original trajectory groups; exact causal window extraction"
+    },
+    "locked": {
+     "n": 708,
+     "description": "Disjoint original trajectory groups; exact causal window extraction"
+    }
+   },
+   "split_rule": "Original disjoint trajectory groups 12/4/4, history 32, stride 2, original horizons 1–128.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_12": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_13": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_14": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_15": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_17": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_18": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_19": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_20": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_21": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_22": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_23": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_24": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_25": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_26": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_27": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_28": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_29": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_30": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "obs_31": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h8": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h32": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h64": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "future_h128": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal observed window or source index"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal observed window or source index"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal observed window or source index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "f2efe821b824dbeb0780c8122a8ed1e823ba1821e6ed6b5d31bd11aa4ebf9c69",
+     "size": 833972,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/datasets/campaign_double_well_forecast_data/evidence.zip.part0000",
+       "sha256": "da2e7b45a6de1bc9a641c88fd0ccc076712661d24b12744be1ffd000a08f41a9",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/datasets/campaign_double_well_forecast_data/evidence.zip.part0001",
+       "sha256": "3d21a9b9aba589f0fd68e7bf742a6677f44fd733f7c0c1b6e1ca69b252bb54d2",
+       "size": 283972
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "f0318c3f46a55bf2f16a8e22be32254ef7a9ab2bacfd08c4fccc7552897b1082",
+     "size": 1689,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/datasets/campaign_double_well_forecast_data/evidence.json.part0000",
+       "sha256": "f0318c3f46a55bf2f16a8e22be32254ef7a9ab2bacfd08c4fccc7552897b1082",
+       "size": 1689
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "7e773502a797f9c833a446cc24a76b5ec008ba880652222993713fba5630b166",
+     "size": 1112301,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/datasets/campaign_double_well_forecast_data/data.npz.part0000",
+       "sha256": "789ed8e74b0c3f1a110bc15bc084b9ef28839675d32e99aba674871e9de832b4",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/datasets/campaign_double_well_forecast_data/data.npz.part0001",
+       "sha256": "fb334edbdeeda3cfbe08253ab07f1b7d22536c47bb9c057a963f5ca07aee1d4a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/ed74227102389918585fe7dbd8d16802958abfdd/assets/datasets/campaign_double_well_forecast_data/data.npz.part0002",
+       "sha256": "1ffbd73d111022b9206ee313947f573f802530233bf77e6fe3dfa89635f9e450",
+       "size": 12301
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "ed74227102389918585fe7dbd8d16802958abfdd",
    "github_available": true
   }
  }

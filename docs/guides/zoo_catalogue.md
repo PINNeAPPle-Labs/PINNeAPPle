@@ -171,6 +171,7 @@ The [research-source inventory](native_campaign_inventory.md) and `pp.zoo.resear
 | `campaign_countercurrent_axisymmetric_cht` | experimental | 0.1.0 | Independent axisymmetric water countercurrent CHT reference | locked/relative_l2 0.156 | REJECT | 0.15 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/models/campaign_countercurrent_axisymmetric_cht) |
 | `campaign_civil_profiled_lining_thermal` | experimental | 0.1.0 | civil profiled lining thermal | locked/relative_l2 0.799 | REJECT | 0.29 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/a61a0f00edbb030249009ad1a3d4375438920a23/assets/models/campaign_civil_profiled_lining_thermal) |
 | `campaign_cornerpoint_waterflood_balance` | experimental | 0.1.0 | Rigid-carrier refined native OPM corner-point waterflood | locked/relative_l2 0.0632 | REJECT | 0.15 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/181b2e62c6fbbd18cd38040f33863a6ff54f3563/assets/models/campaign_cornerpoint_waterflood_balance) |
+| `campaign_double_well_forecast` | experimental | 0.1.0 | Dimensionless mathematical double-well forecast (archived research) | locked/rmse_h128 1.06, locked/coverage_h128 0.9 | REJECT | 47 kB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/ed74227102389918585fe7dbd8d16802958abfdd/assets/models/campaign_double_well_forecast) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
@@ -364,8 +365,9 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_countercurrent_axisymmetric_cht_data` | 0.1.0 | Independent axisymmetric water countercurrent CHT reference original native data | train 8, validation 4, locked 4 | apache-2.0 | 8.93 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data) |
 | `campaign_civil_profiled_lining_thermal_data` | 0.1.0 | civil profiled lining thermal original native data | train 10, validation 2, locked 4 | apache-2.0 | 9.58 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/a61a0f00edbb030249009ad1a3d4375438920a23/assets/datasets/campaign_civil_profiled_lining_thermal_data) |
 | `campaign_cornerpoint_waterflood_balance_data` | 0.1.0 | Rigid-carrier refined native OPM corner-point waterflood original native data | train 8, validation 4, locked 4 | apache-2.0 | 7.46 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/181b2e62c6fbbd18cd38040f33863a6ff54f3563/assets/datasets/campaign_cornerpoint_waterflood_balance_data) |
+| `campaign_double_well_forecast_data` | 0.1.0 | Dimensionless mathematical double-well forecast (archived research) reference observations | train 2124, dev 708, locked 708 | apache-2.0 | 1.95 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/ed74227102389918585fe7dbd8d16802958abfdd/assets/datasets/campaign_double_well_forecast_data) |
 
-163 models and 186 datasets, 2108.1 MB in total (44.4 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+164 models and 187 datasets, 2110.1 MB in total (44.4 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

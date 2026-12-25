@@ -5698,6 +5698,45 @@
       "new_dataset_distributed": false,
       "production_approved": false,
       "notes": "Historical existing auxiliary scalar artifact path verified in source reconciliation; not rehashed or rerun, no new data or model, no new catalogue download integration. Previous evidence retained without duplicating or redistributing licensed source or derivatives."
+    },
+    {
+      "id": "preset_108",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 108,
+      "title": "Dimensionless disjoint double-well mathematical forecasts",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947",
+      "source_commit": "5e43fb4cdf144dc0daa0d78153b7d5cf4d6765a6",
+      "final_evidence_commit": "7aea982790c17fa444d1fc957928871dbfbd1c6f",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_double_well_forecast",
+      "dataset": "campaign_double_well_forecast_data",
+      "checkpoint_sha256": "54748cc5e5582330126e9c99a91fb8890c89a50ddd11f57558726a1359219e5b",
+      "original_dataset_sha256": "1545817524a11489270a12702d302aa46683461eb204cf3f6afa17031be82331",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "ed74227102389918585fe7dbd8d16802958abfdd",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_trajectories": 20,
+      "samples_per_trajectory": 512,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "causal_windows": [
+        2124,
+        708,
+        708
+      ],
+      "original_callable_verification": {
+        "pass": 6,
+        "not_run": 4,
+        "physical_validation": false
+      },
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete original scalar observation/state arrays, original predictions, reference, model report, plot and checkpoint; exact causal window derivatives; no CAD"
     }
   ]
 }

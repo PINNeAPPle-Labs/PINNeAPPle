@@ -69,3 +69,32 @@ def test_original_cad_channel_numeric_checkpoint(name,digest,metric,expected):
     assert model.card.trust_decision=='REVIEW'
     assert model.card.validate()==[]
     assert model.card.data_lineage['original_study_admitted'] is True
+
+
+def test_original_double_well_forecast_and_causal_calibration():
+    name = "campaign_double_well_forecast"
+    model = pp.zoo.load(name, offline=True)
+    ds = model.card.data_lineage["dataset"]
+    assert model.card.trust_decision == "REJECT"
+    problems = model.card.validate()
+    assert len(problems) == 1 and "publication is blocked" in problems[0]
+    assert pp.zoo.validate(model, offline=True).decisao == "REJECT"
+    assert hashlib.sha256(art.fetch("models", name, "weights.pt", offline=True).read_bytes()).hexdigest() == model.card.data_lineage["original_checkpoint_sha256"]
+    raw = pp.datasets.evidence_member(ds, "data.npz", offline=True)
+    assert hashlib.sha256(raw).hexdigest() == model.card.data_lineage["original_data_sha256"]
+    with np.load(io.BytesIO(raw), allow_pickle=False) as native:
+        obs = native["obs"]
+        assert native["state"].shape == obs.shape == (20, 512)
+        for role, groups, count in (("train", range(12), 2124), ("dev", range(12, 16), 708),
+                                    ("locked", range(16, 20), 708)):
+            data = pp.datasets.load(ds, role, offline=True)
+            x, y = data.xy(model.input_names, model.output_names)
+            assert x.shape == (count, 32) and y.shape == (count, 8)
+            assert set(data["trajectory_id"]) == set(groups)
+            g, t = int(data["trajectory_id"][0]), int(data["origin_index"][0])
+            np.testing.assert_array_equal(x[0], obs[g, t-31:t+1])
+            np.testing.assert_array_equal(y[0], obs[g, t+np.array([1,2,4,8,16,32,64,128])])
+            assert pp.zoo.evaluate(model, split=role, offline=True)["max_rel_diff_vs_card"] < 1e-6
+        interval = model.interval(x[:2])
+        assert all(v.shape == (2, 2) and np.all(v[:, 0] <= v[:, 1]) for v in interval.values())
+    assert not art.entry("models", name)["production_approved"]

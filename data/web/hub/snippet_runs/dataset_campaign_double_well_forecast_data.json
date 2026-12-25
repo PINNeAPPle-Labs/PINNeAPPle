@@ -1,0 +1,12 @@
+{
+ "code_hash": "eb1696c906a2b741",
+ "figures": [],
+ "id": "dataset:campaign_double_well_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.84,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Dimensionless mathematical double-well forecast (archived research) reference observations\n{'train': 2124, 'dev': 708, 'locked': 708} apache-2.0",
+ "timed_out": false
+}

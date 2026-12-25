@@ -28502,3 +28502,336 @@ Native evidence distribution: compact subset of exact originals; full original r
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941
+
+<a id="campaign-double-well-forecast"></a>
+
+### campaign_double_well_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_double_well_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": 1.04961,
+    "obs_01": 1.14664,
+    "obs_02": 1.50532,
+    "obs_03": 1.32094,
+    "obs_04": 1.4843,
+    "obs_05": 1.50343,
+    "obs_06": 1.30312,
+    "obs_07": 1.20626,
+    "obs_08": 1.1056,
+    "obs_09": 1.10306,
+    "obs_10": 0.852034,
+    "obs_11": 0.842871,
+    "obs_12": 0.464634,
+    "obs_13": 0.635182,
+    "obs_14": 0.585952,
+    "obs_15": 0.59956,
+    "obs_16": 0.796929,
+    "obs_17": 0.679582,
+    "obs_18": 0.664193,
+    "obs_19": 0.91396,
+    "obs_20": 0.754198,
+    "obs_21": 0.84572,
+    "obs_22": 0.456672,
+    "obs_23": 0.77076,
+    "obs_24": 0.648699,
+    "obs_25": 0.545083,
+    "obs_26": 0.425327,
+    "obs_27": 0.170825,
+    "obs_28": 0.0202088,
+    "obs_29": 0.447155,
+    "obs_30": 0.0200877,
+    "obs_31": 0.000169206,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_double_well_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_double_well_forecast
+
+Original float32 fixed 80-epoch forecast checkpoint, no retraining.
+
+**Task:** Dimensionless mathematical double-well forecast (archived research)
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | 1 |  |
+| `obs_01` | 1 |  |
+| `obs_02` | 1 |  |
+| `obs_03` | 1 |  |
+| `obs_04` | 1 |  |
+| `obs_05` | 1 |  |
+| `obs_06` | 1 |  |
+| `obs_07` | 1 |  |
+| `obs_08` | 1 |  |
+| `obs_09` | 1 |  |
+| `obs_10` | 1 |  |
+| `obs_11` | 1 |  |
+| `obs_12` | 1 |  |
+| `obs_13` | 1 |  |
+| `obs_14` | 1 |  |
+| `obs_15` | 1 |  |
+| `obs_16` | 1 |  |
+| `obs_17` | 1 |  |
+| `obs_18` | 1 |  |
+| `obs_19` | 1 |  |
+| `obs_20` | 1 |  |
+| `obs_21` | 1 |  |
+| `obs_22` | 1 |  |
+| `obs_23` | 1 |  |
+| `obs_24` | 1 |  |
+| `obs_25` | 1 |  |
+| `obs_26` | 1 |  |
+| `obs_27` | 1 |  |
+| `obs_28` | 1 |  |
+| `obs_29` | 1 |  |
+| `obs_30` | 1 |  |
+| `obs_31` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `future_h1` | 1 |  |
+| `future_h2` | 1 |  |
+| `future_h4` | 1 |  |
+| `future_h8` | 1 |  |
+| `future_h16` | 1 |  |
+| `future_h32` | 1 |  |
+| `future_h64` | 1 |  |
+| `future_h128` | 1 |  |
+
+## Validity range
+
+- `obs_00`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_01`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_02`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_03`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_04`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_05`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_06`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_07`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_08`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_09`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_10`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_11`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_12`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_13`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_14`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_15`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_16`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_17`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_18`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_19`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_20`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_21`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_22`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_23`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_24`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_25`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_26`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_27`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_28`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_29`: [-1.7068876831910331, 1.8932856388171548]
+- `obs_30`: [-1.9612222693944643, 1.9436709426117331]
+- `obs_31`: [-1.7068876831910331, 1.8932856388171548]
+
+## Known limitations
+
+- Original REJECT: ridge better at horizons 32, 64 and 128.
+- Empirical intervals calibrated on four development trajectories with overlapping windows; no formal guarantee.
+- External callable report six PASS/four NOT RUN is not physical verification.
+- No physical, industrial or deployment qualification; no geometry.
+
+## Architecture
+- `32→64→64→8 tanh MLP with original training-only standardization` — `{"layers": [32, 64, 64, 8], "activation": "Tanh"}`
+
+## Physics
+
+## Validation
+Reference: Exact original synthetic dimensionless trajectories and disjoint observed windows
+
+| Metric | Value |
+|---|---|
+| train/rmse_h1 | 0.23932617050351448 |
+| train/rmse_h2 | 0.3009560593594975 |
+| train/rmse_h4 | 0.3870473594307909 |
+| train/rmse_h8 | 0.49648556885875067 |
+| train/rmse_h16 | 0.6212700358777312 |
+| train/rmse_h32 | 0.7373766969474675 |
+| train/rmse_h64 | 0.8123119086082352 |
+| train/rmse_h128 | 0.8250376847941565 |
+| train/coverage_h1 | 0.9096045197740112 |
+| train/coverage_h2 | 0.8926553672316384 |
+| train/coverage_h4 | 0.9129001883239172 |
+| train/coverage_h8 | 0.9289077212806026 |
+| train/coverage_h16 | 0.9425612052730696 |
+| train/coverage_h32 | 0.96045197740113 |
+| train/coverage_h64 | 0.9609227871939736 |
+| train/coverage_h128 | 0.96939736346516 |
+| dev/rmse_h1 | 0.23513480692543373 |
+| dev/rmse_h2 | 0.3094732576177858 |
+| dev/rmse_h4 | 0.4142125619630982 |
+| dev/rmse_h8 | 0.5515394519616104 |
+| dev/rmse_h16 | 0.7202174946393886 |
+| dev/rmse_h32 | 0.8931250106209245 |
+| dev/rmse_h64 | 0.9739475853543987 |
+| dev/rmse_h128 | 1.0413053425654377 |
+| dev/coverage_h1 | 0.902542372881356 |
+| dev/coverage_h2 | 0.902542372881356 |
+| dev/coverage_h4 | 0.902542372881356 |
+| dev/coverage_h8 | 0.902542372881356 |
+| dev/coverage_h16 | 0.902542372881356 |
+| dev/coverage_h32 | 0.902542372881356 |
+| dev/coverage_h64 | 0.902542372881356 |
+| dev/coverage_h128 | 0.902542372881356 |
+| locked/rmse_h1 | 0.25654446623866006 |
+| locked/rmse_h2 | 0.3178069486879128 |
+| locked/rmse_h4 | 0.4191128583787431 |
+| locked/rmse_h8 | 0.5245591002594193 |
+| locked/rmse_h16 | 0.6231746148852574 |
+| locked/rmse_h32 | 0.7580464063405843 |
+| locked/rmse_h64 | 0.929359506865476 |
+| locked/rmse_h128 | 1.055113223945286 |
+| locked/coverage_h1 | 0.8912429378531074 |
+| locked/coverage_h2 | 0.8686440677966102 |
+| locked/coverage_h4 | 0.885593220338983 |
+| locked/coverage_h8 | 0.9138418079096046 |
+| locked/coverage_h16 | 0.9519774011299436 |
+| locked/coverage_h32 | 0.9576271186440678 |
+| locked/coverage_h64 | 0.9293785310734464 |
+| locked/coverage_h128 | 0.8997175141242938 |
+
+## Cost
+- trainable_parameters: 6792
+- train_seconds: 0.3974476590001359
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original long horizon ridge comparison: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_double_well_forecast_data
+- original_checkpoint_sha256: 54748cc5e5582330126e9c99a91fb8890c89a50ddd11f57558726a1359219e5b
+- original_data_sha256: 1545817524a11489270a12702d302aa46683461eb204cf3f6afa17031be82331
+- original_report: {'groups': 20, 'epochs': 80, 'seconds': 0.3974476590001359, 'seed': 10817, 'horizons': [1, 2, 4, 8, 16, 32, 64, 128], 'parameters': 6792, 'observation_scale': 0.09034412235922432, 'metrics': {'train': {'windows': 2124, 'rmse': {'model': [0.23932617050351448, 0.3009560593594975, 0.3870473594307909, 0.49648556885875067, 0.6212700358777312, 0.7373766969474675, 0.8123119086082352, 0.8250376847941565], 'persistence': [0.25013542540833084, 0.3218881060088208, 0.41732512604169414, 0.5455177439766462, 0.7013278087956931, 0.8824117014264472, 1.0403670616071976, 1.0925472758078387], 'ridge': [0.2430367884475523, 0.3110928591633765, 0.40059645684258643, 0.5144395263789309, 0.6394584914650784, 0.753661564433414, 0.8281361330118798, 0.8634818652052604]}, 'coverage': [0.9096045197740112, 0.8926553672316384, 0.9129001883239172, 0.9289077212806026, 0.9425612052730696, 0.96045197740113, 0.9609227871939736, 0.96939736346516], 'trajectory_ids': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}, 'dev': {'windows': 708, 'rmse': {'model': [0.23513480692543373, 0.3094732576177858, 0.4142125619630982, 0.5515394519616104, 0.7202174946393886, 0.8931250106209245, 0.9739475853543987, 1.0413053425654377], 'persistence': [0.23825610200923714, 0.3212742582786082, 0.42945604864665754, 0.5802797996155671, 0.7863930516496087, 1.0385049107637865, 1.2268310708994292, 1.3744726505921887], 'ridge': [0.23519086225422192, 0.3159295601388075, 0.41806451361617414, 0.556359214158832, 0.7211888183942684, 0.893467663284742, 0.9743214602183363, 1.0425177934426477]}, 'coverage': [0.902542372881356, 0.902542372881356, 0.902542372881356, 0.902542372881356, 0.902542372881356, 0.902542372881356, 0.902542372881356, 0.902542372881356], 'trajectory_ids': [12, 13, 14, 15]}, 'locked': {'windows': 708, 'rmse': {'model': [0.25654446623866006, 0.3178069486879128, 0.4191128583787431, 0.5245591002594193, 0.6231746148852574, 0.7580464063405843, 0.929359506865476, 1.055113223945286], 'persistence': [0.2606742587808761, 0.33167741733052414, 0.44342711467552015, 0.5752226937801894, 0.6864325285408469, 0.813318188174102, 1.1055173203222732, 1.322170618988654], 'ridge': [0.25664690773232834, 0.32487123236922283, 0.42761896672265387, 0.5389050094939173, 0.6336979032219474, 0.7548975656020857, 0.9191792585036942, 0.9751893001077666]}, 'coverage': [0.8912429378531074, 0.8686440677966102, 0.885593220338983, 0.9138418079096046, 0.9519774011299436, 0.9576271186440678, 0.9293785310734464, 0.8997175141242938], 'trajectory_ids': [16, 17, 18, 19]}}, 'validation_radius': [0.39971043266011264, 0.4827290297079381, 0.6535466200517939, 0.90010535893121, 1.288534229297025, 1.5552605567104276, 1.5691621582284778, 1.644098891820281], 'gates': {'beats_persistence_all_horizons': True, 'beats_ridge_all_horizons': False, 'coverage_at_least_0.85_all_horizons': True}, 'veriphysics': {'title': 'External model verification', 'subject': 'Forecast (torch, float32 on cpu)', 'status': 'pass', 'coverage': 0.6, 'results': [{'name': 'output shape', 'status': 'pass', 'value': 360.0, 'threshold': 360.0, 'unit': '', 'message': 'predict(45, 32) -> (45, 8), contract says (45, 8)', 'evidence': []}, {'name': 'finite outputs', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': 'non-finite values', 'message': 'every output is finite', 'evidence': []}, {'name': 'deterministic in evaluation mode', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'evaluated twice on the same probes', 'evidence': []}, {'name': 'units declared', 'status': 'pass', 'value': 40.0, 'threshold': None, 'unit': '', 'message': 'every input and output has a declared unit', 'evidence': []}, {'name': 'analytic gradient against finite differences', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "the model declares 'none': there is no second derivative source to compare against", 'evidence': []}, {'name': 'stateful protocol', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'the model declares no state: the history checks cannot follow it', 'evidence': []}, {'name': 'output dtype and device', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'float32 on cpu in, the same out', 'evidence': []}, {'name': 'sensitivity to every declared input', 'status': 'pass', 'value': 0.14148992248364925, 'threshold': 1e-06, 'unit': '', 'message': 'every declared input moves the output; the weakest by 1.41e-01 of the strongest', 'evidence': []}, {'name': 'bounds', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'no output declares a range and the model cannot supply one: pass Field(..., bounds=(low, high)) on the outputs whose physical range you know', 'evidence': []}, {'name': 'physics residuum', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=", 'evidence': []}], 'notes': ['A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.', 'Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.', "The probes are the caller's batch of 45 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."]}, 'decision': 'REJECT', 'note': 'Overlapping windows cluster within independent trajectories; no formal conformal guarantee or physical validation.', 'sha256': {'dataset': '1545817524a11489270a12702d302aa46683461eb204cf3f6afa17031be82331', 'checkpoint': '54748cc5e5582330126e9c99a91fb8890c89a50ddd11f57558726a1359219e5b'}}
+- original_reference_source: 5e43fb4cdf144dc0daa0d78153b7d5cf4d6765a6
+- final_evidence_commit: 7aea982790c17fa444d1fc957928871dbfbd1c6f
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947
+```
+
+<a id="campaign-double-well-forecast-data"></a>
+
+### campaign_double_well_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_double_well_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 2124 rows, 42 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (2124), dev (708), locked (708)
+pp.datasets.info("campaign_double_well_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Dimensionless mathematical double-well forecast (archived research) reference observations
+
+Original native scalar trajectories plus exact causally extracted observed windows and predictions.
+
+`campaign_double_well_forecast_data` v0.1.0 · licence apache-2.0 · GitHub raw @ ed74227102389918585fe7dbd8d16802958abfdd (Hub not published) · 3 file(s), 1.9 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 2124 | Disjoint original trajectory groups; exact causal window extraction |
+| `dev` | 708 | Disjoint original trajectory groups; exact causal window extraction |
+| `locked` | 708 | Disjoint original trajectory groups; exact causal window extraction |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | 1 | float64 | Original causal observed window or source index |
+| `obs_01` | 1 | float64 | Original causal observed window or source index |
+| `obs_02` | 1 | float64 | Original causal observed window or source index |
+| `obs_03` | 1 | float64 | Original causal observed window or source index |
+| `obs_04` | 1 | float64 | Original causal observed window or source index |
+| `obs_05` | 1 | float64 | Original causal observed window or source index |
+| `obs_06` | 1 | float64 | Original causal observed window or source index |
+| `obs_07` | 1 | float64 | Original causal observed window or source index |
+| `obs_08` | 1 | float64 | Original causal observed window or source index |
+| `obs_09` | 1 | float64 | Original causal observed window or source index |
+| `obs_10` | 1 | float64 | Original causal observed window or source index |
+| `obs_11` | 1 | float64 | Original causal observed window or source index |
+| `obs_12` | 1 | float64 | Original causal observed window or source index |
+| `obs_13` | 1 | float64 | Original causal observed window or source index |
+| `obs_14` | 1 | float64 | Original causal observed window or source index |
+| `obs_15` | 1 | float64 | Original causal observed window or source index |
+| `obs_16` | 1 | float64 | Original causal observed window or source index |
+| `obs_17` | 1 | float64 | Original causal observed window or source index |
+| `obs_18` | 1 | float64 | Original causal observed window or source index |
+| `obs_19` | 1 | float64 | Original causal observed window or source index |
+| `obs_20` | 1 | float64 | Original causal observed window or source index |
+| `obs_21` | 1 | float64 | Original causal observed window or source index |
+| `obs_22` | 1 | float64 | Original causal observed window or source index |
+| `obs_23` | 1 | float64 | Original causal observed window or source index |
+| `obs_24` | 1 | float64 | Original causal observed window or source index |
+| `obs_25` | 1 | float64 | Original causal observed window or source index |
+| `obs_26` | 1 | float64 | Original causal observed window or source index |
+| `obs_27` | 1 | float64 | Original causal observed window or source index |
+| `obs_28` | 1 | float64 | Original causal observed window or source index |
+| `obs_29` | 1 | float64 | Original causal observed window or source index |
+| `obs_30` | 1 | float64 | Original causal observed window or source index |
+| `obs_31` | 1 | float64 | Original causal observed window or source index |
+| `future_h1` | 1 | float64 | Original causal observed window or source index |
+| `future_h2` | 1 | float64 | Original causal observed window or source index |
+| `future_h4` | 1 | float64 | Original causal observed window or source index |
+| `future_h8` | 1 | float64 | Original causal observed window or source index |
+| `future_h16` | 1 | float64 | Original causal observed window or source index |
+| `future_h32` | 1 | float64 | Original causal observed window or source index |
+| `future_h64` | 1 | float64 | Original causal observed window or source index |
+| `future_h128` | 1 | float64 | Original causal observed window or source index |
+| `trajectory_id` | 1 | int64 | Original causal observed window or source index |
+| `origin_index` | 1 | int64 | Original causal observed window or source index |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947
+
+## Verification
+
+Original grouped metrics reproduced; no physical qualification
+
+Split rule: Original disjoint trajectory groups 12/4/4, history 32, stride 2, original horizons 1–128.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3947

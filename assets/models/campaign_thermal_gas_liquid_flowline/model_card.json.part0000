@@ -1,0 +1,337 @@
+{
+  "name": "campaign_thermal_gas_liquid_flowline",
+  "version": "0.1.0",
+  "task": "Variable-area thermal gas-liquid flowline",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "gas_volume_fraction",
+      "unit": "fraction"
+    },
+    {
+      "name": "axial_velocity_m_s",
+      "unit": "m/s"
+    },
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "wall_temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "sampled_peak_temperature_k",
+      "unit": "K"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        280.0,
+        360.0
+      ],
+      "diameter_m": [
+        0.15,
+        0.22
+      ],
+      "diameter_variation": [
+        0.1,
+        0.23
+      ],
+      "incline_sine": [
+        0.025,
+        0.06
+      ],
+      "wall_thickness_m": [
+        0.006,
+        0.011
+      ]
+    },
+    "operating": {
+      "initial_gas_fraction": [
+        0.24,
+        0.42
+      ],
+      "inlet_head_pa": [
+        25000.0,
+        45000.0
+      ],
+      "inlet_pulse_pa": [
+        15000.0,
+        35000.0
+      ],
+      "gas_fraction_pulse": [
+        0.05,
+        0.14
+      ],
+      "outlet_pulse_pa": [
+        18000.0,
+        35000.0
+      ],
+      "darcy_friction": [
+        0.018,
+        0.035
+      ],
+      "duration_s": [
+        42.0,
+        58.0
+      ],
+      "initial_temperature_k": [
+        315.0,
+        333.0
+      ],
+      "inlet_temperature_pulse_k": [
+        8.0,
+        18.0
+      ],
+      "ambient_k": [
+        282.0,
+        295.0
+      ],
+      "inside_h": [
+        100.0,
+        190.0
+      ],
+      "outside_h": [
+        12.0,
+        28.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 6,
+    "n_params": 17,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 2,
+    "loss_first": 0.694863498210907,
+    "loss_last": 0.001848328858613968,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 5.022,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 30728,
+    "wall_time_s": 5.022
+  },
+  "data_lineage": {
+    "dataset": "campaign_thermal_gas_liquid_flowline_data",
+    "source_commit": "9032cdc289abaa1b5a5261440ef4edc7994dafaf",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3827",
+    "runtime_commit": "19767d9",
+    "checkpoint_sha256": "9ddfd7791f10e1da4c36a7a3f0c52be05b2e4efc818e5832fc0f3e2a13872634",
+    "dataset_manifest_sha256": "d72f997f61a153adce90c774ff906d24fd7955d012f03a4e70ba787bb084eff7",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "thermal_gas_liquid_flowline",
+        "--profile",
+        "smoke",
+        "--out",
+        "../model",
+        "--geometries",
+        "16",
+        "--conditions",
+        "1",
+        "--epochs",
+        "80",
+        "--width",
+        "32",
+        "--code",
+        "16",
+        "--ensemble-heads",
+        "4",
+        "--seed",
+        "1729",
+        "--batch-designs",
+        "2"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000009",
+          "custom-0000011",
+          "custom-0000013",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000010",
+          "custom-0000014"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000012"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          13,
+          15
+        ],
+        "validation": [
+          7,
+          8,
+          10,
+          14
+        ],
+        "locked": [
+          0,
+          1,
+          2,
+          12
+        ]
+      },
+      "design_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "model/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.003994484303886786,
+    "locked/relative_l2": 0.0057108545114794036
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3827",
+  "trust_report": {
+    "modelo": "campaign_thermal_gas_liquid_flowline",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:d72f997f61a153adce90c774ff906d24fd7955d012f03a4e70ba787bb084eff7",
+    "commit": "9032cdc289abaa1b5a5261440ef4edc7994dafaf",
+    "runtime_commit": "19767d9"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T19:49:46+00:00"
+  }
+}

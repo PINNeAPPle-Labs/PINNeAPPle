@@ -1,0 +1,305 @@
+{
+  "name": "campaign_multipass_welding_deposited",
+  "version": "0.1.0",
+  "task": "Activated multiple filler ribbons with latent heat and sectional response",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "peak_temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "above_threshold_s",
+      "unit": "s"
+    },
+    {
+      "name": "peak_liquid_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "section_sigma_xx_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "accumulated_plastic_strain",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        0.16,
+        0.2
+      ],
+      "width_m": [
+        0.07,
+        0.09
+      ],
+      "thickness_m": [
+        0.007,
+        0.009
+      ],
+      "bead_height_m": [
+        0.0025,
+        0.003
+      ]
+    },
+    "operating": {
+      "electrical_power_w": [
+        2300.0,
+        2800.0
+      ],
+      "speed_m_s": [
+        0.005,
+        0.0065
+      ],
+      "interpass_s": [
+        12.0,
+        25.0
+      ],
+      "pass_spacing_m": [
+        0.009,
+        0.012
+      ],
+      "cooling_s": [
+        750.0,
+        1100.0
+      ],
+      "deposition_temperature_k": [
+        1350.0,
+        1500.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 5,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 2,
+    "loss_first": 0.1515628695487976,
+    "loss_last": 0.016859261319041252,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 10.29,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 30372,
+    "wall_time_s": 10.29
+  },
+  "data_lineage": {
+    "dataset": "campaign_multipass_welding_deposited_data",
+    "source_commit": "74f3c8bd6e0cf9687b24cf910b5cd6593742a15b",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3820",
+    "runtime_commit": "ecf8e0d",
+    "checkpoint_sha256": "4f8f978c6bd522b9ff4ed40a8ccf851b52fef65a7d249f3e8f35f3b2b8de4f76",
+    "dataset_manifest_sha256": "bbde28479e3a21a95a9034f35f374fb702e839704daeb0c6ca94163d2217f3c9",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "multipass_welding_deposited",
+        "--profile",
+        "smoke",
+        "--out",
+        "../model",
+        "--geometries",
+        "16",
+        "--conditions",
+        "1",
+        "--epochs",
+        "80",
+        "--width",
+        "32",
+        "--code",
+        "16",
+        "--ensemble-heads",
+        "4",
+        "--seed",
+        "1729",
+        "--batch-designs",
+        "2"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000009",
+          "custom-0000011",
+          "custom-0000013",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000010",
+          "custom-0000014"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000012"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          13,
+          15
+        ],
+        "validation": [
+          7,
+          8,
+          10,
+          14
+        ],
+        "locked": [
+          0,
+          1,
+          2,
+          12
+        ]
+      },
+      "design_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "model/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.4483755988276782,
+    "locked/relative_l2": 0.44078917654750116
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3820",
+  "trust_report": {
+    "modelo": "campaign_multipass_welding_deposited",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:bbde28479e3a21a95a9034f35f374fb702e839704daeb0c6ca94163d2217f3c9",
+    "commit": "74f3c8bd6e0cf9687b24cf910b5cd6593742a15b",
+    "runtime_commit": "ecf8e0d"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T18:44:57+00:00"
+  }
+}

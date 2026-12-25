@@ -1,0 +1,68 @@
+{
+ "schema": "pinneapple.native_cad_archive/1",
+ "source_archive_sha256": "2b8551f391900768b90f3bd58c30db4eb99952899b2ea2233c9acf5724079017",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3857",
+ "source_commit": "0adcc8bcbd407aba984bb23c6d2cc37c378d8e57",
+ "members": [
+  {
+   "name": "assembly.step",
+   "size": 655633,
+   "sha256": "e9777ba7858cb75ca674c2b78fd2c71c9ecdebda525f669137c8f7d2e82fe749"
+  },
+  {
+   "name": "GLB/Assembly.glb",
+   "size": 441024,
+   "sha256": "c1f752ad7344594564395ee2850b558dd16dbbf1e9ca4ef65f9a950af2231c77"
+  },
+  {
+   "name": "replay.json",
+   "size": 292,
+   "sha256": "e501bd852a061ab110897262908928651bd313b4034ed4d74e68637b57cb6596"
+  },
+  {
+   "name": "report.json",
+   "size": 8172,
+   "sha256": "594a47e4d7e2aba7e5ce8051f42d19ebe284afe56d66c609dc57a5132eb5d2d0"
+  }
+ ],
+ "compact_distribution": {
+  "kind": "compact_original_cad_evidence",
+  "original_index_sha256": "2b8551f391900768b90f3bd58c30db4eb99952899b2ea2233c9acf5724079017",
+  "original_member_count": 8,
+  "distributed_member_count": 4,
+  "private_staged_member_count": 4,
+  "private_staged_member_bytes": 197241,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true
+ },
+ "compact_omitted_members": [
+  {
+   "name": "bom.json",
+   "size": 1483,
+   "sha256": "b7cb11cbf84bda5126fb759f6a3772bbf9b9df75a79f1edd77a18bff8b20aef9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "requisitos.pdf",
+   "size": 1497,
+   "sha256": "d2f336400dbbf22c607efbdaa0f7628779944afdd99a0da9484b147a9531f9a6",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "assembly.html",
+   "size": 192743,
+   "sha256": "e07c5ffc7f8346fba258abbc042ccb13edc7a83508f37032096d8123a6bc0337",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "engineering.json",
+   "size": 1518,
+   "sha256": "110ed2127dd592fc4b7409df794a50e153737cae19ac048169c3fd360dab4ce3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  }
+ ],
+ "model_generated": false,
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

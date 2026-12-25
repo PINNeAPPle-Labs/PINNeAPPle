@@ -1,0 +1,1268 @@
+{
+ "schema": "pinneapple.native_cad_archive/1",
+ "source_archive_sha256": "fbda59d930a5e1f6330c8f693891757d853110e3be1ab651644571a0ad22f540",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3816",
+ "source_commit": "a6c98d0e6683ba1c50ec301d31cad07770eaf0b7",
+ "members": [
+  {
+   "name": "CAD-inclinado/revision0/cadquery/model.step",
+   "size": 17523,
+   "sha256": "4aff45eda946d5f84bc7d0ba41e7cdb99347da6734e05f4d1b4fc6762fd59165"
+  },
+  {
+   "name": "CAD-vertical/revision0/cadquery/model.step",
+   "size": 15896,
+   "sha256": "08f4973189bcc27dde6df7e7e41266c1f8a004288ff536f70385881f8bdd11c4"
+  },
+  {
+   "name": "Inclinado/part.step",
+   "size": 17523,
+   "sha256": "4aff45eda946d5f84bc7d0ba41e7cdb99347da6734e05f4d1b4fc6762fd59165",
+   "stored_name": "CAD-inclinado/revision0/cadquery/model.step"
+  },
+  {
+   "name": "Vertical/part.step",
+   "size": 15896,
+   "sha256": "08f4973189bcc27dde6df7e7e41266c1f8a004288ff536f70385881f8bdd11c4",
+   "stored_name": "CAD-vertical/revision0/cadquery/model.step"
+  },
+  {
+   "name": "CAD-vertical/revision0/cadquery/model.stl",
+   "size": 250384,
+   "sha256": "b0f62bc157706a69507f5cbef4e0edc261a568ddbb6dc43b70d7fd8f380873b6"
+  },
+  {
+   "name": "CAD-inclinado/revision0/cadquery/model.stl",
+   "size": 251284,
+   "sha256": "80d8601aa610381862d12542ddd762e5296d310287327bb05bb3b28e983f83ed"
+  },
+  {
+   "name": "Vertical/part.msh",
+   "size": 882052,
+   "sha256": "8a15fc17ebc133e5364020447bd39b99394a7914c4dc96791e8b82d0bf2103f1"
+  },
+  {
+   "name": "Inclinado/part.msh",
+   "size": 910513,
+   "sha256": "8ab2aea3a0d07ac09deccb37ca72052992e9e16f03d4dfc6950d10c7d4b54801"
+  },
+  {
+   "name": "Canal/ledger.json",
+   "size": 1196,
+   "sha256": "e53168aa3b6200609c441222e8f85de21ce51584ee1274e54e0674a64147e070"
+  },
+  {
+   "name": "Canal/interface.csv",
+   "size": 2443,
+   "sha256": "8c8c6c2f73a8aa038bf0e3739582a0e95685d731bad4e60b45da596baab74e37"
+  },
+  {
+   "name": "Canal/report.json",
+   "size": 2007,
+   "sha256": "b2863152d2866ea465ab13df88899bcc374c0d851291289cb044e613fdfb178f"
+  },
+  {
+   "name": "Canal/flow/profile.csv",
+   "size": 2433,
+   "sha256": "71c7b4b5047eb2aa99f1e1e4f3ab49e80bb3d36c2986852e3868010a6e8f5b02"
+  },
+  {
+   "name": "Inclinado/ledger.json",
+   "size": 1380,
+   "sha256": "041cb2b5b8b4d40b7061e95fc150b4b8488ca5692fa7a676ab7a207fa3774850"
+  },
+  {
+   "name": "Inclinado/report.json",
+   "size": 780,
+   "sha256": "a916018d712f6295da749add534e5b8bfe52e3d6c4e597e6212ef6bae2a7adbd"
+  },
+  {
+   "name": "Vertical/ledger.json",
+   "size": 1379,
+   "sha256": "78eaeee37878bc03c1ddb9623b87859fb8ff7dc8e02ef37cb8d77f157f2520d4"
+  },
+  {
+   "name": "Vertical/report.json",
+   "size": 749,
+   "sha256": "9a211022dc8d3dcb8a7828bec1f9ac5e53a74d2330c72542ac5b45ebaf272595"
+  },
+  {
+   "name": "CAD-vertical/revision0/parts.json",
+   "size": 2183,
+   "sha256": "18c440ee92499be4613b6cd659a7c9de73730b32d38b075de6fe81fb65d1ab89"
+  },
+  {
+   "name": "CAD-vertical/revision0/inspection.json",
+   "size": 29,
+   "sha256": "07e7709d0ac917d55c4b200041c4a4d94022d74ee3521b998cabac05420090d4"
+  },
+  {
+   "name": "CAD-vertical/revision0/cadquery/parts.json",
+   "size": 2183,
+   "sha256": "18c440ee92499be4613b6cd659a7c9de73730b32d38b075de6fe81fb65d1ab89"
+  },
+  {
+   "name": "CAD-vertical/revision0/cadquery/check.json",
+   "size": 46,
+   "sha256": "a839a41125222ff1811eafb99253daf1539f04eb7246899b9e3da481eb730d8b"
+  },
+  {
+   "name": "CAD-inclinado/revision0/parts.json",
+   "size": 2184,
+   "sha256": "52518a723420b08dcc5a0aa7711402af728a7fa87340e68f29880ff8b48e1d1e"
+  },
+  {
+   "name": "CAD-inclinado/revision0/inspection.json",
+   "size": 29,
+   "sha256": "07e7709d0ac917d55c4b200041c4a4d94022d74ee3521b998cabac05420090d4"
+  },
+  {
+   "name": "CAD-inclinado/revision0/cadquery/parts.json",
+   "size": 2184,
+   "sha256": "52518a723420b08dcc5a0aa7711402af728a7fa87340e68f29880ff8b48e1d1e"
+  },
+  {
+   "name": "CAD-inclinado/revision0/cadquery/check.json",
+   "size": 46,
+   "sha256": "e162bb79536f4a06774a8e9625d8ca196ba9f2341a49de740dc391407edea1e0"
+  }
+ ],
+ "compact_distribution": {
+  "kind": "compact_original_cad_evidence",
+  "original_index_sha256": "fbda59d930a5e1f6330c8f693891757d853110e3be1ab651644571a0ad22f540",
+  "original_member_count": 211,
+  "distributed_member_count": 24,
+  "private_staged_member_count": 187,
+  "private_staged_member_bytes": 10199668,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true
+ },
+ "compact_omitted_members": [
+  {
+   "name": "CAD-vertical/report.json",
+   "size": 626,
+   "sha256": "8402c2933d0e82bf346d5dba39897e41e501702507e97842b7d830e0b7e1d20f",
+   "reason": "original metadata private or oversized"
+  },
+  {
+   "name": "CAD-inclinado/report.json",
+   "size": 644,
+   "sha256": "32d392693a0be3fed9e1a0dd3703c31a592fe3db2cc47596856e4afab5558774",
+   "reason": "original metadata private or oversized"
+  },
+  {
+   "name": "Canal/flow/blockMesh.log",
+   "size": 2776,
+   "sha256": "8725f4f911288a98d1736747396123d1dd4cbde2e8f7e97b9dca2882c0ef49b0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/icoFoam.log",
+   "size": 847928,
+   "sha256": "984ce52975756f97bdac96fb9678a4653db6d38cd1b718f10150e9dde8f446c6",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/checkMesh.log",
+   "size": 3768,
+   "sha256": "453b364633a0af31a96f83d48447a16e472a87ab5c0e70cfa0b4ba351327004d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/wall.frd",
+   "size": 24316,
+   "sha256": "c06667392222df1582ffc47d749b50dfd39bfdfea0320d300ef34acf0cf45d66",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/wall.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/wall.inp",
+   "size": 12525,
+   "sha256": "9af03394844c4960bbeeaa3dd9fc81318ec942bb0414629d2c40e1bbd6de2fc7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/wall.12d",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/wall.cvg",
+   "size": 438,
+   "sha256": "8353efbc129ce81573cb2e77443e69816396da695c012b9a5b5cadedccbbf863",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/ccx.log",
+   "size": 3457,
+   "sha256": "4299c6012d528e166bab1c12f9ea856c7a7738d877deb454211bf9397e78b7ba",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/wall.dat",
+   "size": 6303,
+   "sha256": "427d93018ef1190dcc87b3326ca0e2b81463f2537b55f4bbfc529efd285c0d79",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall1/spooles.out",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/scalarTransportFoam.log",
+   "size": 2127,
+   "sha256": "5b63a00b16ee24bcbd9057f8dc74558783d661ee5bad9a76945a0aade0e02c51",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/wall.frd",
+   "size": 24316,
+   "sha256": "e9fb157d00fc5f691cf17f7958f1d14d581c777d699862e7bdac305dd64620d9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/wall.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/wall.inp",
+   "size": 12527,
+   "sha256": "14c0f3643d7816569813e22987f4077f50c53b745d5ed9e84f3a2a254de392fd",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/wall.12d",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/wall.cvg",
+   "size": 438,
+   "sha256": "a7d716be7bdbc0051e44940ba04a1da0f38d905a712e88fe5592a7ff846688d3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/ccx.log",
+   "size": 3457,
+   "sha256": "2b72d7847d022bbec0a400858138cda938ee3305fa285cd8c49f4d34444d98d9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/wall.dat",
+   "size": 6303,
+   "sha256": "bcd28e844dde89a91224fc04820adc202216956efe02a0cdf5a2b590de3b1989",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall4/spooles.out",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/scalarTransportFoam.log",
+   "size": 2127,
+   "sha256": "a29b2e38ec134b2036d964022f7fe1e77166b071175368a4bc55a766a1f4aeee",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/wall.frd",
+   "size": 24316,
+   "sha256": "c06667392222df1582ffc47d749b50dfd39bfdfea0320d300ef34acf0cf45d66",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/wall.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/wall.inp",
+   "size": 12527,
+   "sha256": "408bd914fa770417904c830997c6f7e14e088896c2a250030cde08b25c02f7cd",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/wall.12d",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/wall.cvg",
+   "size": 438,
+   "sha256": "382407767cd6c3a6598d1c80a47d1d4b975cbb256a76688c9e86df542164e1a8",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/ccx.log",
+   "size": 3457,
+   "sha256": "bc317c6c4cef193abe4e09772d61bbf8de5ae8ca7da3f858452ed13beaba328a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/wall.dat",
+   "size": 6303,
+   "sha256": "dcaa806ace412e1fe4ecdf18ed023b429bcffd46a27f0fa57a6a29a33a5a80bf",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall0/spooles.out",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/scalarTransportFoam.log",
+   "size": 2126,
+   "sha256": "b6ec95b37e4d3544e3cfcdc35a5cee0e53003c0cc123aef985f8dc2e83a41c8b",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/scalarTransportFoam.log",
+   "size": 2126,
+   "sha256": "66d259c84ac1ebe25faca06678ff055c7f68778f96bb0e58970dbdb2917f8af7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/wall.frd",
+   "size": 24316,
+   "sha256": "e9fb157d00fc5f691cf17f7958f1d14d581c777d699862e7bdac305dd64620d9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/wall.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/wall.inp",
+   "size": 12528,
+   "sha256": "e712cf0dffd12a010316637025b611a0d5fdebe792aa03c39a79e10ff3e4775d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/wall.12d",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/wall.cvg",
+   "size": 438,
+   "sha256": "ae0cb4436883e30be5ce30ffc48d13ca22da177b1685c92de119f571a1890840",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/ccx.log",
+   "size": 3458,
+   "sha256": "a6ffdde49b91b3fb1b617d9048b0de67e04844b7de6adc2be59cb1e163e31c90",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/wall.dat",
+   "size": 6303,
+   "sha256": "d6defc3c949a2106194faa5b1b747cf20bfab1d2db4af89c865502630de696f2",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall3/spooles.out",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/scalarTransportFoam.log",
+   "size": 2127,
+   "sha256": "6dfeef48beba16479aa10134671c709f3fc11128d1f65f365b5ab4325350a443",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/wall.frd",
+   "size": 24316,
+   "sha256": "c06667392222df1582ffc47d749b50dfd39bfdfea0320d300ef34acf0cf45d66",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/wall.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/wall.inp",
+   "size": 12528,
+   "sha256": "6280f4d8beec9d516427e55ea83fa64957a32b69dd8b032241a279c66a969def",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/wall.12d",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/wall.cvg",
+   "size": 438,
+   "sha256": "3edd21c71086540e42341c72dfd428b2589e52e322e7a22f103c4c23f6316b3d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/ccx.log",
+   "size": 3458,
+   "sha256": "8f392299a4fd70cf33d65d24ad423b3cae32f8cd78db0e9ef74801377a487153",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/wall.dat",
+   "size": 6303,
+   "sha256": "1a48fe7c9ef2dc28f7c13bce56eef386a64428cf74d4932018bb89ac8aecbee8",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/wall2/spooles.out",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/1/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/1/p",
+   "size": 14051,
+   "sha256": "4634722ad2a9b486689323d40edb681d37f6ae467ea20e99597818ed023ef002",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/1/phi",
+   "size": 29521,
+   "sha256": "99b1ec4f308d4a605a3d6e2e1b87b283483ed876c1b49c1464587813ae7158d9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/0/U",
+   "size": 274,
+   "sha256": "fe88fefc2eefad89206c414591c07fc080526b368dfa66a11b0500eb681e20b5",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/0/p",
+   "size": 296,
+   "sha256": "e12fe2740016cbab33833236a424b0b20ae1d441726e1b6313da2728216cf26f",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/system/fvSchemes",
+   "size": 345,
+   "sha256": "a4a93d6e91ec153930f6ddcc09dca6d55b45b3acdf257fc9692dd963ee375890",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/system/fvSolution",
+   "size": 306,
+   "sha256": "628f35b44ab90562910256076a74c6c35f9ad07d22540558d6f0626e2bc8d8b0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/system/controlDict",
+   "size": 287,
+   "sha256": "eec53bbb2da7a8cf7b523d7a31893f39345f19ec95e0d3fda3dcf6b30db7006a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/system/blockMeshDict",
+   "size": 483,
+   "sha256": "cd5b19d39d4e0ea60ec10fe62d68cb859bc8a96b5e2db7b29b31e7ff9f1daee9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/constant/transportProperties",
+   "size": 112,
+   "sha256": "bc4e8b415898e1ed6d8f888a700c0e3e17e9d64689d5434fa3921e06ea50e558",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/1/uniform/cumulativeContErr",
+   "size": 959,
+   "sha256": "f874945304c4ca6845c15ca50541aee5808de2fb11614fc8a44510cc5cb88ed7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/1/uniform/time",
+   "size": 985,
+   "sha256": "042c5a84a5eab8a5994d71545e47e16e5fb7d58e5339aee11ab0f02d040ae4e2",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/1/uniform/functionObjects/functionObjectProperties",
+   "size": 895,
+   "sha256": "8f0841f8b3fad268205c2ce303dd96c478771f6f6faefcf0830ad03db881f349",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/constant/polyMesh/neighbour",
+   "size": 6699,
+   "sha256": "cb58344fc000ff4a5fc5f42f02fb3b94f9bc2e0b0659aeec9f0218e67677c984",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/constant/polyMesh/points",
+   "size": 44899,
+   "sha256": "8e1ff879c8f377651dfd61e154568e15c9231e98508245881f2eeba69c756cd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/constant/polyMesh/faces",
+   "size": 64528,
+   "sha256": "6290fbc459281f2e89d2961cad6f5e10be2e201b5cbc155bf241ca357c505906",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/constant/polyMesh/owner",
+   "size": 12987,
+   "sha256": "116f2bd796121612947ebf32e3df75709e99e9f634f7d7933a748c1e3ac527d3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/flow/constant/polyMesh/boundary",
+   "size": 1399,
+   "sha256": "1a823758dc36dd3823fee0e7dbd972466702186bf41997a2811b5c747629c55d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/1/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/1/T",
+   "size": 13176,
+   "sha256": "0edaed2c499b548af5ca0d35616a71686a03c8408cc45eb9c3494321af243956",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/1/phi",
+   "size": 31003,
+   "sha256": "5bfb579640408e007bd09cbfa7111aa32827a56a3ef22e00a360d1fa6b390548",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/0/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/0/T",
+   "size": 879,
+   "sha256": "5563c88c825fb2b8c7b79d31ba77d2a520dd4c7a4536d47a74de678a02facfd1",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/system/fvSchemes",
+   "size": 321,
+   "sha256": "4cf75d9d3b50b1674f16defd07319d7a3d1f04aac631834212dd2b34690d1c2a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/system/fvSolution",
+   "size": 198,
+   "sha256": "324465627573088206e1b997d0118b513250f0ccbeb786c81aaf52c8fc012bf0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/system/controlDict",
+   "size": 283,
+   "sha256": "7107e5271ccefebc71eddbb6acade16a0e93f21d2cb4fc2c441eef27439a4b7d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/system/blockMeshDict",
+   "size": 483,
+   "sha256": "cd5b19d39d4e0ea60ec10fe62d68cb859bc8a96b5e2db7b29b31e7ff9f1daee9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/constant/transportProperties",
+   "size": 128,
+   "sha256": "2b7748fdc0c6a84a6ca8305a91b7ed282f2d937e93add8d55001cdb000005383",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/1/uniform/time",
+   "size": 960,
+   "sha256": "82defe44528fa4ea6f598042aaf9b68c477dfd251f9c853c5680c4e66c7073f3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/1/uniform/functionObjects/functionObjectProperties",
+   "size": 895,
+   "sha256": "8f0841f8b3fad268205c2ce303dd96c478771f6f6faefcf0830ad03db881f349",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/constant/polyMesh/neighbour",
+   "size": 6699,
+   "sha256": "cb58344fc000ff4a5fc5f42f02fb3b94f9bc2e0b0659aeec9f0218e67677c984",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/constant/polyMesh/points",
+   "size": 44899,
+   "sha256": "8e1ff879c8f377651dfd61e154568e15c9231e98508245881f2eeba69c756cd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/constant/polyMesh/faces",
+   "size": 64528,
+   "sha256": "6290fbc459281f2e89d2961cad6f5e10be2e201b5cbc155bf241ca357c505906",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/constant/polyMesh/owner",
+   "size": 12987,
+   "sha256": "116f2bd796121612947ebf32e3df75709e99e9f634f7d7933a748c1e3ac527d3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid2/constant/polyMesh/boundary",
+   "size": 1399,
+   "sha256": "1a823758dc36dd3823fee0e7dbd972466702186bf41997a2811b5c747629c55d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/1/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/1/T",
+   "size": 13159,
+   "sha256": "9fbfd94e0046863342936170b9955ab93e7149a99b30be86c2f1af824de5a037",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/1/phi",
+   "size": 31003,
+   "sha256": "5bfb579640408e007bd09cbfa7111aa32827a56a3ef22e00a360d1fa6b390548",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/0/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/0/T",
+   "size": 881,
+   "sha256": "33ad7c3d6a69abbdbb8c84a90994214233407f5b9983d38ec6fbd383ea9fa425",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/system/fvSchemes",
+   "size": 321,
+   "sha256": "4cf75d9d3b50b1674f16defd07319d7a3d1f04aac631834212dd2b34690d1c2a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/system/fvSolution",
+   "size": 198,
+   "sha256": "324465627573088206e1b997d0118b513250f0ccbeb786c81aaf52c8fc012bf0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/system/controlDict",
+   "size": 283,
+   "sha256": "7107e5271ccefebc71eddbb6acade16a0e93f21d2cb4fc2c441eef27439a4b7d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/system/blockMeshDict",
+   "size": 483,
+   "sha256": "cd5b19d39d4e0ea60ec10fe62d68cb859bc8a96b5e2db7b29b31e7ff9f1daee9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/constant/transportProperties",
+   "size": 128,
+   "sha256": "2b7748fdc0c6a84a6ca8305a91b7ed282f2d937e93add8d55001cdb000005383",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/1/uniform/time",
+   "size": 960,
+   "sha256": "82defe44528fa4ea6f598042aaf9b68c477dfd251f9c853c5680c4e66c7073f3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/1/uniform/functionObjects/functionObjectProperties",
+   "size": 895,
+   "sha256": "8f0841f8b3fad268205c2ce303dd96c478771f6f6faefcf0830ad03db881f349",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/constant/polyMesh/neighbour",
+   "size": 6699,
+   "sha256": "cb58344fc000ff4a5fc5f42f02fb3b94f9bc2e0b0659aeec9f0218e67677c984",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/constant/polyMesh/points",
+   "size": 44899,
+   "sha256": "8e1ff879c8f377651dfd61e154568e15c9231e98508245881f2eeba69c756cd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/constant/polyMesh/faces",
+   "size": 64528,
+   "sha256": "6290fbc459281f2e89d2961cad6f5e10be2e201b5cbc155bf241ca357c505906",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/constant/polyMesh/owner",
+   "size": 12987,
+   "sha256": "116f2bd796121612947ebf32e3df75709e99e9f634f7d7933a748c1e3ac527d3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid4/constant/polyMesh/boundary",
+   "size": 1399,
+   "sha256": "1a823758dc36dd3823fee0e7dbd972466702186bf41997a2811b5c747629c55d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/1/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/1/T",
+   "size": 12714,
+   "sha256": "f6037dc92da798ddddf79c8e6b4e889597468c14ff0f08bf10c6dbc589023ff5",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/1/phi",
+   "size": 31003,
+   "sha256": "5bfb579640408e007bd09cbfa7111aa32827a56a3ef22e00a360d1fa6b390548",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/0/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/0/T",
+   "size": 587,
+   "sha256": "b60df4bebce784ffa3a770414d82b06d37b77508b6c0da80b308ed607180c594",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/system/fvSchemes",
+   "size": 321,
+   "sha256": "4cf75d9d3b50b1674f16defd07319d7a3d1f04aac631834212dd2b34690d1c2a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/system/fvSolution",
+   "size": 198,
+   "sha256": "324465627573088206e1b997d0118b513250f0ccbeb786c81aaf52c8fc012bf0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/system/controlDict",
+   "size": 283,
+   "sha256": "7107e5271ccefebc71eddbb6acade16a0e93f21d2cb4fc2c441eef27439a4b7d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/system/blockMeshDict",
+   "size": 483,
+   "sha256": "cd5b19d39d4e0ea60ec10fe62d68cb859bc8a96b5e2db7b29b31e7ff9f1daee9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/constant/transportProperties",
+   "size": 128,
+   "sha256": "2b7748fdc0c6a84a6ca8305a91b7ed282f2d937e93add8d55001cdb000005383",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/1/uniform/time",
+   "size": 960,
+   "sha256": "82defe44528fa4ea6f598042aaf9b68c477dfd251f9c853c5680c4e66c7073f3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/1/uniform/functionObjects/functionObjectProperties",
+   "size": 895,
+   "sha256": "8f0841f8b3fad268205c2ce303dd96c478771f6f6faefcf0830ad03db881f349",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/constant/polyMesh/neighbour",
+   "size": 6699,
+   "sha256": "cb58344fc000ff4a5fc5f42f02fb3b94f9bc2e0b0659aeec9f0218e67677c984",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/constant/polyMesh/points",
+   "size": 44899,
+   "sha256": "8e1ff879c8f377651dfd61e154568e15c9231e98508245881f2eeba69c756cd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/constant/polyMesh/faces",
+   "size": 64528,
+   "sha256": "6290fbc459281f2e89d2961cad6f5e10be2e201b5cbc155bf241ca357c505906",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/constant/polyMesh/owner",
+   "size": 12987,
+   "sha256": "116f2bd796121612947ebf32e3df75709e99e9f634f7d7933a748c1e3ac527d3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid0/constant/polyMesh/boundary",
+   "size": 1399,
+   "sha256": "1a823758dc36dd3823fee0e7dbd972466702186bf41997a2811b5c747629c55d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/1/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/1/T",
+   "size": 13175,
+   "sha256": "1b19c4ad46f3a5432c6742f86bb315d0fc0b11b2228ff563909872bfc5d360a6",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/1/phi",
+   "size": 31003,
+   "sha256": "5bfb579640408e007bd09cbfa7111aa32827a56a3ef22e00a360d1fa6b390548",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/0/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/0/T",
+   "size": 907,
+   "sha256": "dc720bd84d32f05f7ad3d73b05dd04046f8a793861888abfb18cdbd93a62a9fd",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/system/fvSchemes",
+   "size": 321,
+   "sha256": "4cf75d9d3b50b1674f16defd07319d7a3d1f04aac631834212dd2b34690d1c2a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/system/fvSolution",
+   "size": 198,
+   "sha256": "324465627573088206e1b997d0118b513250f0ccbeb786c81aaf52c8fc012bf0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/system/controlDict",
+   "size": 283,
+   "sha256": "7107e5271ccefebc71eddbb6acade16a0e93f21d2cb4fc2c441eef27439a4b7d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/system/blockMeshDict",
+   "size": 483,
+   "sha256": "cd5b19d39d4e0ea60ec10fe62d68cb859bc8a96b5e2db7b29b31e7ff9f1daee9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/constant/transportProperties",
+   "size": 128,
+   "sha256": "2b7748fdc0c6a84a6ca8305a91b7ed282f2d937e93add8d55001cdb000005383",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/1/uniform/time",
+   "size": 960,
+   "sha256": "82defe44528fa4ea6f598042aaf9b68c477dfd251f9c853c5680c4e66c7073f3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/1/uniform/functionObjects/functionObjectProperties",
+   "size": 895,
+   "sha256": "8f0841f8b3fad268205c2ce303dd96c478771f6f6faefcf0830ad03db881f349",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/constant/polyMesh/neighbour",
+   "size": 6699,
+   "sha256": "cb58344fc000ff4a5fc5f42f02fb3b94f9bc2e0b0659aeec9f0218e67677c984",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/constant/polyMesh/points",
+   "size": 44899,
+   "sha256": "8e1ff879c8f377651dfd61e154568e15c9231e98508245881f2eeba69c756cd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/constant/polyMesh/faces",
+   "size": 64528,
+   "sha256": "6290fbc459281f2e89d2961cad6f5e10be2e201b5cbc155bf241ca357c505906",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/constant/polyMesh/owner",
+   "size": 12987,
+   "sha256": "116f2bd796121612947ebf32e3df75709e99e9f634f7d7933a748c1e3ac527d3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid1/constant/polyMesh/boundary",
+   "size": 1399,
+   "sha256": "1a823758dc36dd3823fee0e7dbd972466702186bf41997a2811b5c747629c55d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/1/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/1/T",
+   "size": 13183,
+   "sha256": "149ddb58ef2662879525fc26525f587b4a1e63647701c6dce7172c6bfe08dea7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/1/phi",
+   "size": 31003,
+   "sha256": "5bfb579640408e007bd09cbfa7111aa32827a56a3ef22e00a360d1fa6b390548",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/0/U",
+   "size": 31354,
+   "sha256": "86ef35014583966525475e89a1a797e2882553d78bdc8e3f613124b73bd5d557",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/0/T",
+   "size": 837,
+   "sha256": "0ef3f8f06c2d6b725b9be50d37e62a55bc656d4a5e031ccad0fa08611b187e19",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/system/fvSchemes",
+   "size": 321,
+   "sha256": "4cf75d9d3b50b1674f16defd07319d7a3d1f04aac631834212dd2b34690d1c2a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/system/fvSolution",
+   "size": 198,
+   "sha256": "324465627573088206e1b997d0118b513250f0ccbeb786c81aaf52c8fc012bf0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/system/controlDict",
+   "size": 283,
+   "sha256": "7107e5271ccefebc71eddbb6acade16a0e93f21d2cb4fc2c441eef27439a4b7d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/system/blockMeshDict",
+   "size": 483,
+   "sha256": "cd5b19d39d4e0ea60ec10fe62d68cb859bc8a96b5e2db7b29b31e7ff9f1daee9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/constant/transportProperties",
+   "size": 128,
+   "sha256": "2b7748fdc0c6a84a6ca8305a91b7ed282f2d937e93add8d55001cdb000005383",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/1/uniform/time",
+   "size": 960,
+   "sha256": "82defe44528fa4ea6f598042aaf9b68c477dfd251f9c853c5680c4e66c7073f3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/1/uniform/functionObjects/functionObjectProperties",
+   "size": 895,
+   "sha256": "8f0841f8b3fad268205c2ce303dd96c478771f6f6faefcf0830ad03db881f349",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/constant/polyMesh/neighbour",
+   "size": 6699,
+   "sha256": "cb58344fc000ff4a5fc5f42f02fb3b94f9bc2e0b0659aeec9f0218e67677c984",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/constant/polyMesh/points",
+   "size": 44899,
+   "sha256": "8e1ff879c8f377651dfd61e154568e15c9231e98508245881f2eeba69c756cd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/constant/polyMesh/faces",
+   "size": 64528,
+   "sha256": "6290fbc459281f2e89d2961cad6f5e10be2e201b5cbc155bf241ca357c505906",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/constant/polyMesh/owner",
+   "size": 12987,
+   "sha256": "116f2bd796121612947ebf32e3df75709e99e9f634f7d7933a748c1e3ac527d3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Canal/fluid3/constant/polyMesh/boundary",
+   "size": 1399,
+   "sha256": "1a823758dc36dd3823fee0e7dbd972466702186bf41997a2811b5c747629c55d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/heat.cvg",
+   "size": 438,
+   "sha256": "8ee0e575aa00469c1ec5626b7c37f8ecf3262fbc2c56824612779f8eecb5c3f7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/heat.dat",
+   "size": 192459,
+   "sha256": "87de3e6eb70f2235371f3d84675c77d1edf4264d94dfcff69634219fee28def8",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/heat.12d",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/field.csv",
+   "size": 485327,
+   "sha256": "c055dd0b3dc21225d964c64d667e63405c7d96877c2aae49590c699aa4ee2660",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/heat.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/heat.inp",
+   "size": 635589,
+   "sha256": "757daa18dc0000b43599a5b8e9632caf22c4ff26dff3bef9cd0bcc61076478c5",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/ccx.log",
+   "size": 3464,
+   "sha256": "bc13ca6b663c0580a97ba1de522d55057dd6d432ebcc319d068961455864ddd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/gmsh.log",
+   "size": 2727,
+   "sha256": "ea20206427a03379911103563e1640760653007c1437e10240f596ff546471aa",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/spooles.out",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/thermal.vtu",
+   "size": 366175,
+   "sha256": "c70c9c1a22e95d8ddb5535f18f5a11d2e13a091dd73b6ef78cbe540d5718f2c2",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Inclinado/heat.frd",
+   "size": 1473373,
+   "sha256": "86c309b8f4ad1f4ae4738c747dc71008081b3433d745c081b5589a017879959d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/heat.cvg",
+   "size": 438,
+   "sha256": "1509c2dd70ccd5e22205f80536f355e92494bb0e53020f0b775cd23bb97acf5e",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/heat.dat",
+   "size": 187559,
+   "sha256": "2f7d20a103c1a49389da1f62a40faa52e8da0974b057a4cb01ae9e50dd3eb5b7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/heat.12d",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/field.csv",
+   "size": 473139,
+   "sha256": "ac6462a4d8f1342efb84a314c82663c1ab1a4e7fdb6ae72106211e25432974f1",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/heat.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/heat.inp",
+   "size": 614379,
+   "sha256": "bcc4fac6e5f988edae141df00d4fd0b8b2ef1a02224e9598de426076d8b2458c",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/ccx.log",
+   "size": 3464,
+   "sha256": "007ed21bd67a4114777ef032f60551e829e6af2972b2db77e3497523fbb1aa89",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/gmsh.log",
+   "size": 2723,
+   "sha256": "91c63892d1954c49bd0d643fc6865d19c7413ca1755a6f0ab08d5af5901a5f42",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/spooles.out",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/thermal.vtu",
+   "size": 353715,
+   "sha256": "e6edd02befd7172544a5395e046f9892f5974c4f18adc669be2cfb6648e683a1",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Vertical/heat.frd",
+   "size": 1430805,
+   "sha256": "2c6a95e5748d0d5a3c83b61c42dbe2ab64e2ce03bb50551f10230e1a5c9d4bbf",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-vertical/revision0/design.json",
+   "size": 5692,
+   "sha256": "6d3a38b110b0aa8216c7214154a0432a764abb0a4554cd231691ac08a02fbcf8",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-vertical/revision0/cadquery/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-vertical/revision0/cadquery/preview.log",
+   "size": 4985,
+   "sha256": "24e9859b8f5d3db84c3785c21d4c1909abecf3bc0b4b5fb78d1c121b42a1c447",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-vertical/revision0/cadquery/model.png",
+   "size": 630353,
+   "sha256": "2d6d09934f2735469e44861562fba3ed5a647c0ea3e4b0e996f33f2b5e74ce0f",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-inclinado/revision0/design.json",
+   "size": 5693,
+   "sha256": "a6354c29ca9aeff8738564e3553db79b41e358ce28c1ab0eedc4d3c1c21c2968",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-inclinado/revision0/cadquery/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-inclinado/revision0/cadquery/preview.log",
+   "size": 4985,
+   "sha256": "dd748c1616717981093888dece3f46b850885f247b3dba962142a1f43a625158",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "CAD-inclinado/revision0/cadquery/model.png",
+   "size": 597051,
+   "sha256": "8096dc8686f7fea81582d16e038304bf5c6d24d5e70e63d5bd76d6bb81818489",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "docs/guides/cad_compare.md",
+   "size": 11170,
+   "sha256": "36cc4e8303d9bd0785c757e19534eee308e4b9edd428c06a8ec6252f0bc49058",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "testes.txt",
+   "size": 802,
+   "sha256": "d30cf65950d3fa0ff2a1d57b4f94c680c0861dde4dd1bf4caee5d9eb6e07a98b",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "LEIA-ME.txt",
+   "size": 1190,
+   "sha256": "36d3008947f49b0a1a3d00a96ff2adc9e46cdacb64ba2a2385494f36c0a50b8d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "Acoplamento-CHT.png",
+   "size": 191868,
+   "sha256": "ecdbb29da7f1e2111c327d7c4aab881ea970356b3208b100a7f5d9ff3328b258",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  }
+ ],
+ "model_generated": false,
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

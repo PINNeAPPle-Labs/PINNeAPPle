@@ -1,0 +1,940 @@
+{
+ "schema": "pinneapple.native_cad_archive/1",
+ "source_archive_sha256": "cd0a76239e4209b94d525ab2d478b54375e1f44fe498a14ec1ee41ef56284fca",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+ "source_commit": "3df2cea01da1a2ee432e5dc0f77ae144748588e9",
+ "members": [
+  {
+   "name": "runs/bundle/build123d/model.step",
+   "size": 728279,
+   "sha256": "71f255645314ce17441191de97f44f9b494f42f988e312969d203fe5c37204de"
+  },
+  {
+   "name": "runs/bundle/cadquery/model.step",
+   "size": 779085,
+   "sha256": "2456ffbd5b3cbf7208bda86bf183e11310f8b6102ab69b19beeb54fe66a4d3c2"
+  },
+  {
+   "name": "runs/bundle/freecad/model.step",
+   "size": 296885,
+   "sha256": "bd8348911edb2374e482e5e016e5a5a0c752b01974bceda3ae88802a3b4bed27"
+  },
+  {
+   "name": "runs/bundle/openscad/model.stl",
+   "size": 4795791,
+   "sha256": "e994c2c3d52d3f9c80404f2df29385a54b537bed6201c47112c25360fd4e2391"
+  },
+  {
+   "name": "runs/bundle/solidcraft/model.step",
+   "size": 491239,
+   "sha256": "bd7b43e3dbf6a9d3e5d58bf23882d7e1b18f65cb270863cf4d0960b2df0bb7d9"
+  },
+  {
+   "name": "runs/flange/build123d/model.step",
+   "size": 84706,
+   "sha256": "7b3647606b6ba4c95962fd2b16485c8317b83c5af73cd15334a4c7ee1f0a0d5e"
+  },
+  {
+   "name": "runs/flange/cadquery/model.step",
+   "size": 84984,
+   "sha256": "28b78e127127e6a3905aa67dad3acd080ef827d45cf43e86ff09e4e671a1c0ae"
+  },
+  {
+   "name": "runs/flange/freecad/model.step",
+   "size": 33158,
+   "sha256": "87fb9bdaea7536770ada623644274b34dfb5986825997ce8998ab3bc87653cb7"
+  },
+  {
+   "name": "runs/flange/openscad/model.stl",
+   "size": 715088,
+   "sha256": "18d3ff76bbe410767589879821ca2bd414d076d17d92df4d2efe387c694ab5f9"
+  },
+  {
+   "name": "runs/flange/solidcraft/model.step",
+   "size": 71647,
+   "sha256": "01fc7d690b01c796b34c1d198e4f5ff37cc43189156fd2463984b6fd1a9ab531"
+  },
+  {
+   "name": "runs/plates/build123d/model.step",
+   "size": 522347,
+   "sha256": "0a75b3525273c30d4904a3c993d20ae2fc90818b951cba89240b8be76e8aa119"
+  },
+  {
+   "name": "runs/plates/cadquery/model.step",
+   "size": 523567,
+   "sha256": "8fcfccd020d6e1636df4c4262b41d5ea400cb05892bf1ca7ce40d9fef363ca92"
+  },
+  {
+   "name": "runs/plates/freecad/model.step",
+   "size": 195661,
+   "sha256": "2a85fc0f6b84122dfaa51ff919d608442e8c1dde0cd6d5127ec361bcc0df17de"
+  },
+  {
+   "name": "runs/plates/openscad/model.stl",
+   "size": 2718199,
+   "sha256": "13919cbd54e5fdd331f969919596990b63fb4f6cf9bbac4a6d6f880c8452ed9d"
+  },
+  {
+   "name": "runs/plates/solidcraft/model.step",
+   "size": 221206,
+   "sha256": "c86d8fd913fadb0b8811173b8180b5ea68c16b4466f42f3965017394d030cc12"
+  },
+  {
+   "name": "runs/radiator/build123d/model.step",
+   "size": 505201,
+   "sha256": "022aae20c403fe67a5c10b4c5324cd71924f34a64b75b80529957ccbdf34a35f"
+  },
+  {
+   "name": "runs/radiator/cadquery/model.step",
+   "size": 506317,
+   "sha256": "f727c3726fd95008b7fb832f38db375f8677d7092a616e50ad38d95d2fa38726"
+  },
+  {
+   "name": "runs/radiator/freecad/model.step",
+   "size": 189907,
+   "sha256": "36ae29f315ab08c2499112c730ea577f14d26de1745f238a53c1f2276cd55451"
+  },
+  {
+   "name": "runs/radiator/openscad/model.stl",
+   "size": 2433691,
+   "sha256": "6a4469198ab2568e832a23e2601acf49f4767b1796aeb7902e2c82939cf91436"
+  },
+  {
+   "name": "runs/radiator/solidcraft/model.step",
+   "size": 206583,
+   "sha256": "88b6eb47342b5a970998f14e244047c850bff4aa46d02671e7bd6083f9b0d5af"
+  },
+  {
+   "name": "runs/sink/build123d/model.step",
+   "size": 522164,
+   "sha256": "8d28a7ac3e8f00f17889177b4b157d26746c56770ff6b42020e8438bba82db98"
+  },
+  {
+   "name": "runs/sink/cadquery/model.step",
+   "size": 523852,
+   "sha256": "26276b11bb26222484ebd3e4290be9e25effc9eb5a6d82c597ac3e384842576b"
+  },
+  {
+   "name": "runs/sink/freecad/model.step",
+   "size": 183830,
+   "sha256": "ec1a82e45e47340bc0fd25f8d63da394ac9998ad89cca4b85337b0d12d8cad91"
+  },
+  {
+   "name": "runs/sink/openscad/model.stl",
+   "size": 224813,
+   "sha256": "eb98042c000af1b2185efc0ce143c8fa2b98cb51bb26a45aeb76156a9fa248ba"
+  },
+  {
+   "name": "runs/sink/solidcraft/model.step",
+   "size": 185485,
+   "sha256": "69447ae7d92dbb6efcf51bfdeedf2325b328031118ac8ab15d3ee0879ffbe5cd"
+  },
+  {
+   "name": "runs/flange/openscad/model.scad",
+   "size": 1146,
+   "sha256": "d094f240fc213b8682592540f63f3e27a31450761f96e38d8a20e21f9afe5489"
+  },
+  {
+   "name": "runs/sink/openscad/model.scad",
+   "size": 2281,
+   "sha256": "d555aa85f9d13d55d28a396814affb472753574ca577d2c05644f3a65df4a83a"
+  },
+  {
+   "name": "runs/radiator/openscad/model.scad",
+   "size": 4201,
+   "sha256": "98fe8fb23c69d04b0065c292750cf40a427d97bdd9add66bb731bc9f77f35d8e"
+  },
+  {
+   "name": "runs/plates/openscad/model.scad",
+   "size": 4984,
+   "sha256": "a36f88933a3c4805df664bfbf678882a0d2b1729378133fa0502fcbc995df6e8"
+  },
+  {
+   "name": "runs/bundle/openscad/model.scad",
+   "size": 10405,
+   "sha256": "de91a1fdb0eb8dd2e034616ad063091c9d6abd59c92ce31e1fcc7f6cd1d0e54f"
+  },
+  {
+   "name": "runs/flange/freecad/model.FCStd",
+   "size": 5827,
+   "sha256": "2d9f5b29f522cbfafafd9715bcf2a6226380a3e2d003f5a22502775e50be1795"
+  },
+  {
+   "name": "runs/sink/build123d/model.stl",
+   "size": 103484,
+   "sha256": "fdf7ad764977a0c7dd5941001fc09534e521b75749632a4e71abfb33a95c2ca0"
+  },
+  {
+   "name": "runs/sink/cadquery/model.stl",
+   "size": 103484,
+   "sha256": "fdf7ad764977a0c7dd5941001fc09534e521b75749632a4e71abfb33a95c2ca0",
+   "stored_name": "runs/sink/build123d/model.stl"
+  },
+  {
+   "name": "runs/sink/freecad/model.stl",
+   "size": 103484,
+   "sha256": "4bc02d88425641075c6e755130b1f05bea624637d57929414e1b09b08a3764ac"
+  },
+  {
+   "name": "runs/sink/solidcraft/model.stl",
+   "size": 103484,
+   "sha256": "043a32051b322a85a62f80ef3cf866e988899e9a7d429617beffa1fd6b48b546"
+  },
+  {
+   "name": "runs/radiator/freecad/model.FCStd",
+   "size": 26874,
+   "sha256": "9f68162fcf58bdbc0ffb23e2dfd124ac219a0f9bf708fbbac1d4c4b70c215678"
+  },
+  {
+   "name": "runs/sink/freecad/model.FCStd",
+   "size": 29836,
+   "sha256": "c4d66049b007d7de34f3fc0494fbda4cc44a883784604932a08d621fd2e861c5"
+  },
+  {
+   "name": "runs/plates/freecad/model.FCStd",
+   "size": 28697,
+   "sha256": "96071d7dd30f03118ba18165e674b7bb7119420009e85ed2643b0e3128cf4da3"
+  },
+  {
+   "name": "runs/bundle/freecad/model.FCStd",
+   "size": 37215,
+   "sha256": "d974bb6c55de4e5e7997beb438430331785812013a50b8acf3b1f7bec99e748a"
+  },
+  {
+   "name": "runs/flange/freecad/model.stl",
+   "size": 422484,
+   "sha256": "b21b92a7634847f5439079ae243277c192dd981572bb379e7ee088e24aef48e2"
+  },
+  {
+   "name": "runs/flange/build123d/model.stl",
+   "size": 422484,
+   "sha256": "bc000704e09ce7697cf425fc65e6756c8617978fbdf9b469afe6124687b9ccf0"
+  },
+  {
+   "name": "runs/flange/cadquery/model.stl",
+   "size": 422484,
+   "sha256": "bc000704e09ce7697cf425fc65e6756c8617978fbdf9b469afe6124687b9ccf0",
+   "stored_name": "runs/flange/build123d/model.stl"
+  },
+  {
+   "name": "runs/flange/solidcraft/model.stl",
+   "size": 422484,
+   "sha256": "04a335ca268c91dec8b93cf5edc06c145a6552668199c705765f3a34b99253db"
+  },
+  {
+   "name": "runs/radiator/build123d/model.stl",
+   "size": 1217484,
+   "sha256": "ce47a2c431a4605588747554d0a017c9e1d8b55550fb4d0aac5efd930bb86308"
+  },
+  {
+   "name": "runs/radiator/cadquery/model.stl",
+   "size": 1217484,
+   "sha256": "ce47a2c431a4605588747554d0a017c9e1d8b55550fb4d0aac5efd930bb86308",
+   "stored_name": "runs/radiator/build123d/model.stl"
+  },
+  {
+   "name": "runs/radiator/freecad/model.stl",
+   "size": 1217484,
+   "sha256": "ce47a2c431a4605588747554d0a017c9e1d8b55550fb4d0aac5efd930bb86308",
+   "stored_name": "runs/radiator/build123d/model.stl"
+  },
+  {
+   "name": "runs/radiator/solidcraft/model.stl",
+   "size": 1217484,
+   "sha256": "0ca6f5e54edf22c27b1327a96e2f1beb0bfc114c95acf4808ef6f320cdb9ae1f"
+  },
+  {
+   "name": "runs/plates/build123d/model.stl",
+   "size": 1531684,
+   "sha256": "b852dfbd9546f59d7573754ada9bcd0354d1a7ee5f04877d9cb09ff617f3987b"
+  },
+  {
+   "name": "runs/plates/cadquery/model.stl",
+   "size": 1531684,
+   "sha256": "b852dfbd9546f59d7573754ada9bcd0354d1a7ee5f04877d9cb09ff617f3987b",
+   "stored_name": "runs/plates/build123d/model.stl"
+  },
+  {
+   "name": "runs/plates/freecad/model.stl",
+   "size": 1531684,
+   "sha256": "b852dfbd9546f59d7573754ada9bcd0354d1a7ee5f04877d9cb09ff617f3987b",
+   "stored_name": "runs/plates/build123d/model.stl"
+  },
+  {
+   "name": "runs/plates/solidcraft/model.stl",
+   "size": 1531684,
+   "sha256": "1b9b7b18fc2998ef2565d390b430d82ea7ff607946816174fd0df8343b7d6dba"
+  },
+  {
+   "name": "runs/bundle/cadquery/model.stl",
+   "size": 3167484,
+   "sha256": "44bf5336a1462ade4c544b9a913b8975336732be8f6c372a6acc7f178e6c4442"
+  },
+  {
+   "name": "runs/metrics.csv",
+   "size": 2731,
+   "sha256": "fa7635abca99fb5b5cf4dcea57afffd49b47d6fc82ca53f29bbfa6ef7e2f8897"
+  },
+  {
+   "name": "runs/radiator/build123d/parts.json",
+   "size": 2692,
+   "sha256": "8f00bbdcefdc93264deb37dbbafb33ec9855ad7d2b5d9a2329a44551659ffb87"
+  },
+  {
+   "name": "runs/radiator/build123d/check.json",
+   "size": 47,
+   "sha256": "e032039e9a8eb9f90ca3d7b8ad2398c71fc26e6c769ec6f1561461ae073f80e1"
+  },
+  {
+   "name": "runs/radiator/openscad/parts.json",
+   "size": 2692,
+   "sha256": "8f00bbdcefdc93264deb37dbbafb33ec9855ad7d2b5d9a2329a44551659ffb87"
+  },
+  {
+   "name": "runs/radiator/cadquery/parts.json",
+   "size": 2692,
+   "sha256": "8f00bbdcefdc93264deb37dbbafb33ec9855ad7d2b5d9a2329a44551659ffb87"
+  },
+  {
+   "name": "runs/radiator/cadquery/check.json",
+   "size": 47,
+   "sha256": "e032039e9a8eb9f90ca3d7b8ad2398c71fc26e6c769ec6f1561461ae073f80e1"
+  },
+  {
+   "name": "runs/radiator/freecad/parts.json",
+   "size": 2692,
+   "sha256": "8f00bbdcefdc93264deb37dbbafb33ec9855ad7d2b5d9a2329a44551659ffb87"
+  },
+  {
+   "name": "runs/radiator/freecad/check.json",
+   "size": 47,
+   "sha256": "2395fd063705692701e4d611cfb9cb952f6f1ed20436fac68ca57583a3562743"
+  },
+  {
+   "name": "runs/radiator/solidcraft/parts.json",
+   "size": 2692,
+   "sha256": "8f00bbdcefdc93264deb37dbbafb33ec9855ad7d2b5d9a2329a44551659ffb87"
+  },
+  {
+   "name": "runs/radiator/solidcraft/check.json",
+   "size": 47,
+   "sha256": "c084d4969947405c1044e822972ab7e84ed24dc24fad24b54600dd4f0b70685f"
+  },
+  {
+   "name": "runs/bundle/build123d/parts.json",
+   "size": 6904,
+   "sha256": "bea81db4242075a6ba26cf4ce543f79832b8a4fecbe1b905ee58d540286b0572"
+  },
+  {
+   "name": "runs/bundle/build123d/check.json",
+   "size": 47,
+   "sha256": "9e81e85fe023b779ff404a8973761bc3e6d8b538819b6b823f1646ad3727b094"
+  },
+  {
+   "name": "runs/bundle/openscad/parts.json",
+   "size": 6904,
+   "sha256": "bea81db4242075a6ba26cf4ce543f79832b8a4fecbe1b905ee58d540286b0572"
+  },
+  {
+   "name": "runs/bundle/cadquery/parts.json",
+   "size": 6904,
+   "sha256": "bea81db4242075a6ba26cf4ce543f79832b8a4fecbe1b905ee58d540286b0572"
+  },
+  {
+   "name": "runs/bundle/cadquery/check.json",
+   "size": 47,
+   "sha256": "449cc9aaa8c94b8798ac430be6c8d8824744f965e0e8b72c26a77c826b9bbdf8"
+  },
+  {
+   "name": "runs/bundle/freecad/parts.json",
+   "size": 6904,
+   "sha256": "bea81db4242075a6ba26cf4ce543f79832b8a4fecbe1b905ee58d540286b0572"
+  },
+  {
+   "name": "runs/bundle/freecad/check.json",
+   "size": 47,
+   "sha256": "6104aa8b18bc1a93f293d990f639804f7273cdb7df1c18564b6fac091f037812"
+  },
+  {
+   "name": "runs/bundle/solidcraft/parts.json",
+   "size": 6904,
+   "sha256": "bea81db4242075a6ba26cf4ce543f79832b8a4fecbe1b905ee58d540286b0572"
+  },
+  {
+   "name": "runs/bundle/solidcraft/check.json",
+   "size": 47,
+   "sha256": "1d3221ad1be907b07ae090a3c724ca635011f9b7ae74233418cf024ba2dac1a2"
+  },
+  {
+   "name": "runs/flange/build123d/parts.json",
+   "size": 709,
+   "sha256": "e018209f27e2f8cb19feaa1cfdbd7befe4c634c431ae56b4f2ab5a807ee81e27"
+  },
+  {
+   "name": "runs/flange/build123d/check.json",
+   "size": 47,
+   "sha256": "90980b776b17e2d489477cb4c22f6c5aedccc91fe0a1113223900cdeb8a42d94"
+  },
+  {
+   "name": "runs/flange/openscad/parts.json",
+   "size": 709,
+   "sha256": "e018209f27e2f8cb19feaa1cfdbd7befe4c634c431ae56b4f2ab5a807ee81e27"
+  },
+  {
+   "name": "runs/flange/cadquery/parts.json",
+   "size": 709,
+   "sha256": "e018209f27e2f8cb19feaa1cfdbd7befe4c634c431ae56b4f2ab5a807ee81e27"
+  },
+  {
+   "name": "runs/flange/cadquery/check.json",
+   "size": 47,
+   "sha256": "90980b776b17e2d489477cb4c22f6c5aedccc91fe0a1113223900cdeb8a42d94"
+  },
+  {
+   "name": "runs/flange/freecad/parts.json",
+   "size": 709,
+   "sha256": "e018209f27e2f8cb19feaa1cfdbd7befe4c634c431ae56b4f2ab5a807ee81e27"
+  },
+  {
+   "name": "runs/flange/freecad/check.json",
+   "size": 46,
+   "sha256": "451e39e29d7f209e18796e6da1b6c1f15114643b9cdccbf8949c878d150c27cb"
+  },
+  {
+   "name": "runs/flange/solidcraft/parts.json",
+   "size": 709,
+   "sha256": "e018209f27e2f8cb19feaa1cfdbd7befe4c634c431ae56b4f2ab5a807ee81e27"
+  },
+  {
+   "name": "runs/flange/solidcraft/check.json",
+   "size": 47,
+   "sha256": "b93ab86084a4ad65d1411fa49dc2feba63cf18eabb3be8658faabc85ce7be6e6"
+  },
+  {
+   "name": "runs/plates/build123d/parts.json",
+   "size": 3237,
+   "sha256": "c5ebf0d8f3d2adae220d8c79ba7609b501f3b5361b409cd7f1110e8981deecd3"
+  },
+  {
+   "name": "runs/plates/build123d/check.json",
+   "size": 48,
+   "sha256": "bcd4ec7077393d72ca0d2b5410abf61c19d95b4d539a08019d6da4d42bd02d94"
+  },
+  {
+   "name": "runs/plates/openscad/parts.json",
+   "size": 3237,
+   "sha256": "c5ebf0d8f3d2adae220d8c79ba7609b501f3b5361b409cd7f1110e8981deecd3"
+  },
+  {
+   "name": "runs/plates/cadquery/parts.json",
+   "size": 3237,
+   "sha256": "c5ebf0d8f3d2adae220d8c79ba7609b501f3b5361b409cd7f1110e8981deecd3"
+  },
+  {
+   "name": "runs/plates/cadquery/check.json",
+   "size": 48,
+   "sha256": "bcd4ec7077393d72ca0d2b5410abf61c19d95b4d539a08019d6da4d42bd02d94"
+  },
+  {
+   "name": "runs/plates/freecad/parts.json",
+   "size": 3237,
+   "sha256": "c5ebf0d8f3d2adae220d8c79ba7609b501f3b5361b409cd7f1110e8981deecd3"
+  },
+  {
+   "name": "runs/plates/freecad/check.json",
+   "size": 47,
+   "sha256": "8ee69e27ce49d6cc1be188d1a959f09af96a6a88dfa17400680414ea1ccf5370"
+  },
+  {
+   "name": "runs/plates/solidcraft/parts.json",
+   "size": 3237,
+   "sha256": "c5ebf0d8f3d2adae220d8c79ba7609b501f3b5361b409cd7f1110e8981deecd3"
+  },
+  {
+   "name": "runs/plates/solidcraft/check.json",
+   "size": 47,
+   "sha256": "8ee69e27ce49d6cc1be188d1a959f09af96a6a88dfa17400680414ea1ccf5370"
+  },
+  {
+   "name": "runs/sink/build123d/parts.json",
+   "size": 1714,
+   "sha256": "fbcb2802c10d3726996fea82896efd46239968dc9a75bc854df64b67b0b626a3"
+  },
+  {
+   "name": "runs/sink/build123d/check.json",
+   "size": 47,
+   "sha256": "c69bfc91e89fba248c8085158ea0585cc242f5185d1875878e5d79074aee75d8"
+  },
+  {
+   "name": "runs/sink/openscad/parts.json",
+   "size": 1714,
+   "sha256": "fbcb2802c10d3726996fea82896efd46239968dc9a75bc854df64b67b0b626a3"
+  },
+  {
+   "name": "runs/sink/cadquery/parts.json",
+   "size": 1714,
+   "sha256": "fbcb2802c10d3726996fea82896efd46239968dc9a75bc854df64b67b0b626a3"
+  },
+  {
+   "name": "runs/sink/cadquery/check.json",
+   "size": 47,
+   "sha256": "c69bfc91e89fba248c8085158ea0585cc242f5185d1875878e5d79074aee75d8"
+  },
+  {
+   "name": "runs/sink/freecad/parts.json",
+   "size": 1714,
+   "sha256": "fbcb2802c10d3726996fea82896efd46239968dc9a75bc854df64b67b0b626a3"
+  },
+  {
+   "name": "runs/sink/freecad/check.json",
+   "size": 48,
+   "sha256": "ceef2122b7a3c74970cd207bbe0f7e0a6be4226d8558a226130c56f1d1b06f64"
+  },
+  {
+   "name": "runs/sink/solidcraft/parts.json",
+   "size": 1714,
+   "sha256": "fbcb2802c10d3726996fea82896efd46239968dc9a75bc854df64b67b0b626a3"
+  },
+  {
+   "name": "runs/sink/solidcraft/check.json",
+   "size": 47,
+   "sha256": "55096fb4eeddb844a1c7b038ea2fcdbe1a1d4abc74ff4c7e1c21d4398c8c1ef6"
+  }
+ ],
+ "compact_distribution": {
+  "kind": "compact_original_cad_evidence",
+  "original_index_sha256": "cd0a76239e4209b94d525ab2d478b54375e1f44fe498a14ec1ee41ef56284fca",
+  "original_member_count": 168,
+  "distributed_member_count": 98,
+  "private_staged_member_count": 70,
+  "private_staged_member_bytes": 42488404,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true
+ },
+ "compact_omitted_members": [
+  {
+   "name": "runs/bundle/freecad/model.stl",
+   "size": 3167484,
+   "sha256": "806c0167ce5bac4665a9ed37ba687dff5628da8be5859ddf6a71c9f9f7dde850",
+   "reason": "original alternate CAD/mesh format staged privately; compact CAD budget"
+  },
+  {
+   "name": "runs/bundle/build123d/model.stl",
+   "size": 3165084,
+   "sha256": "5633dc9934d12e14c5478321ef4394c2177ed786740ab14958899afdc896b23f",
+   "reason": "original alternate CAD/mesh format staged privately; compact CAD budget"
+  },
+  {
+   "name": "runs/bundle/solidcraft/model.stl",
+   "size": 3167684,
+   "sha256": "ca97416a38a03b5f2b5646aaf531fa284d85432f676d3276d694b494393ff3fb",
+   "reason": "original alternate CAD/mesh format staged privately; compact CAD budget"
+  },
+  {
+   "name": "runs/comparison.png",
+   "size": 1212268,
+   "sha256": "03c8eb9b2439225e84b93c8752e8201a0e022a7b3af5a64664062631ae3f63d9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/comparison.png",
+   "size": 256197,
+   "sha256": "b433fe62aad04c4418bc81e1357901fc02ac4fd90ee3316069a5aae40ce3c69f",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/comparison.png",
+   "size": 196042,
+   "sha256": "b60a5087d1262a4aeb21e7b100168519c86e42b4e6374c5c48ea25c00552a4d4",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/comparison.png",
+   "size": 331959,
+   "sha256": "41970a5c4bd167b76eacefeb3da2ee761fbe9e83da8be3de757d3eadaa64e2ba",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/comparison.png",
+   "size": 271684,
+   "sha256": "bee31187cb938417ec723d1451015d57e3e81aafc0e363418c7cc6838d451c94",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/comparison.png",
+   "size": 159855,
+   "sha256": "3c477f18a57f766bbf00fa1c1ee2d2222b896ab6fbc4da95ae39f742169024b4",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/build123d/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/build123d/model.png",
+   "size": 1167505,
+   "sha256": "02d2d60ea3f6c111f9909b2dab4f8c1c27f0f81e042150c952e55b05371ba790",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/openscad/build.log",
+   "size": 350,
+   "sha256": "36a772f53c9f916ace99854a58b6da1f3b48e223cec6ad493de6232bbf6f713f",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/openscad/model.png",
+   "size": 1139115,
+   "sha256": "8e17fde66a45b97b889d52d72d77cf77b5add4d8205a3cdef812d978dcf254ed",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/cadquery/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/cadquery/model.png",
+   "size": 1167505,
+   "sha256": "0090d58ee2048a45b5ac7303fbb0cfcb367bd0ffb9d8cb3e68e6562db0ab5fe0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/freecad/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/freecad/model.png",
+   "size": 1167505,
+   "sha256": "e068971e110cb09a7467ada58fe95d5aa10663f8514c00b46b078f78e3be904e",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/solidcraft/build.log",
+   "size": 16656,
+   "sha256": "13b79a0060c3c0d1df44f89c5b9abf383bcc82533f5b5a995946de7862672622",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/solidcraft/model.json",
+   "size": 26941,
+   "sha256": "19e8c0ac82eeefdeb2357e11342e507c3c5d118f3bcd19834de57e9a52621c89",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/radiator/solidcraft/model.png",
+   "size": 1167708,
+   "sha256": "91c4f117dc7a66378e75c2d3d814dae25cfd953e80e4e75c1b21a62898f1ccc7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/build123d/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/build123d/model.png",
+   "size": 972654,
+   "sha256": "fa1edd52dca10b6539401ff717d055c7728bf9e6969912ea9f2b17eb96799f67",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/openscad/build.log",
+   "size": 352,
+   "sha256": "7c0e886327069a6724a4a52cdbc8c3623ed4d705ae9b2d6b709a87070439bda6",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/openscad/model.png",
+   "size": 972606,
+   "sha256": "caf8d3b8340505dc4244be8d241b7c19c03d64aa53ee035d2ab1eada6deb9483",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/cadquery/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/cadquery/model.png",
+   "size": 972673,
+   "sha256": "71282a588a4b90ebdcde72d17ded1feda7381b6d6a4e7077b7f112b9bb76aa21",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/freecad/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/freecad/model.png",
+   "size": 972673,
+   "sha256": "695cae1c9faf528d787960156e6355c390ffbec6f1a6688dd6d2d4b50e5965de",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/solidcraft/build.log",
+   "size": 21040,
+   "sha256": "58d951a62ed618accc902235d5b89e352aba11f204d283e9e15c54adbf8814bc",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/solidcraft/model.json",
+   "size": 65727,
+   "sha256": "6afe1b53ffd955487080abe695509d058b4a45de1605e7956d0c14fd4648749e",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/bundle/solidcraft/model.png",
+   "size": 972468,
+   "sha256": "f6daced7b569f619f2bd14ba1796530ab9bf121497e656eb07e0576ab3f2f38b",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/build123d/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/build123d/model.png",
+   "size": 1243813,
+   "sha256": "6d83d559c2ae7850939a5db9f96bad90d946ea1d80f7244b4cce0c56fd1df3f2",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/openscad/build.log",
+   "size": 348,
+   "sha256": "e6aa4496830dc9875fbd178320d9710bbf6b9951ce9c1926b1c9af446bdc9601",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/openscad/model.png",
+   "size": 1263853,
+   "sha256": "43529eb52539c212cafa7f150b816deb2a1971dac4d4aea3c29da31365fb7953",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/cadquery/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/cadquery/model.png",
+   "size": 1243813,
+   "sha256": "a123e0cde2c9a196811feddb6c83b1ce41c02ec28fef1d860634448b9aebb2e3",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/freecad/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/freecad/model.png",
+   "size": 1243812,
+   "sha256": "30d232a5914f078ab18ad5f4b3b531ed0f7b9c84dee54e20bb488fc253565016",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/solidcraft/build.log",
+   "size": 3681,
+   "sha256": "088ba5c2396a8126a058c3c9143ca1bbc38ac38d7c5a278833f25f12d0b65c97",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/solidcraft/model.json",
+   "size": 7593,
+   "sha256": "7dc3f0bb66ebd9daf47ca5171c034504333b53bdaef9d926f32ba6d5c4e900a4",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/flange/solidcraft/model.png",
+   "size": 1244077,
+   "sha256": "239f00fb59e03981b7c62ade82e4b6df82d1ffc4c8dd224838aedf6901b441fa",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/build123d/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/build123d/model.png",
+   "size": 1374103,
+   "sha256": "02f809be1c36f7ad75a1aa8a4eb7112e67baedf76db3eaf696e9bc3e5e0072f0",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/openscad/build.log",
+   "size": 350,
+   "sha256": "74842d780b6bee61ee5691455cf541aefac8baaa314f70e814708aeca0f478df",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/openscad/model.png",
+   "size": 1373988,
+   "sha256": "f0afd355d84bdc1db8304c17f184266c75f8c4ecc98b551c89d11433db462c3e",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/cadquery/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/cadquery/model.png",
+   "size": 1374103,
+   "sha256": "b1ed218a8660c4268be0b724d109b654d3226fe37b52050db5834bfe93b2c34c",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/freecad/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/freecad/model.png",
+   "size": 1374103,
+   "sha256": "d173fff39aa79bd4589e0ffa5442be7b675d4024843ea1c6d265b44de2ca281b",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/solidcraft/build.log",
+   "size": 18383,
+   "sha256": "62cebda7b3faf0e44f661610054ed4935d701b8103ab6d5bc0e00afe9602ddef",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/solidcraft/model.json",
+   "size": 31915,
+   "sha256": "dfc876aed1c8e320fa97d40634cbcf9a52a8fc1d078668765cbdb2bcb9b9993d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/plates/solidcraft/model.png",
+   "size": 1374671,
+   "sha256": "62b02c751bdccd74a452dea4e2b649b0025b67c48757e6d3590655f4fbba4a9d",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/build123d/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/build123d/model.png",
+   "size": 1304685,
+   "sha256": "3b4743aa47d0617f86e5a24cb3b732bd9ff7e24d457bc36b2834510ab8fc098b",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/openscad/build.log",
+   "size": 347,
+   "sha256": "3a3d3fb5a25ed3666bac398a1e3bff6a654a91893257c2c3d9d0a153d99c5f34",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/openscad/model.png",
+   "size": 1304704,
+   "sha256": "5ff599598f5d6cf611456c811566f2df5e54c9cdf5cd357cbb47c588a4069be7",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/cadquery/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/cadquery/model.png",
+   "size": 1304685,
+   "sha256": "281d66d77b01aa3a501a3fd199956610e5cf475ce11206aa44071d424bba52d8",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/freecad/build.log",
+   "size": 0,
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/freecad/model.png",
+   "size": 1304685,
+   "sha256": "bf0ade8e33404ee5683b21b972e95cff5531013a682b8343d0e4ba6feebb2497",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/solidcraft/build.log",
+   "size": 22985,
+   "sha256": "5c3afc26702e78438410d0c71b64ffdf135f5a8b99e0aaf027f884696812c3cc",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/solidcraft/model.json",
+   "size": 9264,
+   "sha256": "713015dbe93709531f12ee46d648256658d9b22bdc64655cc4c590f4818cd704",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "runs/sink/solidcraft/model.png",
+   "size": 1304714,
+   "sha256": "103545caa8b8064cb1a34857b178dcd7bfa241d9807ec004025d4def3654b034",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "src/pinneapple_design/cad_render.py",
+   "size": 2875,
+   "sha256": "ec482580c2399e544d20ec7d5e01f95d6c3f4836a87fc9d03704646423afcc36",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "src/pinneapple_design/cad_compare.py",
+   "size": 15261,
+   "sha256": "36416e5baa00c7e6c53868a0f9f5a199197c794eb1a519c7cb1de72f75c8f726",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "src/pinneapple_design/cad_worker.py",
+   "size": 2309,
+   "sha256": "ae061a52a4c6abdff72efdcd97aee19695e934db4c32673f9952eaf7228e46ee",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "LEIA-ME.txt",
+   "size": 1118,
+   "sha256": "70d688f52f273584cfaa2cdc8b79f92acbff05efaa0b1b986953d582bc9b1aad",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "tests/test_cad_compare.py",
+   "size": 2264,
+   "sha256": "fd20edbc2d5e1e2ba2be2523a3d1efa129e7226dadb27e72176534c96f5fe665",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  },
+  {
+   "name": "docs/guides/cad_compare.md",
+   "size": 4167,
+   "sha256": "b41e8f3b70d7d10eda0d1a98720315afa81717d1e757f1fa2b82736af5f3afd9",
+   "reason": "original source document, raw result, render or ancillary member staged privately"
+  }
+ ],
+ "model_generated": false,
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

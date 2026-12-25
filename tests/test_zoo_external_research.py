@@ -488,3 +488,21 @@ def test_adjunct_civil_laminar_elbow():
             assert a["centers_m"].shape==(3072,3) and a["U_m_s"].shape==(3072,3)
             assert a["p_kinematic"].shape==(3072,) and len(a["phi_m3_s"])>3072
     s=pp.datasets.load(d,"locked",offline=True);assert s.n_rows==192
+
+def test_adjunct_legacy_laminar_pipe():
+    n="campaign_civil_legacy_laminar_pipe_reference_data"
+    assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True)
+    assert d.n_rows==60300 and d["velocity_m_s"].shape==(60300,3)
+    red=json.loads(pp.datasets.evidence_member(n,"native_redaction_manifest.json",offline=True))
+    assert len(red["modified_members"])==9 and len(red["original_member_hashes"])==82
+    raw=pp.datasets.evidence_member(n,"report.json",offline=True)
+    assert hashlib.sha256(raw).hexdigest()=="1e4e424b6c8fcfe8158bb4ed55fb26ed799a337b28987f3a85e8c879ce3aa7dc"
+    r=json.loads(raw);assert r["decision"]=="REVIEW" and r["original_default_analytic_screens_pass"]
+    assert sum(g["passed"] is False for g in r["gates"])==3
+    for i,sz in enumerate((4800,17100,38400)):
+        p=f"campaign/tier{i}/fields.npz";b=pp.datasets.evidence_member(n,p,offline=True)
+        assert hashlib.sha256(b).hexdigest()==red["original_member_hashes"][p]
+        with np.load(io.BytesIO(b),allow_pickle=False) as f:
+            assert f["centers"].shape==(sz,3) and f["U"].shape==(sz,3)
+            assert len(f["phi"])>sz

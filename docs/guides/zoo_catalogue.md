@@ -420,8 +420,9 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_civil_static_inclined_coupon_contact_data` | 0.1.0 | Original low-load civil stationary inclined coupon contact surface surrogate reference data | train 588, dev 196, locked 196 | Apache-2.0 | 3.76 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/48615620d901e075a4458084e5407491917ef562/assets/datasets/campaign_civil_static_inclined_coupon_contact_data) |
 | `campaign_civil_passive_dye_reference_data` | 0.1.0 | Original reduced passive-dye mathematical square-cell recirculation reference reference data | train 12288, dev 4096, locked 4096 | Apache-2.0 | 1.06 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/82fff711901fc808b94aff57e4644e98fb51b23e/assets/datasets/campaign_civil_passive_dye_reference_data) |
 | `campaign_civil_laminar_elbow_data` | 0.1.0 | Original civil laminar-water elbow numerical section-average surrogate reference data | train 576, dev 192, locked 192 | Apache-2.0 | 13 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/993bd1ca8a1e92e23ba1c39e2690b295bc68f1a3/assets/datasets/campaign_civil_laminar_elbow_data) |
+| `campaign_civil_legacy_laminar_pipe_reference_data` | 0.1.0 | Original fixed Re500 civil laminar pipe three-mesh native reference | reference 60300 | Apache-2.0 | 9.20 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/637066220324981ad5cd4035bbf735767b83b0be/assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data) |
 
-187 models and 218 datasets, 2248.0 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+187 models and 219 datasets, 2257.2 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

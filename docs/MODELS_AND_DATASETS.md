@@ -33785,3 +33785,15 @@ d = pp.datasets.load("campaign_civil_laminar_elbow_data", "locked")
 print(d.n_rows)
 raw = pp.datasets.evidence_member("campaign_civil_laminar_elbow_data", "campaign/case_00/fields.npz")
 ```
+
+### campaign_civil_legacy_laminar_pipe_reference_data
+
+Original fixed Re500 serial OpenFOAM laminar pipe three-mesh native numerical reference, 60,300 original cell values plus original face flux and meshes. Native original fine default and coarse/medium failures retained; REVIEW, not a learned model or physical approval.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_legacy_laminar_pipe_reference_data", "reference")
+print(d["velocity_m_s"].shape)
+```

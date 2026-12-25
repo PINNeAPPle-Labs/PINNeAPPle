@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjunct 161–166, 220–221",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjunct 161–166, 220–222",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -7086,6 +7086,33 @@
         10140
       ],
       "geometry": "20 actual curved O-grid native meshes and original U/p/phi, three tiers and straight comparator plus pilot; no CAD or full-field model. 75 private execution paths only redacted in log text with independent hashes.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_222",
+      "kind": "native_dataset",
+      "group": "adjunct",
+      "number": 222,
+      "title": "Original fixed Re500 laminar pipe native three-mesh reference only",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3979",
+      "source_commit": "6e4ee97fab7d2e71c8b5c6df9da7d045b9559ffd",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_civil_legacy_laminar_pipe_reference_data",
+      "original_report_sha256": "1e4e424b6c8fcfe8158bb4ed55fb26ed799a337b28987f3a85e8c879ce3aa7dc",
+      "artifact_commit": "637066220324981ad5cd4035bbf735767b83b0be",
+      "original_report_verdict": "REVIEW",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "native_mesh_tiers": [
+        4800,
+        17100,
+        38400
+      ],
+      "native_cells": 60300,
+      "geometry": "Original three circular pipe meshes and U/p/phi fields, native owner/neighbour/connectivity, exact default preserved. No new CAD/learned model. 9 private execution log paths redacted, original and public hashes tracked.",
+      "original_screen_metrics_preserved": true,
+      "independent_metrics_replayed_per_mesh": 8,
+      "original_member_hashes_verified": 82,
       "api_metric_reproduced": true
     }
   ]

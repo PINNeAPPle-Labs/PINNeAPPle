@@ -82,6 +82,7 @@ NATIVE_DEMOS += ["campaign_cooling_ratio_inference_data", "campaign_civil_fin_in
 NATIVE_DEMOS += ["campaign_civil_plate_inverse_data", "campaign_civil_rod_inverse_data"]
 NATIVE_DEMOS += ["campaign_abstract_ellipse_quadrature_data", "campaign_abstract_box_divergence_data"]
 NATIVE_DEMOS += ["campaign_abstract_endpoint_weight_quadrature_data"]
+NATIVE_DEMOS += ["campaign_civil_legacy_laminar_pipe_reference_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

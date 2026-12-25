@@ -2508,3 +2508,14 @@ Native data retain nodes, triangles, boundary tags, scalar, volume/natural loads
 ### Classroom two-layer scalar weak reference
 
 `low_voltage_layered_dielectric` complements the legacy `em_two_dielectric_capacitor` / lab_em alias without modifying its API or claiming validation of its integral residual implementation. Static <=1 V teaching domain with normalized geometric coordinates, fitted dielectric interface, analytic prescribed side values and independently exact layerwise linear field, continuous normalized flux and weak energy identity. A separate mathematical manufactured nonzero volume-source exercise studies spatial order; excluded from training. No real device geometry, charge/energy conversion, high voltage, breakdown, storage/rating or differential preset equivalence. Run `python -m examples.industrial_lpm.run --case low_voltage_layered_dielectric` with the documented grouped campaign flags.
+
+
+### Static classroom differential layered scalar
+
+`classroom_dielectric_differential` is a distinct <=1 V normalized classroom scalar finite-volume reference, not fabricated capacitor geometry or applied device. Orthogonal cell centers and nonaligned material interface use exactly integrated reciprocal relative-permittivity resistance along the x links and transverse area averaging. A source-free analytic piecewise-linear limit is exact even on unfitted grids; a small dimensionless manufactured mathematical perturbation and exactly integrated split-cell forcing exercise nontrivial 2D convergence. Normalized flux balance and algebraic quadratic identity have no physical energy/charge conversion. The actual legacy differential/integral APIs remain unchanged, and this is not an RF, pulse, breakdown, storage or optimization tool.
+
+```bash
+python -m examples.industrial_lpm.run --case classroom_dielectric_differential --profile smoke --out out/classroom_differential --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+The stored geometry and PLY are normalized, not SI meters. Native materials, exact series link transmissibilities, mathematical source, voltage and signed face fluxes are retained. Predicted cell values are assessed without clipping, including the linked-interface flux comparison, which is not a pointwise reconstructed interface value when forcing varies. The actual heldout model remains REJECT.

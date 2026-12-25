@@ -2701,3 +2701,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Pure abstract three-state mathematical bilinear exchange
 
 `abstract_three_state_bilinear_exchange` is separate synthetic dimensionless nonlinear mathematical ODE, legacy clinical/epidemiological `sir_epidemic` untouched and unvalidated. Native positivity-preserving SSPRK3, independent adaptive DOP853 and analytic zero-interaction/zero-conversion controls, total, bounds, monotone states, integrated equations and log identity. Actual mathematical time intervals only; no pathogen, disease, disease-specific rates, human data, transmission optimization, forecasts, clinical or public health interpretation. Use `--case abstract_three_state_bilinear_exchange`; learned mathematical outputs do not inherit native approval.
+
+### Bounded textbook mathematical Riemann conservation-law profile
+
+`--case academic_riemann_conservation` is a separate normalized 1D mathematical initial-value exercise, conservative first-order FV without positivity clipping, independent legacy exact analytic profile, prescribed boundary flux balance and grid/time sensitivity. Query labels are final cell averages only, not a learned trajectory. The existing Sod academic API is unchanged. No real apparatus, blast, detonation, explosives, propulsion, or operational application is validated.

@@ -71,7 +71,7 @@ def read_table(data,id_name,columns):
     import io
     r=csv.reader(io.StringIO(data.decode("utf-8-sig")))
     header=[x.strip() for x in next(r)]
-    if len(header)!=len(set(header)) or set((id_name,*columns))-set(header):
+    if len(header)!=len(set(header)) or {id_name,*columns}-set(header):
         raise ValueError("Missing or duplicate CSV columns")
     out={}
     for row in r:
@@ -116,7 +116,7 @@ def audit_splits(manifest,spec,official_root,public_cases):
                        "evaluation_set_matches":True,"evaluation_index_sha256":item["sha256"]}
         indexes[split]=case_ids
     full=partition["full"]
-    if tuple(map(len,full))!=FULL_COUNTS or set(sum(full,[]))!=public_cases:
+    if tuple(map(len,full))!=FULL_COUNTS or {case for part in full for case in part}!=public_cases:
         raise ValueError("Full source partition must cover exactly released cases")
     for split in ("medium","scarce","super_scarce"):
         train,val,test=partition[split]
@@ -173,6 +173,7 @@ def run_auxiliary(source_root,official_root,out):
     Auxiliary scalar experiment; no aerodynamic field/force integration score.
     """
     import torch
+
     from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult
     out=Path(out);out.mkdir(parents=True,exist_ok=False)
     x,y,ids,idx,meta=load_pinned(source_root,official_root)

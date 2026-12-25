@@ -43,6 +43,7 @@ CASE_BUDGETS = {
     "civil_profiled_lining_thermal": (192, 6, "Native sparse Q1 3D refractory thermal FE", "Two material layers, physical profile, prescribed nonuniform film, global/step energy and mesh/time control; no plant calibration"),
     "civil_profiled_plasticity": (192, 5, "Native CalculiX C3D8 civil coupon", "Force/constitutive history, PEEQ and mesh/increment sensitivity; synthetic material only"),
     "civil_drill_joint_static": (192, 6, "Independent native static axisymmetric civil drilling component Q4", "Force/energy/constitutive and smooth pipe limit; no thread/rotation/pressure/rating"),
+    "cornerpoint_waterflood_balance": (192, 6, "Native OPM Flow rigid-carrier corner point", "Independent EGRID/INIT pore and actual well/field cumulative volume, rigid oil/water inventory, lateral/report sensitivity; learned full flux unavailable."),
     "countercurrent_axisymmetric_cht": (192, 6, "Native annular conjugate thermal FV", "Mass-normalized exact laminar profiles, native local/regional/global energy and independent manufactured conduction; distinct from 3D OpenFOAM."),
     "academic_poisson_mixed": (192, 6, "Native conservative mixed-boundary manufactured Poisson FV", "Explicit negative Laplacian, independent exact source/field, Neumann flux and energy; alias family dedup"),
     "academic_nfw_radial": (192, 6, "Native spherical radial NFW finite volume", "Independent exact mass/potential/gradient, flux/energy identity, central limit; normalized mathematical interval"),

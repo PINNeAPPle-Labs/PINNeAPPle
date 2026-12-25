@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "gray_angular_phonon_slab": (128, 6, "PINNeAPPle gray angular ordinate FV", "Independent collisionless flight-front and stationary characteristic limits; angular/space/time refinement and dimensional energy/wall closure, no material calibration"),
     "cpu_package_cooldown": (128, 6, "PINNeAPPle conforming 3D solid thermal FV", "Die/TIM/spreader/base/fin contact resistance, transient independent local and global heat ledgers, planar series resistance, mesh and temporal convergence; no product qualification"),
     "abstract_three_body_equilibrium": (192, 6, "Native dimensionless implicit midpoint", "Short bounded academic equilibrium exercise; independent DOP853, initial condition and Jacobi invariant checks; not navigation or mission design."),
     "transient_beta_plane_gyre": (192, 6, "PINNeAPPle transient linear beta-plane vorticity midpoint", "Native signed vorticity/circulation, impermeable streamfunction transport, dimensional energy drag/wind and skew beta, independent continuous manufactured mode and space/time sensitivity; learned wall flow and shutdown energy decay, idealized not climate forecast."),

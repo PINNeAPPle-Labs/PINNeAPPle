@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "gray_angular_phonon_slab": ("gray_angular_phonon", "attention", "Actual gray angle-resolved phonon RTA transport, black wall reservoirs."),
     "abstract_three_body_equilibrium": ("abstract_three_body_equilibrium", "attention", "Short abstract dimensionless local equilibrium invariant exercise."),
     "cpu_package_cooldown": ("cpu_package_cooldown", "attention", "Actual finite silicon/TIM/spreader/base/fins with transient heating and cooldown, prescribed films."),
     "transient_beta_plane_gyre": ("transient_beta_plane_gyre", "attention", "Idealized transient linear barotropic beta-plane gyre and manufactured reference."),
@@ -1221,6 +1222,28 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "gray_angular_phonon_slab":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"gray_angular_phonon")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("initial_temp_scaled",.05),("initial_flux_scaled",.05),
+                              ("temperature_bound_scaled",.01),("flux_bound_scaled",.01),
+                              ("temperature_antisym_scaled",.05),("flux_symmetry_scaled",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("gray_angular."+key,val<=limit,val,limit,"Observed locked macroscopic initial and moment bounds/symmetries; not angular transport PDE residual.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.gray_angular_ledger",None,detail="Missing hash-verified full angular histories and wall flux.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native gray angular evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("recurrence_relative","collision_relative","energy_step_relative","energy_global_relative","antisymmetry_relative","bound_violation_scaled")))
+                results.append(SurrogateGateResult("native_reference.gray_angular_ledger",res<=1e-8,res,1e-8,"Native angular RTA zero collision moment, energy wall exchange, recurrence and bounds.").to_dict())
         if case_name == "cpu_package_cooldown":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"cpu_package_cooldown")

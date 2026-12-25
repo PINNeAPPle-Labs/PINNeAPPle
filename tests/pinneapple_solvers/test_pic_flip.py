@@ -3,7 +3,10 @@ import numpy as np
 import pytest
 
 from pinneapple_simulation.numerical_solvers.pic_flip import (
-    PICFLIP2D, PICFLIPConfig, divergence, project_mac,
+    PICFLIP2D,
+    PICFLIPConfig,
+    divergence,
+    project_mac,
 )
 
 

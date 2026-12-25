@@ -212,6 +212,18 @@ def _smooth(field, n_arc: int, n_theta: int, k: int):
 
 
 class PipeBendErosion(Preset):
+    @staticmethod
+    def refined_reference(config=None):
+        """Separate developed low-Re curved slurry reference; not DNV gas wear."""
+        from pinneapple_simulation.numerical_solvers.curved_particle_bend import (
+            CurvedBendConfig,
+            audit,
+            solve,
+        )
+        c = CurvedBendConfig() if config is None else config
+        result = solve(c)
+        return {"configuration": c, "fields": result, "diagnostics": audit(c, result)}
+
     name = "pipe_bend_erosion"
     title = "Joelho de tubulação com areia: taxa de erosão, perda de parede e vida pelo DNV-RP-O501"
     sector = "Fluidos / integridade de tubulação (óleo e gás)"

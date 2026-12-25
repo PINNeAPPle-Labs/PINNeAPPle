@@ -158,6 +158,11 @@ def bekker_wong_surrogate_2d(
 
     Inputs : (slip_ratio, sinkage_m)
     Outputs: (F_x, F_z, M_y)
+
+    A separate civilian agricultural soil-bin LPM campaign is available as
+    ``civil_agricultural_soil_bin``. It uses explicitly synthetic Earth soil
+    coefficients, resolved contact quadrature and independent work checks;
+    it is not validation of this legacy parameter domain.
     """
     pde = PDETermSpec(
         kind="bekker_wong_terramechanics",

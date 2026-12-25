@@ -1,0 +1,1 @@
+Add a civil steady single-phase 3-D Darcy pressure reference with aligned anisotropic heterogeneous permeability, harmonic conservative face fluxes, analytical manufactured/layered limits and grouped LPM verification; preserve existing scalar preset semantics.

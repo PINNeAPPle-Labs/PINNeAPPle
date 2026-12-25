@@ -15,7 +15,7 @@ def run(out: Path):
     sim = PICFLIP2D.rectangle(cfg, 9, 13)
     fig, axes = plt.subplots(1, 3, figsize=(10, 3.5), sharex=True, sharey=True)
     snapshots = []
-    for t, ax in zip((0., .15, .30), axes):
+    for t, ax in zip((0., .15, .30), axes, strict=False):
         if t:
             sim.advance(t-sim.time)
         velocity = np.linalg.norm(sim.velocities, axis=1)

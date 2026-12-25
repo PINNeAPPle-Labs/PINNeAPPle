@@ -1,0 +1,1 @@
+Add distinct stationary civilian finite circular coupon eddy-current inspection reference: aligned complex axisymmetric FV, same-mesh intact and air solutions, dimensional power and magnetic flux ledger, analytic skin depth, mesh/air-box sensitivity, native LPM and learned constitutive checks. Preserve existing preset API.

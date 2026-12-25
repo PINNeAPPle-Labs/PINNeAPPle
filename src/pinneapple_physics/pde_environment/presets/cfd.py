@@ -244,6 +244,11 @@ def channel_flow_3d(
       Opt in with outlet="fixed_pressure" for p=0 and ∂n U=0 (OpenFOAM).
     - Four walls (y=0, y=H, z=0, z=W): no-slip.
 
+    The separate ``transient_rectangular_duct`` LPM campaign uses actual
+    unsteady 3D Stokes with pressure traction at both openings, initially
+    at rest. It does not validate this developing-inlet steady problem
+    or its legacy pressure-gradient boundary contract.
+
     Parameters
     ----------
     Re : float

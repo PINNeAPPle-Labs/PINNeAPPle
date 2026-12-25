@@ -1,0 +1,1 @@
+Add a separate civilian power PCB junction study with explicit die/attach/leadframe/solder/mold/board copper and via cell geometry, conservative anisotropic conduction with explicit thermal contact resistance and prescribed Robin films, actual LPM campaign and native audit. Preserve previous thermal package surrogate and reason-case APIs.

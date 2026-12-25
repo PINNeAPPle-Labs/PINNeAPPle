@@ -143,6 +143,14 @@ def _step(cfg, shapes, out):
             bb = loaded.BoundingBox()
             solids = loaded.Solids()
             dims = [len(solids), round(bb.xlen, 2), round(bb.ylen, 2), round(bb.zlen, 2)]
+            if expected is None:
+                original = model.BoundingBox()
+                expected = [
+                    len(model.Solids()),
+                    round(original.xlen, 2),
+                    round(original.ylen, 2),
+                    round(original.zlen, 2),
+                ]
             if dims != expected or not loaded.isValid() or len(solids) != len(model.Solids()):
                 raise ValueError(f"{name}: STEP check failed, measured {dims}")
             _audit(solids)
@@ -192,6 +200,8 @@ def build_project(source, out="runs", jobs=3, usdz=True):
         viewer_sha256=sha,
         identical=sha == cfg.get("sha256") if cfg.get("sha256") else None,
     )
+    if "plan" in cfg:
+        (dest / "plan.json").write_text(json.dumps(cfg["plan"], indent=2))
     (dest / "report.json").write_text(json.dumps(result, indent=2))
     archive = shutil.make_archive(str(root / (name + "-CAD")), "zip", dest)
     return dict(result, viewer=str(viewer), archive=archive)

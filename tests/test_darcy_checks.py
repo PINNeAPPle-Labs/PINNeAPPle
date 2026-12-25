@@ -181,6 +181,17 @@ def test_nodal_batch_check_reports_a_non_finite_coefficient_field():       # #37
     assert np.isnan(d["effective_sample_count"]) and not d["passed"] and not report["passed"]
 
 
+def test_nodal_batch_groups_fields_around_a_non_finite_one():          # #3765
+    """A NaN made the grouping scale NaN, so no two fields compared equal and copies were not counted."""
+    k, u, dx = _nodal_case()
+    k, u = k[:-1, :-1], u[:-1, :-1]
+    K, U = np.stack([k, k.T, k]), np.stack([u, u.T, u])                  # field 2 copies field 0
+    K[1, 3, 3] = np.nan
+    assert dc._group_fields(K) == [[0, 2], [1]]
+    d = dc.check_nodal_darcy_batch(K, U, 1.0, dx)["checks"]["distinct_coefficients"]
+    assert (d["n_distinct"], d["exact_copies"], d["non_finite_fields"]) == (2, 2, 1) and not d["passed"]
+
+
 def test_save_npz(tmp_path):
     x = np.random.default_rng(0).standard_normal((5, 8, 8))
     p = dc.save_darcy_npz(tmp_path / "r" / "f.npz", np.full((8, 8), 3.0), x[0])

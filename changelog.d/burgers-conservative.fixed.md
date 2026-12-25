@@ -1,0 +1,1 @@
+Route fixed-wall Burgers FDM and legacy dispatcher through conservative flux SSPRK2 with stable substeps and explicit compatible constant boundary handling. Add independent generalized Cole-Hopf, native mass/energy ledger, separate space/time sensitivity and grouped LPM/VeriPhysics. Periodic operator benchmarks unchanged.

@@ -1,0 +1,1 @@
+Add a separate civil viscous slurry curved-bend research preset: developed curved Stokes P1 reference, dilute particle first contact and incident-power maps, native LPM campaign and independent geometric/mass/pressure-work checks. Preserve legacy DNV gas erosion API and scope.

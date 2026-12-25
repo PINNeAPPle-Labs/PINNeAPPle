@@ -1,0 +1,9 @@
+# Civil low-load filleted shelf reference
+
+This uses the existing schematic shelf bracket geometry factory with fillet and hole, but a strictly separate low-load classroom static study (50 N and 25 N same-mesh linearity). The original lab load and API are unchanged, not executed or validated by this study. Distinct from #60 block-union conforming Q1 shelf case: actual Gmsh C3D10 geometry with curved surfaces. No device strength rating, experimental calibration or qualification.
+
+Run `python benchmarks/industrial/civil_fillet_shelf/run.py --out results/tier0 --tier 0`, likewise for tiers 1 and 2. Same-mesh control `--out results/linearity --tier 0 --load 25 --mesh-source results/tier0/part.inp`. Finally `--out results --summary`. Requires native CalculiX 2.20 and Gmsh 4.13.1; actual .geo, native .inp/FRD, logs, connectivity, boundary faces and nodal fields archived privately.
+
+Actual three meshes 10173/24748/60399 quadratic tetrahedra, 17681/40751/94069 nodes. Force residual max across four solves 1.318e-6, moment 3.371e-7, fixed displacement exactly zero. Mean top displacement 8.21485→8.22794 µm on three grids, medium-to-fine difference .02949%. Sampled broad section comparison error 2.0020→1.6794%; medium-to-fine sampled stress difference .08448%, displacement maximum difference .00349%, external half-work .02949%. No global point-stress or peak convergence claim. Same-mesh 25/50 control relative differences displacement 1.420e-6, stress 2.090e-6, strain 2.040e-6, external half-work scaling 6.560e-8; external half-work is not an independent internal strain-energy evaluation.
+
+24 numerical gates pass, one experimental qualification not run, REVIEW. Two tests pass including actual native smoke, Ruff clean. No new surrogate: existing #60 already provided 16 real geometry groups/80 epochs and rejected model. Actual separate native geometry/solver data only.

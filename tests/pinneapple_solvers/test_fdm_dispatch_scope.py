@@ -33,7 +33,7 @@ def test_unsupported_scope(kind, coords):
     ("laplace", ("x", "y"), "sor"),
     ("helmholtz", ("x", "y"), "sor"),
     ("heat", ("x", "y", "t"), "adi_theta"),
-    ("burgers", ("x", "t"), "ftcs_upwind"),
+    ("burgers", ("x", "t"), "conservative_ssprk2"),
     ("wave", ("x", "t"), "leapfrog"),
     ("advection_diffusion", ("x", "t"), "upwind"),
 ])

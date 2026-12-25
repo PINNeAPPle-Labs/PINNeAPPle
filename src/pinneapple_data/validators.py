@@ -10,7 +10,11 @@ from dataclasses import dataclass
 
 import numpy as np
 import torch
-import xarray as xr
+
+try:
+    import xarray as xr
+except ImportError:  # legacy fields/coords/meta records can be tensor-only
+    xr = None
 
 
 @dataclass
@@ -22,6 +26,14 @@ class ValidationIssue:
     field: str | None = None
 
 
+def _is_xr_dataset(value):
+    return xr is not None and isinstance(value, xr.Dataset)
+
+
+def _is_xr_array(value):
+    return xr is not None and isinstance(value, xr.DataArray)
+
+
 def _mapping(value):
     return value if isinstance(value, Mapping) else {}
 
@@ -29,14 +41,14 @@ def _mapping(value):
 def _sample_views(sample):
     """Normalize, without mutating either supported public sample layout."""
     state = getattr(sample, "state", None)
-    if isinstance(state, (xr.Dataset, Mapping)):
+    if _is_xr_dataset(state) or isinstance(state, Mapping):
         schema = _mapping(getattr(sample, "schema", None))
         provenance = _mapping(getattr(sample, "provenance", None))
         domain = _mapping(getattr(sample, "domain", None))
         coords = dict(_mapping(domain.get("coords")))
         units = dict(_mapping(schema.get("units")))
         attrs_units = {}
-        if isinstance(state, xr.Dataset):
+        if _is_xr_dataset(state):
             fields = dict(state.data_vars)
             coords.update(dict(state.coords))
             attrs_units = {
@@ -63,7 +75,7 @@ def _sample_views(sample):
 
 
 def _array(value):
-    if isinstance(value, xr.DataArray):
+    if _is_xr_array(value):
         value = value.data
     if torch.is_tensor(value) or np.ma.isMaskedArray(value):
         return value
@@ -111,6 +123,8 @@ def _monotonic(value, *, strict=False):
         return None
     if not (_numeric(value) or (not torch.is_tensor(value) and value.dtype.kind in "Mm")):
         return None
+    if strict and len(value) == 0:
+        return False
     if torch.is_tensor(value):
         if value.is_complex():
             return None
@@ -220,7 +234,7 @@ def validate_physical_sample(
         issue("error", f"Explicit failed or incomplete solver run: {failed}")
 
     names = list(fields) if selected_fields is None else list(dict.fromkeys(selected_fields))
-    if isinstance(getattr(sample, "state", None), xr.Dataset):
+    if _is_xr_dataset(getattr(sample, "state", None)):
         fields = {**fields, **{k: v for k, v in sample.state.coords.items() if k in names}}
         attr_units.update(
             {
@@ -241,6 +255,19 @@ def validate_physical_sample(
         arrays[name] = a
         if _all_finite(a) is False:
             issue("error", f"Field '{name}' contains NaN/Inf or invalid datetime", name)
+    # If the same coordinate is declared twice, neither source may silently
+    # override an inconsistent physical label.
+    if _is_xr_dataset(getattr(sample, "state", None)):
+        for name, declared in _mapping(domain.get("coords")).items():
+            if name not in sample.state.coords:
+                continue
+            left, right = _array(declared), _array(sample.state.coords[name])
+            if torch.is_tensor(left):
+                left = left.detach().cpu().numpy()
+            if torch.is_tensor(right):
+                right = right.detach().cpu().numpy()
+            if left is None or right is None or not np.array_equal(left, right):
+                issue("error", f"Conflicting coord '{name}' in domain and data", name)
     coord_arrays = {name: _array(value) for name, value in coords.items()}
     for name, a in coord_arrays.items():
         if _all_finite(a) is False:
@@ -309,10 +336,14 @@ def validate_physical_sample(
 
     # A real xarray time dimension or a declared grid-coordinate time axis is
     # unambiguous; repeated point-cloud observation times are not an axis.
-    time_names = set(("time", "t") if time_dims is None and modern else (time_dims or ()))
+    time_names = set(
+        ("time", "t")
+        if time_dims is None and modern
+        else (time_dims if time_dims is not None else ())
+    )
     state = getattr(sample, "state", None)
     for name in time_names:
-        if isinstance(state, xr.Dataset):
+        if _is_xr_dataset(state):
             if name not in state.dims or name not in coords:
                 continue
             a = coord_arrays[name]

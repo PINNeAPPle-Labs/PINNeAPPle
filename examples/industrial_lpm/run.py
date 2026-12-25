@@ -2101,7 +2101,7 @@ def verify_saved_run(out, *, prediction_reports=None):
             results.append(SurrogateGateResult("civil_ship.learned_full_field_equilibrium",None,detail="Fixed sampled LPM queries are not a complete structural nodal field; no learned equilibrium or work claim.").to_dict())
             native_dir=out/"native"/label
             files=native_cases.get(label,{}).get("files",{})
-            required=("native_fields.npz","geometry.npz","structural_regions.npz")
+            required=("native_fields.npz","geometry.npz","structural_regions.npz","ccx/job.dat")
             if any(k not in files or not (native_dir/k).is_file() for k in required):
                 results.append(SurrogateGateResult("native_reference.civil_ship",None,detail="Missing complete hash-verified native mesh and structural fields.").to_dict())
             else:

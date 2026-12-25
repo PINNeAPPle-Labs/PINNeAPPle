@@ -217,12 +217,15 @@ def _surface_load(nodes, face, values):
     return f
 
 
-def design(g, o, *, longitudinal=24, axial_refinement=1):
+def design(g, o, *, longitudinal=24, axial_refinement=1, precision_print=False):
     """Native CalculiX deck; two restrained saddle rows, water and deck cargo loads."""
     m, regions, wet, deck, support = cargo_ship_geometry(g, longitudinal=longitudinal)
     if axial_refinement != 1:
         from .full_ship_refinement import refine_hull
-        m, regions, wet, deck, support = refine_hull(m, regions, wet, deck, support, axial_refinement)
+
+        m, regions, wet, deck, support = refine_hull(
+            m, regions, wet, deck, support, axial_refinement
+        )
     draft = float(o["draft_m"])
     cargo = float(o["deck_cargo_pressure_pa"])
     E = float(o["young_modulus_pa"])
@@ -264,7 +267,12 @@ def design(g, o, *, longitudinal=24, axial_refinement=1):
     lines.extend(
         f"{i + 1}, {j + 1}, {load[i, j]:.12g}" for i, j in zip(*np.where(load != 0), strict=True)
     )
-    lines.extend(["*NODE FILE", "U, RF", "*EL FILE", "S", "*END STEP"])
+    lines.extend(["*NODE FILE", "U, RF", "*EL FILE", "S"])
+    if precision_print:
+        i = lines.index("*BOUNDARY")
+        lines[i:i] = ["*NSET,NSET=ALLNODES,GENERATE", f"1,{len(m.nodes)},1"]
+        lines.extend(["*NODE PRINT,NSET=ALLNODES", "U"])
+    lines.append("*END STEP")
     return (
         "\n".join(lines) + "\n",
         m,
@@ -280,10 +288,12 @@ def design(g, o, *, longitudinal=24, axial_refinement=1):
     )
 
 
-def simulate_native(g, o, folder, *, axial_refinement=1):
+def simulate_native(g, o, folder, *, axial_refinement=1, precision_print=False):
     from pinneapple_simulation.external_solvers.calculix.native import NativeCase, run_native_case
 
-    deck, m, regions, wet, deck_mask, support, load, water, cargo, weight, scope = design(g, o, axial_refinement=axial_refinement)
+    deck, m, regions, wet, deck_mask, support, load, water, cargo, weight, scope = design(
+        g, o, axial_refinement=axial_refinement, precision_print=precision_print
+    )
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=False)
     r = run_native_case(

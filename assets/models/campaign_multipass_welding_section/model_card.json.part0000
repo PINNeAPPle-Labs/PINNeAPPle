@@ -1,0 +1,269 @@
+{
+  "name": "campaign_multipass_welding_section",
+  "version": "0.1.0",
+  "task": "Multipass moving heat-source and longitudinal section plasticity",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "peak_temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "above_threshold_s",
+      "unit": "s"
+    },
+    {
+      "name": "section_sigma_xx_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "accumulated_plastic_strain",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        0.16,
+        0.2
+      ],
+      "width_m": [
+        0.07,
+        0.09
+      ],
+      "thickness_m": [
+        0.007,
+        0.01
+      ]
+    },
+    "operating": {
+      "electrical_power_w": [
+        3000.0,
+        4000.0
+      ],
+      "speed_m_s": [
+        0.004,
+        0.007
+      ],
+      "interpass_s": [
+        10.0,
+        25.0
+      ],
+      "pass_spacing_m": [
+        0.007,
+        0.013
+      ],
+      "cooling_s": [
+        1400.0,
+        1750.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 8,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 20,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 3,
+    "loss_first": 0.07685015350580215,
+    "loss_last": 0.043503060936927795,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 0.804,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 23452,
+    "wall_time_s": 0.804
+  },
+  "data_lineage": {
+    "dataset": "campaign_multipass_welding_section_data",
+    "source_commit": "192a7556a27a8ecbce34d763e23309b808dc8504",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3801",
+    "runtime_commit": "a0cbe4a",
+    "checkpoint_sha256": "b51df3b4952da823785621491a663b1cf82544d93aebc4d6e989160173f285e9",
+    "dataset_manifest_sha256": "59078613023b61d659192b1f1da9fd23b8cfeb43d52fca7b527f20138e1bdc80",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "multipass_welding_section",
+        "--profile",
+        "smoke",
+        "--out",
+        "../smoke",
+        "--geometries",
+        "6",
+        "--conditions",
+        "1",
+        "--epochs",
+        "20",
+        "--width",
+        "24",
+        "--code",
+        "12",
+        "--ensemble-heads",
+        "4"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000005"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "smoke/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.9834553827851693,
+    "locked/relative_l2": 0.9837398533808123
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3801",
+  "trust_report": {
+    "modelo": "campaign_multipass_welding_section",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:59078613023b61d659192b1f1da9fd23b8cfeb43d52fca7b527f20138e1bdc80",
+    "commit": "192a7556a27a8ecbce34d763e23309b808dc8504",
+    "runtime_commit": "a0cbe4a"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T16:43:35+00:00"
+  }
+}

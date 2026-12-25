@@ -1,0 +1,336 @@
+{
+ "schema": "pinneapple.campaign_evidence/1",
+ "members": [
+  {
+   "name": "configuration.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "325547d9f1e0fc254ff55f4d829e6554aabff176432bcf301580e498b2dc26ea",
+   "size": 2294
+  },
+  {
+   "name": "dataset/manifest.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "59078613023b61d659192b1f1da9fd23b8cfeb43d52fca7b527f20138e1bdc80",
+   "size": 8977
+  },
+  {
+   "name": "dataset_audit.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "b82203e267263dfd1faf2349c235ed84834ea475f6bfd4f0bf152862ef2eb64a",
+   "size": 169
+  },
+  {
+   "name": "industrial_summary.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "ff661a7f9399e21e5f2f1cc198879f3687410d5574f79658dab8ffc1ade89d34",
+   "size": 2865
+  },
+  {
+   "name": "locked_veriphysics.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "89d602aedc904599c811235e0fbf8a2299b567fdefc6789196733ea71f5a633f",
+   "size": 14006
+  },
+  {
+   "name": "model/card.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "de2a3b1202ebf8e052dcf3900099e248cdb8a5297026d447ae90c4f083d1f898",
+   "size": 10731
+  },
+  {
+   "name": "model/industrial_veriphysics.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "4f5bf45569a4b5b1a580e3d895aac4b6597087b19c4a34cd87a58cf552d37c7e",
+   "size": 285
+  },
+  {
+   "name": "native_manifest.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "23ee3af34a8e11aa238f9c10fa1dd0cec48413cd3042edd6917e03b85882e733",
+   "size": 7050
+  },
+  {
+   "name": "native/custom-0000000/geometry.npz",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "636e900fe963c515c6b80b8b0bedc939c231c6a777293b7cb8c5d71050f4c730",
+   "size": 14060
+  },
+  {
+   "name": "native/custom-0000000/surface.obj",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "2a4e5e95f307ae266747794b73044bf0d3e1946fc7b77b71b884757bb4524a19",
+   "size": 44130
+  },
+  {
+   "name": "native/custom-0000001/geometry.npz",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "5c573aa397621183cdea00cf67980d5423337471188c1b78f1d250b477e19aaa",
+   "size": 14047
+  },
+  {
+   "name": "native/custom-0000001/surface.obj",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "c15955967e4fd0b475770a2b726b9d432057d6184871eba14234b3ce43beffda",
+   "size": 44013
+  },
+  {
+   "name": "native/custom-0000002/geometry.npz",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "04f11ab3358813d619a38b7c3a75bf405070d97ba0a1870716e8db3c22b05fbe",
+   "size": 14055
+  },
+  {
+   "name": "native/custom-0000002/surface.obj",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "fabc2d305ec939ec06f99c7d43b9430bea559d7904b87ffbc7ba0e0315461546",
+   "size": 44130
+  },
+  {
+   "name": "native/custom-0000003/geometry.npz",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "5a14fc9feea7799eab66e8b5e7a7466e9ea7586b4521b392b00d0f98915ebab7",
+   "size": 14064
+  },
+  {
+   "name": "native/custom-0000003/surface.obj",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "b6265899ef6dd36ae1923677ef55676bb16dd0c127515b34cc4505192783b2f1",
+   "size": 44302
+  },
+  {
+   "name": "native/custom-0000004/geometry.npz",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "72665b08a2dcb883031cbc9908ed6dc06ff8610f9d64a6fcac6f8cacf5097811",
+   "size": 14098
+  },
+  {
+   "name": "native/custom-0000004/surface.obj",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "c652a4fbac4e6bc6b46f5d18e4aa5df4b633864a54a5fea67c43af0ec1bb5c20",
+   "size": 44202
+  },
+  {
+   "name": "native/custom-0000005/geometry.npz",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "e0f17e1dfede8742c1d3d16ef691f755f9fb17180d867a6e41e6063949caca7f",
+   "size": 14072
+  },
+  {
+   "name": "native/custom-0000005/surface.obj",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "45367cf2d08c8567526106c3174f8487c5ade7ceaf28991c025e75b95ad74d52",
+   "size": 43960
+  },
+  {
+   "name": "native/custom-0000000/provenance.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "6698963ea54149c78eef64b03f19ae71b6be974feeb01d4364ea09a532464b3e",
+   "size": 3529
+  },
+  {
+   "name": "native/custom-0000001/provenance.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "01ae09b12496e9cab16829354d3bc9042d2d62c18f691fe468c524942ff8b66d",
+   "size": 3515
+  },
+  {
+   "name": "native/custom-0000002/provenance.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "bccaa237a3a440da4a1669b46558fadbfd0411ea5428dc7c65022da9889f2638",
+   "size": 3530
+  },
+  {
+   "name": "native/custom-0000003/provenance.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "19aaa622387bd4ef43ecd9866faa7a764aad2d76d8ca6809bfbf52ac99e99287",
+   "size": 3528
+  },
+  {
+   "name": "native/custom-0000004/provenance.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "b8baa9ed48b470c3549945e1bd65ec7320af7674a3143434a479c2f250015011",
+   "size": 3529
+  },
+  {
+   "name": "native/custom-0000005/provenance.json",
+   "archive": "evidence-essential-0000.zip",
+   "sha256": "ce2809cd8cce5dc480882eed563aa75fd3ef8eafb1ca2f80864b3101aaa483db",
+   "size": 3528
+  },
+  {
+   "name": "native/custom-0000001/native_fields.npz",
+   "archive": "evidence-essential-0026.zip",
+   "sha256": "8e5759dca63d0b8ebcf7455fa7bc2346b0d0cd1ad4f9f87347f0fdaa978e34f6",
+   "size": 1493411
+  }
+ ],
+ "checkpoint_sha256": "b51df3b4952da823785621491a663b1cf82544d93aebc4d6e989160173f285e9",
+ "source_commit": "192a7556a27a8ecbce34d763e23309b808dc8504",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3801",
+ "source_archives": [
+  {
+   "sha256": "38d4553b7bc44c35e70f39d33fbcb46e148a621f05df88066f8543ad7228b12e",
+   "size": 1722999
+  },
+  {
+   "sha256": "828eedc62888e3d4879661f06387c6aa8efcec54947abaf194bf9795fbec19c1",
+   "size": 3224620
+  },
+  {
+   "sha256": "0b4c31f021392f9401ddddb6a519122cb3bdfcd4231aafabdd2341f318987703",
+   "size": 3448085
+  },
+  {
+   "sha256": "5ffc8565fd1f54bb2d8ea196c4fc122482543c1d34903c6d46003de9c9a9b9eb",
+   "size": 3268313
+  }
+ ],
+ "source_archive_verified_public_sha256": null,
+ "archive_prefix": "smoke/",
+ "original_summary_verdict": "REJECT",
+ "omitted": [
+  {
+   "name": "summary.json",
+   "sha256": "2eb1d943373094bb1b99b9559cba2ccbfbe384db4671299b46cd83e68e97cf1b",
+   "reason": "runtime-local locator, not distributed"
+  }
+ ],
+ "verified_native_overlay_selections": [],
+ "publication_blockers": [],
+ "verdict": "REJECT",
+ "compact_distribution": {
+  "kind": "compact_original_evidence",
+  "original_index_sha256": "6a31157af73c95c3f5503e9b53201bf489426d2271aa5009a38e1c6936a46871",
+  "original_member_count": 44,
+  "distributed_member_count": 27,
+  "distinct_distributed_members": 27,
+  "private_staged_member_count": 17,
+  "private_staged_member_bytes": 8936486,
+  "original_byte_budget": 2000000,
+  "distributed_original_payload_bytes": 1910080,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true
+ },
+ "compact_omitted_members": [
+  {
+   "name": "native/custom-0000000/native_fields.npz",
+   "archive": "evidence-01.zip",
+   "sha256": "fec1850c3664fa45308c8cc5e8e4e64c13ecd6641a056433aa419c5d37faac8b",
+   "size": 1727152,
+   "reason": "original full evidence staged privately; compact distribution byte budget"
+  },
+  {
+   "name": "native/custom-0000002/native_fields.npz",
+   "archive": "evidence-05.zip",
+   "sha256": "b563fa4e4b8089656666ed49a076f74905555f28c4da3a4d5547636c69b079ff",
+   "size": 1851587,
+   "reason": "original full evidence staged privately; compact distribution byte budget"
+  },
+  {
+   "name": "native/custom-0000003/native_fields.npz",
+   "archive": "evidence-07.zip",
+   "sha256": "6ea0b9bc10cee59053f35236edea4ddc6eb1092531657c5a56b9f06ec9ed5175",
+   "size": 1594182,
+   "reason": "original full evidence staged privately; compact distribution byte budget"
+  },
+  {
+   "name": "native/custom-0000004/native_fields.npz",
+   "archive": "evidence-09.zip",
+   "sha256": "b94a39fe71c164a7a83b734f61c6a62537dfb3e2cbb8ed17a8547ab0916b2b12",
+   "size": 1573735,
+   "reason": "original full evidence staged privately; compact distribution byte budget"
+  },
+  {
+   "name": "native/custom-0000005/native_fields.npz",
+   "archive": "evidence-11.zip",
+   "sha256": "8ff2f8cd96c3cc08e7403645d1e817c5438fe54fa6013c888dd62d409f888dfd",
+   "size": 1691335,
+   "reason": "original full evidence staged privately; compact distribution byte budget"
+  },
+  {
+   "name": "dataset/designs/custom-0000000.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "83a71afde97d5a52b9629f8bf9509d11fe202fecc63e34712bc7962f4f940fd9",
+   "size": 54124,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "dataset/designs/custom-0000001.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "207835df1c3887aaba44288eb37ad831ef60e4aa11faae037afffd5d4a9e08de",
+   "size": 54124,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "dataset/designs/custom-0000002.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "af07a403548f5b39b2abc31e4655109a51ea999c5af4942b7f70e8bf00a93830",
+   "size": 54124,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "dataset/designs/custom-0000003.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "f7ddf1d316c2610744f5559a72fa895d403aaacc7ae3fca73e4c38b197c2a6c3",
+   "size": 54124,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "dataset/designs/custom-0000004.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "ec87614e7409c39b8664c63423c4c0178e3f523ce301a962d53de28dfbc2e5d5",
+   "size": 54124,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "dataset/designs/custom-0000005.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "7316f3df1a41764c854ce59e5fc166be032627b6f4602833cf5a1f9a13ddbe4a",
+   "size": 54124,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "dataset/progress.json",
+   "archive": "evidence-00.zip",
+   "sha256": "0fb2ff7af1ff73aa2ec21c64f59973f12cec183ccea0aa0d3c01201c6a7c8a2d",
+   "size": 297,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "locked_predictions/custom-0000002.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "2c9cc7a4e288ee4dac36013c69e0c9f93d36c4ae7fa2159ce874811b7a0302ef",
+   "size": 24122,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "locked_predictions/custom-0000005.npz",
+   "archive": "evidence-00.zip",
+   "sha256": "9f7a24c45d36b652f32f6204818ea99ea286d0119631ab058d6db98b0579f817",
+   "size": 23807,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "model/view.json",
+   "archive": "evidence-00.zip",
+   "sha256": "1c833e7a48cc606612ebad04df916a59c442b5033290c6b2ab7c35e87ccf5f43",
+   "size": 124799,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "pipeline_status.json",
+   "archive": "evidence-12.zip",
+   "sha256": "1bfb36dc5e269ff6ab0015d638ced35004253df91c4b905876b2db27016bf254",
+   "size": 149,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  },
+  {
+   "name": "split_audit.json",
+   "archive": "evidence-12.zip",
+   "sha256": "6f777a97b6109ea1c715ae9845269f34668ab4ea0924a519dea4a359973a852a",
+   "size": 577,
+   "reason": "original full evidence staged privately; compact distribution omits ancillary/raw member"
+  }
+ ],
+ "redaction_transformations": []
+}

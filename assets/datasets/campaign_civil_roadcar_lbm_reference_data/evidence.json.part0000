@@ -1,0 +1,119 @@
+{
+ "schema": "pinneapple.civil_roadcar_lbm_archive/1",
+ "members": [
+  {
+   "name": "campaign/level16/boundary_population_delta.npz",
+   "sha256": "cc8191ee660b422eef24598fce8d84a27ccc5477f3edb4b4e00a1d0043c3599e",
+   "size": 1226
+  },
+  {
+   "name": "campaign/level16/metrics.json",
+   "sha256": "64b9e2ad8ad26d159ae09553bcc29321e11f02aa038a41fb1e46fbedbcb2ecbc",
+   "size": 1184
+  },
+  {
+   "name": "campaign/level16/original_geometry.npz",
+   "sha256": "91e51fe4d60cc27e319bae794738517539d0fe6c5d6b7047fd1be681ed0884bf",
+   "size": 460181
+  },
+  {
+   "name": "campaign/level16/settings.json",
+   "sha256": "04f1cb500e476adb8bb56cbe96dcb3f0a90a4a78cf9746812fa6da226e36b69c",
+   "size": 608
+  },
+  {
+   "name": "campaign/level16/step_100.npz",
+   "sha256": "2b1d1483d1b70d11db0557d6e8903fc6f355b7c81a7bb377d01069d505eeea00",
+   "size": 163570
+  },
+  {
+   "name": "campaign/level16/step_200.npz",
+   "sha256": "45aa9f07b25bc281583ef9b301bbfece97bd1470ba111a0f884f53f914e12b13",
+   "size": 162164
+  },
+  {
+   "name": "campaign/level24/boundary_population_delta.npz",
+   "sha256": "2290e9734c63fa7cb4adc388e52941acbec237d61b94b57856b6ab01254d452d",
+   "size": 1725
+  },
+  {
+   "name": "campaign/level24/metrics.json",
+   "sha256": "13d8a4ff47202bedc8d04f46489129468dd127af7028b2fce5779e73d5958462",
+   "size": 1191
+  },
+  {
+   "name": "campaign/level24/original_geometry.npz",
+   "sha256": "91e51fe4d60cc27e319bae794738517539d0fe6c5d6b7047fd1be681ed0884bf",
+   "size": 460181
+  },
+  {
+   "name": "campaign/level24/settings.json",
+   "sha256": "f739fa8483b606ee9283357cb26b81be4192beb856d88bc48bebcdc05f7aebda",
+   "size": 609
+  },
+  {
+   "name": "campaign/level24/step_150.npz",
+   "sha256": "ab4b323e5dcd676c652233b8390834997ea216785e23a4920b9808132f7dd7f8",
+   "size": 576685
+  },
+  {
+   "name": "campaign/level24/step_300.npz",
+   "sha256": "a8954c2aa6c8a83c39b90e23ca4f478701fb6a2c081b80d5587fca1f4cfb721b",
+   "size": 570921
+  },
+  {
+   "name": "campaign/level32/boundary_population_delta.npz",
+   "sha256": "b9fdc1ca726416e9e598c52786a681442f07ae3983036e9238776b795bf5acde",
+   "size": 2238
+  },
+  {
+   "name": "campaign/level32/metrics.json",
+   "sha256": "0f6a9d25c7f9263d20861ca4523ffc672cdb5ebe699341fea45b4e126a872bda",
+   "size": 1185
+  },
+  {
+   "name": "campaign/level32/original_geometry.npz",
+   "sha256": "91e51fe4d60cc27e319bae794738517539d0fe6c5d6b7047fd1be681ed0884bf",
+   "size": 460181
+  },
+  {
+   "name": "campaign/level32/settings.json",
+   "sha256": "cbf0e88f8c5d0ba8c6f5bd30bccae08391888aa1f09c388efc1ff582ebb40927",
+   "size": 609
+  },
+  {
+   "name": "campaign/level32/step_200.npz",
+   "sha256": "508a4b5fb9464cb0191d38ddee1d48041fbb5a75514942476772ba0a3358ab93",
+   "size": 1400990
+  },
+  {
+   "name": "campaign/level32/step_400.npz",
+   "sha256": "55049ec52b89b8a83697d721b4a615f5540d37a5bef2501b0aaad4768960a73b",
+   "size": 1388011
+  },
+  {
+   "name": "report.json",
+   "sha256": "436af4b34289c99b838c888047040ab0807d3c0f78fbc81a9364d57b7d9b3720",
+   "size": 10695
+  },
+  {
+   "name": "carro.png",
+   "sha256": "1a9e0fabcb86041909c8b9d835121405474b4a3bdb47d4dcefb26bb74a13153e",
+   "size": 189368
+  },
+  {
+   "name": "native_archive_manifest.json",
+   "sha256": "f476dc2792d034ad4e325dbd286de16abdc70662d968e7b8fc3142e356d970c8",
+   "size": 2215
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3992",
+ "source_commit": "787bbc3e90c436cf9367db3acb649c2161555366",
+ "native_archive_sha256": "00c3fa5261833bca8b20559912c6ca0365fa0dba25b6ff8408235a73e9d3a46d",
+ "source_archive_sha256": "574a86a326cf73efe8f501e4dbb62550338d52f011e0f10f46088b86543be779",
+ "original_report_verdict": "REJECT",
+ "geometry": "Original closed triangulated procedural civilian road-car body and wheels, actual 3 lattice masks, not CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

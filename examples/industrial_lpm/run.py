@@ -35,6 +35,7 @@ CASES = {
     "civil_circular_pipe_openfoam": ("civil_circular_pipe_openfoam","attention","Civil straight circular water pipe actual OpenFOAM O-grid."),
     "civil_cavity_openfoam": ("civil_cavity_openfoam","attention","Native civilian 3D transient lid cavity with actual OpenFOAM."),
     "abstract_bistable_diffusion": ("abstract_bistable_diffusion","attention","Pure abstract mathematical bounded bistable reaction diffusion."),
+    "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
     "volterra_unit_exp": ("volterra_unit_exp", "attention", "Academic causal Volterra exponential Nyström integral."),
@@ -1489,6 +1490,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in (("local_update_max",1e-12),("reaction_archive_relative",1e-10),("global_source_balance_relative",1e-10),("wall_flux_max",1e-12),("bound_violation",1e-12),("energy_increase_relative",1e-10)):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.abstract_bistable_diffusion."+key,val<=limit,val,limit,"Native full scalar time history, reaction-source balance, zero flux, bounds and energy.").to_dict())
+        if case_name == "academic_poisson_mixed":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_poisson_mixed")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("local_flux_relative",.05),("global_flux_relative",.05),("energy_identity_relative",.05)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_poisson_mixed."+key,val<=limit,val,limit,"Unmodified learned cell values; conservative flux/energy reconstructed conditional on specified boundary data, not independently learned boundary traces.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_poisson_mixed",None,detail="Missing hash-verified mathematical Poisson source/face flux and cell field.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native Poisson evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("analytic_relative_l2",.005),("source_integral_relative",1e-6),("local_flux_relative",1e-10),("global_flux_relative",1e-10),("energy_identity_relative",1e-10),("prescribed_neumann_error",1e-12)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_poisson_mixed."+key,val<=limit,val,limit,"Native mixed-boundary FV, explicit negative Laplacian source, independent analytical integration, conservation and energy.").to_dict())
         if case_name == "academic_nfw_radial":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_nfw_radial")

@@ -33256,3 +33256,157 @@ Split rule: Original separate 12/4/4 synthetic fin geometry configurations.
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961
+
+<a id="campaign-civil-plate-inverse-data"></a>
+
+### campaign_civil_plate_inverse_data
+
+**Load it**
+
+```python
+import numpy as np
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_plate_inverse_data', split="locked")
+with np.load(pp.datasets.artifact('campaign_civil_plate_inverse_data', 'posterior.npz'), allow_pickle=False) as posterior:
+    print(posterior.files)
+print(d["sensor_xy_m"].shape, d["spectral_truth_field_C"].shape)
+
+```
+
+# Civil thin plate independent h inverse study; numerical geometry, sensors and posterior
+
+20 original synthetic plate configurations with defined source geometry, independent spectral 96×60 fields, direct FV MAP fields and actual two-mode posterior. Not CAD or pretrained neural model.
+
+`campaign_civil_plate_inverse_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 0013ea4a7f29f5b2f9473143af65742b0bb818ee (Hub not published) · 4 file(s), 3.8 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 12 | Original distinct synthetic thin-plate configurations; independent held-out sensors |
+| `dev` | 4 | Original distinct synthetic thin-plate configurations; independent held-out sensors |
+| `locked` | 4 | Original distinct synthetic thin-plate configurations; independent held-out sensors |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `configuration_id` | 1 | int64 | Original numerical geometry, field, sensor or posterior summary |
+| `length_x_m` | m | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `length_y_m` | m | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `thickness_m` | m | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `conductivity` | W/(m*K) | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `heater_fraction_xy` | 1 | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `heater_size_m` | m | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `heater_power_W` | W | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `ambient_temperature_C` | degC | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `h_true` | W/(m^2*K) | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `sensor_xy_m` | m | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `sensor_truth_C` | degC | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `sensor_observed_C` | degC | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `field_x_centers_m` | m | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `field_y_centers_m` | m | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `spectral_truth_field_C` | degC | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `direct_map_field_C` | degC | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `direct_heldout_mean_C` | degC | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `direct_heldout_width_K` | K | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `direct_h_median` | W/(m^2*K) | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `table_heldout_mean_C` | degC | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `table_heldout_width_K` | K | float64 | Original numerical geometry, field, sensor or posterior summary |
+| `table_h_median` | W/(m^2*K) | float64 | Original numerical geometry, field, sensor or posterior summary |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962
+
+## Verification
+
+Original REVIEW; 161-point direct and 8-knot table grid likelihood/draws and held-out metrics reproduced. No experimental or physical qualification.
+
+Split rule: Original independent configuration groups (12/4/4), four sensors not used in calibration.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962
+
+
+<a id="campaign-civil-rod-inverse-data"></a>
+
+### campaign_civil_rod_inverse_data
+
+**Load it**
+
+```python
+import numpy as np
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_rod_inverse_data', split="locked")
+with np.load(pp.datasets.artifact('campaign_civil_rod_inverse_data', 'inference.npz'), allow_pickle=False) as posterior:
+    print(posterior.files)
+print(d["nodes_m"].shape, d["connectivity"].shape) # actual axial meshes
+
+```
+
+# Civil low-temperature rod inverse, paired axial meshes and MAP archive
+
+40 actual native FV fields on 20 paired cylindrical geometries with 257 nodes/256 segments; original local MAP and Laplace covariance, no trained neural model.
+
+`campaign_civil_rod_inverse_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 0013ea4a7f29f5b2f9473143af65742b0bb818ee (Hub not published) · 4 file(s), 0.4 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 12 | Original distinct paired civilian cylinder geometry groups |
+| `dev` | 4 | Original distinct paired civilian cylinder geometry groups |
+| `locked` | 4 | Original distinct paired civilian cylinder geometry groups |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `configuration_id` | 1 | int64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `diameter_m` | m | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `length_m` | m | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `conductivity` | W/(m*K) | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `known_or_truth_base_temperature_C` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `ambient_temperature_C` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `nodes_m` | m | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `connectivity` | 1 | int64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_coeff` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_field` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_cal` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_hold` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_flux` | W | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_energy` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_posterior_coeff` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_posterior_cov` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_posterior_pred` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_posterior_sd` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_posterior_sv` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `h_field_dev_multiplier` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_coeff` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_field` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_cal` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_hold` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_flux` | W | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_energy` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_posterior_coeff` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_posterior_cov` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_posterior_pred` | degC | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_posterior_sd` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_posterior_sv` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+| `base_bc_dev_multiplier` | 1 | float64 | Original source geometry, observation, numerical field or MAP posterior summary |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963
+
+## Verification
+
+Original REVIEW, local sensitivity not global identifiability; exact archived original metrics and masked unknown base inference replayed.
+
+Split rule: Original 12/4/4 independent paired geometry groups; base truth masked before base_bc inference.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963

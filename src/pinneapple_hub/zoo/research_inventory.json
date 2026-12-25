@@ -6305,6 +6305,79 @@
       "posterior_recomputed": true,
       "native_fields_recomputed": true,
       "actual_native_mesh_api": "pp.datasets.load(...)[nodes_m,connectivity]"
+    },
+    {
+      "id": "preset_123",
+      "kind": "native_dataset_inference",
+      "group": "preset",
+      "number": 123,
+      "title": "Civil thin plate independent h inverse numerical geometry/field archive",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962",
+      "source_commit": "1b795bc2dd369fb41ec221066e24454dcf5e9434",
+      "final_evidence_commit": "bb1e7fc4f9b3867cb85251afa50763b6945fce86",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_civil_plate_inverse_data",
+      "original_dataset_sha256": "ff98c46d13501013453ee473e17f45dc409ab73c7c451617822e987face91e18",
+      "original_inference_sha256": "d7b229d38f78e3bfc92098e7d9e65fbca37ef99d7da4d45b08b63ba8ea77a65c",
+      "inference_artifact": "posterior.npz",
+      "original_report_verdict": "REVIEW",
+      "artifact_commit": "0013ea4a7f29f5b2f9473143af65742b0bb818ee",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": "20 actual rectangular dimensions, actual sensor positions and structured cell-center axes, no explicit CAD or connectivity",
+      "native_shape": [
+        20,
+        60,
+        96
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "trained_neural_model": false,
+      "prior_train_only": true,
+      "original_grid_points": 161,
+      "draws_per_case": 2048,
+      "posterior_recomputed": true,
+      "actual_direct_grid_and_table_replayed": true,
+      "actual_geometry_api": "pp.datasets.load(...)[field_x_centers_m,field_y_centers_m,sensor_xy_m,spectral_truth_field_C,direct_map_field_C]"
+    },
+    {
+      "id": "preset_124",
+      "kind": "native_dataset_inference",
+      "group": "preset",
+      "number": 124,
+      "title": "Civil paired rod convection/unknown boundary MAP inverse archive",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963",
+      "source_commit": "edfa6d161e14cfe75e3c9a6cf405cecb9d66bbf4",
+      "final_evidence_commit": "ac51ed1a506046c659a6c84a6c6914fec414b327",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_civil_rod_inverse_data",
+      "original_dataset_sha256": "93e340a57e09e1f9b4030ada7d3e0621dd98ee2190695dbca5e732e6de558d16",
+      "original_inference_sha256": "a89f9cbccf0d88c9c48ac1afaacabb2847e5c94b9c685b12fb26fe680bd4d7d5",
+      "inference_artifact": "inference.npz",
+      "original_report_verdict": "REVIEW",
+      "artifact_commit": "0013ea4a7f29f5b2f9473143af65742b0bb818ee",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": "20 paired actual axial node/segment meshes with circular dimensions, no 3D CAD",
+      "native_shape": [
+        2,
+        20,
+        257
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "trained_neural_model": false,
+      "prior_train_only": true,
+      "original_map_fits": 40,
+      "native_field_replays": 40,
+      "posterior_recomputed": true,
+      "unknown_base_truth_masked": true
     }
   ]
 }

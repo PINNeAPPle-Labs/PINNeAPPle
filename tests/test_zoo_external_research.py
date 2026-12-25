@@ -279,3 +279,30 @@ def test_civil_inverse_dataset_and_actual_posterior(name,artifact,raw_name,inf_s
             assert inf["forecast"].shape==(20,2048,8)
             err=abs(source["observed"][16:,31:]-inf["center_pred"][16:])
             assert np.mean(err<=inf["calibrated_width"][16:])==.9375
+
+
+@pytest.mark.parametrize("name,posterior,raw_name,inf_sha,data_sha", [
+    ("campaign_civil_plate_inverse_data","posterior.npz","source.npz","d7b229d38f78e3bfc92098e7d9e65fbca37ef99d7da4d45b08b63ba8ea77a65c","ff98c46d13501013453ee473e17f45dc409ab73c7c451617822e987face91e18"),
+    ("campaign_civil_rod_inverse_data","inference.npz","data.npz","a89f9cbccf0d88c9c48ac1afaacabb2847e5c94b9c685b12fb26fe680bd4d7d5","93e340a57e09e1f9b4030ada7d3e0621dd98ee2190695dbca5e732e6de558d16"),
+])
+def test_plate_and_rod_native_geometry_inference(name,posterior,raw_name,inf_sha,data_sha):
+    assert name not in pp.zoo.list()
+    assert pp.datasets.split_files(name)==["data.npz"]
+    for role,groups in (("train",range(12)),("dev",range(12,16)),("locked",range(16,20))):
+        d=pp.datasets.load(name,role,offline=True)
+        assert set(d["configuration_id"])==set(groups)
+        if "plate" in name:
+            assert d["spectral_truth_field_C"].shape==(len(groups),60,96)
+            assert d["sensor_xy_m"].shape==(len(groups),12,2)
+            assert d["field_x_centers_m"].shape==(len(groups),96)
+        else:
+            assert d["nodes_m"].shape==(len(groups),257)
+            assert d["connectivity"].shape==(len(groups),256,2)
+            assert d["h_field_field"].shape==(len(groups),257)
+            assert d["base_bc_field"].shape==(len(groups),257)
+    path=pp.datasets.artifact(name,posterior,offline=True)
+    raw=pp.datasets.evidence_member(name,raw_name,offline=True)
+    assert hashlib.sha256(path.read_bytes()).hexdigest()==inf_sha
+    assert hashlib.sha256(raw).hexdigest()==data_sha
+    report=json.loads(pp.datasets.evidence_member(name,"report.json",offline=True))
+    assert report.get("status",report.get("decision"))=="REVIEW"

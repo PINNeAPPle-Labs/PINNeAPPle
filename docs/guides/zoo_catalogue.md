@@ -391,8 +391,10 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_abstract_exponential_inference_data` | 0.1.0 | Abstract dimensionless exponential identifiability, posterior inference archive | train 12, dev 4, locked 4 | apache-2.0 | 0.15 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7991b1dac9447a93efb2547394ffb4c268cffdab/assets/datasets/campaign_abstract_exponential_inference_data) |
 | `campaign_cooling_ratio_inference_data` | 0.1.0 | Low-temperature civil lumped cooling ratio identifiability, posterior archive | train 12, dev 4, locked 4 | apache-2.0 | 3.96 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7575604cbffa94d5c881319e17d9073d6d426bc6/assets/datasets/campaign_cooling_ratio_inference_data) |
 | `campaign_civil_fin_inverse_data` | 0.1.0 | Civil low-temperature 1D fin inverse observability, native mesh and posterior archive | train 12, dev 4, locked 4 | apache-2.0 | 0.28 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7575604cbffa94d5c881319e17d9073d6d426bc6/assets/datasets/campaign_civil_fin_inverse_data) |
+| `campaign_civil_plate_inverse_data` | 0.1.0 | Civil thin plate independent h inverse study; numerical geometry, sensors and posterior | train 12, dev 4, locked 4 | apache-2.0 | 3.78 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data) |
+| `campaign_civil_rod_inverse_data` | 0.1.0 | Civil low-temperature rod inverse, paired axial meshes and MAP archive | train 12, dev 4, locked 4 | apache-2.0 | 0.36 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_rod_inverse_data) |
 
-175 models and 201 datasets, 2153.1 MB in total (44.7 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+175 models and 203 datasets, 2157.3 MB in total (44.7 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

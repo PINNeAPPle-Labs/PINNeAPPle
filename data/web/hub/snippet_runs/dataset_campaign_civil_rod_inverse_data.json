@@ -1,0 +1,12 @@
+{
+ "code_hash": "1ba6a257855cd79d",
+ "figures": [],
+ "id": "dataset:campaign_civil_rod_inverse_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.39,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil low-temperature rod inverse, paired axial meshes and MAP archive\n{'train': 12, 'dev': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

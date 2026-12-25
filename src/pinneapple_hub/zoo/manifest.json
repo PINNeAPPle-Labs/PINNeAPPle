@@ -50146,6 +50146,501 @@
    "storage": "github-raw",
    "artifact_commit": "7575604cbffa94d5c881319e17d9073d6d426bc6",
    "github_available": true
+  },
+  "campaign_civil_plate_inverse_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962",
+   "source_commit": "1b795bc2dd369fb41ec221066e24454dcf5e9434",
+   "title": "Civil thin plate independent h inverse study; numerical geometry, sensors and posterior",
+   "description": "20 original synthetic plate configurations with defined source geometry, independent spectral 96×60 fields, direct FV MAP fields and actual two-mode posterior. Not CAD or pretrained neural model.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3962",
+   "verification": "Original REVIEW; 161-point direct and 8-knot table grid likelihood/draws and held-out metrics reproduced. No experimental or physical qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil",
+    "thermal",
+    "inverse",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-plate-inverse-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original distinct synthetic thin-plate configurations; independent held-out sensors"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original distinct synthetic thin-plate configurations; independent held-out sensors"
+    },
+    "locked": {
+     "n": 4,
+     "description": "Original distinct synthetic thin-plate configurations; independent held-out sensors"
+    }
+   },
+   "split_rule": "Original independent configuration groups (12/4/4), four sensors not used in calibration.",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "length_x_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "length_y_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "thickness_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "conductivity": {
+     "unit": "W/(m*K)",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "heater_fraction_xy": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "heater_size_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "heater_power_W": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "ambient_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "h_true": {
+     "unit": "W/(m^2*K)",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "sensor_xy_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "sensor_truth_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "sensor_observed_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "field_x_centers_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "field_y_centers_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "spectral_truth_field_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "direct_map_field_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "direct_heldout_mean_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "direct_heldout_width_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "direct_h_median": {
+     "unit": "W/(m^2*K)",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "table_heldout_mean_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "table_heldout_width_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    },
+    "table_h_median": {
+     "unit": "W/(m^2*K)",
+     "dtype": "float64",
+     "description": "Original numerical geometry, field, sensor or posterior summary"
+    }
+   },
+   "publication_blockers": [],
+   "inference_artifact": "posterior.npz",
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "d003e032109006f4d3a1e7fac9280827df5070d682311ff82aec1393cb8c2c29",
+     "size": 908749,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/evidence.zip.part0000",
+       "sha256": "0c5a5836865b7de52f89f490ee26692b59aab80f89134abab4b24fbdcbfde314",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/evidence.zip.part0001",
+       "sha256": "407654d5998367e4627170d6e13ab7b501006e73b621658b296259a0238714f4",
+       "size": 358749
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d193b6e8d4c444100907c016630731a124fcb046549b6e84b8e3d0ffb3a28dc5",
+     "size": 1661,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/evidence.json.part0000",
+       "sha256": "d193b6e8d4c444100907c016630731a124fcb046549b6e84b8e3d0ffb3a28dc5",
+       "size": 1661
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "f6d8ae643970bd7ca47ba94ff19921372167ddfc9c1451a58ac16914a9425b99",
+     "size": 1681617,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/data.npz.part0000",
+       "sha256": "9628a6c9bb4d9db3b5871fd88ff999f088159938996d6e96141599457a1712ff",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/data.npz.part0001",
+       "sha256": "f80af03a3768dca85324a63fb8552a1d3f62a9bc63eccfe74b532c0d91fc6b1a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/data.npz.part0002",
+       "sha256": "c3fe461fc5984c196816118312842ffa081c8d4a436fda40c1312bd4750f2a1d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/data.npz.part0003",
+       "sha256": "a7c438e14be23453419b64d33a657fb10465459d210047375a976430bc195cf6",
+       "size": 31617
+      }
+     ]
+    },
+    "posterior.npz": {
+     "sha256": "d7b229d38f78e3bfc92098e7d9e65fbca37ef99d7da4d45b08b63ba8ea77a65c",
+     "size": 1189296,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/posterior.npz.part0000",
+       "sha256": "59c49ec3ca7ff7cc9f0a3b7b89e9c9f12c6bc9aa1cb44c163c78e5c2e7cab262",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/posterior.npz.part0001",
+       "sha256": "977c0968ca9ed2a49c745372aca39c4d44b954273be4e50663a3418993e0f0d0",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data/posterior.npz.part0002",
+       "sha256": "a7486e51727583ad942fc2f5e18264f3bd2f9b01155c2ba0587d2d2203e081c2",
+       "size": 89296
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "0013ea4a7f29f5b2f9473143af65742b0bb818ee",
+   "github_available": true
+  },
+  "campaign_civil_rod_inverse_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963",
+   "source_commit": "edfa6d161e14cfe75e3c9a6cf405cecb9d66bbf4",
+   "title": "Civil low-temperature rod inverse, paired axial meshes and MAP archive",
+   "description": "40 actual native FV fields on 20 paired cylindrical geometries with 257 nodes/256 segments; original local MAP and Laplace covariance, no trained neural model.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3963",
+   "verification": "Original REVIEW, local sensitivity not global identifiability; exact archived original metrics and masked unknown base inference replayed.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil",
+    "thermal",
+    "inverse",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-rod-inverse-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original distinct paired civilian cylinder geometry groups"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original distinct paired civilian cylinder geometry groups"
+    },
+    "locked": {
+     "n": 4,
+     "description": "Original distinct paired civilian cylinder geometry groups"
+    }
+   },
+   "split_rule": "Original 12/4/4 independent paired geometry groups; base truth masked before base_bc inference.",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "diameter_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "length_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "conductivity": {
+     "unit": "W/(m*K)",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "known_or_truth_base_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "ambient_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "nodes_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "connectivity": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_coeff": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_field": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_cal": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_hold": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_flux": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_energy": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_posterior_coeff": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_posterior_cov": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_posterior_pred": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_posterior_sd": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_posterior_sv": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "h_field_dev_multiplier": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_coeff": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_field": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_cal": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_hold": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_flux": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_energy": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_posterior_coeff": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_posterior_cov": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_posterior_pred": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_posterior_sd": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_posterior_sv": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    },
+    "base_bc_dev_multiplier": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source geometry, observation, numerical field or MAP posterior summary"
+    }
+   },
+   "publication_blockers": [],
+   "inference_artifact": "inference.npz",
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "f9d7dd6a77b2b48030b09564bbb442b9dae0c9289986dd50a9767c47cd123c51",
+     "size": 210649,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_rod_inverse_data/evidence.zip.part0000",
+       "sha256": "f9d7dd6a77b2b48030b09564bbb442b9dae0c9289986dd50a9767c47cd123c51",
+       "size": 210649
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "0a1d258e2083738dffe496e569cd689df35490d8c4a9ce5df4e571a33e4b855e",
+     "size": 2307,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_rod_inverse_data/evidence.json.part0000",
+       "sha256": "0a1d258e2083738dffe496e569cd689df35490d8c4a9ce5df4e571a33e4b855e",
+       "size": 2307
+      }
+     ]
+    },
+    "inference.npz": {
+     "sha256": "a89f9cbccf0d88c9c48ac1afaacabb2847e5c94b9c685b12fb26fe680bd4d7d5",
+     "size": 10428,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_rod_inverse_data/inference.npz.part0000",
+       "sha256": "a89f9cbccf0d88c9c48ac1afaacabb2847e5c94b9c685b12fb26fe680bd4d7d5",
+       "size": 10428
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "08bf58a622b04d137baf4cbe09a4cb248e879a92c7f667a613c0ff10178bc8e3",
+     "size": 140680,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_rod_inverse_data/data.npz.part0000",
+       "sha256": "08bf58a622b04d137baf4cbe09a4cb248e879a92c7f667a613c0ff10178bc8e3",
+       "size": 140680
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1,
+   "storage": "github-raw",
+   "artifact_commit": "0013ea4a7f29f5b2f9473143af65742b0bb818ee",
+   "github_available": true
   }
  }
 }

@@ -1,0 +1,2048 @@
+{
+ "name": "campaign_civil_static_inclined_coupon_contact",
+ "version": "0.1.0",
+ "task": "Original low-load civil stationary inclined coupon contact surface surrogate",
+ "description": "Exact original research archive, no refitting.",
+ "inputs": [
+  {
+   "name": "side_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "base_height_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "block_height_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "vertical_load_N",
+   "unit": "N"
+  },
+  {
+   "name": "friction",
+   "unit": "1"
+  },
+  {
+   "name": "angle_deg",
+   "unit": "deg"
+  },
+  {
+   "name": "x_over_side",
+   "unit": "1"
+  },
+  {
+   "name": "z_over_side",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "pressure_over_nominal",
+   "unit": "1"
+  },
+  {
+   "name": "shear_magnitude_over_nominal",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "side_mm": [
+   8.032356255010848,
+   12.928749010414647
+  ],
+  "base_height_mm": [
+   3.134241151403791,
+   4.786830029546461
+  ],
+  "block_height_mm": [
+   3.010440550824738,
+   4.8601215949278895
+  ],
+  "vertical_load_N": [
+   2.8170439390587365,
+   7.600817395733158
+  ],
+  "friction": [
+   0.4836897706901854,
+   0.642514786421954
+  ],
+  "angle_deg": [
+   5.93242312649176,
+   11.22816845237669
+  ],
+  "x_over_side": [
+   0.0,
+   1.0
+  ],
+  "z_over_side": [
+   0.0,
+   1.0
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: both locked pressure and shear worse than original train-only mean nodal field (not ridge); mesh peak-pressure sensitivity 5.85% exceeds 5%.",
+  "Surface-only output not full-body stress/support reaction equilibrium, not physical coupon qualification."
+ ],
+ "architecture": "8–64–64–2 GELU MLP, train-only input scaling",
+ "architecture_config": {
+  "layers": [
+   8,
+   64,
+   64,
+   2
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 16617
+ },
+ "cost": {
+  "trainable_parameters": 4866
+ },
+ "validation_metrics": {
+  "train/pressure_over_nominal_model": 0.05881172259005922,
+  "train/pressure_over_nominal_baseline": 0.052951923526370015,
+  "train/shear_magnitude_over_nominal_model": 0.0726531255578623,
+  "train/shear_magnitude_over_nominal_baseline": 0.23455450898008728,
+  "dev/pressure_over_nominal_model": 0.16979468902651193,
+  "dev/pressure_over_nominal_baseline": 0.049042308439425676,
+  "dev/shear_magnitude_over_nominal_model": 0.29718501488388255,
+  "dev/shear_magnitude_over_nominal_baseline": 0.219927170003388,
+  "locked/pressure_over_nominal_model": 0.2266009072495612,
+  "locked/pressure_over_nominal_baseline": 0.0719334462143907,
+  "locked/shear_magnitude_over_nominal_model": 0.2606915625683909,
+  "locked/shear_magnitude_over_nominal_baseline": 0.19918725760652864,
+  "locked/nonnegative_traction": 0.0,
+  "locked/coulomb_cone_absolute": 0.0,
+  "locked/native_nodal_integral": 0.0007924500606200091,
+  "locked/prediction_nodal_integral": 0.31995873318778156
+ },
+ "reference_source": "Actual CalculiX 2.20 low-load civilian synthetic stationary inclined coupon configurations and original train-only mean field comparator",
+ "data_lineage": {
+  "dataset": "campaign_civil_static_inclined_coupon_contact_data",
+  "original_dataset_sha256": "36dd405413e9b7f9e2e4674a03f4c589f705d074e6ec453db3266653acea27c9",
+  "original_checkpoint_sha256": "fb26eb0770d8d71b1464ba98bcf17d367e811560e39b8a57ad27c3fa95772093",
+  "source_commit": "2c5f6cd0e2771b5c0ad1058201a62922d6a0b49b",
+  "original_report": {
+   "status": "REJECT",
+   "metrics": {
+    "train": {
+     "pressure_over_nominal": {
+      "model": 0.05881172259005922,
+      "baseline": 0.052951923526370015
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.0726531255578623,
+      "baseline": 0.23455450898008728
+     }
+    },
+    "dev": {
+     "pressure_over_nominal": {
+      "model": 0.16979468902651193,
+      "baseline": 0.049042308439425676
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.29718501488388255,
+      "baseline": 0.219927170003388
+     }
+    },
+    "locked": {
+     "pressure_over_nominal": {
+      "model": 0.2266009072495612,
+      "baseline": 0.0719334462143907
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.2606915625683909,
+      "baseline": 0.19918725760652864
+     }
+    }
+   },
+   "split": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "epochs": 80,
+   "loss": [
+    0.6248739361763,
+    0.546252429485321,
+    0.4720257520675659,
+    0.40180301666259766,
+    0.3354831635951996,
+    0.2735142409801483,
+    0.21696427464485168,
+    0.16739818453788757,
+    0.12653425335884094,
+    0.09580311179161072,
+    0.07594654709100723,
+    0.06646224856376648,
+    0.064997598528862,
+    0.06739800423383713,
+    0.06898830085992813,
+    0.066482774913311,
+    0.05924485623836517,
+    0.048860814422369,
+    0.03770626336336136,
+    0.02779572270810604,
+    0.020281529054045677,
+    0.015474374406039715,
+    0.01311575435101986,
+    0.012652117758989334,
+    0.013422680087387562,
+    0.014781094156205654,
+    0.01617640256881714,
+    0.01720229536294937,
+    0.017618423327803612,
+    0.01734708435833454,
+    0.01644890569150448,
+    0.01508240681141615,
+    0.013455321080982685,
+    0.011777366511523724,
+    0.01022366899996996,
+    0.00891391932964325,
+    0.007906658574938774,
+    0.007203555200248957,
+    0.0067588253878057,
+    0.006492212880402803,
+    0.006307013798505068,
+    0.006113210693001747,
+    0.005850914865732193,
+    0.005504853092133999,
+    0.005102462600916624,
+    0.004696515388786793,
+    0.004341536201536655,
+    0.004074959550052881,
+    0.003909198567271233,
+    0.003833762602880597,
+    0.0038226547185331583,
+    0.0038425216916948557,
+    0.0038596715312451124,
+    0.003845930565148592,
+    0.0037834863178431988,
+    0.003667896380648017,
+    0.0035081543028354645,
+    0.0033232527785003185,
+    0.0031362040899693966,
+    0.0029676291160285473,
+    0.0028310890775173903,
+    0.002731273416429758,
+    0.0026647865306586027,
+    0.0026225007604807615,
+    0.0025924972724169493,
+    0.002563105896115303,
+    0.0025257074739784002,
+    0.0024767001159489155,
+    0.0024178852327167988,
+    0.0023549858015030622,
+    0.0022949115373194218,
+    0.002243019174784422,
+    0.002201525028795004,
+    0.002169413259252906,
+    0.002143431454896927,
+    0.002119470154866576,
+    0.002093793824315071,
+    0.0020639454014599323,
+    0.002029248746111989,
+    0.001990864286199212
+   ],
+   "parameters": 4866,
+   "gates": [
+    {
+     "check_id": "pressure_over_nominal.accuracy",
+     "passed": false,
+     "value": 0.2266009072495612,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "pressure_over_nominal.baseline",
+     "passed": false,
+     "value": 0.2266009072495612,
+     "tolerance": 0.0719334462143907,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "shear_magnitude_over_nominal.accuracy",
+     "passed": false,
+     "value": 0.2606915625683909,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "shear_magnitude_over_nominal.baseline",
+     "passed": false,
+     "value": 0.2606915625683909,
+     "tolerance": 0.19918725760652864,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "nonnegative_traction",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "coulomb_cone_absolute",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.02,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_nodal_integral",
+     "passed": true,
+     "value": 0.0007924500606200091,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "prediction_nodal_integral",
+     "passed": false,
+     "value": 0.31995873318778156,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "native_mesh_peak_pressure",
+     "passed": false,
+     "value": 0.058527071875016295,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "native.0.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.187465  contra 0.187465  da solução fechada (autotravamento: tan(theta) = 0.1875 <= mu = 0.5702, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 4.98402 N contra 4.98402 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.231375|  contra o limite 0.57015  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1875 <= mu 0.5702) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.17e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.45 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.181624  contra 0.181624  da solução fechada (autotravamento: tan(theta) = 0.1816 <= mu = 0.5117, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 7.05819 N contra 7.05819 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.216541|  contra o limite 0.511736  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1816 <= mu 0.5117) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.11e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.46 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.165289  contra 0.165289  da solução fechada (autotravamento: tan(theta) = 0.1653 <= mu = 0.4916, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 4.79857 N contra 4.79857 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.201996|  contra o limite 0.491595  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1653 <= mu 0.4916) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 7.1e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.45 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.114123  contra 0.114123  da solução fechada (autotravamento: tan(theta) = 0.1141 <= mu = 0.6425, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 5.77739 N contra 5.77739 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.160654|  contra o limite 0.642515  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1141 <= mu 0.6425) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 6.73e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.196989  contra 0.196989  da solução fechada (autotravamento: tan(theta) = 0.197 <= mu = 0.5165, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 6.23031 N contra 6.23031 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.224191|  contra o limite 0.516545  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.197 <= mu 0.5165) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.65e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.106328  contra 0.106328  da solução fechada (autotravamento: tan(theta) = 0.1063 <= mu = 0.6166, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 7.10057 N contra 7.10057 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.132993|  contra o limite 0.616585  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1063 <= mu 0.6166) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.49e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.44 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.19276  contra 0.19276  da solução fechada (autotravamento: tan(theta) = 0.1928 <= mu = 0.6172, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 2.76612 N contra 2.76612 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.212677|  contra o limite 0.617171  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1928 <= mu 0.6172) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 8.36e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.147695  contra 0.147695  da solução fechada (autotravamento: tan(theta) = 0.1477 <= mu = 0.5483, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 6.90019 N contra 6.90019 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.196333|  contra o limite 0.548314  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1477 <= mu 0.5483) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.7e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.42 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.103912  contra 0.103912  da solução fechada (autotravamento: tan(theta) = 0.1039 <= mu = 0.5704, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 7.43691 N contra 7.43691 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.139654|  contra o limite 0.570435  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1039 <= mu 0.5704) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 7.04e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.44 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.106384  contra 0.106384  da solução fechada (autotravamento: tan(theta) = 0.1064 <= mu = 0.4837, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 3.40258 N contra 3.40258 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.1317|  contra o limite 0.48369  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1064 <= mu 0.4837) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 6.14e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.198516  contra 0.198516  da solução fechada (autotravamento: tan(theta) = 0.1985 <= mu = 0.6191, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 7.00601 N contra 7.00601 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.259477|  contra o limite 0.619149  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1985 <= mu 0.6191) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.41e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.42 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.185653  contra 0.185653  da solução fechada (autotravamento: tan(theta) = 0.1857 <= mu = 0.6166, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 7.47312 N contra 7.47312 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.243346|  contra o limite 0.616621  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1857 <= mu 0.6166) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.14e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.44 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.18788  contra 0.18788  da solução fechada (autotravamento: tan(theta) = 0.1879 <= mu = 0.5084, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 7.4959 N contra 7.4959 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.234217|  contra o limite 0.508367  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1879 <= mu 0.5084) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 1.27e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.45 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.198137  contra 0.198137  da solução fechada (autotravamento: tan(theta) = 0.1981 <= mu = 0.4967, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 6.90748 N contra 6.90748 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.222783|  contra o limite 0.496699  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1981 <= mu 0.4967) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 2.02e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.44 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.197051  contra 0.197051  da solução fechada (autotravamento: tan(theta) = 0.1971 <= mu = 0.4726, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 7.57125 N contra 7.57125 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.253386|  contra o limite 0.47261  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1971 <= mu 0.4726) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 2.41e-06 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.113778  contra 0.113778  da solução fechada (autotravamento: tan(theta) = 0.1138 <= mu = 0.4858, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 3.92333 N contra 3.92333 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.158093|  contra o limite 0.485769  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1138 <= mu 0.4858) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 5.93e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.205865  contra 0.205865  da solução fechada (autotravamento: tan(theta) = 0.2059 <= mu = 0.4648, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 2.34487 N contra 2.34487 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.250926|  contra o limite 0.464799  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.2059 <= mu 0.4648) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 4.95e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.211892  contra 0.211892  da solução fechada (autotravamento: tan(theta) = 0.2119 <= mu = 0.5363, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 2.72126 N contra 2.72126 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.272977|  contra o limite 0.536257  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.2119 <= mu 0.5363) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 6.64e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.42 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.170441  contra 0.170441  da solução fechada (autotravamento: tan(theta) = 0.1704 <= mu = 0.6171, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 5.82434 N contra 5.82434 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.218568|  contra o limite 0.61708  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1704 <= mu 0.6171) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 9.05e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 4 incremento(s) em 0.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.rampa.resultante",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "razão T/N na interface: 0.165713  contra 0.165713  da solução fechada (autotravamento: tan(theta) = 0.1657 <= mu = 0.6348, então T/N = tan(theta)), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.rampa.carga_normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "componente normal na interface: 5.47706 N contra 5.47706 N da solução fechada (N = F cos(theta) para a carga vertical F), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.221768|  contra o limite 0.634784  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.rampa.estado",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "previsto travar (tan 0.1657 <= mu 0.6348) e a análise encontrou equilíbrio: o bloco não escorregou (escorregamento medido 8.82e-07 mm)",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.independent.global_x",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.independent.global_y",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.independent.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.independent.tangent",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Signed support reaction equilibrium",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "experimental_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "No measured coupon data; no qualification",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    },
+    {
+     "check_id": "full_surrogate_equilibrium",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Surface-only surrogate does not predict body stress or support reactions",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "dataset_sha256": "36dd405413e9b7f9e2e4674a03f4c589f705d074e6ec453db3266653acea27c9",
+   "model_sha256": "fb26eb0770d8d71b1464ba98bcf17d367e811560e39b8a57ad27c3fa95772093"
+  }
+ },
+ "provenance": {
+  "solver": "CalculiX 2.20",
+  "seed": 16617,
+  "library_version": "1.2.0",
+  "commit": "2c5f6cd0e2771b5c0ad1058201a62922d6a0b49b",
+  "data_hash": "sha256:36dd405413e9b7f9e2e4674a03f4c589f705d074e6ec453db3266653acea27c9"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976",
+ "tags": [
+  "experimental",
+  "civil-contact"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_static_inclined_coupon_contact",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original surface surrogate accuracy and baseline: falhou (crítica)",
+   "physical coupon qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original surface surrogate accuracy and baseline",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical coupon qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

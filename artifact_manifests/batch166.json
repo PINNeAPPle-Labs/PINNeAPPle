@@ -1,0 +1,252 @@
+{
+ "models": {
+  "campaign_civil_static_inclined_coupon_contact": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976",
+   "source_commit": "2c5f6cd0e2771b5c0ad1058201a62922d6a0b49b",
+   "adapter": "external_civil_planar_coupon_research",
+   "dataset": "campaign_civil_static_inclined_coupon_contact_data",
+   "task": "Original low-load civil stationary inclined coupon contact surface surrogate",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-contact"
+   ],
+   "guard_metrics": [
+    "train/pressure_over_nominal_model",
+    "train/pressure_over_nominal_baseline",
+    "train/shear_magnitude_over_nominal_model",
+    "train/shear_magnitude_over_nominal_baseline",
+    "dev/pressure_over_nominal_model",
+    "dev/pressure_over_nominal_baseline",
+    "dev/shear_magnitude_over_nominal_model",
+    "dev/shear_magnitude_over_nominal_baseline",
+    "locked/pressure_over_nominal_model",
+    "locked/pressure_over_nominal_baseline",
+    "locked/shear_magnitude_over_nominal_model",
+    "locked/shear_magnitude_over_nominal_baseline",
+    "locked/nonnegative_traction",
+    "locked/coulomb_cone_absolute",
+    "locked/native_nodal_integral",
+    "locked/prediction_nodal_integral"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-static-inclined-coupon-contact",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "fb26eb0770d8d71b1464ba98bcf17d367e811560e39b8a57ad27c3fa95772093",
+     "size": 22589,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_inclined_coupon_contact/weights.pt.part0000",
+       "sha256": "fb26eb0770d8d71b1464ba98bcf17d367e811560e39b8a57ad27c3fa95772093",
+       "size": 22589
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "7bdd58580b4354deaadfaa357143cb2a863376dd6746a2c1a4d379f97d36e3f0",
+     "size": 65876,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_inclined_coupon_contact/model_card.json.part0000",
+       "sha256": "7bdd58580b4354deaadfaa357143cb2a863376dd6746a2c1a4d379f97d36e3f0",
+       "size": 65876
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "cf14a462b7ba69714f4ede529e58a9624447d81a2411f4be140d103fa19196e9",
+     "size": 180,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_static_inclined_coupon_contact/config.json.part0000",
+       "sha256": "cf14a462b7ba69714f4ede529e58a9624447d81a2411f4be140d103fa19196e9",
+       "size": 180
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_static_inclined_coupon_contact_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976",
+   "source_commit": "2c5f6cd0e2771b5c0ad1058201a62922d6a0b49b",
+   "title": "Original low-load civil stationary inclined coupon contact surface surrogate reference data",
+   "description": "980 original native contact nodal rows, interface coordinates, native original INP/FRD/DAT/STA and logs, 20 synthetic configurations and 4 mesh levels; original private executable paths redacted only from native JSON metadata with separate hashes.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-contact"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-static-inclined-coupon-contact-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 588,
+     "description": "Original disjoint civil synthetic coupon design groups"
+    },
+    "dev": {
+     "n": 196,
+     "description": "Original disjoint civil synthetic coupon design groups"
+    },
+    "locked": {
+     "n": 196,
+     "description": "Original disjoint civil synthetic coupon design groups"
+    }
+   },
+   "split_rule": "Original disjoint 12/4/4 design configurations",
+   "columns": {
+    "side_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "base_height_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "block_height_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "vertical_load_N": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "friction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "angle_deg": {
+     "unit": "deg",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "x_over_side": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "z_over_side": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "pressure_over_nominal": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "shear_magnitude_over_nominal": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "node_ids": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "coords_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "542cfe9d535e1618241bbc6e30938bb5cca0a31bc70d873d352173dbefb435ac",
+     "size": 3702441,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.zip.part0000",
+       "sha256": "ba302f8e23914ae936806f366ba49ab3662787f0a0b4826f208baeb84484db57",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.zip.part0001",
+       "sha256": "649cd96c37c73b9151f350a922462df6883acaa0143f2d65affc1e45c920a886",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.zip.part0002",
+       "sha256": "78b0cd299923102e3c855ddf678862f8023aec37d3915e8f60f902f5a31aeb97",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.zip.part0003",
+       "sha256": "c802d62abcf3405b9e020006b4a2d85bd84803fa8bb0f31a7838518043a6ebf1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.zip.part0004",
+       "sha256": "c1d595307cdcfc43368c9a8c5d85cd6a9f1b783743da106b299a00bb7c6d09c0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.zip.part0005",
+       "sha256": "001f5aae20929dd9855e6de895016955e125d3a7ea4244226e76e78e37132939",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.zip.part0006",
+       "sha256": "e2dd9181ec68bfbe71ed717eedb4ffe7e912ec689474726ca57d64f1d4a1af5c",
+       "size": 402441
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "1d7475850801e5ea17d3d36af11cbaf16138a0779a3abd7e2964f67f2a8c1978",
+     "size": 31059,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/evidence.json.part0000",
+       "sha256": "1d7475850801e5ea17d3d36af11cbaf16138a0779a3abd7e2964f67f2a8c1978",
+       "size": 31059
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "cfd1f3402ca986f792167c018d3c0c187039df9cf73480a1cc754665b22e784d",
+     "size": 24978,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_static_inclined_coupon_contact_data/data.npz.part0000",
+       "sha256": "cfd1f3402ca986f792167c018d3c0c187039df9cf73480a1cc754665b22e784d",
+       "size": 24978
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

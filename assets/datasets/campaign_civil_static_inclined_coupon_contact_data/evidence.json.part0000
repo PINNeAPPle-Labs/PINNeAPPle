@@ -1,0 +1,1041 @@
+{
+ "schema": "pinneapple.civil_planar_coupon/1",
+ "original_dataset_sha256": "36dd405413e9b7f9e2e4674a03f4c589f705d074e6ec453db3266653acea27c9",
+ "original_checkpoint_sha256": "fb26eb0770d8d71b1464ba98bcf17d367e811560e39b8a57ad27c3fa95772093",
+ "source_commit": "2c5f6cd0e2771b5c0ad1058201a62922d6a0b49b",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976",
+ "source_archive_sha256": "1f31edf8ff739ef2660a2e8c24ed8f36b799f16790dd753ff71fbb3900951f7e",
+ "native_archive_sha256": "883af9379bd07d2f75c54443709882fae40ccaefb2caa94f10b3284e107444c1",
+ "members": [
+  {
+   "name": "campaign/case_01/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_01/rampa.frd",
+   "size": 769740,
+   "sha256": "b60bfea27ff76b996c215375ef037c6795d8e1ba605de5d2bd84d534328103a3"
+  },
+  {
+   "name": "campaign/case_01/native.json",
+   "size": 5003,
+   "sha256": "0bccae250067d47d2402a969a06026f0b0b15adfb62b5359ee6d255e4619530d"
+  },
+  {
+   "name": "campaign/case_01/ccx.log",
+   "size": 10611,
+   "sha256": "b363e481d4f351cca5e251edadc9ac57c2ea938042ba28bbe9cf00324865eebc"
+  },
+  {
+   "name": "campaign/case_01/rampa.inp",
+   "size": 47293,
+   "sha256": "52cc970eb09b13a0969bad125582d671fd485ac2e78d9eb8b282a2aeedc2d16b"
+  },
+  {
+   "name": "campaign/case_01/interface.npz",
+   "size": 1772,
+   "sha256": "b94e41fe803f14ce8ad502ad6228e8d22b2ba54202ac9b78a524ea8fcc580cc9"
+  },
+  {
+   "name": "campaign/case_01/rampa.cvg",
+   "size": 930,
+   "sha256": "ba1f31785acb2603eb366d85cefcaa73305f565cc7d3354eff1bf8f79b42df97"
+  },
+  {
+   "name": "campaign/case_01/rampa.dat",
+   "size": 21712,
+   "sha256": "34719e2533cf27d64f1691739ea9ad4af15bccd963a43a75f7180054c2fcc87d"
+  },
+  {
+   "name": "campaign/case_13/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_13/rampa.frd",
+   "size": 769740,
+   "sha256": "a57cb42cb03c05ea3232da6b2dd36991d47f84fda990af89ea951c571603e7a4"
+  },
+  {
+   "name": "campaign/case_13/native.json",
+   "size": 5002,
+   "sha256": "e84758cf280eeb63f0b32ec4cb2fd071c9519680074ff8dff83c52628f19004a"
+  },
+  {
+   "name": "campaign/case_13/ccx.log",
+   "size": 10612,
+   "sha256": "300d16cb9d844ed0787dc68092303ea213d7f1cd1756ca0a89cfcfcddcd796b9"
+  },
+  {
+   "name": "campaign/case_13/rampa.inp",
+   "size": 47286,
+   "sha256": "307a4faa58304131e7ed3ad39ddc138e9c78e779eb4171f1b9b6f038d6251f88"
+  },
+  {
+   "name": "campaign/case_13/interface.npz",
+   "size": 1762,
+   "sha256": "24653146945103a8257b4248f5ea2ede25a88b69b53814a612916f6095f4b999"
+  },
+  {
+   "name": "campaign/case_13/rampa.cvg",
+   "size": 930,
+   "sha256": "6938e29a0e30c2e47bab5f0c5546afad597efabe8c413061098c3cb9ba51fbf7"
+  },
+  {
+   "name": "campaign/case_13/rampa.dat",
+   "size": 21712,
+   "sha256": "c3ccbfc86889b4073b4a618453d5e8cabacdfe387d832fa23863fc2442d3226c"
+  },
+  {
+   "name": "campaign/case_04/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_04/rampa.frd",
+   "size": 769740,
+   "sha256": "d44c530df0eb2e4d465e4988141416e7b3c5a1a2d23de3c9cd38c09dc6a69b68"
+  },
+  {
+   "name": "campaign/case_04/native.json",
+   "size": 4995,
+   "sha256": "8a0dd7f6be48bffa1ca87a8728c18e94ea072584df4c968cb5d3747a66fc0e58"
+  },
+  {
+   "name": "campaign/case_04/ccx.log",
+   "size": 10613,
+   "sha256": "766c8bd7aa7bee852cc49b50fafecd4beeced98a6abb6692836e95a602285fd6"
+  },
+  {
+   "name": "campaign/case_04/rampa.inp",
+   "size": 47278,
+   "sha256": "9b30e825cec26127b2c9feaf36f7641129f821177e60369a4147cc027da8d366"
+  },
+  {
+   "name": "campaign/case_04/interface.npz",
+   "size": 1766,
+   "sha256": "a66959e2e3e018dd77bc0a79caf3249755324c1cd95ea9c7f1d951729935e266"
+  },
+  {
+   "name": "campaign/case_04/rampa.cvg",
+   "size": 930,
+   "sha256": "cd7d1f0df41cba4bbdf39a9765b1ace67c6bc315eb53b0cf4f863767aeca06c5"
+  },
+  {
+   "name": "campaign/case_04/rampa.dat",
+   "size": 21712,
+   "sha256": "39f6257c16c6d2b658deefeebb61627665aff938676725326e82b94dc0f52b3f"
+  },
+  {
+   "name": "campaign/case_08/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_08/rampa.frd",
+   "size": 769740,
+   "sha256": "51ad09ced1c1b3ac6cb94f76ef599e0876a6276a479909a53e3c1d71fc04fd2c"
+  },
+  {
+   "name": "campaign/case_08/native.json",
+   "size": 5001,
+   "sha256": "233bf38f7affd350fa6038e7dff560a3a5fe5da9211e07c51a5710da0ab280b2"
+  },
+  {
+   "name": "campaign/case_08/ccx.log",
+   "size": 10613,
+   "sha256": "165ed524ce0b44eb2a7d201d1967cacf58c9e544c134465b41d954886e784eda"
+  },
+  {
+   "name": "campaign/case_08/rampa.inp",
+   "size": 47279,
+   "sha256": "36a800ce01c7d4153b06ff98dad359ed12423f07407ff5934d2bff0c7643d408"
+  },
+  {
+   "name": "campaign/case_08/interface.npz",
+   "size": 1771,
+   "sha256": "4538fa2baac3b6863f279bd5f84bad8988e8a7b88b31d9408fec4156f33a4c97"
+  },
+  {
+   "name": "campaign/case_08/rampa.cvg",
+   "size": 930,
+   "sha256": "1431409904d029e86111adf8b3e06ae3fda5075e49e6abd6dafe24d4828c408a"
+  },
+  {
+   "name": "campaign/case_08/rampa.dat",
+   "size": 21712,
+   "sha256": "61d22d2886c3e10887b2fb4549c5131a27582b0d97045d0ff27204f616086762"
+  },
+  {
+   "name": "campaign/case_06/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_06/rampa.frd",
+   "size": 769740,
+   "sha256": "efc7b7ba4a7b2dabf807abd1f482ebfdf0a0f8e77f2780003098c19739a08783"
+  },
+  {
+   "name": "campaign/case_06/native.json",
+   "size": 5007,
+   "sha256": "22323ffabe89728b68d4e92bc78ec2896db7cf56fbaed083aba371036ffb3e23"
+  },
+  {
+   "name": "campaign/case_06/ccx.log",
+   "size": 10613,
+   "sha256": "93b69b67dc82c425dc375e043b17936734e80d114a9a81bb719fcb2e0e5fe59d"
+  },
+  {
+   "name": "campaign/case_06/rampa.inp",
+   "size": 47070,
+   "sha256": "366019542832b64c330ab71837de311ea73c06d704349ee6010295c6f722e9c3"
+  },
+  {
+   "name": "campaign/case_06/interface.npz",
+   "size": 1769,
+   "sha256": "9154a359d006065ca8db99d8af213ed7d8cba8b0cb3e9ac977b52820192c11a3"
+  },
+  {
+   "name": "campaign/case_06/rampa.cvg",
+   "size": 930,
+   "sha256": "323834da43e9ced7255c72afb33560adffe8ea5cf236c341a9ff423adc86a507"
+  },
+  {
+   "name": "campaign/case_06/rampa.dat",
+   "size": 21712,
+   "sha256": "ac732be260eaafed4c064c5b73d566d5abd7d95d4aeeb459b6d0a31270ad54c8"
+  },
+  {
+   "name": "campaign/case_02/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_02/rampa.frd",
+   "size": 769740,
+   "sha256": "84f0f8e40575a786067f8ee450eac7f5475d28a64d8cecfed9b474d9c25d278a"
+  },
+  {
+   "name": "campaign/case_02/native.json",
+   "size": 4994,
+   "sha256": "4a23691e7245bf5e38e834280b1b47ecb3d4a28d33927e21cd1d51520e23a3b7"
+  },
+  {
+   "name": "campaign/case_02/ccx.log",
+   "size": 10612,
+   "sha256": "9650b133c31fc338c7a8db04f3e575f41baa977ede91b56d11fde4b21e3a0566"
+  },
+  {
+   "name": "campaign/case_02/rampa.inp",
+   "size": 46328,
+   "sha256": "d137b981e805f4b4f58cae9f70b1b7c9d290a5acda4903b1065d54ff597f68a8"
+  },
+  {
+   "name": "campaign/case_02/interface.npz",
+   "size": 1763,
+   "sha256": "fa4130227c7515a6fa577b06014c2b86b83bc878b5e5a81290ef8992945e2777"
+  },
+  {
+   "name": "campaign/case_02/rampa.cvg",
+   "size": 930,
+   "sha256": "8dcbae4dec4adab16d6de00ecacf099636030b965e4ac46346e504d3f0357f10"
+  },
+  {
+   "name": "campaign/case_02/rampa.dat",
+   "size": 21712,
+   "sha256": "773213519e6d207f61cc851245fe9f14711de45fd4fccd74f184cba79b74efb1"
+  },
+  {
+   "name": "campaign/case_05/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_05/rampa.frd",
+   "size": 769740,
+   "sha256": "e1a95e9c43aae348620274ed710120610260a0cf17ae67e85edab4d576c0d302"
+  },
+  {
+   "name": "campaign/case_05/native.json",
+   "size": 4991,
+   "sha256": "31d00115dcae9c43d1afdd27e02908976a3c54658a0311bcfdeaf4d9692edb4f"
+  },
+  {
+   "name": "campaign/case_05/ccx.log",
+   "size": 10612,
+   "sha256": "624a160cd9a58dac847666fc1e5d98cbedf306ad25197db5f3ce4e8a93096116"
+  },
+  {
+   "name": "campaign/case_05/rampa.inp",
+   "size": 47118,
+   "sha256": "0684ee1677651b93a5fd5e25f58218d81281b77024d555511b1aaf2fa8b01765"
+  },
+  {
+   "name": "campaign/case_05/interface.npz",
+   "size": 1765,
+   "sha256": "6e325d1bb97dcba042c0f668b91c793711aa1cb8c92d939888f88a1415b5ff7e"
+  },
+  {
+   "name": "campaign/case_05/rampa.cvg",
+   "size": 930,
+   "sha256": "3ce1d4bca95581e68af2a4acb4b2f11b8d8f4354044d4ea25fcbdd6e6fb4f615"
+  },
+  {
+   "name": "campaign/case_05/rampa.dat",
+   "size": 21712,
+   "sha256": "c7c3b7a69852efb4974d9c2fcae9f62582d3caa9c9042bc3774acb07ff08bcc0"
+  },
+  {
+   "name": "campaign/case_14/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_14/rampa.frd",
+   "size": 769740,
+   "sha256": "9919a72255c55e1348cd1c985a0a071a116eff5a24c934e227cbdba52562fef4"
+  },
+  {
+   "name": "campaign/case_14/native.json",
+   "size": 4994,
+   "sha256": "03b0168e10f92ede1236e42b3b831476c2ec08d09c93d772e8c4b1f8b2de5dca"
+  },
+  {
+   "name": "campaign/case_14/ccx.log",
+   "size": 10612,
+   "sha256": "6c797f5a20d720c5583982fb9ad83c2a3899e11f47309412f5485f8c926c69d3"
+  },
+  {
+   "name": "campaign/case_14/rampa.inp",
+   "size": 47060,
+   "sha256": "3ecf0a8b50277445ba74c8c512dc9c73776c0265c38f83720a10e25a7fcc7748"
+  },
+  {
+   "name": "campaign/case_14/interface.npz",
+   "size": 1771,
+   "sha256": "d05a007192b4a32b20496a7ff49c255db4bb288992bd2b8ff4c8fe6d5cb6bafb"
+  },
+  {
+   "name": "campaign/case_14/rampa.cvg",
+   "size": 930,
+   "sha256": "2d4c61c086c309746067264b1a88da63a1608153aeadb4d35bbc63903768a370"
+  },
+  {
+   "name": "campaign/case_14/rampa.dat",
+   "size": 21712,
+   "sha256": "7932b94a4b3851b64ba5ba7c171338e9c7c7febabd6210df6de90cfa9d199797"
+  },
+  {
+   "name": "campaign/case_07/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_07/rampa.frd",
+   "size": 769740,
+   "sha256": "0dc70c4f1161f3265adde2a23c03f0f56e1fe7d0fbd4d5ba2e327e4f05a46307"
+  },
+  {
+   "name": "campaign/case_07/native.json",
+   "size": 4998,
+   "sha256": "14307f209480f0c4c3723865e4577f4f2c63fffcff040afffed9e0b05177c6f0"
+  },
+  {
+   "name": "campaign/case_07/ccx.log",
+   "size": 10613,
+   "sha256": "beaa957e61c8da45d23bd83bf17660e55c1bbcf22fd0fdc715ff872564b013dc"
+  },
+  {
+   "name": "campaign/case_07/rampa.inp",
+   "size": 47237,
+   "sha256": "ac904f3ee714dcaef94737c8ea77e0b204d4cdb3d3e52ed31a995fd3ada60204"
+  },
+  {
+   "name": "campaign/case_07/interface.npz",
+   "size": 1767,
+   "sha256": "3a346fb53602064872e89470721fb7dc696e65e5e2947a91f8236b71f7bf47da"
+  },
+  {
+   "name": "campaign/case_07/rampa.cvg",
+   "size": 930,
+   "sha256": "20866f91c0ef88677800c898a3f59e3063c3b686afa01e12b7ee1dd82acdb4bb"
+  },
+  {
+   "name": "campaign/case_07/rampa.dat",
+   "size": 21712,
+   "sha256": "e0099490025473b736fa746e47e6fea87388e682016477268a896bfa2e48d230"
+  },
+  {
+   "name": "campaign/case_11/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_11/rampa.frd",
+   "size": 769740,
+   "sha256": "944a851a8cc26075588e588909963bf50d08b382c046a88e3a5c7336a7b3e095"
+  },
+  {
+   "name": "campaign/case_11/native.json",
+   "size": 4993,
+   "sha256": "a04ece9562f5eb28401e84c700646ebf67c7c955cc68dff054b1a9fdffe05074"
+  },
+  {
+   "name": "campaign/case_11/ccx.log",
+   "size": 10612,
+   "sha256": "abb269258459d2a2c1164782178393ecd09a6a77c766ceee0923e0e7734e1ef8"
+  },
+  {
+   "name": "campaign/case_11/rampa.inp",
+   "size": 46866,
+   "sha256": "9f844af3c27f109290a6ed99d20171dbd628059a2bc293d694cef00280ea3db2"
+  },
+  {
+   "name": "campaign/case_11/interface.npz",
+   "size": 1767,
+   "sha256": "67058ed28c8ef8716aeb30fce4b51add99b855de5e84dbf13162a0f0edf8334b"
+  },
+  {
+   "name": "campaign/case_11/rampa.cvg",
+   "size": 930,
+   "sha256": "9ffd3991aa1d7d7891d53c12c8067ba65a2559ab6aa59d2e50d66230d17b3c97"
+  },
+  {
+   "name": "campaign/case_11/rampa.dat",
+   "size": 21712,
+   "sha256": "d3a702870c5b2a498a58c7158ed5a6bcfdc689f783d2cbc5a5750792c028a298"
+  },
+  {
+   "name": "campaign/case_03/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_03/rampa.frd",
+   "size": 769740,
+   "sha256": "4717af1eddf2ca7010b4869f8946c1fdc2ccb4a9a8891ac3ffca41db2beda45c"
+  },
+  {
+   "name": "campaign/case_03/native.json",
+   "size": 4998,
+   "sha256": "4d8936a562816d889860ac6e55fc05fa00d7e5c7dc4b484a0364aa28af98b671"
+  },
+  {
+   "name": "campaign/case_03/ccx.log",
+   "size": 10612,
+   "sha256": "8afda5adf399ad703e119a266873e20a258add328e810f7c1a8853b334bf34fe"
+  },
+  {
+   "name": "campaign/case_03/rampa.inp",
+   "size": 47223,
+   "sha256": "63c3755ce348c559758592dad4e8151a42d9e102dc4ad0b8bdee533d652d5d7e"
+  },
+  {
+   "name": "campaign/case_03/interface.npz",
+   "size": 1762,
+   "sha256": "75af3e892301b362a755d4b996d385cd54870685474602fd57a84c8a5368ca25"
+  },
+  {
+   "name": "campaign/case_03/rampa.cvg",
+   "size": 930,
+   "sha256": "0722744b7ac2b35e6e41105153305799faadf61fca6875255536e565440a4188"
+  },
+  {
+   "name": "campaign/case_03/rampa.dat",
+   "size": 21712,
+   "sha256": "f1e75f18428e96948bceb9c0f956209171080f7c1552cccb081bcd5224bf4b31"
+  },
+  {
+   "name": "campaign/case_18/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_18/rampa.frd",
+   "size": 769740,
+   "sha256": "f1c35fac4fc83e685b47b89c01ded3395a3d45c438dac3e7f74e97f14a46e02a"
+  },
+  {
+   "name": "campaign/case_18/native.json",
+   "size": 4994,
+   "sha256": "c519d03f431dc049a646736ebca0d7dd96b1c9a4df154dfd2397716d22067afb"
+  },
+  {
+   "name": "campaign/case_18/ccx.log",
+   "size": 10612,
+   "sha256": "defffd60837398069fa52f3627b3ad0ab13e3eac648466b02f8892c807c054b0"
+  },
+  {
+   "name": "campaign/case_18/rampa.inp",
+   "size": 47074,
+   "sha256": "e8d78d8294bf7ce7264d79e20dde6a3a9b6712f16392244111b3b72a615612dc"
+  },
+  {
+   "name": "campaign/case_18/interface.npz",
+   "size": 1776,
+   "sha256": "f8bf38313139d019ffcd07ae7bc1ca71ba788c4f849e6b459cee470acb9cc75e"
+  },
+  {
+   "name": "campaign/case_18/rampa.cvg",
+   "size": 930,
+   "sha256": "81d3b5676225ba492d995834ebc5308bf3f3379332064b3d830915c5b2a4c403"
+  },
+  {
+   "name": "campaign/case_18/rampa.dat",
+   "size": 21712,
+   "sha256": "a64e9b5fab1e1befd3fd962cc1cf5365dd3778c2b39414b512d045809588e145"
+  },
+  {
+   "name": "campaign/case_16/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_16/rampa.frd",
+   "size": 769740,
+   "sha256": "5c688ee76494b39c16137691d6ccb9c137f53d41bc0ef4abfed7ce6bf9e5282b"
+  },
+  {
+   "name": "campaign/case_16/native.json",
+   "size": 5016,
+   "sha256": "870d402a9fdc87bb58ea627e11fd893df8782e243ffae17aa3a51395344adb88"
+  },
+  {
+   "name": "campaign/case_16/ccx.log",
+   "size": 10610,
+   "sha256": "f6348be3887cc5445acd4d864e3d07314093e23da0b0174268e1c1674f7b3fc2"
+  },
+  {
+   "name": "campaign/case_16/rampa.inp",
+   "size": 47252,
+   "sha256": "30359b40be6c9a504736ac1cab9063bbab8af293ef68d7a17e7c0827b0dfab83"
+  },
+  {
+   "name": "campaign/case_16/interface.npz",
+   "size": 1762,
+   "sha256": "91360712e5c0d4f267953cb4e43e16634ff08acdc2c2a042073049e1928eba61"
+  },
+  {
+   "name": "campaign/case_16/rampa.cvg",
+   "size": 930,
+   "sha256": "2da6a893a232e2d192c886da4e781c0616d498fa9eb2d41a190d4dcd8d8f6737"
+  },
+  {
+   "name": "campaign/case_16/rampa.dat",
+   "size": 21712,
+   "sha256": "0d79591e03bf0eaaddceb854fa0ecf0530fa6ac211cb9d6f637e0b9b3b5b5559"
+  },
+  {
+   "name": "campaign/case_09/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_09/rampa.frd",
+   "size": 769740,
+   "sha256": "ef04b439b880f59cb82a043ba679d0930568990e7b9762848fd07898108554ce"
+  },
+  {
+   "name": "campaign/case_09/native.json",
+   "size": 4999,
+   "sha256": "ceac64dad0292eb3286a504c9b25dd37ec585ac65940450d766919233bf6276e"
+  },
+  {
+   "name": "campaign/case_09/ccx.log",
+   "size": 10611,
+   "sha256": "4274c63c6be7fd9a31c8d350b5faeccc79f4a6c70d3880d42ea43c249811f1fe"
+  },
+  {
+   "name": "campaign/case_09/rampa.inp",
+   "size": 47011,
+   "sha256": "054d86e610e658a3617e5db62329f2bc84af73f7b901cb2b34a1b4ce57690624"
+  },
+  {
+   "name": "campaign/case_09/interface.npz",
+   "size": 1764,
+   "sha256": "46d3bef269b5ac4928b567e4ed8cee92ae5c750aef6dbb5c4392c9064aab0675"
+  },
+  {
+   "name": "campaign/case_09/rampa.cvg",
+   "size": 930,
+   "sha256": "141914ba40b0fe7875e9d02f2cefa86d6801d273264b53182b57bee2cfd97447"
+  },
+  {
+   "name": "campaign/case_09/rampa.dat",
+   "size": 21712,
+   "sha256": "9509db512a9177b831f829bba50545dc18101a8392a50285a475c69d7cedccd3"
+  },
+  {
+   "name": "campaign/mesh_8/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/mesh_8/rampa.frd",
+   "size": 1641060,
+   "sha256": "b485dd06eccc86e54737a7e7adb592b8ee14655b8866684a65b619ef09fbde3a"
+  },
+  {
+   "name": "campaign/mesh_8/native.json",
+   "size": 5122,
+   "sha256": "3e0d26d2ded929c65b2abb949dfc43872efeee64051912111da547e7c35bb7cf"
+  },
+  {
+   "name": "campaign/mesh_8/ccx.log",
+   "size": 10619,
+   "sha256": "7d9f472c86cb62caf3455f5ca465a0cd79d3be2401ad5d67d5c8b94f39a85314"
+  },
+  {
+   "name": "campaign/mesh_8/rampa.inp",
+   "size": 92920,
+   "sha256": "365c47244cac8619f4f93cef4d8ad699f34cecbd4a298596b2c84d01b3424beb"
+  },
+  {
+   "name": "campaign/mesh_8/interface.npz",
+   "size": 2159,
+   "sha256": "bd0041aeb4c35d3944428eda0a65029d9cbc0dd80d26a389f2c1ed3e96cf6a63"
+  },
+  {
+   "name": "campaign/mesh_8/rampa.cvg",
+   "size": 930,
+   "sha256": "c3360551dc52469829d4a206f811195ebcd21dccc5596255c80bed7baa51e660"
+  },
+  {
+   "name": "campaign/mesh_8/rampa.dat",
+   "size": 35280,
+   "sha256": "e385629274eb026955250ce11bd0a6c5a20537e449a6ea55041b5ea81eed9fb2"
+  },
+  {
+   "name": "campaign/case_00/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_00/rampa.frd",
+   "size": 769740,
+   "sha256": "f4c9d802b9a371830414dc249d05a377c28716aebcfde76ca3c78b1dbc60d548"
+  },
+  {
+   "name": "campaign/case_00/native.json",
+   "size": 4999,
+   "sha256": "666a30c4b62d0f7ffea3486dc45e06b2ab8a5f492ebccfa9ebb53eaa387e8e0d"
+  },
+  {
+   "name": "campaign/case_00/ccx.log",
+   "size": 10613,
+   "sha256": "e65f5b762d94d13d7997da7d4ca94e766f15dcba1ff02a36f00cce3b34a74e18"
+  },
+  {
+   "name": "campaign/case_00/rampa.inp",
+   "size": 47249,
+   "sha256": "77528f32d5e449e91e7e240c61039a4472df4a07a52e4220f998445455c097bb"
+  },
+  {
+   "name": "campaign/case_00/interface.npz",
+   "size": 1777,
+   "sha256": "c6f7a5562f42d336fb61b42e6954453ee7bb1e642baa4497ab1236f1dfbcaa1e"
+  },
+  {
+   "name": "campaign/case_00/rampa.cvg",
+   "size": 930,
+   "sha256": "746b946575ac9afbe06dfbfc97a53df47bfd054343de175c9c0f02d44e598e19"
+  },
+  {
+   "name": "campaign/case_00/rampa.dat",
+   "size": 21712,
+   "sha256": "b11749f7c9b39e3e095744a3f00b36f40023576c459a2b4aab0b2560bc6810a0"
+  },
+  {
+   "name": "campaign/mesh_3/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/mesh_3/rampa.frd",
+   "size": 145590,
+   "sha256": "2c20ae53bd15db4e564e9e4fd7af4fb9d446af32194295a264419ce12cbd65c6"
+  },
+  {
+   "name": "campaign/mesh_3/native.json",
+   "size": 4476,
+   "sha256": "a16a84e6b19c594f2f947e67e7231cb26dee94123e743e36cb2dc29f23c0d549"
+  },
+  {
+   "name": "campaign/mesh_3/ccx.log",
+   "size": 10577,
+   "sha256": "334e914f8061d7beb60d1ea2a21b1f5189adc15389ccdaf87415e2f76986353a"
+  },
+  {
+   "name": "campaign/mesh_3/rampa.inp",
+   "size": 7170,
+   "sha256": "12bd6c26e3fdb2d7b3508277779647f2fe8122accdf6b9bea94af6ccd40ce0d9"
+  },
+  {
+   "name": "campaign/mesh_3/interface.npz",
+   "size": 1078,
+   "sha256": "8d329b45223f70ecbb1b385e0f006d64961f7dabfee852d607ae051299a12240"
+  },
+  {
+   "name": "campaign/mesh_3/rampa.cvg",
+   "size": 930,
+   "sha256": "27cf9ffd665190091f7f16b5d6f019c9137696de970ec2bf86ecf369e2121949"
+  },
+  {
+   "name": "campaign/mesh_3/rampa.dat",
+   "size": 7720,
+   "sha256": "617ca2c710be7e7550b88f2aa72d47635901e2f75727b60c03ae36047bd9513f"
+  },
+  {
+   "name": "campaign/case_15/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_15/rampa.frd",
+   "size": 769740,
+   "sha256": "4790749206ea6787b6f49366ebcce47c70ddfc5e03b5915f7beb67ed433a61af"
+  },
+  {
+   "name": "campaign/case_15/native.json",
+   "size": 5009,
+   "sha256": "d4623f0ef27e1faabf214b7c301a91c93879cb8035074c5eb165b0e591e1dad7"
+  },
+  {
+   "name": "campaign/case_15/ccx.log",
+   "size": 10612,
+   "sha256": "bb1297372def4503ef1c707e2dff9dc42fbfbc50c689eadbb0675ff64b26d326"
+  },
+  {
+   "name": "campaign/case_15/rampa.inp",
+   "size": 47287,
+   "sha256": "c0cd9facb51a882998924b0144be818039bdd6a168d386bfdff4bc6bfd19cd3d"
+  },
+  {
+   "name": "campaign/case_15/interface.npz",
+   "size": 1775,
+   "sha256": "b9ea6bf623baf706adb777b5025eaeec79b3c069c52bb352526ff2ec517cf8fa"
+  },
+  {
+   "name": "campaign/case_15/rampa.cvg",
+   "size": 930,
+   "sha256": "bd62293dee96a17cbfe5ce86b783511616bfa2ef7202e465186de5e6dd94b8a9"
+  },
+  {
+   "name": "campaign/case_15/rampa.dat",
+   "size": 21712,
+   "sha256": "a4a3ae1f31624ff2d759809f6f544fd6b31cec781c36564f6a832ca9386298a7"
+  },
+  {
+   "name": "campaign/case_10/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_10/rampa.frd",
+   "size": 769740,
+   "sha256": "a7bc21024bea6cc7f7e69b5d17801b6c76d83849465507b65ec0df97273cecfc"
+  },
+  {
+   "name": "campaign/case_10/native.json",
+   "size": 4994,
+   "sha256": "685d5d813c70e3fee548aa229b3c490a3eb4e3f7208c95d2dcfc9db7b23a67e4"
+  },
+  {
+   "name": "campaign/case_10/ccx.log",
+   "size": 10612,
+   "sha256": "a526809f49ffb0a4975b1f7310d4a3733cbf2fcb6a9b58776e242f881c46ddd4"
+  },
+  {
+   "name": "campaign/case_10/rampa.inp",
+   "size": 47013,
+   "sha256": "5ae248889fc9936ef90b764faf722fb3a4ef066f94c7630a52f426b60e86c0e6"
+  },
+  {
+   "name": "campaign/case_10/interface.npz",
+   "size": 1773,
+   "sha256": "3160521af27919762f1ca92228953b880199d139541e9abb1b737d7679df3899"
+  },
+  {
+   "name": "campaign/case_10/rampa.cvg",
+   "size": 930,
+   "sha256": "1d8a709f9eff91cfecde29604a8c1ca80e6fcdfaf9d01417697ae71a0f21964d"
+  },
+  {
+   "name": "campaign/case_10/rampa.dat",
+   "size": 21712,
+   "sha256": "512fcc6cb4ab5b0b63831d1be9f9c444af8e702c1f3453d67d6eb5029d6dc06f"
+  },
+  {
+   "name": "campaign/case_19/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_19/rampa.frd",
+   "size": 769740,
+   "sha256": "a3d1b1cce35baa976a03cb6582d8bebf43dc09ddcb12e094c46b221c1321c1c0"
+  },
+  {
+   "name": "campaign/case_19/native.json",
+   "size": 4989,
+   "sha256": "141b1d30562b6b35193195210cf221464699d4e23652dd8e8062e9b709bc3ecb"
+  },
+  {
+   "name": "campaign/case_19/ccx.log",
+   "size": 10611,
+   "sha256": "3f4e301ee8a2cc8cd75ca4850bac236e6a192eb99019f5ab66c0693a174c278a"
+  },
+  {
+   "name": "campaign/case_19/rampa.inp",
+   "size": 47265,
+   "sha256": "948f5442bbe2778e0383e5cf3c36e0a4e7bb73dade7f186ac57c0e7b127a4b2d"
+  },
+  {
+   "name": "campaign/case_19/interface.npz",
+   "size": 1772,
+   "sha256": "0e040729ca430b0707a1633b25a3ac4ab0a944dedc0c4507fd80c2266f04866c"
+  },
+  {
+   "name": "campaign/case_19/rampa.cvg",
+   "size": 930,
+   "sha256": "441db11e5c143bd0ed6d069493177e4d315281be541923180ff24c69a53a7903"
+  },
+  {
+   "name": "campaign/case_19/rampa.dat",
+   "size": 21712,
+   "sha256": "1653803dff8c4002440e1c58f4a97501eecb614dddbdb11850e69cfd12d23e8c"
+  },
+  {
+   "name": "campaign/mesh_6/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/mesh_6/rampa.frd",
+   "size": 769740,
+   "sha256": "6c94a46720b37030b2714990f44637fde948fa2f756990b3b6b4a38efc286cc9"
+  },
+  {
+   "name": "campaign/mesh_6/native.json",
+   "size": 4779,
+   "sha256": "35bbcbac48ff558185797b0bd804c835d8c7c37b294b591656936e9014eead50"
+  },
+  {
+   "name": "campaign/mesh_6/ccx.log",
+   "size": 10612,
+   "sha256": "4f85f6ed4c1be16099b5fac03993042857f4c49c5755442b6ddf0f745be0f41e"
+  },
+  {
+   "name": "campaign/mesh_6/rampa.inp",
+   "size": 44072,
+   "sha256": "c16fc1c320e7bc5bed4182e9f2ad711b945ecb5a7ff82e27431be0c855cc16d5"
+  },
+  {
+   "name": "campaign/mesh_6/interface.npz",
+   "size": 1713,
+   "sha256": "e537d3375a335937a457cf48bfd69f481e9fdb87e7616ef3bffaf500cfa8e470"
+  },
+  {
+   "name": "campaign/mesh_6/rampa.cvg",
+   "size": 930,
+   "sha256": "754246b5687c99e0562f7ea34a48245d61c907f84f63f63a859143441e01842b"
+  },
+  {
+   "name": "campaign/mesh_6/rampa.dat",
+   "size": 21712,
+   "sha256": "60c466cb5a77082302e648406c58acca68d65baace28699933af187e48a6eb65"
+  },
+  {
+   "name": "campaign/mesh_4/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/mesh_4/rampa.frd",
+   "size": 281076,
+   "sha256": "55dc948f79df7aa9431ba7d8b2ebaea46dbe3ef6444f2a2552faf0bdf60978ed"
+  },
+  {
+   "name": "campaign/mesh_4/native.json",
+   "size": 4583,
+   "sha256": "6e4eec450b96b8247648efdd993792502d970ae014f680c955e2e76da5a53919"
+  },
+  {
+   "name": "campaign/mesh_4/ccx.log",
+   "size": 10590,
+   "sha256": "9214c97480f55d4b1af411bf76a9bc119ad739ba543903d52dd02f4e91f84185"
+  },
+  {
+   "name": "campaign/mesh_4/rampa.inp",
+   "size": 12770,
+   "sha256": "76ecc6b8b6416b16a90f6b66ce11ce14fb3aa4e71b9d6e968abfcc450e522342"
+  },
+  {
+   "name": "campaign/mesh_4/interface.npz",
+   "size": 1258,
+   "sha256": "1ed8542ec4b6e50d5fcddbd633d71d02d6c5cbee952425fa16c53c3ddcfdae77"
+  },
+  {
+   "name": "campaign/mesh_4/rampa.cvg",
+   "size": 930,
+   "sha256": "d33e9c2f2d73a6ed23a19a65563285859780efbac2b53300ccb333a4d526fd5f"
+  },
+  {
+   "name": "campaign/mesh_4/rampa.dat",
+   "size": 11536,
+   "sha256": "9aec6e48f052b9ba55a3e64463bbc260c150786fe81f7aa470bbc8d447f8a1b2"
+  },
+  {
+   "name": "campaign/case_12/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_12/rampa.frd",
+   "size": 769740,
+   "sha256": "2ee96a5cff95bfd0a5f040942fe7d4c9778ad5a88cd27b134d470a9e1409f4a1"
+  },
+  {
+   "name": "campaign/case_12/native.json",
+   "size": 4993,
+   "sha256": "aaa82824a490e5bc8f2adfd4d0d537eda18b1d87ac2b4a00ad2ebafc6a5a499a"
+  },
+  {
+   "name": "campaign/case_12/ccx.log",
+   "size": 10612,
+   "sha256": "6db3185de9ce01a65514f2b33128775ee841860c27d1e6169c287fb934aee96e"
+  },
+  {
+   "name": "campaign/case_12/rampa.inp",
+   "size": 47244,
+   "sha256": "33ee9091ad5349b612b38e1199869780fd328b3274bb2e801cab326f35bb5523"
+  },
+  {
+   "name": "campaign/case_12/interface.npz",
+   "size": 1767,
+   "sha256": "5da47261aa3f1c77d1c5a7c5817aff643b2ead1f4f0399fb944045d11845a5f9"
+  },
+  {
+   "name": "campaign/case_12/rampa.cvg",
+   "size": 930,
+   "sha256": "d0ecf764abd3b0f20148a5fd1756068e79fa6f96f4e5a4d823c67fe8a000f4b3"
+  },
+  {
+   "name": "campaign/case_12/rampa.dat",
+   "size": 21712,
+   "sha256": "9a651c2063a32b15024c1bd7f3ef80f9469493c1cf6ba4188826cd27a8af58e5"
+  },
+  {
+   "name": "campaign/case_17/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "campaign/case_17/rampa.frd",
+   "size": 769740,
+   "sha256": "89fbf4ba186694e9e2e0d3214b8ebae7ea7a57489f363dfd3f4b0658cb356dd6"
+  },
+  {
+   "name": "campaign/case_17/native.json",
+   "size": 4996,
+   "sha256": "5f882df2c0b9942cd7199bf0aede758d966b727064768f9fea000c0f6e4bdd9b"
+  },
+  {
+   "name": "campaign/case_17/ccx.log",
+   "size": 10612,
+   "sha256": "cccb938097cabb3061c6ffe671dbb4993b59f646dbd9dda14279fd7e833aecb1"
+  },
+  {
+   "name": "campaign/case_17/rampa.inp",
+   "size": 47251,
+   "sha256": "d03835ce634f1571c9dfc16c4fe79e1b3ee84490328751cdf0fef06d75b28d1b"
+  },
+  {
+   "name": "campaign/case_17/interface.npz",
+   "size": 1771,
+   "sha256": "14b284fdc86f045a51145d0b582bb4973bc3870d908eaacdab1fcc825df3e113"
+  },
+  {
+   "name": "campaign/case_17/rampa.cvg",
+   "size": 930,
+   "sha256": "a9041290336a6b51e7d3c0b88f7e0c1c32fb20ffdb42abb3c3be31387e96f823"
+  },
+  {
+   "name": "campaign/case_17/rampa.dat",
+   "size": 21712,
+   "sha256": "9e9db107f0cd7be1c708f8b115151c7c21f5b9e089da57546e63fbc453d9bc18"
+  },
+  {
+   "name": "pilot3/rampa.sta",
+   "size": 386,
+   "sha256": "9cc540ca0ce8efb9996d5b3876220f4d591ffcb8f4de5f4080e3f394337c9253"
+  },
+  {
+   "name": "pilot3/rampa.frd",
+   "size": 145590,
+   "sha256": "2c577c379043ec563c6e9481a9be847c48e81534bd8c20c2ac10352aa43a878f"
+  },
+  {
+   "name": "pilot3/ccx.log",
+   "size": 10577,
+   "sha256": "d08e34d7fb8db04e2986b37208e58c37b38009c0ddc15a64b77c1a1cd5fe447d"
+  },
+  {
+   "name": "pilot3/rampa.inp",
+   "size": 7170,
+   "sha256": "12bd6c26e3fdb2d7b3508277779647f2fe8122accdf6b9bea94af6ccd40ce0d9"
+  },
+  {
+   "name": "pilot3/rampa.cvg",
+   "size": 930,
+   "sha256": "27cf9ffd665190091f7f16b5d6f019c9137696de970ec2bf86ecf369e2121949"
+  },
+  {
+   "name": "pilot3/rampa.dat",
+   "size": 7720,
+   "sha256": "617ca2c710be7e7550b88f2aa72d47635901e2f75727b60c03ae36047bd9513f"
+  },
+  {
+   "name": "dataset.npz",
+   "size": 13601,
+   "sha256": "36dd405413e9b7f9e2e4674a03f4c589f705d074e6ec453db3266653acea27c9"
+  },
+  {
+   "name": "report.json",
+   "size": 63632,
+   "sha256": "286115c70644afe410be8198bfdb05b5545a1d2cdb480f88d084c49f16bfaf16"
+  },
+  {
+   "name": "predictions.npz",
+   "size": 8082,
+   "sha256": "ebd7f83b9f8e64f2caaa2aa20c22117b066080fee5aee8b0a9f9d5c6e6426f4a"
+  },
+  {
+   "name": "plan.json",
+   "size": 6362,
+   "sha256": "83fee9222ec6075ae9516ee0aaa9e338298b8c03f814934f0c1febf43071e1bf"
+  },
+  {
+   "name": "study.json",
+   "size": 14184,
+   "sha256": "dd37ce6137ec53375a4804de254521aa3a6b79303ad6c221653785ec04650b8d"
+  },
+  {
+   "name": "contact.png",
+   "size": 52710,
+   "sha256": "0b1686f0a9ced984c8f04dc39eb4e769ff89dbf329170d837cecb794c58513f0"
+  },
+  {
+   "name": "native_redaction_manifest.json",
+   "size": 28832,
+   "sha256": "fc7d960f45ce2e71a3bfcb4881ae6a7bbd913981013abac1949106992a415e52"
+  }
+ ],
+ "geometry": "Original interface node coordinates and native CalculiX INP meshes/FRD fields for 20 design and 4 refinement configurations; no CAD solid",
+ "publication_blockers": [],
+ "redaction": "24 original native JSON executable paths only, original/distributed hashes separately recorded",
+ "omitted": [],
+ "redaction_transformations": []
+}

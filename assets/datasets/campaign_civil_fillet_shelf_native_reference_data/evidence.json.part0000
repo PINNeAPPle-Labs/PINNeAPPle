@@ -1,0 +1,188 @@
+{
+ "schema": "pinneapple.civil_fillet_shelf_reference/1",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3981",
+ "source_commit": "6341880a07719e686295c6009c8efe1d9ae5f6b4",
+ "original_report_sha256": "ced0c88bb97e2b440c560b5688f65d30c4274305e32e3608d1567fc2e8ebb737",
+ "source_archive_sha256": "3cb3c5e584717aed6f9acbe9748c17505b73c961503522f4c619bb27321900e0",
+ "source_native_archives_sha256": [
+  "048182c5b30b5e1e37371d6255569c3f021c000ec8a8381c2aa33b51c021dbe7",
+  "bca9d42eda096fbb67558e58b740cf29ba6dba85c40e3d4f0869f29ce08f1b95"
+ ],
+ "members": [
+  {
+   "name": "report.json",
+   "sha256": "ced0c88bb97e2b440c560b5688f65d30c4274305e32e3608d1567fc2e8ebb737",
+   "size": 13914
+  },
+  {
+   "name": "shelf.png",
+   "sha256": "e087738dbe9e81cd81c2fecf9753f812de1738add94bf716b4d34291d504df65",
+   "size": 248903
+  },
+  {
+   "name": "campaign/tier0/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/tier0/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/tier0/ccx.log",
+   "sha256": "75e525f699a7b161ffac9c664de7fb346e7535b0316cf34b0527eca7cd84bf51",
+   "size": 2268
+  },
+  {
+   "name": "campaign/tier0/config.json",
+   "sha256": "0a3e01f680127ed92961ad01b94e4f1498ae02f4acb4920e4a7b85f403ec3cd8",
+   "size": 166
+  },
+  {
+   "name": "campaign/tier0/metrics.json",
+   "sha256": "18534d4b18cc3136340c9c2d54ba1224bc11af353b26c8a588c287e111be5238",
+   "size": 518
+  },
+  {
+   "name": "campaign/tier0/part.geo",
+   "sha256": "1ed46e0ba50e05cd41e255963219b7bf6d4af5e3842f108043b2c093264de366",
+   "size": 562
+  },
+  {
+   "name": "campaign/tier0/gmsh.log",
+   "sha256": "9c6afbe6ad93d798fe56edc7164dec8a4331d15d8e291b412f5daa4fee801398",
+   "size": 7970
+  },
+  {
+   "name": "campaign/tier0/fields.npz",
+   "sha256": "28086f1639613c1d9dbd1203ce516d66dbf43541fc7b2cc54b72b0ece6edff4a",
+   "size": 2659177
+  },
+  {
+   "name": "campaign/tier1/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/tier1/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/tier1/ccx.log",
+   "sha256": "251243edbb724c25fd5369b9b9ca7e4c87cc2d77e5c8ad1816349667de314855",
+   "size": 2269
+  },
+  {
+   "name": "campaign/tier1/config.json",
+   "sha256": "60c79c26b78cb61319bfba9e6479899ea8f6fb6caffe0a724d2cdd959da67f9a",
+   "size": 167
+  },
+  {
+   "name": "campaign/tier1/metrics.json",
+   "sha256": "233bb193216179d72743988406d98d62e65e99b4e1f63e4d17536212bbffe632",
+   "size": 517
+  },
+  {
+   "name": "campaign/tier1/part.geo",
+   "sha256": "1ed46e0ba50e05cd41e255963219b7bf6d4af5e3842f108043b2c093264de366",
+   "size": 562
+  },
+  {
+   "name": "campaign/tier1/gmsh.log",
+   "sha256": "d029d4dce3b073016f8fa6be4d7f94f25408d7a892b1ad0bacbae641bcae6311",
+   "size": 8369
+  },
+  {
+   "name": "campaign/tier1/fields.npz",
+   "sha256": "fe6025b16a1c3663b10d2c17cf22639ec7e941516f9c4f19bc4374e05a09adf2",
+   "size": 6212360
+  },
+  {
+   "name": "campaign/tier2/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/tier2/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/tier2/ccx.log",
+   "sha256": "a52c3c6e49b3ea811005e81d9ff56ffa09833827493413e50eb50540de9f6512",
+   "size": 2271
+  },
+  {
+   "name": "campaign/tier2/config.json",
+   "sha256": "1ab99f72d29032dcacb08c99026554a96405e6f642b4ec16b678aefebfa994f8",
+   "size": 167
+  },
+  {
+   "name": "campaign/tier2/metrics.json",
+   "sha256": "c07289572bb0ccf296b62fa27d296fbf7915f66044c484cde8c83a207e815c37",
+   "size": 517
+  },
+  {
+   "name": "campaign/tier2/part.geo",
+   "sha256": "1ed46e0ba50e05cd41e255963219b7bf6d4af5e3842f108043b2c093264de366",
+   "size": 562
+  },
+  {
+   "name": "campaign/tier2/gmsh.log",
+   "sha256": "13589d42242e052247e77239cd742d2eb0a95dee1c5a3602ec12c638f02d6232",
+   "size": 9203
+  },
+  {
+   "name": "campaign/tier2/fields.npz",
+   "sha256": "af854a4b86494487fd4200fc3ff286604cd42252bdfe758d0863943ef7a280cc",
+   "size": 14670783
+  },
+  {
+   "name": "campaign/linearity/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/linearity/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/linearity/ccx.log",
+   "sha256": "3490a253fc86e70c62626bcbecf2bedfa6cbbb210d3f9ed924e4688d55da5f89",
+   "size": 2268
+  },
+  {
+   "name": "campaign/linearity/config.json",
+   "sha256": "7f5888e1367d78dd6cbf798a476ef31c9511a8f3c79c6d7f7c0d6bd6eda18328",
+   "size": 187
+  },
+  {
+   "name": "campaign/linearity/metrics.json",
+   "sha256": "c439646f0a3441802e0f985718c71e23ff732f348eb44e22dca64ebe299d9263",
+   "size": 517
+  },
+  {
+   "name": "campaign/linearity/part.geo",
+   "sha256": "1ed46e0ba50e05cd41e255963219b7bf6d4af5e3842f108043b2c093264de366",
+   "size": 562
+  },
+  {
+   "name": "campaign/linearity/fields.npz",
+   "sha256": "3f06a0c0d81a77e0c7532c0e86b96aa529f50ac8fce3d7adcb3016b7f311b921",
+   "size": 2665913
+  },
+  {
+   "name": "native_archive_manifest.json",
+   "sha256": "2f7318ce617b1ac22cce352c5c49655a7c39f4f343da9f7c94342f8491f173e6",
+   "size": 6991
+  }
+ ],
+ "geometry": "Original schematic L-shelf Gmsh .geo and all 4 native exact C3D10 numerical mesh/field arrays; low-load only, no original higher-load or physical approval",
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

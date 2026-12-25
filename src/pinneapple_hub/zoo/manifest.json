@@ -50885,6 +50885,255 @@
    "storage": "github-raw",
    "artifact_commit": "9dbae310d0dca0ca405ac27dc94d8409a5435848",
    "github_available": true
+  },
+  "campaign_abstract_ellipse_quadrature_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3965",
+   "source_commit": "43af295808ea7b9bdcec80a9e792f599ca36de1d",
+   "title": "Original abstract ellipse polygon quadrature dataset",
+   "description": "20 pure mathematical configurations and actual four polygon resolutions, 80 line integrals, exact Green identity and orientation checks. No training or physical device.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3965",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3965",
+   "verification": "Original REVIEW; mathematical convergence, not physical validation",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical",
+    "quadrature"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-ellipse-quadrature-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 20,
+     "description": "All original numerical configurations; no fit or learned model"
+    }
+   },
+   "split_rule": "No statistical training or validation split; deterministic mathematical reference only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "parameters": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "levels": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "values": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "relative_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "green_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "orientation_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "vertices_16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "vertices_32": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "vertices_64": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    },
+    "vertices_128": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, polygon coordinates or convergence evidence"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "d860710a92b0c33cbf806adc1ef23ddf61684f713b3eb90d08910f53d56f2131",
+     "size": 182191,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/e48436198b76e8bb7940885ab06b321a307a932a/assets/datasets/campaign_abstract_ellipse_quadrature_data/evidence.zip.part0000",
+       "sha256": "d860710a92b0c33cbf806adc1ef23ddf61684f713b3eb90d08910f53d56f2131",
+       "size": 182191
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "b38bfad52150284ad437e2771fb7fbae521d42f322e3b57164bede36b136f1f8",
+     "size": 1070,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/e48436198b76e8bb7940885ab06b321a307a932a/assets/datasets/campaign_abstract_ellipse_quadrature_data/evidence.json.part0000",
+       "sha256": "b38bfad52150284ad437e2771fb7fbae521d42f322e3b57164bede36b136f1f8",
+       "size": 1070
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "ada0cf03857fd44b6388327a2cac2559e54f9d85da63b3e67d33f92a8a1d26d3",
+     "size": 78611,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/e48436198b76e8bb7940885ab06b321a307a932a/assets/datasets/campaign_abstract_ellipse_quadrature_data/data.npz.part0000",
+       "sha256": "ada0cf03857fd44b6388327a2cac2559e54f9d85da63b3e67d33f92a8a1d26d3",
+       "size": 78611
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "e48436198b76e8bb7940885ab06b321a307a932a",
+   "github_available": true
+  },
+  "campaign_abstract_box_divergence_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3966",
+   "source_commit": "a1ab07f430ad0545309e0545c1862fc2c6f2aed8",
+   "title": "Original abstract box divergence quadrature dataset",
+   "description": "20 pure mathematical boxes and four quadrature resolutions, 80 independent surface-volume pairs with exact analytic moments. No training or physical device.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3966",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3966",
+   "verification": "Original REVIEW; mathematical convergence, not physical validation",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical",
+    "quadrature"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-box-divergence-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 20,
+     "description": "All original numerical configurations; no fit or learned model"
+    }
+   },
+   "split_rule": "No statistical training or validation split; deterministic mathematical reference only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "levels": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "bounds": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "coefficients": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "exact": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "volume": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "surface": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "volume_relative_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "surface_relative_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    },
+    "theorem_residual": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical field, box bounds or convergence evidence"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "77a1077fa20040d7c9e4eb770b3e0a9d6ee3a10d5fb12bbc60e05c276d69fdab",
+     "size": 86306,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/628818b209e0e90d625477d7c52f07a934ee9e57/assets/datasets/campaign_abstract_box_divergence_data/evidence.zip.part0000",
+       "sha256": "77a1077fa20040d7c9e4eb770b3e0a9d6ee3a10d5fb12bbc60e05c276d69fdab",
+       "size": 86306
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "f5f248612d8f09495c1af20146d595d1f82a7242fdf3dce06b62ac4d5877853a",
+     "size": 1061,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/628818b209e0e90d625477d7c52f07a934ee9e57/assets/datasets/campaign_abstract_box_divergence_data/evidence.json.part0000",
+       "sha256": "f5f248612d8f09495c1af20146d595d1f82a7242fdf3dce06b62ac4d5877853a",
+       "size": 1061
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "c21d0aca9d9cea1cdfa266cd3e8bf2283df4018cb5ff47de2a152f38ce1d9218",
+     "size": 7081,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/628818b209e0e90d625477d7c52f07a934ee9e57/assets/datasets/campaign_abstract_box_divergence_data/data.npz.part0000",
+       "sha256": "c21d0aca9d9cea1cdfa266cd3e8bf2283df4018cb5ff47de2a152f38ce1d9218",
+       "size": 7081
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "628818b209e0e90d625477d7c52f07a934ee9e57",
+   "github_available": true
   }
  }
 }

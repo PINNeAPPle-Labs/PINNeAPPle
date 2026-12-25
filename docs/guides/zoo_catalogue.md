@@ -395,8 +395,10 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_civil_plate_inverse_data` | 0.1.0 | Civil thin plate independent h inverse study; numerical geometry, sensors and posterior | train 12, dev 4, locked 4 | apache-2.0 | 3.78 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_plate_inverse_data) |
 | `campaign_civil_rod_inverse_data` | 0.1.0 | Civil low-temperature rod inverse, paired axial meshes and MAP archive | train 12, dev 4, locked 4 | apache-2.0 | 0.36 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/0013ea4a7f29f5b2f9473143af65742b0bb818ee/assets/datasets/campaign_civil_rod_inverse_data) |
 | `campaign_symbolic_heat_grouped_data` | 0.1.0 | Original grouped dimensionless symbolic-heat hybrid MLP reference data | train 12, dev 4, locked 4 | Apache-2.0 | 4.39 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/9dbae310d0dca0ca405ac27dc94d8409a5435848/assets/datasets/campaign_symbolic_heat_grouped_data) |
+| `campaign_abstract_ellipse_quadrature_data` | 0.1.0 | Original abstract ellipse polygon quadrature dataset | reference 20 | Apache-2.0 | 0.26 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/e48436198b76e8bb7940885ab06b321a307a932a/assets/datasets/campaign_abstract_ellipse_quadrature_data) |
+| `campaign_abstract_box_divergence_data` | 0.1.0 | Original abstract box divergence quadrature dataset | reference 20 | Apache-2.0 | 94 kB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/628818b209e0e90d625477d7c52f07a934ee9e57/assets/datasets/campaign_abstract_box_divergence_data) |
 
-176 models and 204 datasets, 2161.7 MB in total (44.7 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+176 models and 206 datasets, 2162.0 MB in total (44.7 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

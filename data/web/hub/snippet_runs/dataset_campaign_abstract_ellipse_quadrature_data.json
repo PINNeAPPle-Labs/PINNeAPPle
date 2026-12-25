@@ -1,0 +1,12 @@
+{
+ "code_hash": "29acf1c0249c94b9",
+ "figures": [],
+ "id": "dataset:campaign_abstract_ellipse_quadrature_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.47,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original abstract ellipse polygon quadrature dataset\n{'reference': 20} Apache-2.0",
+ "timed_out": false
+}

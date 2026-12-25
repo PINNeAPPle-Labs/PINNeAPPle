@@ -33439,3 +33439,27 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_symbolic_heat_grouped_data", "locked")
 print(d["native_u"].shape, d["x"].shape, d["t"].shape)
 ```
+
+### campaign_abstract_ellipse_quadrature_data
+
+Original dimensionless mathematical reference: 20 configurations, four refinements, actual dimensionless polygon vertices, no cad. Minimum measured order 1.97963123. REVIEW, no trained model or physical approval.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_abstract_ellipse_quadrature_data", "reference")
+print(d["configuration_id"], d["levels"])
+```
+
+### campaign_abstract_box_divergence_data
+
+Original dimensionless mathematical reference: 20 configurations, four refinements, actual abstract box bounds, no cad. Minimum measured order 2.00000000. REVIEW, no trained model or physical approval.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_abstract_box_divergence_data", "reference")
+print(d["configuration_id"], d["levels"])
+```

@@ -322,3 +322,26 @@ def test_original_symbolic_heat_exact():
     assert r["metrics"]["locked/group18_symbolic_residual_relative"]>.05
     assert r["metrics"]["locked/group19_independent_discrete_residual_relative"]>.05
     assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+
+@pytest.mark.parametrize("name,sha",[
+ ("campaign_abstract_ellipse_quadrature_data","d68ddd7cf836b3406d273058f38696cbeb634b7daab48b32279758699e4164a1"),
+ ("campaign_abstract_box_divergence_data","1264a54bac664df248ebcd9a42f7b1f72ed50e03ed9aaa076536d8b6d0d6b455")])
+def test_original_abstract_quadrature_data(name,sha):
+    assert name not in pp.zoo.list()
+    d=pp.datasets.load(name,"reference",offline=True)
+    assert d.n_rows==20 and d["levels"].shape==(20,4)
+    assert hashlib.sha256(pp.datasets.evidence_member(name,"quadrature.npz",offline=True)).hexdigest()==sha
+    r=json.loads(pp.datasets.evidence_member(name,"report.json",offline=True))
+    assert r["decision"]=="REVIEW"
+    if "ellipse" in name:
+        assert d["vertices_128"].shape==(20,128,2)
+        assert np.max(d["green_error"])<1e-11
+        assert np.max(d["orientation_error"])<1e-11
+        np.testing.assert_allclose(np.log2(d["relative_error"][:,:-1]/d["relative_error"][:,1:]).min(),r["min_observed_order"])
+    else:
+        assert d["bounds"].shape==(20,2,3)
+        for k,v in r["metrics"].items():
+            e=d[k]
+            np.testing.assert_allclose(e.mean(0),v["mean"])
+            np.testing.assert_allclose(e.max(0),v["max"])
+            np.testing.assert_allclose(np.log2(e[:,:-1]/e[:,1:]).min(),v["min_order"])

@@ -19,7 +19,7 @@ class WaterRingConfig:
     modulus_pa: float = 2.5e9
     nu: float = 0.37
     pressure_pa: float = 180000.0
-    n: int = 4
+    n: int = 8
 
     def __post_init__(self):
         if (

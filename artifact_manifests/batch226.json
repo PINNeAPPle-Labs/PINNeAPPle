@@ -1,0 +1,178 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_civil_simply_supported_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3988",
+   "source_commit": "0d4913dcadd8619fe396345159b19cc13aaae1cf",
+   "title": "Original low-load educational simply supported numerical comparison",
+   "description": "Three original independent mesh tiers with actual native CCX and built-in FEM force, moment and stiffness-work checks. Lower 100 Pa only, original larger load not validated; nonmonotone analytic error preserved.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3988",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3988",
+   "verification": "Original REVIEW, no experimental qualification; no model.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-academic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-simply-supported-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Three native mesh tier records, no training"
+    }
+   },
+   "split_rule": "Numerical mesh reference only",
+   "columns": {
+    "tier": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical reference metric"
+    },
+    "nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical reference metric"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical reference metric"
+    },
+    "force_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "moment_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "left_right_reaction_N": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "reaction_partition_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "fixed_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "mid_deflection_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "deflection_reference_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "euler_bernoulli_deflection_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "deflection_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "mid_fibre_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "ccx_builtin_max_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "builtin_energy_J": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "builtin_half_work_J": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "builtin_energy_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "builtin_force_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    },
+    "builtin_moment_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical reference metric"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "2ddabb80525074c8e515db1bec514fe5f680a69b4ff8486cd1f8ec74d2a89745",
+     "size": 1570655,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_simply_supported_reference_data/evidence.zip.part0000",
+       "sha256": "b73dbe3441e74ea8fe51edae4b388665d0416e49b71c389aeecb42c266031b5a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_simply_supported_reference_data/evidence.zip.part0001",
+       "sha256": "13288df985f9ebb6f0dbdaaf102e8c97fd5caa3dd450e8ffd5868d94696b5331",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_simply_supported_reference_data/evidence.zip.part0002",
+       "sha256": "b6b889bf651633e02a9403adb58960ae0f6b043658bf8146a7841ca42fffa280",
+       "size": 470655
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d961f882addd929c4e4272b51f75fe7b746dc09d0148e5c6d41087fabd3eda1d",
+     "size": 4575,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_simply_supported_reference_data/evidence.json.part0000",
+       "sha256": "d961f882addd929c4e4272b51f75fe7b746dc09d0148e5c6d41087fabd3eda1d",
+       "size": 4575
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "852ea6f80af56e6c43a5ea332c338bf22d4aaab34b668589db35220f37713ed2",
+     "size": 4684,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_simply_supported_reference_data/data.npz.part0000",
+       "sha256": "852ea6f80af56e6c43a5ea332c338bf22d4aaab34b668589db35220f37713ed2",
+       "size": 4684
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

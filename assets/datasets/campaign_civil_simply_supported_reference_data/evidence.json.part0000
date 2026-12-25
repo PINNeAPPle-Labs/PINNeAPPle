@@ -1,0 +1,149 @@
+{
+ "schema": "pinneapple.civil_simply_supported/1",
+ "members": [
+  {
+   "name": "campaign/tier0/job.inp",
+   "sha256": "1df2414b1a5403c7859dccf39782ff64a346c32bfbb1d13a42560b890f139ead",
+   "size": 7656
+  },
+  {
+   "name": "campaign/tier0/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/tier0/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/tier0/settings.json",
+   "sha256": "56bb9e629c9b1a0a040326d1fef84badcb085fba40687a4dc3e2b92b4c1df39f",
+   "size": 222
+  },
+  {
+   "name": "campaign/tier0/ccx.log",
+   "sha256": "016268655a56c3b8380c55aa92c83874dbfc2cf745f72104934f7a00e48dba76",
+   "size": 2265
+  },
+  {
+   "name": "campaign/tier0/metrics.json",
+   "sha256": "e4d5516c8c693430f66e35443224f854d9b64f58a875877a6102d800828fc622",
+   "size": 682
+  },
+  {
+   "name": "campaign/tier0/job.frd",
+   "sha256": "9c8410f3afce90ee720a7f041cd49e6842e5010da0e2eccd00a99c444956ae0c",
+   "size": 77312
+  },
+  {
+   "name": "campaign/tier0/fields.npz",
+   "sha256": "4dafbd0b9c476de6c4e5e8e4f8109c7887d64f12dbbff9dc047101924fb10f33",
+   "size": 25473
+  },
+  {
+   "name": "campaign/tier1/job.inp",
+   "sha256": "444a50747c63c629e36b1322b774036d076adaadd2afadd208928db78e3f6a91",
+   "size": 52548
+  },
+  {
+   "name": "campaign/tier1/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/tier1/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/tier1/settings.json",
+   "sha256": "50628fc0e2a7d45082c043be8b726832690e77c30a9902dc4067bc49f2dc441d",
+   "size": 222
+  },
+  {
+   "name": "campaign/tier1/ccx.log",
+   "sha256": "899544ecedd5f032c19128a9ed0db8956d9e325e1de080eea252c2ab90b2bd2a",
+   "size": 2266
+  },
+  {
+   "name": "campaign/tier1/metrics.json",
+   "sha256": "b7edd0fc90ff8c213b86365b46440b0eb4d6cd373bfdac6c717da891ba14aa41",
+   "size": 718
+  },
+  {
+   "name": "campaign/tier1/job.frd",
+   "sha256": "de10b88cd9d1bf1743ffd02edae5097a637c81d8de82b46ede9c756d0ac0f6cc",
+   "size": 431520
+  },
+  {
+   "name": "campaign/tier1/fields.npz",
+   "sha256": "b301e0d8cb0481cfa4d537945873d060c217016696c5135266044a2d5c6755f9",
+   "size": 129302
+  },
+  {
+   "name": "campaign/tier2/job.inp",
+   "sha256": "e46a388fda1e248dd83c059f11384907494b9be9cb777c49801d52e3345f6e3e",
+   "size": 354218
+  },
+  {
+   "name": "campaign/tier2/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/tier2/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/tier2/settings.json",
+   "sha256": "d220c333030a22fa0bff8b9ee5fd02bd2e083751320accd35b949dfc1c92e896",
+   "size": 222
+  },
+  {
+   "name": "campaign/tier2/ccx.log",
+   "sha256": "802b8526f64fcafc892126c56a1ee4003d4f4d2a23266514b43988372e75f82b",
+   "size": 2268
+  },
+  {
+   "name": "campaign/tier2/metrics.json",
+   "sha256": "71d94fa4853ecdfa9c7b82bcded2c44db964f631ca0f3f72fab6002a89436825",
+   "size": 684
+  },
+  {
+   "name": "campaign/tier2/job.frd",
+   "sha256": "d163658b6ebdb2ab763d62f7398d42c72ca55ffe080dff7335e7b5fbb9473ef0",
+   "size": 2155888
+  },
+  {
+   "name": "campaign/tier2/fields.npz",
+   "sha256": "c6ba1a3b3e8816a9ab0f811cec1b875d1496c20877f5a78c12838802c2c31a1d",
+   "size": 656626
+  },
+  {
+   "name": "report.json",
+   "sha256": "ce08cb22d76384e7a15def3e278dae4439df46da2109c263fd2d53b095d01edd",
+   "size": 13900
+  },
+  {
+   "name": "beam.png",
+   "sha256": "bc0402860d7d51677ed29b2b40d81ef1d569782e76b40b4ecc94d924ba71f5c0",
+   "size": 151957
+  },
+  {
+   "name": "native_archive_manifest.json",
+   "sha256": "d7ed03b5665dca2e34aedc7b44aa38876f50d564fad78132f065b7cf2b5a146d",
+   "size": 2633
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3988",
+ "source_commit": "0d4913dcadd8619fe396345159b19cc13aaae1cf",
+ "native_archive_sha256": "57cf197f69643f882dfe887062b954bc06c7d3751ec36b236fca291415e959fc",
+ "source_archive_sha256": "2d6d1250229fd506ce8fd90da766c88529d618ba24dceffdb328582f0fa584c3",
+ "original_report_verdict": "REVIEW",
+ "geometry": "Actual three educational structured native hexahedral meshes, 80/640/3840 cells, full native and built-in fields, boundary faces and supports. No physical CAD.",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

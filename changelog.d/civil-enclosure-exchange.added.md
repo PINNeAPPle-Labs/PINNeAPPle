@@ -1,0 +1,1 @@
+Add actual stationary OpenFOAM low-Re viscous-fluid slot ventilation and fixed heat-flux enclosure analogue with mass/thermal checks and grouped LPM. No rotor, fan/propulsion characteristics or industrial RANS claims, legacy unchanged.

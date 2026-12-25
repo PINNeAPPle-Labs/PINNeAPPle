@@ -11,6 +11,7 @@ from __future__ import annotations
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
     "classroom_dielectric_differential": (192, 6, "Native unfitted layer differential FV", "Normalized static <=1V scalar classroom; independent exact integrated interface resistance and analytic manufactured field, reconstructed flux and normalized identity; no physical storage or equipment."),
+    "civil_plane_stress_tapered_coupon": (192, 6, "Native shared mapped Q4 plane stress", "Independent 3D constitutive reconstruction, affine patch, rectangular control, force energy and mesh sensitivity; civil thin coupon"),
     "civil_plane_strain_hole": (192, 6, "Native mapped Q4 civil plane strain", "Actual force/moment/energy, independent sigma_zz and affine patch, plane strain not plane stress"),
     "civil_shelf_bracket": (192, 6, "Native Q1 3D nonconvex structural support", "Actual force/reaction/moment, constitutive energy, affine patch; no corner stress qualification"),
     "abstract_two_compartment_transfer": (192, 6, "Native dimensionless abstract linear exchange RK4", "Independent augmented matrix exponential, total, positivity/monotonicity and integral identities; no dimensional or clinical application"),

@@ -2659,3 +2659,8 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Civil plane-strain section with circular opening
 
 `civil_plane_strain_hole` complements unchanged legacy `plane_strain_2d` (including BC/API conventions) with an actual native mapped Q4 plane-strain section per unit out-of-plane thickness. Conforming annular rectangular-to-circular mesh; fixed left edge, horizontal distributed traction right edge, top/bottom/hole traction-free. Epsilon_zz=0, sigma_zz=lambda*(epsilon_xx+epsilon_yy); independent energy, force/moment and affine multiaxial patch test on same geometry. Mesh/parameter sensitivity and zero-load control. Exact 2D OpenSCAD rectangle-minus-circle source (mm), native planar OBJ and full quad connectivity, Gauss strain/stress incl sigma_zz, loads/reactions, config/log. Predicted in-plane nodal displacements only; weak mechanics reconstructed from learned values. No material failure or safety certification; use grouped flags with `--case civil_plane_strain_hole`.
+
+
+### Civil thin tapered tensile coupon (plane stress)
+
+`civil_plane_stress_tapered_coupon` supplements unchanged `plane_stress_2d` vertical traction-map API: actual tapered thin civil material specimen, fixed bottom, vertical distributed top traction, traction-free sides, known thickness. Reuses shared mapped Q4 operator extracted without changing earlier plane-strain hole solver. Plane stress sigma_zz=0 and reconstructed epsilon_zz, independently full 3D Lamé constitutive audit, affine patch/rectangular nu=0 and thickness scaling. Native midplane mesh OBJ and exact discretized outline SCAD; in-plane displacement LPM, not directly learned stress, plasticity, fracture, failure or qualification. Use `--case civil_plane_stress_tapered_coupon`.

@@ -23,6 +23,7 @@ CASES = {
     "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "civil_plane_stress_tapered_coupon": ("civil_plane_stress_tapered_coupon", "attention", "Civil thin tapered tensile plane stress coupon."),
     "civil_plane_strain_hole": ("civil_plane_strain_hole","attention","Civil plane-strain circular-opening elastic section."),
     "civil_shelf_bracket": ("civil_shelf_bracket","attention","Civil static L-shaped support native 3D FEA."),
     "abstract_two_compartment_transfer": ("abstract_two_compartment_transfer", "attention", "Pure abstract dimensionless two-state transfer and sink."),
@@ -1718,6 +1719,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("weak_relative","boundary_relative","global_balance","energy_relative","mesh_area_relative","normal_flux_relative","lateral_flux_relative","analytic_energy_relative","continuous_l2","continuous_h1"):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.classroom_dielectric."+key,val<=1e-8,val,1e-8,"Fitted static scalar weak reference, independently compared to piecewise-linear exact limit.").to_dict())
+        if case_name == "civil_plane_stress_tapered_coupon":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_plane_stress_tapered_coupon")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("free_residual_relative",.05),("force_relative",.05),("moment_relative",.05),("fixed_relative",.01),("energy_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_plane_stress_coupon."+key,val<=limit,val,limit,"Unmodified learned in-plane displacement, reconstructed Q4 equilibrium and elastic work.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_plane_stress_coupon",None,detail="Missing hash-verified native mesh, displacement/strain/stress.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native thin coupon evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("free_residual_relative","force_relative","moment_relative","fixed_relative","energy_relative","applied_force_relative","applied_moment_relative","area_relative","sigma_zz_relative","constitutive_relative","epsilon_zz_relative"):
+                    val=float(diag[key]);limit=1e-8
+                    results.append(SurrogateGateResult("native_reference.civil_plane_stress_coupon."+key,val<=limit,val,limit,"Native plane-stress Q4 and independent 3D constitutive/out-of-plane strain, equilibrium/work.").to_dict())
         if case_name == "civil_plane_strain_hole":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_plane_strain_hole")

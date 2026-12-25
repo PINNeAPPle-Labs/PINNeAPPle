@@ -1,0 +1,573 @@
+{
+ "models": {
+  "campaign_cornerpoint_waterflood_balance": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "628315ff849f5b72817960ad2c99102e2bdb61f3",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_cornerpoint_waterflood_balance_data",
+   "task": "Rigid-carrier refined native OPM corner-point waterflood",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-cornerpoint-waterflood-balance",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "142d42f8ea19731e49c468530146c560e4262a88cb165f3ac93e6172b687327f",
+     "size": 137737,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_cornerpoint_waterflood_balance/weights.pt.part0000",
+       "sha256": "142d42f8ea19731e49c468530146c560e4262a88cb165f3ac93e6172b687327f",
+       "size": 137737
+      }
+     ]
+    },
+    "model_card.json": {
+     "size": 8865,
+     "sha256": "ae5795b6723ab29a6f2122e4ba773ddeecaacda451af16a6b1e52434dd231f6e",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_cornerpoint_waterflood_balance/model_card.json.part0000",
+       "sha256": "ae5795b6723ab29a6f2122e4ba773ddeecaacda451af16a6b1e52434dd231f6e",
+       "size": 8865
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "b9341ba34fef0e5e5fa3fefd7db308a2e31805b9151f9b46b223e28f72b6cd34",
+     "size": 404,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_cornerpoint_waterflood_balance/config.json.part0000",
+       "sha256": "b9341ba34fef0e5e5fa3fefd7db308a2e31805b9151f9b46b223e28f72b6cd34",
+       "size": 404
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_cornerpoint_waterflood_balance_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "628315ff849f5b72817960ad2c99102e2bdb61f3",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941",
+   "title": "Rigid-carrier refined native OPM corner-point waterflood original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941",
+   "verification": "Original OPM Flow corner-point numerical reference; coarse pore-volume/local saturation nonconvergence and original water saturation gate failure. No independent experimental or field qualification.",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-cornerpoint-waterflood-balance-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "3a8e69ca15b7dddcbae7c37ced520263e99401af869b03c0d03a823cb7f07677",
+     "size": 1016031,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/train.npz.part0000",
+       "sha256": "63b4802f5448e42bb23cefce0e383239acbf3be860c4f43adbb6a4b572a7c825",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/train.npz.part0001",
+       "sha256": "8b0c6f0f2f8100cf4787fbce7b7e04140239b00efea3033b27dc591d62bc40d3",
+       "size": 466031
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "8bab8f28b742e97b3ce60f89f715734640b5efd43878b51da02da5a385da35ad",
+     "size": 511554,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/validation.npz.part0000",
+       "sha256": "8bab8f28b742e97b3ce60f89f715734640b5efd43878b51da02da5a385da35ad",
+       "size": 511554
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "cc9952d3bb337cce4e8f4c443f98718bb34fbcd0762c895cf87ca7110b2d8597",
+     "size": 499667,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/locked.npz.part0000",
+       "sha256": "cc9952d3bb337cce4e8f4c443f98718bb34fbcd0762c895cf87ca7110b2d8597",
+       "size": 499667
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "41c720076c1b67c9e5ad9023ad85841bb24183999b549c3ff653fee1d284cc80",
+     "size": 97442,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-00.zip.part0000",
+       "sha256": "41c720076c1b67c9e5ad9023ad85841bb24183999b549c3ff653fee1d284cc80",
+       "size": 97442
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "e2dd0974109801d939f49aa6e918e5d05afe64ebc711842005ed146608c59ca6",
+     "size": 251369,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-01.zip.part0000",
+       "sha256": "e2dd0974109801d939f49aa6e918e5d05afe64ebc711842005ed146608c59ca6",
+       "size": 251369
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "118a0f17127ab5c6d92bcbcf4adb912f0512698c45610a812bbe07211514be4b",
+     "size": 88781,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-02.zip.part0000",
+       "sha256": "118a0f17127ab5c6d92bcbcf4adb912f0512698c45610a812bbe07211514be4b",
+       "size": 88781
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "299ee39a6d43d4ee85a61248cade57718105026e3d03d9c3a467c85f6a9288d6",
+     "size": 243360,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-03.zip.part0000",
+       "sha256": "299ee39a6d43d4ee85a61248cade57718105026e3d03d9c3a467c85f6a9288d6",
+       "size": 243360
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "b6d344131d640efc8a89b1a4a1d3fb3b311b0d9a9e13cfac93f7bb1b6ca464a3",
+     "size": 88620,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-04.zip.part0000",
+       "sha256": "b6d344131d640efc8a89b1a4a1d3fb3b311b0d9a9e13cfac93f7bb1b6ca464a3",
+       "size": 88620
+      }
+     ]
+    },
+    "evidence-05.zip": {
+     "sha256": "354195567bb82f727d03f96133e358692484fb15fdab9e725b31c3ceefcfa79e",
+     "size": 243475,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-05.zip.part0000",
+       "sha256": "354195567bb82f727d03f96133e358692484fb15fdab9e725b31c3ceefcfa79e",
+       "size": 243475
+      }
+     ]
+    },
+    "evidence-06.zip": {
+     "sha256": "fb25b8fe81103c4e60d5a6a376f0d8ecd35e2b05d132db4974b62e55475dc880",
+     "size": 88914,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-06.zip.part0000",
+       "sha256": "fb25b8fe81103c4e60d5a6a376f0d8ecd35e2b05d132db4974b62e55475dc880",
+       "size": 88914
+      }
+     ]
+    },
+    "evidence-07.zip": {
+     "sha256": "a44644d2f361b2502a50f8a837b74fa0c4da7aa3598a3ce629d46bc866dbf8a3",
+     "size": 243744,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-07.zip.part0000",
+       "sha256": "a44644d2f361b2502a50f8a837b74fa0c4da7aa3598a3ce629d46bc866dbf8a3",
+       "size": 243744
+      }
+     ]
+    },
+    "evidence-08.zip": {
+     "sha256": "c00db106ff346c1f053e549b967f35315b197b8db0a846beb8efe5d915095157",
+     "size": 88172,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-08.zip.part0000",
+       "sha256": "c00db106ff346c1f053e549b967f35315b197b8db0a846beb8efe5d915095157",
+       "size": 88172
+      }
+     ]
+    },
+    "evidence-09.zip": {
+     "sha256": "6f6f78c7e14d4ddd8de86901f76205f35edf4464c0edcb4d228f4c6b85c7dfa5",
+     "size": 245344,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-09.zip.part0000",
+       "sha256": "6f6f78c7e14d4ddd8de86901f76205f35edf4464c0edcb4d228f4c6b85c7dfa5",
+       "size": 245344
+      }
+     ]
+    },
+    "evidence-10.zip": {
+     "sha256": "8e8fb3c27b7ee6ae998623d95f9e97e18859e8ddb99c04757764b3367269b734",
+     "size": 88299,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-10.zip.part0000",
+       "sha256": "8e8fb3c27b7ee6ae998623d95f9e97e18859e8ddb99c04757764b3367269b734",
+       "size": 88299
+      }
+     ]
+    },
+    "evidence-11.zip": {
+     "sha256": "a7daa29eedf6ed2c32f01c73e1b6ca30cbfcc13ab0f59b06f784f33fe791bd05",
+     "size": 243005,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-11.zip.part0000",
+       "sha256": "a7daa29eedf6ed2c32f01c73e1b6ca30cbfcc13ab0f59b06f784f33fe791bd05",
+       "size": 243005
+      }
+     ]
+    },
+    "evidence-12.zip": {
+     "sha256": "94a5b55f1fe118a58a8171206fa4255a6093b13b5e31fc82b36681c90d2c9be9",
+     "size": 87430,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-12.zip.part0000",
+       "sha256": "94a5b55f1fe118a58a8171206fa4255a6093b13b5e31fc82b36681c90d2c9be9",
+       "size": 87430
+      }
+     ]
+    },
+    "evidence-13.zip": {
+     "sha256": "e5d6a1ae56bcd50d429fd23cba5866df31fe2ef7fad73c74a3ca7ef28d4083cc",
+     "size": 242547,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-13.zip.part0000",
+       "sha256": "e5d6a1ae56bcd50d429fd23cba5866df31fe2ef7fad73c74a3ca7ef28d4083cc",
+       "size": 242547
+      }
+     ]
+    },
+    "evidence-14.zip": {
+     "sha256": "6586b52c75cc63b1a881ad7fded63a3356d82d18bf0c3e2a4587325acaa87108",
+     "size": 88917,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-14.zip.part0000",
+       "sha256": "6586b52c75cc63b1a881ad7fded63a3356d82d18bf0c3e2a4587325acaa87108",
+       "size": 88917
+      }
+     ]
+    },
+    "evidence-15.zip": {
+     "sha256": "d8cc5e9344d580112b3d7d1887ec053f4624b50f2d2e915e06c9c16ae48e446c",
+     "size": 245802,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-15.zip.part0000",
+       "sha256": "d8cc5e9344d580112b3d7d1887ec053f4624b50f2d2e915e06c9c16ae48e446c",
+       "size": 245802
+      }
+     ]
+    },
+    "evidence-16.zip": {
+     "sha256": "63dfa7c15ff95b4ee8ee47b02c43ad6f1e752787828fcfe6cee41b17f0ad80ae",
+     "size": 88721,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-16.zip.part0000",
+       "sha256": "63dfa7c15ff95b4ee8ee47b02c43ad6f1e752787828fcfe6cee41b17f0ad80ae",
+       "size": 88721
+      }
+     ]
+    },
+    "evidence-17.zip": {
+     "sha256": "195e51775c0241a051687dc663f0acaa0e571c2fcb4379704f102d29a3197c26",
+     "size": 243500,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-17.zip.part0000",
+       "sha256": "195e51775c0241a051687dc663f0acaa0e571c2fcb4379704f102d29a3197c26",
+       "size": 243500
+      }
+     ]
+    },
+    "evidence-18.zip": {
+     "sha256": "38b75861342972c4c17d7bb3f82b308d1b9835c4dc12c2fd974f39e7e73bdf17",
+     "size": 88837,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-18.zip.part0000",
+       "sha256": "38b75861342972c4c17d7bb3f82b308d1b9835c4dc12c2fd974f39e7e73bdf17",
+       "size": 88837
+      }
+     ]
+    },
+    "evidence-19.zip": {
+     "sha256": "1b15bdf5a3a80e0561b548badd07d535df65770606e0b0f70fd6c339b8fda1fc",
+     "size": 245165,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-19.zip.part0000",
+       "sha256": "1b15bdf5a3a80e0561b548badd07d535df65770606e0b0f70fd6c339b8fda1fc",
+       "size": 245165
+      }
+     ]
+    },
+    "evidence-20.zip": {
+     "sha256": "90ea0dcc104c4824dc27610fca527fb8482d8a5bf817bfff8e8a4e057438f945",
+     "size": 88300,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-20.zip.part0000",
+       "sha256": "90ea0dcc104c4824dc27610fca527fb8482d8a5bf817bfff8e8a4e057438f945",
+       "size": 88300
+      }
+     ]
+    },
+    "evidence-21.zip": {
+     "sha256": "43ac6c897cc929081d5ac56c6a063f002ebc2fe0092e9d2a73f7556886563ffe",
+     "size": 246145,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-21.zip.part0000",
+       "sha256": "43ac6c897cc929081d5ac56c6a063f002ebc2fe0092e9d2a73f7556886563ffe",
+       "size": 246145
+      }
+     ]
+    },
+    "evidence-22.zip": {
+     "sha256": "6c4f583e656cdf821c1a971fef7eb9c751f1ff04c4e33ed2a582092a57f0bd9d",
+     "size": 89189,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-22.zip.part0000",
+       "sha256": "6c4f583e656cdf821c1a971fef7eb9c751f1ff04c4e33ed2a582092a57f0bd9d",
+       "size": 89189
+      }
+     ]
+    },
+    "evidence-23.zip": {
+     "sha256": "2766d89bdf9847cc95db510d30e6ee0bee68e36dbf84787560a00a67bb62a84d",
+     "size": 245124,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-23.zip.part0000",
+       "sha256": "2766d89bdf9847cc95db510d30e6ee0bee68e36dbf84787560a00a67bb62a84d",
+       "size": 245124
+      }
+     ]
+    },
+    "evidence-24.zip": {
+     "sha256": "0edb0631aa7a334f3e14be9fd482e54401c4ae9c3f414c706597834c264533e9",
+     "size": 88537,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-24.zip.part0000",
+       "sha256": "0edb0631aa7a334f3e14be9fd482e54401c4ae9c3f414c706597834c264533e9",
+       "size": 88537
+      }
+     ]
+    },
+    "evidence-25.zip": {
+     "sha256": "7403160edfeb61d059311c22a827d4277c3a8b8b28d60cb1ead6ce1befd0ab39",
+     "size": 245125,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-25.zip.part0000",
+       "sha256": "7403160edfeb61d059311c22a827d4277c3a8b8b28d60cb1ead6ce1befd0ab39",
+       "size": 245125
+      }
+     ]
+    },
+    "evidence-26.zip": {
+     "sha256": "d3eab65818fdde069f9c7f1d37aeae2323a05420fc5b6f85b6c0085af8296b0e",
+     "size": 88819,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-26.zip.part0000",
+       "sha256": "d3eab65818fdde069f9c7f1d37aeae2323a05420fc5b6f85b6c0085af8296b0e",
+       "size": 88819
+      }
+     ]
+    },
+    "evidence-27.zip": {
+     "sha256": "936ecd61f259a1885ef4bf91e92a0c4f8f39f7d4b380413da7fc76aa3c832520",
+     "size": 244405,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-27.zip.part0000",
+       "sha256": "936ecd61f259a1885ef4bf91e92a0c4f8f39f7d4b380413da7fc76aa3c832520",
+       "size": 244405
+      }
+     ]
+    },
+    "evidence-28.zip": {
+     "sha256": "5ce957c922cf4aa4ddf8044c966a716af9a8f44edf3c4f12258f69f880513d74",
+     "size": 81847,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-28.zip.part0000",
+       "sha256": "5ce957c922cf4aa4ddf8044c966a716af9a8f44edf3c4f12258f69f880513d74",
+       "size": 81847
+      }
+     ]
+    },
+    "evidence-29.zip": {
+     "sha256": "843d8c527664c36fee74e8e8b1986be79a394bfaf8c207a8f592a54bfdea6044",
+     "size": 244868,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-29.zip.part0000",
+       "sha256": "843d8c527664c36fee74e8e8b1986be79a394bfaf8c207a8f592a54bfdea6044",
+       "size": 244868
+      }
+     ]
+    },
+    "evidence-30.zip": {
+     "sha256": "22130f11ef8d6e738749cfc28f588c7110d311b69aaaf30d77d819d0d5c9fd93",
+     "size": 153046,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-30.zip.part0000",
+       "sha256": "22130f11ef8d6e738749cfc28f588c7110d311b69aaaf30d77d819d0d5c9fd93",
+       "size": 153046
+      }
+     ]
+    },
+    "evidence-31.zip": {
+     "sha256": "4c069fbe8acf0c9c4c2896c772d7bdd9a2ceaa368fb254e499587063b5333fdb",
+     "size": 191811,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence-31.zip.part0000",
+       "sha256": "4c069fbe8acf0c9c4c2896c772d7bdd9a2ceaa368fb254e499587063b5333fdb",
+       "size": 191811
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "4b5c0f13d80ab83180116a0fb25f445736cff4805c9d82f701ca7d10d72a7c4a",
+     "size": 84599,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_cornerpoint_waterflood_balance_data/evidence.json.part0000",
+       "sha256": "4b5c0f13d80ab83180116a0fb25f445736cff4805c9d82f701ca7d10d72a7c4a",
+       "size": 84599
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence_direct",
+    "original_member_count": 275,
+    "distributed_member_count": 155,
+    "private_staged_member_count": 120,
+    "private_staged_member_bytes": 11697292,
+    "original_byte_budget": 16000000,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 29
+  }
+ }
+}

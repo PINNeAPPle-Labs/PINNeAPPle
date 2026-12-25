@@ -1,0 +1,2156 @@
+{
+ "schema": "pinneapple.campaign_evidence/1",
+ "members": [
+  {
+   "name": "configuration.json",
+   "archive": "evidence-00.zip",
+   "sha256": "7694b761cbc424d2a2000598299cc3a893dd5900e406bd6eecde3074473ede7c",
+   "size": 2698
+  },
+  {
+   "name": "dataset/manifest.json",
+   "archive": "evidence-00.zip",
+   "sha256": "378c40dc518712aaf1142db79a5b6282ba69ef85772a22fc94cbb2566934a693",
+   "size": 22269
+  },
+  {
+   "name": "dataset_audit.json",
+   "archive": "evidence-00.zip",
+   "sha256": "eb59b23c2d867e8fc7c87e17f90be6f6a5cbc43b5e8b553f4026180c01a215bd",
+   "size": 171
+  },
+  {
+   "name": "industrial_summary.json",
+   "archive": "evidence-00.zip",
+   "sha256": "8d5fc1a5b56cdcd4b4165b2a23998ef72f2119081c50958924f5f8247107a86f",
+   "size": 3572
+  },
+  {
+   "name": "locked_veriphysics.json",
+   "archive": "evidence-00.zip",
+   "sha256": "68521441cdca28f3fd956afb098fdc7045bb4f24c8e564c6c3d94c5ebefaeb07",
+   "size": 30311
+  },
+  {
+   "name": "model/card.json",
+   "archive": "evidence-00.zip",
+   "sha256": "165e0878e05c3bbd9b7115b940b6be0db75ff2b1105d0e8b3c6bc9c3c6cc2cc9",
+   "size": 12532
+  },
+  {
+   "name": "model/industrial_veriphysics.json",
+   "archive": "evidence-00.zip",
+   "sha256": "b06b852813410862a86289dadc31b0f0f47337fc83fa2faa3a3e71769aec4369",
+   "size": 285
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.DATA",
+   "archive": "evidence-00.zip",
+   "sha256": "f63d96f4784aca2ce43d375e221b69ce893433694a586ccb08208e609bfde4d7",
+   "size": 472236
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-00.zip",
+   "sha256": "e760444b87111de571820761496ce35c6b50264a6959da37c55d390816043308",
+   "size": 18337,
+   "original_name": "native/custom-0000000/flow/RESERVOIR.DBG",
+   "original_sha256": "c55ff2e32a0c2fa07a4caac020094d4cb24d0f7a8e7f58683323b6474106f7db",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.EGRID",
+   "archive": "evidence-00.zip",
+   "sha256": "f984dfb20847434545b1f131b5410738675c3f5541af383e8f78dea2acfdd121",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-01.zip",
+   "sha256": "b19eefc10f849e1a3722012d0e274e5093a87a30aa0cac6a517f203a24326cc7",
+   "size": 15059,
+   "original_name": "native/custom-0000000/flow/RESERVOIR.PRT",
+   "original_sha256": "2ffcca1fe56d3370485515cfc11ab79fe175ee0a0080261d2b661bd601254aeb",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000000/flow/flow.log",
+   "archive": "evidence-01.zip",
+   "sha256": "9c6bf50fd581bc01b89ba25372a19a74eca0575947634eefbeee0beefde2c2ad",
+   "size": 7498
+  },
+  {
+   "name": "native/custom-0000000/geometry.npz",
+   "archive": "evidence-01.zip",
+   "sha256": "c30fe83f6a0b2d0cebfdf1eee78b052007c6f115692736915abaa38d48de2e25",
+   "size": 87399
+  },
+  {
+   "name": "native/custom-0000000/native_fields.npz",
+   "archive": "evidence-01.zip",
+   "sha256": "067120c2c7f2e4ce501c9857a535eaa9fbc8041ca78b0c132775edea5dccf8db",
+   "size": 135751
+  },
+  {
+   "name": "native/custom-0000000/provenance.json",
+   "archive": "evidence-01.zip",
+   "sha256": "7c871535d6cabd607ff355b8ea4b4e59e1e313d4fcf9d89b8ad9de20d32381c1",
+   "size": 7505
+  },
+  {
+   "name": "native/custom-0000000/surface.obj",
+   "archive": "evidence-01.zip",
+   "sha256": "151017d2b676b195cb2df069b867885146e7bce3ec1bd6a4086524d3d901aac0",
+   "size": 169506
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.DATA",
+   "archive": "evidence-02.zip",
+   "sha256": "d3682a60b51ba07eb323caecaae298063a9a559280b8d8cb1ec529f588cc313d",
+   "size": 472814
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-02.zip",
+   "sha256": "a44665aac65ee5e9e65ed7a19fd7265bc95d663ecfcb4ceb6cbf55649a87ce1b",
+   "size": 18329,
+   "original_name": "native/custom-0000001/flow/RESERVOIR.DBG",
+   "original_sha256": "866fa75305c13bc210261b7ac33ee22af92a7582121022c6ea33da7f34217c51",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.EGRID",
+   "archive": "evidence-02.zip",
+   "sha256": "8e26e597159378d7cd6f3fad1c9180e64c42a0c4dbe07ccff8ba53f5ec857614",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-02.zip",
+   "sha256": "75a8b02b8227b0d32e493b27bcdee621ee634a4c02a48b9d03760b748042d660",
+   "size": 15083,
+   "original_name": "native/custom-0000001/flow/RESERVOIR.PRT",
+   "original_sha256": "43901d0e7db5e39c718ccae81c651c75cca24e709fdc023063b28c5ae53ea43e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000001/flow/flow.log",
+   "archive": "evidence-02.zip",
+   "sha256": "c2019099eb8a6e5e0adc86d2f8030218baa68aa23997c7e5410717e51477459a",
+   "size": 7522
+  },
+  {
+   "name": "native/custom-0000001/geometry.npz",
+   "archive": "evidence-03.zip",
+   "sha256": "a3fc68b428c68caca03b30c4d8f1dbf0307216dfccb8c6b5a49adb5e5d5e7f7b",
+   "size": 88443
+  },
+  {
+   "name": "native/custom-0000001/native_fields.npz",
+   "archive": "evidence-03.zip",
+   "sha256": "18f54e90ac3e97f425ea29ea2ac1552d1151a0c2f50a61aa273c2993f487260f",
+   "size": 133381
+  },
+  {
+   "name": "native/custom-0000001/provenance.json",
+   "archive": "evidence-03.zip",
+   "sha256": "dcb9dac30eed881ecc477889f1815a7593ed1c356286e791325cfc5e68f79d5a",
+   "size": 7508
+  },
+  {
+   "name": "native/custom-0000001/surface.obj",
+   "archive": "evidence-03.zip",
+   "sha256": "33a8450d27dc6ee2e329bf810528c3ab8b9aab0ad97360ea224989d9c8f85ed2",
+   "size": 169249
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.DATA",
+   "archive": "evidence-04.zip",
+   "sha256": "8cb0ec293140981a40f62958e361ccd14a616edd8a1539373d12e7c8ae716053",
+   "size": 472711
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-04.zip",
+   "sha256": "baa7bad01d3daaa52e61a6b0bdf44344e7248b1f2bbb3ad8be6ca5263e792c7f",
+   "size": 19811,
+   "original_name": "native/custom-0000002/flow/RESERVOIR.DBG",
+   "original_sha256": "72e781a1cefe0f340275674b61fa1ee0425140092444f922e1b7e0fade41c755",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.EGRID",
+   "archive": "evidence-04.zip",
+   "sha256": "a52ae218f0854f257f74a4227dce856dbf617722de2ea25c8e18629cff4c7b50",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-04.zip",
+   "sha256": "42660c42d482ed12e9950acfdcc5a885f5e341bff20a82c8234a977a6993cae4",
+   "size": 15531,
+   "original_name": "native/custom-0000002/flow/RESERVOIR.PRT",
+   "original_sha256": "a05e712fb7a3bc5b6352854cd66a2d0c3829b0e981d45e0ece878da9595ec480",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000002/flow/flow.log",
+   "archive": "evidence-04.zip",
+   "sha256": "133f684fb7d98ab33a23ec26563020d9bab98ef4f410c1a5dfa954743eb33127",
+   "size": 7970
+  },
+  {
+   "name": "native/custom-0000002/geometry.npz",
+   "archive": "evidence-05.zip",
+   "sha256": "642f3d929be4196395062ea5626e6da1a5e830cabb7f03a42b5b7e2938ea939c",
+   "size": 88162
+  },
+  {
+   "name": "native/custom-0000002/native_fields.npz",
+   "archive": "evidence-05.zip",
+   "sha256": "cd41844185d0f4070220b5accc1ac9abe91b043076d8cd5d76d74a6f7e858386",
+   "size": 133965
+  },
+  {
+   "name": "native/custom-0000002/provenance.json",
+   "archive": "evidence-05.zip",
+   "sha256": "e5a4a8c92b38cd70ef5fabd36cd3f0b4f72a1025996dea6fdf6f751b4de1919f",
+   "size": 7512
+  },
+  {
+   "name": "native/custom-0000002/surface.obj",
+   "archive": "evidence-05.zip",
+   "sha256": "387690476cb2a680f3de8eb32d8cecf7a4ec94b959dbb1be7bf4532ba520c980",
+   "size": 168491
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.DATA",
+   "archive": "evidence-06.zip",
+   "sha256": "b72f2fda266b3244a8f670b15c72ee6766c1e9850c467aded59e66d83e63130b",
+   "size": 472497
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-06.zip",
+   "sha256": "23a5740e31ec39abe0c9a480bd54efb4066496989fb43ecdda2771702788ad1e",
+   "size": 18337,
+   "original_name": "native/custom-0000003/flow/RESERVOIR.DBG",
+   "original_sha256": "fffd8db63fe37e443ee7fa0986daac4b3395ebf3cbb7546878b17788839f8d80",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.EGRID",
+   "archive": "evidence-06.zip",
+   "sha256": "b8a931830a213d44be855ce63b51001f3ca0a1f98b65530bf59137fe1dcb9983",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-06.zip",
+   "sha256": "8490d4a873c1b5cf5f9fd7afbec0dd0853f8be9ec4ce0830919f11aab8e1224e",
+   "size": 15059,
+   "original_name": "native/custom-0000003/flow/RESERVOIR.PRT",
+   "original_sha256": "eecba8bb428d75b4b5690e16d795f5ad19a2ba7f4875360082dc037760f3055d",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000003/flow/flow.log",
+   "archive": "evidence-06.zip",
+   "sha256": "ef8db2ecd31722c044588c87fc4b89ec4fc365a3d44f25ce5a5097358009d681",
+   "size": 7498
+  },
+  {
+   "name": "native/custom-0000003/geometry.npz",
+   "archive": "evidence-07.zip",
+   "sha256": "605f1f0bd2d047ee5753e01ec56a736a4734bd7ad16022725c2e0e43366f4e8a",
+   "size": 88431
+  },
+  {
+   "name": "native/custom-0000003/native_fields.npz",
+   "archive": "evidence-07.zip",
+   "sha256": "d0033d814d2f5eabfb6e3c2eb676ad01b6f38927d89bacb1d0c5e4fa2a89acf1",
+   "size": 134163
+  },
+  {
+   "name": "native/custom-0000003/provenance.json",
+   "archive": "evidence-07.zip",
+   "sha256": "e0e7decb143d488887ff9cc48632aa66a6bd229e93b3eba78f271595db07fab8",
+   "size": 7509
+  },
+  {
+   "name": "native/custom-0000003/surface.obj",
+   "archive": "evidence-07.zip",
+   "sha256": "52045ed4e69130d65bbae3848b3747694f3f196fda6d7df2e72d9b79675844ef",
+   "size": 169180
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.DATA",
+   "archive": "evidence-08.zip",
+   "sha256": "5d1f21d8557aa0eb174a642c7ad4d17476eab919afc30142fa80595b5800e6b1",
+   "size": 472390
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-08.zip",
+   "sha256": "04b3625e5e3228a6647b373fa33631be15c0a666abef58348e14590c80e4342c",
+   "size": 18427,
+   "original_name": "native/custom-0000004/flow/RESERVOIR.DBG",
+   "original_sha256": "187d3dc4d9d5e9483b88cbd4c9d997b0e3ed44e7a8ec90214fb099ee4d22d8bb",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.EGRID",
+   "archive": "evidence-08.zip",
+   "sha256": "ec1f393a8669a11ba87add547bc7270adff2de93fca13927d7d5f5099fd93c53",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-08.zip",
+   "sha256": "c8e69cadd5fa9bb048896ae1c6a52ffaa30d7f22052eaa8df40cd4b78bcf6e92",
+   "size": 15083,
+   "original_name": "native/custom-0000004/flow/RESERVOIR.PRT",
+   "original_sha256": "b65cc82c39a82049a7f51165a0a2b8b57a296144986672ee591118fde6758b39",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000004/flow/flow.log",
+   "archive": "evidence-08.zip",
+   "sha256": "27fabc5d9c724e0fd27f827c06481fe681aa1a549a78e45d1f0b20db16c86333",
+   "size": 7522
+  },
+  {
+   "name": "native/custom-0000004/geometry.npz",
+   "archive": "evidence-09.zip",
+   "sha256": "00ad5fdd032b51a11afc8132c0c68ce750620dd6139baef127476d6ed4eeabac",
+   "size": 88459
+  },
+  {
+   "name": "native/custom-0000004/native_fields.npz",
+   "archive": "evidence-09.zip",
+   "sha256": "c0dd10bc60c6481597b4d68cb738e78fc7643ae9d780f0dd49bb2a21342d8c08",
+   "size": 135670
+  },
+  {
+   "name": "native/custom-0000004/provenance.json",
+   "archive": "evidence-09.zip",
+   "sha256": "082485a6abc0ca995ed9e7dd435b61896f7c5b8afcf1ebe01cb092a42e9b81dc",
+   "size": 7509
+  },
+  {
+   "name": "native/custom-0000004/surface.obj",
+   "archive": "evidence-09.zip",
+   "sha256": "78d898530982d5ddb992b4a4129eb424302eb0699a47231e1d4f37e74783c542",
+   "size": 167776
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.DATA",
+   "archive": "evidence-10.zip",
+   "sha256": "9a02146528a9d9e81669b33bb7acb105ae13320510c952475ee7fb79655f3705",
+   "size": 472590
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-10.zip",
+   "sha256": "24b7c2806bd062148cfba7f541f57c6a0857e04c0c419598efd5dbe644906a67",
+   "size": 18288,
+   "original_name": "native/custom-0000005/flow/RESERVOIR.DBG",
+   "original_sha256": "3dcdf055d65066a80dff11629ae6d95c1981f4dd1aee151f172429765ab383a7",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.EGRID",
+   "archive": "evidence-10.zip",
+   "sha256": "bd874643dd60948b6a970dad2b9ea63dcd691bf66c0125cd59475b6d2bc51031",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-10.zip",
+   "sha256": "e457b038b9f83b9e9fe36eb170c4186ffedc4f3e43d244741343fd893e187cc9",
+   "size": 15059,
+   "original_name": "native/custom-0000005/flow/RESERVOIR.PRT",
+   "original_sha256": "f359400eca2666bc7a31740eb50db4e82600d913fcb3a41992d36ba31ce31549",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000005/flow/flow.log",
+   "archive": "evidence-10.zip",
+   "sha256": "f8b13d999864ca7a1cbdf6e4d648eb3e9466668f6bb602fa6d1d6b831ae22698",
+   "size": 7498
+  },
+  {
+   "name": "native/custom-0000005/geometry.npz",
+   "archive": "evidence-11.zip",
+   "sha256": "f9de527836cb30b1a258ae0389f5613a8c2c148c8ae373ce0caa06af53937e73",
+   "size": 87985
+  },
+  {
+   "name": "native/custom-0000005/native_fields.npz",
+   "archive": "evidence-11.zip",
+   "sha256": "c8e5058e0555e9ba717211e8eb388c2a7617af22a583abcb01f1094fb0e00e6f",
+   "size": 133521
+  },
+  {
+   "name": "native/custom-0000005/provenance.json",
+   "archive": "evidence-11.zip",
+   "sha256": "b7acd729b3e24fbd920b48fe27a0f531f92b61ff4eb1a23d41ed07f6cb2e1f1a",
+   "size": 7506
+  },
+  {
+   "name": "native/custom-0000005/surface.obj",
+   "archive": "evidence-11.zip",
+   "sha256": "f6dd5abb9e208dffe6fbd30eb75d2a339f5855958bd897d7ced7cb25fb68de38",
+   "size": 168678
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.DATA",
+   "archive": "evidence-12.zip",
+   "sha256": "ed63387a947c4614c50a96069f82927921fa2e2c05ec2d5ced5db5835a7d091a",
+   "size": 471978
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-12.zip",
+   "sha256": "f46e4a608a9a3f6f8675cfcaf2c3da9a12e5e1e0869a98f071a8df2a8653703a",
+   "size": 18330,
+   "original_name": "native/custom-0000006/flow/RESERVOIR.DBG",
+   "original_sha256": "5bc0e7a1f49310539d32a9b6b6a807c37dccc55c3ab898937359740ef0636e32",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.EGRID",
+   "archive": "evidence-12.zip",
+   "sha256": "2949efa865a83c00d85338435e8e1b31324a8be9013a3b8bef434bfc74dbdad8",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-12.zip",
+   "sha256": "854d53df0694d5456ddf7986f445d3b2726f40a41fa90bf8d778d2574f9162c1",
+   "size": 15056,
+   "original_name": "native/custom-0000006/flow/RESERVOIR.PRT",
+   "original_sha256": "fe089deda453b8efa252d2ef35c8c3c565d5ce84cb56e17e7531913455452a78",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000006/flow/flow.log",
+   "archive": "evidence-12.zip",
+   "sha256": "fbffe3e7066bae327dacbbd38aade3fdc208894c2dd6998bec7aca94ea9ec968",
+   "size": 7495
+  },
+  {
+   "name": "native/custom-0000006/geometry.npz",
+   "archive": "evidence-13.zip",
+   "sha256": "2925a2fe403f32af925f5a89194f9d19ecb2134145f0ff772f7aa77d92730169",
+   "size": 88276
+  },
+  {
+   "name": "native/custom-0000006/native_fields.npz",
+   "archive": "evidence-13.zip",
+   "sha256": "d290da453723320a46db62069aaca13bfa35dfac8da82ff9587588e0acb40102",
+   "size": 132933
+  },
+  {
+   "name": "native/custom-0000006/provenance.json",
+   "archive": "evidence-13.zip",
+   "sha256": "d38462f597535d9e321a5e3dbf3defe5b1bbadd15d3d26d27a07d9753e605946",
+   "size": 7508
+  },
+  {
+   "name": "native/custom-0000006/surface.obj",
+   "archive": "evidence-13.zip",
+   "sha256": "c43587a55adf73b44ce3cc20e2cfe8443b8a3cab62f6faf9c4c2be3209be8536",
+   "size": 168881
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.DATA",
+   "archive": "evidence-14.zip",
+   "sha256": "eba07462b580c3894b30a69caf73c4a5e488b36e210bef60a9b4d4f62e74023d",
+   "size": 472233
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-14.zip",
+   "sha256": "8ec2c552601084e14554903a86e472eb0213445ac8155bb3d7fef10c253446a6",
+   "size": 18378,
+   "original_name": "native/custom-0000007/flow/RESERVOIR.DBG",
+   "original_sha256": "9c05417b1fa7811b4486207f496ab7e2494b85cab483dd28319ac89885dec2a2",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.EGRID",
+   "archive": "evidence-14.zip",
+   "sha256": "b5813f4671c4819b7296d9659ca0e3ff3ae8e0cf20f0ea248c7df4cfeb5777a7",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-14.zip",
+   "sha256": "ade6204fda1b5cc3424edc9c8c5e9caf0dda58c341fb2e954e36ee7e249ce7c2",
+   "size": 15083,
+   "original_name": "native/custom-0000007/flow/RESERVOIR.PRT",
+   "original_sha256": "3811f936c301fb163347bd6bf1a884bc65c7b26fb7102b1c25a64d8b7a391f04",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000007/flow/flow.log",
+   "archive": "evidence-14.zip",
+   "sha256": "46d6e084e88fc03854c784450d15880b85d4c64b114e2a6a7a8cfa157f2b889e",
+   "size": 7522
+  },
+  {
+   "name": "native/custom-0000007/geometry.npz",
+   "archive": "evidence-15.zip",
+   "sha256": "7c78775c88ecb310bac2f910eacb6c4ae0657cdee654094a7f0a51b52365b2c3",
+   "size": 88771
+  },
+  {
+   "name": "native/custom-0000007/native_fields.npz",
+   "archive": "evidence-15.zip",
+   "sha256": "fa3f107a72c9625d0f4f5103828ab230a74d000e2112a413b6eb65a3e5b18a6a",
+   "size": 135870
+  },
+  {
+   "name": "native/custom-0000007/provenance.json",
+   "archive": "evidence-15.zip",
+   "sha256": "eff99360f034b9fb7e9910b1f094e7e7a154cf30d355cb9d4b0f1c531a7d827b",
+   "size": 7507
+  },
+  {
+   "name": "native/custom-0000007/surface.obj",
+   "archive": "evidence-15.zip",
+   "sha256": "4c7fe55da01108fc23186b46c126668282fbb8248832b9b6eb8daf72094868af",
+   "size": 168761
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.DATA",
+   "archive": "evidence-16.zip",
+   "sha256": "7fd1d9a44f64e6bcba734a9bbffe9951cafb1689ccab360568ce268f2125c993",
+   "size": 471884
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-16.zip",
+   "sha256": "8300ac18cb21ebdcfb5f22e3dd04c215cef984a1495390073a0450230bf0a341",
+   "size": 18378,
+   "original_name": "native/custom-0000008/flow/RESERVOIR.DBG",
+   "original_sha256": "c76ec0259388d1a9431fa5b3aa03f1e61654386c6df2f5cf7109e509dd2b1fe5",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.EGRID",
+   "archive": "evidence-16.zip",
+   "sha256": "3a0ffe2c63aa881b216eab1dd07da6ee1eddba07feda05d1ce7de3898b477473",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-16.zip",
+   "sha256": "fd70731801b9503bf7028c63a5503df8f4d13bae871d5e731a2654dfc19d46aa",
+   "size": 15083,
+   "original_name": "native/custom-0000008/flow/RESERVOIR.PRT",
+   "original_sha256": "465db5d04d1c92fe523d25547af2613be95ca1f49cdbf119edd6b7144a31e3fd",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000008/flow/flow.log",
+   "archive": "evidence-16.zip",
+   "sha256": "74b9bb994d44d59b49b951892a5c7a86a3f6ae750a0ce96dbe67227b2c1ac9ea",
+   "size": 7522
+  },
+  {
+   "name": "native/custom-0000008/geometry.npz",
+   "archive": "evidence-17.zip",
+   "sha256": "1368e1a3a0e3d90ee87ff7c3c59a33590fcc52833a79f2d3292285e547e36218",
+   "size": 88265
+  },
+  {
+   "name": "native/custom-0000008/native_fields.npz",
+   "archive": "evidence-17.zip",
+   "sha256": "d8465a8852f9e3dd01dd8d94c759ef69bf03931ae3dc92fe0b1354d24d7f0af6",
+   "size": 133811
+  },
+  {
+   "name": "native/custom-0000008/provenance.json",
+   "archive": "evidence-17.zip",
+   "sha256": "4cc29baff5b7a381925304a25058063ed46682449d02d378ccc3a131bfa5b00f",
+   "size": 7504
+  },
+  {
+   "name": "native/custom-0000008/surface.obj",
+   "archive": "evidence-17.zip",
+   "sha256": "52be87f7b0ca6c6c047f336d2c1349be245aaea6462a482cd67d3e92984a910b",
+   "size": 168999
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.DATA",
+   "archive": "evidence-18.zip",
+   "sha256": "7f735901f4a470aa40a80a897c1dafffbfc46f97775ea99d25b74e43cffe53f2",
+   "size": 472372
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-18.zip",
+   "sha256": "03460d4c204dd1b109e7f78db5523016c69fd27654c4240eb25cff51fb8704ea",
+   "size": 18378,
+   "original_name": "native/custom-0000009/flow/RESERVOIR.DBG",
+   "original_sha256": "95619958a55d78ff8bd5e471702317c064b448d2ae3b50606fdde6f07237dbb8",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.EGRID",
+   "archive": "evidence-18.zip",
+   "sha256": "7bcedf44a98b8a44f50cf0d364a4605df379742404800a2fc782d3de610ad9ec",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-18.zip",
+   "sha256": "9b57bd035f04a4537c17c8e70954912d11eb2b93c1baff408cdcae02a27f44d7",
+   "size": 15083,
+   "original_name": "native/custom-0000009/flow/RESERVOIR.PRT",
+   "original_sha256": "94021721d2b7e8d82d18e0676c73146ddb109253bfe1c9cd3f7fb5ac89a384b5",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000009/flow/flow.log",
+   "archive": "evidence-18.zip",
+   "sha256": "349584828c0051e54b5d82873b409882c5947f72ad3cd88ac4319af1c38887b6",
+   "size": 7522
+  },
+  {
+   "name": "native/custom-0000009/geometry.npz",
+   "archive": "evidence-19.zip",
+   "sha256": "8a80617cab743ed8ec2e8d48de4b582199856dd8153e147f6f9abefd06ea279b",
+   "size": 88546
+  },
+  {
+   "name": "native/custom-0000009/native_fields.npz",
+   "archive": "evidence-19.zip",
+   "sha256": "54737e5de8ab4641fb13bb9c361b82f89a773a56a71ce80c18e6ec1118fe55a1",
+   "size": 134986
+  },
+  {
+   "name": "native/custom-0000009/provenance.json",
+   "archive": "evidence-19.zip",
+   "sha256": "85f925a26911638d6b3901ebe04e749a0096ea690a4fb4d3ce3cebf930567fb8",
+   "size": 7513
+  },
+  {
+   "name": "native/custom-0000009/surface.obj",
+   "archive": "evidence-19.zip",
+   "sha256": "6d937d63ab35325403f5f111a06d40b3ebb8fad17715e0a2d5d6e85502483826",
+   "size": 168117
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.DATA",
+   "archive": "evidence-20.zip",
+   "sha256": "92987c111405552e3828f02606113aa1b8c7978bff909ac6a8d7b544cd1fb68f",
+   "size": 472226
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-20.zip",
+   "sha256": "f75a690bdead7fd56e35d07674c4cc6b2ef64991cad583724a03165c5b601d05",
+   "size": 18419,
+   "original_name": "native/custom-0000010/flow/RESERVOIR.DBG",
+   "original_sha256": "fed74664ddd987a7ddb0e5583ca12dc356161bf15900b17fe040b7b59885817b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.EGRID",
+   "archive": "evidence-20.zip",
+   "sha256": "80b62ca4066e7964a3a984ea628818681ad0a62c6b2282bd5975088cc209a4ac",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-20.zip",
+   "sha256": "84b935f8ff4e56c9be2b051c581a5225323822d9abfdaffaf5aa4a939c69a08c",
+   "size": 15078,
+   "original_name": "native/custom-0000010/flow/RESERVOIR.PRT",
+   "original_sha256": "4de7b55d6d145a111d92492d2e67b84663031f244421a8bbe072bb850ef7ed5d",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000010/flow/flow.log",
+   "archive": "evidence-20.zip",
+   "sha256": "522ed16a71ccc7ee81318d7b74ecbdb994a9cad902122c871b2e1e6842ee1c88",
+   "size": 7517
+  },
+  {
+   "name": "native/custom-0000010/geometry.npz",
+   "archive": "evidence-21.zip",
+   "sha256": "c926d247f704ead6b754d3ee921588f6c0dd9f3103e25d25f363c50d12731d76",
+   "size": 88337
+  },
+  {
+   "name": "native/custom-0000010/native_fields.npz",
+   "archive": "evidence-21.zip",
+   "sha256": "0762bceb1a836d58d4c613a859bbbc080843e0e63f2a94bd671ee34ed3ba3321",
+   "size": 136511
+  },
+  {
+   "name": "native/custom-0000010/provenance.json",
+   "archive": "evidence-21.zip",
+   "sha256": "be373e0ff9727443c14eae1c689c30ccf033e370927ea7769740f0b6ed4f4762",
+   "size": 7507
+  },
+  {
+   "name": "native/custom-0000010/surface.obj",
+   "archive": "evidence-21.zip",
+   "sha256": "b4d6c9cceb19a09cfee054544eee6c7fc20c7409cc6bc4c3f807e999e8f79f24",
+   "size": 168808
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.DATA",
+   "archive": "evidence-22.zip",
+   "sha256": "97f172077f9b881fdd11d6a292f6db4776db9bcbacef546fc04843f1b1b85742",
+   "size": 472376
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-22.zip",
+   "sha256": "6715036666e2b4140de0a7c7720c7b55cedbb680db5edad52f973368a9004ea1",
+   "size": 19558,
+   "original_name": "native/custom-0000011/flow/RESERVOIR.DBG",
+   "original_sha256": "803ad6873cb087611e0362b38787c04410bd6e4e0c9e86b8f8331f4e0cbe3143",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.EGRID",
+   "archive": "evidence-22.zip",
+   "sha256": "e6d4fa1f1102b4b6ff191302b86c5f0b940215244a9897014b79f0015c362555",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-22.zip",
+   "sha256": "caa110669a8fa824abb5e8dd3c7c02a24898636ca3399fef97cbc768e2c41830",
+   "size": 15537,
+   "original_name": "native/custom-0000011/flow/RESERVOIR.PRT",
+   "original_sha256": "b9b00f8fedf697fef0da68cc0a92d30ee4c1571f1116b1f6c1e355ecbe2ee991",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000011/flow/flow.log",
+   "archive": "evidence-22.zip",
+   "sha256": "0d441ab5e9b3a214acdb59034112b344787b37d65d7aaf8700454c7ad5982b02",
+   "size": 7976
+  },
+  {
+   "name": "native/custom-0000011/geometry.npz",
+   "archive": "evidence-23.zip",
+   "sha256": "db6ae685c4627cc96d59344ef2436ec113e55984886e7bce7ee15b60470af787",
+   "size": 88055
+  },
+  {
+   "name": "native/custom-0000011/native_fields.npz",
+   "archive": "evidence-23.zip",
+   "sha256": "4767b0a74c82125e12c1455f5941c0703494e562dfc2759e4aef1f9c255e8c83",
+   "size": 135533
+  },
+  {
+   "name": "native/custom-0000011/provenance.json",
+   "archive": "evidence-23.zip",
+   "sha256": "a0ee7e0e53785168b1cac29dcfc53cdcd113395136f6b87dbe40c1ea3a4d1d59",
+   "size": 7500
+  },
+  {
+   "name": "native/custom-0000011/surface.obj",
+   "archive": "evidence-23.zip",
+   "sha256": "d68e6268f48a3a15b981f59ca2723fea77cdb6050f1f6629d81e9839597c2472",
+   "size": 169609
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.DATA",
+   "archive": "evidence-24.zip",
+   "sha256": "4b5e44e30a18e15139eff538a4a9463eca49808eb2d1663a73fb30ed99d9aaef",
+   "size": 472016
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-24.zip",
+   "sha256": "3659449e80a1ab9d5e674bed0d3a544b88e6c51280892aac304db4cf3ec98c9a",
+   "size": 19574,
+   "original_name": "native/custom-0000012/flow/RESERVOIR.DBG",
+   "original_sha256": "973a9163452b83b6e292238dfdfd8a17dce0f7e89973d9e6d269e99d897a1ab8",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.EGRID",
+   "archive": "evidence-24.zip",
+   "sha256": "25faddf8620c1ff1b3fcff9da5d5348ad509f814cf5d752f4651c87c8fd5f619",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-24.zip",
+   "sha256": "0049e7567144374c72be32b6c9098d1f29dd64e3b193152d99f59c7222ca489c",
+   "size": 15520,
+   "original_name": "native/custom-0000012/flow/RESERVOIR.PRT",
+   "original_sha256": "1cb9ba504f045af1d7441ee06bdb095f96bff87f90e2877b00327216c795924d",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000012/flow/flow.log",
+   "archive": "evidence-24.zip",
+   "sha256": "7ea6ec2f1db13c14cab49ca6c4665ab87c030f35496b151106998b5800739fa7",
+   "size": 7959
+  },
+  {
+   "name": "native/custom-0000012/geometry.npz",
+   "archive": "evidence-25.zip",
+   "sha256": "45e7af6d900228af02ded8600361dad77daec1b422f808ddbfd15dd89c968d0c",
+   "size": 88344
+  },
+  {
+   "name": "native/custom-0000012/native_fields.npz",
+   "archive": "evidence-25.zip",
+   "sha256": "9a47896a2e08621f3cadbed35255c8979d48708e59ed3188dc961bf213be803c",
+   "size": 135291
+  },
+  {
+   "name": "native/custom-0000012/provenance.json",
+   "archive": "evidence-25.zip",
+   "sha256": "38b22aefb6818a331290ed4ec54687edb59ad093b819000ab388c2934f778a59",
+   "size": 7513
+  },
+  {
+   "name": "native/custom-0000012/surface.obj",
+   "archive": "evidence-25.zip",
+   "sha256": "e6866c17ced845b4728c8f22baa8cb49f5d14d9400bb1cf015f5e4340a354ecf",
+   "size": 169252
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.DATA",
+   "archive": "evidence-26.zip",
+   "sha256": "41234b540ae086476c3b01e5efc300ebe4269fe8cd7104a4f595ef772b1deb04",
+   "size": 472491
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-26.zip",
+   "sha256": "40620b4dc707da0d3d2ff21c044cdf6a07ae36f3c062f8def063322e642a0296",
+   "size": 18372,
+   "original_name": "native/custom-0000013/flow/RESERVOIR.DBG",
+   "original_sha256": "8bdcd6d24b39ed69d3f6581bfb3aee245a91d94dd219b524243c074960078869",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.EGRID",
+   "archive": "evidence-26.zip",
+   "sha256": "f098faf5d645a76779332b1cd986c0ea036f63f60104a55a8698edb73601f6a9",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.PRT.public.txt",
+   "archive": "evidence-26.zip",
+   "sha256": "308ed8a583792e216fc5d93526231a8b47a4c3f2231b91ae75d75454368c5496",
+   "size": 15080,
+   "original_name": "native/custom-0000013/flow/RESERVOIR.PRT",
+   "original_sha256": "3377508ba6e46a452685fa8f01fc39efde9808e7a711a978ad8d67e9720655f7",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000013/flow/flow.log",
+   "archive": "evidence-26.zip",
+   "sha256": "4a2ec26a18b291aae768418b268360443b6a170d84c7ced38636cd0817143697",
+   "size": 7519
+  },
+  {
+   "name": "native/custom-0000013/geometry.npz",
+   "archive": "evidence-27.zip",
+   "sha256": "0d022899d22e0722f04b5f77b9338b27d1df6e9edb1433ee2a2d57ff111975b7",
+   "size": 88137
+  },
+  {
+   "name": "native/custom-0000013/native_fields.npz",
+   "archive": "evidence-27.zip",
+   "sha256": "637dfaf8369a01fafc8a64cadaa2a2b87d34e4d3dcf0e6c72e1845d36c19924e",
+   "size": 134916
+  },
+  {
+   "name": "native/custom-0000013/provenance.json",
+   "archive": "evidence-27.zip",
+   "sha256": "5ccfbb5b52b790c224e49dfc5c6ee14c5064bb8a41a69f8cb85f372f72284de5",
+   "size": 7505
+  },
+  {
+   "name": "native/custom-0000013/surface.obj",
+   "archive": "evidence-27.zip",
+   "sha256": "112a6a42d8eb231726f2b41f468797bb7c9e6336fc447a9d197f6f63fa39e9ca",
+   "size": 168890
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.DATA",
+   "archive": "evidence-28.zip",
+   "sha256": "6e444f475c5db1d860cceaf801084dd2010b46c7a9efe2e3e24f115e8307a8ca",
+   "size": 471654
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.DBG.public.txt",
+   "archive": "evidence-28.zip",
+   "sha256": "9314613671a8d435303712089de73ac689426b8d09b168d6dd7457126058f8e1",
+   "size": 18287,
+   "original_name": "native/custom-0000014/flow/RESERVOIR.DBG",
+   "original_sha256": "05b461b7af7cdf91ced79303de81bd9782c9c66a0b5c1627ce63c878ed2f5990",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.EGRID",
+   "archive": "evidence-28.zip",
+   "sha256": "ae0a42943320ac630ca15493a2089feaad57bdc82c41c43c3c4482368bcec99f",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000014/geometry.npz",
+   "archive": "evidence-29.zip",
+   "sha256": "b8cbb44adb1190c4f571586bb44968239ed474bb4ae561a135fbd4b4cbd19bb3",
+   "size": 88385
+  },
+  {
+   "name": "native/custom-0000014/native_fields.npz",
+   "archive": "evidence-29.zip",
+   "sha256": "ee6137698e8399464216952fa651a9498e1f2ba7036c175e5eb69d090b83e7d4",
+   "size": 135152
+  },
+  {
+   "name": "native/custom-0000014/provenance.json",
+   "archive": "evidence-29.zip",
+   "sha256": "f447a665e98bc930c64f17018dd810cbfb40ea21f82dbd983da2356d19a865af",
+   "size": 7504
+  },
+  {
+   "name": "native/custom-0000014/surface.obj",
+   "archive": "evidence-29.zip",
+   "sha256": "8fe758ad5f335eaf2e1c4192caff0de972f119e534ce88060366221376284f8b",
+   "size": 168444
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.DATA",
+   "archive": "evidence-30.zip",
+   "sha256": "ec2ae2795f789092564152344825b422c713d8fe81cb8b4756c33f3cfe41ab16",
+   "size": 472249
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.EGRID",
+   "archive": "evidence-30.zip",
+   "sha256": "78271b154b7430477eefdb376e259f830d90cd7c0dc7e6ef7c58b9624c0a2859",
+   "size": 80496
+  },
+  {
+   "name": "native/custom-0000015/geometry.npz",
+   "archive": "evidence-30.zip",
+   "sha256": "25cde4060df0781f979b6f519a065b0ed3b8db38b06c8e8b36a7aa695885d15f",
+   "size": 87225
+  },
+  {
+   "name": "native/custom-0000015/native_fields.npz",
+   "archive": "evidence-31.zip",
+   "sha256": "d5b60b2e38a543542befadc530cab5bb42c2db3fa8e883e24655a61c3f4f7d63",
+   "size": 134861
+  },
+  {
+   "name": "native/custom-0000015/provenance.json",
+   "archive": "evidence-31.zip",
+   "sha256": "7818f8d3cd1035d03e118e29b5a0027ede8323d1c1ee6ebc5e0d43fc37334985",
+   "size": 7504
+  },
+  {
+   "name": "native/custom-0000015/surface.obj",
+   "archive": "evidence-31.zip",
+   "sha256": "b9705805066b42e3cee3461e17acd1aa2c5403d87038a41ed706f2634027fb72",
+   "size": 169299
+  },
+  {
+   "name": "native_manifest.json",
+   "archive": "evidence-31.zip",
+   "sha256": "44f13ceefbadc50118751e52763efdcbdc965d9d29b336fa40c5f11e945703e4",
+   "size": 43609
+  },
+  {
+   "name": "source_archive_provenance.json",
+   "archive": "evidence-31.zip",
+   "sha256": "f41d8a1ce36e91105142d98a164d199117b4a2d1b44fd63ea40653bbffbc5b05",
+   "size": 2211
+  },
+  {
+   "name": "study/failed_initial/status.json",
+   "archive": "evidence-31.zip",
+   "sha256": "36c93d636e45570e686ffedcde3e3bcfef86291250c4154b275f86850d107e6a",
+   "size": 1167
+  },
+  {
+   "name": "study/grid_12/provenance.json",
+   "archive": "evidence-31.zip",
+   "sha256": "39eabc9948db9de4fdd1734ee60c300fdd158e3791286906558a5afe26ca938f",
+   "size": 7349
+  },
+  {
+   "name": "study/grid_24/provenance.json",
+   "archive": "evidence-31.zip",
+   "sha256": "9c647727f61412685af2bca9e4c3f687faa335fd3d11e2f2ae0dc10dee1a2dbd",
+   "size": 7350
+  },
+  {
+   "name": "study/grid_48/provenance.json",
+   "archive": "evidence-31.zip",
+   "sha256": "985d2903237719ec6ded8fd85b08598ff5e40fce1234e75183ac0cc3c7a2eb98",
+   "size": 7362
+  },
+  {
+   "name": "study/results.json",
+   "archive": "evidence-31.zip",
+   "sha256": "adcc3b49427f25dd8a789df112fcdbbe1e9059156c55d7c9066081a6099d8e1e",
+   "size": 6648
+  },
+  {
+   "name": "study/time_2/provenance.json",
+   "archive": "evidence-31.zip",
+   "sha256": "409ec92c8712842a4d3520ad6f99514ac2a70222a34822499c581b89777b6317",
+   "size": 7352
+  },
+  {
+   "name": "study/time_4/provenance.json",
+   "archive": "evidence-31.zip",
+   "sha256": "b10bc8885abc0c7a575de84820c2ce5ed1982a7a784b713aee56eb22f76b0b33",
+   "size": 7354
+  }
+ ],
+ "checkpoint_sha256": "142d42f8ea19731e49c468530146c560e4262a88cb165f3ac93e6172b687327f",
+ "source_commit": "628315ff849f5b72817960ad2c99102e2bdb61f3",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3941",
+ "source_archives": [
+  {
+   "sha256": "5c800e4082131def16d7d516237ecd14fd58061954634cf522ed3a00c781a363",
+   "size": 3585429
+  },
+  {
+   "sha256": "7f9bb5d6e02a66a4c0403c9902a2d7b65b218a0acca4a31e014d4d829acc1fcc",
+   "size": 6847591
+  },
+  {
+   "sha256": "d9e09db066fba56012c1f0929a382779da72e144f3f5494e6e0c8b0fee429d55",
+   "size": 3242525
+  },
+  {
+   "sha256": "4cefe06a070eb09576ac5b5905792b02ef7c61a252b2d467be04ddeb87086062",
+   "size": 2085018
+  },
+  {
+   "sha256": "b7759f258a7cce3089998e9a7a3f85958d0d444a6efa9a1d5fd5953e04b926e5",
+   "size": 426129
+  },
+  {
+   "sha256": "1de32a8ac215ae46ca5b471eadf221f3aabd7eebd34fd631a8a4644e60dcb2b3",
+   "size": 11269
+  }
+ ],
+ "source_archive_verified_public_sha256": null,
+ "source_archives_verified_public_sha256": [],
+ "archive_prefix": null,
+ "original_summary_verdict": "REJECT",
+ "original_recovery_summary": null,
+ "omitted": [
+  {
+   "name": "summary.json",
+   "sha256": "08d34612f46e75be868a061c0768879598c623e86f110c3ec527ead472570e5a",
+   "reason": "runtime-local locator, not distributed"
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.DBG",
+   "sha256": "c55ff2e32a0c2fa07a4caac020094d4cb24d0f7a8e7f58683323b6474106f7db",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.PRT",
+   "sha256": "2ffcca1fe56d3370485515cfc11ab79fe175ee0a0080261d2b661bd601254aeb",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.DBG",
+   "sha256": "866fa75305c13bc210261b7ac33ee22af92a7582121022c6ea33da7f34217c51",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.PRT",
+   "sha256": "43901d0e7db5e39c718ccae81c651c75cca24e709fdc023063b28c5ae53ea43e",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.DBG",
+   "sha256": "72e781a1cefe0f340275674b61fa1ee0425140092444f922e1b7e0fade41c755",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.PRT",
+   "sha256": "a05e712fb7a3bc5b6352854cd66a2d0c3829b0e981d45e0ece878da9595ec480",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.DBG",
+   "sha256": "fffd8db63fe37e443ee7fa0986daac4b3395ebf3cbb7546878b17788839f8d80",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.PRT",
+   "sha256": "eecba8bb428d75b4b5690e16d795f5ad19a2ba7f4875360082dc037760f3055d",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.DBG",
+   "sha256": "187d3dc4d9d5e9483b88cbd4c9d997b0e3ed44e7a8ec90214fb099ee4d22d8bb",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.PRT",
+   "sha256": "b65cc82c39a82049a7f51165a0a2b8b57a296144986672ee591118fde6758b39",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.DBG",
+   "sha256": "3dcdf055d65066a80dff11629ae6d95c1981f4dd1aee151f172429765ab383a7",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.PRT",
+   "sha256": "f359400eca2666bc7a31740eb50db4e82600d913fcb3a41992d36ba31ce31549",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.DBG",
+   "sha256": "5bc0e7a1f49310539d32a9b6b6a807c37dccc55c3ab898937359740ef0636e32",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.PRT",
+   "sha256": "fe089deda453b8efa252d2ef35c8c3c565d5ce84cb56e17e7531913455452a78",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.DBG",
+   "sha256": "9c05417b1fa7811b4486207f496ab7e2494b85cab483dd28319ac89885dec2a2",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.PRT",
+   "sha256": "3811f936c301fb163347bd6bf1a884bc65c7b26fb7102b1c25a64d8b7a391f04",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.DBG",
+   "sha256": "c76ec0259388d1a9431fa5b3aa03f1e61654386c6df2f5cf7109e509dd2b1fe5",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.PRT",
+   "sha256": "465db5d04d1c92fe523d25547af2613be95ca1f49cdbf119edd6b7144a31e3fd",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.DBG",
+   "sha256": "95619958a55d78ff8bd5e471702317c064b448d2ae3b50606fdde6f07237dbb8",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.PRT",
+   "sha256": "94021721d2b7e8d82d18e0676c73146ddb109253bfe1c9cd3f7fb5ac89a384b5",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.DBG",
+   "sha256": "fed74664ddd987a7ddb0e5583ca12dc356161bf15900b17fe040b7b59885817b",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.PRT",
+   "sha256": "4de7b55d6d145a111d92492d2e67b84663031f244421a8bbe072bb850ef7ed5d",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.DBG",
+   "sha256": "803ad6873cb087611e0362b38787c04410bd6e4e0c9e86b8f8331f4e0cbe3143",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.PRT",
+   "sha256": "b9b00f8fedf697fef0da68cc0a92d30ee4c1571f1116b1f6c1e355ecbe2ee991",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.DBG",
+   "sha256": "973a9163452b83b6e292238dfdfd8a17dce0f7e89973d9e6d269e99d897a1ab8",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.PRT",
+   "sha256": "1cb9ba504f045af1d7441ee06bdb095f96bff87f90e2877b00327216c795924d",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.DBG",
+   "sha256": "8bdcd6d24b39ed69d3f6581bfb3aee245a91d94dd219b524243c074960078869",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.PRT",
+   "sha256": "3377508ba6e46a452685fa8f01fc39efde9808e7a711a978ad8d67e9720655f7",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.DBG",
+   "sha256": "05b461b7af7cdf91ced79303de81bd9782c9c66a0b5c1627ce63c878ed2f5990",
+   "reason": "original remains private"
+  }
+ ],
+ "compact_distribution": {
+  "kind": "compact_original_evidence_direct",
+  "original_member_count": 275,
+  "distributed_member_count": 155,
+  "private_staged_member_count": 120,
+  "private_staged_member_bytes": 11697292,
+  "original_byte_budget": 16000000,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true
+ },
+ "compact_omitted_members": [
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.PRT",
+   "sha256": "fbd3c8b9880f0f41711c7868b0d0d60256efb028a49378922c2037029c074f9a",
+   "size": 15118,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000014/flow/flow.log",
+   "sha256": "da79cd0bcda40fc8ee0daa8475b11d149a9aba27c601c731b1be17045827b8fc",
+   "size": 7498,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.DBG",
+   "sha256": "5fd5cdec303e99cd67be8ca216495aabb7d3f8d83dd067875eaef649b7b84cee",
+   "size": 18347,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.PRT",
+   "sha256": "9ad0e004b24ef19d875192418cee9eb51c62aea9c52d3032110f49c8748826d3",
+   "size": 15118,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000015/flow/flow.log",
+   "sha256": "dc898cd24174d9e015f1736a3d80c74882f4dcb766dee1e5e6c8fd3a851063b0",
+   "size": 7498,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000000.npz",
+   "sha256": "7e336fbcf5021fdeeaf92b19e1b17a109f2291f325a4bbc8b04bfe1ab35e1f61",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000001.npz",
+   "sha256": "e6896c96cb57d56de88a14e3632eb2810effd030e85f104fea46f9e495ccd033",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000002.npz",
+   "sha256": "974c69e3efdf97c36006b7e7d4ae6403c210d3769699ab5651ced192173688d7",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000003.npz",
+   "sha256": "9032578f1b853a99b674c7cddc021d66d5dfe6f9854064ba9eaa36ebf88bdcaf",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000004.npz",
+   "sha256": "26713c50c3720ff5ad814f052c956e922af6d3e5c5ad2aa2d07be843356eeb12",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000005.npz",
+   "sha256": "082241d203ec4ed63ce84556bd45d6e11a26bf4826f61575e6bfcef908957626",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000006.npz",
+   "sha256": "76f6c091ce5a76367aaf67d517a9fcc87b03113ff3cf4a42db7d6f8f4d68a150",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000007.npz",
+   "sha256": "ce156ac53664109c89e5539c5f3969654a20574578119378fed05bb042f7de9e",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000008.npz",
+   "sha256": "f93132751e3a321043167120abb4b8477527da6be1ccf11f6414cf07820447ec",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000009.npz",
+   "sha256": "edd5fe34e041b67fe6789d8e44f10b4498c090373e60f0f2a67c33b1f5f1a456",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000010.npz",
+   "sha256": "00a4f5f97349131fde6011f1099efdf8080f7fc86282db8317e89de7b7823e73",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000011.npz",
+   "sha256": "82cf574f123c8080149ee83826bab310d04c2bef4c83fd258e4b819abeb2f7dd",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000012.npz",
+   "sha256": "b1f33eb28674782e9f18b603d2289a9426beabb50eed9037889a929b11166455",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000013.npz",
+   "sha256": "7551d19a983dabe56d0bcdca25f2a7b31764c4864bfc40ecdf989851ebe04f45",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000014.npz",
+   "sha256": "8c1bbb01943218e8e2a4b8779509eee53bc4ac6209d4fe30ac84b5e83061d222",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/designs/custom-0000015.npz",
+   "sha256": "a3e8bd20d51d94d9d4798cd38ec2c139ac280841f23a17ed56f7ca10522ecc56",
+   "size": 229240,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "dataset/progress.json",
+   "sha256": "dd83bccb0534a89a7edf20eae0c04e2376333f8e967a82eb28b203d4f29eb7e5",
+   "size": 305,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "locked_predictions/custom-0000005.npz",
+   "sha256": "9db29170479b09a5ccdcb5dd90aa837d011fdef190625c74fc1da630a93af968",
+   "size": 70132,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "locked_predictions/custom-0000006.npz",
+   "sha256": "cbeee39bfd2feee960f05206f19b3854d00d8a1ed43ae0e8f9a6df8d81f59e12",
+   "size": 70092,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "locked_predictions/custom-0000011.npz",
+   "sha256": "d273c25e5e41c47b337e0b30e61423b72fb8ee52c7f375e0388d9eaf44070069",
+   "size": 70162,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "locked_predictions/custom-0000014.npz",
+   "sha256": "e0208c8c4e6a295c76b5a961183ddf02d57e06c353f05cbecc0a2152574dd747",
+   "size": 70298,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "model/view.json",
+   "sha256": "2ce1a57c0b1af2e33c4f8a809935cd0a46c3c587c80e3c936d626c0513bbb5f1",
+   "size": 187548,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.INIT",
+   "sha256": "9b154890394e53ded97557ef513300fb767d1e1b0da2d01a70f34fdc1444e562",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.UNRST",
+   "sha256": "0f7f5dd2ee25e8e0a4e05d5cc7926c3dd3d7b695f5649116d7669c8c82baf32a",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000000/flow/RESERVOIR.UNSMRY",
+   "sha256": "d202c8811321593a49bb7d6d859843c07abf67928c7cc53d5938dec992686f2d",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.INIT",
+   "sha256": "b3614987d51bcd0f80c0807e259a08781dc81c64e23f95cde6bcd045cab46714",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.UNRST",
+   "sha256": "f7048799bc2110f8d26d826a00bba544bfc3f85f805f2bb2ccb87efb02d852a0",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000001/flow/RESERVOIR.UNSMRY",
+   "sha256": "c3d346319044e27c8cb345a4ce36bf08d4d817be2ce1f0186d4de5d3f20ef6e9",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.INIT",
+   "sha256": "93e8537d46fa306a532d39f2d6163e6aa9508620700fa2894aa435751bfe1587",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.UNRST",
+   "sha256": "29c623763ff627f2dd960c4b760a7b6ab898d0938cc2f169eec1e6e90072e6be",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000002/flow/RESERVOIR.UNSMRY",
+   "sha256": "15bb53572b6c1e029d50f1297c32062621f7c39aa091994f5a9bbcf3f23dfddd",
+   "size": 2268,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.INIT",
+   "sha256": "6f51e3646c09340aa6ca854b42a621ca10e67bc21f23a4cf4e34dd245fdb0f7c",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.UNRST",
+   "sha256": "0fdc6a6e40591d954106e46edda840a178756f30ef0425b5a9028ac597eeab99",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000003/flow/RESERVOIR.UNSMRY",
+   "sha256": "712c18237bd5d28d6f66569b4ee28b29ce5c3724a6da5bb0d461860ca22b7bee",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.INIT",
+   "sha256": "604e6164217c1c738e76b0441809bb09fb6d1e1f7f1a6c26c5e5651485765455",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.UNRST",
+   "sha256": "7a62ff5298a57c1de2aee19b41defb94b729d1b2683bc03584c5b0e338673919",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000004/flow/RESERVOIR.UNSMRY",
+   "sha256": "378156ab6878e096ad6d7b4cdb7a35816f118ce4314667067f18979d68200797",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.INIT",
+   "sha256": "5264d25b8cf418d3e6822ed3b08368ac54408d36864b4c40e17495eb8a3ee26f",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.UNRST",
+   "sha256": "9eb3ab0aa6c1f83f035d972502793dc98ef0e458224fe5a06cc743bdcdb3e8f9",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000005/flow/RESERVOIR.UNSMRY",
+   "sha256": "710ed499fe4bc366f700c98c673cfb9b6deb34c768ecf2c625740a9435a7d6fd",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.INIT",
+   "sha256": "d38ac070cd9b3cbbe78c4017edaad76abf59027be1d45d0bf61530ea60134d89",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.UNRST",
+   "sha256": "72cb32ab26a7869bf7c7c54fb5c1799cc386d55112ce35f5762ed92f2966e46f",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000006/flow/RESERVOIR.UNSMRY",
+   "sha256": "27084fbb7bc780f1fa71f7b788075ddf0e40491b8654c405ef5d6dc939a2a06e",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.INIT",
+   "sha256": "46e343e23dd748aabad68f4b66b585caf3bfa287d7b2edfa1b0efefa8b6a4e8b",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.UNRST",
+   "sha256": "6ceb705f71ef68bee2bcd69fc025c03459d881010c86b83fa1cc8b645d7983d5",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000007/flow/RESERVOIR.UNSMRY",
+   "sha256": "077b0b8c498ea13fdca9d7ad9fd6c99529b6fcc2d52d612b6e0f6e0df8a5f30c",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.INIT",
+   "sha256": "238e88b4f2fc37b67394f6842decab1ea9b2d1a37478d025385b0080c0eb4d3d",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.UNRST",
+   "sha256": "30ef47b32997186df383ea99737d1d82b9bf1d702d8f8d987baf78db51bf4588",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000008/flow/RESERVOIR.UNSMRY",
+   "sha256": "8b5fb289ffe7319240cd3dc27c3dcaa54e3bc3b0d4815ea2134c8a788deb49fb",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.INIT",
+   "sha256": "44f46e558991da42a10e0797a4568fd06ed601eb3fe17707255a04e7719033de",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.UNRST",
+   "sha256": "7450d90cc3c2d6bfa950bbcdfb50b364de0bf7123fa209b1d981f3e6ed165e85",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000009/flow/RESERVOIR.UNSMRY",
+   "sha256": "23533ea86766295b87def24ef48e0d5c6c4929bf90ce38574bbd20fcf7c65585",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.INIT",
+   "sha256": "93513f767cb080aff8a26682db2c2fe4381a1bc514d7ab94f7764c468fe87a0e",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.UNRST",
+   "sha256": "bf107e0a170d0c45cbca1d7bb8d87b298b7f174319f77ce61ec21c1de5c6cf25",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000010/flow/RESERVOIR.UNSMRY",
+   "sha256": "6ad9af0da41b8c5e587b1424b3ef0afbed83172dd821c5d5a992533a07c6be36",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.INIT",
+   "sha256": "2d35f60b75f5a8a47f88618651db8ccf030abfdc40e4a1fcfcb3b196e8cfab95",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.UNRST",
+   "sha256": "ac03f1be641e3321ff97b7a07d0ec5bdad8c6b3fb1f157f166b2a3c5bf5674ce",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000011/flow/RESERVOIR.UNSMRY",
+   "sha256": "4595ca3dd1d28a928cfe72947515a0e391752b7d619a2c477780b6c3f67e9dc5",
+   "size": 2268,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.INIT",
+   "sha256": "4fd8cb442f146b7d7d0e0c7c273787cad58815b45d6405609569ef911b055af6",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.UNRST",
+   "sha256": "3c846601f4f7d40de9626e2b8b0fb4610aee720bee127a827049006c8e70fdae",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000012/flow/RESERVOIR.UNSMRY",
+   "sha256": "ad883fcef07833b729dbcb840e77abe14b90eb890c45e1c9760e2911dc970660",
+   "size": 2268,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.INIT",
+   "sha256": "ce6ab5e48b4426a6027d9cc753d13d2e666900b2506fff08c04f229a4210a312",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.UNRST",
+   "sha256": "14926246d52552d8419d575280e7928af22af1a6de9a09719ccc7f211553146d",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000013/flow/RESERVOIR.UNSMRY",
+   "sha256": "ed8a011cd5f596f13145212d3f2fa7d613db84e86810f960764fcc402a82147b",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.INIT",
+   "sha256": "074317b0c07c5b9ddc6f0c252ed0b46df7848c018b7be74e1e2b7c429dccffe2",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.UNRST",
+   "sha256": "e5df545ae2877ec4abffaa57aa6e0b0885706893e2bfe31cb1d48b7612b05a00",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000014/flow/RESERVOIR.UNSMRY",
+   "sha256": "279d13a5acc54e95bc12aade358477957d296cbd38b8e33b91e6bdb14abea061",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.INIT",
+   "sha256": "e7cc7135913310fd0ab66a4d07ad9cecebb8842f668abcc4dbfc5df7518370eb",
+   "size": 164184,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.SMSPEC",
+   "sha256": "2838cf4ae90b970371dd24e2b113179481afb851f52d80a0da9f5cae7dc40301",
+   "size": 1420,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.UNRST",
+   "sha256": "fcd85ee939e7378e5ce38a8ad48977d724adb0a66989f5f9afc6bcf16185574b",
+   "size": 142128,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native/custom-0000015/flow/RESERVOIR.UNSMRY",
+   "sha256": "a5f29821924b5c811b314007a156257765e722d5cf1d80cdaca78ab2f6a4cdf0",
+   "size": 1620,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "native_metrics97.json",
+   "sha256": "aa6d77836ad24701f3c1d9e6f0a8dd2292d1cbc9bed488c74ebede8ceb8e8c8f",
+   "size": 1265,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "pipeline_status.json",
+   "sha256": "1bfb36dc5e269ff6ab0015d638ced35004253df91c4b905876b2db27016bf254",
+   "size": 149,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "source_snapshots/archive_003/pipeline_status.json",
+   "sha256": "6873c8c177946e5c365cb86e58e38a9975bea33b4a320916e5b7ef5a55857fda",
+   "size": 448,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "split_audit.json",
+   "sha256": "6d9d7b23fe0bcdc1d1bc20ecee41afe736f3045786e710490f03a6dec2cb59f0",
+   "size": 913,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/failed_initial/midpoint.log.public.txt",
+   "sha256": "0aad2d3ad1cc9135930212ce6627b98149e71fa6ef793d048b49a9422d22fb92",
+   "size": 802,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/failed_initial/midpoint/flow/RESERVOIR.DBG.public.txt",
+   "sha256": "0d9501d0ba6188bda692dc141e9011734cd129787a91ac02489804c7a29f3628",
+   "size": 10535,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/failed_initial/midpoint/flow/RESERVOIR.PRT.public.txt",
+   "sha256": "8d5f604d808d85e5005f8e1d6eb18455a135990cb5a328a889f5286cc534ed99",
+   "size": 10551,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/failed_initial/midpoint/flow/flow.log.public.txt",
+   "sha256": "b6c74f903e557508a9102e4e74b050a6e2af3bbf6bab8659eba031b12fc738cc",
+   "size": 4297,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_12/flow/flow.log",
+   "sha256": "3e3d8b1b96340ac51af7afc10bfcbe40c4c29690d38cdcb3f6531f78a666ca43",
+   "size": 7492,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_12/geometry.npz",
+   "sha256": "2ee05b1bdb6b6c661eccbee69f4fd46f077908f97468c207a63c65edb2c6ee31",
+   "size": 23381,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_12/native_fields.npz",
+   "sha256": "f7ec401d6a1315b9a21270b32a3bbb3ab953ede5be67fa505655e7243ae19007",
+   "size": 36988,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_12/surface.obj",
+   "sha256": "24c9e63714186bd3cca3ec60f18a41fe7471e7a7c877c1b9800075dbdb1a2a79",
+   "size": 29117,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_24/flow/flow.log",
+   "sha256": "60332a4ce03338adc857ff9a4158a913003141741edc2d17fe9e81a14ae852e4",
+   "size": 7498,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_24/geometry.npz",
+   "sha256": "88e9ef17411d8e2e79fe0e5f788cd8280c14ec32c592117f0b2dc06f1a5118ea",
+   "size": 78134,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_24/native_fields.npz",
+   "sha256": "a9b976bed951f4eccb23f37b9dcc365631f55e65128f7aa40a82a1f47df2f26c",
+   "size": 133953,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_24/surface.obj",
+   "sha256": "8bbcace8147f7e42dbd8b206392bd6751adc66103f7db31f9b4cfaa8cabec15d",
+   "size": 107416,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_48/flow/flow.log",
+   "sha256": "c9ef4116a4d210a41e9c9de3f405805e57d10245d97f32217e2351dff13792c2",
+   "size": 7561,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_48/geometry.npz",
+   "sha256": "bee6dae445999b940a4a08357687d4c303f75c309073a5b3fa64c5b8a8593c84",
+   "size": 307924,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_48/native_fields.npz",
+   "sha256": "15711eac1949ab798eb8c301508bcf5476e01c33601c4e00026ec286b64ed6ee",
+   "size": 505328,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/grid_48/surface.obj",
+   "sha256": "cf6147decdc93a1f445f6a210086284eb6e0e8825e24dfdd38bdb355c5ba20b9",
+   "size": 420718,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_2/flow/flow.log",
+   "sha256": "3b4a1e0dfc86e3f29253277184f89206bb1077e1e627c42ec8135f6ce162d181",
+   "size": 9168,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_2/geometry.npz",
+   "sha256": "88e9ef17411d8e2e79fe0e5f788cd8280c14ec32c592117f0b2dc06f1a5118ea",
+   "size": 78134,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_2/native_fields.npz",
+   "sha256": "24fe1bc20da1d78b6a3086caad6e2a6dc33927ae76bf3e5ec57a69100b0dab1c",
+   "size": 181731,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_2/surface.obj",
+   "sha256": "8bbcace8147f7e42dbd8b206392bd6751adc66103f7db31f9b4cfaa8cabec15d",
+   "size": 107416,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_4/flow/flow.log",
+   "sha256": "888c341781674317eed7eb5a6bb760b87aaf3f438163312b3b35d89d3ff5ec8f",
+   "size": 11501,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_4/geometry.npz",
+   "sha256": "88e9ef17411d8e2e79fe0e5f788cd8280c14ec32c592117f0b2dc06f1a5118ea",
+   "size": 78134,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_4/native_fields.npz",
+   "sha256": "e83cd0dd6b3af7536af5cf0e2e2f3f474adcfc7a64fd78d43213c9986675c3d2",
+   "size": 276546,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "study/time_4/surface.obj",
+   "sha256": "8bbcace8147f7e42dbd8b206392bd6751adc66103f7db31f9b4cfaa8cabec15d",
+   "size": 107416,
+   "reason": "full original source archived privately; direct compact omitted"
+  },
+  {
+   "name": "summary.json",
+   "sha256": "08d34612f46e75be868a061c0768879598c623e86f110c3ec527ead472570e5a",
+   "size": 1244,
+   "reason": "private original runtime locator"
+  }
+ ],
+ "verified_native_overlay_selections": [
+  {
+   "name": "pipeline_status.json",
+   "kept_source_sha256": "1bfb36dc5e269ff6ab0015d638ced35004253df91c4b905876b2db27016bf254",
+   "supplemental_snapshot_sha256": "6873c8c177946e5c365cb86e58e38a9975bea33b4a320916e5b7ef5a55857fda",
+   "supplemental_snapshot_name": "source_snapshots/archive_003/pipeline_status.json",
+   "reason": "distinct run/training configuration snapshot; scientific fields untouched"
+  }
+ ],
+ "publication_blockers": [],
+ "verdict": "REJECT",
+ "redaction_transformations": [
+  {
+   "original_name": "native/custom-0000000/flow/RESERVOIR.DBG",
+   "original_sha256": "c55ff2e32a0c2fa07a4caac020094d4cb24d0f7a8e7f58683323b6474106f7db",
+   "derived_name": "native/custom-0000000/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "e760444b87111de571820761496ce35c6b50264a6959da37c55d390816043308",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000000/flow/RESERVOIR.PRT",
+   "original_sha256": "2ffcca1fe56d3370485515cfc11ab79fe175ee0a0080261d2b661bd601254aeb",
+   "derived_name": "native/custom-0000000/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "b19eefc10f849e1a3722012d0e274e5093a87a30aa0cac6a517f203a24326cc7",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000001/flow/RESERVOIR.DBG",
+   "original_sha256": "866fa75305c13bc210261b7ac33ee22af92a7582121022c6ea33da7f34217c51",
+   "derived_name": "native/custom-0000001/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "a44665aac65ee5e9e65ed7a19fd7265bc95d663ecfcb4ceb6cbf55649a87ce1b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000001/flow/RESERVOIR.PRT",
+   "original_sha256": "43901d0e7db5e39c718ccae81c651c75cca24e709fdc023063b28c5ae53ea43e",
+   "derived_name": "native/custom-0000001/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "75a8b02b8227b0d32e493b27bcdee621ee634a4c02a48b9d03760b748042d660",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000002/flow/RESERVOIR.DBG",
+   "original_sha256": "72e781a1cefe0f340275674b61fa1ee0425140092444f922e1b7e0fade41c755",
+   "derived_name": "native/custom-0000002/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "baa7bad01d3daaa52e61a6b0bdf44344e7248b1f2bbb3ad8be6ca5263e792c7f",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000002/flow/RESERVOIR.PRT",
+   "original_sha256": "a05e712fb7a3bc5b6352854cd66a2d0c3829b0e981d45e0ece878da9595ec480",
+   "derived_name": "native/custom-0000002/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "42660c42d482ed12e9950acfdcc5a885f5e341bff20a82c8234a977a6993cae4",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000003/flow/RESERVOIR.DBG",
+   "original_sha256": "fffd8db63fe37e443ee7fa0986daac4b3395ebf3cbb7546878b17788839f8d80",
+   "derived_name": "native/custom-0000003/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "23a5740e31ec39abe0c9a480bd54efb4066496989fb43ecdda2771702788ad1e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000003/flow/RESERVOIR.PRT",
+   "original_sha256": "eecba8bb428d75b4b5690e16d795f5ad19a2ba7f4875360082dc037760f3055d",
+   "derived_name": "native/custom-0000003/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "8490d4a873c1b5cf5f9fd7afbec0dd0853f8be9ec4ce0830919f11aab8e1224e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000004/flow/RESERVOIR.DBG",
+   "original_sha256": "187d3dc4d9d5e9483b88cbd4c9d997b0e3ed44e7a8ec90214fb099ee4d22d8bb",
+   "derived_name": "native/custom-0000004/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "04b3625e5e3228a6647b373fa33631be15c0a666abef58348e14590c80e4342c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000004/flow/RESERVOIR.PRT",
+   "original_sha256": "b65cc82c39a82049a7f51165a0a2b8b57a296144986672ee591118fde6758b39",
+   "derived_name": "native/custom-0000004/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "c8e69cadd5fa9bb048896ae1c6a52ffaa30d7f22052eaa8df40cd4b78bcf6e92",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000005/flow/RESERVOIR.DBG",
+   "original_sha256": "3dcdf055d65066a80dff11629ae6d95c1981f4dd1aee151f172429765ab383a7",
+   "derived_name": "native/custom-0000005/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "24b7c2806bd062148cfba7f541f57c6a0857e04c0c419598efd5dbe644906a67",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000005/flow/RESERVOIR.PRT",
+   "original_sha256": "f359400eca2666bc7a31740eb50db4e82600d913fcb3a41992d36ba31ce31549",
+   "derived_name": "native/custom-0000005/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "e457b038b9f83b9e9fe36eb170c4186ffedc4f3e43d244741343fd893e187cc9",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000006/flow/RESERVOIR.DBG",
+   "original_sha256": "5bc0e7a1f49310539d32a9b6b6a807c37dccc55c3ab898937359740ef0636e32",
+   "derived_name": "native/custom-0000006/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "f46e4a608a9a3f6f8675cfcaf2c3da9a12e5e1e0869a98f071a8df2a8653703a",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000006/flow/RESERVOIR.PRT",
+   "original_sha256": "fe089deda453b8efa252d2ef35c8c3c565d5ce84cb56e17e7531913455452a78",
+   "derived_name": "native/custom-0000006/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "854d53df0694d5456ddf7986f445d3b2726f40a41fa90bf8d778d2574f9162c1",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000007/flow/RESERVOIR.DBG",
+   "original_sha256": "9c05417b1fa7811b4486207f496ab7e2494b85cab483dd28319ac89885dec2a2",
+   "derived_name": "native/custom-0000007/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "8ec2c552601084e14554903a86e472eb0213445ac8155bb3d7fef10c253446a6",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000007/flow/RESERVOIR.PRT",
+   "original_sha256": "3811f936c301fb163347bd6bf1a884bc65c7b26fb7102b1c25a64d8b7a391f04",
+   "derived_name": "native/custom-0000007/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "ade6204fda1b5cc3424edc9c8c5e9caf0dda58c341fb2e954e36ee7e249ce7c2",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000008/flow/RESERVOIR.DBG",
+   "original_sha256": "c76ec0259388d1a9431fa5b3aa03f1e61654386c6df2f5cf7109e509dd2b1fe5",
+   "derived_name": "native/custom-0000008/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "8300ac18cb21ebdcfb5f22e3dd04c215cef984a1495390073a0450230bf0a341",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000008/flow/RESERVOIR.PRT",
+   "original_sha256": "465db5d04d1c92fe523d25547af2613be95ca1f49cdbf119edd6b7144a31e3fd",
+   "derived_name": "native/custom-0000008/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "fd70731801b9503bf7028c63a5503df8f4d13bae871d5e731a2654dfc19d46aa",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000009/flow/RESERVOIR.DBG",
+   "original_sha256": "95619958a55d78ff8bd5e471702317c064b448d2ae3b50606fdde6f07237dbb8",
+   "derived_name": "native/custom-0000009/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "03460d4c204dd1b109e7f78db5523016c69fd27654c4240eb25cff51fb8704ea",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000009/flow/RESERVOIR.PRT",
+   "original_sha256": "94021721d2b7e8d82d18e0676c73146ddb109253bfe1c9cd3f7fb5ac89a384b5",
+   "derived_name": "native/custom-0000009/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "9b57bd035f04a4537c17c8e70954912d11eb2b93c1baff408cdcae02a27f44d7",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000010/flow/RESERVOIR.DBG",
+   "original_sha256": "fed74664ddd987a7ddb0e5583ca12dc356161bf15900b17fe040b7b59885817b",
+   "derived_name": "native/custom-0000010/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "f75a690bdead7fd56e35d07674c4cc6b2ef64991cad583724a03165c5b601d05",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000010/flow/RESERVOIR.PRT",
+   "original_sha256": "4de7b55d6d145a111d92492d2e67b84663031f244421a8bbe072bb850ef7ed5d",
+   "derived_name": "native/custom-0000010/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "84b935f8ff4e56c9be2b051c581a5225323822d9abfdaffaf5aa4a939c69a08c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000011/flow/RESERVOIR.DBG",
+   "original_sha256": "803ad6873cb087611e0362b38787c04410bd6e4e0c9e86b8f8331f4e0cbe3143",
+   "derived_name": "native/custom-0000011/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "6715036666e2b4140de0a7c7720c7b55cedbb680db5edad52f973368a9004ea1",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000011/flow/RESERVOIR.PRT",
+   "original_sha256": "b9b00f8fedf697fef0da68cc0a92d30ee4c1571f1116b1f6c1e355ecbe2ee991",
+   "derived_name": "native/custom-0000011/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "caa110669a8fa824abb5e8dd3c7c02a24898636ca3399fef97cbc768e2c41830",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000012/flow/RESERVOIR.DBG",
+   "original_sha256": "973a9163452b83b6e292238dfdfd8a17dce0f7e89973d9e6d269e99d897a1ab8",
+   "derived_name": "native/custom-0000012/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "3659449e80a1ab9d5e674bed0d3a544b88e6c51280892aac304db4cf3ec98c9a",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000012/flow/RESERVOIR.PRT",
+   "original_sha256": "1cb9ba504f045af1d7441ee06bdb095f96bff87f90e2877b00327216c795924d",
+   "derived_name": "native/custom-0000012/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "0049e7567144374c72be32b6c9098d1f29dd64e3b193152d99f59c7222ca489c",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000013/flow/RESERVOIR.DBG",
+   "original_sha256": "8bdcd6d24b39ed69d3f6581bfb3aee245a91d94dd219b524243c074960078869",
+   "derived_name": "native/custom-0000013/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "40620b4dc707da0d3d2ff21c044cdf6a07ae36f3c062f8def063322e642a0296",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000013/flow/RESERVOIR.PRT",
+   "original_sha256": "3377508ba6e46a452685fa8f01fc39efde9808e7a711a978ad8d67e9720655f7",
+   "derived_name": "native/custom-0000013/flow/RESERVOIR.PRT.public.txt",
+   "derived_sha256": "308ed8a583792e216fc5d93526231a8b47a4c3f2231b91ae75d75454368c5496",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000014/flow/RESERVOIR.DBG",
+   "original_sha256": "05b461b7af7cdf91ced79303de81bd9782c9c66a0b5c1627ce63c878ed2f5990",
+   "derived_name": "native/custom-0000014/flow/RESERVOIR.DBG.public.txt",
+   "derived_sha256": "9314613671a8d435303712089de73ac689426b8d09b168d6dd7457126058f8e1",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

@@ -87,7 +87,7 @@ def mesh(radial=1.,axial=1.,ntheta=24,nwall=20,nfloor=8):
             "analytic_area":float(np.pi*(r0+r1)*np.hypot(height,r1-r0)+np.pi*r0**2)}
 
 
-def thermal(s,working,exposure,*,nwork=6,nback=3,steps=96,duration=86400.,lateral=True):
+def thermal(s,working,exposure,*,nwork=6,nback=3,steps=96,duration=86400.,lateral=True,constant=False):
     """Conservative split lateral graph plus implicit depth finite volumes.
 
     Geometry uses local tangent slab areas, fixed thickness; lateral faces use shared
@@ -97,7 +97,7 @@ def thermal(s,working,exposure,*,nwork=6,nback=3,steps=96,duration=86400.,latera
     n=len(area)
     if w.shape!=(n,) or hot.shape!=(n,) or np.any(w<=0) or np.any(hot<300):
         raise ValueError("invalid generic layer/exposure")
-    dx=np.column_stack([np.repeat(w[:,None]/nwork,nwork,axis=1),np.full((n,nback),.12/nback)])
+    dx=np.column_stack([np.repeat(w[:,None]/nwork,nwork,axis=1),np.full((n,nback),.15/nback)])
     k=np.r_[np.full(nwork,1.7),np.full(nback,.8)]
     cap=area[:,None]*dx*np.r_[np.full(nwork,2.1e6),np.full(nback,1.4e6)]
     gd=area[:,None]/(dx[:,:-1]/(2*k[:-1])+dx[:,1:]/(2*k[1:]))
@@ -111,18 +111,22 @@ def thermal(s,working,exposure,*,nwork=6,nback=3,steps=96,duration=86400.,latera
     np.add.at(netg,i,gl);np.add.at(netg,j,gl)
     dt=duration/steps
     stability=float(np.max(dt*netg/cap))
-    if stability>.95:
-        raise ValueError("explicit lateral stability bound exceeded")
+    substeps=max(1,int(np.ceil(stability/.8)))
+    subdt=dt/substeps
     diag=cap/dt
     diag[:,:-1]+=gd;diag[:,1:]+=gd;diag[:,0]+=gh;diag[:,-1]+=gc
     temp=np.zeros_like(dx)
     ein=np.zeros(n);eout=np.zeros(n);elat=np.zeros(n);max_step=0.;max_global=0.
     for step in range(steps):
-        contrast=(hot-300)*(.6+.4*np.sin(np.pi*(step+.5)/steps))
-        transfer=gl*(temp[j]-temp[i])*dt
+        contrast=(hot-300) if constant else (hot-300)*(.6+.4*np.sin(np.pi*(step+.5)/steps))
         lateral_energy=np.zeros_like(temp)
-        np.add.at(lateral_energy,i,transfer);np.add.at(lateral_energy,j,-transfer)
-        intermediate=temp+lateral_energy/cap
+        intermediate=temp.copy()
+        for _ in range(substeps):
+            transfer=gl*(intermediate[j]-intermediate[i])*subdt
+            exchange=np.zeros_like(temp)
+            np.add.at(exchange,i,transfer);np.add.at(exchange,j,-transfer)
+            intermediate+=exchange/cap
+            lateral_energy+=exchange
         rhs=cap*intermediate/dt
         rhs[:,0]+=gh*contrast
         new=thomas(-gd,diag,-gd,rhs)
@@ -137,7 +141,7 @@ def thermal(s,working,exposure,*,nwork=6,nback=3,steps=96,duration=86400.,latera
             "lateral":elat/area,"depth":np.cumsum(dx,axis=1)-dx/2,
             "local_residual":float(np.max(np.abs(err)/np.maximum(np.abs(ein)+np.abs(eout)+np.abs(elat),1.))),
             "global_residual":float(abs(np.sum(stored-ein+eout))/max(np.abs(ein).sum()+np.abs(eout).sum(),1.)),
-            "max_step":max_step,"lateral_cancellation":max_global,"stability":stability}
+            "max_step":max_step,"lateral_cancellation":max_global,"stability":stability/substeps,"lateral_substeps":substeps}
 
 
 def configuration(params,*,ntheta=24,nwall=20,nfloor=8,nwork=6,nback=3,steps=96):
@@ -170,8 +174,7 @@ def study():
         depth.append({"nwork":n,**metric(configuration(p,ntheta=12,nwall=10,nfloor=4,nwork=n,nback=max(2,n//2),steps=192))})
     for n in (48,96,192,384):
         time.append({"steps":n,**metric(configuration(p,ntheta=12,nwall=10,nfloor=4,nwork=12,nback=6,steps=n))})
-    # Constant uniform columns eliminate lateral transfer and match independent prior planar solver
-    # with adjusted backing thickness; equilibrium exact verified separately.
+    # Uniform columns eliminate lateral transfers and match the prior independent slab implementation.
     s=mesh(ntheta=12,nwall=10,nfloor=4)
     uniform=thermal(s,np.full(len(s["area"]),.24),np.full(len(s["area"]),550.),steps=96)
     uncoupled=thermal(s,np.full(len(s["area"]),.24),np.full(len(s["area"]),550.),steps=96,lateral=False)
@@ -180,7 +183,9 @@ def study():
     # own analytic steady series limit separately in a constant equilibrium test.
     return {"geometry":geometry,"depth":depth,"time":time,
             "uniform_lateral_limit_error":float(np.max(abs(uniform["temperature"]-uncoupled["temperature"]))),
-            "equilibrium_error":float(np.max(abs(equilibrium["temperature"]-300)))}
+            "equilibrium_error":float(np.max(abs(equilibrium["temperature"]-300))),
+            "prior_slab_uniform_error":float(np.max(abs(uniform["temperature"]-slab["temperature"]))),
+            "steady_series_outer_error":float(np.max(abs(long["temperature"][:,-1]-exact_outer)))}
 
 
 def generate(out):
@@ -279,11 +284,9 @@ def fit(out):
 
 def plot(out):
     import matplotlib.pyplot as plt
-    from matplotlib.collections import PolyCollection
-
+    
     with np.load(out/"case_16.npz",allow_pickle=False) as d:
-        vertices,faces,owner=d["vertices"],d["faces"],d["triangle_owner"]
-        v=vertices[faces]
+        vertices,faces=d["vertices"],d["faces"]
         # Meridional view and actual 3D triangulation; no geometry reconstruction.
         centers=d["centers"]
         fig=plt.figure(figsize=(12,4),layout="constrained")

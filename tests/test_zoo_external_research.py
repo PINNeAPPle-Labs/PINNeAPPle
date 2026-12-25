@@ -123,3 +123,33 @@ def test_original_lorenz_forecast_checkpoint_and_split(name, shape, counts, metr
         assert all(a.shape == (2,2) for a in m.interval(x[:2]).values())
         if shape[2] == 40:
             assert pp.zoo.evaluate(m, split=role, offline=True)["matches_card"]
+
+
+@pytest.mark.parametrize("name,verdict,shape,counts,metric_count", [
+    ("campaign_mackey_glass_forecast", "REVIEW", (20,601,1), (10332,3444,3444), 45),
+    ("campaign_ou_forecast", "REJECT", (20,512), (2700,900,900), 18),
+    ("campaign_random_walk_forecast", "REJECT", (20,1201), (6924,2308,2308), 20),
+])
+def test_additional_forecast_exact_original_metrics(name, verdict, shape, counts, metric_count):
+    m = pp.zoo.load(name, offline=True)
+    ds = m.card.data_lineage["dataset"]
+    assert m.card.trust_decision == pp.zoo.validate(m, offline=True).decisao == verdict
+    result = pp.zoo.evaluate(m, offline=True)
+    assert result["matches_card"] and result["max_rel_diff_vs_card"] < 1e-6
+    assert len(result["metrics"]) == metric_count
+    assert hashlib.sha256(art.fetch("models", name, "weights.pt", offline=True).read_bytes()).hexdigest() == m.card.data_lineage["original_checkpoint_sha256"]
+    member = "data.npz" if "campaign_ou" in name else "trajectories.npz"
+    raw = pp.datasets.evidence_member(ds, member, offline=True)
+    assert hashlib.sha256(raw).hexdigest() == m.card.data_lineage["original_data_sha256"]
+    with np.load(io.BytesIO(raw), allow_pickle=False) as native:
+        assert native["clean" if "mackey" in name else "state"].shape == shape
+    for role, groups, count in zip(("train","dev","locked"), (range(12),range(12,16),range(16,20)), counts, strict=True):
+        data = pp.datasets.load(ds, role, offline=True)
+        assert data.n_rows == count and set(data["trajectory_id"]) == set(groups)
+        x,y = data.xy(m.input_names,m.output_names)
+        assert all(a.shape == (2,2) for a in m.interval(x[:2]).values())
+        if "campaign_ou" in name:
+            assert pp.zoo.evaluate(m, split=role, offline=True)["matches_card"]
+            assert m.known_law(x[:2]).shape == y[:2].shape
+        if "random_walk" in name:
+            assert all(a.shape == (2,2) for a in m.known_law_interval(x[:2]).values())

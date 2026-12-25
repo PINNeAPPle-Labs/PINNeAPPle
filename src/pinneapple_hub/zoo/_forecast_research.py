@@ -100,6 +100,8 @@ class Lorenz63Forecast(ExternalResearch):
     adapter = "external_lorenz63_forecast"
     horizons = (1, 4, 10, 20, 40)
     noise_levels = (0.01, 0.1, 0.3)
+    n_inputs = 25
+    state_names = ("x", "y", "z")
     reference_outputs = [f"future_h{h}_{c}" for h in horizons for c in ("x", "y", "z")]
 
     def _build(self, config):
@@ -107,14 +109,15 @@ class Lorenz63Forecast(ExternalResearch):
 
         self.norm = {k: np.asarray(config["normalizers"][k], dtype=float)
                      for k in ("xm", "xs", "ym", "ys", "interval_halfwidth")}
-        for key, shape in (("xm", (25,)), ("xs", (25,)), ("ym", (15,)),
-                           ("ys", (15,)), ("interval_halfwidth", (3, 15))):
+        n_out = len(self.reference_outputs)
+        for key, shape in (("xm", (self.n_inputs,)), ("xs", (self.n_inputs,)), ("ym", (n_out,)),
+                           ("ys", (n_out,)), ("interval_halfwidth", (len(self.noise_levels), n_out))):
             if self.norm[key].shape != shape or not np.isfinite(self.norm[key]).all():
                 raise ValueError("invalid original normalizer")
         if np.any(self.norm["xs"] <= 0) or np.any(self.norm["ys"] <= 0) or np.any(self.norm["interval_halfwidth"] < 0):
             raise ValueError("invalid original normalizer scale")
-        return nn.Sequential(nn.Linear(25, 64), nn.GELU(), nn.Linear(64, 64),
-                             nn.GELU(), nn.Linear(64, 15))
+        return nn.Sequential(nn.Linear(self.n_inputs, 64), nn.GELU(), nn.Linear(64, 64),
+                             nn.GELU(), nn.Linear(64, n_out))
 
     def _load_state(self, state):
         import torch
@@ -164,15 +167,91 @@ class Lorenz63Forecast(ExternalResearch):
             if not np.any(use):
                 continue
             for i, h in enumerate(self.horizons):
-                sl = slice(3*i, 3*i+3)
+                width = len(self.state_names)
+                sl = slice(width*i, width*(i+1))
                 truth = Y[use, sl]
                 err = p[use, sl] - truth
                 tag = f"noise{noise}_h{h}"
                 metrics[f"{tag}_relative_l2"] = float(np.linalg.norm(err)/np.linalg.norm(truth))
                 metrics[f"{tag}_coverage"] = float(np.mean(np.abs(err) <= self.norm["interval_halfwidth"][j, sl]))
-                for c, val in zip(("x", "y", "z"), np.sqrt(np.mean(err**2, axis=0)), strict=True):
+                for c, val in zip(self.state_names, np.sqrt(np.mean(err**2, axis=0)), strict=True):
                     metrics[f"{tag}_rmse_{c}"] = float(val)
         return metrics
 
     def save(self, directory):
         raise NotImplementedError("exact original checkpoint is available as a checksummed artifact")
+
+class MackeyGlassForecast(Lorenz63Forecast):
+    adapter = "external_mackey_glass_forecast"
+    horizons = (1, 2, 4, 8, 16)
+    n_inputs = 13
+    state_names = ("x",)
+    reference_outputs = [f"future_h{h}" for h in horizons]
+
+
+class OUForecast(DoubleWellForecast):
+    adapter = "external_ou_forecast"
+    horizons = (1, 2, 4, 8, 16, 32)
+    reference_outputs = [f"future_h{h}" for h in horizons]
+
+    def known_law(self, inputs):
+        """Original dimensionless finite-history conditional expectation."""
+        X = self.as_array(inputs)
+        phi = np.exp(-0.1)
+        q = -np.expm1(-0.2) / 2
+        noise = self.config["observation_scale"]
+        mu = np.zeros(len(X))
+        var = 0.5
+        for value in X.T:
+            gain = var / (var + noise**2)
+            mu += gain * (value - mu)
+            var = (1 - gain) * var
+            mu = phi * mu
+            var = phi**2 * var + q
+        return mu[:, None] * phi**(np.asarray(self.horizons)-1)
+
+    def evaluate_xy(self, X, Y):
+        X = self.as_array(X)
+        result = super().evaluate_xy(X, Y)
+        rmse = np.sqrt(np.mean((self.known_law(X) - Y)**2, axis=0))
+        result.update({f"known_law_rmse_h{h}": float(v) for h,v in zip(self.horizons,rmse,strict=True)})
+        return result
+
+
+class RandomWalkForecast(Lorenz63Forecast):
+    adapter = "external_random_walk_forecast"
+    horizons = (1,4,10,20,40)
+    n_inputs = 8
+    noise_levels = (0.0,)
+    reference_outputs = [f"increment_h{h}" for h in horizons]
+
+    def extra_range_mask(self, X):
+        return np.isfinite(X).all(axis=1)
+
+    def interval(self, inputs):
+        p = self.predict(inputs)
+        width = self.norm["interval_halfwidth"][0]
+        return {k:np.column_stack((p[k] - width[i],p[k] + width[i]))
+                for i,k in enumerate(self.reference_outputs)}
+
+    def known_law_interval(self, inputs):
+        X = self.as_array(inputs)
+        width = np.asarray(self.config["exact_width"], dtype=float)
+        return {k:np.tile([-width[i],width[i]],(len(X),1))
+                for i,k in enumerate(self.reference_outputs)}
+
+    def evaluate_xy(self, X, Y):
+        X = self.as_array(X)
+        Y = np.asarray(Y,dtype=float)
+        pred = self._forward(X)
+        p = np.column_stack([pred[k] for k in self.reference_outputs])
+        err = p-Y
+        width = self.norm["interval_halfwidth"][0]
+        exact = self.config["exact_width"]
+        result = {}
+        for i,h in enumerate(self.horizons):
+            result[f"rmse_h{h}"] = float(np.sqrt(np.mean(err[:,i]**2)))
+            result[f"conditional_mean_rmse_h{h}"] = float(np.sqrt(np.mean(Y[:,i]**2)))
+            result[f"coverage_h{h}"] = float(np.mean(np.abs(err[:,i])<=width[i]))
+            result[f"known_law_coverage_h{h}"] = float(np.mean(np.abs(Y[:,i])<=exact[i]))
+        return result

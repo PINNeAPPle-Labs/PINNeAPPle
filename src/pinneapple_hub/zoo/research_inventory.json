@@ -5811,6 +5811,115 @@
       ],
       "validation_only_calibration": true,
       "native_evidence_scope": "complete native original trajectories, checkpoint, evidence and exact causal derived windows; no geometry"
+    },
+    {
+      "id": "preset_111",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 111,
+      "title": "Dimensionless mathematical Mackey-Glass forecast (archived research)",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950",
+      "source_commit": "5e9f450ab6b53f5a27d3c21a088c68c65efdecd0",
+      "final_evidence_commit": "1d2dca46ccaee12659f99f1a9102d29c7c46d9e0",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_mackey_glass_forecast",
+      "dataset": "campaign_mackey_glass_forecast_data",
+      "checkpoint_sha256": "0b5e717ee18324b7e6381c22ada7629eb0194c91f85e4187b5fffddc68eb7e87",
+      "original_dataset_sha256": "6188d9c5fffb6f2fc4d5d4cf390eb45a87532573037e8a1e6a6cb7a6402b0bde",
+      "original_report_verdict": "REVIEW",
+      "artifact_commit": "f20ab8ca9287ea0d6393ec05f0177ff64029a87e",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        601,
+        1
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "causal_windows": [
+        10332,
+        3444,
+        3444
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete original mathematical trajectories, checkpoint, predictions, reports and exact causal derived rows; no CAD"
+    },
+    {
+      "id": "preset_112",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 112,
+      "title": "Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research)",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951",
+      "source_commit": "01072710fdb8c328dd10eaa745cb8f38ec352a95",
+      "final_evidence_commit": "238c7667ec5d3b8887b1e1f403d2a599bfd8f3bf",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_ou_forecast",
+      "dataset": "campaign_ou_forecast_data",
+      "checkpoint_sha256": "281b34191d3f9f02d95dc6437b1189530c089b279dd409173e503d3e6753fc61",
+      "original_dataset_sha256": "de566c5c05bd53f54d9a27ba8e9576830c9e2145ca123907aa6803f043add44e",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "f20ab8ca9287ea0d6393ec05f0177ff64029a87e",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        512
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "causal_windows": [
+        2700,
+        900,
+        900
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete original mathematical trajectories, checkpoint, predictions, reports and exact causal derived rows; no CAD"
+    },
+    {
+      "id": "preset_113",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 113,
+      "title": "Dimensionless mathematical Gaussian random-walk null forecast (archived research)",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952",
+      "source_commit": "2adec1968af13a9c03b32232cf45d950ef8f6be6",
+      "final_evidence_commit": "33fe325de6819246437a9c916dae8ebcd85cc454",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_random_walk_forecast",
+      "dataset": "campaign_random_walk_forecast_data",
+      "checkpoint_sha256": "41cca87f299e6eaea53510224f9d2a06b82acc5a281c96a07fd52991270a12e5",
+      "original_dataset_sha256": "0ee2a3c0adc2488f783f92a71bcb5de95c7e5a20f793f4636f6d0695d3f26544",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "f20ab8ca9287ea0d6393ec05f0177ff64029a87e",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        1201
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "causal_windows": [
+        6924,
+        2308,
+        2308
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "complete original mathematical trajectories, checkpoint, predictions, reports and exact causal derived rows; no CAD"
     }
   ]
 }

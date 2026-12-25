@@ -1,0 +1,12 @@
+{
+ "code_hash": "098a24b84dc7e9b7",
+ "figures": [],
+ "id": "dataset:campaign_mackey_glass_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.05,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Dimensionless mathematical Mackey-Glass forecast (archived research) reference data\n{'train': 10332, 'dev': 3444, 'locked': 3444} apache-2.0",
+ "timed_out": false
+}

@@ -638,6 +638,9 @@ ADAPTERS = {c.adapter: c for c in (AirfoilMLP, AirfoilGNN, HeatsinkForced, Heats
 #: Adapters that live in their own module (a field model over the design spaces is a page of code on its own) and are
 #: resolved on demand, so importing the tabular adapters never drags the LPM pipeline in.
 _LAZY_ADAPTERS = {
+    "external_mackey_glass_forecast": ("pinneapple_hub.zoo._forecast_research", "MackeyGlassForecast"),
+    "external_ou_forecast": ("pinneapple_hub.zoo._forecast_research", "OUForecast"),
+    "external_random_walk_forecast": ("pinneapple_hub.zoo._forecast_research", "RandomWalkForecast"),
     "external_lorenz63_forecast": ("pinneapple_hub.zoo._forecast_research", "Lorenz63Forecast"),
     "external_lorenz96_forecast": ("pinneapple_hub.zoo._forecast_research", "Lorenz96Forecast"),
     "external_double_well_forecast": ("pinneapple_hub.zoo._forecast_research", "DoubleWellForecast"),

@@ -30657,3 +30657,785 @@ Split rule: Exact original disjoint trajectory groups 12/4/4; no shared groups a
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3949
+
+<a id="campaign-mackey-glass-forecast"></a>
+
+### campaign_mackey_glass_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_mackey_glass_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": 1.04554,
+    "obs_01": 0.899296,
+    "obs_02": 0.774947,
+    "obs_03": 0.662804,
+    "obs_04": 0.556424,
+    "obs_05": 0.497471,
+    "obs_06": 0.563954,
+    "obs_07": 0.741852,
+    "obs_08": 0.923691,
+    "obs_09": 1.02758,
+    "obs_10": 1.05756,
+    "obs_11": 1.04228,
+    "noise_level": 0.01,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_mackey_glass_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_mackey_glass_forecast
+
+Exact original numerical checkpoint without refitting.
+
+**Task:** Dimensionless mathematical Mackey-Glass forecast (archived research)
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | 1 |  |
+| `obs_01` | 1 |  |
+| `obs_02` | 1 |  |
+| `obs_03` | 1 |  |
+| `obs_04` | 1 |  |
+| `obs_05` | 1 |  |
+| `obs_06` | 1 |  |
+| `obs_07` | 1 |  |
+| `obs_08` | 1 |  |
+| `obs_09` | 1 |  |
+| `obs_10` | 1 |  |
+| `obs_11` | 1 |  |
+| `noise_level` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `future_h1` | 1 |  |
+| `future_h2` | 1 |  |
+| `future_h4` | 1 |  |
+| `future_h8` | 1 |  |
+| `future_h16` | 1 |  |
+
+## Validity range
+
+- `obs_00`: [0.2897646769681135, 1.4542823788518444]
+- `obs_01`: [0.30645389306594756, 1.513916695099016]
+- `obs_02`: [0.2897646769681135, 1.4542823788518444]
+- `obs_03`: [0.30645389306594756, 1.513916695099016]
+- `obs_04`: [0.2897646769681135, 1.4542823788518444]
+- `obs_05`: [0.30645389306594756, 1.513916695099016]
+- `obs_06`: [0.2897646769681135, 1.4542823788518444]
+- `obs_07`: [0.30645389306594756, 1.513916695099016]
+- `obs_08`: [0.2897646769681135, 1.4542823788518444]
+- `obs_09`: [0.30645389306594756, 1.513916695099016]
+- `obs_10`: [0.2897646769681135, 1.4542823788518444]
+- `obs_11`: [0.30645389306594756, 1.513916695099016]
+- `noise_level`: [0.01, 0.3]
+
+## Known limitations
+
+- Original REVIEW, 47 numerical/local checks pass, 2 NOT RUN; no continuous trajectory residual or physical validation.
+- Three noise variants share the same paths; dev-only empirical intervals not formal conformal guarantees.
+- No industrial or deployment qualification; no CAD/mesh.
+
+## Architecture
+- `13→64→64→5 GELU MLP, training-only scaler` — `{"layers": [13, 64, 64, 5], "activation": "GELU"}`
+
+## Physics
+
+## Validation
+Reference: Original native mathematical trajectories, exact causal group holdout
+
+| Metric | Value |
+|---|---|
+| locked/noise0.01_h1_relative_l2 | 0.008789052862174409 |
+| locked/noise0.01_h1_coverage | 0.9102787456445993 |
+| locked/noise0.01_h1_rmse_x | 0.008413686085043606 |
+| locked/noise0.01_h2_relative_l2 | 0.009183721907000994 |
+| locked/noise0.01_h2_coverage | 0.9094076655052264 |
+| locked/noise0.01_h2_rmse_x | 0.008793077611863735 |
+| locked/noise0.01_h4_relative_l2 | 0.008155933233644868 |
+| locked/noise0.01_h4_coverage | 0.9067944250871081 |
+| locked/noise0.01_h4_rmse_x | 0.007811321937283698 |
+| locked/noise0.01_h8_relative_l2 | 0.009417796996351339 |
+| locked/noise0.01_h8_coverage | 0.9189895470383276 |
+| locked/noise0.01_h8_rmse_x | 0.009015490006216022 |
+| locked/noise0.01_h16_relative_l2 | 0.018599486938278415 |
+| locked/noise0.01_h16_coverage | 0.9094076655052264 |
+| locked/noise0.01_h16_rmse_x | 0.01780303605522676 |
+| locked/noise0.1_h1_relative_l2 | 0.016683509530886372 |
+| locked/noise0.1_h1_coverage | 0.8963414634146342 |
+| locked/noise0.1_h1_rmse_x | 0.015970982788580435 |
+| locked/noise0.1_h2_relative_l2 | 0.017856463174906894 |
+| locked/noise0.1_h2_coverage | 0.8980836236933798 |
+| locked/noise0.1_h2_rmse_x | 0.017096909963121555 |
+| locked/noise0.1_h4_relative_l2 | 0.017499918016161548 |
+| locked/noise0.1_h4_coverage | 0.877177700348432 |
+| locked/noise0.1_h4_rmse_x | 0.016760496878076958 |
+| locked/noise0.1_h8_relative_l2 | 0.020064101049186312 |
+| locked/noise0.1_h8_coverage | 0.8902439024390244 |
+| locked/noise0.1_h8_rmse_x | 0.019207008025627168 |
+| locked/noise0.1_h16_relative_l2 | 0.031107373972766538 |
+| locked/noise0.1_h16_coverage | 0.8945993031358885 |
+| locked/noise0.1_h16_rmse_x | 0.029775321343990035 |
+| locked/noise0.3_h1_relative_l2 | 0.039736020504908924 |
+| locked/noise0.3_h1_coverage | 0.8954703832752613 |
+| locked/noise0.3_h1_rmse_x | 0.03803895687509241 |
+| locked/noise0.3_h2_relative_l2 | 0.04296901261239661 |
+| locked/noise0.3_h2_coverage | 0.8998257839721254 |
+| locked/noise0.3_h2_rmse_x | 0.041141256957914346 |
+| locked/noise0.3_h4_relative_l2 | 0.0449013333916442 |
+| locked/noise0.3_h4_coverage | 0.8815331010452961 |
+| locked/noise0.3_h4_rmse_x | 0.043004124787163686 |
+| locked/noise0.3_h8_relative_l2 | 0.05115112939845232 |
+| locked/noise0.3_h8_coverage | 0.8867595818815331 |
+| locked/noise0.3_h8_rmse_x | 0.04896606882448942 |
+| locked/noise0.3_h16_relative_l2 | 0.07075743968939147 |
+| locked/noise0.3_h16_coverage | 0.882404181184669 |
+| locked/noise0.3_h16_rmse_x | 0.06772752679393897 |
+
+## Cost
+- trainable_parameters: 5381
+
+## Trust
+Decision: **REVIEW** · score 1.00 · coverage 50%
+
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+
+## Training data
+
+- dataset: campaign_mackey_glass_forecast_data
+- original_checkpoint_sha256: 0b5e717ee18324b7e6381c22ada7629eb0194c91f85e4187b5fffddc68eb7e87
+- original_data_sha256: 6188d9c5fffb6f2fc4d5d4cf390eb45a87532573037e8a1e6a6cb7a6402b0bde
+- original_report: {'case': 'mackey_glass_trajectory_holdout', 'source_aliases': ['forecast:mackey_glass_noise0.01', 'forecast:mackey_glass_noise0.1', 'forecast:mackey_glass_noise0.3'], 'seed': 9231, 'dt': 3.0, 'epochs': 80, 'parameters': 5381, 'noise': [0.01, 0.1, 0.3], 'horizons': [1, 2, 4, 8, 16], 'groups': {'train': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'dev': [12, 13, 14, 15], 'locked': [16, 17, 18, 19]}, 'window_counts': {'train': 10332, 'dev': 3444, 'locked': 3444}, 'study': {'relative_l2': [0.00011439597439271666, 2.8552168914006406e-05, 7.13511147314177e-06, 1.7835948591309397e-06], 'step_sizes': [0.5, 0.25, 0.125, 0.0625], 'observed_order': [2.0023640378180763, 2.0005924670008457, 2.000148022884091], 'equilibrium_rhs_l2': 0.0, 'equilibrium_error': 0.0, 'first_interval_analytic_l2': 8.352163183867828e-12}, 'metrics': {'0.01': {'1': {'rmse_by_state': [0.008413686085043606], 'relative_l2': 0.008789052862174409, 'ridge_l2': 0.05365161465758953, 'persistence_l2': 0.10150160747918109, 'marginal_coverage': 0.9102787456445993, 'interval_halfwidth': [0.01374520488545905], 'group_rmse': {'16': 0.008305048788067914, '17': 0.008255934886456191, '18': 0.008646830685529622, '19': 0.008441473628746124}}, '2': {'rmse_by_state': [0.008793077611863735], 'relative_l2': 0.009183721907000994, 'ridge_l2': 0.09247467087619737, 'persistence_l2': 0.19314808613032902, 'marginal_coverage': 0.9094076655052264, 'interval_halfwidth': [0.014709380120456417], 'group_rmse': {'16': 0.008499900591952493, '17': 0.008477747513235594, '18': 0.008899203456164084, '19': 0.00927127393768448}}, '4': {'rmse_by_state': [0.007811321937283698], 'relative_l2': 0.008155933233644868, 'ridge_l2': 0.12090540345840728, 'persistence_l2': 0.3324200253824131, 'marginal_coverage': 0.9067944250871081, 'interval_halfwidth': [0.013486311715062094], 'group_rmse': {'16': 0.007442487633959591, '17': 0.00775991075773639, '18': 0.007489069902739927, '19': 0.008507290783425638}}, '8': {'rmse_by_state': [0.009015490006216022], 'relative_l2': 0.009417796996351339, 'ridge_l2': 0.13310232356591847, 'persistence_l2': 0.4496898587523637, 'marginal_coverage': 0.9189895470383276, 'interval_halfwidth': [0.014894829512187568], 'group_rmse': {'16': 0.008738421314456252, '17': 0.008993158696706489, '18': 0.009065365573927012, '19': 0.009257347179764402}}, '16': {'rmse_by_state': [0.01780303605522676], 'relative_l2': 0.018599486938278415, 'ridge_l2': 0.14629223384077616, 'persistence_l2': 0.18484066912141814, 'marginal_coverage': 0.9094076655052264, 'interval_halfwidth': [0.02920649276605758], 'group_rmse': {'16': 0.017746245603050645, '17': 0.017347887556463583, '18': 0.01629530236698763, '19': 0.019656476190501808}}}, '0.1': {'1': {'rmse_by_state': [0.015970982788580435], 'relative_l2': 0.016683509530886372, 'ridge_l2': 0.05849730133521003, 'persistence_l2': 0.10398434298315481, 'marginal_coverage': 0.8963414634146342, 'interval_halfwidth': [0.025121543336755092], 'group_rmse': {'16': 0.015709810540463314, '17': 0.015638290727300316, '18': 0.016441717837473273, '19': 0.016081193842393163}}, '2': {'rmse_by_state': [0.017096909963121555], 'relative_l2': 0.017856463174906894, 'ridge_l2': 0.09504626899540213, 'persistence_l2': 0.1938612871367106, 'marginal_coverage': 0.8980836236933798, 'interval_halfwidth': [0.027824939890556122], 'group_rmse': {'16': 0.01642184172478338, '17': 0.01611989378809941, '18': 0.017515131102821668, '19': 0.01824581163516349}}, '4': {'rmse_by_state': [0.016760496878076958], 'relative_l2': 0.017499918016161548, 'ridge_l2': 0.12178409892836937, 'persistence_l2': 0.33174637407252955, 'marginal_coverage': 0.877177700348432, 'interval_halfwidth': [0.02714355360004017], 'group_rmse': {'16': 0.016946375472377387, '17': 0.01594459678256107, '18': 0.017080217724573455, '19': 0.017044452959013558}}, '8': {'rmse_by_state': [0.019207008025627168], 'relative_l2': 0.020064101049186312, 'ridge_l2': 0.13440499292066413, 'persistence_l2': 0.44911273064238044, 'marginal_coverage': 0.8902439024390244, 'interval_halfwidth': [0.03143434622307095], 'group_rmse': {'16': 0.01963804546075991, '17': 0.018062207189836928, '18': 0.020274255727740664, '19': 0.018780176404515767}}, '16': {'rmse_by_state': [0.029775321343990035], 'relative_l2': 0.031107373972766538, 'ridge_l2': 0.1465497738013991, 'persistence_l2': 0.18582890374340072, 'marginal_coverage': 0.8945993031358885, 'interval_halfwidth': [0.04947256463695082], 'group_rmse': {'16': 0.03015328557331368, '17': 0.027733349673462557, '18': 0.03145352781067366, '19': 0.029641108579779873}}}, '0.3': {'1': {'rmse_by_state': [0.03803895687509241], 'relative_l2': 0.039736020504908924, 'ridge_l2': 0.08410908962533122, 'persistence_l2': 0.11976709650946168, 'marginal_coverage': 0.8954703832752613, 'interval_halfwidth': [0.06257124062949981], 'group_rmse': {'16': 0.03948324335676639, '17': 0.03740504504856237, '18': 0.03570399810146397, '19': 0.03943360976497839}}, '2': {'rmse_by_state': [0.041141256957914346], 'relative_l2': 0.04296901261239661, 'ridge_l2': 0.11040376891929843, 'persistence_l2': 0.2017920973394654, 'marginal_coverage': 0.8998257839721254, 'interval_halfwidth': [0.06691047395671612], 'group_rmse': {'16': 0.043083075563603204, '17': 0.03930265499533511, '18': 0.039077782229649055, '19': 0.04292422326168736}}, '4': {'rmse_by_state': [0.043004124787163686], 'relative_l2': 0.0449013333916442, 'ridge_l2': 0.1294464331461588, 'persistence_l2': 0.33732363257494, 'marginal_coverage': 0.8815331010452961, 'interval_halfwidth': [0.06611419592798873], 'group_rmse': {'16': 0.044297679062048685, '17': 0.040878835600165364, '18': 0.04028236019250261, '19': 0.04627512162978779}}, '8': {'rmse_by_state': [0.04896606882448942], 'relative_l2': 0.05115112939845232, 'ridge_l2': 0.14317748215939843, 'persistence_l2': 0.45603368138850203, 'marginal_coverage': 0.8867595818815331, 'interval_halfwidth': [0.07494299233877832], 'group_rmse': {'16': 0.04951024682607954, '17': 0.04799560941948997, '18': 0.0453768638561003, '19': 0.05269535792416562}}, '16': {'rmse_by_state': [0.06772752679393897], 'relative_l2': 0.07075743968939147, 'ridge_l2': 0.15133111956614667, 'persistence_l2': 0.19798675364616386, 'marginal_coverage': 0.882404181184669, 'interval_halfwidth': [0.1017606723975728], 'group_rmse': {'16': 0.0650564880233023, '17': 0.06830624043981269, '18': 0.061946546963060456, '19': 0.074917339414188}}}}, 'gates': [{'check_id': 'noise=0.01,h=1:accuracy_local', 'passed': True, 'value': 0.008789052862174409, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=1:beats_train_ridge', 'passed': True, 'value': 0.008789052862174409, 'tolerance': 0.05365161465758953, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=1:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=2:accuracy_local', 'passed': True, 'value': 0.009183721907000994, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=2:beats_train_ridge', 'passed': True, 'value': 0.009183721907000994, 'tolerance': 0.09247467087619737, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=2:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=4:accuracy_local', 'passed': True, 'value': 0.008155933233644868, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=4:beats_train_ridge', 'passed': True, 'value': 0.008155933233644868, 'tolerance': 0.12090540345840728, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=4:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=8:accuracy_local', 'passed': True, 'value': 0.009417796996351339, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=8:beats_train_ridge', 'passed': True, 'value': 0.009417796996351339, 'tolerance': 0.13310232356591847, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=8:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=16:accuracy_local', 'passed': True, 'value': 0.018599486938278415, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=16:beats_train_ridge', 'passed': True, 'value': 0.018599486938278415, 'tolerance': 0.14629223384077616, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.01,h=16:coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=1:accuracy_local', 'passed': True, 'value': 0.016683509530886372, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=1:beats_train_ridge', 'passed': True, 'value': 0.016683509530886372, 'tolerance': 0.05849730133521003, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=1:coverage_shortfall', 'passed': True, 'value': 0.003658536585365857, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=2:accuracy_local', 'passed': True, 'value': 0.017856463174906894, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=2:beats_train_ridge', 'passed': True, 'value': 0.017856463174906894, 'tolerance': 0.09504626899540213, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=2:coverage_shortfall', 'passed': True, 'value': 0.0019163763066202266, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=4:accuracy_local', 'passed': True, 'value': 0.017499918016161548, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=4:beats_train_ridge', 'passed': True, 'value': 0.017499918016161548, 'tolerance': 0.12178409892836937, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=4:coverage_shortfall', 'passed': True, 'value': 0.022822299651568012, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=8:accuracy_local', 'passed': True, 'value': 0.020064101049186312, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=8:beats_train_ridge', 'passed': True, 'value': 0.020064101049186312, 'tolerance': 0.13440499292066413, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=8:coverage_shortfall', 'passed': True, 'value': 0.009756097560975618, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=16:accuracy_local', 'passed': True, 'value': 0.031107373972766538, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=16:beats_train_ridge', 'passed': True, 'value': 0.031107373972766538, 'tolerance': 0.1465497738013991, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.1,h=16:coverage_shortfall', 'passed': True, 'value': 0.005400696864111487, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=1:accuracy_local', 'passed': True, 'value': 0.039736020504908924, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=1:beats_train_ridge', 'passed': True, 'value': 0.039736020504908924, 'tolerance': 0.08410908962533122, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=1:coverage_shortfall', 'passed': True, 'value': 0.0045296167247387276, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=2:accuracy_local', 'passed': True, 'value': 0.04296901261239661, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=2:beats_train_ridge', 'passed': True, 'value': 0.04296901261239661, 'tolerance': 0.11040376891929843, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=2:coverage_shortfall', 'passed': True, 'value': 0.00017421602787459634, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=4:accuracy_local', 'passed': True, 'value': 0.0449013333916442, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=4:beats_train_ridge', 'passed': True, 'value': 0.0449013333916442, 'tolerance': 0.1294464331461588, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=4:coverage_shortfall', 'passed': True, 'value': 0.01846689895470388, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=8:accuracy_local', 'passed': True, 'value': 0.05115112939845232, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=8:beats_train_ridge', 'passed': True, 'value': 0.05115112939845232, 'tolerance': 0.14317748215939843, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=8:coverage_shortfall', 'passed': True, 'value': 0.013240418118466879, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=16:accuracy_local', 'passed': True, 'value': 0.07075743968939147, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=16:beats_train_ridge', 'passed': True, 'value': 0.07075743968939147, 'tolerance': 0.15133111956614667, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'noise=0.3,h=16:coverage_shortfall', 'passed': True, 'value': 0.01759581881533101, 'tolerance': 0.05, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'native_equilibrium_strict', 'passed': True, 'value': 0.0, 'tolerance': 1e-10, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'native_first_interval_analytic', 'passed': True, 'value': 8.352163183867828e-12, 'tolerance': 1e-08, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'trajectory_equation_residual', 'passed': None, 'value': None, 'tolerance': None, 'detail': 'Separate multi-horizon forecasts are not a continuous trajectory.', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'not run'}, {'check_id': 'physical_validation', 'passed': None, 'value': None, 'tolerance': None, 'detail': 'Abstract numerical dynamics; no empirical physical observations.', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'not run'}], 'status': 'REVIEW'}
+- source_commit: 5e9f450ab6b53f5a27d3c21a088c68c65efdecd0
+- final_evidence_commit: 1d2dca46ccaee12659f99f1a9102d29c7c46d9e0
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950
+```
+
+<a id="campaign-mackey-glass-forecast-data"></a>
+
+### campaign_mackey_glass_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_mackey_glass_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 10332 rows, 20 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (10332), dev (3444), locked (3444)
+pp.datasets.info("campaign_mackey_glass_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Dimensionless mathematical Mackey-Glass forecast (archived research) reference data
+
+Exact original causal windows, native trajectories and original evidence.
+
+`campaign_mackey_glass_forecast_data` v0.1.0 · licence apache-2.0 · GitHub raw @ f20ab8ca9287ea0d6393ec05f0177ff64029a87e (Hub not published) · 3 file(s), 2.7 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 10332 | Original causal windows, disjoint independent trajectory groups |
+| `dev` | 3444 | Original causal windows, disjoint independent trajectory groups |
+| `locked` | 3444 | Original causal windows, disjoint independent trajectory groups |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | 1 | float64 | Original causal input/target or source index |
+| `obs_01` | 1 | float64 | Original causal input/target or source index |
+| `obs_02` | 1 | float64 | Original causal input/target or source index |
+| `obs_03` | 1 | float64 | Original causal input/target or source index |
+| `obs_04` | 1 | float64 | Original causal input/target or source index |
+| `obs_05` | 1 | float64 | Original causal input/target or source index |
+| `obs_06` | 1 | float64 | Original causal input/target or source index |
+| `obs_07` | 1 | float64 | Original causal input/target or source index |
+| `obs_08` | 1 | float64 | Original causal input/target or source index |
+| `obs_09` | 1 | float64 | Original causal input/target or source index |
+| `obs_10` | 1 | float64 | Original causal input/target or source index |
+| `obs_11` | 1 | float64 | Original causal input/target or source index |
+| `noise_level` | 1 | float64 | Original causal input/target or source index |
+| `future_h1` | 1 | float64 | Original causal input/target or source index |
+| `future_h2` | 1 | float64 | Original causal input/target or source index |
+| `future_h4` | 1 | float64 | Original causal input/target or source index |
+| `future_h8` | 1 | float64 | Original causal input/target or source index |
+| `future_h16` | 1 | float64 | Original causal input/target or source index |
+| `trajectory_id` | 1 | int64 | Original causal input/target or source index |
+| `origin_index` | 1 | int64 | Original causal input/target or source index |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950
+
+## Verification
+
+Original numerical metrics and REVIEW; no physical qualification
+
+Split rule: Original disjoint trajectory groups 12/4/4; no shared groups between splits.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950
+
+
+<a id="campaign-ou-forecast"></a>
+
+### campaign_ou_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_ou_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": 0.106348,
+    "obs_01": -0.230851,
+    "obs_02": -0.378816,
+    "obs_03": -0.755954,
+    "obs_04": -1.28921,
+    "obs_05": -1.3209,
+    "obs_06": -1.20181,
+    "obs_07": -0.744785,
+    "obs_08": -0.987542,
+    "obs_09": -1.32488,
+    "obs_10": -1.16018,
+    "obs_11": -0.803021,
+    "obs_12": -1.39364,
+    "obs_13": -1.31778,
+    "obs_14": -1.24899,
+    "obs_15": -1.37565,
+    "obs_16": -0.723895,
+    "obs_17": -0.53674,
+    "obs_18": -0.942857,
+    "obs_19": -1.49311,
+    "obs_20": -0.722627,
+    "obs_21": -0.861037,
+    "obs_22": -1.0016,
+    "obs_23": -0.672095,
+    "obs_24": -1.65768,
+    "obs_25": -1.77652,
+    "obs_26": -1.74607,
+    "obs_27": -1.80714,
+    "obs_28": -1.28357,
+    "obs_29": -1.18586,
+    "obs_30": -1.23252,
+    "obs_31": -1.50958,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_ou_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_ou_forecast
+
+Exact original numerical checkpoint without refitting.
+
+**Task:** Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research)
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | 1 |  |
+| `obs_01` | 1 |  |
+| `obs_02` | 1 |  |
+| `obs_03` | 1 |  |
+| `obs_04` | 1 |  |
+| `obs_05` | 1 |  |
+| `obs_06` | 1 |  |
+| `obs_07` | 1 |  |
+| `obs_08` | 1 |  |
+| `obs_09` | 1 |  |
+| `obs_10` | 1 |  |
+| `obs_11` | 1 |  |
+| `obs_12` | 1 |  |
+| `obs_13` | 1 |  |
+| `obs_14` | 1 |  |
+| `obs_15` | 1 |  |
+| `obs_16` | 1 |  |
+| `obs_17` | 1 |  |
+| `obs_18` | 1 |  |
+| `obs_19` | 1 |  |
+| `obs_20` | 1 |  |
+| `obs_21` | 1 |  |
+| `obs_22` | 1 |  |
+| `obs_23` | 1 |  |
+| `obs_24` | 1 |  |
+| `obs_25` | 1 |  |
+| `obs_26` | 1 |  |
+| `obs_27` | 1 |  |
+| `obs_28` | 1 |  |
+| `obs_29` | 1 |  |
+| `obs_30` | 1 |  |
+| `obs_31` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `future_h1` | 1 |  |
+| `future_h2` | 1 |  |
+| `future_h4` | 1 |  |
+| `future_h8` | 1 |  |
+| `future_h16` | 1 |  |
+| `future_h32` | 1 |  |
+
+## Validity range
+
+- `obs_00`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_01`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_02`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_03`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_04`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_05`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_06`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_07`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_08`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_09`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_10`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_11`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_12`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_13`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_14`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_15`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_16`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_17`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_18`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_19`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_20`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_21`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_22`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_23`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_24`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_25`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_26`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_27`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_28`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_29`: [-2.5225368617330504, 2.4372105089686937]
+- `obs_30`: [-2.6194131446662388, 1.9933009961391894]
+- `obs_31`: [-2.5225368617330504, 2.4372105089686937]
+
+## Known limitations
+
+- Original REJECT: known-law and ridge comparators beat learned forecasts.
+- Original callable checks 6 PASS/4 NOT RUN, not physical verification.
+- Development-only empirical intervals, overlapping windows; theoretical known-law baseline separate.
+- No industrial or deployment qualification; no CAD/mesh.
+
+## Architecture
+- `32→64→64→6 Tanh MLP, training-only scaler` — `{"layers": [32, 64, 64, 6], "activation": "Tanh"}`
+
+## Physics
+
+## Validation
+Reference: Original native mathematical trajectories, exact causal group holdout
+
+| Metric | Value |
+|---|---|
+| train/rmse_h1 | 0.3248576783013653 |
+| train/coverage_h1 | 0.8881481481481481 |
+| train/known_law_rmse_h1 | 0.31745524539678666 |
+| train/rmse_h2 | 0.41314306549150503 |
+| train/coverage_h2 | 0.9262962962962963 |
+| train/known_law_rmse_h2 | 0.41842977301609713 |
+| train/rmse_h4 | 0.5221233929308137 |
+| train/coverage_h4 | 0.9322222222222222 |
+| train/known_law_rmse_h4 | 0.5386951911300002 |
+| train/rmse_h8 | 0.6235908657173441 |
+| train/coverage_h8 | 0.9207407407407407 |
+| train/known_law_rmse_h8 | 0.6460754481427212 |
+| train/rmse_h16 | 0.6722879269626882 |
+| train/coverage_h16 | 0.9277777777777778 |
+| train/known_law_rmse_h16 | 0.708392985662731 |
+| train/rmse_h32 | 0.7022328082810859 |
+| train/coverage_h32 | 0.9248148148148149 |
+| train/known_law_rmse_h32 | 0.7323477314884541 |
+| dev/rmse_h1 | 0.32084478892994733 |
+| dev/coverage_h1 | 0.9011111111111111 |
+| dev/known_law_rmse_h1 | 0.300338015042447 |
+| dev/rmse_h2 | 0.44200595417970834 |
+| dev/coverage_h2 | 0.9011111111111111 |
+| dev/known_law_rmse_h2 | 0.4323300215651384 |
+| dev/rmse_h4 | 0.5672736390167228 |
+| dev/coverage_h4 | 0.9011111111111111 |
+| dev/known_law_rmse_h4 | 0.5546542752964229 |
+| dev/rmse_h8 | 0.6679033284616744 |
+| dev/coverage_h8 | 0.9011111111111111 |
+| dev/known_law_rmse_h8 | 0.6545777411763392 |
+| dev/rmse_h16 | 0.7197004336462102 |
+| dev/coverage_h16 | 0.9011111111111111 |
+| dev/known_law_rmse_h16 | 0.7159430242154975 |
+| dev/rmse_h32 | 0.733215508247148 |
+| dev/coverage_h32 | 0.9011111111111111 |
+| dev/known_law_rmse_h32 | 0.7195763688061302 |
+| locked/rmse_h1 | 0.34298895132839774 |
+| locked/coverage_h1 | 0.88 |
+| locked/known_law_rmse_h1 | 0.32777970486780067 |
+| locked/rmse_h2 | 0.42860971905403544 |
+| locked/coverage_h2 | 0.9122222222222223 |
+| locked/known_law_rmse_h2 | 0.41799809261107 |
+| locked/rmse_h4 | 0.5412616106576742 |
+| locked/coverage_h4 | 0.9188888888888889 |
+| locked/known_law_rmse_h4 | 0.5311086192574744 |
+| locked/rmse_h8 | 0.6287902881168226 |
+| locked/coverage_h8 | 0.9077777777777778 |
+| locked/known_law_rmse_h8 | 0.635472351329493 |
+| locked/rmse_h16 | 0.701581511971658 |
+| locked/coverage_h16 | 0.9111111111111111 |
+| locked/known_law_rmse_h16 | 0.7111438213502421 |
+| locked/rmse_h32 | 0.7499358324044529 |
+| locked/coverage_h32 | 0.9088888888888889 |
+| locked/known_law_rmse_h32 | 0.7329227121033819 |
+
+## Cost
+- trainable_parameters: 6662
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original numerical forecast qualification: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_ou_forecast_data
+- original_checkpoint_sha256: 281b34191d3f9f02d95dc6437b1189530c089b279dd409173e503d3e6753fc61
+- original_data_sha256: de566c5c05bd53f54d9a27ba8e9576830c9e2145ca123907aa6803f043add44e
+- original_report: {'groups': 20, 'epochs': 80, 'seconds': 0.509587664999799, 'seed': 11217, 'horizons': [1, 2, 4, 8, 16, 32], 'parameters': 6662, 'observation_scale': 0.07192540449029115, 'metrics': {'train': {'windows': 2700, 'rmse': {'model': [0.3248576783013653, 0.41314306549150503, 0.5221233929308137, 0.6235908657173441, 0.6722879269626882, 0.7022328082810859], 'known_law': [0.31745524539678666, 0.41842977301609713, 0.5386951911300002, 0.6460754481427212, 0.708392985662731, 0.7323477314884541], 'mean': [0.7054456702204757, 0.7114106488044964, 0.7126021467682306, 0.7161808216770388, 0.7217260779062609, 0.7310880736486959], 'persistence': [0.3276234918153846, 0.43975513767784263, 0.5911557239520676, 0.7602001298861324, 0.9090745895797501, 1.0288907999774923], 'ridge': [0.3159269140737872, 0.41631426050319775, 0.5358752388418337, 0.64178364638519, 0.7009224044151041, 0.7209175431701852]}, 'coverage': [0.8881481481481481, 0.9262962962962963, 0.9322222222222222, 0.9207407407407407, 0.9277777777777778, 0.9248148148148149], 'trajectory_ids': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}, 'dev': {'windows': 900, 'rmse': {'model': [0.32084478892994733, 0.44200595417970834, 0.5672736390167228, 0.6679033284616744, 0.7197004336462102, 0.733215508247148], 'known_law': [0.300338015042447, 0.4323300215651384, 0.5546542752964229, 0.6545777411763392, 0.7159430242154975, 0.7195763688061302], 'mean': [0.7208366867336553, 0.7355347409403428, 0.7363743700562795, 0.73374208059359, 0.7295317266764272, 0.7189461067506986], 'persistence': [0.31057774430593676, 0.4540024553300972, 0.6074336660096585, 0.7642695197393524, 0.917435455541717, 0.9817430090972947], 'ridge': [0.30334857239228136, 0.43700845713725694, 0.5586561708445048, 0.6615004543402246, 0.7273389781106118, 0.7362350752382248]}, 'coverage': [0.9011111111111111, 0.9011111111111111, 0.9011111111111111, 0.9011111111111111, 0.9011111111111111, 0.9011111111111111], 'trajectory_ids': [12, 13, 14, 15]}, 'locked': {'windows': 900, 'rmse': {'model': [0.34298895132839774, 0.42860971905403544, 0.5412616106576742, 0.6287902881168226, 0.701581511971658, 0.7499358324044529], 'known_law': [0.32777970486780067, 0.41799809261107, 0.5311086192574744, 0.635472351329493, 0.7111438213502421, 0.7329227121033819], 'mean': [0.7440728754460033, 0.7385449445794156, 0.7379735304062678, 0.7370854647180992, 0.7347823095424919, 0.733774676343126], 'persistence': [0.3359121054026089, 0.43810099814685716, 0.5756230537753968, 0.7291724005145517, 0.8903407382513839, 0.9852936853414602], 'ridge': [0.32884035696620845, 0.4178818152159236, 0.5297527763511516, 0.6313295913173783, 0.710330458170683, 0.7465368634106805]}, 'coverage': [0.88, 0.9122222222222223, 0.9188888888888889, 0.9077777777777778, 0.9111111111111111, 0.9088888888888889], 'trajectory_ids': [16, 17, 18, 19]}}, 'validation_radius': [0.5249134667153975, 0.7452176520152118, 0.94701746146251, 1.08533249122488, 1.1985309276754919, 1.2242458332341606], 'gates': {'beats_known_law_all_horizons': False, 'beats_train_mean_all_horizons': False, 'beats_persistence_all_horizons': False, 'beats_ridge_all_horizons': False, 'coverage_at_least_0.85_all_horizons': True}, 'veriphysics': {'title': 'External model verification', 'subject': 'Forecast (torch, float32 on cpu)', 'status': 'pass', 'coverage': 0.6, 'results': [{'name': 'output shape', 'status': 'pass', 'value': 342.0, 'threshold': 342.0, 'unit': '', 'message': 'predict(57, 32) -> (57, 6), contract says (57, 6)', 'evidence': []}, {'name': 'finite outputs', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': 'non-finite values', 'message': 'every output is finite', 'evidence': []}, {'name': 'deterministic in evaluation mode', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'evaluated twice on the same probes', 'evidence': []}, {'name': 'units declared', 'status': 'pass', 'value': 38.0, 'threshold': None, 'unit': '', 'message': 'every input and output has a declared unit', 'evidence': []}, {'name': 'analytic gradient against finite differences', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "the model declares 'none': there is no second derivative source to compare against", 'evidence': []}, {'name': 'stateful protocol', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'the model declares no state: the history checks cannot follow it', 'evidence': []}, {'name': 'output dtype and device', 'status': 'pass', 'value': 0.0, 'threshold': 0.0, 'unit': '', 'message': 'float32 on cpu in, the same out', 'evidence': []}, {'name': 'sensitivity to every declared input', 'status': 'pass', 'value': 0.17371579147317517, 'threshold': 1e-06, 'unit': '', 'message': 'every declared input moves the output; the weakest by 1.74e-01 of the strongest', 'evidence': []}, {'name': 'bounds', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': 'no output declares a range and the model cannot supply one: pass Field(..., bounds=(low, high)) on the outputs whose physical range you know', 'evidence': []}, {'name': 'physics residuum', 'status': 'not run', 'value': None, 'threshold': None, 'unit': '', 'message': "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=", 'evidence': []}], 'notes': ['A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.', 'Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.', "The probes are the caller's batch of 57 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."]}, 'decision': 'REJECT', 'note': 'Overlapping windows cluster within independent trajectories; no formal conformal guarantee or physical validation.', 'sha256': {'dataset': 'de566c5c05bd53f54d9a27ba8e9576830c9e2145ca123907aa6803f043add44e', 'checkpoint': '281b34191d3f9f02d95dc6437b1189530c089b279dd409173e503d3e6753fc61'}}
+- source_commit: 01072710fdb8c328dd10eaa745cb8f38ec352a95
+- final_evidence_commit: 238c7667ec5d3b8887b1e1f403d2a599bfd8f3bf
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951
+```
+
+<a id="campaign-ou-forecast-data"></a>
+
+### campaign_ou_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_ou_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 2700 rows, 40 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (2700), dev (900), locked (900)
+pp.datasets.info("campaign_ou_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research) reference data
+
+Exact original causal windows, native trajectories and original evidence.
+
+`campaign_ou_forecast_data` v0.1.0 · licence apache-2.0 · GitHub raw @ f20ab8ca9287ea0d6393ec05f0177ff64029a87e (Hub not published) · 3 file(s), 2.4 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 2700 | Original causal windows, disjoint independent trajectory groups |
+| `dev` | 900 | Original causal windows, disjoint independent trajectory groups |
+| `locked` | 900 | Original causal windows, disjoint independent trajectory groups |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | 1 | float64 | Original causal input/target or source index |
+| `obs_01` | 1 | float64 | Original causal input/target or source index |
+| `obs_02` | 1 | float64 | Original causal input/target or source index |
+| `obs_03` | 1 | float64 | Original causal input/target or source index |
+| `obs_04` | 1 | float64 | Original causal input/target or source index |
+| `obs_05` | 1 | float64 | Original causal input/target or source index |
+| `obs_06` | 1 | float64 | Original causal input/target or source index |
+| `obs_07` | 1 | float64 | Original causal input/target or source index |
+| `obs_08` | 1 | float64 | Original causal input/target or source index |
+| `obs_09` | 1 | float64 | Original causal input/target or source index |
+| `obs_10` | 1 | float64 | Original causal input/target or source index |
+| `obs_11` | 1 | float64 | Original causal input/target or source index |
+| `obs_12` | 1 | float64 | Original causal input/target or source index |
+| `obs_13` | 1 | float64 | Original causal input/target or source index |
+| `obs_14` | 1 | float64 | Original causal input/target or source index |
+| `obs_15` | 1 | float64 | Original causal input/target or source index |
+| `obs_16` | 1 | float64 | Original causal input/target or source index |
+| `obs_17` | 1 | float64 | Original causal input/target or source index |
+| `obs_18` | 1 | float64 | Original causal input/target or source index |
+| `obs_19` | 1 | float64 | Original causal input/target or source index |
+| `obs_20` | 1 | float64 | Original causal input/target or source index |
+| `obs_21` | 1 | float64 | Original causal input/target or source index |
+| `obs_22` | 1 | float64 | Original causal input/target or source index |
+| `obs_23` | 1 | float64 | Original causal input/target or source index |
+| `obs_24` | 1 | float64 | Original causal input/target or source index |
+| `obs_25` | 1 | float64 | Original causal input/target or source index |
+| `obs_26` | 1 | float64 | Original causal input/target or source index |
+| `obs_27` | 1 | float64 | Original causal input/target or source index |
+| `obs_28` | 1 | float64 | Original causal input/target or source index |
+| `obs_29` | 1 | float64 | Original causal input/target or source index |
+| `obs_30` | 1 | float64 | Original causal input/target or source index |
+| `obs_31` | 1 | float64 | Original causal input/target or source index |
+| `future_h1` | 1 | float64 | Original causal input/target or source index |
+| `future_h2` | 1 | float64 | Original causal input/target or source index |
+| `future_h4` | 1 | float64 | Original causal input/target or source index |
+| `future_h8` | 1 | float64 | Original causal input/target or source index |
+| `future_h16` | 1 | float64 | Original causal input/target or source index |
+| `future_h32` | 1 | float64 | Original causal input/target or source index |
+| `trajectory_id` | 1 | int64 | Original causal input/target or source index |
+| `origin_index` | 1 | int64 | Original causal input/target or source index |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951
+
+## Verification
+
+Original numerical metrics and REJECT; no physical qualification
+
+Split rule: Original disjoint trajectory groups 12/4/4; no shared groups between splits.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951
+
+
+<a id="campaign-random-walk-forecast"></a>
+
+### campaign_random_walk_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_random_walk_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "increment_00": 0.947103,
+    "increment_01": -2.02857,
+    "increment_02": -0.138467,
+    "increment_03": 0.91482,
+    "increment_04": -0.362249,
+    "increment_05": 0.552977,
+    "increment_06": -0.469998,
+    "increment_07": 0.978314,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_random_walk_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_random_walk_forecast
+
+Exact original numerical checkpoint without refitting.
+
+**Task:** Dimensionless mathematical Gaussian random-walk null forecast (archived research)
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `increment_00` | 1 |  |
+| `increment_01` | 1 |  |
+| `increment_02` | 1 |  |
+| `increment_03` | 1 |  |
+| `increment_04` | 1 |  |
+| `increment_05` | 1 |  |
+| `increment_06` | 1 |  |
+| `increment_07` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `increment_h1` | 1 |  |
+| `increment_h4` | 1 |  |
+| `increment_h10` | 1 |  |
+| `increment_h20` | 1 |  |
+| `increment_h40` | 1 |  |
+
+## Validity range
+
+- `increment_00`: [-3.676607713588112, 3.6457582979459]
+- `increment_01`: [-3.7998128191552283, 3.633881574982465]
+- `increment_02`: [-3.676607713588112, 3.6457582979459]
+- `increment_03`: [-3.7998128191552283, 3.633881574982465]
+- `increment_04`: [-3.676607713588112, 3.6457582979459]
+- `increment_05`: [-3.7998128191552283, 3.633881574982465]
+- `increment_06`: [-3.676607713588112, 3.6457582979459]
+- `increment_07`: [-3.7998128191552283, 3.633881574982465]
+
+## Known limitations
+
+- Original REJECT: all five horizons lose to the exact conditional mean of zero innovation.
+- Original empirical and exact-known Gaussian intervals reported separately; no observational guarantee.
+- No industrial or deployment qualification; no CAD/mesh.
+
+## Architecture
+- `8→64→64→5 GELU MLP, training-only scaler` — `{"layers": [8, 64, 64, 5], "activation": "GELU"}`
+
+## Physics
+
+## Validation
+Reference: Original native mathematical trajectories, exact causal group holdout
+
+| Metric | Value |
+|---|---|
+| locked/rmse_h1 | 1.0055786598267142 |
+| locked/conditional_mean_rmse_h1 | 0.9969974609715421 |
+| locked/coverage_h1 | 0.9120450606585788 |
+| locked/known_law_coverage_h1 | 0.9042461005199307 |
+| locked/rmse_h4 | 2.036331941184859 |
+| locked/conditional_mean_rmse_h4 | 2.0149228226286993 |
+| locked/coverage_h4 | 0.8877816291161178 |
+| locked/known_law_coverage_h4 | 0.8964471403812825 |
+| locked/rmse_h10 | 3.227487969404956 |
+| locked/conditional_mean_rmse_h10 | 3.184649416279043 |
+| locked/coverage_h10 | 0.8908145580589255 |
+| locked/known_law_coverage_h10 | 0.8903812824956673 |
+| locked/rmse_h20 | 4.605504035210719 |
+| locked/conditional_mean_rmse_h20 | 4.557484370373761 |
+| locked/coverage_h20 | 0.884315424610052 |
+| locked/known_law_coverage_h20 | 0.8938474870017331 |
+| locked/rmse_h40 | 6.327164479795065 |
+| locked/conditional_mean_rmse_h40 | 6.279764697832896 |
+| locked/coverage_h40 | 0.8856152512998267 |
+| locked/known_law_coverage_h40 | 0.902946273830156 |
+
+## Cost
+- trainable_parameters: 5061
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original numerical forecast qualification: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_random_walk_forecast_data
+- original_checkpoint_sha256: 41cca87f299e6eaea53510224f9d2a06b82acc5a281c96a07fd52991270a12e5
+- original_data_sha256: 0ee2a3c0adc2488f783f92a71bcb5de95c7e5a20f793f4636f6d0695d3f26544
+- original_report: {'case': 'random_walk_null_holdout', 'seed': 9231, 'epochs': 80, 'horizons': [1, 4, 10, 20, 40], 'parameters': 5061, 'groups': {'train': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], 'dev': [12, 13, 14, 15], 'locked': [16, 17, 18, 19]}, 'window_counts': {'train': 6924, 'dev': 2308, 'locked': 2308}, 'native': {'1': {'n': 24000, 'mean': -0.002185692263517666, 'variance': 0.9954088343529466, 'expected_variance': 1, 'mean_z': 0.33860598946153253, 'variance_z': 0.5029265200635197}, '4': {'n': 6000, 'mean': -0.00874276905407066, 'variance': 4.017003970655384, 'expected_variance': 4, 'mean_z': 0.33860598946153236, 'variance_z': 0.23281705353110624}, '10': {'n': 2400, 'mean': -0.02185692263517666, 'variance': 10.01478805169857, 'expected_variance': 10, 'mean_z': 0.33860598946153253, 'variance_z': 0.0512166403047887}, '20': {'n': 1200, 'mean': -0.04371384527035332, 'variance': 21.063112985051966, 'expected_variance': 20, 'mean_z': 0.33860598946153253, 'variance_z': 1.3014995455071865}, '40': {'n': 600, 'mean': -0.08742769054070666, 'variance': 39.57637929948295, 'expected_variance': 40, 'mean_z': 0.33860598946153264, 'variance_z': 0.18328021940974143}}, 'metrics': {'1': {'rmse': 1.0055786598267142, 'ridge_rmse': 0.9976958890794422, 'optimal_conditional_mean_rmse': 0.9969974609715421, 'rmse_over_irreducible_population_rmse': 1.0055786598267142, 'exact_population_rmse': 1.0, 'empirical_dev_interval_coverage': 0.9120450606585788, 'exact_gaussian_interval_coverage': 0.9042461005199307, 'empirical_halfwidth': 1.6779753274895826, 'exact_gaussian_halfwidth': 1.6448536269514722, 'locked_group_rmse': {'16': 0.977444608627582, '17': 0.9810770718221598, '18': 0.9977752928815736, '19': 1.0636202543767126}}, '4': {'rmse': 2.036331941184859, 'ridge_rmse': 2.017266460832273, 'optimal_conditional_mean_rmse': 2.0149228226286993, 'rmse_over_irreducible_population_rmse': 1.0181659705924295, 'exact_population_rmse': 2.0, 'empirical_dev_interval_coverage': 0.8877816291161178, 'exact_gaussian_interval_coverage': 0.8964471403812825, 'empirical_halfwidth': 3.252578732680233, 'exact_gaussian_halfwidth': 3.2897072539029444, 'locked_group_rmse': {'16': 2.036163031405391, '17': 2.0486809729156787, '18': 1.9529084314138108, '19': 2.1046819565014827}}, '10': {'rmse': 3.227487969404956, 'ridge_rmse': 3.188641563685935, 'optimal_conditional_mean_rmse': 3.184649416279043, 'rmse_over_irreducible_population_rmse': 1.0206213104111497, 'exact_population_rmse': 3.1622776601683795, 'empirical_dev_interval_coverage': 0.8908145580589255, 'exact_gaussian_interval_coverage': 0.8903812824956673, 'empirical_halfwidth': 5.253279945592705, 'exact_gaussian_halfwidth': 5.201483878755574, 'locked_group_rmse': {'16': 3.1871301260256755, '17': 3.2348099768315306, '18': 3.017785674309194, '19': 3.4551251740161115}}, '20': {'rmse': 4.605504035210719, 'ridge_rmse': 4.563397269679151, 'optimal_conditional_mean_rmse': 4.557484370373761, 'rmse_over_irreducible_population_rmse': 1.0298220093380752, 'exact_population_rmse': 4.47213595499958, 'empirical_dev_interval_coverage': 0.884315424610052, 'exact_gaussian_interval_coverage': 0.8938474870017331, 'empirical_halfwidth': 7.223699164070029, 'exact_gaussian_halfwidth': 7.3560090458011445, 'locked_group_rmse': {'16': 4.372920488863995, '17': 4.700347686609163, '18': 4.236100026522338, '19': 5.067782973029497}}, '40': {'rmse': 6.327164479795065, 'ridge_rmse': 6.294278229328909, 'optimal_conditional_mean_rmse': 6.279764697832896, 'rmse_over_irreducible_population_rmse': 1.000412544333341, 'exact_population_rmse': 6.324555320336759, 'empirical_dev_interval_coverage': 0.8856152512998267, 'exact_gaussian_interval_coverage': 0.902946273830156, 'empirical_halfwidth': 9.854822582438208, 'exact_gaussian_halfwidth': 10.402967757511147, 'locked_group_rmse': {'16': 5.918871930111741, '17': 6.384293313125275, '18': 5.505840032641787, '19': 7.350205501848211}}}, 'gates': [{'check_id': 'h=1:mean_increment_z', 'passed': True, 'value': 0.33860598946153253, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=1:variance_increment_z', 'passed': True, 'value': 0.5029265200635197, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=1:beats_conditional_mean', 'passed': False, 'value': 1.0055786598267142, 'tolerance': 0.9969974609715421, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=1:dev_coverage_shortfall', 'passed': True, 'value': 0.0, 'tolerance': 0.08, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=4:mean_increment_z', 'passed': True, 'value': 0.33860598946153236, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=4:variance_increment_z', 'passed': True, 'value': 0.23281705353110624, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=4:beats_conditional_mean', 'passed': False, 'value': 2.036331941184859, 'tolerance': 2.0149228226286993, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=4:dev_coverage_shortfall', 'passed': True, 'value': 0.012218370883882224, 'tolerance': 0.08, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=10:mean_increment_z', 'passed': True, 'value': 0.33860598946153253, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=10:variance_increment_z', 'passed': True, 'value': 0.0512166403047887, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=10:beats_conditional_mean', 'passed': False, 'value': 3.227487969404956, 'tolerance': 3.184649416279043, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=10:dev_coverage_shortfall', 'passed': True, 'value': 0.009185441941074513, 'tolerance': 0.08, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=20:mean_increment_z', 'passed': True, 'value': 0.33860598946153253, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=20:variance_increment_z', 'passed': True, 'value': 1.3014995455071865, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=20:beats_conditional_mean', 'passed': False, 'value': 4.605504035210719, 'tolerance': 4.557484370373761, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=20:dev_coverage_shortfall', 'passed': True, 'value': 0.015684575389948052, 'tolerance': 0.08, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=40:mean_increment_z', 'passed': True, 'value': 0.33860598946153264, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=40:variance_increment_z', 'passed': True, 'value': 0.18328021940974143, 'tolerance': 4.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=40:beats_conditional_mean', 'passed': False, 'value': 6.327164479795065, 'tolerance': 6.279764697832896, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=40:dev_coverage_shortfall', 'passed': True, 'value': 0.014384748700173366, 'tolerance': 0.08, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'physical_validation', 'passed': None, 'value': None, 'tolerance': None, 'detail': 'Mathematical stochastic null; no external measurement.', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'not run'}], 'status': 'REJECT'}
+- source_commit: 2adec1968af13a9c03b32232cf45d950ef8f6be6
+- final_evidence_commit: 33fe325de6819246437a9c916dae8ebcd85cc454
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952
+```
+
+<a id="campaign-random-walk-forecast-data"></a>
+
+### campaign_random_walk_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_random_walk_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 6924 rows, 16 columns
+train["increment_00"].shape, train["increment_01"].shape
+
+# splits: train (6924), dev (2308), locked (2308)
+pp.datasets.info("campaign_random_walk_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Dimensionless mathematical Gaussian random-walk null forecast (archived research) reference data
+
+Exact original causal windows, native trajectories and original evidence.
+
+`campaign_random_walk_forecast_data` v0.1.0 · licence apache-2.0 · GitHub raw @ f20ab8ca9287ea0d6393ec05f0177ff64029a87e (Hub not published) · 3 file(s), 2.0 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 6924 | Original causal windows, disjoint independent trajectory groups |
+| `dev` | 2308 | Original causal windows, disjoint independent trajectory groups |
+| `locked` | 2308 | Original causal windows, disjoint independent trajectory groups |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `increment_00` | 1 | float64 | Original causal input/target or source index |
+| `increment_01` | 1 | float64 | Original causal input/target or source index |
+| `increment_02` | 1 | float64 | Original causal input/target or source index |
+| `increment_03` | 1 | float64 | Original causal input/target or source index |
+| `increment_04` | 1 | float64 | Original causal input/target or source index |
+| `increment_05` | 1 | float64 | Original causal input/target or source index |
+| `increment_06` | 1 | float64 | Original causal input/target or source index |
+| `increment_07` | 1 | float64 | Original causal input/target or source index |
+| `increment_h1` | 1 | float64 | Original causal input/target or source index |
+| `increment_h4` | 1 | float64 | Original causal input/target or source index |
+| `increment_h10` | 1 | float64 | Original causal input/target or source index |
+| `increment_h20` | 1 | float64 | Original causal input/target or source index |
+| `increment_h40` | 1 | float64 | Original causal input/target or source index |
+| `trajectory_id` | 1 | int64 | Original causal input/target or source index |
+| `origin_index` | 1 | int64 | Original causal input/target or source index |
+| `current_level` | 1 | float64 | Original causal input/target or source index |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952
+
+## Verification
+
+Original numerical metrics and REJECT; no physical qualification
+
+Split rule: Original disjoint trajectory groups 12/4/4; no shared groups between splits.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952

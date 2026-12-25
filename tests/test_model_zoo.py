@@ -59,6 +59,7 @@ EXTERNAL_MODELS = ["external_torch_poisson_pinn", "external_jax_poisson_pinn", "
 EXTERNAL_MODELS += ["cad_channel_archived_pinn", "cad_channel_archived_operator"]
 EXTERNAL_MODELS += ["campaign_double_well_forecast"]
 EXTERNAL_MODELS += ["campaign_lorenz63_forecast", "campaign_lorenz96_forecast"]
+EXTERNAL_MODELS += ["campaign_mackey_glass_forecast", "campaign_ou_forecast", "campaign_random_walk_forecast"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
                 "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data", "campaign_native_five_engine_cad_geometry_data",

@@ -1,0 +1,272 @@
+{
+ "name": "campaign_civil_profiled_plasticity",
+ "version": "0.1.0",
+ "task": "Civil profiled elastoplastic material specimen",
+ "description": "Actual original native research checkpoint, unqualified for deployment.",
+ "inputs": [
+  {
+   "name": "points",
+   "unit": "-",
+   "description": "normalized original design array"
+  },
+  {
+   "name": "normals",
+   "unit": "-",
+   "description": "normalized original design array"
+  },
+  {
+   "name": "query",
+   "unit": "-",
+   "description": "normalized original design array"
+  },
+  {
+   "name": "params",
+   "unit": "-",
+   "description": "normalized original design array"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "ux",
+   "unit": "m"
+  },
+  {
+   "name": "equivalent_plastic_strain",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "scope": "not independently qualified",
+  "geometry": {
+   "length_m": [
+    0.045,
+    0.055
+   ],
+   "grip_width_m": [
+    0.009,
+    0.012
+   ],
+   "depth_m": [
+    0.008,
+    0.011
+   ],
+   "gauge_ratio": [
+    0.62,
+    0.78
+   ]
+  },
+  "operating": {
+   "young_modulus_pa": [
+    1800000000.0,
+    2200000000.0
+   ],
+   "poisson_ratio": [
+    0.25,
+    0.32
+   ],
+   "yield_stress_pa": [
+    9000000.0,
+    11000000.0
+   ],
+   "hardening_modulus_pa": [
+    80000000.0,
+    120000000.0
+   ],
+   "peak_compression": [
+    0.012,
+    0.016
+   ]
+  }
+ },
+ "architecture": "LargePhysicsModel",
+ "architecture_config": {
+  "dim": 3,
+  "n_fields": 2,
+  "n_params": 9,
+  "radii": [
+   0.1,
+   0.4,
+   1.2
+  ],
+  "n_freq": 6,
+  "width": 48,
+  "code": 24,
+  "n_heads": 4,
+  "backbone": "attention",
+  "attn_heads": 4,
+  "attn_layers": 2,
+  "encoder": "deepsets"
+ },
+ "training_config": {
+  "epochs": 80,
+  "lr": 0.002,
+  "seed": 9417,
+  "batch_designs": 4,
+  "loss_first": 1.1456884145736694,
+  "loss_last": 0.021293725818395615,
+  "loss": "mse",
+  "weight_decay": 0.0,
+  "encoder": "deepsets",
+  "seconds": 11.312,
+  "device": "cpu"
+ },
+ "cost": {
+  "trainable_parameters": 65072,
+  "wall_time_s": 11.312
+ },
+ "data_lineage": {
+  "dataset": "campaign_civil_profiled_plasticity_data",
+  "source_commit": "8f27f13193b2ca1469c2911875d0e51a7ab6c078",
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938",
+  "runtime_commit": "5ca38e6",
+  "checkpoint_sha256": "632bfc640c5c8e7e397619ad281d313e360c64e5b04e0a0659866777ff73e672",
+  "dataset_manifest_sha256": "c559c9d16d77a8e68180b6ad366adffe7617db2d07c18e77ff8fbeab90fec73d",
+  "environment": {
+   "python": "3.12.16",
+   "torch": "2.16.0+cpu",
+   "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+   "device": "cpu",
+   "accelerator": "cpu",
+   "solvers": {},
+   "argv": [
+    "--fit-existing",
+    "../campaign"
+   ]
+  },
+  "split": {
+   "labels": {
+    "train": [
+     "custom-0000002",
+     "custom-0000003",
+     "custom-0000006",
+     "custom-0000007",
+     "custom-0000008",
+     "custom-0000009",
+     "custom-0000010",
+     "custom-0000011",
+     "custom-0000012",
+     "custom-0000013"
+    ],
+    "validation": [
+     "custom-0000004",
+     "custom-0000005"
+    ],
+    "locked": [
+     "custom-0000000",
+     "custom-0000001",
+     "custom-0000014",
+     "custom-0000015"
+    ]
+   },
+   "geometry_ids": {
+    "train": [
+     1,
+     3,
+     4,
+     5,
+     6
+    ],
+    "validation": [
+     2
+    ],
+    "locked": [
+     0,
+     7
+    ]
+   },
+   "design_count": {
+    "train": 10,
+    "validation": 2,
+    "locked": 4
+   },
+   "geometry_count": {
+    "train": 5,
+    "validation": 1,
+    "locked": 2
+   },
+   "locked_used_for_selection": false
+  },
+  "archive_prefix": "campaign/",
+  "original_summary_verdict": "REJECT",
+  "recovery_scope": {
+   "initial_failed_case": "custom-0000012",
+   "retry_increments": [
+    0.0125,
+    0.00625
+   ],
+   "final_native_cases": 16,
+   "original_archive_provenance": "source_archive_provenance.json",
+   "no_failed_label_admission": true
+  }
+ },
+ "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+ "validation_metrics": {
+  "validation/relative_l2": 0.21162313620686285,
+  "locked/relative_l2": 0.19561944382987195
+ },
+ "known_limitations": [
+  "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+  "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+  "Original VeriPhysics REJECT; no production approval",
+  "Initial native case 12 failed compression/free unloading/plasticity screen. Deterministic fine retries (increments 0.0125 and 0.00625) preserved separately; only final exact admitted native manifest supplies reference labels. No hidden failed labels or duplicate training cases."
+ ],
+ "license": "apache-2.0",
+ "tags": [
+  "LPM",
+  "native campaign",
+  "experimental",
+  "research-only"
+ ],
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938",
+ "trust_report": {
+  "modelo": "campaign_civil_profiled_plasticity",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original campaign verdict REJECT: falhou (crítica)",
+   "independent experimental qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original campaign verdict REJECT",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent experimental qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ },
+ "pinneapple_version": "1.2.0",
+ "provenance": {
+  "solver": "LargePhysicsModel",
+  "library_version": "1.2.0",
+  "seed": 9417,
+  "data_hash": "sha256:c559c9d16d77a8e68180b6ad366adffe7617db2d07c18e77ff8fbeab90fec73d",
+  "commit": "8f27f13193b2ca1469c2911875d0e51a7ab6c078",
+  "runtime_commit": "5ca38e6"
+ },
+ "trust_override": {
+  "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+  "by": "scripts/zoo/import_campaign.py",
+  "decision": "REJECT",
+  "at": "2026-12-25T07:26:42+00:00"
+ }
+}

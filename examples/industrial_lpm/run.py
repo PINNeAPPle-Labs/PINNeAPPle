@@ -55,6 +55,7 @@ CASES = {
     "civil_profiled_lining_thermal": ("civil_profiled_lining_thermal","attention","Native fixed 3D profiled two-layer civilian refractory conduction."),
     "civil_profiled_plasticity": ("civil_profiled_plasticity","attention","Refined native civil profiled specimen compression and complete release."),
     "civil_drill_joint_static": ("civil_drill_joint_static","attention","Independent unthreaded civilian drilling component static axisymmetric elasticity."),
+    "cornerpoint_waterflood_balance": ("cornerpoint_waterflood_balance","attention","Native OPM higher-resolution rigid oil/water carrier corner-point reference."),
     "countercurrent_axisymmetric_cht": ("countercurrent_axisymmetric_cht","attention","Independent annular water countercurrent thermal CHT native reference; not 3D OpenFOAM."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
@@ -1784,6 +1785,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_drill_joint_static."+key,val<=limit,val,limit,"Independent native axisymmetric Q4 force, energy, constitutive and geometry checks.").to_dict())
+        if case_name == "cornerpoint_waterflood_balance":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"cornerpoint_waterflood_balance")
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(record["geometry"],record["operating"],query,predicted)
+            for key,limit in (("saturation_violation",.01),("pressure_table_violation_pa",0.),("water_increase_limit_relative",.01)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("cornerpoint_waterflood_balance."+key,val<=limit,val,limit,"Learned final fields only; physical saturation, PVT table envelope and scheduled-injection necessary bound.").to_dict())
+            results.append(SurrogateGateResult("cornerpoint_waterflood_balance.learned_full_phase_balance",None,detail="Final pressure and saturation only; independent predicted cumulative well/face fluxes and transient states absent. No learned mass closure claim.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.cornerpoint_waterflood_balance",None,detail="Missing native OPM restart/summary pore-volume carrier ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native OPM evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.cornerpoint_waterflood_balance."+key,val<=limit,val,limit,"Actual native OPM restart/INIT/summary files and independent rigid carrier storage/well volume replay.").to_dict())
         if case_name == "countercurrent_axisymmetric_cht":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"countercurrent_axisymmetric_cht")

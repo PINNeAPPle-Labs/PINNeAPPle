@@ -48,6 +48,7 @@ CASES = {
     "civil_solid_heat_opening": ("civil_solid_heat_opening","attention","Civil stationary 3D volumetric heating in solid with through service opening."),
     "civil_water_pipe_elastic_ring": ("civil_water_pipe_elastic_ring","attention","Separate ordinary low-service civilian water plumbing elastic plane-strain section."),
     "civil_solid_necked_coupon": ("civil_solid_necked_coupon","attention","Separate ordinary civilian solid tensile material coupon with smooth external neck."),
+    "civil_stepped_transient_solid": ("civil_stepped_transient_solid","attention","Civil true 3D stepped solid transient localized volumetric heat pulse and cooldown."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1650,6 +1651,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in ([(key,1e-8) for key in mod.KEYS]+[("max_strain",.005)]):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_solid_necked_coupon."+key,val<=limit,val,limit,"Native civilian axisymmetric Q4 force/energy and constitutive checks; smooth axial traction analytic control.").to_dict())
+        if case_name == "civil_stepped_transient_solid":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_stepped_transient_solid")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("local_energy_relative",.05),("global_energy_relative",.05),("negativity_relative",.01),("peak_order_relative",.01),("integral_bound_relative",.01)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("civil_stepped_transient_solid."+key,val<=limit,val,limit,"Unmodified learned final, peak and cumulative temperature integral; actual integrated linear heat flux and stored change reconstructed with prescribed source/BCs. No learned time trajectory.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_stepped_transient_solid",None,detail="Missing hash-verified transient solid history, source schedule, cell fields and boundary flux.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native transient solid evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_stepped_transient_solid."+key,val<=limit,val,limit,"Native 3D transient active-cell FV; full step and integrated energy, ordered peak and nonnegativity.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

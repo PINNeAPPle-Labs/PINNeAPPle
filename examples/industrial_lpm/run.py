@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "civil_furnace_thermal_load": ("civil_furnace_thermal_load", "attention", "Stationary civil prescribed heat thermal load FV."),
@@ -1184,6 +1185,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_inventory_relative","global_inventory_relative","flux_archive_relative","initial_max_scaled","range_excess_scaled","impermeable_flux_relative"):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.passive_tracer."+key,val<=1e-8,val,1e-8,"Native synthetic tracer inventory, face flux and mathematical bounds.").to_dict())
+        if case_name == "civil_room_acoustic_pressure":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_room_acoustic_pressure")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("local_helmholtz_relative",.05),("global_flux_relative",.02),("complex_identity_relative",.05),("passive_power_relative",.05),("pressure_scope_excess_pa",0.)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_room_acoustics."+key,val<=limit,val,limit,"Unmodified learned complex RMS pressure, harmonic flux and passive loss identity.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_room_acoustics",None,detail="Missing hash-verified native harmonic room data.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native room acoustic evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("local_helmholtz_relative","global_flux_relative","complex_identity_relative","passive_power_relative","face_archive_relative","negative_dissipation_w","pressure_scope_excess_pa"):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_room_acoustics."+key,val<=1e-8,val,1e-8,"Native scalar Helmholtz complex balance and passive bulk/wall dissipation.").to_dict())
         if case_name == "civil_enclosure_exchange":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_enclosure_exchange")

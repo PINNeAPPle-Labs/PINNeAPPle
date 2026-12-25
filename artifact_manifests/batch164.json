@@ -1,0 +1,307 @@
+{
+ "models": {
+  "campaign_civil_double_interface_contact": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975",
+   "source_commit": "36e972dbfa756791761f9125eb17ce43bf5668d5",
+   "adapter": "external_civil_planar_coupon_research",
+   "dataset": "campaign_civil_double_interface_contact_data",
+   "task": "Original low-load civil double-interface coupon contact surface surrogate",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-contact"
+   ],
+   "guard_metrics": [
+    "train/pressure_over_nominal_model",
+    "train/pressure_over_nominal_baseline",
+    "train/shear_magnitude_over_nominal_model",
+    "train/shear_magnitude_over_nominal_baseline",
+    "dev/pressure_over_nominal_model",
+    "dev/pressure_over_nominal_baseline",
+    "dev/shear_magnitude_over_nominal_model",
+    "dev/shear_magnitude_over_nominal_baseline",
+    "locked/pressure_over_nominal_model",
+    "locked/pressure_over_nominal_baseline",
+    "locked/shear_magnitude_over_nominal_model",
+    "locked/shear_magnitude_over_nominal_baseline",
+    "locked/nonnegative_traction",
+    "locked/coulomb_cone_absolute",
+    "locked/native_nodal_integral",
+    "locked/prediction_nodal_integral"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-double-interface-contact",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "e7f35461c65e5d53caf4eaed42d857e185983aacc643fb0678c8ea24bbade811",
+     "size": 22589,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_double_interface_contact/weights.pt.part0000",
+       "sha256": "e7f35461c65e5d53caf4eaed42d857e185983aacc643fb0678c8ea24bbade811",
+       "size": 22589
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "ab896a1f6867b5c77b0b658c4a7fc154ca9768bfd431fc905e17d48f6b8c2e24",
+     "size": 66802,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_double_interface_contact/model_card.json.part0000",
+       "sha256": "ab896a1f6867b5c77b0b658c4a7fc154ca9768bfd431fc905e17d48f6b8c2e24",
+       "size": 66802
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "866080b20368952cf24e0d1e074c7299175f1b356edc64bea285442311d5e02c",
+     "size": 180,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_double_interface_contact/config.json.part0000",
+       "sha256": "866080b20368952cf24e0d1e074c7299175f1b356edc64bea285442311d5e02c",
+       "size": 180
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_double_interface_contact_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975",
+   "source_commit": "36e972dbfa756791761f9125eb17ce43bf5668d5",
+   "title": "Original low-load civil double-interface coupon contact surface surrogate reference data",
+   "description": "1960 original native contact nodal rows, interface coordinates, native original INP/FRD/DAT/STA and logs, 20 synthetic configurations and 4 mesh levels; original private executable paths redacted only from native JSON metadata with separate hashes.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-contact"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-double-interface-contact-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 1176,
+     "description": "Original disjoint civil synthetic coupon design groups"
+    },
+    "dev": {
+     "n": 392,
+     "description": "Original disjoint civil synthetic coupon design groups"
+    },
+    "locked": {
+     "n": 392,
+     "description": "Original disjoint civil synthetic coupon design groups"
+    }
+   },
+   "split_rule": "Original disjoint 12/4/4 design configurations",
+   "columns": {
+    "side_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "thickness_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "pressure_MPa": {
+     "unit": "MPa",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "friction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "slip_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "interface_index": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "x_over_side": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "z_over_side": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "pressure_over_nominal": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "shear_magnitude_over_nominal": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "node_ids": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    },
+    "coords_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original feature, normalized traction, design group or native identification/coordinate"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "3bb7fe95891451193ca45915f2c4218dbcf438ee0530e2fea0fc93aadb6fba50",
+     "size": 9877724,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0000",
+       "sha256": "3dfda83a3488706d906ce21c1370c0c5894d5f024ebd6ee3f15b1d91239360f0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0001",
+       "sha256": "51d717172cb1ca7c472cb4b05f719751a7a88b96e40bf6284ba28e889f4c5e47",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0002",
+       "sha256": "154154f0b960e28743b071ffecb194ebe9226ae07ac4254f33c94b70d5ba1401",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0003",
+       "sha256": "642ee9366613bc41ba90e52345d76fcbd040974be96a4cef14bc1ce22001359e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0004",
+       "sha256": "bccf486f75ad5d1148068d7b26e34dbb8230e578ad9aa1d71ebcac67a269f790",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0005",
+       "sha256": "3c381a90aa9fab1403736a9bdebd9e20ebeb6946106fd68f4e0b46286fd9214f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0006",
+       "sha256": "18cc982eafa5a01cac3970c4e655b4a85418abb25e7ad2fa1ba42a84b873282b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0007",
+       "sha256": "a8afe3c5fc6012b9f541136fc3cefd3409914099e337cf2a05e76b289c51c44c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0008",
+       "sha256": "fe1acbca43ca81deeb0780d08cf5c8bd33fa2da1d0c38347358ba78b959d2122",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0009",
+       "sha256": "b1db7cca6cb42f5b7aec8cad11f36da1dc51d8db16f57f826ae9badc82687c93",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0010",
+       "sha256": "b346840ddfef34918eac39066939b548c324a6314f3a0e4cf44f961b07d00305",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0011",
+       "sha256": "c313852df3c98ff6dd18f7d44a1cab9d06ba8eddd15d4f629acde7a5be46dd3e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0012",
+       "sha256": "15676374d1cde2e1de4d7f88e97812369115c1b066f132afbd224fe818e7e8ec",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0013",
+       "sha256": "1e7b51cedc75dff57508aacb92365eecab1c17d4453f9cbaac6bb4fa15e18f97",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0014",
+       "sha256": "126ad60d97e427b1ea77b6afbf1531566c3e4f52a76bcfc908aa4937cd8a003e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0015",
+       "sha256": "8c33a75742ee7bb464522eb93a0a81180d54827db54dcfea62d1786e623700d1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0016",
+       "sha256": "aea0297a7e65cca9bfa7dbad2cfd9bfbc061857fbde2683684f5f352d1aa16c5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.zip.part0017",
+       "sha256": "abb799308a5b46f56e257296785a44793e454d50d3d26d176ff03efeab5d15ba",
+       "size": 527724
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "877ddde3f5e76dbb95ff9e1719465c8529aee29a3c0d9183d1186160113c4586",
+     "size": 31864,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/evidence.json.part0000",
+       "sha256": "877ddde3f5e76dbb95ff9e1719465c8529aee29a3c0d9183d1186160113c4586",
+       "size": 31864
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "ca4927034f619d74b06dc0d306b57f46601ef72080696dbb0d16acf0e10f3e63",
+     "size": 37282,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_double_interface_contact_data/data.npz.part0000",
+       "sha256": "ca4927034f619d74b06dc0d306b57f46601ef72080696dbb0d16acf0e10f3e63",
+       "size": 37282
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

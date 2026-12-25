@@ -1,0 +1,1041 @@
+{
+ "schema": "pinneapple.civil_double_interface/1",
+ "original_dataset_sha256": "e175cda3052f7940c06b7b7ed3ea2a2ebf0a79bf3d1ecb202c351cdfced984dc",
+ "original_checkpoint_sha256": "e7f35461c65e5d53caf4eaed42d857e185983aacc643fb0678c8ea24bbade811",
+ "source_commit": "36e972dbfa756791761f9125eb17ce43bf5668d5",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975",
+ "source_archive_sha256": "1a7751101e2e5a48719f1177d41d2570af05598872594ad39870f9783d21d2c8",
+ "native_archive_sha256": "b2665e99ef78a6d8b18aae5c866dc69bde8d323271e69c4b19d578ef1a91bd53",
+ "members": [
+  {
+   "name": "campaign/case_01/junta_dupla.inp",
+   "size": 66515,
+   "sha256": "e5623478107216126d4e0245f34826a62aa135e758e1a9d932f25b425667a6b4"
+  },
+  {
+   "name": "campaign/case_01/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "3c21f8712e2c640f242e135054b963f12ae0ef77bd29a2ce312bc98ff4c8376d"
+  },
+  {
+   "name": "campaign/case_01/native.json",
+   "size": 5487,
+   "sha256": "86a8d5c606891611959f758f979668724d07a781f30f9fb1d258fd4c09ee50dc"
+  },
+  {
+   "name": "campaign/case_01/ccx.log",
+   "size": 21214,
+   "sha256": "833a0f9e72388228705f43f2b1b0ec53b06eff8e2ea7d0a9632c98fe6d7d0f95"
+  },
+  {
+   "name": "campaign/case_01/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "1eee0729e966fca75ca58152dcf2f23ed9192f071c0a2aa13fb1350bbc86bfe2"
+  },
+  {
+   "name": "campaign/case_01/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_01/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "bbd2a30d1310624f0b39a8ef53a96ca09d78f20e592f07ee0ecd714fc0168ec7"
+  },
+  {
+   "name": "campaign/case_01/interface.npz",
+   "size": 2507,
+   "sha256": "5b543fa66ffc99aa4b948b38512d5e1cbc1b32b1db13b32374f34f81ae6fc0d9"
+  },
+  {
+   "name": "campaign/case_13/junta_dupla.inp",
+   "size": 67053,
+   "sha256": "bbb92b629e267ba56534a8c082dff05881122bf0006697bc5882ab0afff7b58c"
+  },
+  {
+   "name": "campaign/case_13/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "81d6336324055b4a3097fa45c86fa211c5e1b6f273b7b8eb38267976682f82b2"
+  },
+  {
+   "name": "campaign/case_13/native.json",
+   "size": 5485,
+   "sha256": "ac8fa719221cb8b03449e9a789f5e792069ba01c8fb4fccd6af0c2d043707db1"
+  },
+  {
+   "name": "campaign/case_13/ccx.log",
+   "size": 21215,
+   "sha256": "190685a513244a4112d9ec59b70903a43cfaa509ec45d0fc406c6e975d6e05a8"
+  },
+  {
+   "name": "campaign/case_13/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "8366dfdb3ecc44709e52ab2db0fc95a222ed39ec4edd87dac8801275afdb20de"
+  },
+  {
+   "name": "campaign/case_13/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_13/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "ef58df0105a5a1a7231c62d2c24c88ee39540aaeb21a65c2a2ba20abadbdf88d"
+  },
+  {
+   "name": "campaign/case_13/interface.npz",
+   "size": 2471,
+   "sha256": "4073528a91baf62c9f5a89b84016ff03d4ba15c4e437aafb2c5a089b9d445576"
+  },
+  {
+   "name": "campaign/case_04/junta_dupla.inp",
+   "size": 66858,
+   "sha256": "159a30db493cb30dee89b9b591279d116fe26799319a4158c6fe1cad6451612c"
+  },
+  {
+   "name": "campaign/case_04/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "9beb4a0c8a4c84d86f7ea2c91ed41feeeffe9489dc0822b2475c1adfa362e23d"
+  },
+  {
+   "name": "campaign/case_04/native.json",
+   "size": 5494,
+   "sha256": "611756784d2a1994477fef38cd8b3356816b6d729cd667bdd99c87a25f7b6805"
+  },
+  {
+   "name": "campaign/case_04/ccx.log",
+   "size": 21215,
+   "sha256": "b4294a36adea90c410d4ce0c1dacfd5f8204ccbfe77aa408f1483a394abc0a62"
+  },
+  {
+   "name": "campaign/case_04/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "404a8478c55df96bd0c75b2b799c76dfda3c5cb7a953ae9655e252173f223eb2"
+  },
+  {
+   "name": "campaign/case_04/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_04/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "eba9cc60bde34c0965683f4ab5d89084c0b17d45e57b95f559b563b125a745ae"
+  },
+  {
+   "name": "campaign/case_04/interface.npz",
+   "size": 2475,
+   "sha256": "0783f183ab375ee0c89e3f18129e84c6e74ec5fd39bd2474ab34481c3e05677c"
+  },
+  {
+   "name": "campaign/case_08/junta_dupla.inp",
+   "size": 66661,
+   "sha256": "d2bc118671eacaa8a5184f58861ac42da77a189e1c0d5281849e5f3b98036b0e"
+  },
+  {
+   "name": "campaign/case_08/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "e04f87b92a78c08f556662b9feee79b9a61feafde8ca5e7e73753f5886b946d5"
+  },
+  {
+   "name": "campaign/case_08/native.json",
+   "size": 5489,
+   "sha256": "066f83c48a1f314328883d80da2d00c8c0ba70a2bcd805ffede59e0107f77712"
+  },
+  {
+   "name": "campaign/case_08/ccx.log",
+   "size": 21215,
+   "sha256": "e47c17b6669c6fe9be4f0dd12e29b214fe2e6bfaedb3e58d7d5e8e24edd414fb"
+  },
+  {
+   "name": "campaign/case_08/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "b0873c597ee88bd51ec56fd5cfda02842fbb5594f68a95f55e5937e55b23af83"
+  },
+  {
+   "name": "campaign/case_08/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_08/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "7a541930743888378830714d970191fffc42bfe355ffd4c2e2f8dc743d91e782"
+  },
+  {
+   "name": "campaign/case_08/interface.npz",
+   "size": 2474,
+   "sha256": "3be5d9b7f7bf163632a66f2712bf740577aa25c3d53f83f947e397ef15dc933c"
+  },
+  {
+   "name": "campaign/case_06/junta_dupla.inp",
+   "size": 66906,
+   "sha256": "f334a45759971b5e89275bede957b6a9d5438a238bc38e0e3c97658084946942"
+  },
+  {
+   "name": "campaign/case_06/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "8e15a895ed6a61124c8d5b6043726742eeb31f27c006a397dbd638a5b902d444"
+  },
+  {
+   "name": "campaign/case_06/native.json",
+   "size": 5485,
+   "sha256": "666ccd764d75162292ff45751b13ee25b65cf109b01fdf62612d27e076bf328a"
+  },
+  {
+   "name": "campaign/case_06/ccx.log",
+   "size": 21215,
+   "sha256": "e05815c3468c6ae846f6cfe9492e6e516f6b94ed2ada1bff07fc12e79ca86556"
+  },
+  {
+   "name": "campaign/case_06/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "352c2f5eb885647f83221e8fd4928a936c56c63e66ea0633efae20e363dfffb4"
+  },
+  {
+   "name": "campaign/case_06/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_06/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "a16ec47d937d06f832bca7780c1625cbf5b6cb8091a778edf8cdc28718b9e7e5"
+  },
+  {
+   "name": "campaign/case_06/interface.npz",
+   "size": 2472,
+   "sha256": "dab25a0db3f7124696c356ae971e04ff9c2083e2eb05f6e79be31d06df456c55"
+  },
+  {
+   "name": "campaign/case_02/junta_dupla.inp",
+   "size": 66613,
+   "sha256": "383e08bffeb2a5ec7ba0d09fb4e052c3a81b373259d1dc0d0dce9db9b08d5155"
+  },
+  {
+   "name": "campaign/case_02/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "5e09c5d2c603484b9f671bfa6e029b60fd585ce9d20945dc74571b968a79f2e2"
+  },
+  {
+   "name": "campaign/case_02/native.json",
+   "size": 5485,
+   "sha256": "f9e33ae137aea797bfd3e5cf5788710dcf7047611d528a54dcaefb8ad902d25c"
+  },
+  {
+   "name": "campaign/case_02/ccx.log",
+   "size": 21216,
+   "sha256": "0cf054986b89b716d178490a1d1d1e234296c44fa5720d4fa2725e027ccd3c5e"
+  },
+  {
+   "name": "campaign/case_02/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "a8a02b659fac6fb66a5abbb1f69b7c59801bfe0242035cb95e8bd79e6c731a79"
+  },
+  {
+   "name": "campaign/case_02/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_02/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "33aceab3313ac260e91e869c60b555bb83fff1861ed2d9e8a7f92c83d72addcb"
+  },
+  {
+   "name": "campaign/case_02/interface.npz",
+   "size": 2525,
+   "sha256": "a7c4acfb24020e902bbdc8533d242adefa9f7edb96231531ec6a7a46cbbea4ce"
+  },
+  {
+   "name": "campaign/case_05/junta_dupla.inp",
+   "size": 66661,
+   "sha256": "f9aadb516182af0bd241547ec372403c16f6afb1dc41f57ea80bd749fdce415d"
+  },
+  {
+   "name": "campaign/case_05/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "e3790e41c82cfe121ee3d85f5a273ab312745d76b320428eb58e99de8fabe7db"
+  },
+  {
+   "name": "campaign/case_05/native.json",
+   "size": 5459,
+   "sha256": "b2ca7cd638fdadf8f89cef29ca43a6347da48eb40d2144600964f340f75f5e07"
+  },
+  {
+   "name": "campaign/case_05/ccx.log",
+   "size": 21214,
+   "sha256": "1ab769c61b3c45681ac369a06140cdedfde56938a201f0f35123dcfad3ccf7cd"
+  },
+  {
+   "name": "campaign/case_05/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "14b9958ebf76021827031988adf0fa887f245e0ec83e92238a2b687db5ce3828"
+  },
+  {
+   "name": "campaign/case_05/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_05/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "9962a6a77f701fb8ef297f163605dfb2037da9dfef24bd4aa2cb55b90bb39830"
+  },
+  {
+   "name": "campaign/case_05/interface.npz",
+   "size": 2507,
+   "sha256": "824ec12bea6eb749f267125c7208b9b64da1e7d92613cd8a104152ae2803c9e3"
+  },
+  {
+   "name": "campaign/case_14/junta_dupla.inp",
+   "size": 67004,
+   "sha256": "fd5fbe369fdedf3d21940df32b8089edc31ad2566316c57bf31a90a683c9974a"
+  },
+  {
+   "name": "campaign/case_14/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "4a4f9a18b29ab6da7ede872bc1d3a3547e6e1a2f4dbb24e6486c8978418f7121"
+  },
+  {
+   "name": "campaign/case_14/native.json",
+   "size": 5486,
+   "sha256": "d01a739f6cc5f435beb49f827c8ec690cb28fcac82eef6daecfbd85993cb86e1"
+  },
+  {
+   "name": "campaign/case_14/ccx.log",
+   "size": 21214,
+   "sha256": "cb14d759d7c3032c2bb3c059bf4dd248b0d84ee21dac6b1d090ccecc9aa226cf"
+  },
+  {
+   "name": "campaign/case_14/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "cfa6379a4c314e0ed82ebcc3d5d6f4dc71cac3ac863f5f6a9f3917a3203e1ab7"
+  },
+  {
+   "name": "campaign/case_14/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_14/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "184a54bea78ac6cd32b546610a1efb6df3504ad4f75da67b7052f18de0e0c5b6"
+  },
+  {
+   "name": "campaign/case_14/interface.npz",
+   "size": 2503,
+   "sha256": "c071c58dcaf4953698baaf8063c4a982ddec6c52c6a074f2df203d1293dd5207"
+  },
+  {
+   "name": "campaign/case_07/junta_dupla.inp",
+   "size": 66953,
+   "sha256": "800cb801cf5d04882c7045f1bf019cada949797769efac4b003c8326debb53b2"
+  },
+  {
+   "name": "campaign/case_07/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "e9602a736f8c0c82ed74729122d7b855d78e7d9de38fdcd9a800025b8763417f"
+  },
+  {
+   "name": "campaign/case_07/native.json",
+   "size": 5482,
+   "sha256": "e1c90745e0d47e8c8f7c3305809949e987227a3962a332ce7baa3a6e36b90e60"
+  },
+  {
+   "name": "campaign/case_07/ccx.log",
+   "size": 21215,
+   "sha256": "102b92e17c0acf06d3b92f3c8578c76d59b1a1ad83de8a2f9a423c5e4130612c"
+  },
+  {
+   "name": "campaign/case_07/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "031b83405b10741dbfe5635e6b1863cbb575f42a7236b1cdb989d0b083716670"
+  },
+  {
+   "name": "campaign/case_07/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_07/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "f92b2e1523fb1ec85eee8fb66ff73b8546e6dfe9a1b4f82631ef789bff5a07b2"
+  },
+  {
+   "name": "campaign/case_07/interface.npz",
+   "size": 2482,
+   "sha256": "7825bea381be5cd76d5cbc96c807a48a0f89a43772479ad72b21adc3d67d508c"
+  },
+  {
+   "name": "campaign/case_11/junta_dupla.inp",
+   "size": 66956,
+   "sha256": "ced7ca1c8cb9c93092485385d167b098d16b304e83beb8348e1157f00b0990eb"
+  },
+  {
+   "name": "campaign/case_11/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "dfdf257f72882824554af9f72e5c4ac67cda6122dfd806ec28293ce48d6bd550"
+  },
+  {
+   "name": "campaign/case_11/native.json",
+   "size": 5482,
+   "sha256": "81849ac32d44f264ad836bccfe86ca6c5898c58f3c3f07bc0a0747c60fd6a225"
+  },
+  {
+   "name": "campaign/case_11/ccx.log",
+   "size": 24806,
+   "sha256": "05d3ff42a1b8caa60d57734a718fb0938413d7edd912edb957d77cc471636bcb"
+  },
+  {
+   "name": "campaign/case_11/junta_dupla.cvg",
+   "size": 2242,
+   "sha256": "9a8fb3cff6d91638ca78c2cef1c2b59e6c7221008aa685703c36b0012f3ec90d"
+  },
+  {
+   "name": "campaign/case_11/junta_dupla.sta",
+   "size": 674,
+   "sha256": "6dddca6d8481419661a322f936a8e572bd4970f4b4743bf9595debff6ff34e07"
+  },
+  {
+   "name": "campaign/case_11/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "3d8800bbba334acc10d6ade1846547dfe32acda71c292fd5f77ae56e899e2e01"
+  },
+  {
+   "name": "campaign/case_11/interface.npz",
+   "size": 2526,
+   "sha256": "6f3d3cbfa81635ab7facdb5d39294ea43e2506c5f13b639020b4a2a2174cacf0"
+  },
+  {
+   "name": "campaign/case_03/junta_dupla.inp",
+   "size": 66906,
+   "sha256": "d0499167bf8c81d3d08ca1948e192c322d5f107d2f9a4925c34f4895413d56c2"
+  },
+  {
+   "name": "campaign/case_03/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "ce315e5d74e3b4e4987e5296e4892bab8e9ac0cab47329112d968f87ed68c918"
+  },
+  {
+   "name": "campaign/case_03/native.json",
+   "size": 5489,
+   "sha256": "62e72e5ec3901c3bbd7dbab74dace5d31c756533e767e1a6bab751e9edb55a13"
+  },
+  {
+   "name": "campaign/case_03/ccx.log",
+   "size": 21214,
+   "sha256": "d2be6fa75feaeecd4020263d2ae685d48c025881b687e2a916dfba9adda74716"
+  },
+  {
+   "name": "campaign/case_03/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "38f9d8a6b37ece8101158f94be5247cb8d98dbdb629ddd4471ae3b25007ce6ac"
+  },
+  {
+   "name": "campaign/case_03/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_03/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "4ec373d20b76308fa7c72c560206161ddad1e347a68e67dde071e4677ccd8076"
+  },
+  {
+   "name": "campaign/case_03/interface.npz",
+   "size": 2478,
+   "sha256": "3755e234120a9d99046436783c77f1b1b186e9b5eb481a960dcf756d9e2ea7ca"
+  },
+  {
+   "name": "campaign/case_18/junta_dupla.inp",
+   "size": 66661,
+   "sha256": "20d108a642d5b4d340b04d9c61510fa890faa03907ba8b6e31ae85a22cf67c27"
+  },
+  {
+   "name": "campaign/case_18/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "bef508fbfd19b2fb206ecd9422ad41787a9ba9ff9240a6e9c52a3765ecbdbfa8"
+  },
+  {
+   "name": "campaign/case_18/native.json",
+   "size": 5494,
+   "sha256": "ce54ab059fd542d7a3e98b6606867127ecf8514bed7cc69d5ba247f8de8d9960"
+  },
+  {
+   "name": "campaign/case_18/ccx.log",
+   "size": 21215,
+   "sha256": "d33fa5e6dcb96b237a8bea907b529cfaa190e46ad49012491f5242061aceb9c1"
+  },
+  {
+   "name": "campaign/case_18/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "b2d4c00e3328fbfcb904d6cccbb8bea0b9284db6cadc09d1b10510d0941cc193"
+  },
+  {
+   "name": "campaign/case_18/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_18/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "3bfe12f92b807f5794ad780acdb2afcb33abd9cbc7f486415819b48c4edfc5ab"
+  },
+  {
+   "name": "campaign/case_18/interface.npz",
+   "size": 2478,
+   "sha256": "989bc69f1de6a6af95b1a299db888a9a6f129e33f4774f98fe59ed05e14f6e9a"
+  },
+  {
+   "name": "campaign/case_16/junta_dupla.inp",
+   "size": 65240,
+   "sha256": "25d363ca939de80ac4ad6643600f2a560bd7d47e4d4fdefb2c09a21328f6c8e1"
+  },
+  {
+   "name": "campaign/case_16/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "92cc8f10311723aa10007f6d61d7f67136b0d42a0f0fab09f0c9351f1a5efb4f"
+  },
+  {
+   "name": "campaign/case_16/native.json",
+   "size": 5496,
+   "sha256": "e63bfa4a0f465688702d74d7774781539603cd4b432cebe1bd65d1ea23f1c3fd"
+  },
+  {
+   "name": "campaign/case_16/ccx.log",
+   "size": 21214,
+   "sha256": "fc638275b5a3ec5e507e402f55041bf88fd9fecae44875f9921f9f11714a1c18"
+  },
+  {
+   "name": "campaign/case_16/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "4cb1448cd0510445868064b05b67853a2ebdf643091db29407dbbd8de9097415"
+  },
+  {
+   "name": "campaign/case_16/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_16/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "2541bba403f3397ad35029bef8554543dfc0763ca9f689e32db2307b6126679c"
+  },
+  {
+   "name": "campaign/case_16/interface.npz",
+   "size": 2526,
+   "sha256": "164740c2a4f27da5e7b08b3b15a9034aada56b4060ffd944a5176c6eacba2579"
+  },
+  {
+   "name": "campaign/case_09/junta_dupla.inp",
+   "size": 66906,
+   "sha256": "0e402b195b2e9231cbe3150fd211a1db0f7fbc4f1dced832854b51f7ed4a5cd4"
+  },
+  {
+   "name": "campaign/case_09/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "1c7f055960361bf6669ecf1e431ed9c93a232f32228984df7e98c7a15f5ca5bd"
+  },
+  {
+   "name": "campaign/case_09/native.json",
+   "size": 5487,
+   "sha256": "c554c3f3b6fb93856d734b2b502bed484fa95cb83107690e6310db88c71bd044"
+  },
+  {
+   "name": "campaign/case_09/ccx.log",
+   "size": 24086,
+   "sha256": "f08e2dfe27275a8628c1403e22a9ed1d0cba29ef9093d2304c316deaf6ad7262"
+  },
+  {
+   "name": "campaign/case_09/junta_dupla.cvg",
+   "size": 2160,
+   "sha256": "8db8a2c76f9b15599b71ed5721543ca43ec7287171ffb68d8bf4b5ea3b0b84b6"
+  },
+  {
+   "name": "campaign/case_09/junta_dupla.sta",
+   "size": 674,
+   "sha256": "6b0686c2e20f2adcb187e580b309d7f2d07a8b1c3262346ac31ae223174f38ca"
+  },
+  {
+   "name": "campaign/case_09/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "f8778a3c7d787db4843899a4c7b83434fe5fa0e422970b00a0c0bfc01d7e6bbb"
+  },
+  {
+   "name": "campaign/case_09/interface.npz",
+   "size": 2513,
+   "sha256": "bbe88086ca0da664e4d90f5a0192c133c442a608773d39a248486e1dc8544e96"
+  },
+  {
+   "name": "campaign/mesh_8/junta_dupla.inp",
+   "size": 123498,
+   "sha256": "4de0e9f0ea8807e6755c0b7aad8d7ce8af6e90bbff1923c71e641734532f0ca5"
+  },
+  {
+   "name": "campaign/mesh_8/junta_dupla.dat",
+   "size": 141992,
+   "sha256": "4712959fcfc8b96a8f02cf98a5aa9c53c1fbdc9d47f32d9e00a7672feb3e937b"
+  },
+  {
+   "name": "campaign/mesh_8/native.json",
+   "size": 5853,
+   "sha256": "431d199549d9dc555fbdac83824aac17d571aee8f6e34fac486b6b979280889e"
+  },
+  {
+   "name": "campaign/mesh_8/ccx.log",
+   "size": 21255,
+   "sha256": "4e60bc7333ac3d9c719047587d72d63382165f3d8c7c4cf4347fbef2844c0253"
+  },
+  {
+   "name": "campaign/mesh_8/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "5557e6c1288e9aae1b5e8e27a0e31382543a21889a6eb7128b9d2c3a4e5f9de3"
+  },
+  {
+   "name": "campaign/mesh_8/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/mesh_8/junta_dupla.frd",
+   "size": 4633182,
+   "sha256": "1f4bfa6a9ff83095038673bdd0d72dce610f650e595ff32a570995f2bc4902bd"
+  },
+  {
+   "name": "campaign/mesh_8/interface.npz",
+   "size": 3303,
+   "sha256": "96fea000346cf737e7ff6ed746084a165ab163ec45a90a7d516a556242312f26"
+  },
+  {
+   "name": "campaign/case_00/junta_dupla.inp",
+   "size": 66710,
+   "sha256": "62bd838e30cd27fa984457394830a1c2c88001fa0955bbbcf4bbdac4585ee1ed"
+  },
+  {
+   "name": "campaign/case_00/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "e5cbb8e7ef5f694d480f96afcf47d5c178ce779fddd31764d0743e1842527714"
+  },
+  {
+   "name": "campaign/case_00/native.json",
+   "size": 5450,
+   "sha256": "b4cdf2354ecea701c2fd07475321e317585ec0f03f12c1c4819544dfc1682f2f"
+  },
+  {
+   "name": "campaign/case_00/ccx.log",
+   "size": 24086,
+   "sha256": "702ae2df51723c39c98362e7aa7bec915bb268513a1d3fe4cc4f3d0d8a78aee1"
+  },
+  {
+   "name": "campaign/case_00/junta_dupla.cvg",
+   "size": 2160,
+   "sha256": "9c4cba0dc43bcd761d21c72e1ecdf5504f90256bd33e5f4c20b6e2306892654c"
+  },
+  {
+   "name": "campaign/case_00/junta_dupla.sta",
+   "size": 674,
+   "sha256": "6b0686c2e20f2adcb187e580b309d7f2d07a8b1c3262346ac31ae223174f38ca"
+  },
+  {
+   "name": "campaign/case_00/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "3f21f2fe05b50e5601ba89272b55082f5203210cbe2410b85ca13013735e2bac"
+  },
+  {
+   "name": "campaign/case_00/interface.npz",
+   "size": 2493,
+   "sha256": "a69f2591c7176f828c93432b8d644c9826cf7f9298b8040c9d95e6d59ef11046"
+  },
+  {
+   "name": "campaign/mesh_3/junta_dupla.inp",
+   "size": 9167,
+   "sha256": "fb3930b31ed98c16a15fe9e214ea1d553fa7dcc70792556d86852df64591097e"
+  },
+  {
+   "name": "campaign/mesh_3/junta_dupla.dat",
+   "size": 31752,
+   "sha256": "9647c35cf8f397170811a2e694859a6e29d5abb30ddf757b34b740c772ef3cfb"
+  },
+  {
+   "name": "campaign/mesh_3/native.json",
+   "size": 4585,
+   "sha256": "d2d50b69c0f84071d7bcee975e1903524b2c47525fc6322f83791e39fd9641f1"
+  },
+  {
+   "name": "campaign/mesh_3/ccx.log",
+   "size": 21169,
+   "sha256": "ae49c34de382967c86922f94165a16b4bcf098a0648e690ce6de798e3ade147e"
+  },
+  {
+   "name": "campaign/mesh_3/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "4a58ab29caef949b13eca8d685bf54c8a33be2dd4b1ec7341b182e918c98ad7d"
+  },
+  {
+   "name": "campaign/mesh_3/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/mesh_3/junta_dupla.frd",
+   "size": 410937,
+   "sha256": "8c7985f684b501ca7d2d186c2a3cc704475aff38945804fba29f6e33e6c18e45"
+  },
+  {
+   "name": "campaign/mesh_3/interface.npz",
+   "size": 1320,
+   "sha256": "257952197424d488151a2d4f409ec9f4c44b164402fefc1c4207e3445536d2ff"
+  },
+  {
+   "name": "campaign/case_15/junta_dupla.inp",
+   "size": 66808,
+   "sha256": "8d7061e5ae2cf6884abe1aef9634b1ea36f30d8a7bc57491ee1507e94c8f9763"
+  },
+  {
+   "name": "campaign/case_15/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "338e7bc7bd857a3e1f9d0050c401eff1c507b65b3d1380757c236c430c18cfcb"
+  },
+  {
+   "name": "campaign/case_15/native.json",
+   "size": 5487,
+   "sha256": "f342a86c6a9413a5b34b79fe87bd8869a587cacac5de19609a3eef5e1e7b97a4"
+  },
+  {
+   "name": "campaign/case_15/ccx.log",
+   "size": 21214,
+   "sha256": "51b29d43b7593f14aa878db4c072a7dc5745b5f825f0c7cad3beac98d39407db"
+  },
+  {
+   "name": "campaign/case_15/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "24946e8c348fc5a850c6d9efb0864362b4552beee730929c7985ecd807a4599c"
+  },
+  {
+   "name": "campaign/case_15/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_15/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "2ef683269649113d3cc0a0fdca13eab0d5d54de20033e8b1ed019ef7350b36e1"
+  },
+  {
+   "name": "campaign/case_15/interface.npz",
+   "size": 2510,
+   "sha256": "3b6da1fb4686d92cd799bb99499ac86109cf026c2fd8048191c0f7c48754e326"
+  },
+  {
+   "name": "campaign/case_10/junta_dupla.inp",
+   "size": 66758,
+   "sha256": "e518e542914081272fe816b474718e8873c17d58bc283cd19031953f90bc2bad"
+  },
+  {
+   "name": "campaign/case_10/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "d625d76380c127f70e896ae7e8b3635b72c3be06940f95c36cbd856c784f22b2"
+  },
+  {
+   "name": "campaign/case_10/native.json",
+   "size": 5495,
+   "sha256": "b8a5e040606645876ef7c41c4a477638eca59c9eab6429afdfbafb339f4d8131"
+  },
+  {
+   "name": "campaign/case_10/ccx.log",
+   "size": 21216,
+   "sha256": "fe2c495221231755710e9331f36c7fbb8fa371a03d7a65d3307e398e3c2e5082"
+  },
+  {
+   "name": "campaign/case_10/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "3a28f14f9f3839513303b4e9d625f117cfd15941b6bdcb4a44cb29b491ecf3ab"
+  },
+  {
+   "name": "campaign/case_10/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_10/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "72f023c93228cf72a60a860260492e8b806232239eb307866d3938e712227252"
+  },
+  {
+   "name": "campaign/case_10/interface.npz",
+   "size": 2520,
+   "sha256": "950cfc44db0a808f87d2d2d1d9baa73ec2ca44e28b33f4f0953dffa8f190a3ec"
+  },
+  {
+   "name": "campaign/case_19/junta_dupla.inp",
+   "size": 66661,
+   "sha256": "97f7ec380d86be64d78c209b8a8b8958394d435f456af72a4499178a4c6c168b"
+  },
+  {
+   "name": "campaign/case_19/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "0deb590461472af7831f9760c3320ae16f73f353e3be40ab198c940241539742"
+  },
+  {
+   "name": "campaign/case_19/native.json",
+   "size": 5487,
+   "sha256": "c52eb2fda0468fbc4010bf05b7cddde34c4c2e17510db793f574173530e4bfec"
+  },
+  {
+   "name": "campaign/case_19/ccx.log",
+   "size": 21213,
+   "sha256": "5080be27598eed26b1864b27042b826cb05612dc0c93b33c43756636a07ab609"
+  },
+  {
+   "name": "campaign/case_19/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "fa3f252a30107fc5d97f3163c8ee1f4077770778f058365126896b027a2c5034"
+  },
+  {
+   "name": "campaign/case_19/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_19/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "9ef20288c04de20afc26490071fe3431ef71583bce578405a25374080557a21a"
+  },
+  {
+   "name": "campaign/case_19/interface.npz",
+   "size": 2513,
+   "sha256": "f4f28a8b9f94ca4fc9f2d0a35d9efda459413c2b426253ad548bee0328e4f5e3"
+  },
+  {
+   "name": "campaign/mesh_6/junta_dupla.inp",
+   "size": 55567,
+   "sha256": "d7f51de7b66f8a86e41f24d467ba041d73d18db97662a6597a4d227a14e12cab"
+  },
+  {
+   "name": "campaign/mesh_6/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "91e78162302baf7c15eddb759f2216c53bfa3351b2f55e3f56198dcb919a5c6b"
+  },
+  {
+   "name": "campaign/mesh_6/native.json",
+   "size": 5152,
+   "sha256": "dc315a8582e5e3fbbd84adc520b32ee8e52a2c406c2cd620940bb749e70585bd"
+  },
+  {
+   "name": "campaign/mesh_6/ccx.log",
+   "size": 21214,
+   "sha256": "3bcff7a6a1a07f2179eac86271add42fdca2ca4054efe583b64703de6b34d70c"
+  },
+  {
+   "name": "campaign/mesh_6/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "a64c2a53502911d612a9c3ab15402ff9f41a369e6cb853761b7b8ac83ceba882"
+  },
+  {
+   "name": "campaign/mesh_6/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/mesh_6/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "c903d0fee7c78c873fbd031527b87fed67f102a361a5ccba4ebb338738c2be02"
+  },
+  {
+   "name": "campaign/mesh_6/interface.npz",
+   "size": 2419,
+   "sha256": "290ab2cb6621b180691cb7722941314fbea68bc9129eac1aeae5fbdb31678b5a"
+  },
+  {
+   "name": "campaign/mesh_4/junta_dupla.inp",
+   "size": 16444,
+   "sha256": "a87fbfd8e430aae4551d0e3bee2fca09f386ad189700ab6742a884d6ce475758"
+  },
+  {
+   "name": "campaign/mesh_4/junta_dupla.dat",
+   "size": 47016,
+   "sha256": "dc502b9d118d3f8cfcfd8c05689e534e933322cfb4171cf4608efae794edf4f2"
+  },
+  {
+   "name": "campaign/mesh_4/native.json",
+   "size": 4720,
+   "sha256": "94a58149f3c86626060629256ea80cf683ae48820c5bb7277a97423c2283772b"
+  },
+  {
+   "name": "campaign/mesh_4/ccx.log",
+   "size": 21195,
+   "sha256": "9bf705c18cc8950dcc29233cbc53c7ad6831d52769c6546572f706aae9953f34"
+  },
+  {
+   "name": "campaign/mesh_4/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "37a58cfe51c9f7e19310dbd907a226826a37651964be961d1cec019196cd90ea"
+  },
+  {
+   "name": "campaign/mesh_4/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/mesh_4/junta_dupla.frd",
+   "size": 795702,
+   "sha256": "bd480c45056ce47712c227a4dcd12e8cd3c8021b807f6eb1cabe65367b05a2df"
+  },
+  {
+   "name": "campaign/mesh_4/interface.npz",
+   "size": 1663,
+   "sha256": "6216117b2c72aa894bd20b4dce7257377316b3a6405d4c1d7c96c656d6da26a5"
+  },
+  {
+   "name": "campaign/case_12/junta_dupla.inp",
+   "size": 66660,
+   "sha256": "dc3c6cbf0cd5dcfa05ae0a59e4bc3fbb41a56f1f2ec36ca28699d3e9c62cdcf7"
+  },
+  {
+   "name": "campaign/case_12/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "07b80fb5901f4a41ceb751ec7670c0a6cd87f9fa4fb63a7fdf60d09de411a115"
+  },
+  {
+   "name": "campaign/case_12/native.json",
+   "size": 5446,
+   "sha256": "05316b2d7a9ab6bd5f7649ab9b8c8b3715331178320503d7cd590c7b2e69d55b"
+  },
+  {
+   "name": "campaign/case_12/ccx.log",
+   "size": 22650,
+   "sha256": "faab53de6d58ae783349d2dc3fe38617c60f88aae821f26bef3df81baa15472f"
+  },
+  {
+   "name": "campaign/case_12/junta_dupla.cvg",
+   "size": 1996,
+   "sha256": "c3726ac3798eca5d2cc34795adf569879035e184a3c5db9f8e0ecae0c8428268"
+  },
+  {
+   "name": "campaign/case_12/junta_dupla.sta",
+   "size": 674,
+   "sha256": "d4a1930dc618bcc539fa5e9f30adc3dcdb7e39cfb95d1a2469596d89fdde4082"
+  },
+  {
+   "name": "campaign/case_12/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "ccfa07a559937b96b6e4b93c2ca5fbc864dc6ff5ae6f8c1b295160f52b1c68e1"
+  },
+  {
+   "name": "campaign/case_12/interface.npz",
+   "size": 2527,
+   "sha256": "c5783c62101300773610a336ad65d2e0076ec67c8bbab77d357e1e8ddb06cc0e"
+  },
+  {
+   "name": "campaign/case_17/junta_dupla.inp",
+   "size": 66956,
+   "sha256": "8b0e3276fbedb86ce503194f7d80185fcf36358a47fa8c95b08181aa71ecebc8"
+  },
+  {
+   "name": "campaign/case_17/junta_dupla.dat",
+   "size": 87720,
+   "sha256": "48466a6e8f3d184df0b806268fc83bb9d34ddcc41a8837c8e2cc440b884e6ab3"
+  },
+  {
+   "name": "campaign/case_17/native.json",
+   "size": 5449,
+   "sha256": "fd75cda219088fbeaf073414f0bca824c9d9740986b73df98de18a4e65c24bb8"
+  },
+  {
+   "name": "campaign/case_17/ccx.log",
+   "size": 21215,
+   "sha256": "9cd58ea1d5291a70772e1bcd306b9c495ad34c957a827f8c554e8ca93e5cfe36"
+  },
+  {
+   "name": "campaign/case_17/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "f14c9514b104371a1da6c8a9d530956bfbc64e8b36ab5568fe85f0df25d7c075"
+  },
+  {
+   "name": "campaign/case_17/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "campaign/case_17/junta_dupla.frd",
+   "size": 2177466,
+   "sha256": "99f3190de6c24d2b7e07f102bd8990a3f7a45b81e665a862997d4fe84b522c95"
+  },
+  {
+   "name": "campaign/case_17/interface.npz",
+   "size": 2493,
+   "sha256": "657036c45cce8b7d5d483a46b78266019b3d131acf9f9e3e7f85d2a3e0c59ce3"
+  },
+  {
+   "name": "pilot3/junta_dupla.inp",
+   "size": 9167,
+   "sha256": "fb3930b31ed98c16a15fe9e214ea1d553fa7dcc70792556d86852df64591097e"
+  },
+  {
+   "name": "pilot3/junta_dupla.dat",
+   "size": 31752,
+   "sha256": "9647c35cf8f397170811a2e694859a6e29d5abb30ddf757b34b740c772ef3cfb"
+  },
+  {
+   "name": "pilot3/ccx.log",
+   "size": 21169,
+   "sha256": "b4dbd38c3b033d300f91c4ed5f7b2fd0188a707630b8e96f5e5d0026fe90d340"
+  },
+  {
+   "name": "pilot3/junta_dupla.cvg",
+   "size": 1832,
+   "sha256": "4a58ab29caef949b13eca8d685bf54c8a33be2dd4b1ec7341b182e918c98ad7d"
+  },
+  {
+   "name": "pilot3/junta_dupla.sta",
+   "size": 674,
+   "sha256": "7b5c7462cde40c63ef587e24ad7476acf3a2285cec3e0d1a41d7a9e4f4986da2"
+  },
+  {
+   "name": "pilot3/junta_dupla.frd",
+   "size": 410937,
+   "sha256": "7466c51ff1af38d825e2c96110fb8e56c4ff5ab4b5cf489c46072a246cf65704"
+  },
+  {
+   "name": "dataset.npz",
+   "size": 26911,
+   "sha256": "e175cda3052f7940c06b7b7ed3ea2a2ebf0a79bf3d1ecb202c351cdfced984dc"
+  },
+  {
+   "name": "report.json",
+   "size": 64533,
+   "sha256": "33cbdb7cc17c49f83ba07ab9a71a6473f222ade14144812f3233dce262763699"
+  },
+  {
+   "name": "predictions.npz",
+   "size": 15687,
+   "sha256": "1f858567109328f0fea2e310b7a82df23e9a8ebb3444a43b03e8cfb8b41e7aa8"
+  },
+  {
+   "name": "plan.json",
+   "size": 5740,
+   "sha256": "0e0805aad79b7e7f73aa49b9b24825ef92770d083338d109b3ad6d51b1d9d28a"
+  },
+  {
+   "name": "study.json",
+   "size": 14952,
+   "sha256": "96b2697d6de594e314492aad72fbeaa1308d095dcb392dad5d36dbb6b48e62c4"
+  },
+  {
+   "name": "contact.png",
+   "size": 104952,
+   "sha256": "936aeb3c54ea5aeb763a0b8fd9197e9e15f5c0fdb299a55c72ae99ca26d37a85"
+  },
+  {
+   "name": "native_redaction_manifest.json",
+   "size": 29582,
+   "sha256": "a8761313c1c720201334b814f4e83c0a388f0ce284157cbc36779557340f4e62"
+  }
+ ],
+ "geometry": "Original interface node coordinates and native CalculiX INP meshes/FRD fields for 20 design and 4 refinement configurations; no CAD solid",
+ "publication_blockers": [],
+ "redaction": "24 original native JSON executable paths only, original/distributed hashes separately recorded",
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -1,0 +1,26 @@
+{
+  "source_archive_sha256": "d8c872889fa56939ad038e166b40b1993c501da0ea37bb9c6702a351a586b825",
+  "original_member_sha256": {
+    "README.md": "930d6ef2101b970f65c2521999a6f62210d7c9f6ffb51b9ee6c381e185f0930a",
+    "train_jax.py": "489e1d72632cd2820345f4b2c1c1f40e2dc8bf8f41c6d5e417dc9ee709149bde",
+    "evaluate_vp.py": "2d4bffa4da6d05f744bc214adafc1a8933d5a9649bd996ea89a0b940e67fb133",
+    "plot_results.py": "bb7e52aefd0e0c00d69c397252e6154fa82df9f9026cd6b0afa0e9f8a3c4563f",
+    "output/JAX_Veriphysics_UQ.png": "e07d8cb78db7c96bf0a82e47489702b2f051d5c4bf0cb297e3bdfbf5a3bfc8c6",
+    "output/independent_metrics.json": "835575cf8e9169eda2c1f9c588c7053f5d8513b492c88fa5339adc3bb632cc46",
+    "output/initial_params.npz": "f6f89e120e57036692ac9915942c62e3469866bf46ee17575770e1c2cd8b2e30",
+    "output/locked_reference.npz": "10617fa86ebf66cfbf08e5829fda62a516634facd3fd9aef342c285d15c90c5b",
+    "output/runtime_provenance.json": "b3e9c8139f582220da57a4126ef166b560d6d9c284b666e1ca5d84696e876dba",
+    "output/trained_params.npz": "a912adc05ff021e141096ed32333b440afd33f5828c4a3b8771fead09ccc22cf",
+    "output/training_config.json": "dd7e3c7673551f0870c035b58025da30ce5d36368e70d48b8c0639bc22ee777b",
+    "output/training_history.csv": "3e593ac4c753ac27439e4b365997c6e54dc0350644fcc317c2c834802f789d7b",
+    "output/training_points.npz": "86992e88de7b335461b12668f2317978a5763d443bda2a01ec656ca88de86b1d",
+    "output/uq_independent_splits.npz": "73ea5bec5b59bc51caaa97533ba22d6d944857e780a3113615a2d1aee7822f5b",
+    "output/veriphysics_and_uq.json": "72674cdaa7052e4102ca5b6228c34a3300de37d42ef8520a054fb8396e2767c9"
+  },
+  "exact_trained_checkpoint_file": "output/trained_params.npz",
+  "omitted_from_evidence_zip": [
+    "output/JAX_Veriphysics_UQ.png",
+    "output/trained_params.npz"
+  ],
+  "derivation": "data.npz copies original numeric arrays under split__column keys; one-dimensional arrays flattened; DeepONet shared coordinates repeated for each original group; no retraining or new labels"
+}

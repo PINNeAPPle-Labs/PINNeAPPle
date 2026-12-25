@@ -1,0 +1,294 @@
+{
+  "name": "external_torch_poisson_deeponet",
+  "version": "0.1.0",
+  "task": "Dimensionless manufactured one-dimensional Poisson solution operator",
+  "description": "Original externally trained synthetic research checkpoint. Not approved for production.",
+  "inputs": [
+    {
+      "name": "sensor_1",
+      "unit": "1",
+      "description": "forcing at x=0.1"
+    },
+    {
+      "name": "sensor_2",
+      "unit": "1",
+      "description": "forcing at x=0.2"
+    },
+    {
+      "name": "sensor_3",
+      "unit": "1",
+      "description": "forcing at x=0.3"
+    },
+    {
+      "name": "sensor_4",
+      "unit": "1",
+      "description": "forcing at x=0.4"
+    },
+    {
+      "name": "sensor_5",
+      "unit": "1",
+      "description": "forcing at x=0.5"
+    },
+    {
+      "name": "sensor_6",
+      "unit": "1",
+      "description": "forcing at x=0.6"
+    },
+    {
+      "name": "sensor_7",
+      "unit": "1",
+      "description": "forcing at x=0.7"
+    },
+    {
+      "name": "sensor_8",
+      "unit": "1",
+      "description": "forcing at x=0.8"
+    },
+    {
+      "name": "sensor_9",
+      "unit": "1",
+      "description": "forcing at x=0.9"
+    },
+    {
+      "name": "x",
+      "unit": "1"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "u",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "sensor_1": [
+      -3,
+      3
+    ],
+    "sensor_2": [
+      -3,
+      3
+    ],
+    "sensor_3": [
+      -3,
+      3
+    ],
+    "sensor_4": [
+      -3,
+      3
+    ],
+    "sensor_5": [
+      -3,
+      3
+    ],
+    "sensor_6": [
+      -3,
+      3
+    ],
+    "sensor_7": [
+      -3,
+      3
+    ],
+    "sensor_8": [
+      -3,
+      3
+    ],
+    "sensor_9": [
+      -3,
+      3
+    ],
+    "x": [
+      0,
+      1
+    ],
+    "forcing_family": "three sine modes with coefficients in [-1,1]; not arbitrary forcing"
+  },
+  "known_limitations": [
+    "Synthetic manufactured problem, not experimental validation or production approval.",
+    "Only in-domain analytic-reference UQ; no OOD guarantees.",
+    "Inference-only archived research adapter; original trainer is included."
+  ],
+  "architecture": "Standalone PyTorch DeepONet, branch and trunk 2 hidden tanh layers, width 48, 24 latent channels, bias and hard Dirichlet transform",
+  "architecture_config": {
+    "n_sensors": 9,
+    "width": 48,
+    "latent": 24,
+    "dtype": "float64",
+    "boundary_transform": "4*x*(1-x)/pi**2",
+    "original_verification": {
+      "research_verdict": "REJECT",
+      "external_status": "fail",
+      "grade_function_decisions": {
+        "REJECT": 48
+      },
+      "external_coverage": 0.7
+    },
+    "adapter": "external_torch_poisson_deeponet"
+  },
+  "training_config": {
+    "protocol": {
+      "equation": "-u_xx=f(x); f=sum_{k=1}^{3} a_k sin(k*pi*x), a_k~U[-1,1]",
+      "reference": "u=sum_{k=1}^{3} a_k sin(k*pi*x)/(k*pi)^2",
+      "domain": [
+        0.0,
+        1.0
+      ],
+      "boundary": "u(0)=u(1)=0",
+      "units": "dimensionless",
+      "training_grid_points": 49,
+      "evaluation_grid_points": 129,
+      "sensors": 9,
+      "groups": {
+        "train": 160,
+        "validation": 32,
+        "calibration": 40,
+        "locked": 48
+      },
+      "seeds": {
+        "model": 6341,
+        "split_start": 6442
+      },
+      "epochs": 320,
+      "learning_rate": 0.002,
+      "batch_functions": 32,
+      "architecture": "DeepONet: two Tanh MLPs width 48; 24 latent channels; dot-product merge and scalar bias; hard Dirichlet factor 4*x*(1-x), output scale 1/pi^2",
+      "training_loss": "supervised MSE of pi^2 * (prediction - reference), no PDE residual loss, no PINNeAPPle",
+      "selection": "fixed final epoch 320; validation monitored; calibration and locked never used for training or selection",
+      "verification_policy": "VeriPhysics pinneapple-default (5% residual and reference, 2% BC); external absolute max residual <= 0.1 predeclared; simultaneous grid split conformal alpha=0.1"
+    },
+    "summary": {
+      "torch_version": "2.16.0+cpu",
+      "parameters": 7633,
+      "runtime_s": 0.8448160949999419,
+      "last": {
+        "epoch": 320,
+        "train_error": 0.02901290423741965,
+        "validation_error": 0.026247909473967726,
+        "metric": "relative_l2",
+        "protocol_id": "poisson-independent-functions-v1",
+        "split": "development",
+        "comparable": true
+      },
+      "dtype": "float64",
+      "device": "cpu",
+      "trained_from_scratch": true
+    }
+  },
+  "cost": {
+    "trainable_parameters": 7633,
+    "wall_time_s": 0.8448160949999419,
+    "epochs": 320
+  },
+  "validation_metrics": {
+    "locked/relative_l2": 0.026672521985014096,
+    "locked/rmse": 0.0011136814114717552
+  },
+  "reference_source": "Manufactured independent analytic forcing functions; native locked grade 48/48 REJECT.",
+  "data_lineage": {
+    "dataset": "external_torch_poisson_deeponet_data",
+    "source_archive_sha256": "70177af8b2939582dd7794d2b9b144fd8cc977885ae06a4f0ad0a3757376fe3e",
+    "original_checkpoint_sha256": "e9112e58dfa907fa290898bc096e86cc81a5b47164508d4952707090677e5950",
+    "source_training_sha256": "8268f3bd6d2c63bd1b60832fce3d82076219fae91371eb016bcf97a8319732c9",
+    "original_verification": {
+      "research_verdict": "REJECT",
+      "external_status": "fail",
+      "grade_function_decisions": {
+        "REJECT": 48
+      },
+      "external_coverage": 0.7
+    },
+    "original_veriphysics_result": "REJECT",
+    "uq_calibration_observed": {
+      "method": "PINNeAPPle group-level split conformal max absolute error",
+      "alpha": 0.1,
+      "target_nominal": 0.9,
+      "calibration_groups": 40,
+      "locked_groups": 48,
+      "finite_sample_quantile_rank_admissible": true,
+      "order_statistic_rank": 37,
+      "half_width": 0.00345281675548071,
+      "full_width": 0.00690563351096142,
+      "unit": "1",
+      "locked_group_grid_covered": 47,
+      "locked_group_simultaneous_grid_coverage": 0.9791666666666666,
+      "wilson_95_interval_for_observed_group_coverage": [
+        0.8910078200474814,
+        0.9963128890224893
+      ],
+      "locked_pointwise_grid_coverage": 0.9993540051679587,
+      "limitations": "Same exchangeable manufactured distribution and fixed 129-point grid; not continuous-domain or OOD coverage, no certainty about realized nominal coverage on 48 groups."
+    },
+    "catalogue_maturity": "REJECT"
+  },
+  "provenance": {
+    "solver": "externally trained synthetic Poisson PINN/DeepONet",
+    "seed": 6341,
+    "library_version": "external training; verifier source commit 5eccf5a5b305a9a2f78e153fe89d7146980f25db",
+    "commit": "5eccf5a5b305a9a2f78e153fe89d7146980f25db",
+    "data_hash": "sha256:245391c2f506b84253289f9b1f65d005f581e5eff63dd63cb349bcf5f58a6b76",
+    "training_script_sha256": "8268f3bd6d2c63bd1b60832fce3d82076219fae91371eb016bcf97a8319732c9"
+  },
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "research",
+    "manufactured Poisson",
+    "external model"
+  ],
+  "trust_report": {
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.25,
+    "min_coverage": 0.6,
+    "min_score": 0.8,
+    "motivos": [
+      "Synthetic result only; independent experimental qualification not run."
+    ],
+    "checagens": [
+      {
+        "name": "original research result",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "archived original external verification",
+        "reason": ""
+      },
+      {
+        "name": "experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "not evaluated",
+        "reason": "synthetic research only"
+      },
+      {
+        "name": "industrial regime qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "not evaluated",
+        "reason": "synthetic research only"
+      },
+      {
+        "name": "OOD qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "not evaluated",
+        "reason": "synthetic research only"
+      }
+    ]
+  },
+  "trust_override": {
+    "decision": "REJECT",
+    "reason": "Archived for research reproduction only; original REJECT is preserved. Not a production approval."
+  }
+}

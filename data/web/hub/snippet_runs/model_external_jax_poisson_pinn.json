@@ -1,0 +1,12 @@
+{
+ "code_hash": "5b4b47aac568af77",
+ "figures": [],
+ "id": "model:external_jax_poisson_pinn",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.39,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'external_jax_poisson_pinn', 'version': '0.1.0', 'inputs': {'x': 0.000925187}, 'in_range': True, 'outputs': {'u': 0.002908428526061796}, 'reference': {'u': 0.00290655669176176}, 'query_verdict': None, 'trust_decision': 'REVIEW'}",
+ "timed_out": false
+}

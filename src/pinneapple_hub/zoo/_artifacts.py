@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import tempfile
 import urllib.error
@@ -132,7 +133,66 @@ def revisions(ent: dict[str, Any]) -> list[str]:
     return [ent["revision"]] + ([base] if ent["revision"].startswith(base + ".post") else [])
 
 
+_RAW_GITHUB = re.compile(
+    r"https://raw\.githubusercontent\.com/PINNeAPPle-Labs/PINNeAPPle/"
+    r"[0-9a-f]{40}/assets/(?:models|datasets)/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+\Z")
+
+
+def _checked_raw_url(url: str) -> None:
+    """Only a commit-pinned raw object in this project's official repository is eligible."""
+    if not isinstance(url, str) or not _RAW_GITHUB.fullmatch(url) or any(p in {".", ".."} for p in url.split("/")):
+        raise ArtifactUnavailableError("artifact source must be immutable official PINNeAPPle GitHub raw URL")
+
+
+class _NoArtifactRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ArtifactUnavailableError("artifact redirects are not allowed")
+
+
+def _open_raw(url: str):
+    _checked_raw_url(url)
+    return urllib.request.build_opener(_NoArtifactRedirect()).open(url, timeout=60)
+
+
+def _download_source_parts(parts, spec, dest: Path) -> None:
+    """Fetch anonymous content-addressed parts, validate each and the assembled artifact, then cache atomically."""
+    if not isinstance(parts, list) or not parts or sum(p.get("size", 0) for p in parts) != spec["size"]:
+        raise ArtifactUnavailableError("invalid artifact part manifest")
+    for part in parts:
+        _checked_raw_url(part.get("url"))
+        if not isinstance(part.get("size"), int) or part["size"] <= 0 or not re.fullmatch(
+            r"[0-9a-f]{64}", str(part.get("sha256", ""))):
+            raise ArtifactUnavailableError("invalid artifact part size or digest")
+    fd, temp = tempfile.mkstemp(prefix="zoo_parts_", dir=dest.parent)
+    try:
+        with os.fdopen(fd, "wb") as out:
+            for part in parts:
+                h, n = hashlib.sha256(), 0
+                with _open_raw(part["url"]) as response:
+                    if response.geturl() != part["url"]:
+                        raise ArtifactUnavailableError("unexpected artifact URL redirect")
+                    while block := response.read(1 << 20):
+                        n += len(block)
+                        if n > part["size"]:
+                            raise ChecksumMismatchError("artifact part is larger than its recorded size")
+                        h.update(block)
+                        out.write(block)
+                if n != part["size"] or h.hexdigest() != part["sha256"]:
+                    raise ChecksumMismatchError("artifact part does not match recorded SHA-256/size")
+        _check(Path(temp), spec, "assembled GitHub raw artifact")
+        if Path(temp).stat().st_size != spec["size"]:
+            raise ChecksumMismatchError("assembled artifact size does not match manifest")
+        os.replace(temp, dest)
+    except (urllib.error.URLError, OSError) as exc:
+        raise ArtifactUnavailableError("could not fetch official GitHub artifact parts") from exc
+    finally:
+        Path(temp).unlink(missing_ok=True)
+
+
 def _download(kind: str, name: str, ent: dict[str, Any], filename: str, dest: Path) -> None:
+    spec = ent["files"][filename]
+    if "source_parts" in spec:
+        return _download_source_parts(spec["source_parts"], spec, dest)
     revs = revisions(ent)
     for i, rev in enumerate(revs):
         try:

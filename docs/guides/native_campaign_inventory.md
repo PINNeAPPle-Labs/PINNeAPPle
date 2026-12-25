@@ -1,6 +1,6 @@
 # Native campaign artifact reconciliation inventory
 
-Public PR source inventory, distinct from downloadable zoo entries. Only registered entries have verified bytes and public API access in this draft. Other PRs establish implementation/evidence claims, not that an artifact is downloadable. Original REJECT/REVIEW verdicts must not be promoted. No private locations are exposed. Large assets need the official PINNeAPPle-Labs Hub publishing workflow and verified authorization/anonymous download before they can be advertised. Inventory is a snapshot as of 2026-12-25 (15 initial, 15 refinements, 62 presets).
+Public PR source inventory, distinct from downloadable zoo entries. Only registered entries have verified bytes and public API access in this draft. Other PRs establish implementation/evidence claims, not that an artifact is downloadable. Original REJECT/REVIEW verdicts must not be promoted. No private locations are exposed. Large assets need the official PINNeAPPle-Labs Hub publishing workflow and verified authorization/anonymous download before they can be advertised. Inventory is a snapshot as of 2026-12-25 (15 initial, 15 refinements, 65 presets).
 
 ## Industrial first pass
 
@@ -103,8 +103,15 @@ Public PR source inventory, distinct from downloadable zoo entries. Only registe
 | 55 | [#3901: Refine preset 55: isolated abstract dimensionless two-mass Hamiltonian](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3901) | 49cb1dcd9395f945dd94dc2b33b348e7cacce661c700ebfbb5fd67c6b7e9ad3c | pending artifact reconciliation / publication |
 | 56 | [#3902: Refine preset 56: academic regular-centre Lane–Emden reference](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3902) | 420065b35a71a7081e2b3a2c1e65d3974da6fa5610341f9364dce9b19eed76cb | `campaign_academic_lane_emden` (experimental; bundled in draft) |
 | 57 | [#3903: Preset #57: academic harmonic Dirichlet rectangle](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3903) | 29287becc56d16155a148537f302dd6e56b7f1e9d8af0e0b252965b4df309125 | pending artifact reconciliation / publication |
-| 58 | [#3904: Refine preset 58: native transient 3D civil lid-driven cavity](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904) | 532257896d34cf3533558e55457d5b7c286354ef0c1337c2936f1bdab1c8bf71 | verified private staging (not registered/published; official Hub token and 48 solver log public-redaction reviews required) |
+| 58 | [#3904: Refine preset 58: native transient 3D civil lid-driven cavity](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904) | 532257896d34cf3533558e55457d5b7c286354ef0c1337c2936f1bdab1c8bf71 | registered GitHub raw, anonymously verified; 48 solver-log public derivatives clearly distinguished from originals |
 | 59 | [#3905: Preset #59: civil static 3D elasticity coupon](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3905) | d1c7a132b927c128544b3aaa40401e4553c891f25621c5aef8496314cd5bd51c | pending artifact reconciliation / publication |
 | 60 | [#3906: Refine preset 60: civil nonconvex L shelf support FEA](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3906) | not separately stated | pending artifact reconciliation / publication |
 | 61 | [#3908: civil low-strain unnotched phase-field tensile coupon](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908) | 1ab326f284b0683c92e54dbbe583163ebb2015c910ef27e1932f1c3153586fbc | `campaign_civil_phasefield_tensile_coupon` (experimental; bundled in draft) |
 | 62 | [#3909: academic radial NFW reference](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3909) | 74055e6ce34ae49a0beca94727bd388bc27425ef29519840fa528d57c58977b2 | pending artifact reconciliation / publication |
+| 63 | [#3910: periodic Taylor–Green vortex](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3910) | see PR | pending artifact reconciliation / publication |
+| 64 | [#3911: mathematical Allen–Cahn scalar diffusion](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3911) | 73fb9c4d31d760f4f6d01623449135e1efcbe59f83cfa49778392a3330778278 | pending artifact reconciliation / publication |
+| 65 | [#3912: civil PCB anisotropic transient thermal sheet](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3912) | see PR | pending artifact reconciliation / publication |
+
+## Other December 24–25 research
+
+Use `pp.zoo.research_inventory()` (150 source/experiment/status records in this snapshot). It records 14 distinct earlier LPM checkpoint+dataset pairs verified offline and staged (420 designs; #3790/#3791), six other distinct whole-structure/ground/drill checkpoint identities (#3794), three external synthetic trained models, standalone non-trained native particle data, seven archived geometry/input variants, source-only native solver and CAD tests, and visualization derivatives without double-counting learned models. Pending/staged records are not advertised as downloadable. Private or commercial CAD is excluded.

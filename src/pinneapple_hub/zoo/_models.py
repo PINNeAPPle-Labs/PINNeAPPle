@@ -638,6 +638,10 @@ ADAPTERS = {c.adapter: c for c in (AirfoilMLP, AirfoilGNN, HeatsinkForced, Heats
 #: Adapters that live in their own module (a field model over the design spaces is a page of code on its own) and are
 #: resolved on demand, so importing the tabular adapters never drags the LPM pipeline in.
 _LAZY_ADAPTERS = {
+    "external_torch_poisson_pinn": ("pinneapple_hub.zoo._external_research", "TorchPINN"),
+    "external_jax_poisson_pinn": ("pinneapple_hub.zoo._external_research", "JAXPINN"),
+    "external_torch_poisson_deeponet": ("pinneapple_hub.zoo._external_research", "TorchDeepONet"),
+
     "lpm_campaign": ("pinneapple_hub.zoo._campaign", "CampaignModel"),
     "lpm_family": ("pinneapple_hub.zoo._lpm", "LPMFamilyModel"),
     "solidification_1d": ("pinneapple_hub.zoo._industrial", "Solidification1D"),
@@ -684,8 +688,13 @@ def load_model(name: str, *, offline: bool | None = None, version: str | None = 
                       SupersededModelWarning, stacklevel=3)
     card = ModelCard.load(str(art.fetch("models", name, "model_card.json", offline=offline, version=version)))
     config = json.loads(art.fetch("models", name, "config.json", offline=offline, version=version).read_text())
-    state = torch.load(art.fetch("models", name, "weights.pt", offline=offline, version=version), map_location="cpu",
-                       weights_only=True)
+    if spec.get("weights_format") == "npz":
+        with np.load(art.fetch("models", name, "weights.npz", offline=offline, version=version),
+                     allow_pickle=False) as checkpoint:
+            state = {key: checkpoint[key] for key in checkpoint.files}
+    else:
+        state = torch.load(art.fetch("models", name, "weights.pt", offline=offline, version=version), map_location="cpu",
+                           weights_only=True)
     return adapter_class(spec["adapter"])(name, card, config, state, spec)
 
 

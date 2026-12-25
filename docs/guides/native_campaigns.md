@@ -37,3 +37,16 @@ python scripts/zoo/publish_campaign_stage.py /path/to/staging
 Only with explicit publication authorization and the official organization's configured `HF_TOKEN` should a maintainer use `--publish`. The command refuses runtime-local evidence requiring redaction review, and writes a verified fragment only after every file has been anonymously re-downloaded and matched to its original hash. Review the fragment before integrating it into the public manifest. No fake Hugging Face URLs, private artifact links, or production approval are created.
 
 For an otherwise valid source file that contains a private runtime locator, preserve the original in restricted staging, produce an explicitly redacted public derivative with a separate SHA-256 and transformation record, and retain the original source digest. Never claim that the redacted derivative matches the original native-manifest hash. The public upload remains blocked until that review is complete.
+
+## Fixed archived geometry access
+
+```python
+pp.geometries.archived_list()
+pp.geometries.info("archived_furnace_lining")
+obj = pp.geometries.load("archived_furnace_lining", format="obj")
+mesh = pp.geometries.load("archived_furnace_lining", format="npz")
+```
+
+The original procedural geometry list and builders are unchanged. Use `list(include_archived=True)` to include fixed artifacts. The archived exchanger only contains generated blockMesh inputs, not a completed native mesh or field prediction. No missing STL/STEP or finer-resolution geometry is fabricated.
+
+For large numerical results, the official repository artifact branch stores immutable SHA-pinned raw parts. The Cavity OpenFOAM example is accessible online through `pp.zoo.load("campaign_civil_cavity_openfoam")`; every part and assembled artifact was anonymously downloaded and checksum-verified. Once cached, `offline=True` works. The recorded solver log derivatives have separate original and redacted SHA-256s, not false claims of original bytes.

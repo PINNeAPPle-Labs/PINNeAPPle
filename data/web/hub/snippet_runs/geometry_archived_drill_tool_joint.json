@@ -1,0 +1,12 @@
+{
+ "code_hash": "a74e3be6a766557a",
+ "figures": [],
+ "id": "geometry:archived_drill_tool_joint",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.45,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "geometry_and_input_only\n81063",
+ "timed_out": false
+}

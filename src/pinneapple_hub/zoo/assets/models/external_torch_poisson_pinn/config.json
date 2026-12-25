@@ -1,0 +1,15 @@
+{
+  "layers": [
+    1,
+    32,
+    32,
+    1
+  ],
+  "dtype": "float64",
+  "original_verification": {
+    "research_verdict": "external PASS (80% measured coverage); no native model grade claimed",
+    "external_status": "pass",
+    "external_coverage": 0.8
+  },
+  "adapter": "external_torch_poisson_pinn"
+}

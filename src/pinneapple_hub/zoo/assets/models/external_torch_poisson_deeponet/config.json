@@ -1,0 +1,16 @@
+{
+  "n_sensors": 9,
+  "width": 48,
+  "latent": 24,
+  "dtype": "float64",
+  "boundary_transform": "4*x*(1-x)/pi**2",
+  "original_verification": {
+    "research_verdict": "REJECT",
+    "external_status": "fail",
+    "grade_function_decisions": {
+      "REJECT": 48
+    },
+    "external_coverage": 0.7
+  },
+  "adapter": "external_torch_poisson_deeponet"
+}

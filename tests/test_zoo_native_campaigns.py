@@ -113,3 +113,32 @@ def test_official_stage_plan_fails_closed_on_corrupt_bytes(tmp_path):
     path.write_bytes(b"tampered")
     with pytest.raises(ValueError, match="SHA-256"):
         module.plan(tmp_path)
+
+
+def test_pinned_raw_parts_atomic_integrity_and_allowlist(tmp_path, monkeypatch):
+    from pinneapple_hub.zoo import _artifacts as art
+
+    class Response(io.BytesIO):
+        def __init__(self, url, payload):
+            super().__init__(payload)
+            self.url = url
+
+        def geturl(self):
+            return self.url
+
+    base = "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/" + "a"*40 + "/assets/datasets/campaign_fixture/"
+    chunks = [b"native", b"-exact"]
+    parts = [{"url":base+str(i),"size":len(c),"sha256":hashlib.sha256(c).hexdigest()}
+             for i,c in enumerate(chunks)]
+    spec = {"size":sum(map(len,chunks)),"sha256":hashlib.sha256(b"".join(chunks)).hexdigest()}
+    monkeypatch.setattr(art,"_open_raw",lambda url:Response(url,chunks[int(url[-1])]))
+    p = tmp_path / "data"
+    art._download_source_parts(parts,spec,p)
+    assert p.read_bytes() == b"native-exact"
+    p.unlink()
+    bad = [dict(parts[0],sha256="0"*64), parts[1]]
+    with pytest.raises(art.ChecksumMismatchError):
+        art._download_source_parts(bad,spec,p)
+    assert not p.exists()
+    with pytest.raises(art.ArtifactUnavailableError,match="immutable official"):
+        art._download_source_parts([dict(parts[0],url="https://evil.invalid"),parts[1]],spec,p)

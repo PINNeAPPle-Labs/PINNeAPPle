@@ -1,0 +1,12 @@
+{
+ "code_hash": "2a36c9ae5f557f68",
+ "figures": [],
+ "id": "dataset:campaign_native_geometry_variants_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.4,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "702 rows; ['vertices_m', 'hex_cells', 'surface_quad_faces', 'surface_triangles', 'surface_owner', 'points_m', 'normals', 'cell_volumes_m3']\napache-2.0",
+ "timed_out": false
+}

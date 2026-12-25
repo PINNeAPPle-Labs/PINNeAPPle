@@ -2,9 +2,11 @@
 
 Every pre-trained model and dataset of `pp.zoo` / `pp.datasets`, generated from the zoo manifest by `pp.zoo.catalogue()`. Each model is released in one of two tiers: **verified** (it passed the zoo's gate: the card metrics reproduce on an independent reference and the trust report is APPROVED) or **experimental** (a reproducible base whose own gate is not met or not yet independently reviewed; its card prints the measured number and the verdict verbatim). The candidates that did not ship, and why, are in [the inventory](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/docs/dev/model_dataset_inventory.md). How to use them: [Pre-trained models and datasets](model_zoo.md).
 
+The [research-source inventory](native_campaign_inventory.md) and `pp.zoo.research_inventory()` distinguish staged/pending evidence from downloadable entries.
+
 ## Models
 
-| Model | Tier | Version | Task | Held-out metrics (reference) | Trust report | Size | Hugging Face |
+| Model | Tier | Version | Task | Held-out metrics (reference) | Trust report | Size | Distribution |
 |---|---|---|---|---|---|---|---|
 | `airfoil_cst_rans_mlp` | verified | 1.0.0 | Airfoil aerodynamic coefficients (Cl, Cd, Cm) from shape and angle of attack, 2-D steady RANS | test/Cl_mae 0.00285, test/Cd_mape_pct 0.545, test/Cm_mae 0.000454 | APPROVED | 0.42 MB | [PINNeAPPle-Labs/airfoil-cst-rans-mlp](https://huggingface.co/PINNeAPPle-Labs/airfoil-cst-rans-mlp/tree/v1.0.0.post1) |
 | `heatsink_forced_mlp` | verified | 1.0.0 | Plate-fin heat sink in ducted forced convection: base-to-air thermal resistance and pressure drop | test/R_mean_abs_pct 0.712, test/dP_mean_abs_pct 1.04 | APPROVED | 0.22 MB | [PINNeAPPle-Labs/heatsink-forced-mlp](https://huggingface.co/PINNeAPPle-Labs/heatsink-forced-mlp/tree/v1.0.0.post1) |
@@ -28,12 +30,16 @@ Every pre-trained model and dataset of `pp.zoo` / `pp.datasets`, generated from 
 | `campaign_reservoir_history_match_fv` | experimental | 0.1.0 | Heterogeneous 2-D two-phase reference for history matching | locked/relative_l2 0.511 | REJECT | 0.12 MB | bundled (not published) |
 | `campaign_civil_water_distribution_eps` | experimental | 0.1.0 | Civil looped water district with tank and dual supplies | locked/relative_l2 0.0959 | REJECT | 0.29 MB | bundled (not published) |
 | `campaign_civil_phasefield_tensile_coupon` | experimental | 0.1.0 | Civil laboratory diffuse material coupon | locked/relative_l2 0.174 | REJECT | 0.29 MB | bundled (not published) |
+| `campaign_civil_cavity_openfoam` | experimental | 0.1.0 | Civil 3D lid-driven cavity transient OpenFOAM | locked/relative_l2 0.559 | REJECT | 0.14 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6eaf185fbc14be36d0b8ee24f02e7a4422dfdcff/assets/models/campaign_civil_cavity_openfoam) |
+| `external_torch_poisson_pinn` | experimental | 0.1.0 | Dimensionless manufactured one-dimensional Poisson PINN trained in PyTorch | locked/relative_l2 1.64e-05, locked/rmse 1.16e-05 | REVIEW | 18 kB | bundled (not published) |
+| `external_jax_poisson_pinn` | experimental | 0.1.0 | Dimensionless manufactured one-dimensional Poisson PINN trained in JAX | locked/relative_l2 5.69e-05, locked/rmse 4.02e-05 | REVIEW | 18 kB | bundled (not published) |
+| `external_torch_poisson_deeponet` | experimental | 0.1.0 | Dimensionless manufactured one-dimensional Poisson solution operator | locked/relative_l2 0.0267, locked/rmse 0.00111 | REJECT | 75 kB | bundled (not published) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
 ## Datasets
 
-| Dataset | Version | Content | Splits (rows) | Licence | Size | Hugging Face |
+| Dataset | Version | Content | Splits (rows) | Licence | Size | Distribution |
 |---|---|---|---|---|---|---|
 | `airfoil_rans_cst_re4e6` | 1.0.0 | Airfoil RANS campaign, CST shapes, Re 4e6 (OpenFOAM, k-omega SST) | train 340, test 60, naca_reference 36, xfoil_naca2412 9, grid_study 3 | cc-by-4.0 | 29 kB (bundled) | [PINNeAPPle-Labs/airfoil-rans-cst-re4e6](https://huggingface.co/datasets/PINNeAPPle-Labs/airfoil-rans-cst-re4e6/tree/v1.0.0.post1) |
 | `heatsink_forced_convection` | 1.0.0 | Plate-fin heat sinks in ducted forced convection (6000 physics-engine solves) | test 900, cal 600, val 600, train 3900 | cc-by-4.0 | 0.75 MB (bundled) | [PINNeAPPle-Labs/heatsink-forced-convection](https://huggingface.co/datasets/PINNeAPPle-Labs/heatsink-forced-convection/tree/v1.0.0.post1) |
@@ -70,8 +76,15 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_reservoir_history_match_fv_data` | 0.1.0 | Heterogeneous 2-D two-phase reference for history matching original native data | train 3, validation 1, locked 2 | apache-2.0 | 0.30 MB (bundled) | bundled (not published) |
 | `campaign_civil_water_distribution_eps_data` | 0.1.0 | Civil looped water district with tank and dual supplies original native data | train 14, validation 2, locked 4 | apache-2.0 | 1.42 MB (bundled) | bundled (not published) |
 | `campaign_civil_phasefield_tensile_coupon_data` | 0.1.0 | Civil laboratory diffuse material coupon original native data | train 14, validation 2, locked 4 | apache-2.0 | 2.19 MB (bundled) | bundled (not published) |
+| `campaign_civil_cavity_openfoam_data` | 0.1.0 | Civil 3D lid-driven cavity transient OpenFOAM original native data | train 8, validation 4, locked 4 | apache-2.0 | 12 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6eaf185fbc14be36d0b8ee24f02e7a4422dfdcff/assets/datasets/campaign_civil_cavity_openfoam_data) |
+| `external_torch_poisson_pinn_data` | 0.1.0 | Dimensionless manufactured one-dimensional Poisson PINN trained in PyTorch data | collocation 128, boundary 2, locked 257, calibration 128, uq_test 512 | apache-2.0 | 0.13 MB (bundled) | bundled (not published) |
+| `external_jax_poisson_pinn_data` | 0.1.0 | Dimensionless manufactured one-dimensional Poisson PINN trained in JAX data | collocation 128, boundary 2, locked 401, calibration 256, uq_test 1024 | apache-2.0 | 0.19 MB (bundled) | bundled (not published) |
+| `external_torch_poisson_deeponet_data` | 0.1.0 | Dimensionless manufactured one-dimensional Poisson solution operator data | train 160, validation 32, calibration 40, locked 48 | apache-2.0 | 1.86 MB (bundled) | bundled (not published) |
+| `campaign_native_particle_methods_data` | 0.1.0 | Native particle-method research demos | wcsph 11, dfsph 11, isph 11, differentiable_sph 11, mpm 2, geo_mpm 5, dem 2, settling 26, granular_coupling_final 1, md_energy 301, md_final 8, charged_trajectory 201, water 11, beads 12 | apache-2.0 | 0.15 MB (bundled) | bundled (not published) |
+| `campaign_native_pic_flip_tank_data` | 0.1.0 | Native 2D PIC/FLIP stationary tank | tank 3 | apache-2.0 | 0.13 MB (bundled) | bundled (not published) |
+| `campaign_native_geometry_variants_data` | 0.1.0 | Original industrial generated geometry/input variants | reservoir_corner_point 702, furnace_lining 7488, drill_tool_joint 1280, civil_stiffened_hull_panel 1131, automotive_crash_box 1008, elastoplastic_profiled_coupon 435 | apache-2.0 | 0.71 MB (bundled) | bundled (not published) |
 
-22 models and 35 datasets, 1778.9 MB in total (33.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+26 models and 42 datasets, 1794.4 MB in total (36.3 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

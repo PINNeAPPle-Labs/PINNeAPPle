@@ -36,9 +36,13 @@ BLACKHOLE_DATASETS = ["blackhole_riaf_density_256"]                 # Hub-only t
 CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "campaign_academic_lane_emden",
                    "campaign_steel_footbridge_frame", "campaign_iron_reduction_shaft",
                    "campaign_reservoir_history_match_fv", "campaign_civil_water_distribution_eps",
-                   "campaign_civil_phasefield_tensile_coupon"]
+                   "campaign_civil_phasefield_tensile_coupon", "campaign_civil_cavity_openfoam"]
 CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
-DATASETS = (CAMPAIGN_DATASETS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
+EXTERNAL_MODELS = ["external_torch_poisson_pinn", "external_jax_poisson_pinn", "external_torch_poisson_deeponet"]
+EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
+NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
+                "campaign_native_geometry_variants_data"]
+DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 
 
@@ -53,9 +57,9 @@ def isolated_cache(tmp_path, monkeypatch):
 # ------------------------------------------------------------------ catalogue
 def test_lazy_shortcuts_and_listing():
     assert pp.zoo is zoo and pp.datasets is zoo.datasets
-    assert zoo.list() == sorted(MODELS + LPM_MODELS + INDUSTRIAL_MODELS + CAMPAIGN_MODELS)
+    assert zoo.list() == sorted(MODELS + LPM_MODELS + INDUSTRIAL_MODELS + CAMPAIGN_MODELS + EXTERNAL_MODELS)
     assert zoo.list(tier="verified") == sorted(MODELS + ["zhu_solidification_1d"])
-    assert zoo.list(tier="experimental") == sorted(LPM_MODELS + CAMPAIGN_MODELS + ["coldplate_pod_nn", "windfarm_fno"])
+    assert zoo.list(tier="experimental") == sorted(LPM_MODELS + CAMPAIGN_MODELS + EXTERNAL_MODELS + ["coldplate_pod_nn", "windfarm_fno"])
     assert "aerodynamics" in zoo.groups() and "heat transfer" in zoo.groups()
     assert pp.datasets.list() == sorted(DATASETS)
     assert zoo.list(task="terramechanics") == ["rover_contact_grc1_viper"]
@@ -72,6 +76,12 @@ def test_manifest_is_small_hashed_and_versioned():
                 assert len(spec["sha256"]) == 64 and spec["size"] > 0, (name, fn)
                 if name in HUB_ONLY_DATASETS + BLACKHOLE_DATASETS:     # downloaded on first use, never bundled
                     assert "bundled" not in spec, (name, fn)
+                    continue
+                if "source_parts" in spec and not spec.get("bundled"):
+                    assert sum(part["size"] for part in spec["source_parts"]) == spec["size"]
+                    for part in spec["source_parts"]:
+                        art._checked_raw_url(part["url"])
+                        assert len(part["sha256"]) == 64
                     continue
                 p = art.ASSETS / spec["bundled"]
                 # the tabular surrogates are a few hundred kB; a design-space model carries the weights of an
@@ -93,7 +103,8 @@ def test_model_card_is_complete(name):
     assert "Validity range" in md and "Inputs" in md and "Training data" in md
 
 
-@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS + CAMPAIGN_DATASETS)
+@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS + [n for n in CAMPAIGN_DATASETS if "cavity_openfoam" not in n]
+                         + EXTERNAL_DATASETS + NATIVE_DEMOS)
 def test_dataset_schema_and_splits(name):
     info = pp.datasets.info(name)
     splits = pp.datasets.load(name)

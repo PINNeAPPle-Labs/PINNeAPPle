@@ -1,0 +1,12 @@
+{
+ "code_hash": "702a62f05783c3e3",
+ "figures": [],
+ "id": "model:campaign_civil_phasefield_tensile_coupon",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.2,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'campaign_civil_phasefield_tensile_coupon', 'version': '0.1.0', 'inputs': {'label': 'custom-0000004'}, 'outputs': {'ux_m': 1.5139056586122024e-07, 'uy_m': 3.0926141334930435e-05, 'damage': 0.11326868087053299}, 'reference': {}, 'trust_decision': 'REJECT', 'note': 'actual held-out native design; not production approved'}",
+ "timed_out": false
+}

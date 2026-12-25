@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -36,16 +37,23 @@ def spec(p, assets=ASSETS, *, staged=False):
     return info
 
 
-def read_archives(*paths):
+def read_archives(*paths, archive_prefix=None):
     out = {}
     for path in paths:
         with zipfile.ZipFile(path) as z:
             roots = [n.removesuffix("industrial_summary.json") for n in z.namelist()
                      if n.endswith("industrial_summary.json")]
-            if len(roots) > 1:
-                raise ValueError("multiple campaign roots in a single artifact")
-            prefix = roots[0] if roots else ""
+            if archive_prefix and roots:
+                if archive_prefix not in roots:
+                    raise ValueError("selected campaign root not present in source archive")
+                prefix = archive_prefix
+            elif len(roots) > 1:
+                raise ValueError("multiple campaign roots; select an explicit archive prefix")
+            else:
+                prefix = roots[0] if roots else ""
             for i in z.infolist():
+                if archive_prefix and roots and not i.filename.startswith(prefix):
+                    continue
                 if i.is_dir():
                     continue
                 p = Path(i.filename)
@@ -58,7 +66,8 @@ def read_archives(*paths):
     return out
 
 
-def register(archives, pr, source, expected, library_version, expected_archive=None, stage_dir=None):
+def register(archives, pr, source, expected, library_version, expected_archive=None, stage_dir=None,
+             archive_prefix=None, name_suffix=None):
     staged = stage_dir is not None
     assets = stage_dir / "assets" if staged else ASSETS
     manifest_path = stage_dir / "manifest.fragment.json" if staged else MANIFEST
@@ -67,12 +76,13 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         return spec(path, assets, staged=staged)
     if expected_archive and (len(archives) != 1 or sha(archives[0].read_bytes()) != expected_archive):
         raise ValueError("public source-archive SHA-256 mismatch")
-    a = read_archives(*archives)
+    a = read_archives(*archives, archive_prefix=archive_prefix)
     card = json.loads(a["model/card.json"])
     summary = json.loads(a["industrial_summary.json"])
     report = json.loads(a["locked_veriphysics.json"])
-    if not (json.loads(a["model/industrial_veriphysics.json"])["sha256"] == sha(a["locked_veriphysics.json"])):
-        raise ValueError("campaign consistency or original hash validation failed")
+    linked_report = json.loads(a["model/industrial_veriphysics.json"])
+    if linked_report["sha256"] != sha(a["locked_veriphysics.json"]) or linked_report["verdict"] != report["verdict"]:
+        raise ValueError("locked report pointer/hash/verdict mismatch")
     nm = json.loads(a["native_manifest.json"])
     required_native = set()
     for row in nm["cases"].values():
@@ -90,14 +100,19 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     if not (card["family"]["name"] == summary["case"]):
         raise ValueError("campaign consistency or original hash validation failed")
     verdict = report["verdict"]
-    if not (verdict == summary["locked_veriphysics"]["verdict"] and verdict in {"REJECT", "REVIEW"}):
-        raise ValueError("campaign consistency or original hash validation failed")
+    original_summary_verdict = summary.get("locked_veriphysics", {}).get("verdict")
+    if verdict not in {"REJECT", "REVIEW"}:
+        raise ValueError("only unqualified original locked reports may be registered here")
     if not (not summary["production_approved"]):
         raise ValueError("campaign consistency or original hash validation failed")
     payload = torch.load(io.BytesIO(checkpoint), map_location="cpu", weights_only=True)
     if not (payload["config"] == card["model"]["config"]):
         raise ValueError("campaign consistency or original hash validation failed")
     name = "campaign_" + summary["case"]
+    if name_suffix:
+        if not re.fullmatch(r"[a-z0-9_]+", name_suffix):
+            raise ValueError("invalid campaign variant suffix")
+        name += "_" + name_suffix
     ds = name + "_data"
     model_dir = assets / "models" / name
     data_dir = assets / "datasets" / ds
@@ -186,7 +201,8 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     dump(p, {"schema": "pinneapple.campaign_evidence/1", "members": evidence,
              "checkpoint_sha256": expected, "source_commit": source, "source_pr": f"{REPO}/pull/{pr}",
              "source_archives": [{"sha256": sha(p.read_bytes()), "size": p.stat().st_size} for p in archives],
-             "source_archive_verified_public_sha256": expected_archive, "omitted": omitted,
+             "source_archive_verified_public_sha256": expected_archive, "archive_prefix": archive_prefix,
+             "original_summary_verdict": original_summary_verdict, "omitted": omitted,
              "publication_blockers": blockers,
              "verdict": verdict})
     data_files[p.name] = file_spec(p)
@@ -217,7 +233,8 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                                                   "wall_time_s":card["training"]["seconds"]},
          "data_lineage":{"dataset":ds,"source_commit":source,"source_pr":source_pr,"runtime_commit":card["commit"],
                          "checkpoint_sha256":expected,"dataset_manifest_sha256":summary["dataset"]["dataset_manifest_sha256"],
-                         "environment":card["environment"],"split":summary["split"]},
+                         "environment":card["environment"],"split":summary["split"],
+                         "archive_prefix":archive_prefix,"original_summary_verdict":original_summary_verdict},
          "reference_source":"Original held-out numerical labels, not independent experimental measurements",
          "validation_metrics":metrics,"known_limitations":[summary["limits"],summary["uq_note"],
                          "Original VeriPhysics "+verdict+"; no production approval"],
@@ -256,5 +273,8 @@ if __name__ == "__main__":
     p.add_argument("--library-version",required=True,help="verify from exact source commit pyproject.toml")
     p.add_argument("--source-archive-sha256", help="optional entire source archive SHA recorded publicly")
     p.add_argument("--stage-only-dir", type=Path, help="write verified files and unpublished manifest fragment outside the package")
+    p.add_argument("--archive-prefix", help="select exactly one run root from a multi-campaign archive (with trailing /)")
+    p.add_argument("--name-suffix", help="distinguish an independent smoke/expanded/seed checkpoint")
     a=p.parse_args()
-    register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256,a.stage_only_dir)
+    register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256,a.stage_only_dir,
+             a.archive_prefix,a.name_suffix)

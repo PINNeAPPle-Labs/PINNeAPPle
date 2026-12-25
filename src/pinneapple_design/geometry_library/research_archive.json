@@ -1,0 +1,199 @@
+{
+ "archived_reservoir_corner_point": {
+  "title": "Reservoir Corner Point (archived original)",
+  "category": "energy",
+  "description": "geometry_and_input_only",
+  "dimensions_m": {
+   "x": 600.0,
+   "y": 450.0,
+   "z": 81.0
+  },
+  "geometry_status": "geometry_and_input_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+  "dataset": "campaign_native_geometry_variants_data",
+  "files": {
+   "obj": "geometry-verified-inputs/reservoir_corner_point/surface.obj",
+   "npz": "geometry-verified-inputs/reservoir_corner_point/geometry.npz"
+  },
+  "native_counts": {
+   "status": "geometry_and_input_only",
+   "nodes": 702,
+   "cells": 480,
+   "surface_triangles": 784,
+   "volume_m3": 11339999.999999996,
+   "min_volume_m3": 14870.831562775724
+  },
+  "license": "apache-2.0",
+  "procedural_build": false
+ },
+ "archived_furnace_lining": {
+  "title": "Furnace Lining (archived original)",
+  "category": "thermal",
+  "description": "geometry_and_input_only",
+  "dimensions_m": {
+   "x": 8.4,
+   "y": 8.4,
+   "z": 16.0
+  },
+  "geometry_status": "geometry_and_input_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+  "dataset": "campaign_native_geometry_variants_data",
+  "files": {
+   "obj": "geometry-verified-inputs/furnace_lining/surface.obj",
+   "npz": "geometry-verified-inputs/furnace_lining/geometry.npz"
+  },
+  "native_counts": {
+   "status": "geometry_and_input_only",
+   "nodes": 7488,
+   "cells": 6400,
+   "surface_triangles": 4224,
+   "volume_m3": 143.57773695744413,
+   "min_volume_m3": 0.011957085836368411
+  },
+  "license": "apache-2.0",
+  "procedural_build": false
+ },
+ "archived_drill_tool_joint": {
+  "title": "Drill Tool Joint (archived original)",
+  "category": "energy",
+  "description": "geometry_and_input_only",
+  "dimensions_m": {
+   "x": 0.162,
+   "y": 0.162,
+   "z": 0.5
+  },
+  "geometry_status": "geometry_and_input_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+  "dataset": "campaign_native_geometry_variants_data",
+  "files": {
+   "obj": "geometry-verified-inputs/drill_tool_joint/surface.obj",
+   "npz": "geometry-verified-inputs/drill_tool_joint/geometry.npz"
+  },
+  "native_counts": {
+   "status": "geometry_and_input_only",
+   "nodes": 1280,
+   "cells": 864,
+   "surface_triangles": 1536,
+   "volume_m3": 0.004212202946263105,
+   "min_volume_m3": 2.254377054408584e-06
+  },
+  "license": "apache-2.0",
+  "procedural_build": false
+ },
+ "archived_civil_stiffened_hull_panel": {
+  "title": "Civil Stiffened Hull Panel (archived original)",
+  "category": "marine",
+  "description": "geometry_and_input_only",
+  "dimensions_m": {
+   "x": 1.3039933415241196,
+   "y": 0.8,
+   "z": 0.1376963872386856
+  },
+  "geometry_status": "geometry_and_input_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+  "dataset": "campaign_native_geometry_variants_data",
+  "files": {
+   "obj": "geometry-verified-inputs/civil_stiffened_hull_panel/surface.obj",
+   "npz": "geometry-verified-inputs/civil_stiffened_hull_panel/geometry.npz"
+  },
+  "native_counts": {
+   "status": "geometry_and_input_only",
+   "nodes": 1131,
+   "cells": 672,
+   "surface_triangles": 1664,
+   "volume_m3": 0.04434091341188506,
+   "min_volume_m3": 1.6280423968147953e-05
+  },
+  "license": "apache-2.0",
+  "procedural_build": false
+ },
+ "archived_automotive_crash_box": {
+  "title": "Automotive Crash Box (archived original)",
+  "category": "ground_vehicle",
+  "description": "geometry_and_input_only",
+  "dimensions_m": {
+   "x": 0.15,
+   "y": 0.045,
+   "z": 0.04
+  },
+  "geometry_status": "geometry_and_input_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+  "dataset": "campaign_native_geometry_variants_data",
+  "files": {
+   "obj": "geometry-verified-inputs/automotive_crash_box/surface.obj",
+   "npz": "geometry-verified-inputs/automotive_crash_box/geometry.npz"
+  },
+  "native_counts": {
+   "status": "geometry_and_input_only",
+   "nodes": 1008,
+   "cells": 640,
+   "surface_triangles": 1408,
+   "volume_m3": 7.2975e-05,
+   "min_volume_m3": 8.77734374999999e-08
+  },
+  "license": "apache-2.0",
+  "procedural_build": false
+ },
+ "archived_elastoplastic_profiled_coupon": {
+  "title": "Elastoplastic Profiled Coupon (archived original)",
+  "category": "civil",
+  "description": "geometry_and_input_only",
+  "dimensions_m": {
+   "x": 0.05,
+   "y": 0.01,
+   "z": 0.01
+  },
+  "geometry_status": "geometry_and_input_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+  "dataset": "campaign_native_geometry_variants_data",
+  "files": {
+   "obj": "geometry-verified-inputs/elastoplastic_profiled_coupon/surface.obj",
+   "npz": "geometry-verified-inputs/elastoplastic_profiled_coupon/geometry.npz"
+  },
+  "native_counts": {
+   "status": "geometry_and_input_only",
+   "nodes": 435,
+   "cells": 224,
+   "surface_triangles": 704,
+   "volume_m3": 4.250000000000002e-06,
+   "min_volume_m3": 5.833333333333327e-09
+  },
+  "license": "apache-2.0",
+  "procedural_build": false
+ },
+ "archived_exchanger_double_pipe_refined": {
+  "title": "Exchanger Double Pipe Refined (archived original)",
+  "category": "thermal",
+  "description": "generated native blockMesh inputs only; OpenFOAM not run",
+  "dimensions_m": {
+   "planned_dimensions": {
+    "radii_m": [
+     0.021,
+     0.024,
+     0.039
+    ],
+    "length_m": 0.55
+   }
+  },
+  "geometry_status": "generated native blockMesh inputs only; OpenFOAM not run",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+  "dataset": "campaign_native_geometry_variants_data",
+  "files": {
+   "blockmesh": "geometry-verified-inputs/exchanger_double_pipe_refined/system/blockMeshDict"
+  },
+  "native_counts": {
+   "status": "generated native blockMesh inputs only; OpenFOAM not run",
+   "planned_cells": 13312,
+   "dimensions": {
+    "radii_m": [
+     0.021,
+     0.024,
+     0.039
+    ],
+    "length_m": 0.55
+   }
+  },
+  "license": "apache-2.0",
+  "procedural_build": false
+ }
+}

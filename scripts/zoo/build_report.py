@@ -131,7 +131,7 @@ def _call(name: str, entry: dict, card) -> list[str]:
 
 def _finetune(name: str, entry: dict, card) -> list[str]:
     """The lines that fine-tune one model, in the shape that model's ``finetune`` actually takes."""
-    if entry.get("adapter") == "lpm_campaign":
+    if entry.get("adapter") == "lpm_campaign" or entry.get("adapter", "").startswith("external_"):
         return ["# Fine-tuning is not offered through pp.zoo for this research campaign.",
                 "# Use its original grouped pipeline, with an independent new locked split."]
     if entry.get("adapter") == "lpm_family":

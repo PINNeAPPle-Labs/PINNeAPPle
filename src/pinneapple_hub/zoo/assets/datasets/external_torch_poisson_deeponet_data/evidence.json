@@ -1,0 +1,36 @@
+{
+  "source_archive_sha256": "70177af8b2939582dd7794d2b9b144fd8cc977885ae06a4f0ad0a3757376fe3e",
+  "original_member_sha256": {
+    "README.md": "c71dd4a07b4bf12763dab6bbbb20d352b215caeb7b23513e8784ed2c1b72adfa",
+    "artifacts/DeepONet_Verification_and_UQ.png": "821aeb794423f5c760f15e984c9743848526a65d7e0f7559ad5a333188f5bcb1",
+    "artifacts/data.pt": "245391c2f506b84253289f9b1f65d005f581e5eff63dd63cb349bcf5f58a6b76",
+    "artifacts/evaluation_summary.json": "c03df93586fc3675687dcc6a4da21bb13b3f228c778d87fdab7375d01cba1f63",
+    "artifacts/initial_accuracy_bc.json": "9a8e9cee9d2d854bbc90260bf5045b10a09e0cb8d75c96e88933df28e0709f8e",
+    "artifacts/initial_advisor.json": "0002f6e66f7d0cfc98dd366001332754d96e838ba2f06ac0ab1577000fcef1cf",
+    "artifacts/initial_advisor_input.json": "8438f196ac947255021434ec86dff046d9ec748b8907393fab69610b07f5eb3e",
+    "artifacts/initial_external.json": "6b6d8948616a95ba43cd8654afb68da8a5429fa2391718c5aff5b35ec9557826",
+    "artifacts/initial_function_grades.json": "cc06a1222b9d894d68f2217ce14ad38548bec66dc3ef2fc51bafafb08ea2d711",
+    "artifacts/initial_state.pt": "9671d9b0fcf78408c101db60df61040db8d0ba37001f83533669dd5a6ea5c0ac",
+    "artifacts/learning_curve.json": "50a1c166a6d9881948379f97353239590b67659f59f64631899003f4ebc0743b",
+    "artifacts/locked_predictions.npz": "cafc28ad85f90e419e2fefb461a21ee407e8844e0f782db22bc49cd4e0cec3fb",
+    "artifacts/protocol.json": "24d94b274dc0c93bb5ca419ede1fe1dc7f2f4fa12e60dd8e9e2b1cb48d91dfda",
+    "artifacts/trained_accuracy_bc.json": "c2b513d8d3a17114bbb61e94a1af4d1e0563b3463f7a332dd15dadb261266918",
+    "artifacts/trained_advisor.json": "ea39d9c9b56f518c9051aaebbee5084ff87e8e8779326780b1afaaf66a7b446c",
+    "artifacts/trained_advisor_input.json": "01194362149c0491dd2f31a873ac261552ae5c3e75e6a6a1053e6f1072fee796",
+    "artifacts/trained_external.json": "44908195124471bfdf071788fa0855910fc404a83af5ff32cc874c77313b5697",
+    "artifacts/trained_function_grades.json": "afe14ec8800d49cf555b7b0305306ba5c2f8898b7112d18f1c1e9d329d1c2ff6",
+    "artifacts/trained_state.pt": "e9112e58dfa907fa290898bc096e86cc81a5b47164508d4952707090677e5950",
+    "artifacts/training_summary.json": "b8ea733c4204e88db653d5e7c408e99668babb6aa996ccc327416daa1f5cf2af",
+    "artifacts/uq_report.json": "ae2ca400d979e9219acd33a4fab9cdaaca0a3de9b4107fac8c55b0e6f4f8633a",
+    "evaluate.log": "7b42d69a364343c62861be478d70ad8fc55b77ec35b3cb264b29364fea0f6084",
+    "evaluate_external.py": "95bf1a8a8af77c65e3eed50b4327aa32c1eecbbe9e37e9222847d8a1ccce7664",
+    "train.log": "59115dcd9b4602e5e4cd84527a37a853e32cc0c427d99362d11148a11f195033",
+    "train_deeponet.py": "8268f3bd6d2c63bd1b60832fce3d82076219fae91371eb016bcf97a8319732c9"
+  },
+  "exact_trained_checkpoint_file": "artifacts/trained_state.pt",
+  "omitted_from_evidence_zip": [
+    "artifacts/DeepONet_Verification_and_UQ.png",
+    "artifacts/trained_state.pt"
+  ],
+  "derivation": "data.npz copies original numeric arrays under split__column keys; one-dimensional arrays flattened; DeepONet shared coordinates repeated for each original group; no retraining or new labels"
+}

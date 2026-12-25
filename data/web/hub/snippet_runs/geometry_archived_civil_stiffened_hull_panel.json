@@ -1,0 +1,12 @@
+{
+ "code_hash": "793c25e76fd1da98",
+ "figures": [],
+ "id": "geometry:archived_civil_stiffened_hull_panel",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.34,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "geometry_and_input_only\n86526",
+ "timed_out": false
+}

@@ -26,7 +26,7 @@ import numpy as np
 
 from . import _artifacts as art
 
-__all__ = ["list", "info", "load", "DatasetInfo", "DatasetSplit", "status", "split_files", "artifacts", "artifact", "design", "native_case", "native_file"]
+__all__ = ["list", "info", "load", "DatasetInfo", "DatasetSplit", "status", "split_files", "artifacts", "artifact", "design", "native_case", "native_file", "evidence_member"]
 
 
 @dataclass
@@ -47,12 +47,15 @@ class DatasetInfo:
     files: dict[str, dict[str, Any]] = field(default_factory=dict)
     split_rule: str = ""
     published: bool = True
+    storage: str = ""
+    artifact_commit: str = ""
 
     def to_markdown(self) -> str:
         size = sum(f.get("size", 0) for f in self.files.values())
         where = "bundled with the package" if all(f.get("bundled") for f in self.files.values()) else \
             "downloaded on first use"
-        location = f"Hub `{self.hf_repo}` @ {self.revision}" if self.published else "bundled (Hub not published)"
+        location = (f"GitHub raw @ {self.artifact_commit} (Hub not published)" if self.storage == "github-raw"
+                    else f"Hub `{self.hf_repo}` @ {self.revision}" if self.published else "bundled (Hub not published)")
         lines = [f"# {self.title}", "", self.description, "",
                  f"`{self.name}` v{self.version} · licence {self.license} · {location} · "
                  f"{len(self.files)} file(s), {size / 1e6:.1f} MB, {where}", "",
@@ -141,7 +144,8 @@ def info(name: str) -> DatasetInfo:
                        license=e["license"], source=e["source"], verification=e["verification"], splits=e["splits"],
                        columns=e["columns"], citation=e.get("citation", ""), tags=e.get("tags", []),
                        hf_repo=e["hf_repo"], revision=e["revision"], files=e["files"],
-                       split_rule=e.get("split_rule", ""), published=e.get("published", True))
+                       split_rule=e.get("split_rule", ""), published=e.get("published", True),
+                       storage=e.get("storage", ""), artifact_commit=e.get("artifact_commit", ""))
 
 
 def split_files(name: str, split: str | None = None) -> builtins.list[str]:
@@ -264,22 +268,32 @@ def design(name: str, label: str, *, split: str | None = None,
             continue
     raise KeyError(f"{name}: no design {label!r}")
 
-def native_file(name: str, label: str, filename: str, *, offline: bool | None = None) -> bytes:
-    """Read an original native file (for example surface.obj) and verify its recorded member SHA-256."""
+def evidence_member(name: str, member: str, *, offline: bool | None = None) -> bytes:
+    """Read one exact declared archive member; checks the archive and original/derived member hash.
+
+    Never extracts a ZIP tree or resolves an arbitrary path supplied by the caller.
+    """
     import hashlib
     import zipfile
 
     index = json.loads(artifact(name, "evidence.json", offline=offline).read_text())
-    members = {m["name"]: m for m in index["members"]}
-    path = f"native/{label}/{filename}"
-    if path not in members:
-        raise KeyError(f"{name}: native artifact {path!r} was not bundled")
-    m = members[path]
+    members = {m["name"]: m for m in index.get("members", [])}
+    if member not in members:
+        # Original standalone external experiment archive format.
+        if member not in index.get("original_member_sha256", {}) or member in index.get("omitted_from_evidence_zip", []):
+            raise KeyError(f"{name}: evidence member {member!r} was not distributed")
+        members[member] = {"sha256": index["original_member_sha256"][member]}
+    m = members[member]
     with zipfile.ZipFile(artifact(name, m.get("archive", "evidence.zip"), offline=offline)) as z:
-        raw = z.read(path)
-    if hashlib.sha256(raw).hexdigest() != m["sha256"] or len(raw) != m["size"]:
-        raise art.ChecksumMismatchError(f"{name}: original member {path} differs from index")
+        raw = z.read(member)
+    if hashlib.sha256(raw).hexdigest() != m["sha256"] or ("size" in m and len(raw) != m["size"]):
+        raise art.ChecksumMismatchError(f"{name}: original/derived member {member} differs from index")
     return raw
+
+
+def native_file(name: str, label: str, filename: str, *, offline: bool | None = None) -> bytes:
+    """Read a recorded exact native file (for example surface.obj) or explicitly named public derivative."""
+    return evidence_member(name, f"native/{label}/{filename}", offline=offline)
 
 
 def native_case(name: str, label: str, *, offline: bool | None = None) -> dict[str, Any]:

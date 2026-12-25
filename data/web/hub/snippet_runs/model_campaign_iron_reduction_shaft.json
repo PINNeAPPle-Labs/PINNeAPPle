@@ -1,0 +1,12 @@
+{
+ "code_hash": "3f3f233edda59345",
+ "figures": [],
+ "id": "model:campaign_iron_reduction_shaft",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.53,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'campaign_iron_reduction_shaft', 'version': '0.1.0', 'inputs': {'label': 'custom-0000002'}, 'outputs': {'gas_temperature_k': -102.40177154541016, 'solid_temperature_k': 171.58482360839844, 'h2_mole_fraction': -0.018027009442448616, 'h2o_mole_fraction': 0.0011809149291366339, 'co_mole_fraction': 0.05104370042681694, 'co2_mole_fraction': -0.1553388386964798, 'n2_mole_fraction': 0.009504650719463825, 'oxygen_removal_fraction': 0.003859445219859481}, 'reference': {}, 'trust_decision': 'REJECT', 'note': 'actual held-out native design; not production approved'}",
+ "timed_out": false
+}

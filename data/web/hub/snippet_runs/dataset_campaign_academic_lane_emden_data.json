@@ -1,0 +1,12 @@
+{
+ "code_hash": "c97f4d5aca8b99f2",
+ "figures": [],
+ "id": "dataset:campaign_academic_lane_emden_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.81,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "8 rows; ['label', 'geometry_id', 'conditioning', 'point_offsets', 'query_offsets', 'points', 'normals', 'query']\napache-2.0",
+ "timed_out": false
+}

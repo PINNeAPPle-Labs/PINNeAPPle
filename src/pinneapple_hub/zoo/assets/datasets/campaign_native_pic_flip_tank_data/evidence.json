@@ -1,0 +1,59 @@
+{
+ "schema": "pinneapple.native_demo_evidence/1",
+ "members": [
+  {
+   "name": "README.txt",
+   "sha256": "cce750054069d2ade4df011c33a6de89a51f2ab78f43950fecfaa370ca6afb64",
+   "size": 722
+  },
+  {
+   "name": "src/pinneapple_simulation/numerical_solvers/pic_flip.py",
+   "sha256": "7faed210ec009fdc426c0575385c84d292f436e0edd940cf964a222e38dcbd85",
+   "size": 11988
+  },
+  {
+   "name": "src/pinneapple_simulation/numerical_solvers/__init__.py",
+   "sha256": "9e51aa870140f01dbf2426bb5cc43fe337a030b56ee069e00b0b98fe510cc41a",
+   "size": 2989
+  },
+  {
+   "name": "tests/pinneapple_solvers/test_pic_flip.py",
+   "sha256": "45b08fbb97dd3478880635f9eb470869e6ad3ec2f361b2a238f7e66df4b84646",
+   "size": 2974
+  },
+  {
+   "name": "examples/pic_flip_tank/run.py",
+   "sha256": "8328aaf6a8d07b8d45d1f6f0871f3566d2e26f9c16292efaab8453dc1a049aac",
+   "size": 3094
+  },
+  {
+   "name": "examples/pic_flip_tank/README.md",
+   "sha256": "432ee9bed1f0d1fced3a07f7abf385de1af1b4fe258ea1f91777e83fa25c4d79",
+   "size": 2647
+  },
+  {
+   "name": "changelog.d/pic-flip-tank.added.md",
+   "sha256": "cd35f69dc85642bebfb1088237303460ae86990a0d1fb55a9ccb3abdf94d138f",
+   "size": 138
+  },
+  {
+   "name": "results/metrics.json",
+   "sha256": "7d7d51e2b3edda67dbd8f3b99442c94236cf81ededc338351eedb8f8431e79c4",
+   "size": 943
+  },
+  {
+   "name": "results/snapshots.npz",
+   "sha256": "d4ec936bdd7c29eaeb7092b0e897c81087a34a45a1cf7a766ae4f01a14e00790",
+   "size": 23491
+  },
+  {
+   "name": "results/tank.png",
+   "sha256": "0dfb73dfb8d38c0bc810219c15d7fde22f6416df8b62caef87185e0b267dcea6",
+   "size": 74779
+  }
+ ],
+ "source_archive_sha256": "04cad98c13f45dddd8233260b9fbcccb0befab295c8e1f814cd1d217fb8386a5",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3846",
+ "source_commit": "ea7850fadee288562b91ab5a5f6948ae0bcae478",
+ "model_generated": false
+}

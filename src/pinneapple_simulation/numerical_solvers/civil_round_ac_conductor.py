@@ -96,6 +96,6 @@ def audit(c,r):
       "analytic_current_relative_l2":float(np.sqrt(np.sum(A*abs(J-Jr)**2)/np.sum(A*abs(Jr)**2))),
       "analytic_impedance_relative":float(abs(Znum-Z)/abs(Z)),
       "skin_depth_m":float(np.sqrt(2/(m*c.sigma_s_m))),
-      "resistance_ohm_m":float(Znum.real),"reactance_ohm_m":float(Znum.imag),"ac_dc_ratio":float(Znum.real/Rdc),
+      "resistance_ohm_per_m":float(Znum.real),"reactance_ohm_per_m":float(Znum.imag),"ac_dc_ratio":float(Znum.real/Rdc),
       "joule_w_per_m":P,"reactive_var_per_m":Q,"joule_w":P*c.length_m,
       "current_rms_a":float(abs(I)),"peak_current_density_a_m2":float(np.max(abs(J)))}

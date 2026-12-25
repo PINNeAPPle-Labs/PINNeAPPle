@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "low_voltage_layered_dielectric": ("low_voltage_layered_dielectric", "attention", "Static classroom fitted dielectric weak scalar reference."),
     "abstract_weak_integral_elliptic": ("abstract_weak_integral_elliptic", "attention", "Pure dimensionless mixed-boundary scalar elliptic weak integral."),
     "abstract_rectangular_eigenvalues": ("abstract_rectangular_eigenvalues", "attention", "Pure dimensionless rectangular Dirichlet Laplacian generalized eigenproblem."),
@@ -1316,6 +1317,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "classroom_dielectric_differential":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"classroom_dielectric_differential")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("local_flux_relative",.05),("global_flux_relative",.02),("quadratic_identity_relative",.05),("voltage_range_excess_scaled",.01),("analytic_interface_link_flux_relative_l2",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("classroom_differential."+key,val<=limit,val,limit,"Unmodified learned cell potential, normalized scalar differential/interface flux and quadratic identity.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.classroom_differential",None,detail="Missing hash-verified native unfitted differential layer data.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native differential dielectric evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
+                    val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
+                    results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
         if case_name == "low_voltage_layered_dielectric":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"low_voltage_layered_dielectric")

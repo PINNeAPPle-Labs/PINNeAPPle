@@ -169,6 +169,7 @@ The [research-source inventory](native_campaign_inventory.md) and `pp.zoo.resear
 | `campaign_civil_drill_joint_static` | experimental | 0.1.0 | Independent ordinary civilian drilling component static axial elastic reference | locked/relative_l2 0.318 | REJECT | 0.15 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6b857a8139a6c89bf650212d4d201a5d92a08c3d/assets/models/campaign_civil_drill_joint_static) |
 | `campaign_civil_profiled_plasticity` | experimental | 0.1.0 | Civil profiled elastoplastic material specimen | locked/relative_l2 0.196 | REJECT | 0.29 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/cbe5552d8fd68bc2ac62689fe246bd425f1fafde/assets/models/campaign_civil_profiled_plasticity) |
 | `campaign_countercurrent_axisymmetric_cht` | experimental | 0.1.0 | Independent axisymmetric water countercurrent CHT reference | locked/relative_l2 0.156 | REJECT | 0.15 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/models/campaign_countercurrent_axisymmetric_cht) |
+| `campaign_civil_profiled_lining_thermal` | experimental | 0.1.0 | civil profiled lining thermal | locked/relative_l2 0.799 | REJECT | 0.29 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/a61a0f00edbb030249009ad1a3d4375438920a23/assets/models/campaign_civil_profiled_lining_thermal) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
@@ -360,8 +361,9 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_civil_drill_joint_static_data` | 0.1.0 | Independent ordinary civilian drilling component static axial elastic reference original native data | train 8, validation 4, locked 4 | apache-2.0 | 6.49 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6b857a8139a6c89bf650212d4d201a5d92a08c3d/assets/datasets/campaign_civil_drill_joint_static_data) |
 | `campaign_civil_profiled_plasticity_data` | 0.1.0 | Civil profiled elastoplastic material specimen original native data | train 10, validation 2, locked 4 | apache-2.0 | 6.87 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/cbe5552d8fd68bc2ac62689fe246bd425f1fafde/assets/datasets/campaign_civil_profiled_plasticity_data) |
 | `campaign_countercurrent_axisymmetric_cht_data` | 0.1.0 | Independent axisymmetric water countercurrent CHT reference original native data | train 8, validation 4, locked 4 | apache-2.0 | 8.93 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/c4aa9237a52e37efe55242f6bd01c5ab94832a35/assets/datasets/campaign_countercurrent_axisymmetric_cht_data) |
+| `campaign_civil_profiled_lining_thermal_data` | 0.1.0 | civil profiled lining thermal original native data | train 10, validation 2, locked 4 | apache-2.0 | 9.58 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/a61a0f00edbb030249009ad1a3d4375438920a23/assets/datasets/campaign_civil_profiled_lining_thermal_data) |
 
-161 models and 184 datasets, 2090.6 MB in total (44.4 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+162 models and 185 datasets, 2100.5 MB in total (44.4 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

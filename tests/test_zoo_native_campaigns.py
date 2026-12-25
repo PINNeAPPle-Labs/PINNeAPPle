@@ -276,3 +276,13 @@ def test_axisymmetric_countercurrent_reference_is_not_3d_or_legacy_alias():
     assert m.trust_decision == 'REJECT'
     assert m.data_lineage['dataset'] != 'campaign_exchanger_cht_expanded_data'
     assert 'no 3D OpenFOAM field result' in pp.datasets.info(m.data_lineage['dataset']).verification
+
+
+def test_refractory_cold_face_nonconvergence_and_planar_control_scope():
+    m = pp.zoo.info('campaign_civil_profiled_lining_thermal')
+    assert m.data_lineage['cold_face_transient_converged'] is False
+    values = m.data_lineage['mesh_time_sensitivity']['cold_heat_j']
+    assert values['mesh3'] < values['mesh2']
+    assert 'distinct planar transient furnace wall' in pp.datasets.info(m.data_lineage['dataset']).verification
+    assert m.trust_decision == 'REJECT'
+    assert m.data_lineage['dataset'] != 'campaign_furnace_wall_expanded_data'

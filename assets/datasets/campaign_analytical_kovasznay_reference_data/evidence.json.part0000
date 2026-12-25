@@ -1,0 +1,202 @@
+{
+ "schema": "pinneapple.mathematical_kovasznay_archive/1",
+ "members": [
+  {
+   "name": "complete/case_56.npz",
+   "sha256": "bd7c72ff36bc71e4b48670e09cb9046bb622dba3a2f7d19ca10e24b658abc315",
+   "size": 31335
+  },
+  {
+   "name": "complete/case_20.json",
+   "sha256": "5f9d74809931d877714a943bbaa9ae6fe069910d944c66acebb3f0b96c466499",
+   "size": 2162
+  },
+  {
+   "name": "complete/case_68.npz",
+   "sha256": "85333612595ef7817a0a8b9848f2f9ce0a53796cdef43a8cc630203ed3a99c4a",
+   "size": 31379
+  },
+  {
+   "name": "complete/case_52.json",
+   "sha256": "b466e754138527cb69ac13a2752d2f196752052914b099dccc32e0251dad023e",
+   "size": 2165
+  },
+  {
+   "name": "complete/case_32.npz",
+   "sha256": "a57059e77fa8d92b6ca582f57a3673838642910734dc9b3533d5eea455412afe",
+   "size": 31071
+  },
+  {
+   "name": "complete/report.json",
+   "sha256": "17d405c6dbaa60f0fb180d9f8f8f2db8c84a76edc24fa70cd435a27fdcefa23e",
+   "size": 109589
+  },
+  {
+   "name": "complete/case_68.json",
+   "sha256": "5fe5c826339d80721c1d05895370c0cac83f8d3e2bf63804fcd8813b27604c36",
+   "size": 2164
+  },
+  {
+   "name": "complete/case_48.json",
+   "sha256": "6cccd413b2a0e6d5dba5833a761cd73d2869913be4050ce789a0409b4c735ca7",
+   "size": 2171
+  },
+  {
+   "name": "complete/case_44.npz",
+   "sha256": "e5507e77f6924303d377a82f1a5a9106fe3768f8e10a155f608b837d71355f1c",
+   "size": 31260
+  },
+  {
+   "name": "complete/case_80.npz",
+   "sha256": "5d484cdb0bc23959fa302e95574de2feff113fc6a702a66557ce63a7fb83c2a8",
+   "size": 31390
+  },
+  {
+   "name": "complete/case_32.json",
+   "sha256": "c9326c4e1e01bff7305a6d2e22045d26d5e9b43b33e3c0b1fdcffba128a0a198",
+   "size": 2165
+  },
+  {
+   "name": "complete/case_36.npz",
+   "sha256": "5df5385cf693278a47d5a4b6031c8bf5b31ea6f89ac9b68bee48b60808ec6d1f",
+   "size": 31175
+  },
+  {
+   "name": "complete/case_76.json",
+   "sha256": "26d2337529d0b6d32999620f9888cd853448a538970a7bf27cf7f56b3a3fec7d",
+   "size": 2159
+  },
+  {
+   "name": "complete/case_28.npz",
+   "sha256": "b8e11441a25c743b048e89011821c8361f89045fe2f0038ed9e8bc4b2e18b3d5",
+   "size": 31049
+  },
+  {
+   "name": "complete/case_24.npz",
+   "sha256": "1261c8158890184bf98622bab1e0adb606fea4d258c10033601c1c55d1cbf834",
+   "size": 30978
+  },
+  {
+   "name": "complete/case_72.json",
+   "sha256": "793bcfa9f9d98762a3e99bbf60f66117e849fa168b470aa4f3f6ef88ea7e6bd6",
+   "size": 2166
+  },
+  {
+   "name": "complete/case_76.npz",
+   "sha256": "dfd15e2bd1d1756ba1672f55bfc188ed9702ed7a2f7d3f031a3d604fc26fba61",
+   "size": 31329
+  },
+  {
+   "name": "complete/case_28.json",
+   "sha256": "008a3d3a7770491ca9b45953a187200dfc2ee44e06b1a0e68ab15f8a28bba3ee",
+   "size": 2159
+  },
+  {
+   "name": "complete/case_40.json",
+   "sha256": "69a1a24c791ca4ed7d04754fbf7e3fb94381a9a0b18cfdf24bf35b7cf4ec2e5e",
+   "size": 2164
+  },
+  {
+   "name": "complete/case_60.json",
+   "sha256": "5ae605f65af890c3b91f2f0791401f31e52681e64599868edd82346a7a382233",
+   "size": 2165
+  },
+  {
+   "name": "complete/case_60.npz",
+   "sha256": "d115f98fb0224f6b6e6e52ea7d88e7be2791314b6878292f0e0d283ae13e81b1",
+   "size": 31372
+  },
+  {
+   "name": "complete/case_64.npz",
+   "sha256": "889ae6167651781c20886934149ff1f6bb8b879c8b74698de4a162c677e1f8e3",
+   "size": 31373
+  },
+  {
+   "name": "complete/case_72.npz",
+   "sha256": "93e67b04cafd91f4a956121d26b1245d10775ab05d3d14c95fff1959b122c1dc",
+   "size": 31344
+  },
+  {
+   "name": "complete/case_36.json",
+   "sha256": "d17b42685b92d30de725316d59c53d869849daf54d5a35ad272b939c7ee83e47",
+   "size": 2162
+  },
+  {
+   "name": "complete/case_40.npz",
+   "sha256": "17af490355fedc74ae223573e995a4cbb649439bdd78c1fd349bf907b31f0a98",
+   "size": 31219
+  },
+  {
+   "name": "complete/case_64.json",
+   "sha256": "b625173d285007e33cf0216016f7c70815c939cec7f7a80b8a7bc41615ef570e",
+   "size": 2162
+  },
+  {
+   "name": "complete/case_48.npz",
+   "sha256": "5fd225556416f68346c7180688714bde829a63e32f4917f9ef53099568c5ccb3",
+   "size": 31280
+  },
+  {
+   "name": "complete/case_56.json",
+   "sha256": "596fc7adca6a470e8a878450d905a54dc0a66795838cc96d2926e7bdd086197e",
+   "size": 2165
+  },
+  {
+   "name": "complete/case_80.json",
+   "sha256": "6dde9a64de3ffcb2be75974254573f695fa22107d59e470a0014ef532087f1cc",
+   "size": 2168
+  },
+  {
+   "name": "complete/convergence.png",
+   "sha256": "7c2f4a1bbd6a6c6503fc19649b240ae50e3a696baa5130522bd9b35cfd7dc526",
+   "size": 191388
+  },
+  {
+   "name": "complete/case_20.npz",
+   "sha256": "d5db3125ba2f9e90412ba72cbbf8c16ff0e28f08da921648944dd3737899b9c3",
+   "size": 30976
+  },
+  {
+   "name": "complete/case_24.json",
+   "sha256": "f90ddd2d2f21ff6712275e409081704b8aec4a849aef7a5173bdb2c9e853fe0c",
+   "size": 2168
+  },
+  {
+   "name": "complete/case_52.npz",
+   "sha256": "cd658d6faff23ebb311bf0ed34549cf65e016c8beaa265228f4535a08a7e0acb",
+   "size": 31331
+  },
+  {
+   "name": "complete/case_44.json",
+   "sha256": "ed9f1c2ec4ecf58917fde5e2e7d8ec2d47923cd720d89c13a311489805ad5ba7",
+   "size": 2168
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3993",
+ "source_commit": "eb3f15214e233126ddcde1ec81aa6eab20cb578c",
+ "source_archive_sha256": "b044200680240711bfc02be3afed3e74d34c962e8f20f7a4f3849e42bf9a08cc",
+ "original_report_sha256": "17d405c6dbaa60f0fb180d9f8f8f2db8c84a76edc24fa70cd435a27fdcefa23e",
+ "original_dataset_sha256": {
+  "complete/case_56.npz": "bd7c72ff36bc71e4b48670e09cb9046bb622dba3a2f7d19ca10e24b658abc315",
+  "complete/case_68.npz": "85333612595ef7817a0a8b9848f2f9ce0a53796cdef43a8cc630203ed3a99c4a",
+  "complete/case_32.npz": "a57059e77fa8d92b6ca582f57a3673838642910734dc9b3533d5eea455412afe",
+  "complete/case_44.npz": "e5507e77f6924303d377a82f1a5a9106fe3768f8e10a155f608b837d71355f1c",
+  "complete/case_80.npz": "5d484cdb0bc23959fa302e95574de2feff113fc6a702a66557ce63a7fb83c2a8",
+  "complete/case_36.npz": "5df5385cf693278a47d5a4b6031c8bf5b31ea6f89ac9b68bee48b60808ec6d1f",
+  "complete/case_28.npz": "b8e11441a25c743b048e89011821c8361f89045fe2f0038ed9e8bc4b2e18b3d5",
+  "complete/case_24.npz": "1261c8158890184bf98622bab1e0adb606fea4d258c10033601c1c55d1cbf834",
+  "complete/case_76.npz": "dfd15e2bd1d1756ba1672f55bfc188ed9702ed7a2f7d3f031a3d604fc26fba61",
+  "complete/case_60.npz": "d115f98fb0224f6b6e6e52ea7d88e7be2791314b6878292f0e0d283ae13e81b1",
+  "complete/case_64.npz": "889ae6167651781c20886934149ff1f6bb8b879c8b74698de4a162c677e1f8e3",
+  "complete/case_72.npz": "93e67b04cafd91f4a956121d26b1245d10775ab05d3d14c95fff1959b122c1dc",
+  "complete/case_40.npz": "17af490355fedc74ae223573e995a4cbb649439bdd78c1fd349bf907b31f0a98",
+  "complete/case_48.npz": "5fd225556416f68346c7180688714bde829a63e32f4917f9ef53099568c5ccb3",
+  "complete/case_20.npz": "d5db3125ba2f9e90412ba72cbbf8c16ff0e28f08da921648944dd3737899b9c3",
+  "complete/case_52.npz": "cd658d6faff23ebb311bf0ed34549cf65e016c8beaa265228f4535a08a7e0acb"
+ },
+ "original_report_verdict": "REVIEW",
+ "geometry": "Actual dimensionless 65x65 analytical grid and boundary samples, no physical CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

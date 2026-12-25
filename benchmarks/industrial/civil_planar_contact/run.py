@@ -86,8 +86,12 @@ def generate(out):
 
 def fit(out):
     import torch
+    from pinneapple_veriphysics.surrogate_gates import (
+        SurrogateGateReport,
+        SurrogateGateResult,
+        relative_l2,
+    )
     from torch import nn
-    from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult, SurrogateGateReport, relative_l2
 
     torch.manual_seed(SEED)
     torch.set_num_threads(2)

@@ -21,6 +21,7 @@ import numpy as np
 CASES = {
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "civil_furnace_thermal_load": ("civil_furnace_thermal_load", "attention", "Stationary civil prescribed heat thermal load FV."),
     "classroom_static_wire": ("classroom_static_wire", "attention", "Classroom low-current DC static circular scalar reference."),
     "low_voltage_layered_dielectric": ("low_voltage_layered_dielectric", "attention", "Static classroom fitted dielectric weak scalar reference."),
     "abstract_weak_integral_elliptic": ("abstract_weak_integral_elliptic", "attention", "Pure dimensionless mixed-boundary scalar elliptic weak integral."),
@@ -1360,6 +1361,26 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
                     val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
                     results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
+        if case_name == "civil_furnace_thermal_load":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_furnace_thermal_load")
+            d=mod.predicted_ledger(predicted)
+            for key,limit in (("peak_negative_k",1.),("final_above_peak_k",1.),("absolute_temperature_violation_k",0.)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_furnace_thermal."+key,val<=limit,val,limit,"Unmodified predicted peak/final deviation domain/order only; not full transient residual.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_furnace_thermal",None,detail="Missing hash-verified native transient thermal history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native furnace thermal evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("volume_flux_max","energy_relative","local_relative","stock_energy_relative"):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_furnace_thermal."+key,val<=1e-7,val,1e-7,"Native transient and stock thermal energy closure, fixed circulation volume conservation.").to_dict())
         if case_name == "classroom_static_wire":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"classroom_static_wire")

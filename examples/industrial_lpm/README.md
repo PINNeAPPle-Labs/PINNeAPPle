@@ -2536,3 +2536,7 @@ python -m examples.industrial_lpm.run --case civil_enclosure_exchange --profile 
 ```
 
 Full native dictionaries, mesh, fields, boundary phi and solver logs saved. Grouped model predicts cell-centered fields; it lacks the actual pressure-corrected face fluxes, so learned mass/momentum/energy verification remains not run. The observed locked model is rejected.
+
+### Stationary civil furnace thermal-load reference
+
+`civil_furnace_thermal_load` complements the legacy combustion-zone NS+energy preset without changing its API or validating its CFD/combustion. Prescribed low electrical heating power, fixed divergence-free gas recirculation, finite conducting metal load, effective local convection/gray exchange and wall loss, transient full 2D FV per unit depth. No flame, fuel chemistry, burner design, radiative transfer equation, resolved velocity or process calibration. Initial high-power preflight exceeded the declared sensible temperature validity range and was rejected before any training design or split; low-power domain selected separately. Independent insulated heating energy and uniform-medium cosine diffusion control plus spatial/time comparisons. Peak/final deviation targets cannot reconstruct full transient conservation and receive only output-domain gates; actual native energy and load balance independently archived. Use grouped campaign flags with `--case civil_furnace_thermal_load`.

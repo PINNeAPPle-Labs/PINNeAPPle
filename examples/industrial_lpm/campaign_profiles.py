@@ -11,6 +11,7 @@ from __future__ import annotations
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
     "classroom_dielectric_differential": (192, 6, "Native unfitted layer differential FV", "Normalized static <=1V scalar classroom; independent exact integrated interface resistance and analytic manufactured field, reconstructed flux and normalized identity; no physical storage or equipment."),
+    "civil_furnace_thermal_load": (192, 6, "Native 2D prescribed-load implicit FV sensible heat", "Full transient source/wall/stock balance, independent diffusion/insulated energy and sensitivity; no combustion or resolved CFD"),
     "classroom_static_wire": (192, 6, "Native low-current DC circular P1 Poisson", "Independent Ampere scalar potential, gauge, normalized energy and direct polygon flux; ordinary classroom scope"),
     "low_voltage_layered_dielectric": (192, 6, "Native static fitted dielectric P1 Galerkin", "Low-voltage classroom layered scalar weak equation; independent exact flux/energy, separate manufactured convergence and learned Galerkin gates"),
     "abstract_weak_integral_elliptic": (192, 6, "Native abstract P1 mixed-boundary Galerkin", "Pure dimensionless scalar integral identity, independent manufactured L2/H1/flux quadrature, learned weak residual and boundary; not Maxwell."),

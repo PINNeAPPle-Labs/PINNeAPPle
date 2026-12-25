@@ -164,12 +164,14 @@ def study():
         s=mesh(ntheta=n,nwall=20,nfloor=8)
         geometry.append({"ntheta":n,"area_relative":abs(s["triangulated_area"]-s["analytic_area"])/s["analytic_area"]})
     # Fixed lateral coarse resolution while varying depth/time; compare actual integrated energy.
-    depth=[];time=[]
+    depth=[];time=[];surface_thermal=[]
     def metric(c):
         return {"stored_J":float(np.sum(c["stored"]*c["area"])),
                 "outer_area_mean_K":float(np.average(c["temperature"][:,-1],weights=c["area"])),
                 "lateral_absolute_J":float(np.sum(np.abs(c["lateral"])*c["area"])),
                 "global_residual":c["global_residual"]}
+    for n in (1,2,4):
+        surface_thermal.append({"resolution":n,**metric(configuration(p,ntheta=12*n,nwall=10*n,nfloor=4*n,steps=96))})
     for n in (3,6,12,24):
         depth.append({"nwork":n,**metric(configuration(p,ntheta=12,nwall=10,nfloor=4,nwork=n,nback=max(2,n//2),steps=192))})
     for n in (48,96,192,384):
@@ -181,7 +183,7 @@ def study():
     equilibrium=thermal(s,np.full(len(s["area"]),.24),np.full(len(s["area"]),300.),steps=8)
     # Prior independent column kernel uses .15m backing; compare by matching our solver's
     # own analytic steady series limit separately in a constant equilibrium test.
-    return {"geometry":geometry,"depth":depth,"time":time,
+    return {"geometry":geometry,"surface_thermal":surface_thermal,"depth":depth,"time":time,
             "uniform_lateral_limit_error":float(np.max(abs(uniform["temperature"]-uncoupled["temperature"]))),
             "equilibrium_error":float(np.max(abs(equilibrium["temperature"]-300))),
             "prior_slab_uniform_error":float(np.max(abs(uniform["temperature"]-slab["temperature"]))),
@@ -194,11 +196,11 @@ def generate(out):
     cases=[]
     for i,p in enumerate(params):
         c=configuration(p)
-        if max(c["local_residual"],c["global_residual"],c["max_step"],c["lateral_cancellation"])>1e-8:
-            raise RuntimeError("native conservation gate failed")
         np.savez_compressed(out/f"case_{i:02}.npz",**c)
+        if max(c["local_residual"],c["global_residual"],c["max_step"],c["lateral_cancellation"])>1e-8:
+            raise RuntimeError("native conservation gate failed; original case preserved")
         cases.append({"index":i,"cells":len(c["area"]),"local":c["local_residual"],"global":c["global_residual"],
-                      "max_step":c["max_step"],"lateral_cancel":c["lateral_cancellation"],"stability":c["stability"]})
+                      "max_step":c["max_step"],"lateral_cancel":c["lateral_cancellation"],"stability":c["stability"],"lateral_substeps":c["lateral_substeps"]})
     (out/"native.json").write_text(json.dumps({"cases":cases,"study":study()},indent=2)+"\n")
     (out/"native_hashes.json").write_text(json.dumps({p.name:hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(out.glob("case_*.npz"))},indent=2)+"\n")

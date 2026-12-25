@@ -1,0 +1,12 @@
+{
+ "code_hash": "bb09e18708bdbb3b",
+ "figures": [],
+ "id": "model:cad_channel_archived_pinn",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.93,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'cad_channel_archived_pinn', 'version': '0.1.0', 'inputs': {'x': 0.0}, 'in_range': True, 'outputs': {'u': 0.0, 'residual_error': 3.153598182592532e-07}, 'reference': {'u': 0.0}, 'query_verdict': None, 'trust_decision': 'REVIEW'}",
+ "timed_out": false
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "8edbc6340fc5e55b",
+ "figures": [],
+ "id": "dataset:campaign_metal_rolling_bite_refined_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.51,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Refined paired work-roll local full-cross-section indentation original native data\n{'train': 5, 'validation': 1, 'locked': 2} apache-2.0",
+ "timed_out": false
+}

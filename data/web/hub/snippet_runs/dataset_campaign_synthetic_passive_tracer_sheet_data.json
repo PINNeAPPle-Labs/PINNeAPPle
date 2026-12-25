@@ -1,0 +1,12 @@
+{
+ "code_hash": "49e7f0ca9eb2cdc8",
+ "figures": [],
+ "id": "dataset:campaign_synthetic_passive_tracer_sheet_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.23,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Dimensionless synthetic passive tracer diffusion sheet original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "622dacc784c7275b",
+ "figures": [],
+ "id": "dataset:campaign_cpu_package_cooldown_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.0,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Finite CPU package and cooling fin transient original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

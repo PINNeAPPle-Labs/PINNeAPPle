@@ -1,0 +1,12 @@
+{
+ "code_hash": "c260557801978772",
+ "figures": [],
+ "id": "dataset:campaign_refractory_recession_rz_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.84,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Receding refractory radial-axial slag-line exposure original native data\n{'train': 10, 'validation': 5, 'locked': 5} apache-2.0",
+ "timed_out": false
+}

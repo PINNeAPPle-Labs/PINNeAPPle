@@ -1,0 +1,12 @@
+{
+ "code_hash": "aa99e3cf4665adb8",
+ "figures": [],
+ "id": "geometry:archived_cad_transfer_assembly",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.44,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n655633",
+ "timed_out": false
+}

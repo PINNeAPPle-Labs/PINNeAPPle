@@ -1,0 +1,12 @@
+{
+ "code_hash": "7d42cc383438538b",
+ "figures": [],
+ "id": "dataset:campaign_abstract_bistable_diffusion_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.45,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Abstract bistable scalar reaction diffusion original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

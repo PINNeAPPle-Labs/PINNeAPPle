@@ -1,0 +1,12 @@
+{
+ "code_hash": "503fe774d481adfc",
+ "figures": [],
+ "id": "geometry:archived_five_engine_cad_runs_flange_build123d",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.23,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n84706",
+ "timed_out": false
+}

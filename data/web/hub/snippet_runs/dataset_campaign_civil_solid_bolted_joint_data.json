@@ -1,0 +1,12 @@
+{
+ "code_hash": "d01ff929869a22c2",
+ "figures": [],
+ "id": "dataset:campaign_civil_solid_bolted_joint_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.35,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil solid-bolt annular plate contact original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

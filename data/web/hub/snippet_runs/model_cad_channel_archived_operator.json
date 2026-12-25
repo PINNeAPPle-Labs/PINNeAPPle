@@ -1,0 +1,12 @@
+{
+ "code_hash": "a1a019f990b70593",
+ "figures": [],
+ "id": "model:cad_channel_archived_operator",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.25,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'cad_channel_archived_operator', 'version': '0.1.0', 'inputs': {'sensor_0': -0.327673, 'sensor_1': 0.436571, 'sensor_2': 0.919499, 'sensor_3': 0.979259, 'sensor_4': 0.675085, 'sensor_5': 0.218249, 'sensor_6': -0.156732, 'sensor_7': -0.324439, 'sensor_8': -0.327673, 'x': 0.0}, 'in_range': False, 'outputs': {'u': 0.0, 'residual_error': 2.0858326732486887e-09}, 'reference': {'u': 0.0}, 'query_verdict': None, 'trust_decision': 'REVIEW'}",
+ "timed_out": false
+}

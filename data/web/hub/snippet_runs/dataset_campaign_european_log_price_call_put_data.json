@@ -1,0 +1,12 @@
+{
+ "code_hash": "abcf5557cb02ebdc",
+ "figures": [],
+ "id": "dataset:campaign_european_log_price_call_put_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.2,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "European mathematical call-put PDE, planar log-price/time domain original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

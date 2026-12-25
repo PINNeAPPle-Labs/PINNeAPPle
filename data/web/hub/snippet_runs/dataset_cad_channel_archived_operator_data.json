@@ -1,0 +1,12 @@
+{
+ "code_hash": "cdb6572b392ad637",
+ "figures": [],
+ "id": "dataset:cad_channel_archived_operator_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.39,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "5000 rows; ['sensor_0', 'sensor_1', 'sensor_2', 'sensor_3', 'sensor_4', 'sensor_5', 'sensor_6', 'sensor_7']\napache-2.0",
+ "timed_out": false
+}

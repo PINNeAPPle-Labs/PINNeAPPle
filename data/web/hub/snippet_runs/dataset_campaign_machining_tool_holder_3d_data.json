@@ -1,0 +1,12 @@
+{
+ "code_hash": "24dbe26426b114b0",
+ "figures": [],
+ "id": "dataset:campaign_machining_tool_holder_3d_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.95,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Localized 3D insert-holder thermal and equivalent wear original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

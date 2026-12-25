@@ -1,0 +1,12 @@
+{
+ "code_hash": "bb54642a285125b4",
+ "figures": [],
+ "id": "dataset:campaign_abstract_linear_reaction_diffusion_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.34,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Abstract linear diffusion and decay rectangle original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

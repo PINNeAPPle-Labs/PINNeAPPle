@@ -1,0 +1,12 @@
+{
+ "code_hash": "f67bf6e7908d3dd7",
+ "figures": [],
+ "id": "dataset:campaign_layered_compositional_2d_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.6,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Layered 2D compressible binary compositional forecast original native data\n{'train': 10, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

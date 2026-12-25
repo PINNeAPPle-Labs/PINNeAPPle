@@ -16,6 +16,7 @@ CASE_BUDGETS = {
     "civil_static_elasticity_coupon": (192, 6, "Native 3D static Q1 hexahedral elasticity", "Independent Lamé constitutive stress, uniform affine nu=0, reactions and energy, mesh sensitivity; civil coupon"),
     "academic_harmonic_rectangle": (192, 6, "Native sparse five-point harmonic FDM", "Independent separated exact harmonic field, discrete Green and flux identities, boundary and mesh order; dimensionless"),
     "civil_cavity_openfoam": (192, 6, "OpenFOAM icoFoam native 3D cavity", "Actual PISO flux balance, wall BC, spanwise symmetry; separate published Re100 numerical comparison"),
+    "academic_nfw_radial": (192, 6, "Native spherical radial NFW finite volume", "Independent exact mass/potential/gradient, flux/energy identity, central limit; normalized mathematical interval"),
     "academic_lane_emden": (192, 6, "Native regular-centre RK4 Lane–Emden", "Independent DOP853, exact n=0/1/5, integral identities, root events; dimensionless interior"),
     "volterra_unit_exp": (192, 6, "Native causal trapezoid Nyström Volterra", "Independent analytic delayed ramp, causal prefix integral and initial value; dimensionless interval"),
     "fredholm_unit_exp": (192, 6, "Native constant-kernel weighted Nyström Fredholm", "Independent analytic integral/amplification, constant-shift invariant and continuous quadrature; dimensionless interval"),

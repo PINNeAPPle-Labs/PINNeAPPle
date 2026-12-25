@@ -145,6 +145,17 @@ def test_experiment_result_cls_hook():
     assert all(r.params == {"scale": 3, "offset": 10} and r.passed and r.trust_calls == 1 for r in quick_all)
     assert [r.values["total"]["value"] for r in quick_all] == [13.0, 14.0]
 
+    class FailingCustomExp(CustomExp):
+        name = "test.custom_fail"
+
+        def _run(self, res: Result, dim: str, p: dict):
+            res.compare("total", 2.0, Reference(1.0, "exact test formula"), tol=1e-12)
+
+    reject_res = FailingCustomExp().run()
+    assert type(reject_res) is CustomResult
+    assert not reject_res.passed and reject_res.decision == "REJECT"
+    assert reject_res.trust_calls == 1
+
 
 def test_filters_and_cards():
     em = S.experiments(area="electromagnetism")
@@ -274,7 +285,6 @@ def test_fdtd_config_rejects_unknown_keys():
 
 def test_gp_loo_scale_is_one_for_a_well_specified_gp():
     from pinneapple_presets.surrogate import ARDGP
-
     from pinneapple_science.numerics import gp_loo_scale
     rng = np.random.default_rng(0)
     X = rng.uniform(0, 1, (30, 1))

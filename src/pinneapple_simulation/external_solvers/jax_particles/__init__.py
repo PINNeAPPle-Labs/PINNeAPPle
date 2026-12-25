@@ -96,7 +96,10 @@ def _run(backend, output_dir, python, checkout=None, timeout=600):
         raise ValueError("timeout must be in (0,1800]")
     out.mkdir(parents=True, exist_ok=False)
     worker = Path(__file__).with_name("_worker.py")
-    argv = [os.fspath(python), str(worker), backend, str(out)]
+    executable = os.fspath(python)
+    if os.sep in executable:
+        executable = os.path.abspath(executable)
+    argv = [executable, str(worker), backend, str(out)]
     if checkout is not None:
         argv += ["--checkout", str(Path(checkout).resolve())]
     env = dict(os.environ)

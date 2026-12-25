@@ -40,6 +40,7 @@ CASES = {
     "abstract_bistable_diffusion": ("abstract_bistable_diffusion","attention","Pure abstract mathematical bounded bistable reaction diffusion."),
     "civil_lining_thermal_bridges": ("civil_lining_thermal_bridges","attention","Steady civil multilayer refractory lining with staggered seam heat bridges."),
     "academic_annular_harmonic": ("academic_annular_harmonic","attention","Pure bounded planar annular mathematical scalar harmonic exercise."),
+    "academic_disk_radial": ("academic_disk_radial","attention","Dimensionless mathematical steady radial thin-disc flux profile."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1537,6 +1538,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.academic_annular_harmonic."+key,val<=limit,val,limit,"Native abstract annular scalar FV; independent analytic separation, flux and energy identity.").to_dict())
+        if case_name == "academic_disk_radial":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_disk_radial")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("local_balance_relative",.05),("total_balance_relative",.05),("inner_boundary_relative",.05),("thermal_identity_relative",.05),("negativity_relative",.01),("luminosity_relative",.05)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_disk_radial."+key,val<=limit,val,limit,"Unmodified learned radial nodal fields: transformed source balance, actual inner node, thermal identity, positivity and integrated luminosity.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_disk_radial",None,detail="Missing hash-verified radial source balance and nodal fields.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native radial evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_disk_radial."+key,val<=limit,val,limit,"Native normalized radial midpoint source quadrature, independent analytic profile and luminosity; no physical calibration.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

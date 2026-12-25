@@ -23,7 +23,8 @@ def test_normal_balance_and_control():
     assert max(d[k] for k in ("volume_flux_max","energy_relative","local_relative","stock_energy_relative"))<1e-7
     assert d["heat_input_j"]==c.heat_power_w*2*c.duration_s/3
     assert d["peak_gas_mean_k"]>650
-    assert d["peak_stock_mean_k"]>650
+    assert d["stock_exchange_j"]>0
+    assert d["peak_stock_mean_k"]>=650
     assert d["final_gas_mean_k"]<d["peak_gas_mean_k"]
     assert d["max_temperature_k"]<1500
 

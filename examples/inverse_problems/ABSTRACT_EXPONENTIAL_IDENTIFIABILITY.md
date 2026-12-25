@@ -1,0 +1,9 @@
+# Abstract dimensionless exponential identifiability
+
+Companion mathematical teaching example to the two original inverse preset identifiers, which are not modified, exercised or physically validated here. The two coefficients and independent coordinate are dimensionless abstract numbers; no material, chemistry, actual temperature, calibration or applied recommendations. A fixed-coordinate curve determines one coefficient combination only. Two distinct abstract coordinates can supply a rank-two local sensitivity. Structural rank is not equivalent to precise numerical parameter recovery.
+
+```
+python -m examples.inverse_problems.abstract_exponential_identifiability --out results/abstract_inverse
+```
+
+20 independently generated synthetic configurations, fixed 12/4/4 design groups. Gaussian synthetic observations at two calibration coordinates and two separately held-out response coordinates; compare one vs two. Exact scalar response and independent high-accuracy IVP; structural rank checked with SVD and exact ambiguity pair. Training-only synthetic truth moment prior, fixed regularization; actual per-case normalized posterior grid quadrature. Three grid levels on a training case only, no locked refinement or selection. Gaussian posterior mean and covariance, predictive mean and standard deviation include observation noise. Dev-only empirical maximum-standardized-residual multiplier across held-out samples, only four independent calibration configurations, no formal nominal coverage claim. Baseline is training-prior-mean response. Actual inference artifact not a trained neural surrogate; no 80-epoch fit is warranted for this analytical inverse benchmark. Explicit VeriPhysics surrogate-gate records, missing physical validation and nonidentifiability not passed. No geometry, operational interpretation or physical approval.

@@ -27,6 +27,7 @@ CASES = {
     "abstract_bounded_weak_parameter_integral": ("abstract_bounded_weak_parameter_integral", "attention", "Pure mathematical bounded weak-parameter scalar quadrature."),
     "civil_static_annular_torsion": ("civil_static_annular_torsion", "attention", "Ordinary civil stationary annular torsion coupon."),
     "abstract_linear_reaction_diffusion": ("abstract_linear_reaction_diffusion", "attention", "Abstract linear scalar diffusion and decay rectangle."),
+    "civil_thermoelastic_coupon": ("civil_thermoelastic_coupon", "attention", "Civil anchored thin thermoelastic coupon."),
     "civil_plane_stress_tapered_coupon": ("civil_plane_stress_tapered_coupon", "attention", "Civil thin tapered tensile plane stress coupon."),
     "civil_plane_strain_hole": ("civil_plane_strain_hole","attention","Civil plane-strain circular-opening elastic section."),
     "civil_shelf_bracket": ("civil_shelf_bracket","attention","Civil static L-shaped support native 3D FEA."),
@@ -1939,6 +1940,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in (("balance_relative",1e-8),("local_equation_relative",1e-8),("boundary_abs_error",1e-8),("negative_violation",1e-8),("maximum_principle_violation",1e-8),("mass_increase_relative",1e-8),("continuum_relative_l2",.005),("semidiscrete_relative_l2",.0001)):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.abstract_linear_decay."+key,val<=limit,val,limit,"Native conservative CN, independent continuum/semidiscrete modes and boundary outflow/sink balance.").to_dict())
+        if case_name == "civil_thermoelastic_coupon":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_thermoelastic_coupon")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in tuple((key,.01 if "boundary" in key or "fixed" in key or "bound" in key else .05) for key in mod.KEYS):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_thermoelastic_coupon."+key,val<=limit,val,limit,"Unmodified learned temperature and displacement, reconstructed Q4 heat and thermoelastic balances.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_thermoelastic_coupon",None,detail="Missing hash-verified native mesh, displacement/strain/stress.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native thin coupon evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in mod.KEYS:
+                    val=float(diag[key]);limit=1e-8
+                    results.append(SurrogateGateResult("native_reference.civil_thermoelastic_coupon."+key,val<=limit,val,limit,"Native Q4 steady conduction, eigenstrain, force and energy balances.").to_dict())
         if case_name == "civil_plane_stress_tapered_coupon":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_plane_stress_tapered_coupon")

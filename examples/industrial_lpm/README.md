@@ -2709,3 +2709,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Civil steady volumetrically heated solid with a service opening
 
 `--case civil_solid_heat_opening` solves real 3D steady solid conduction on active hexahedral finite volumes with a rectangular service opening, uniform volume heat, fixed temperature at both z faces, exterior insulated side faces and linear inner Robin exchange. Actual CAD and active grid; independent uniform no-opening slab and source/flux/dissipation checks. Illustrative constant materials, no radiation, flow, time integration or qualification; legacy unchanged.
+
+### Civil thin thermoelastic coupon (preset #82)
+
+`civil_thermoelastic_coupon` complements unchanged `thermoelasticity_2d` plane-stress thermal eigenstrain and steady conduction. The mapped thin civil specimen has prescribed end temperature rise, insulated sides, cold-end mechanical clamp and otherwise free traction. Native conductivity and full quadrature Q4 stiffness, actual midplane mesh/outline CAD, one-way small-strain thermoelasticity. Independent rectangular linear heat and uniform free/fixed expansion controls; global mesh sensitivity only, no corner stress qualification, plasticity or experimental calibration. Use `--case civil_thermoelastic_coupon`.

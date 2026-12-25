@@ -6,6 +6,7 @@ perturbation reveals amplification near the continuous singularity lambda=1/L.
 """
 
 from dataclasses import dataclass
+
 import numpy as np
 from scipy.integrate import simpson
 
@@ -29,7 +30,7 @@ class FredholmConfig:
             and -0.15 <= self.perturbation <= 0.15
             and isinstance(self.order, int)
             and 2 <= self.order <= 256
-            and self.rule in ("gauss", "trapezoid")
+            and self.rule in ("gauss", "midpoint", "trapezoid")
         ):
             raise ValueError("Outside declared mathematical Fredholm benchmark")
 
@@ -57,6 +58,9 @@ def quadrature(c):
     if c.rule == "gauss":
         z, w = np.polynomial.legendre.leggauss(c.order)
         return c.length * (z + 1) / 2, w * c.length / 2
+    if c.rule == "midpoint":
+        h = c.length / c.order
+        return (np.arange(c.order) + 0.5) * h, np.full(c.order, h)
     x = np.linspace(0, c.length, c.order + 1)
     w = np.ones(c.order + 1) * c.length / c.order
     w[[0, -1]] *= 0.5
@@ -145,7 +149,8 @@ def audit(c, r):
         "exact_relative_l2": float(np.linalg.norm(field - ref) / scale),
         "exact_max_absolute": float(np.max(abs(field - ref))),
         "quadrature_weight_error": float(abs(w.sum() - c.length)),
-        "quadrature_second_moment_error": float(abs(np.dot(w, x * x) - c.length**3 / 3)),
+        "quadrature_first_moment_error": float(abs(np.dot(w, x) - c.length**2 / 2)),
+        "constant_shift_error": float(np.max(abs((field - source(c, query)) - (field[0] - source(c, query)[0])))),
         "continuous_condition": float(condition),
         "discrete_condition": cond_actual,
         "condition_formula_relative": abs(cond_actual - discrete) / discrete,

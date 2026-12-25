@@ -1,0 +1,1 @@
+Add separate actual 3D transient pressure-traction rectangular Stokes duct startup/step/shutdown, native kinetic/viscous pressure-work and face continuity, independent Fourier limit, separate space/time convergence and grouped LPM/VeriPhysics. Existing developing-inlet steady/outlet contracts unchanged.

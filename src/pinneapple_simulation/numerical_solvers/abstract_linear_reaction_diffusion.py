@@ -22,7 +22,7 @@ class DecayConfig:
     def __post_init__(self):
         if (not np.isfinite([self.length,self.height,self.D,self.decay,self.amplitude,self.harmonic,self.duration]).all()
             or not (.7<=self.length<=1.5 and .7<=self.height<=1.5 and .001<=self.D<=.06
-                    and 0<=self.decay<=1. and 0<=self.amplitude<=.85 and abs(self.harmonic)<=.2 and .25<=self.duration<=1.5)
+                    and 0<=self.decay<=1. and 0<=self.amplitude<=1 and abs(self.harmonic)<=.2 and .25<=self.duration<=1.5)
             or not all(isinstance(v,int) and 4<=v<=512 for v in (self.nx,self.ny,self.steps)) or self.steps%2):
             raise ValueError("Invalid dimensionless scalar decay benchmark")
         dt=self.duration/self.steps

@@ -3,7 +3,6 @@
 No actual pin, thread, bore, contact, fluid pressure or proprietary connector.
 """
 
-
 from dataclasses import asdict, dataclass
 
 import numpy as np
@@ -22,7 +21,7 @@ class NeckedCouponConfig:
     neck_m: float = 0.002
     young_pa: float = 65e9
     poisson: float = 0.3
-    traction_pa: float = 600000.
+    traction_pa: float = 600000.0
     nr: int = 8
     nz: int = 32
 
@@ -107,7 +106,9 @@ def operators(c):
             N = np.array([(1 - xi) / 2, (1 + xi) / 2])
             r = N @ nodes[[a, b], 0]
             f[[a, b], 1] += N * c.traction_pa * 2 * np.pi * r * (rb - ra) / 2 * w
-    fixed = np.unique(np.r_[2 * np.flatnonzero(nodes[:, 0] == 0), 2 * np.flatnonzero(nodes[:, 1] == 0) + 1])
+    fixed = np.unique(
+        np.r_[2 * np.flatnonzero(nodes[:, 0] == 0), 2 * np.flatnonzero(nodes[:, 1] == 0) + 1]
+    )
     return nodes, e, bmat, weights, positions, k, f, fixed
 
 
@@ -146,8 +147,8 @@ def diagnostics(c, u):
     reaction = np.zeros_like(residual)
     reaction[fixed] = residual[fixed]
     force = c.traction_pa * np.pi * c.radius_m**2
-    r = nodes[-(c.nz + 1):, 0]
-    z = nodes[-(c.nz + 1):, 1]
+    r = nodes[-(c.nz + 1) :, 0]
+    z = nodes[-(c.nz + 1) :, 1]
     volume = np.pi * np.sum((r[:-1] ** 2 + r[:-1] * r[1:] + r[1:] ** 2) / 3 * np.diff(z))
     energy = 0.5 * np.sum(np.einsum("egi,egi->eg", eps, s) * w)
     work = 0.5 * np.sum(f * u)

@@ -2463,3 +2463,14 @@ LPM predicts cell-centered velocity, pressure and supply-relative temperature. I
 ### Civil server multi-component board/chassis and air lanes (preset refinement 37)
 
 `server_multi_thermal` adds a distinct whole-server finite aligned 1U thermal reference: chassis plate, board plate, two CPU/two GPU/four RAM equivalent thermal sheets, four mounting pads, board/chassis gap, component contact, exposed board convection and variable air free height. Fixed conserved parallel lane volume flow, axial/lateral air thermal diffusion and conservative sensible heat with upstream air warming; CPU-heavy to GPU-heavy workload switch and cooldown. Actual component footprints and layers are spatially resolved, but equivalent component top-film area enhancement does not resolve fins, fan CFD, electronics junction structure or product rating. Legacy steady `datacenter_server_thermal` API unchanged. Different from prior single CPU stack, PCB conduction and whole-room airflow. A separate native full-airflow CFD run/calibration would be needed for actual fan curves, turbulence, pressure and measured hardware thermal performance. Independent uniform exact board/chassis two-node RC transient and plug-flow outlet heating controls, native mass/heat/volume/source audits, mesh/time studies via `server_multi_thermal.run_convergence(folder)`. Run `python -m examples.industrial_lpm.run --case server_multi_thermal --out runs/server_thermal`. LPM labels peak, workload-switch and cooldown-end rises only, no full transient qualification.
+
+
+### Dimensionless synthetic passive-tracer sheet
+
+`synthetic_passive_tracer_sheet` models only mathematical diffusion and linear removal of an abstract passive scalar in a synthetic sheet. It is not biological tissue, any real substance, drug, dose, clinical or toxicological model. The existing PDE preset and API remain unchanged. Generic geometry slots are dimensionless. Harmonic face conductance, backward Euler, constant abstract inlet, zero initial state, and three impermeable faces ensure a positive conservative reference; an independent homogeneous mixed-boundary Fourier solution uses exact cell averages and the zero-removal limit.
+
+```bash
+python -m examples.industrial_lpm.run --case synthetic_passive_tracer_sheet --profile smoke --out out/synthetic_tracer --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+Joint geometry/material groups are disjoint. The full native time histories, diffusivity, signed face fluxes, removal and mass inventory remain archived, while LPM learns three declared spatial snapshots. Learned range and startup monotonicity are checked without clipping. Full learned PDE/inventory closure is not implied by the native verification; the observed model remains REJECT. No clinical or real-material conclusion.

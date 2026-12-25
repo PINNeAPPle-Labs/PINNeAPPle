@@ -25,11 +25,14 @@ from typing import Any
 import numpy as np
 
 from .design import REFERENCE_LOAD_N, DesignSpace
+from .evidence import locked_indices
 from .grid import sample_field
 
 __all__ = ["compare", "field_trust", "linearity", "report"]
 
-DEFAULTS = {"rel_l2_displacement": 0.10, "rel_peak_vm": 0.20, "clamped_displacement_fraction": 1e-3}
+# Illustrative research-screening limits; engineering applications must set intended QoI tolerances.
+DEFAULTS = {"rel_l2_displacement": 0.10, "rel_peak_vm": 0.20, "clamped_displacement_fraction": 1e-3,
+            "rel_native_displacement": .10, "rel_native_vm_l2": .15, "rel_native_peak_vm": .20}
 
 
 def compare(surrogate, samples: dict[str, np.ndarray], index: int | np.ndarray | None = None, *,
@@ -40,9 +43,17 @@ def compare(surrogate, samples: dict[str, np.ndarray], index: int | np.ndarray |
     and the list of checks that failed -- empty when the operator is within :data:`DEFAULTS`.
     """
     tol = {**DEFAULTS, **dict(tolerances or {})}
-    idx = np.arange(len(samples["occupancy"])) if index is None else np.atleast_1d(index)
+    parts = locked_indices(surrogate, samples)
+    idx = parts["test"] if index is None else np.atleast_1d(index)
+    if (not len(idx) or not np.issubdtype(idx.dtype, np.integer)
+            or len(np.unique(idx)) != len(idx) or set(idx.tolist()) != set(parts["test"].tolist())):
+        raise ValueError("verification must cover exactly the complete immutable locked test")
+    if not all(np.isfinite(v) and v > 0 for v in tol.values()):
+        raise ValueError("verification tolerances must be positive and finite")
     grid = surrogate.grid
     rows = []
+    baseline_u = np.asarray(samples["u"])[parts["train"]].mean(axis=0)
+    baseline_vm = np.asarray(samples["vm"])[parts["train"]].mean(axis=0)
     for i in idx:
         i = int(i)
         occ = np.asarray(samples["occupancy"][i]).astype(bool)
@@ -63,43 +74,76 @@ def compare(surrogate, samples: dict[str, np.ndarray], index: int | np.ndarray |
         nodes = np.asarray(samples["nodes"][i]) if "nodes" in samples else None
         clamped = None
         tip = None
-        if nodes is not None:
+        native_u_error = native_vm_error = native_peak_error = None
+        native_peak_pred = native_peak_ref = None
+        if nodes is not None and "u_nodes" in samples:
             zmin, zmax = float(nodes[:, 2].min()), float(nodes[:, 2].max())
             t = 1e-6 * max(1.0, zmax)
             base = nodes[:, 2] <= zmin + t
             top = nodes[:, 2] >= zmax - t
             u_nodes = np.stack([sample_field(pred[c], grid, nodes) for c in ("ux", "uy", "uz")], axis=-1)
             u_true = np.asarray(samples["u_nodes"][i])
+            native_u_error = rel(u_nodes, u_true, np.ones(len(nodes), bool))
+            if "vm_nodes" in samples:
+                vm_pred_nodes = sample_field(pred["vm"], grid, nodes)
+                vm_native = np.asarray(samples["vm_nodes"][i])
+                native_vm_error = rel(vm_pred_nodes, vm_native, np.ones(len(nodes), bool))
+                native_peak_pred, native_peak_ref = float(vm_pred_nodes.max()), float(vm_native.max())
+                native_peak_error = abs(native_peak_pred-native_peak_ref)/native_peak_ref if native_peak_ref>0 else None
             clamped = float(np.abs(u_nodes[base]).max() / max(np.abs(u_true).max(), 1e-30))
             tip = {"predicted_m": float(np.abs(u_nodes[top]).mean()),
                    "solver_m": float(np.abs(u_true[top]).mean())}
+        per_field = {}
+        for field, p, y, b in zip(("ux","uy","uz","vm"),
+                                  [pred["ux"],pred["uy"],pred["uz"],pred["vm"]],
+                                  [ref_u[...,0],ref_u[...,1],ref_u[...,2],ref_vm],
+                                  [baseline_u[...,0],baseline_u[...,1],baseline_u[...,2],baseline_vm],
+                                  strict=True):
+            per_field[field] = {"relative_l2":rel(p,y,part),
+                                "rmse":float(np.sqrt(np.mean((p[part]-y[part])**2))),
+                                "train_mean_baseline_relative_l2":rel(b,y,part),
+                                "train_mean_baseline_rmse":float(np.sqrt(np.mean((b[part]-y[part])**2)))}
         rows.append({
-            "index": i,
+            "index": i, "geometry_id":surrogate.provenance["locked_split"]["group_ids"][i],
+            "per_field":per_field,
             "design": {k: float(v) for k, v in zip(("t", "dc", "r", "h"), samples["design"][i], strict=False)},
             "rel_l2_displacement": rel(pred_u, ref_u, part),
             "rel_l2_vm": rel(pred["vm"], ref_vm, part),
             "peak_vm_predicted_pa": peak_pred, "peak_vm_solver_pa": peak_ref,
             "rel_peak_vm": abs(peak_pred - peak_ref) / peak_ref if peak_ref else float("nan"),
             "clamped_displacement_fraction": clamped,
+            "rel_native_displacement": native_u_error, "rel_native_vm_l2": native_vm_error,
+            "rel_native_peak_vm": native_peak_error, "native_peak_vm_predicted_pa": native_peak_pred,
+            "native_peak_vm_solver_pa": native_peak_ref,
             "tip_displacement": tip,
         })
     summary = {}
-    for key in ("rel_l2_displacement", "rel_l2_vm", "rel_peak_vm", "clamped_displacement_fraction"):
+    for key in ("rel_l2_displacement", "rel_l2_vm", "rel_peak_vm", "clamped_displacement_fraction",
+                "rel_native_displacement","rel_native_vm_l2","rel_native_peak_vm"):
         vals = np.array([r[key] for r in rows if r[key] is not None], float)
         vals = vals[np.isfinite(vals)]
         summary[key] = {"median": float(np.median(vals)) if len(vals) else float("nan"),
                         "p90": float(np.percentile(vals, 90)) if len(vals) else float("nan"),
                         "max": float(vals.max()) if len(vals) else float("nan")}
     failed = []
-    if summary["rel_l2_displacement"]["p90"] > tol["rel_l2_displacement"]:
-        failed.append(f"displacement p90 {summary['rel_l2_displacement']['p90']:.3f} > "
-                      f"{tol['rel_l2_displacement']:.3f}")
-    if summary["rel_peak_vm"]["p90"] > tol["rel_peak_vm"]:
-        failed.append(f"peak von Mises p90 {summary['rel_peak_vm']['p90']:.3f} > {tol['rel_peak_vm']:.3f}")
-    if summary["clamped_displacement_fraction"]["max"] > tol["clamped_displacement_fraction"]:
-        failed.append(f"clamped face moves {summary['clamped_displacement_fraction']['max']:.2e} of the peak "
-                      f"(limit {tol['clamped_displacement_fraction']:.0e})")
-    return {"n": len(rows), "rows": rows, "summary": summary, "tolerances": tol, "failed": failed}
+    for row in rows:
+        for key in ("rel_l2_displacement","rel_peak_vm","clamped_displacement_fraction",
+                    "rel_native_displacement","rel_native_vm_l2","rel_native_peak_vm"):
+            value = row[key]
+            if value is None or not np.isfinite(value):
+                failed.append(f"case {row['index']}: missing/nonfinite {key}")
+            elif value > tol[key]:
+                failed.append(f"case {row['index']}: {key} {value:g} > {tol[key]:g}")
+        for field, metric in row["per_field"].items():
+            if not np.isfinite(metric["rmse"]) or not np.isfinite(metric["train_mean_baseline_rmse"]):
+                failed.append(f"case {row['index']}: invalid {field} metric")
+            elif metric["rmse"] > metric["train_mean_baseline_rmse"] + 1e-12:
+                failed.append(f"case {row['index']}: {field} worse than train-only mean baseline")
+        if row["peak_vm_predicted_pa"] < 0:
+            failed.append(f"case {row['index']}: negative von Mises")
+    return {"n": len(rows), "rows": rows, "summary": summary, "tolerances": tol,
+            "failed": failed, "scope":"locked numerical reference checks, not industrial qualification",
+            "status":"REJECT" if failed else "REVIEW_REQUIRED"}
 
 
 def field_trust(surrogate, samples: dict[str, np.ndarray], index: int, *, name: str = "von Mises (surrogate)",
@@ -140,8 +184,12 @@ def linearity(space: DesignSpace, design: dict[str, float], workdir: str, *,
     from .design import run_design
     out = []
     for k, F in enumerate(loads):
-        r = run_design(design, f"{workdir}/lin_{k}", element_size=element_size, threads=threads)
-        out.append({"load_n": float(F), "u": r["u"], "vm": r["von_mises"]})
+        r = run_design(design, f"{workdir}/lin_{k}", element_size=element_size, threads=threads,
+                       plate_diameter=space.plate_diameter, load_n=F)
+        out.append({"load_n": float(r["load"]["total_n"]), "u": r["u"], "vm": r["von_mises"],
+                    "nodes":r["nodes"],"elements":r["elements"]})
+    if not np.array_equal(out[0]["elements"], out[1]["elements"]) or not np.allclose(out[0]["nodes"],out[1]["nodes"]):
+        raise RuntimeError("linearity comparison requires identical native mesh and node ordering")
     u0, u1 = out[0]["u"], out[1]["u"]
     ratio = float(loads[1]) / float(loads[0])
     u_err = float(np.linalg.norm(u1 - ratio * u0) / max(np.linalg.norm(u1), 1e-30))
@@ -149,7 +197,7 @@ def linearity(space: DesignSpace, design: dict[str, float], workdir: str, *,
     return {"loads_n": [float(x) for x in loads], "ratio": ratio,
             "displacement_scaling_error": u_err, "von_mises_scaling_error": vm_err,
             "linear": bool(u_err < 1e-6 and vm_err < 1e-6),
-            "note": "linear elastic: u and von Mises scale exactly with the load, so the dashboard's slider is exact"}
+            "note": "observed numerical scaling at these two loads only; not certification of arbitrary load cases"}
 
 
 def report(surrogate, samples: dict[str, np.ndarray], index: int | np.ndarray | None = None,

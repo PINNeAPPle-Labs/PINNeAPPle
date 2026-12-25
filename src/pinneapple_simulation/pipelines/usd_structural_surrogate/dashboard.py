@@ -16,9 +16,8 @@ it lands on is only a proposal until it is solved.
 **solve for real** -- run ``ccx`` on the geometry the sliders describe and put its peak stress and tip displacement
 beside the prediction. This is the only number on the page that is not the model talking about itself.
 
-**refine** -- add that solved design to a short fine-tuning set and update the operator on the spot (a few hundred
-steps). It is the adapt-to-new-data loop: the surrogate is corrected by the solver at the point where the user
-noticed the disagreement.
+**refine** -- requires a new versioned training campaign. Mutating a validated operator in place can
+contaminate its locked holdout and invalidate all evidence; the dashboard does not do this.
 """
 from __future__ import annotations
 
@@ -64,6 +63,8 @@ class Predictor:
 
     def payload(self, design: dict[str, float], load_n: float = REFERENCE_LOAD_N, *,
                 scale: float | None = None) -> dict[str, Any]:
+        if not np.isfinite(load_n) or not np.isclose(load_n, self.s.space.reference_load, rtol=1e-12, atol=0):
+            raise ValueError("surrogate covers only its reference load; use the real solver for other loads")
         if not self.s.valid(design):
             raise ValueError(f"design outside the trained envelope {sorted(self.s.space.bounds)}: {design}")
         V, F = revolve_surface(design, self.s.space.plate_diameter, self.n_theta)
@@ -71,7 +72,7 @@ class Predictor:
         feats = self._features(occ)
         with self.lock:
             pred = self.s.predict_fields(feats)
-        k = float(load_n) / REFERENCE_LOAD_N                 # linear elastic: exact, checked by checks.linearity
+        k = float(load_n) / self.s.space.reference_load                 # linear elastic: exact, checked by checks.linearity
         u = np.stack([sample_field(pred[c], self.s.grid, V) for c in ("ux", "uy", "uz")], axis=-1) * k
         vm = sample_field(pred["vm"], self.s.grid, V) * k
         mag = np.linalg.norm(u, axis=1)
@@ -93,10 +94,11 @@ class Predictor:
             "exaggeration": float(k_vis),
             "stats": {"peak_vm_pa": peak_grid, "peak_vm_mpa": peak_grid / 1e6,
                       "tip_mm": float(mag.max()) * 1e3,
-                      "mass_kg": self._mass(design),
+                      "mass_kg": self._mass(design, plate_diameter=self.s.space.plate_diameter),
                       "utilisation": peak_grid / YIELD_STEEL_PA,
                       "yield_pa": YIELD_STEEL_PA},
             "envelope_ok": self.s.valid(design),
+            "verification_status": "RESEARCH_ONLY",
         }
 
     # ------------------------------------------------------------------ geometry -> grid
@@ -141,6 +143,8 @@ class Predictor:
         forward pass per step -- and it is a *proposal*: the page's "solve for real" is what makes it a number.
         """
         from .surrogate import features
+        if not np.isfinite(load_n) or not np.isclose(load_n,self.s.space.reference_load,rtol=1e-12,atol=0):
+            raise ValueError("surrogate covers only its reference load; use the real solver for other loads")
         u = np.asarray(self.s.space.normalized(start), float)
         rng = np.random.default_rng(0)
         best = {"util": float("inf"), "u": u.copy(), "mass": float("inf"), "design": dict(start)}
@@ -149,13 +153,15 @@ class Predictor:
         for i in range(steps):
             design = self.s.space.denormalized(u)
             # the design and its one-sided perturbation in every variable, in one batched forward pass
-            probes, masses = [design], [self._mass(design)]
+            probes, masses = [design], [self._mass(design, plate_diameter=self.s.space.plate_diameter)]
             for j in range(len(u)):
                 du = u.copy()
                 du[j] = min(1.0, du[j] + eps)
                 d2 = self.s.space.denormalized(du)
                 probes.append(d2)
-                masses.append(self._mass(d2))
+                masses.append(self._mass(d2, plate_diameter=self.s.space.plate_diameter))
+            if not all(self.s.valid(d) for d in probes):
+                raise ValueError("optimisation probe outside training input bounds; use a native solve")
             feats, occs = [], []
             for d in probes:
                 occ_d = self._occupancy(d, revolve_surface(d, self.s.space.plate_diameter, 32)[0])
@@ -164,7 +170,7 @@ class Predictor:
             out = self.s.predict_batch(feats)
             # the peak over the solid's cells, which is what the payload reports and what the checks score --
             # a maximum over the whole box would read the filled cells outside the part too
-            utils = [float(o["vm"][occ_d].max()) * load_n / REFERENCE_LOAD_N / YIELD_STEEL_PA
+            utils = [float(o["vm"][occ_d].max()) * load_n / self.s.space.reference_load / YIELD_STEEL_PA
                      for o, occ_d in zip(out, occs, strict=True)]
             util, m = utils[0], masses[0]
             trace.append({"step": i, "mass_kg": m, "util": util,
@@ -183,11 +189,13 @@ class Predictor:
                    element_size: float = 0.020, threads: int = 2) -> dict[str, Any]:
         """Run ``ccx`` on this geometry and return the numbers to set beside the prediction."""
         from .design import run_design
-        r = run_design(design, workdir, element_size=element_size, threads=threads)
-        k = float(load_n) / REFERENCE_LOAD_N
-        return {"peak_vm_pa": float(r["von_mises"].max()) * k,
-                "peak_vm_mpa": float(r["von_mises"].max()) * k / 1e6,
-                "tip_mm": float(np.abs(r["u"]).max()) * k * 1e3,
+        self.s.space.validate(design)
+        r = run_design(design, workdir, element_size=element_size, threads=threads,
+                       plate_diameter=self.s.space.plate_diameter, load_n=load_n)
+        return {"peak_vm_pa": float(r["von_mises"].max()),
+                "peak_vm_mpa": float(r["von_mises"].max()) / 1e6,
+                "tip_mm": float(np.abs(r["u"]).max()) * 1e3,
+                "native_evidence":r["info"], "actual_load_n":r["load"]["total_n"],
                 "n_nodes": r["info"]["n_nodes"], "n_elements": int(len(r["elements"])),
                 "design": {k2: float(v2) for k2, v2 in design.items()},
                 "fields": {"u": r["u"].tolist(), "vm": r["von_mises"].tolist(),
@@ -195,39 +203,8 @@ class Predictor:
 
     def refine(self, design: dict[str, float], workdir: str, *, steps: int = 120, lr: float = 5e-4,
                element_size: float = 0.020, threads: int = 2) -> dict[str, Any]:
-        """Solve this design for real, fine-tune the operator on it, and report the change in error."""
-        import torch
-
-        from .grid import fill_outside, rasterize_barycentric
-        from .surrogate import features as _f
-
-        r = self.solve_real(design, workdir, element_size=element_size, threads=threads)
-        grid = self.s.grid
-        nodes = np.array(r["fields"]["nodes"], float)
-        V, _ = revolve_surface(design, self.s.space.plate_diameter, 48)
-        occ = self._occupancy(design, V)
-        elem = np.array(r["fields"]["elements"], int)          # same interpolation the campaign trained on
-        u = fill_outside(rasterize_barycentric(nodes, np.array(r["fields"]["u"]), grid, elem, "C3D4", inside=occ),
-                         occ, grid)
-        vm = fill_outside(rasterize_barycentric(nodes, np.array(r["fields"]["vm"]), grid, elem, "C3D4", inside=occ),
-                          occ, grid)
-        x = torch.from_numpy(_f(occ, _sdf(occ, grid), grid)[None])
-        y_raw = np.stack([u[..., k] for k in range(3)] + [vm])[None] / self.s.out_scale[None, :, None, None, None]
-        y = torch.from_numpy(y_raw.astype(np.float32))
-        net = self.s.net
-        opt = torch.optim.Adam(net.parameters(), lr=lr)
-        losses = []
-        with self.lock:
-            for _ in range(steps):
-                net.train()
-                loss = torch.nn.functional.mse_loss(net(x), y)
-                opt.zero_grad(set_to_none=True)
-                loss.backward()
-                opt.step()
-                losses.append(float(loss.detach()))
-            net.eval()
-        return {"steps": steps, "first_loss": losses[0], "last_loss": losses[-1],
-                "solved": {k: v for k, v in r.items() if k != "fields"}}
+        """Do not mutate the model after any validation or held-out scoring."""
+        raise ValueError("in-place refinement is disabled: generate a new versioned campaign with a separate locked holdout")
 
 
 def _sdf(occ: np.ndarray, grid) -> np.ndarray:
@@ -279,7 +256,7 @@ background:linear-gradient(90deg,#2c5fb8,#20b2aa,#8fd14f,#ffd93d,#ff8b3d,#d7263d
 <div class="legend"></div>
 <button id="bopt">optimise (lightest under σ ≤ 0.6 σy)</button>
 <button id="bsolve">solve with the real ccx</button>
-<button id="brefine" disabled>refine the model on this case</button>
+<button id="brefine" disabled>retrain in a versioned campaign</button>
 <div id="log"></div>
 </div></div>
 <script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js"}}</script>
@@ -390,7 +367,7 @@ async function boot(){
         log('ccx: σ='+o.peak_vm_mpa.toFixed(1)+' MPa, tip='+o.tip_mm.toFixed(3)+' mm, '+o.n_nodes+' nodes\n'+
             'surrogate: σ='+p.stats.peak_vm_mpa.toFixed(1)+' MPa ('+dp.toFixed(1)+'% off), tip='+
             p.stats.tip_mm.toFixed(3)+' mm ('+du.toFixed(1)+'%)');
-        document.getElementById('brefine').disabled=false; } }
+        document.getElementById('brefine').disabled=true; } }
     finally{ b.disabled=false; } };
   document.getElementById('brefine').onclick=async()=>{
     log('fine-tuning the model on the solved case…'); const b=document.getElementById('brefine'); b.disabled=true;

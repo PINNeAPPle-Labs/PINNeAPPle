@@ -47,14 +47,21 @@ def stage_train(out: Path, steps: int) -> object:
     from pinneapple_analysis.cost.equal_budget import ComputeBudget
     from pinneapple_simulation.pipelines.usd_structural_surrogate import DesignSpace
     from pinneapple_simulation.pipelines.usd_structural_surrogate.campaign import (
-        default_grid,
+        dataset_card,
         load_samples,
     )
+    from pinneapple_simulation.pipelines.usd_structural_surrogate.grid import GridSpec
     from pinneapple_simulation.pipelines.usd_structural_surrogate.surrogate import train
-
-    space = DesignSpace.from_interface()
-    grid = default_grid(space)
-    S = load_samples(out / "campaign", fields=("design", "occupancy", "u", "vm", "nodes", "elements", "u_nodes"))
+    manifest = json.loads((out / "campaign" / "manifest.json").read_text())
+    metadata = manifest["space"]
+    space = DesignSpace(plate_diameter=metadata["plate_diameter_m"],
+                        bounds={k:tuple(v) for k,v in metadata["bounds"].items()},
+                        reference_load=metadata["reference_load_n"], asset=metadata.get("asset"))
+    grid = GridSpec.from_dict(manifest["grid"])
+    card = dataset_card(out / "campaign")
+    (out / "dataset_card.json").write_text(json.dumps(card, indent=1))
+    print("Dataset qualification:",card["status"],card["issues"])
+    S = load_samples(out / "campaign", fields=("design", "occupancy", "u", "vm", "nodes", "elements", "u_nodes", "vm_nodes"))
     print(f"training on {len(S['occupancy'])} designs, {steps} steps")
     sur = train(S, grid, space, budget=ComputeBudget(steps=steps), batch_size=4, threads=10, seed=0)
     sur.provenance["campaign"] = str(out / "campaign" / "manifest.json")
@@ -70,10 +77,8 @@ def stage_validate(out: Path) -> dict:
     from pinneapple_simulation.pipelines.usd_structural_surrogate.surrogate import Surrogate
 
     sur = Surrogate.load(out / "surrogate")
-    S = load_samples(out / "campaign", fields=("design", "occupancy", "u", "vm", "nodes", "elements", "u_nodes"))
-    n = len(S["occupancy"])
-    val = list(range(int(n * 0.88), n))                      # the split train() held out, by construction
-    rep = report(sur, S, index=val)
+    S = load_samples(out / "campaign", fields=("design", "occupancy", "u", "vm", "nodes", "elements", "u_nodes", "vm_nodes"))
+    rep = report(sur, S)  # immutable locked test from trained artifact; digest checked
     (out / "validation.json").write_text(json.dumps(rep, indent=1, default=str))
     print(json.dumps(rep["comparison"]["summary"], indent=1))
     print("failed checks:", rep["comparison"]["failed"] or "none")
@@ -137,7 +142,7 @@ def stage_report(out: Path) -> dict:
     checks = [{"name": "no check failed on the held-out designs", "passed": not cmp["failed"]}]
     for card in val.get("trust_cards", []):
         checks.append({"name": f"field trust card ({card.get('decision')}, tier {card.get('tier')})",
-                       "passed": str(card.get("decision", "")).lower() not in ("reject", "fail")})
+                       "passed": str(card.get("decision", "")).lower() == "approved"})
 
     exp = {
         "schema": "pinneapple.experiment/1",

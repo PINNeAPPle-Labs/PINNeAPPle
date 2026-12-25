@@ -135,7 +135,7 @@ def occupancy(nodes: np.ndarray, elements: np.ndarray, grid: GridSpec, element_t
         return inside.reshape(grid.n)
     Q = P[cand]
     _, idx = tree.query(Q, k=k, workers=workers)
-    idx = np.atleast_2d(idx)
+    idx = np.asarray(idx).reshape(len(Q), k)
     hit_all = np.zeros(len(Q), bool)
     chunk = max(1, 2_000_000 // max(1, k * 4))
     for s in range(0, len(Q), chunk):
@@ -164,7 +164,7 @@ def _barycentric_weights(P: np.ndarray, T: np.ndarray) -> np.ndarray:
 
 def rasterize_barycentric(nodes: np.ndarray, values: np.ndarray, grid: GridSpec, elements: np.ndarray,
                           element_type: str = "C3D4", workers: int = 1, k: int = 12,
-                          inside: np.ndarray | None = None) -> np.ndarray:
+                          inside: np.ndarray | None = None, *, require_inside_coverage: bool = False) -> np.ndarray:
     """Nodal ``values`` sampled onto the grid by exact interpolation inside the element holding each cell.
 
     The inverse-distance sampler (:func:`rasterize`) reproduces smooth fields but not a stress concentration: on the
@@ -211,6 +211,8 @@ def rasterize_barycentric(nodes: np.ndarray, values: np.ndarray, grid: GridSpec,
             found[target] = True
     if inside is not None:
         m = np.asarray(inside, bool).reshape(-1)
+        if require_inside_coverage and np.any(m & ~found):
+            raise ValueError(f"{int(np.sum(m & ~found))} occupied cells have no containing element")
         out[~m] = 0.0
         found &= m
     if scalar:

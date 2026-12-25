@@ -1,0 +1,422 @@
+{
+ "models": {
+  "campaign_civil_steel_ladle_lining_pointwise": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3971",
+   "source_commit": "e4a3338df780539a233c09b272e3690ee97ba3e1",
+   "adapter": "external_civil_pointwise_research",
+   "dataset": "campaign_civil_steel_ladle_lining_pointwise_data",
+   "task": "Indicative civil steel ladle lining local thermal-column pointwise surrogate",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "guard_metrics": [
+    "train/model_scaled_rmse_wear_m",
+    "train/model_scaled_rmse_outer_rise_K",
+    "train/model_scaled_rmse_stored_J_m2",
+    "train/model_scaled_rmse_heat_in_J_m2",
+    "train/model_scaled_rmse_heat_out_J_m2",
+    "train/ridge_scaled_rmse_wear_m",
+    "train/ridge_scaled_rmse_outer_rise_K",
+    "train/ridge_scaled_rmse_stored_J_m2",
+    "train/ridge_scaled_rmse_heat_in_J_m2",
+    "train/ridge_scaled_rmse_heat_out_J_m2",
+    "train/model_rmse_wear_m",
+    "train/model_rmse_outer_rise_K",
+    "train/model_rmse_stored_J_m2",
+    "train/model_rmse_heat_in_J_m2",
+    "train/model_rmse_heat_out_J_m2",
+    "dev/model_scaled_rmse_wear_m",
+    "dev/model_scaled_rmse_outer_rise_K",
+    "dev/model_scaled_rmse_stored_J_m2",
+    "dev/model_scaled_rmse_heat_in_J_m2",
+    "dev/model_scaled_rmse_heat_out_J_m2",
+    "dev/ridge_scaled_rmse_wear_m",
+    "dev/ridge_scaled_rmse_outer_rise_K",
+    "dev/ridge_scaled_rmse_stored_J_m2",
+    "dev/ridge_scaled_rmse_heat_in_J_m2",
+    "dev/ridge_scaled_rmse_heat_out_J_m2",
+    "dev/model_rmse_wear_m",
+    "dev/model_rmse_outer_rise_K",
+    "dev/model_rmse_stored_J_m2",
+    "dev/model_rmse_heat_in_J_m2",
+    "dev/model_rmse_heat_out_J_m2",
+    "locked/model_scaled_rmse_wear_m",
+    "locked/model_scaled_rmse_outer_rise_K",
+    "locked/model_scaled_rmse_stored_J_m2",
+    "locked/model_scaled_rmse_heat_in_J_m2",
+    "locked/model_scaled_rmse_heat_out_J_m2",
+    "locked/ridge_scaled_rmse_wear_m",
+    "locked/ridge_scaled_rmse_outer_rise_K",
+    "locked/ridge_scaled_rmse_stored_J_m2",
+    "locked/ridge_scaled_rmse_heat_in_J_m2",
+    "locked/ridge_scaled_rmse_heat_out_J_m2",
+    "locked/model_rmse_wear_m",
+    "locked/model_rmse_outer_rise_K",
+    "locked/model_rmse_stored_J_m2",
+    "locked/model_rmse_heat_in_J_m2",
+    "locked/model_rmse_heat_out_J_m2",
+    "locked/coverage_wear_m",
+    "locked/coverage_outer_rise_K",
+    "locked/coverage_stored_J_m2",
+    "locked/coverage_heat_in_J_m2",
+    "locked/coverage_heat_out_J_m2",
+    "locked/surrogate_max_energy_residual"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-steel-ladle-lining-pointwise",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "362a02f5413210dac3756f4f8c8756a78686ba6e5ae2e489adad079c1ae2b5bf",
+     "size": 25957,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_steel_ladle_lining_pointwise/weights.pt.part0000",
+       "sha256": "362a02f5413210dac3756f4f8c8756a78686ba6e5ae2e489adad079c1ae2b5bf",
+       "size": 25957
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "52f98e032acd6f2a22143379625665292ea4a91c54c4f160e2e9158c090d48b4",
+     "size": 13693,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_steel_ladle_lining_pointwise/model_card.json.part0000",
+       "sha256": "52f98e032acd6f2a22143379625665292ea4a91c54c4f160e2e9158c090d48b4",
+       "size": 13693
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "40ed48fdf008a477d6605808587a42cd8d517ae98f88566d6aa6bb71a6fbdb7c",
+     "size": 305,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_steel_ladle_lining_pointwise/config.json.part0000",
+       "sha256": "40ed48fdf008a477d6605808587a42cd8d517ae98f88566d6aa6bb71a6fbdb7c",
+       "size": 305
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_steel_ladle_lining_pointwise_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3971",
+   "source_commit": "e4a3338df780539a233c09b272e3690ee97ba3e1",
+   "title": "Indicative civil steel ladle lining local thermal-column pointwise surrogate reference data",
+   "description": "All original 38,880 cell rows and all 20 original triangular surface meshes and fields via checksummed evidence members; original four-zone belt/rim/floor triangular surfaces with face-cell mapping, not joined CAD.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3971",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3971",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-steel-ladle-lining-pointwise-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 23328,
+     "description": "All original cells of disjoint design groups"
+    },
+    "dev": {
+     "n": 7776,
+     "description": "All original cells of disjoint design groups"
+    },
+    "locked": {
+     "n": 7776,
+     "description": "All original cells of disjoint design groups"
+    }
+   },
+   "split_rule": "Original disjoint configuration groups 12/4/4; training normalizers sampled every fourth cell in training groups only",
+   "columns": {
+    "center_x_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "center_y_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "center_z_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "lining_thickness_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_0": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "zone_3": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "local_sin": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "local_cos": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "radial_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "axial_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "thickness_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "prescribed_hot_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "prescribed_recession_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "phase_rad": {
+     "unit": "rad",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "wear_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "outer_rise_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "stored_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "heat_in_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "heat_out_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original data input, output, grouping or cell index"
+    },
+    "cell_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original data input, output, grouping or cell index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "1e3e4a9b8805709ea890a46c26a448e94011da9e6ce4bdbdec03393c3819b128",
+     "size": 11016724,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0000",
+       "sha256": "8398bfd4ac4250ace71bed12d93cb87c9815fef5f12badb011b8a6b0a780b9e8",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0001",
+       "sha256": "9a3551c32464909f6a1492179c28e9b66cf43c95ca5b752607f59682ae932333",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0002",
+       "sha256": "024cc9ff99255efe930b845939eb979974c0be4cc9b94c3ccafac2895761176e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0003",
+       "sha256": "d605349a253b4dca41cc591672b949127f878247c6ee6a59527b3676c312c334",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0004",
+       "sha256": "640015f562a84f34d984da522038d45730f56c369d88abb14cd674598b88ac56",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0005",
+       "sha256": "3528e33a9945e55f7877dfebfaa5a828d877b92324be8a8f4292299548f52e4c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0006",
+       "sha256": "60be8223031f90c8e36f49c6c3d10710bdb732c624ea0f25ab5e40aed36c3402",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0007",
+       "sha256": "3c9219e5e5a7a23e80d0e697fd183a46cca6e3d319716f44862cd7895bc2cc18",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0008",
+       "sha256": "c1e21a59d1ddd0b2aa6f7e0ec2f3c25985434aa4772f90fff4defb3bfd7751ab",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0009",
+       "sha256": "f57ebc68e1a99844de8885bc8b0561eea8eb7778caf76b20fa5dd7e0d461d814",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0010",
+       "sha256": "5e85c12efc54ceab1c926bb647c5520377f6091b18dd23b5d64e57bfb0762bfd",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0011",
+       "sha256": "6377b7cbf1d7fbfcb263a2d76e9debfd24ed921a70aff60cac4bd2175476e318",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0012",
+       "sha256": "9553ffeda23d350ab65d35af9f0b2ea58a1435ae3e3de163d164c12094a15192",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0013",
+       "sha256": "1cd1d73161c72f8b1b4c43d9a414564638679e238b8d3ccdc5eef64623136582",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0014",
+       "sha256": "2f2d3ad3838587f1034238d06edc83081b0c4bebfbd3c68b708919e364875809",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0015",
+       "sha256": "2c9839662c45c3271e323028f2cce0b3413865b1bdcfbcb6d0eb4eed3deeb875",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0016",
+       "sha256": "959f3afada4cc79ae0e8621ee14301991c6b68ee743b79fd43e26b3b9a22c80f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0017",
+       "sha256": "4229fc5e9281301bb10803922ba9b5f666f80e11ff6e4242a5856433d6dafdab",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0018",
+       "sha256": "15290eb731266eea51f5f077a5ca26c78494edf7a95e9534979e9723dc119db2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0019",
+       "sha256": "1311573bed7e7b9099344573869e53ebd741ba033cb9f0ac7b337f56e6a05f53",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.zip.part0020",
+       "sha256": "87c1ef7de3640450e15bc44d3e241cc15de032dce151a38595e2ecc8097c2755",
+       "size": 16724
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "434271c7c5f023859f470f9a24f07719f894d94c43ae60d801dcb33f074d39ea",
+     "size": 4396,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/evidence.json.part0000",
+       "sha256": "434271c7c5f023859f470f9a24f07719f894d94c43ae60d801dcb33f074d39ea",
+       "size": 4396
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "95f0ea10a4b2294dac66bc594fe3fbef2980b6e7d858734b6df1da6bc517ddd6",
+     "size": 1798511,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/data.npz.part0000",
+       "sha256": "d1ad734c0fe6981c89cd6fa5249870d407c61cb885067eed53a29da886871f51",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/data.npz.part0001",
+       "sha256": "46f5227cb4f4d779548d25ad5a07269e76f7ba5c2a5813f9c748f4cc230bda01",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/data.npz.part0002",
+       "sha256": "e42527e9247a909f5bcdaf8ae7641792ebb9d722b2482726cbfedfb1beaec70c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_steel_ladle_lining_pointwise_data/data.npz.part0003",
+       "sha256": "98413d19267de41f0fb93ce75b97406fe0107f8ebb78ac01b3f748b90b1380bb",
+       "size": 148511
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

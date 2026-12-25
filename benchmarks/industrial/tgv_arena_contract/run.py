@@ -13,6 +13,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from scipy.integrate import solve_ivp
+
 from pinneapple_simulation.numerical_solvers.academic_periodic_taylor_green import (
     dx,
     dy,
@@ -26,7 +28,6 @@ from pinneapple_tools.benchmark_suite.tasks.navier_stokes_tgv_2d import (
     NavierStokesTGV2DTask,
 )
 from pinneapple_veriphysics.verify import Check, Report
-from scipy.integrate import solve_ivp
 
 
 class Exact(torch.nn.Module):

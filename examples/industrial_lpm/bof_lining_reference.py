@@ -138,32 +138,42 @@ def fit(out):
             "uncertainty":"Four dev geometry groups, correlated cells; no nominal coverage guarantee.",
             "checkpoint_sha256":digest(out/"model.pt"),"native_hashes":hashes}
     (out/"report.json").write_text(json.dumps(report,indent=2))
+    render(out)
+
+
+def render(out):
+    """Render archived results only (no native generation or fitting)."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
+    with np.load(out/"locked_predictions.npz") as d:
+        truth,pred=d["truth"][0],d["predicted"][0]
     with np.load(out/"native_16.npz") as d:
-        vertices=d["vertices"]
-        faces=d["faces"]
-        triangles=vertices[faces]
-        fig=plt.figure(figsize=(11,5))
-        for j,(values,title) in enumerate([(y[0,:,0]*1000,"Native prescribed recession (mm)"),
-                                          (p[0,:,0]*1000,"Research surrogate recession (mm)")]):
-            ax=fig.add_subplot(1,2,j+1,projection="3d")
-            coll=Poly3DCollection(triangles,linewidths=0,cmap="viridis")
-            coll.set_array(np.repeat(values,2))
-            coll.set_clim(float(y[0,:,0].min()*1000),float(y[0,:,0].max()*1000))
-            ax.add_collection3d(coll)
-            # Render using original coordinates with y vertical represented by axis label.
-            ax.auto_scale_xyz(vertices[:,0],vertices[:,1],vertices[:,2])
-            ax.set_box_aspect(np.ptp(vertices,axis=0))
-            ax.set(title=title,xlabel="x (m)",ylabel="y (m)",zlabel="z (m)")
-            fig.colorbar(coll,ax=ax,shrink=.6)
-        fig.tight_layout()
-        fig.savefig(out/"vessel.png",dpi=130)
-        plt.close(fig)
+        # Existing y-up geometry converted to matplotlib z-up display only.
+        vertices=d["vertices"][:,[0,2,1]]
+        triangles=vertices[d["faces"]]
+    fig=plt.figure(figsize=(12,9))
+    panels=[(truth[:,0]*1000,truth[:,0]*1000,"Prescribed native recession (mm)","viridis"),
+            (pred[:,0]*1000,truth[:,0]*1000,"Rejected surrogate recession (mm)","viridis"),
+            (truth[:,1]+300,truth[:,1]+300,"Native outer-cell temperature (K)","inferno"),
+            (pred[:,1]+300,truth[:,1]+300,"Rejected surrogate outer-cell temperature (K)","inferno")]
+    for j,(values,scale,title,cmap) in enumerate(panels):
+        ax=fig.add_subplot(2,2,j+1,projection="3d")
+        coll=Poly3DCollection(triangles,linewidths=0,cmap=cmap)
+        coll.set_array(np.repeat(values,2))
+        coll.set_clim(float(scale.min()),float(scale.max()))
+        ax.add_collection3d(coll)
+        ax.auto_scale_xyz(vertices[:,0],vertices[:,1],vertices[:,2])
+        ax.set_box_aspect(np.ptp(vertices,axis=0))
+        ax.view_init(elev=21,azim=35)
+        ax.set(title=title,xlabel="x (m)",ylabel="z (m)",zlabel="height (m)")
+        fig.colorbar(coll,ax=ax,shrink=.6)
+    fig.tight_layout()
+    fig.savefig(out/"vessel.png",dpi=130)
+    plt.close(fig)
 
 
 if __name__=="__main__":
@@ -172,9 +182,13 @@ if __name__=="__main__":
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--generate-only",action="store_true")
     mode.add_argument("--fit-existing",action="store_true")
+    mode.add_argument("--render-only",action="store_true")
     opt=parser.parse_args()
     opt.out.mkdir(parents=True,exist_ok=True)
-    if not opt.fit_existing:
-        generate(opt.out)
-    if not opt.generate_only:
-        fit(opt.out)
+    if opt.render_only:
+        render(opt.out)
+    else:
+        if not opt.fit_existing:
+            generate(opt.out)
+        if not opt.generate_only:
+            fit(opt.out)

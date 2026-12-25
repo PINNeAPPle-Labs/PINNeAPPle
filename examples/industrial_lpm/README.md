@@ -2727,3 +2727,7 @@ For this complementary coupon only, `pressure_pa` is the inherited constitutive 
 ### Civil solid necked tensile material coupon
 
 `--case civil_solid_necked_coupon` solves a separate ordinary civil solid material laboratory tensile specimen with one broad smooth external neck, actual axisymmetric meridian Q4 and revolved surface CAD context. No bore, actual thread, proprietary connection, contact, fluid pressure, failure, rating or optimization. Original `threaded_coupling_tc50_pin` is unchanged and NOT validated, no alias or mapping. Exact smooth cylinder limit, force/energy/constitutive replay and mesh convergence.
+
+### Civil stepped solid transient volumetric heat pulse
+
+`--case civil_stepped_transient_solid` is real 3D transient solid conduction on a conforming active hexahedral mesh with stepped shape, localized volumetric source pulse, cooldown and exterior linear Robin exchange. Actual CAD, full native history, per-step energy, independent uniform insulated and analytic sinusoidal slab controls. Surrogate predicts final/peak/time-integral fields; integrated heat balance can be reconstructed, but no learned full trajectory. No field qualification, radiation, contact or flow; legacy unchanged.

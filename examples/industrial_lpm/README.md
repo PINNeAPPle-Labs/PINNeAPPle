@@ -2721,3 +2721,5 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Civil grooved annular coupon (preset #84 complement)
 
 `civil_grooved_annular_coupon` is a separate generic unpressurized civil material laboratory geometry: three broad rounded circumferential bore reliefs, low static axial tensile traction, smooth annulus independent analytic control, actual native axisymmetric Q4 meridian and revolved CAD. It does not model helical threads, mating contact, proprietary TC50 profile, make-up or operating performance, and leaves `threaded_coupling_tc50_box` and its external mesh/traction interface unchanged and unvalidated. Distinct from unthreaded drill tool-joint and ring pressure/torsion studies. Use `--case civil_grooved_annular_coupon`.
+
+For this complementary coupon only, `pressure_pa` is the inherited constitutive helper's parameter name for uniform axial tensile surface traction in Pa, **not** fluid pressure. The campaign uses 12×72 Q4 meridians and fixed stride-13 surface context from complete exported geometry; the exact full native mesh is retained. No operational connection rating.

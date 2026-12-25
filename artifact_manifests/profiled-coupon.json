@@ -1,0 +1,128 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_native_profiled_coupon_partial_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "model_generated": false,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+   "source_commit": "6d284703940e5a136af1f6e606512293ec71bdd1",
+   "title": "Partial civil profiled elastoplastic coupon native data",
+   "description": "Four originally admitted civil coupon solutions, with original mesh, native fields, solver input, normalized data and failed campaign status. Fifth case failed; no checkpoint fitted. Not a complete campaign or a training/validation split.",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+   "license": "apache-2.0",
+   "verification": "Original partial native numerical evidence; not independent physical qualification. Campaign failed before training.",
+   "experimental": true,
+   "tabular": false,
+   "tags": [
+    "experimental",
+    "native data",
+    "partial campaign",
+    "no trained model"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-profiled-coupon-partial-data",
+   "repo_type": "dataset",
+   "files": {
+    "evidence.zip": {
+     "size": 2644525,
+     "sha256": "bfac2f9e5e8af98594e43fbde6ab8b1b716155a3c4a36c188573b5e4e3a284dd",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_profiled_coupon_partial_data/evidence.zip.part0000",
+       "sha256": "d376f12e4f35f63b543fee24529136a2b7304dcea7a9e9c3c187e9acb5c343ec",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_profiled_coupon_partial_data/evidence.zip.part0001",
+       "sha256": "49848a0dad3a1c255349dd5453d67148b5e1b44068a3118ded3284f45500ec84",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_profiled_coupon_partial_data/evidence.zip.part0002",
+       "sha256": "4e42982e80ccc49f257f7d39209f6bb31c900a074d18b96f217970b0744272f2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_profiled_coupon_partial_data/evidence.zip.part0003",
+       "sha256": "4f31519974178c4ad7800169f56255e645d615accc89d2ae4640e5aa040b2f65",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_profiled_coupon_partial_data/evidence.zip.part0004",
+       "sha256": "4e48add3b8f09fbe64146aa09ed7868b2d11ac16672e54489a755c273df61d66",
+       "size": 444525
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 48837,
+     "sha256": "853ccb711511c81ed21b4b8f77a67d20e8bbfb5013fa523a2d17fc56f822fd3a",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_profiled_coupon_partial_data/evidence.json.part0000",
+       "sha256": "853ccb711511c81ed21b4b8f77a67d20e8bbfb5013fa523a2d17fc56f822fd3a",
+       "size": 48837
+      }
+     ]
+    },
+    "data.npz": {
+     "size": 6118,
+     "sha256": "49ea5e0c917e369a4f8663cb5ad0a66ec7910dddf611f72d8e28d28f39975ed3",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_profiled_coupon_partial_data/data.npz.part0000",
+       "sha256": "49ea5e0c917e369a4f8663cb5ad0a66ec7910dddf611f72d8e28d28f39975ed3",
+       "size": 6118
+      }
+     ]
+    }
+   },
+   "splits": {
+    "custom_0000000": {
+     "n": 224,
+     "description": "Original admitted numerical field, no training or locked split."
+    },
+    "custom_0000001": {
+     "n": 224,
+     "description": "Original admitted numerical field, no training or locked split."
+    },
+    "custom_0000002": {
+     "n": 224,
+     "description": "Original admitted numerical field, no training or locked split."
+    },
+    "custom_0000003": {
+     "n": 224,
+     "description": "Original admitted numerical field, no training or locked split."
+    }
+   },
+   "split_rule": "Four independent original admitted native cases, no train/validation/locked split.",
+   "columns": {
+    "query": {
+     "unit": "normalized",
+     "dtype": "float32",
+     "description": "Original numerical query coordinates"
+    },
+    "target": {
+     "unit": "normalized",
+     "dtype": "float32",
+     "description": "Original numerical field target"
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_partial_original_evidence",
+    "original_member_count": 146,
+    "distributed_member_count": 37,
+    "private_staged_member_count": 109,
+    "private_staged_member_bytes": 74486642,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "publication_blockers": [],
+   "source_archive_sha256": "f7e9a522734411d5f14c51282b5cf6b230035c92714fb351b000232961f0f696",
+   "redacted_log_derivatives": 4
+  }
+ }
+}

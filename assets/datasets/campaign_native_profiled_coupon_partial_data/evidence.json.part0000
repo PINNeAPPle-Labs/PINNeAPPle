@@ -1,0 +1,1073 @@
+{
+ "schema": "pinneapple.native_partial_evidence/1",
+ "members": [
+  {
+   "name": "elastoplastic_profiled_coupon/configuration.json",
+   "sha256": "46d8b7727e8445d5a5117d6c342546cfc16233a2c5e01e9312a917475672fccd",
+   "size": 2203,
+   "original_archive_member": "elastoplastic_profiled_coupon/configuration.json"
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/pipeline_status.json",
+   "sha256": "ad508ce014a72d6f8720547a2ea9cc8b2ca250ef1bac6f54b86549501dbaedac",
+   "size": 180,
+   "original_archive_member": "elastoplastic_profiled_coupon/pipeline_status.json"
+  },
+  {
+   "name": "coupon_fixed/configuration.json",
+   "sha256": "46d8b7727e8445d5a5117d6c342546cfc16233a2c5e01e9312a917475672fccd",
+   "size": 2203,
+   "original_archive_member": "coupon_fixed/configuration.json"
+  },
+  {
+   "name": "coupon_fixed/pipeline_status.json",
+   "sha256": "da978c5028a9467a982a8a5713e75ad735910c5bd14fa76525f86ca1f2325792",
+   "size": 185,
+   "original_archive_member": "coupon_fixed/pipeline_status.json"
+  },
+  {
+   "name": "coupon_gp/configuration.json",
+   "sha256": "46d8b7727e8445d5a5117d6c342546cfc16233a2c5e01e9312a917475672fccd",
+   "size": 2203,
+   "original_archive_member": "coupon_gp/configuration.json"
+  },
+  {
+   "name": "coupon_gp/dataset/designs/custom-0000000.npz",
+   "sha256": "f97825165a83cc73d9307a9ba6f571de9b76ac8a98ac34ef2267145902ba9bfc",
+   "size": 33264,
+   "original_archive_member": "coupon_gp/dataset/designs/custom-0000000.npz"
+  },
+  {
+   "name": "coupon_gp/dataset/designs/custom-0000001.npz",
+   "sha256": "9ec52526095ec9ab07cbcf2e13241b85f3d6289c0f39419a54053ae5839f5b6a",
+   "size": 33264,
+   "original_archive_member": "coupon_gp/dataset/designs/custom-0000001.npz"
+  },
+  {
+   "name": "coupon_gp/dataset/designs/custom-0000002.npz",
+   "sha256": "5e16b7eb2cfb649b188ca99a97072e2eadce7b8e23f288aeb2fad8170f73d3a3",
+   "size": 33264,
+   "original_archive_member": "coupon_gp/dataset/designs/custom-0000002.npz"
+  },
+  {
+   "name": "coupon_gp/dataset/designs/custom-0000003.npz",
+   "sha256": "0de4d40ac17c47cbe143a8f52242a61f1afb71af0b1f9046b4a6ad70e1c08684",
+   "size": 33264,
+   "original_archive_member": "coupon_gp/dataset/designs/custom-0000003.npz"
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.inp",
+   "sha256": "0dc97a3b2f248c7f744fcbaeca18f700cb43da937f2d61c77a4efc01304a7855",
+   "size": 31608,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/job.inp"
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/job.inp",
+   "sha256": "96ea3f96224c08148547872f1be09331fee77210ccb51735f2f4f381d5d734b6",
+   "size": 31021,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/job.inp"
+  },
+  {
+   "name": "native/custom-0000000/geometry.npz",
+   "sha256": "3d21eb2f53c7c71e1e8d5b2eb31e3430f967874fafa9ad5c1cf482422701049c",
+   "size": 12029,
+   "original_archive_member": "coupon_gp/native/custom-0000000/geometry.npz"
+  },
+  {
+   "name": "native/custom-0000000/native_fields.npz",
+   "sha256": "1f0fae4e6d9a3553d4957c3571724df37be6696bbc30ecb94ca07eb2b7359b8c",
+   "size": 635601,
+   "original_archive_member": "coupon_gp/native/custom-0000000/native_fields.npz"
+  },
+  {
+   "name": "native/custom-0000000/provenance.json.public.json",
+   "sha256": "7a98822a14ad6c41ba58d437826cd2bbf50b20edc72574bb3d84dc93ef3cd925",
+   "size": 123717,
+   "original_archive_member": "coupon_gp/native/custom-0000000/provenance.json",
+   "original_name": "native/custom-0000000/provenance.json",
+   "original_sha256": "a5a4f141c3cd44718fbc108aa9f87341f59955c301c0a818780965aa62c33e78",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000000/surface.obj",
+   "sha256": "8d3dba4e0ffc9b79dd2d30766d10672d174f33669c437d93878839190ad0c973",
+   "size": 22554,
+   "original_archive_member": "coupon_gp/native/custom-0000000/surface.obj"
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.inp",
+   "sha256": "02cae52a481c767c965f8dcba8ee3e31f7d446236d05efc6380e0c59b5134dd1",
+   "size": 31608,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/job.inp"
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/job.inp",
+   "sha256": "71f56744d593842799cb35c7ce46cd566e154bb93b5348b228e464d059d62516",
+   "size": 31021,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/job.inp"
+  },
+  {
+   "name": "native/custom-0000001/geometry.npz",
+   "sha256": "3d21eb2f53c7c71e1e8d5b2eb31e3430f967874fafa9ad5c1cf482422701049c",
+   "size": 12029,
+   "original_archive_member": "coupon_gp/native/custom-0000001/geometry.npz"
+  },
+  {
+   "name": "native/custom-0000001/native_fields.npz",
+   "sha256": "0fe8fb52dde3b52358b15a4fcc8a99fe32cdfac47be0d7ae256d4ebfced9184b",
+   "size": 642195,
+   "original_archive_member": "coupon_gp/native/custom-0000001/native_fields.npz"
+  },
+  {
+   "name": "native/custom-0000001/provenance.json.public.json",
+   "sha256": "60e5eccec4ad535f8fc758302b44116649bbb8e60bbaba588443e301e00ed2d9",
+   "size": 123710,
+   "original_archive_member": "coupon_gp/native/custom-0000001/provenance.json",
+   "original_name": "native/custom-0000001/provenance.json",
+   "original_sha256": "9a9e107d9c7d0dfe767036f8c22ed2763a6df1a21ffb8b196054e91f945f0f0d",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000001/surface.obj",
+   "sha256": "8d3dba4e0ffc9b79dd2d30766d10672d174f33669c437d93878839190ad0c973",
+   "size": 22554,
+   "original_archive_member": "coupon_gp/native/custom-0000001/surface.obj"
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.inp",
+   "sha256": "f71dddf8283184182a85e8265eaafff77f710666d31a7d8871c043ac13a05858",
+   "size": 31913,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/job.inp"
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/job.inp",
+   "sha256": "3b1b91c91ce2bdd543f4a2f5d53b78d39fbc3ee442e1734d889cc039e04ff3b6",
+   "size": 31326,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/job.inp"
+  },
+  {
+   "name": "native/custom-0000002/geometry.npz",
+   "sha256": "89e64fe6747773ce92d122202a42bda1f0b7d9cc934b80d1946018904a0db6f5",
+   "size": 12074,
+   "original_archive_member": "coupon_gp/native/custom-0000002/geometry.npz"
+  },
+  {
+   "name": "native/custom-0000002/native_fields.npz",
+   "sha256": "cc0d749a1cb7452bb49141c2ba23d7918ddf6af9d1b126131cff45c50aa288f8",
+   "size": 635740,
+   "original_archive_member": "coupon_gp/native/custom-0000002/native_fields.npz"
+  },
+  {
+   "name": "native/custom-0000002/provenance.json.public.json",
+   "sha256": "b9ec8a19cb4956c7cebcb4199f0b24dd59b6a69ece7a76728c46e81ad80eedad",
+   "size": 123715,
+   "original_archive_member": "coupon_gp/native/custom-0000002/provenance.json",
+   "original_name": "native/custom-0000002/provenance.json",
+   "original_sha256": "1ff411346c4a4f91aec510e319a0dea7c04ba9d6918bdeb36c8f3c70430ea12b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000002/surface.obj",
+   "sha256": "8bb69e5fa27606aff1b637201743b99a7c5fea2bc448334511a6704c796e35de",
+   "size": 22659,
+   "original_archive_member": "coupon_gp/native/custom-0000002/surface.obj"
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.inp",
+   "sha256": "0975fc24d4a101421335c65da42dcef7303adf283efe14c565dd6477cedf8ff2",
+   "size": 31911,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/job.inp"
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/job.inp",
+   "sha256": "6e816088b80116f2b7b3cf05fd5a612690ac881cb74410a0a015f74dc3b1c5e3",
+   "size": 31326,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/job.inp"
+  },
+  {
+   "name": "native/custom-0000003/geometry.npz",
+   "sha256": "89e64fe6747773ce92d122202a42bda1f0b7d9cc934b80d1946018904a0db6f5",
+   "size": 12074,
+   "original_archive_member": "coupon_gp/native/custom-0000003/geometry.npz"
+  },
+  {
+   "name": "native/custom-0000003/native_fields.npz",
+   "sha256": "c2b8ccde3b323eb1bfd0d9b69035470d39f9608180517975e54b5ab192fba3a8",
+   "size": 631528,
+   "original_archive_member": "coupon_gp/native/custom-0000003/native_fields.npz"
+  },
+  {
+   "name": "native/custom-0000003/provenance.json.public.json",
+   "sha256": "25127c63f29838d1850726b8ac62cab62a06a6cb3c836e5964e25c03d0aa715e",
+   "size": 123717,
+   "original_archive_member": "coupon_gp/native/custom-0000003/provenance.json",
+   "original_name": "native/custom-0000003/provenance.json",
+   "original_sha256": "165d096eff2611520dd53c37b92aeccf801798d4ba487c4c7a6c615ad981336e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/custom-0000003/surface.obj",
+   "sha256": "8bb69e5fa27606aff1b637201743b99a7c5fea2bc448334511a6704c796e35de",
+   "size": 22659,
+   "original_archive_member": "coupon_gp/native/custom-0000003/surface.obj"
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.inp",
+   "sha256": "1f08974e85e0fb9ff79b417161cd5c6e6e92e9d05fdd9b7f1dcb34d9c8313f29",
+   "size": 31810,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/job.inp"
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/job.inp",
+   "sha256": "a4a2eade137799d880eca92dcbcf0ea3315b5000af415dcdef64c6dcd85161ff",
+   "size": 31223,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/job.inp"
+  },
+  {
+   "name": "coupon_gp/native_manifest.json",
+   "sha256": "c3f6a2e644df03dc5b691de4f621eaf7a4bb2eaba202fd04c92c4339b0e46307",
+   "size": 15958,
+   "original_archive_member": "coupon_gp/native_manifest.json"
+  },
+  {
+   "name": "coupon_gp/pipeline_status.json",
+   "sha256": "da978c5028a9467a982a8a5713e75ad735910c5bd14fa76525f86ca1f2325792",
+   "size": 185,
+   "original_archive_member": "coupon_gp/pipeline_status.json"
+  }
+ ],
+ "compact_omitted_members": [
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.cvg",
+   "sha256": "577ab03b7df50a2b2fc6e276d8c8b56721038397e66e8371be954244958f4144",
+   "size": 5932,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.frd",
+   "sha256": "718fbf31205279abbd3861b79e7b267cbab2a61c3201e483422d5bac630e0aec",
+   "size": 3232750,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.inp",
+   "sha256": "14f919df5d6d647ab0f9e7d91f034e9e3d80ad2c068642b77084581cd48f6428",
+   "size": 31199,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.inp",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.sta",
+   "sha256": "94fb2afce2a1c6360cc5d9fac200c3a3413190926be909c8c5f374ac3be41f89",
+   "size": 2114,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/run.json",
+   "sha256": "ecef48523dcadda2007b098e6f7624dc9fda6027b65d524b35f36f025406f709",
+   "size": 1510,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/solver.log",
+   "sha256": "1c3039992a04564c6a62f05b757065f8eda55dd1ee5f4481a481f06b42522f8d",
+   "size": 46493,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "elastoplastic_profiled_coupon/native/custom-0000000/ccx/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/job.cvg",
+   "sha256": "741929d346d656b1f821daf2d6a212559ef210d04905cae74fdfd89892978175",
+   "size": 7654,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/job.frd",
+   "sha256": "149f89e0ec1b4e2cf9cf588646ddf918b2623a53f5985d9cad242d07a21ba303",
+   "size": 6329206,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/job.inp",
+   "sha256": "7679fecad1203b3aa8c97d2493686fa7d8bf4991037c6c6aeeef9d27ebe177ab",
+   "size": 31524,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/job.inp",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/job.sta",
+   "sha256": "205638bea53c48924d3fcb5ecbe43643cdcc8bba53225024709eed37841721ad",
+   "size": 3266,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/run.json",
+   "sha256": "784ef546a1d6168ebf0ca689506ccffe19ed12afcdb274dda6a385fb73b1737d",
+   "size": 71913,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/solver.log",
+   "sha256": "95b72b899eada201df5f4c9ed407b59c76d25849dbc5851ab8e697400ab8ad5c",
+   "size": 63150,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/job.cvg",
+   "sha256": "651633eb3862209f545cfbd9cb759b48f2270aaae81b9a5a6b63e43af3ca55de",
+   "size": 3964,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/job.frd",
+   "sha256": "668bd9c076f2b62ab04b2a2ff81ee1e33588f560db42ff4eb2d3b4671ca35574",
+   "size": 3188618,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/job.inp",
+   "sha256": "96ea3f96224c08148547872f1be09331fee77210ccb51735f2f4f381d5d734b6",
+   "size": 31021,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/job.inp",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/job.sta",
+   "sha256": "f5ebeaefe9009e9dfb56f990265ffd58ec81289dfb8524f69ebcde2ce585e0bc",
+   "size": 1682,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/run.json",
+   "sha256": "3d0d96637f2c6b237e410d5886474e98835e829fcf4498e5748a3d9460806030",
+   "size": 36553,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/solver.log",
+   "sha256": "568de72704a9db7905f8bbd7da1f8ed0d7466dc17864e493477c174f2f6b6778",
+   "size": 32512,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "coupon_fixed/native/custom-0000000/ccx_preload/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_fixed/native/custom-0000000/ccx_preload/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.cvg",
+   "sha256": "741929d346d656b1f821daf2d6a212559ef210d04905cae74fdfd89892978175",
+   "size": 7654,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.dat",
+   "sha256": "19f95be2d81c73e0cc8059fa4261236853183e477cf601179b7a0c9bbcdd1257",
+   "size": 2290508,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.frd",
+   "sha256": "65117c659449d2add5d3afd62b5a11eaf2f2f65bf1f43e89382f38cbbc390c3a",
+   "size": 6329206,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/job.sta",
+   "sha256": "205638bea53c48924d3fcb5ecbe43643cdcc8bba53225024709eed37841721ad",
+   "size": 3266,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/run.json",
+   "sha256": "a0749f2ce401fb8e8a5f9e7266c44e123c2daa7f49c1daefe5c44b1df43cd0a2",
+   "size": 71913,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/solver.log",
+   "sha256": "2c1c50b9ce836a83211133a7e351e590d2929ad3c8e3b0845c2432359939dde8",
+   "size": 63150,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/job.cvg",
+   "sha256": "651633eb3862209f545cfbd9cb759b48f2270aaae81b9a5a6b63e43af3ca55de",
+   "size": 3964,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/job.frd",
+   "sha256": "6978c8da9a41104a8b7ee7fca26e749eba1c08005a9d36102c9d34b095d8668f",
+   "size": 3188618,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/job.sta",
+   "sha256": "f5ebeaefe9009e9dfb56f990265ffd58ec81289dfb8524f69ebcde2ce585e0bc",
+   "size": 1682,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/run.json",
+   "sha256": "7d7cf8f0f1849985649a604d1091d169c374dbb6f722cf3609bdfe7d865eed99",
+   "size": 36552,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/solver.log",
+   "sha256": "09ded177753e29fbd242539fcd3b620ff327c918110d3fa9bd6dce7605439dc4",
+   "size": 32512,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000000/ccx_preload/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000000/ccx_preload/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.cvg",
+   "sha256": "04307d6513d15de1d782251848c19bd003a1ccb239b825037090a4056cee388e",
+   "size": 7736,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.dat",
+   "sha256": "465c142be0600cb51ec12fbadee8adfc4c6bc3e20434f9f428f54f33a2536a00",
+   "size": 2290508,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.frd",
+   "sha256": "3612214cc0ea994bc44f9616413e3c3b1d3e8766e330e4ca1e65ea3113edd3c2",
+   "size": 6329206,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/job.sta",
+   "sha256": "43f42eb80fdace8f4118758bfb7cef5dcd59b67e22b9949f0e678d6d212dfb4c",
+   "size": 3266,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/run.json",
+   "sha256": "68257fdcdbddd75ae9cf84f7fd974d1b9f33420bf2c116904587fa77ecf0d93d",
+   "size": 71913,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/solver.log",
+   "sha256": "0d54e59a8fd249f4b1bd2dc96eb6993e6b663f86e34617562c4c96c4d8a3096a",
+   "size": 63620,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/job.cvg",
+   "sha256": "f290f25006b83ec3bf7e0d166860bbe07c2e5bf4c573951fe38d1f798cc33042",
+   "size": 4046,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/job.frd",
+   "sha256": "218c2e0bf64dfa2fef33350a785c8b21be7ecd339364a6bb8e15a95ff3fa16ef",
+   "size": 3188618,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/job.sta",
+   "sha256": "d42ce6bdc4d58da7d16f3674857b2746071ca9270abb164944964c1a5c1b0809",
+   "size": 1682,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/run.json",
+   "sha256": "f999904a772c4441d75606a4d4fb6f544c5975e7f39df8c7cf62d3281a6651bb",
+   "size": 36553,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/solver.log",
+   "sha256": "82cdabccdc155839f7683dda9306a5f5a5900a64bfba179a565062409ffb0a02",
+   "size": 32981,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000001/ccx_preload/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000001/ccx_preload/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.cvg",
+   "sha256": "3242cdd1908f73bfc8ce3ea357c112e452321607262252e3ca398346ad26619c",
+   "size": 7654,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.dat",
+   "sha256": "da72367b7eaa733b1c776efe13db9d102068c203e6c230b564eb52c7f9d67ae3",
+   "size": 2290508,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.frd",
+   "sha256": "5f5a10424d9d2309ba3eabf133548dfccd550956c17a7097675f514f344c3696",
+   "size": 6329206,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/job.sta",
+   "sha256": "205638bea53c48924d3fcb5ecbe43643cdcc8bba53225024709eed37841721ad",
+   "size": 3266,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/run.json",
+   "sha256": "84259dd70a177b2f259b03f8d1c9d517e1654df6d2a976afe1798f57a9740716",
+   "size": 71912,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/solver.log",
+   "sha256": "0cc21e7617193faac9fa446edadc47adc60a1b776b1efe9cacaa86e81b23cb4f",
+   "size": 63145,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/job.cvg",
+   "sha256": "0374a1be1f5d55d0fe8bb8fa6a6037767dbcfd2d8d0492cd160373fc1a40a8dc",
+   "size": 3964,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/job.frd",
+   "sha256": "060194bb4fcb73b9068af33a806500b3137e75ee28ac251e6965c294fe04c070",
+   "size": 3188618,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/job.sta",
+   "sha256": "f5ebeaefe9009e9dfb56f990265ffd58ec81289dfb8524f69ebcde2ce585e0bc",
+   "size": 1682,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/run.json",
+   "sha256": "1ff3df41a585b4fc5bf697a96bb4bf03a5ad5fa16c757c3c13355bf9976ee7ac",
+   "size": 36553,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/solver.log",
+   "sha256": "bb4e72eb86d0e28e3c9622b988d45a4957f2b40f081bd64cf66595736a3b4a50",
+   "size": 32508,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000002/ccx_preload/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000002/ccx_preload/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.cvg",
+   "sha256": "002ad253edd2e4228318d53132c0b50ef66419ac13e8d2a4af2ca07afefed356",
+   "size": 7654,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.dat",
+   "sha256": "c64f47f4e8e84c1f6db55134ff00fbc207b3c0f3951f9164a6715eab590baf54",
+   "size": 2290508,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.frd",
+   "sha256": "45b412b693313e130354bfc49b61a32776522a52f727ba3180c5be02a0c0d3af",
+   "size": 6329206,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/job.sta",
+   "sha256": "2b563a17e48a3c5577b455a0ea5103a98bdd101a6cfb39d02c7e2c998a9b12dc",
+   "size": 3266,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/run.json",
+   "sha256": "4f5abfca2590fac05cd8663546faba7b428285b9358e55603c97fc92708a9ca6",
+   "size": 71913,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/solver.log",
+   "sha256": "4717f5647cb0f42a2a74716d2309417abcb0482520f51924dfdb535df299c4ca",
+   "size": 63165,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/job.cvg",
+   "sha256": "d9dc3bb425fe35cfb7b7a64a4f3051ba10401453e856d90c3d03e800d6a10993",
+   "size": 3964,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/job.frd",
+   "sha256": "998eccea7989cbb33a508e785db080ba304fe399ce7aa86301f6f8464b5ba602",
+   "size": 3188618,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/job.sta",
+   "sha256": "614c52e63608296d41f4664bdc012d83272b044d68f57446e95f3c984d199ec4",
+   "size": 1682,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/run.json",
+   "sha256": "82671fbdc12f3396b35fb349c3cdb75526f2f5698f796df7a7318cd92bb60974",
+   "size": 36553,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/solver.log",
+   "sha256": "c396d9e3e5dcb26fd685e8be4b8437300e617cf8eea221231640820096a5b19d",
+   "size": 32513,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000003/ccx_preload/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000003/ccx_preload/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.cvg",
+   "sha256": "bb530e231793b1115006e60f09a90bbf6f334df49d652fea2d002aea80027c9b",
+   "size": 10524,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.dat",
+   "sha256": "e68fbed2d646277b932d3d249db797dd8c5e5d5e84d698886a83fd745a8ef1e6",
+   "size": 2602850,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.frd",
+   "sha256": "5e2ad3cad2da5e21bd119ff2ce36a0b977bdc6f827cd693a3273247e8ab1e088",
+   "size": 7185730,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/job.sta",
+   "sha256": "46369cba5872b958a7334052714b8b0bb56947f337aef77ac038075a58ffeb49",
+   "size": 3842,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/run.json",
+   "sha256": "282d8e4e40e632ef07c7a06d122b1f521bd57edae456a678a11725d177e6d166",
+   "size": 81961,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/solver.log",
+   "sha256": "8c1d24c97c45f096c6d6f66391bffb1de8ad039245cac344905c675619c861ea",
+   "size": 81764,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/job.12d",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/job.cvg",
+   "sha256": "243789b2cb42199bc55aee9c27310c497d5f0dbffb81b16a85e239ae8b33d093",
+   "size": 4046,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/job.cvg",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/job.dat",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/job.dat",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/job.frd",
+   "sha256": "e2ebc23a4c4c7b81e7b5de789fe79a82ba3fd34dbd2c43ace0cd71bdb057e90e",
+   "size": 3188618,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/job.frd",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/job.sta",
+   "sha256": "6420c5f4e3e59ca473d96e8dfbb2315d43ae197a9588b1766fbb4acd995db015",
+   "size": 1682,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/job.sta",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/run.json",
+   "sha256": "401d07a5ec5983c8873f492dc766ea5776dd537cd9c173f83ce1ed1e52db0ca4",
+   "size": 36553,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/run.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/solver.log",
+   "sha256": "2803043ed81fe02c5adcb941dd321ab61582fd53f1dfe738b6faeb63e754a532",
+   "size": 32989,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/solver.log",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "native/custom-0000004/ccx_preload/spooles.out",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_member": "coupon_gp/native/custom-0000004/ccx_preload/spooles.out",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "SHA256SUMS.json",
+   "sha256": "5aac5d97767aae1b1d08bfdcfd7aed9be2dbdfb52866f248514eccb39f8663a5",
+   "size": 17617,
+   "original_archive_member": "SHA256SUMS.json",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  },
+  {
+   "name": "STATUS.txt",
+   "sha256": "76db14e2bf9618a001d97c03db7aa7594fe53f8ab2fb4008045b2dad79c01435",
+   "size": 193,
+   "original_archive_member": "STATUS.txt",
+   "reason": "Original retained privately; compact partial evidence distribution."
+  }
+ ],
+ "compact_distribution": {
+  "kind": "compact_partial_original_evidence",
+  "original_member_count": 146,
+  "distributed_member_count": 37,
+  "private_staged_member_count": 109,
+  "private_staged_member_bytes": 74486642,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true
+ },
+ "source_archive_sha256": "f7e9a522734411d5f14c51282b5cf6b230035c92714fb351b000232961f0f696",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+ "source_commit": "6d284703940e5a136af1f6e606512293ec71bdd1",
+ "publication_blockers": [],
+ "model_generated": false,
+ "planned_cases": 12,
+ "admitted_cases": 4,
+ "campaign_status": "failed at fifth native case; no model fitted",
+ "omitted": [
+  {
+   "name": "native/custom-0000000/provenance.json",
+   "sha256": "a5a4f141c3cd44718fbc108aa9f87341f59955c301c0a818780965aa62c33e78",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000001/provenance.json",
+   "sha256": "9a9e107d9c7d0dfe767036f8c22ed2763a6df1a21ffb8b196054e91f945f0f0d",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000002/provenance.json",
+   "sha256": "1ff411346c4a4f91aec510e319a0dea7c04ba9d6918bdeb36c8f3c70430ea12b",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/custom-0000003/provenance.json",
+   "sha256": "165d096eff2611520dd53c37b92aeccf801798d4ba487c4c7a6c615ad981336e",
+   "reason": "original remains private"
+  }
+ ],
+ "redaction_transformations": [
+  {
+   "original_name": "native/custom-0000000/provenance.json",
+   "original_sha256": "a5a4f141c3cd44718fbc108aa9f87341f59955c301c0a818780965aa62c33e78",
+   "derived_name": "native/custom-0000000/provenance.json.public.json",
+   "derived_sha256": "7a98822a14ad6c41ba58d437826cd2bbf50b20edc72574bb3d84dc93ef3cd925",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000001/provenance.json",
+   "original_sha256": "9a9e107d9c7d0dfe767036f8c22ed2763a6df1a21ffb8b196054e91f945f0f0d",
+   "derived_name": "native/custom-0000001/provenance.json.public.json",
+   "derived_sha256": "60e5eccec4ad535f8fc758302b44116649bbb8e60bbaba588443e301e00ed2d9",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000002/provenance.json",
+   "original_sha256": "1ff411346c4a4f91aec510e319a0dea7c04ba9d6918bdeb36c8f3c70430ea12b",
+   "derived_name": "native/custom-0000002/provenance.json.public.json",
+   "derived_sha256": "b9ec8a19cb4956c7cebcb4199f0b24dd59b6a69ece7a76728c46e81ad80eedad",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/custom-0000003/provenance.json",
+   "original_sha256": "165d096eff2611520dd53c37b92aeccf801798d4ba487c4c7a6c615ad981336e",
+   "derived_name": "native/custom-0000003/provenance.json.public.json",
+   "derived_sha256": "25127c63f29838d1850726b8ac62cab62a06a6cb3c836e5964e25c03d0aa715e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

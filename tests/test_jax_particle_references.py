@@ -1,4 +1,5 @@
 """Regression tests for the isolated upstream JAX particle references."""
+
 import os
 from pathlib import Path
 
@@ -33,7 +34,10 @@ def test_sph_requires_checkout(tmp_path):
         run_jax_sph_reference(tmp_path / "missing", checkout=None)
 
 
-@pytest.mark.skipif(not os.environ.get("PINNEAPPLE_JAX_MD_PYTHON"), reason="isolated native JAX-MD runtime not configured")
+@pytest.mark.skipif(
+    not os.environ.get("PINNEAPPLE_JAX_MD_PYTHON"),
+    reason="isolated native JAX-MD runtime not configured",
+)
 def test_native_jax_md(tmp_path):
     out = tmp_path / "md"
     report = run_jax_md_reference(out, python=os.environ["PINNEAPPLE_JAX_MD_PYTHON"])
@@ -44,21 +48,29 @@ def test_native_jax_md(tmp_path):
     with np.load(out / "md_400.npz", allow_pickle=False) as a:
         assert a["coordinates"].shape == (401, 2, 2)
         assert a["force"].shape == (401, 2, 2)
-        assert np.max(abs(a["coordinates"]-a["exact_coordinates"])) < 1e-5
+        assert np.max(abs(a["coordinates"] - a["exact_coordinates"])) < 1e-5
 
 
-@pytest.mark.skipif(not (os.environ.get("PINNEAPPLE_JAX_SPH_PYTHON") and os.environ.get("PINNEAPPLE_JAX_SPH_CHECKOUT")),
-                    reason="isolated native JAX-SPH runtime not configured")
+@pytest.mark.skipif(
+    not (
+        os.environ.get("PINNEAPPLE_JAX_SPH_PYTHON")
+        and os.environ.get("PINNEAPPLE_JAX_SPH_CHECKOUT")
+    ),
+    reason="isolated native JAX-SPH runtime not configured",
+)
 def test_native_jax_sph(tmp_path):
     out = tmp_path / "sph"
-    report = run_jax_sph_reference(out, python=os.environ["PINNEAPPLE_JAX_SPH_PYTHON"],
-                                   checkout=Path(os.environ["PINNEAPPLE_JAX_SPH_CHECKOUT"]))
+    report = run_jax_sph_reference(
+        out,
+        python=os.environ["PINNEAPPLE_JAX_SPH_PYTHON"],
+        checkout=Path(os.environ["PINNEAPPLE_JAX_SPH_CHECKOUT"]),
+    )
     assert report["backend"] == "JAX-SPH"
     assert report["native"]
     assert report["verification"]["status"] == "REVIEW"
     assert len(report["levels"]) == 3
     with np.load(out / "sph_40" / "fields.npz", allow_pickle=False) as a:
-        assert a["coordinates"].shape == (5,1600,2)
+        assert a["coordinates"].shape == (5, 1600, 2)
         assert a["velocity"].shape == a["coordinates"].shape
         assert np.all(a["density"] > 0)
         assert np.allclose(a["mass"].sum(axis=1), a["mass"][0].sum())

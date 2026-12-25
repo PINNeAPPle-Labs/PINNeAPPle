@@ -240,3 +240,15 @@ def test_axial_refined_hull_original_nonconvergence_visible():
     assert m.trust_decision == 'REJECT'
     assert m.data_lineage['dataset'] != 'campaign_civil_full_ship_smoke_data'
     assert 'unconverged' in pp.datasets.info(m.data_lineage['dataset']).verification
+
+
+def test_joint_peak_stress_nonconvergence_and_independent_numerical_scope():
+    model = pp.zoo.info('campaign_civil_drill_joint_static')
+    assert model.data_lineage['local_peak_stress_converged'] is False
+    gate = model.data_lineage['mesh_sensitivity']['finest_changes']['peak_gauss_stress_pa']
+    assert gate['relative_change'] > gate['limit'] and gate['pass'] is False
+    assert model.data_lineage['native_comparator']['solver'] == '2.20'
+    assert model.trust_decision == 'REJECT'
+    info = pp.datasets.info(model.data_lineage['dataset'])
+    assert 'not met' in info.verification
+    assert info.splits['train']['n'] == 8 and info.splits['validation']['n'] == info.splits['locked']['n'] == 4

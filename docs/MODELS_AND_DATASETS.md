@@ -27633,3 +27633,177 @@ Native evidence distribution: compact subset of exact originals; full original r
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3936
+
+
+---
+
+## Additional static civil joint research (local peak stress not converged)
+
+<a id="campaign-civil-drill-joint-static"></a>
+
+### campaign_civil_drill_joint_static
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_civil_drill_joint_static')
+out = model.predict_case('custom-0000005', split='locked')
+print(pp.zoo.evaluate('campaign_civil_drill_joint_static'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_civil_drill_joint_static
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Independent ordinary civilian drilling component static axial elastic reference
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `radial_displacement_m` | m |  |
+| `axial_displacement_m` | m |  |
+| `axial_stress_pa` | Pa |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [0.45, 0.65], 'inner_radius_m': [0.035, 0.042], 'outer_radius_m': [0.055, 0.065], 'upset_ratio': [1.2, 1.4]}
+- `operating`: {'young_modulus_pa': [195000000000.0, 215000000000.0], 'poisson_ratio': [0.25, 0.32], 'axial_force_n': [25000.0, 55000.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+- Local peak Gauss stress not converged (8.0617% finest relative change vs 5% criterion); global displacement and elastic work converged for this particular numerical scope only. Unthreaded static low-load lab coupon, no strength/rating or production approval.
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 3, "n_params": 7, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 32, "code": 16, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.25917125919784023 |
+| locked/relative_l2 | 0.3176151998899503 |
+
+## Cost
+- trainable_parameters: 30012
+- wall_time_s: 4.039
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_civil_drill_joint_static_data
+- source_commit: bfcae4e96e3008dbecc67b87701bbfae9f23feb2
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937
+- runtime_commit: 78a7f8a
+- checkpoint_sha256: 4d8d659641a9e55e9c0fc7674d4fc3de3107c7f2dc77fe60d153fed6575fa63c
+- dataset_manifest_sha256: f66ef6255d687033f5b27e414522dfb6ac56e538ea651df4322cd97c4afb6902
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': ['--case', 'civil_drill_joint_static', '--profile', 'smoke', '--out', '../model', '--geometries', '16', '--conditions', '1', '--epochs', '80', '--width', '32', '--code', '16', '--ensemble-heads', '4', '--seed', '9231', '--batch-designs', '2']}
+- split: {'labels': {'train': ['custom-0000001', 'custom-0000002', 'custom-0000004', 'custom-0000007', 'custom-0000008', 'custom-0000009', 'custom-0000010', 'custom-0000015'], 'validation': ['custom-0000000', 'custom-0000003', 'custom-0000012', 'custom-0000013'], 'locked': ['custom-0000005', 'custom-0000006', 'custom-0000011', 'custom-0000014']}, 'geometry_ids': {'train': [1, 2, 4, 7, 8, 9, 10, 15], 'validation': [0, 3, 12, 13], 'locked': [5, 6, 11, 14]}, 'design_count': {'train': 8, 'validation': 4, 'locked': 4}, 'geometry_count': {'train': 8, 'validation': 4, 'locked': 4}, 'locked_used_for_selection': False}
+- archive_prefix: None
+- original_summary_verdict: REJECT
+- local_peak_stress_converged: False
+- mesh_sensitivity: {'source_sha256': '54c9d9a5e6449374994864bfc033b4e593b1ca361dc9d27de14877cacfeb90b5', 'finest_changes': {'elastic_energy_j': {'relative_change': 0.00018564007492265612, 'limit': 0.05, 'pass': True}, 'top_mean_displacement_m': {'relative_change': 0.0001871050520243591, 'limit': 0.05, 'pass': True}, 'peak_gauss_stress_pa': {'relative_change': 0.08061700317109056, 'limit': 0.05, 'pass': False}, 'volume_m3': {'relative_change': 0.0, 'limit': 0.05, 'pass': True}}}
+- native_comparator: {'source_sha256': '6b342b32ab84809e8559055bbea0b414ab1f6ec0a41fc2340ea167f846031867', 'solver': '2.20', 'azimuth_mean_displacement_l2': 0.00635139613753794, 'azimuth_mean_axial_stress_l2': 0.02330224405467467, 'scope': 'Same unthreaded civil profile, axial force and compatible tangential-only anchor, independent 3D faceted C3D8 comparator; no original anchor equivalence, strength/rating.'}
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937
+```
+
+<a id="campaign-civil-drill-joint-static-data"></a>
+
+### campaign_civil_drill_joint_static_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_drill_joint_static_data', split='locked')
+a = pp.datasets.design('campaign_civil_drill_joint_static_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_civil_drill_joint_static_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_civil_drill_joint_static_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Independent ordinary civilian drilling component static axial elastic reference original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only.
+
+`campaign_civil_drill_joint_static_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 6b857a8139a6c89bf650212d4d201a5d92a08c3d (Hub not published) · 16 file(s), 6.5 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 8 | original grouped train designs |
+| `validation` | 4 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937
+
+## Verification
+
+Native numerical evidence only; local peak Gauss stress convergence criterion not met (8.06% vs 5%). Independent native solver numerical comparison is not experimental qualification.
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+Native evidence distribution: compact subset of exact originals; full original remains staged privately.
+124 distributed members / 199 original; 75 original members are not distributed. Exact omission hashes in evidence.json.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937

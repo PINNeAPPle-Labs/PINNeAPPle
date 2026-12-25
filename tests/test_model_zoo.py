@@ -48,6 +48,7 @@ CAMPAIGN_MODELS += ['campaign_abstract_bistable_diffusion', 'campaign_abstract_l
 CAMPAIGN_MODELS += ['campaign_civil_grooved_annular_coupon', 'campaign_civil_solid_necked_coupon', 'campaign_civil_stepped_transient_solid', 'campaign_civil_biaxial_stress_invariant', 'campaign_academic_wave_calibration_box']
 CAMPAIGN_MODELS += ["campaign_civil_warm_water_storage"]
 CAMPAIGN_MODELS += ["campaign_civil_full_ship_axial_refined"]
+CAMPAIGN_MODELS += ["campaign_civil_drill_joint_static"]
 CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
 CAMPAIGN_MODELS += ["campaign_automotive_full_car_impact_repeat80"]
 EXTERNAL_MODELS = ["external_torch_poisson_pinn", "external_jax_poisson_pinn", "external_torch_poisson_deeponet"]

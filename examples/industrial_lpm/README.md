@@ -2674,3 +2674,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Abstract linear scalar diffusion and decay
 
 `abstract_linear_reaction_diffusion` complements unchanged `reaction_diffusion_2d` zero Dirichlet sine unit-square template; reproduces one-mode legacy exact control, adds variable mathematical rectangles and optional small second harmonic. Actual conservative CN nodal diffusion/first-order decay, independent separated continuum and semidiscrete mode, cumulative boundary flux and sink accounting, local equation, bounds and monotone total, mesh/time convergence. Distinct from nonlinear bistable diffusion; purely harmless dimensionless mathematics, no chemical synthesis, clinical context or real physical geometry. Learned half/final snapshots only; no full transient residual claim. Use `--case abstract_linear_reaction_diffusion`.
+
+### Civil refractory lining thermal bridges
+
+`--case civil_lining_thermal_bridges` runs steady conservative 2D unit-depth conduction through three layers with staggered joints, material-aligned FV grid, fixed hot/cold face temperatures and insulated sides. Separate 1D layered resistance control, full flux/dissipation and mesh convergence. CAD is a unit-depth extrusion for context only. No degradation, radiation, temperature-dependent properties or field calibration. Legacy `refractory_lining` unchanged.

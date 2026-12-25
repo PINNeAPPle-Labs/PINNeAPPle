@@ -5546,6 +5546,36 @@
       "production_approved": false,
       "license_review_required_before_redistribution": true,
       "notes": "Original source and derivative redistribution/relicensing requires separate review. No original/derived source data, checkpoints, per-case identifiers, predictions or geometries distributed. Private original evidence retained. Public method and source reference only."
+    },
+    {
+      "id": "preset_102",
+      "kind": "external_benchmark_metadata",
+      "group": "preset",
+      "number": 102,
+      "title": "DrivAerNet++ metadata-only commercial-license blocker",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3945",
+      "source_commit": "185de2db185a8be2c2c30449dddc229ec28eb595",
+      "original_source": "https://doi.org/10.7910/DVN/K7PWNJ",
+      "original_source_version": "1.0",
+      "original_source_license": "CC BY-NC 4.0",
+      "upstream_code_license": "MIT",
+      "source_split_commit": "8b8c053053aa0f27c30f73af00be070a20205858",
+      "benchmark_contract_commit": "f82962a3f9c8bd6c48256c23442dbcd1bfc864dc",
+      "status": "external_license_blocked_metadata_only",
+      "metadata_files_verified": 4,
+      "official_test_count": 1154,
+      "official_test_source_bytes": 30155164093,
+      "official_support_archive_bytes": 5490953040,
+      "commercial_license_verified": false,
+      "official_field_score": null,
+      "official_submission_performed": false,
+      "model_generated": false,
+      "data_generated": false,
+      "geometry_retrieved": false,
+      "model_distributed": false,
+      "dataset_distributed": false,
+      "production_approved": false,
+      "notes": "Commercial use prohibited by original source license, separate commercial R&D licence unverified. Official metadata only, no source data, scoring support, labels, geometry, training, score or checkpoint acquired. Three stdlib tests passed; repository pytest not executed."
     }
   ]
 }

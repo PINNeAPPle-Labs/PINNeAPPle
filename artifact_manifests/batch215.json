@@ -1,0 +1,489 @@
+{
+ "models": {
+  "campaign_civil_3d_elastic_plate_coupon": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "source_commit": "2219a8c5d846f2125894890739768c90d49171ca",
+   "adapter": "external_civil_elastic_plate_research",
+   "dataset": "campaign_civil_3d_elastic_plate_coupon_data",
+   "task": "Original low-load civil 3D elastic perforated plate pointwise axial model",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-elastic"
+   ],
+   "guard_metrics": [
+    "train/axial_stress_over_traction_model",
+    "train/axial_stress_over_traction_baseline",
+    "train/axial_displacement_over_nominal_model",
+    "train/axial_displacement_over_nominal_baseline",
+    "dev/axial_stress_over_traction_model",
+    "dev/axial_stress_over_traction_baseline",
+    "dev/axial_displacement_over_nominal_model",
+    "dev/axial_displacement_over_nominal_baseline",
+    "locked/axial_stress_over_traction_model",
+    "locked/axial_stress_over_traction_baseline",
+    "locked/axial_displacement_over_nominal_model",
+    "locked/axial_displacement_over_nominal_baseline",
+    "locked/predicted_left_axial_bc"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-3d-elastic-plate-coupon",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "95ec9abf3d64c1e53a585070e0b7e6ae9f7fefc68d130fcd48770422a8e89600",
+     "size": 22525,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_3d_elastic_plate_coupon/weights.pt.part0000",
+       "sha256": "95ec9abf3d64c1e53a585070e0b7e6ae9f7fefc68d130fcd48770422a8e89600",
+       "size": 22525
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "b6d0018272f020d7a297092334f363ddfbcd7a6787ef1145761003576ac114c9",
+     "size": 24878,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_3d_elastic_plate_coupon/model_card.json.part0000",
+       "sha256": "b6d0018272f020d7a297092334f363ddfbcd7a6787ef1145761003576ac114c9",
+       "size": 24878
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "72b19233041f40b7eb033d8e0e7e69944a616fe9d77b05f7c600ee394c429e9f",
+     "size": 135,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_3d_elastic_plate_coupon/config.json.part0000",
+       "sha256": "72b19233041f40b7eb033d8e0e7e69944a616fe9d77b05f7c600ee394c429e9f",
+       "size": 135
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_3d_elastic_plate_coupon_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "source_commit": "2219a8c5d846f2125894890739768c90d49171ca",
+   "title": "Original low-load civil 3D elastic perforated plate pointwise axial model reference data",
+   "description": "8192 actual native sample rows, 16 design and 3 refinement geometry sources and actual complete mesh coordinates/connectivity, all original 512 query stress/displacement/strain/reaction arrays, exact representative full field files; omitted bulk originals remain private and explicitly manifested.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-elastic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-3d-elastic-plate-coupon-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 5120,
+     "description": "Original disjoint civil low-load static coupon geometry configurations"
+    },
+    "dev": {
+     "n": 1536,
+     "description": "Original disjoint civil low-load static coupon geometry configurations"
+    },
+    "locked": {
+     "n": 1536,
+     "description": "Original disjoint civil low-load static coupon geometry configurations"
+    }
+   },
+   "split_rule": "Original disjoint groups 10/3/3",
+   "columns": {
+    "x_over_L": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "y_over_W": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "z_over_t": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "L_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "W_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "t_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "hole_d_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "traction_Pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "axial_stress_over_traction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "axial_displacement_over_nominal": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "coords_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native query input, output or index/coordinates"
+    },
+    "node_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native query input, output or index/coordinates"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "31e6b6c5ebcaf0e3a87348181458371aabd9875769ec65541b0ff83486658102",
+     "size": 30217909,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0000",
+       "sha256": "a07685a57360df6a82690fa6a712ca41640ff11fcf3c71991c166d31e5c39658",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0001",
+       "sha256": "48fd2f508cad1747695662873449fffdad3be347e93acc35ed5ea0cf0b55c85b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0002",
+       "sha256": "661ccbbdcbd16da00fc92bd19c1b2ce26f488da7bfd32f38dec1555e5c05132a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0003",
+       "sha256": "70dab5e6326a293bd1f158c2e759762765afeea8452369e2589ed15838c7b140",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0004",
+       "sha256": "4f02d0b4c4e5504fa021acf23b73807d430d1baad454c1cf2a1cd1095cf02be2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0005",
+       "sha256": "8879c771a258245a7e0882e2f850d4400e78d7e2c5f149499c1c92b2c6468274",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0006",
+       "sha256": "13db89821f95a39081b1b2d3003c837767d64f51c8b14efa2840c1f98302d88e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0007",
+       "sha256": "14e171e54024874697c9ad44888df3bf9f224123be0dbe6876ecae74a9a93350",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0008",
+       "sha256": "7d30e59169c3f8e11d7f95076ddffa3154a1ada0e1805a18f7849016a80e5239",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0009",
+       "sha256": "cc97fbe324d23390ee5ec2f28630b1241c9ee6a4356b7b31b7fa88795dcba153",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0010",
+       "sha256": "b3c0620aa49bc65cc6888842b27e02b6d27d3f159b27e4775261cfea5104245c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0011",
+       "sha256": "6fd0d63511da8b8a9d392ada7ea3cf674ca98f4bdf7c69e79e22c3b958441156",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0012",
+       "sha256": "5427e5554c32aecd956efcdacf5f6a213b7547ac297a73632c553b761e88348e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0013",
+       "sha256": "24b521fb3d23e38d00c297fb77031be95c1d72fa2d152d8791730edb98334ae0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0014",
+       "sha256": "022cc1e1f6369a45682c82095509c25f7981955932020c206a9aeab04816ea9a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0015",
+       "sha256": "5abb188fd1ecb924267d658d29441c5c5f1aa644719390cc61549d89c010a678",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0016",
+       "sha256": "cc4f2012bbafa7f12b662e4bfe410c904bf0a36758913af28039f5aca35348ff",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0017",
+       "sha256": "48e6a6e2dd55f5448c91e38b9876070aa97da4e3621baf65754ff2fd70846e8d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0018",
+       "sha256": "1db80212a7e465bf455587ddcfb3b51119d624d754b1035a7b68027c9adbfd01",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0019",
+       "sha256": "8b925bdc234a2c9ed5199fda389860fb62edd1be5b22a6284dd2668eaa211f65",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0020",
+       "sha256": "466e4109ef4aeeb41f593b97cce9c544bc507f7cb1b10fc7b5e63abb328dcb09",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0021",
+       "sha256": "7a8fdb62f311d55607e7ae67b002e8551f7798396e276ab4af5bf3b1e9a75777",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0022",
+       "sha256": "7e59a7947fc1aad632c8ce1f2a4c4ba839b21ad57dcc114d5316b05d42c8a568",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0023",
+       "sha256": "c274e383677481e310a0602e372644bfa01e79aa20a94a9fbf2b71914c4438c4",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0024",
+       "sha256": "e5a09c2f29fa7d33044decb3b30aa908fffaa656988d92dcb9d732de2719db68",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0025",
+       "sha256": "a939426ea1b682662109a627100c46710b83d4df19bd246c3545353f117f2f3c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0026",
+       "sha256": "53417e8679da68bce55ab9087a6ec55054743503bd29f93813f72f882cfa5e58",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0027",
+       "sha256": "c609596972992f1a0d8aee960227fc97bc9590f62dacc62b66333036b28931a3",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0028",
+       "sha256": "1218660c057aa0b95730a2d460e152d5f9157216e137ab62fee69e410ec6618d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0029",
+       "sha256": "228f3363fff95ec95b5214d51542e6dba56f496ed68f7d18f67b72e86f3d9c63",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0030",
+       "sha256": "457b61608b087310135c62f526eac85281b2ab71c6a3b0f815ddbbad103893d2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0031",
+       "sha256": "d37bc6f8066b563e749b60db624044f949933b798faab088761a0993e0206f3d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0032",
+       "sha256": "e56c11b4a80989a648a9cd3f815dae91615319fa8a682733fe1d32d0d37e2db3",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0033",
+       "sha256": "e1c769f6284f9392b6a9ffcd91754bd85844c80728357847e21e50e15f1de2bc",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0034",
+       "sha256": "c4063e921ae4eb3808630886f5fdc3266d1e81c9e92317393f716ec783f57442",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0035",
+       "sha256": "6e97755a92b1ff498748e6bd525dd89a35a18250349d71877b735914e568712b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0036",
+       "sha256": "eb73c76e55cb181c7ed3b51f34d448f6e44024f744c668984f10154f9385f5a3",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0037",
+       "sha256": "0736a8920310eb60767ee0717eb650e69c75dc067d046a2952c16cae68267655",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0038",
+       "sha256": "4623efa3a55a8c6fdb935803777f107b6e903bd8b156a131ecd904b55a063bba",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0039",
+       "sha256": "0e1e9ab7be11eb4555535575e48e25f13785fd9704616547fd07a8940357da30",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0040",
+       "sha256": "48825a71848b59ec06f4e82675fa01094af18f85808d784ea87d606bee7aff37",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0041",
+       "sha256": "d5668dbb5bca4a33c1dbaeec2a1fced3e4337116b13011d1699308d2e61c208e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0042",
+       "sha256": "77aed7b272d7813ffdf7648e2c5e4ada8a0bb765567144d37f0b4713b957038e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0043",
+       "sha256": "ff4590abb20546ee50b10ac781b51bb47b55b313c86b2d30f531a654acfd8f4b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0044",
+       "sha256": "dd91e330ccfef0ef0a66976d81c3b0f59209619f9e86c0f669bf74a78fa52416",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0045",
+       "sha256": "60b78b57b6a454f561cf4fa0367e66011eb5e06a57f407a29cc4c7a9778a35c5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0046",
+       "sha256": "d321508c4789569c7d0cf2888d9baf2e14143915b6136d970a6012640d4d457c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0047",
+       "sha256": "299f4e3fc87cbdd38959bd3c5bdd9f4dae1efc70cb48e99c5f4e036a6ad654d7",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0048",
+       "sha256": "c839e513ec3877c0645654d8d2d42fe12f75862189ff472dbcabb6913ca496ad",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0049",
+       "sha256": "b2da471d28881690dd7495de35546d9003024dff1148045eb199e43eb7a2af97",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0050",
+       "sha256": "b5e236850559d6cfc5ea95f6ee26196beab5a8117639278323dd79a779728156",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0051",
+       "sha256": "69dd1df1ad58203a678c0f67c2bc4006ba021b1db97c4f9074f995d2f530e548",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0052",
+       "sha256": "ea3df43a977ffd9650a37a83de275cc880376777a492c4508a47ef3194040c28",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0053",
+       "sha256": "38f34d399084cb8d635bd0f6a944942e216cd65318a9ae2e82b642daffd9e12a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.zip.part0054",
+       "sha256": "aa450ea59f98793dac2098167fa6fe03da905fcf769f29b955b19367a3396e86",
+       "size": 517909
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "adac0c6c5fdcd06b6447fc1e7e317b4df6167e950ea4ff9f19a6681643a8575a",
+     "size": 24480,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/evidence.json.part0000",
+       "sha256": "adac0c6c5fdcd06b6447fc1e7e317b4df6167e950ea4ff9f19a6681643a8575a",
+       "size": 24480
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "2c3643350b2a4e23e459406d9d94cd3cb2085f85787a242cb453fc7e024bb99d",
+     "size": 425101,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_3d_elastic_plate_coupon_data/data.npz.part0000",
+       "sha256": "2c3643350b2a4e23e459406d9d94cd3cb2085f85787a242cb453fc7e024bb99d",
+       "size": 425101
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

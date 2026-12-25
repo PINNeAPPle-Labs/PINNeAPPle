@@ -1,0 +1,820 @@
+{
+ "schema": "pinneapple.civil_3d_plate/1",
+ "original_dataset_sha256": "5c9c88c5a4b874a85c804669d41dbbd6f7db55b9fa4a05641ead9048eb9fb6f1",
+ "original_checkpoint_sha256": "95ec9abf3d64c1e53a585070e0b7e6ae9f7fefc68d130fcd48770422a8e89600",
+ "source_commit": "2219a8c5d846f2125894890739768c90d49171ca",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3980",
+ "source_archive_sha256": "05e837d44445a9d869e199c26ea510ddefa72198219686dde9f234d6af9b2467",
+ "members": [
+  {
+   "name": "campaign/case_00/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_00/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_00/ccx.log",
+   "size": 2268,
+   "sha256": "4f2ffcc4513daac5130523fcba53e027a9539b09f75e6a2a3c54c6b8e825f112"
+  },
+  {
+   "name": "campaign/case_00/config.json",
+   "size": 228,
+   "sha256": "ecc9da92bf76176ef2a48222d3d2e7081d126b3d3a9a16a031e46edb2ec4b288"
+  },
+  {
+   "name": "campaign/case_00/metrics.json",
+   "size": 458,
+   "sha256": "8f633d3d96c142a43a74fbb33fcd6c28c5a557c1c222fcb02e3c9fb7e0fd3ca7"
+  },
+  {
+   "name": "campaign/case_00/part.geo",
+   "size": 395,
+   "sha256": "1ea98e899d7813398df1458b800951427dd5fd20d9694b36e9a7242f15616787"
+  },
+  {
+   "name": "campaign/case_00/gmsh.log",
+   "size": 6929,
+   "sha256": "87d5d6cdc4f988886b56ef562a8bbfddd157576b4556d4675f546a7d1757dabe"
+  },
+  {
+   "name": "campaign/case_00/mesh_query.npz",
+   "size": 543415,
+   "sha256": "8c62f4af3c63a6386a2c30d84f0633b56b2abc070f2b964598b4af8b0f793b7f"
+  },
+  {
+   "name": "campaign/case_01/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_01/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_01/ccx.log",
+   "size": 2268,
+   "sha256": "5236ff85fb82aa00c2e4590c3c56f3869ae9a587232b26d3768e68dca6fbe8d7"
+  },
+  {
+   "name": "campaign/case_01/config.json",
+   "size": 227,
+   "sha256": "fdf89f8fb7e812b29ec48b27fc7c869406412aea536f24428605d5c8c0272e3f"
+  },
+  {
+   "name": "campaign/case_01/metrics.json",
+   "size": 456,
+   "sha256": "778784e2b16f88cf4188e5f3e88f4a9cb4393cfae610a58edd16d8615854dae0"
+  },
+  {
+   "name": "campaign/case_01/part.geo",
+   "size": 394,
+   "sha256": "087032bb6ffc20b73099df17f96381d016808c517141f7df324af370b2e2fb6d"
+  },
+  {
+   "name": "campaign/case_01/gmsh.log",
+   "size": 6961,
+   "sha256": "70057a30ea86dc6bdf0fc1aaaa6d8b1682c8e4d62e78515fda15bc637ed71542"
+  },
+  {
+   "name": "campaign/case_01/mesh_query.npz",
+   "size": 628773,
+   "sha256": "e0688ce6d8d129d953fc149a4c4abccc85f94dea5baa00948d1208e0a8f1a33d"
+  },
+  {
+   "name": "campaign/case_02/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_02/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_02/ccx.log",
+   "size": 2268,
+   "sha256": "ec1f5d916a42b126b978162a6ed916e0b24efa552c10ebeae21a1ec49032d5e7"
+  },
+  {
+   "name": "campaign/case_02/config.json",
+   "size": 227,
+   "sha256": "4f0cdd570ed24f9036155107258d1378239e139b2938dbff23c07f2964938112"
+  },
+  {
+   "name": "campaign/case_02/metrics.json",
+   "size": 457,
+   "sha256": "71d6822ac696cfff77e0ed6dcfe1cd7288b454dbfc81493fe04268c34c3c5319"
+  },
+  {
+   "name": "campaign/case_02/part.geo",
+   "size": 395,
+   "sha256": "39c9fc4d3a5a511ee4ce29e11bea98f967ab9fca9d353a935749dc29e3299187"
+  },
+  {
+   "name": "campaign/case_02/gmsh.log",
+   "size": 6962,
+   "sha256": "a1091b063ada8c90476a0d9b9f8a2b7d9ddb67bdca60d1cd210fff2f860cb4fc"
+  },
+  {
+   "name": "campaign/case_02/mesh_query.npz",
+   "size": 597964,
+   "sha256": "00c400d5d8bd1de308f4ce478aeb60e17efb31be5090b0a74b64b3c297525ee5"
+  },
+  {
+   "name": "campaign/case_03/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_03/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_03/ccx.log",
+   "size": 2268,
+   "sha256": "116e88b959f02faa517cf6f70196ee70b3a4b1e690f53d9ea532b4fd7a6dc48b"
+  },
+  {
+   "name": "campaign/case_03/config.json",
+   "size": 229,
+   "sha256": "44f6300fb4e8abe19fae0504dc503ceca817015fd93cafb03307455a9efa9d8f"
+  },
+  {
+   "name": "campaign/case_03/metrics.json",
+   "size": 456,
+   "sha256": "c6cc3215c958a6d478df7f3483bc349ad83cbd0faa363657be97ba0410f55c25"
+  },
+  {
+   "name": "campaign/case_03/part.geo",
+   "size": 397,
+   "sha256": "de521ae121ba60f59c9218ef96bf6cbdc0cb1760ce216f494384e4f1ddac7cce"
+  },
+  {
+   "name": "campaign/case_03/gmsh.log",
+   "size": 6972,
+   "sha256": "7cf9d9f4f0eb558adb1e7f7be15e26ce5b56f46d6a9a07cb8932b8388473e4f5"
+  },
+  {
+   "name": "campaign/case_03/mesh_query.npz",
+   "size": 533839,
+   "sha256": "510e747d519df688423020771a412c3a5a5ac984bb9168d6a2d8a5136a1821f5"
+  },
+  {
+   "name": "campaign/case_04/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_04/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_04/ccx.log",
+   "size": 2268,
+   "sha256": "8ba7c1170f81a711fd49d8e538689cc1dcffcb06cfb0f1f4723e2402f65f3e24"
+  },
+  {
+   "name": "campaign/case_04/config.json",
+   "size": 227,
+   "sha256": "6b5cd019d68ae50c9fcb1d031e5c1d55d387c29c7a449746f103f7c114bdc409"
+  },
+  {
+   "name": "campaign/case_04/metrics.json",
+   "size": 458,
+   "sha256": "7cadaa91e8bc17aea881e64109f71b2676a25a217ff0b5916db59d6257d75e41"
+  },
+  {
+   "name": "campaign/case_04/part.geo",
+   "size": 394,
+   "sha256": "4d29ea716a4a266ebb877eedde1d1811ceb17c8e19491942ece1a9105dd7d369"
+  },
+  {
+   "name": "campaign/case_04/gmsh.log",
+   "size": 7186,
+   "sha256": "37cdf12e1f84a76947127cc6505499c7abbc32107ace42f2eebccc772f2878af"
+  },
+  {
+   "name": "campaign/case_04/mesh_query.npz",
+   "size": 542243,
+   "sha256": "ca23cd06ec3b525b83a03786e7c34abb591d1eab63bf127b5717b6a98c8cfc40"
+  },
+  {
+   "name": "campaign/case_05/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_05/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_05/ccx.log",
+   "size": 2268,
+   "sha256": "500492a0822269c9ab172ac5d63f545cb77ab0d23ba29e0b782f9faeac4b77c7"
+  },
+  {
+   "name": "campaign/case_05/config.json",
+   "size": 227,
+   "sha256": "2c7e75fdf24e7220b3aabd4df5592bce233828e7d55cfcdb967c6816516f057e"
+  },
+  {
+   "name": "campaign/case_05/metrics.json",
+   "size": 458,
+   "sha256": "52a85f148dc84003fd75a46baa2768ff65d850343f95c5445a4bc0fbce3312d4"
+  },
+  {
+   "name": "campaign/case_05/part.geo",
+   "size": 397,
+   "sha256": "b99b076c4a570078b2610be9f0d11e4d43a90ffd656832dd57ade5caf01769c8"
+  },
+  {
+   "name": "campaign/case_05/gmsh.log",
+   "size": 6966,
+   "sha256": "f3ddbe57915113a83f5a6cfed44761912e0a678e3c54a1a2694ebf64b8d905b6"
+  },
+  {
+   "name": "campaign/case_05/mesh_query.npz",
+   "size": 564178,
+   "sha256": "1f025b252083d13f16e6b7824f9cb130f874299319ea909b9584e2cb38372b7a"
+  },
+  {
+   "name": "campaign/case_06/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_06/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_06/ccx.log",
+   "size": 2268,
+   "sha256": "1c9a669e77ca638d3b09c1ebb12b81e1f606288691bcc68eb6bdf4d81da92b7e"
+  },
+  {
+   "name": "campaign/case_06/config.json",
+   "size": 228,
+   "sha256": "685d98ca31243b4799c17fbb5dfb1daf6639427ab43c285fe192f7fb87c0dcc1"
+  },
+  {
+   "name": "campaign/case_06/metrics.json",
+   "size": 460,
+   "sha256": "3b49c759264d0544a56aee1b31c06d6bd0f2096dd862065f711cf29e21f6be59"
+  },
+  {
+   "name": "campaign/case_06/part.geo",
+   "size": 395,
+   "sha256": "747156a467511823c8f2de8bfb4a705b1d13053243d2af8d34e49630444950dd"
+  },
+  {
+   "name": "campaign/case_06/gmsh.log",
+   "size": 7059,
+   "sha256": "faf6eaae87c26bcbc5301aec157da2ac7f8b30463e529326322cb090a780a62d"
+  },
+  {
+   "name": "campaign/case_06/mesh_query.npz",
+   "size": 620948,
+   "sha256": "46a7e939c6d0d839162c85457bbff38f31eb7e6c7be992e82d8c81cbc9994797"
+  },
+  {
+   "name": "campaign/case_07/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_07/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_07/ccx.log",
+   "size": 2268,
+   "sha256": "60135f251e9154f5050101b8196567629facc197d5b973b831e11f7a09885b58"
+  },
+  {
+   "name": "campaign/case_07/config.json",
+   "size": 227,
+   "sha256": "488cad17e0260d168e1b83d2178f27b828221c3ed618c45cb5c6311aeee53db1"
+  },
+  {
+   "name": "campaign/case_07/metrics.json",
+   "size": 461,
+   "sha256": "15c8537719a20ee38e129a6fa5160a546394a1b5b1cdaabab47441d364309ace"
+  },
+  {
+   "name": "campaign/case_07/part.geo",
+   "size": 396,
+   "sha256": "8808e3a3f9d0fee209155ab91e6923cd02502c0da397fbbcc0beebb80616736b"
+  },
+  {
+   "name": "campaign/case_07/gmsh.log",
+   "size": 6957,
+   "sha256": "a063897d7de02db90a1d72138bbb6613727ac499fe124d4b6c69322352be3370"
+  },
+  {
+   "name": "campaign/case_07/mesh_query.npz",
+   "size": 586979,
+   "sha256": "b279aba783d093e52ba9bbabcf8ce6cdc5633bd6ed247a2ec1cc99b442a23f7c"
+  },
+  {
+   "name": "campaign/case_08/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_08/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_08/ccx.log",
+   "size": 2268,
+   "sha256": "55ebcafe5200dfd849f1b768b306ecf5681f9f10afd57291c2c3dc2d3fb9cddc"
+  },
+  {
+   "name": "campaign/case_08/config.json",
+   "size": 228,
+   "sha256": "d1a895b363ba47a0ee9c3affbef0c80bf08aaaed28de699562ee69f371a55eb0"
+  },
+  {
+   "name": "campaign/case_08/metrics.json",
+   "size": 460,
+   "sha256": "874a0450a349e35cfc990dc605b95716a7dee07a02d4b6225c8aa4ae3eefaef0"
+  },
+  {
+   "name": "campaign/case_08/part.geo",
+   "size": 397,
+   "sha256": "006576010f13863125ef2785ba8fe996758af29572e2b0c858985624166616b0"
+  },
+  {
+   "name": "campaign/case_08/gmsh.log",
+   "size": 6923,
+   "sha256": "6eda4975aa19160eb8ee490ece16b47b0d25a099f9476649f7bac182607571a6"
+  },
+  {
+   "name": "campaign/case_08/mesh_query.npz",
+   "size": 540094,
+   "sha256": "3d594e8f19c10d6635a18c529cde20b52934b814ee2fdb3fd8dee4d9eb113f6f"
+  },
+  {
+   "name": "campaign/case_09/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_09/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_09/ccx.log",
+   "size": 2268,
+   "sha256": "07af901433f756a17bceb8ee899c63f939b5b11d613f23402e9050194e5c6afe"
+  },
+  {
+   "name": "campaign/case_09/config.json",
+   "size": 227,
+   "sha256": "07d77a3aa64f387a2119e6d40130e51a74c607d321e48bab748990adcd581d1e"
+  },
+  {
+   "name": "campaign/case_09/metrics.json",
+   "size": 458,
+   "sha256": "3977b5418fc282dd813252dd8f717c9725e5d173afd87cf9de94fd7e93504934"
+  },
+  {
+   "name": "campaign/case_09/part.geo",
+   "size": 395,
+   "sha256": "2b300020a66a44ea1c06c45794c455e78c01f4fd0f55ac77378c227525682e7e"
+  },
+  {
+   "name": "campaign/case_09/gmsh.log",
+   "size": 6929,
+   "sha256": "17cd4ddb6afa9367b1d0d583dd3fc8290ea4ff5df855250c3ab16f546a458382"
+  },
+  {
+   "name": "campaign/case_09/mesh_query.npz",
+   "size": 635822,
+   "sha256": "0fed39143e53135fab59e6172bff7553d0e7405d3670efb02930899a4ef5edd8"
+  },
+  {
+   "name": "campaign/case_10/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_10/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_10/ccx.log",
+   "size": 2268,
+   "sha256": "e71c1e62f2612dc25ebdebb0bcf5b871c60794318703047c8be61d30bf3a054b"
+  },
+  {
+   "name": "campaign/case_10/config.json",
+   "size": 225,
+   "sha256": "70c9c7d7e1c3854b37fc4c1a6f3148ae4dfc2be2aa2fc7d1d76a08647445f1a3"
+  },
+  {
+   "name": "campaign/case_10/metrics.json",
+   "size": 458,
+   "sha256": "af1d5b0fb7e50b3500ecbda55b569939f8f0215e8583d0c6cbd3b433aa96e5bb"
+  },
+  {
+   "name": "campaign/case_10/part.geo",
+   "size": 396,
+   "sha256": "c8a5e59a531b429fe38f5f119a619a95e89a92c88b20159e0f450439fffa6b0c"
+  },
+  {
+   "name": "campaign/case_10/gmsh.log",
+   "size": 6931,
+   "sha256": "9297f017776952dcc56dc8a0909329e7ae775c8c6e2e637b3fd7b060c2ba5aae"
+  },
+  {
+   "name": "campaign/case_10/mesh_query.npz",
+   "size": 570168,
+   "sha256": "b40c5509deea8d0a3f279b6023ae7c6024a17a97bea0c437272e3799e4508d6f"
+  },
+  {
+   "name": "campaign/case_11/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_11/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_11/ccx.log",
+   "size": 2268,
+   "sha256": "ec873bd69910bd09ae1237b31b630b8b2e2c883692e432e3995286fd184ae1d9"
+  },
+  {
+   "name": "campaign/case_11/config.json",
+   "size": 229,
+   "sha256": "3cd743646938324a00f07312dccafcdbde0f921526371f8c36443810b237a612"
+  },
+  {
+   "name": "campaign/case_11/metrics.json",
+   "size": 458,
+   "sha256": "ad7203a59f6147435be5b2552f9080246bdd2f84677a781f32ea8fa06930e57b"
+  },
+  {
+   "name": "campaign/case_11/part.geo",
+   "size": 398,
+   "sha256": "52bf3e397a7b7e0a41346b1466a068b3f4076b2bdab03d2413bd0ad49585071b"
+  },
+  {
+   "name": "campaign/case_11/gmsh.log",
+   "size": 6925,
+   "sha256": "9fb13cd35495bee4e7a319e12a98c47c23782cb7e9c9c35c51c104bcc4944d19"
+  },
+  {
+   "name": "campaign/case_11/mesh_query.npz",
+   "size": 588150,
+   "sha256": "a4b7ccff265e99ea61f3091d5b2b0649761c7fe63f43108d375d952c20651c5f"
+  },
+  {
+   "name": "campaign/case_12/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_12/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_12/ccx.log",
+   "size": 2268,
+   "sha256": "7260fe71eff269f529a25604ad02ff44b9553ff85b63af69e850b5c5eb09aa2e"
+  },
+  {
+   "name": "campaign/case_12/config.json",
+   "size": 228,
+   "sha256": "57aa2af62c7fcc2d014119e652803d9187275a654b00f41bd70024a6fef77422"
+  },
+  {
+   "name": "campaign/case_12/metrics.json",
+   "size": 459,
+   "sha256": "8502f42a941db3e67d13a3d064d47eb439420d1e48867ee11ce264d29d2bc79a"
+  },
+  {
+   "name": "campaign/case_12/part.geo",
+   "size": 395,
+   "sha256": "31299949b9abdd8086acaa30c3e2b99d81499c4c53fa2aabad801a977957c8e4"
+  },
+  {
+   "name": "campaign/case_12/gmsh.log",
+   "size": 6968,
+   "sha256": "fd559263c0a293ccf572b2f0732df89328deea82dfd3ddb841b531081838f4a7"
+  },
+  {
+   "name": "campaign/case_12/mesh_query.npz",
+   "size": 584881,
+   "sha256": "1b82fa7d495ad2a74384c9a9ea58bc0da72334439c14810e274ea1b520df3368"
+  },
+  {
+   "name": "campaign/case_13/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_13/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_13/ccx.log",
+   "size": 2268,
+   "sha256": "8054751c3a472e05f32d4fd90e82ec1a76dc90e72c07ad6cd525164ca0a67682"
+  },
+  {
+   "name": "campaign/case_13/config.json",
+   "size": 228,
+   "sha256": "ab8aa3314d68c530a428d8d81f9a0f61d52a6cbb56479bd44e2247a9732de6cd"
+  },
+  {
+   "name": "campaign/case_13/metrics.json",
+   "size": 456,
+   "sha256": "a7d01eb4f0df7a01a1a79e7e63d49bafd0524b55f17f63cdaad4e0a5327e0a8c"
+  },
+  {
+   "name": "campaign/case_13/part.geo",
+   "size": 395,
+   "sha256": "80decad34515306aa47592fe1f2a7a7051f24def44f26397011fe27d6b4388b2"
+  },
+  {
+   "name": "campaign/case_13/gmsh.log",
+   "size": 7185,
+   "sha256": "793e00bd466064bde68cf0f4150a656189f756901596a6ec1b8f375ec147b09d"
+  },
+  {
+   "name": "campaign/case_13/mesh_query.npz",
+   "size": 588545,
+   "sha256": "52567e8fa95307381355e0bbd4bb0c875e6071dce24ca23237830898440d31b4"
+  },
+  {
+   "name": "campaign/case_13/fields.npz",
+   "size": 2664291,
+   "sha256": "304debdafa825d6c2bf3e4c2a8641ddbd080951fa10e30c91ccffa3cf0ff50fb"
+  },
+  {
+   "name": "campaign/case_14/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_14/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_14/ccx.log",
+   "size": 2268,
+   "sha256": "245efce2a6d7b5fdd18ea58e122641a8dde7a28446b754ecda20e7f4e82af9a4"
+  },
+  {
+   "name": "campaign/case_14/config.json",
+   "size": 228,
+   "sha256": "b1dd6144be3be25138eaccaa26f129c8c8f90aaecac48e7e9d968ed82562dd75"
+  },
+  {
+   "name": "campaign/case_14/metrics.json",
+   "size": 459,
+   "sha256": "6a31ac04dbf236260797931b6578928c0a8cd2929cd183269cc57005c757a600"
+  },
+  {
+   "name": "campaign/case_14/part.geo",
+   "size": 395,
+   "sha256": "c214d872ce7769443ec25a821c98adb492470dccf18ea4318d900721050ebd3d"
+  },
+  {
+   "name": "campaign/case_14/gmsh.log",
+   "size": 6967,
+   "sha256": "07ee175f6474bbacb4d87f1b1535dfc5bf07fb8edc30ad83a4c1359119cf3522"
+  },
+  {
+   "name": "campaign/case_14/mesh_query.npz",
+   "size": 590275,
+   "sha256": "8561340ee5a5514c472792c0ecee2811e3dbf649d8b11151785215efe84d69dc"
+  },
+  {
+   "name": "campaign/case_15/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/case_15/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/case_15/ccx.log",
+   "size": 2268,
+   "sha256": "9860431bc599e05e74444416c0e1bae9cd9b3b551b92392223825563f2656a76"
+  },
+  {
+   "name": "campaign/case_15/config.json",
+   "size": 227,
+   "sha256": "44d48c768324ff6fe0ab1bb3cfb693c83eccac68b6789ed2e2df9830529874df"
+  },
+  {
+   "name": "campaign/case_15/metrics.json",
+   "size": 459,
+   "sha256": "bc4bbacf0cfa7a415bfff86ea29aa24a12087d9ef54c47e43f91d46dd98b6d6d"
+  },
+  {
+   "name": "campaign/case_15/part.geo",
+   "size": 396,
+   "sha256": "c525a616c380ba3137f700c46ad48ee141266d188cefa4c2085da15aa99e42a6"
+  },
+  {
+   "name": "campaign/case_15/gmsh.log",
+   "size": 6925,
+   "sha256": "a4aa0ef37d25f364342243db1e12bd837d5a366d7498a3784e13c7548892b9a4"
+  },
+  {
+   "name": "campaign/case_15/mesh_query.npz",
+   "size": 624147,
+   "sha256": "b71b63ce57b256b2c823d7766804c9360f6d2b364e3198621381824f1abd2262"
+  },
+  {
+   "name": "campaign/mesh_0/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/mesh_0/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/mesh_0/ccx.log",
+   "size": 2268,
+   "sha256": "b241c88aacc883781b7dc03bade41562431df31139e330b7ea64bfe0814bb46e"
+  },
+  {
+   "name": "campaign/mesh_0/config.json",
+   "size": 156,
+   "sha256": "023119963efd7dee164fd8bd1f9baad48a664855d7248d8b6f41365246475bc2"
+  },
+  {
+   "name": "campaign/mesh_0/metrics.json",
+   "size": 419,
+   "sha256": "d2e26dca08d4d1b9600d06e7fb689c175c01f268126275a8af574ef53c049863"
+  },
+  {
+   "name": "campaign/mesh_0/part.geo",
+   "size": 291,
+   "sha256": "0c1d50c4726122676379c720238ba634c99109739f8f4893e806f06db8958016"
+  },
+  {
+   "name": "campaign/mesh_0/gmsh.log",
+   "size": 6962,
+   "sha256": "58552d21377ae26f52c69c6b362b2d34181c2b46d20dbcd60c5dbf100d40f0d2"
+  },
+  {
+   "name": "campaign/mesh_0/mesh_query.npz",
+   "size": 591099,
+   "sha256": "4918993f33de6cf018e608ab90511d05f939c38dd820f395cd6e4ee4ef2bf5f4"
+  },
+  {
+   "name": "campaign/mesh_1/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/mesh_1/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/mesh_1/ccx.log",
+   "size": 2269,
+   "sha256": "60b62319277c72a0ec88c82ef2bd1f1bd9ee7c97f56c3ddc902a9fdb994d237c"
+  },
+  {
+   "name": "campaign/mesh_1/config.json",
+   "size": 157,
+   "sha256": "4177f512872828afa8f444a0b6f5728a05da70d0a1ad2005815b5ce6f2191f43"
+  },
+  {
+   "name": "campaign/mesh_1/metrics.json",
+   "size": 416,
+   "sha256": "30578b541e063c36cffb053a28730231dd5a3060b51270b23a42064709e7cf1b"
+  },
+  {
+   "name": "campaign/mesh_1/part.geo",
+   "size": 291,
+   "sha256": "0c1d50c4726122676379c720238ba634c99109739f8f4893e806f06db8958016"
+  },
+  {
+   "name": "campaign/mesh_1/gmsh.log",
+   "size": 7184,
+   "sha256": "2b58f3698f6c651a931ead7805d269a4b10cbf146ea692c7282554a2393ef8ae"
+  },
+  {
+   "name": "campaign/mesh_1/mesh_query.npz",
+   "size": 1268012,
+   "sha256": "e6945907827091ac886e291c3eb97f4bf9a054d0daaac85c479e5902cb712c1c"
+  },
+  {
+   "name": "campaign/mesh_2/job.sta",
+   "size": 170,
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d"
+  },
+  {
+   "name": "campaign/mesh_2/job.cvg",
+   "size": 274,
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7"
+  },
+  {
+   "name": "campaign/mesh_2/ccx.log",
+   "size": 2270,
+   "sha256": "a57c28b5b4049d8061d27573ec881e24d8fc1ee670a95b2e4195bb9e99d0bf55"
+  },
+  {
+   "name": "campaign/mesh_2/config.json",
+   "size": 157,
+   "sha256": "2975d732135d14782c9b42510064269ae0feba38d5849a85316f6dbc6e35f10b"
+  },
+  {
+   "name": "campaign/mesh_2/metrics.json",
+   "size": 423,
+   "sha256": "502516e506b69349120bd9c18a4ec4e1f85be15145c906ed2c721329509b2b53"
+  },
+  {
+   "name": "campaign/mesh_2/part.geo",
+   "size": 291,
+   "sha256": "0c1d50c4726122676379c720238ba634c99109739f8f4893e806f06db8958016"
+  },
+  {
+   "name": "campaign/mesh_2/gmsh.log",
+   "size": 7479,
+   "sha256": "951560a7a82b0f2767fcfee18957c6027834746d4ac1a6222fd69409bfcbd5e4"
+  },
+  {
+   "name": "campaign/mesh_2/mesh_query.npz",
+   "size": 2828115,
+   "sha256": "497b062bec05fa1833a06aec116060940215fb55d2f83e9be7378bbca98303bb"
+  },
+  {
+   "name": "campaign/mesh_2/fields.npz",
+   "size": 13012485,
+   "sha256": "1d51e4ea003f0d82b708a22fdff30326d2e415d2c7580b607aa565f2ef390fd1"
+  },
+  {
+   "name": "dataset.npz",
+   "size": 261885,
+   "sha256": "5c9c88c5a4b874a85c804669d41dbbd6f7db55b9fa4a05641ead9048eb9fb6f1"
+  },
+  {
+   "name": "report.json",
+   "size": 20858,
+   "sha256": "bd2b063fc8bffa808e63cfc686bbe9907408c3e6d930f94fc21a14b4494b25dd"
+  },
+  {
+   "name": "predictions.npz",
+   "size": 58306,
+   "sha256": "5bbbd9fcdacc9982546d77629f964bada3ad91f99f2f95c0570c7e55e3b0c5ec"
+  },
+  {
+   "name": "plan.json",
+   "size": 3074,
+   "sha256": "d9f15016856f76cb02edefb626e99d361695d6ecd738fdf7c27ae839e9d907f0"
+  },
+  {
+   "name": "study.json",
+   "size": 1599,
+   "sha256": "0987f6ed2c2fb4ef33acf204062c2902301032eb24412cbd202f68de1b511d7d"
+  },
+  {
+   "name": "plate.png",
+   "size": 234072,
+   "sha256": "ac61e7e4f3172900ab21569b6791122f7df5af63e7f303ea0b1b0265ae9b9a10"
+  },
+  {
+   "name": "native_derivative_manifest.json",
+   "size": 36946,
+   "sha256": "021875fda0f9e30143ae045dae1e988df410a6b6cf0192dc4839dfe759c7d1b1"
+  }
+ ],
+ "geometry": "All 19 original 3D Gmsh geometry sources and exact C3D10 mesh nodes/connectivity, all 512 native per-case query fields; full original native field arrays publicly retained only for case_13 and mesh_2; all originals retained privately.",
+ "publication_blockers": [],
+ "redaction": "Private execution paths only in original logs; original/distributed/derived hashes separate",
+ "omitted": [],
+ "redaction_transformations": []
+}

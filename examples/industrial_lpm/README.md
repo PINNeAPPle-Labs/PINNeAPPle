@@ -2607,3 +2607,8 @@ Native archive contains actual geometry, material tags/capacities, initial face 
 ### Civilian 3D lid-driven cavity (native OpenFOAM)
 
 `civil_cavity_openfoam` complements the unchanged `lid_driven_cavity_3d` preset and arena alias. Actual `icoFoam` v1912, wall no-slip except uniformly moving top, laminar transient, three-dimensional orthogonal hexahedra; pressure gauge mean removed in target only. Native dictionaries, mesh, velocity/pressure and actual PISO flux at half/final time archived. Spatial/temporal study with independent published cubic Re100 steady extrema (Table 5, Lo and Wong, https://www.sciencedirect.com/science/article/pii/S1877750316301491#page=24); do not compare transient to steady if steady screen fails. No 2D Ghia benchmark masquerading as 3D. Geometry groups actual box dimensions. Learned centre values lack face flux/wall data; only explicitly recorded symmetry, volume-mean and pressure gauge evaluated. Native numerical accuracy does not establish surrogate approval. Run grouped LPM flags with `--case civil_cavity_openfoam`; requires real OpenFOAM on PATH.
+
+
+### Civil static material coupon elasticity
+
+`civil_static_elasticity_coupon` supplements unchanged `linear_elasticity_3d` vector traction API with a fixed-base, uniformly compressed rectangular civil laboratory coupon. Native Q1 hexahedra eight-point Gauss integration, strain/stress and reactions, independent Lamé constitutive check, force/moment/energy, zero load and exact ν=0 affine solution. Nonzero Poisson with clamped base is not assumed uniform uniaxial. Mesh sensitivity and grouped heldout LPM. No buckling/plasticity/fracture/structural certification or aircraft/equipment application. Use `--case civil_static_elasticity_coupon`.

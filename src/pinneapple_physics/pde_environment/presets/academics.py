@@ -66,6 +66,12 @@ def poisson_2d_default() -> ProblemSpec:
 
 @register_preset("burgers_1d")
 def burgers_1d_default(nu: float = 0.01) -> ProblemSpec:
+    """Fixed-wall Burgers on [-1,1], not the periodic operator benchmark.
+
+    The FDM reference uses the conservative flux/SSPRK2 kernel; the
+    independent extended initial-condition/viscosity study is registered as
+    ``burgers_fixed_wall_conservative`` in the LPM runner.
+    """
     coords: CoordNames = ("x", "t")
     fields = ("u",)
     pde = PDETermSpec(kind="burgers", fields=fields, coords=coords, params={"nu": float(nu)})

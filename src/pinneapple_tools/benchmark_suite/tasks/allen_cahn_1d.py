@@ -32,6 +32,8 @@ class AllenCahn1DTask(BenchmarkTaskBase):
     # ── Reference solution ────────────────────────────────────────────────────
 
     def _build_reference(self, N: int = 512, nt_store: int = 101, T: float = 1.0) -> None:
+        if N < 3 or nt_store < 2 or T <= 0 or not np.isfinite(T):
+            raise ValueError("N >= 3, nt_store >= 2 and finite positive T required")
         x = np.linspace(-1.0, 1.0, N)
         dx = x[1] - x[0]
         u = (x ** 2 * np.cos(np.pi * x)).copy()
@@ -40,8 +42,7 @@ class AllenCahn1DTask(BenchmarkTaskBase):
 
         # Stable dt for diffusion: dt < 0.5 * dx^2 / eps^2
         dt = min(2e-4, 0.3 * dx ** 2 / max(self.eps ** 2, 1e-10))
-        nt = int(T / dt) + 1
-        store_every = max(1, nt // (nt_store - 1))
+        t_store = np.linspace(0, T, nt_store)
 
         solutions = [u.copy()]
 
@@ -53,24 +54,23 @@ class AllenCahn1DTask(BenchmarkTaskBase):
             du[1:-1] = self.eps ** 2 * u_xx[1:-1] + 5.0 * u_[1:-1] - 5.0 * u_[1:-1] ** 3
             return du
 
-        t_current = 0.0
-        for step in range(nt):
-            k1 = rhs(u)
-            k2 = rhs(u + 0.5 * dt * k1)
-            k3 = rhs(u + 0.5 * dt * k2)
-            k4 = rhs(u + dt * k3)
-            u = u + (dt / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
-            u[0] = -1.0
-            u[-1] = -1.0
-            u = np.clip(u, -2.0, 2.0)  # numerical safety
-            t_current += dt
-            if (step + 1) % store_every == 0 and len(solutions) < nt_store:
-                solutions.append(u.copy())
-
-        while len(solutions) < nt_store:
+        # Integrate to each requested output time exactly, including non-integer
+        # ratios of output spacing to the stability step.
+        for left, right in zip(t_store[:-1], t_store[1:], strict=True):
+            n_sub = max(1, int(np.ceil((right - left) / dt)))
+            h = (right - left) / n_sub
+            for _ in range(n_sub):
+                k1 = rhs(u)
+                k2 = rhs(u + 0.5 * h * k1)
+                k3 = rhs(u + 0.5 * h * k2)
+                k4 = rhs(u + h * k3)
+                u = u + (h / 6.0) * (k1 + 2 * k2 + 2 * k3 + k4)
+                u[0] = -1.0
+                u[-1] = -1.0
+                if not np.all(np.isfinite(u)) or np.max(np.abs(u)) > 1.0 + 1e-8:
+                    raise FloatingPointError("Allen-Cahn reference left its invariant interval")
             solutions.append(u.copy())
 
-        t_store = np.linspace(0, T, nt_store)
         self._ref_x = x
         self._ref_t = t_store
         self._ref_u = np.stack(solutions[:nt_store], axis=0)  # (nt_store, N)

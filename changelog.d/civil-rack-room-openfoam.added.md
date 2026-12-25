@@ -1,0 +1,1 @@
+Add actual 3D OpenFOAM controlled laminar solid-rack thermal analogue with native face mass/heat/mesh verification and LPM campaign. Not high-Re data-center validation; legacy NS+energy preset unchanged.

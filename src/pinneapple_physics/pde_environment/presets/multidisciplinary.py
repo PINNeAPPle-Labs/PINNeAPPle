@@ -173,6 +173,11 @@ def climate_ocean_gyre(
     where curl(τ) is the wind-stress curl (prescribed forcing).
     Fields: psi (barotropic streamfunction, m²/s).
 
+    The distinct ``transient_beta_plane_gyre`` LPM campaign uses the
+    time-dependent linear barotropic vorticity equation with prescribed
+    initial streamfunction and wind changes. This existing fitted steady
+    Stommel reference is unchanged; neither is a climate forecast.
+
     Parameters
     ----------
     beta  : planetary vorticity gradient β = df/dy (m⁻¹ s⁻¹)

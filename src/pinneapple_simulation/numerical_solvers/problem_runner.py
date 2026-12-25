@@ -547,45 +547,41 @@ def _solve_burgers_1d(
     problem_spec: Any,
     params: dict[str, Any],
     rng: np.random.Generator,
-) -> dict[str, np.ndarray]:
-    """Simple FTCS (explicit) solver for viscous Burgers 1D.
+) -> dict[str, np.ndarray] | None:
+    """Compatibility method dispatch: same conservative fixed-endpoint kernel.
 
-    u_t + u*u_x = nu * u_xx
-    IC: u(x,0) = -sin(pi*x),  BC: u(-1,t) = u(1,t) = 0
+    Respect supplied initial conditions, and never fabricate a reference on
+    unsupported non-finite data or mismatched coordinate contracts.
     """
-    domain_bounds = dict(getattr(problem_spec, "domain_bounds", {"x": (-1.0, 1.0), "t": (0.0, 1.0)}))
+    from .burgers_conservative import conservative_trajectory, fixed_endpoint_initial
+    from .fdm import _initial_values
+
+    domain = dict(getattr(problem_spec, "domain_bounds", {}) or {})
     nu = float(params.get("nu", problem_spec.pde.params.get("nu", 0.01)))
     nx = int(params.get("nx", 256))
     nt = int(params.get("nt", 256))
-    x_lo, x_hi = domain_bounds.get("x", (-1.0, 1.0))
-    t_lo, t_hi = domain_bounds.get("t", (0.0, 1.0))
-
+    x_lo, x_hi = domain.get("x", (-1.0, 1.0))
+    t_lo, t_hi = domain.get("t", (0.0, 1.0))
+    if tuple(problem_spec.coords) != ("x", "t") or nx < 3 or nt < 1:
+        return None
     x = np.linspace(x_lo, x_hi, nx, dtype=np.float64)
-    dx = (x_hi - x_lo) / (nx - 1)
-    dt = (t_hi - t_lo) / nt
     t = np.linspace(t_lo, t_hi, nt + 1, dtype=np.float64)
-
-    u = -np.sin(np.pi * x)  # IC
-    U = [u.copy()]
-
-    for _ in range(nt):
-        u_new = u.copy()
-        # central difference for diffusion, upwind for convection
-        u_new[1:-1] = (
-            u[1:-1]
-            - dt / (2 * dx) * u[1:-1] * (u[2:] - u[:-2])
-            + nu * dt / dx**2 * (u[2:] - 2 * u[1:-1] + u[:-2])
-        )
-        u_new[0] = 0.0
-        u_new[-1] = 0.0
-        u = u_new
-        U.append(u.copy())
-
-    U_arr = np.stack(U, axis=1)  # (nx, nt+1)
-    return {
-        "coords": {"x": x.astype(np.float32), "t": t.astype(np.float32)},
-        "u": U_arr.astype(np.float32),
-    }
+    u0 = _initial_values(problem_spec.conditions, problem_spec.coords, "x", x, t_lo, {})
+    if u0 is None:
+        # Legacy canonical default, not a substitute for any other declared IC.
+        if any(getattr(c, "kind", "") == "initial" for c in problem_spec.conditions):
+            return None
+        if (x_lo, x_hi) != (-1.0, 1.0):
+            return None
+        u0 = -np.sin(np.pi * x)
+        u0[[0, -1]] = 0.0
+    try:
+        u0 = fixed_endpoint_initial(u0, problem_spec.conditions, problem_spec.coords, x, t)
+        U, _ = conservative_trajectory(u0, nu, x[1]-x[0], t)
+    except (ValueError, FloatingPointError, NotImplementedError):
+        return None
+    return {"coords": {"x": x.astype(np.float32), "t": t.astype(np.float32)},
+            "u": U.astype(np.float32)}
 
 
 def _solve_poisson_2d(

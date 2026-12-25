@@ -16,6 +16,18 @@ JEDEC = ("JEDEC JESD51-7 (placa 2s2p) / JESD51-2 (ar parado); theta_JA mediano d
 
 
 class PowerPCB(Preset):
+    @staticmethod
+    def refined_reference(config=None):
+        """Distinct explicit two-package/native layer reference; legacy 2R API unchanged."""
+        from pinneapple_simulation.numerical_solvers.resolved_pcb_package import (
+            ResolvedPCBConfig,
+            audit,
+            solve,
+        )
+        c = ResolvedPCBConfig() if config is None else config
+        result = solve(c)
+        return {"configuration": c, "fields": result, "diagnostics": audit(c, result)}
+
     name = "power_pcb_junction"
     title = "Temperatura de junção numa placa de potência (conversor DC-DC 4 camadas)"
     sector = "Térmica / eletrônica"

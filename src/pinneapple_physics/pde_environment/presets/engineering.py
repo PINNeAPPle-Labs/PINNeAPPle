@@ -285,6 +285,11 @@ def aircraft_wing_aerodynamics(
     Simplified RANS: steady incompressible Navier-Stokes with turbulent
     viscosity constant (nu_t) as additional parameter.
 
+    Legacy 2D PDE contract; this does not implement a native finite-span reference.
+    The separate stationary laboratory reference ``civil_stationary_duct_coupon``
+    in the industrial LPM registry is deliberately a different, generic civil
+    creeping-flow specimen experiment, not a reference solution of this preset.
+
     Fields: u, v, p
     Regions: farfield, airfoil_surface, wake_outlet
 
@@ -346,6 +351,8 @@ def aircraft_wing_aerodynamics(
         scales=ScaleSpec(L=chord, U=U_inf),
         meta={
             "description": "2D airfoil aerodynamics",
+            "native_reference_scope": "legacy 2D PDE; no validated finite-span aircraft solver",
+            "separate_civil_lab_campaign": "civil_stationary_duct_coupon (different physical problem)",
             "alpha_deg": alpha_deg,
             "Ma": Ma,
             "Re": Re,
@@ -424,6 +431,10 @@ def car_external_aero(
     Steady incompressible Navier-Stokes.  The car is represented as a
     bluff body; the drag coefficient Cd and lift Cl can be derived from the
     pressure/velocity fields.
+
+    The separate civil scale-model LPM campaign ``civil_car_scale_tunnel``
+    uses stationary viscous-liquid Stokes flow, not this high-Re moving-ground
+    air problem; it is not validation of the legacy car-aero preset.
 
     Fields: u, v, p
     """

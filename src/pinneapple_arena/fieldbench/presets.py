@@ -66,12 +66,11 @@ PRESETS: dict[str, BenchmarkPreset] = {
         extra={"cases": 1000, "splits_sizes": {"full": "800/200", "scarce": "47/200"}}),
     "ahmedml": BenchmarkPreset(
         dataset_id="ahmedml", name="AhmedML", status="open", domain="automotive external aerodynamics",
-        splits=("full", "scarce", "geometry", "super_scarce"),
+        splits=("full", "medium", "scarce", "super_scarce", "geometry", "high_drag", "low_drag", "image_wake"),
         outputs=("pressure", "wall_shear_stress", "velocity"),
-        metric_note="native surface and volume fields, equal-entity and physical weighting reported separately",
-        data_note="500 Ahmed bodies, ~83 MB per case with the truth in CellData; the surface half fits a laptop, the "
-                  "volume does not",
-        extra={"cases": 500}),
+        metric_note="complete native surface pMean/wall shear and volume pMean/UMean; surface area weighted and volume equal-cell primary; reconstructed forces and seven evaluator-owned profiles",
+        data_note="500 Ahmed bodies, source CC BY-SA 4.0, 3.08 TB repository; approximately 83 MB boundary and 5.6 GB volume per case. Use pinned official support preflight before fetching.",
+        extra={"cases": 500, "source_revision": "02688c727cdb8dc8678e28abc6bbbb7e93c5fa15", "official_contract_revision": "f82962a3f9c8bd6c48256c23442dbcd1bfc864dc"}),
     "drivaerml": BenchmarkPreset(
         dataset_id="drivaerml", name="DrivAerML", status="open", domain="automotive external aerodynamics",
         splits=("full", "scarce", "geometry", "rear_separation", "high_drag", "medium"),
@@ -80,11 +79,12 @@ PRESETS: dict[str, BenchmarkPreset] = {
         data_note="484 complete cases of a 500-case designed set", extra={"cases": 484}),
     "drivaernetplusplus": BenchmarkPreset(
         dataset_id="drivaernetplusplus", name="DrivAerNet++", status="open", domain="automotive external aerodynamics",
-        splits=("default",), outputs=("surface_pressure",),
-        metric_note="surface pressure only: relative L2, equal-entity relative L2, relative L1 and R², then the "
-                    "composite",
-        data_note="8.150 designs; the download needs a Dataverse guestbook, which is why this repository implements "
-                  "only the scoring side of it"),
+        splits=("default", "official_test"), outputs=("surface_pressure",),
+        metric_note="official external pressure-only task, all 1,154 test designs; area-weighted relative L2 primary, equal-point secondary",
+        data_note="Public pressure data CC BY-NC 4.0. No verified commercial licence for this catalog; no native retrieval, training or scoring. External benchmark open does not mean commercial data use is authorized.",
+        extra={"official_split": "official_test", "case_count": 1154, "data_licence": "CC BY-NC 4.0",
+               "source_doi": "10.7910/DVN/K7PWNJ", "source_version": "1.0",
+               "execution_status": "blocked_commercial_data_licence_unverified"}),
     "windsorml": BenchmarkPreset(
         dataset_id="windsorml", name="WindsorML", status="open", domain="automotive external aerodynamics",
         splits=("default",), outputs=("pressure", "wall_shear_stress", "velocity"),

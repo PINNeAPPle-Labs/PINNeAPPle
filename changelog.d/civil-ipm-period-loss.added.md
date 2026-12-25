@@ -1,0 +1,1 @@
+Add separate civilian road EV V-IPM full electrical-period native study using the existing nonlinear conforming moving-band solver, independent flux/work/torque/current replay, active copper circuit loss and first-harmonic catalogue iron-loss provenance and extrapolation gates, LPM and mesh/angle evidence. Preserve original IPM preset API.

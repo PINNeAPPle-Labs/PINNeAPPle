@@ -1,0 +1,36 @@
+{
+ "schema": "pinneapple.inverse_spectral_research/1",
+ "members": [
+  {
+   "name": "dataset.npz",
+   "sha256": "701ae1ab727b9f31bf1818e3e7929ee8e213052affa4bd2cafdee5e0d56fc7bc",
+   "size": 159012
+  },
+  {
+   "name": "posterior.npz",
+   "sha256": "c8aa3c600d25c3c24eb59f2bc720606b7ff89a16e016acc0cb73b80b62cabbb4",
+   "size": 2151422
+  },
+  {
+   "name": "report.json",
+   "sha256": "fa9cf63ec6412db2fe163159f2bbd75c6fb9834c0a3d6342014f2f55d84f5b2d",
+   "size": 51511
+  },
+  {
+   "name": "inverse.png",
+   "sha256": "5b8278f49e37ed63227b84bb4900180dba175da6ac8279d1115b1feeb18fc5bd",
+   "size": 46041
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3986",
+ "source_commit": "857107e129179e6fea972bc1640a94ba82d0fedf",
+ "original_data_sha256": "701ae1ab727b9f31bf1818e3e7929ee8e213052affa4bd2cafdee5e0d56fc7bc",
+ "original_inference_sha256": "c8aa3c600d25c3c24eb59f2bc720606b7ff89a16e016acc0cb73b80b62cabbb4",
+ "source_archive_sha256": "a39265c71a0e0764e9c89331f1c8242d81083a4d42022b72c85d948341cfc283",
+ "original_report_verdict": "REJECT",
+ "trained_neural_model": false,
+ "geometry": "Actual mathematical rectangular grid, no CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

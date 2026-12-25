@@ -1,0 +1,39 @@
+{
+ "schema": "pinneapple.civil_conjugate_channel_research/1",
+ "members": [
+  {
+   "name": "dataset.npz",
+   "size": 86730,
+   "sha256": "92cd108205d422de0043356eaed6b31e12b3bf6bb74a0e778e4e9a316e3e9b04"
+  },
+  {
+   "name": "predictions.npz",
+   "size": 16504,
+   "sha256": "74ce616cff92ae270c0be64981b01457c68777c3d015109aa511e5c80b316907"
+  },
+  {
+   "name": "report.json",
+   "size": 2426,
+   "sha256": "1c8bf0ec19ed81b92d1267ce0ffd696f6e7f42b2524c04e155d29702dd4347b2"
+  },
+  {
+   "name": "study.json",
+   "size": 7375,
+   "sha256": "c2deed9053c46dd0777c91421f44815a2b0586228e9f0643ba530432d2c2f17f"
+  },
+  {
+   "name": "channel.png",
+   "size": 80661,
+   "sha256": "c666730d8a7a02c08b553cedcf1b35acf133cdeec0dfe31961ff64488f4255fb"
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3985",
+ "original_dataset_sha256": "92cd108205d422de0043356eaed6b31e12b3bf6bb74a0e778e4e9a316e3e9b04",
+ "original_checkpoint_sha256": "783a7c7e32c55f7a078bfc93c24ff0e6bdcf550011bc9cecd69ab1524490352d",
+ "source_commit": "78941b3547b01914430bf733e6f50a7e80e436a6",
+ "source_archive_sha256": "77c8f4ba0e102a29f29ab954fb41cf849a75765b3f796487435be8d272ffcc8b",
+ "geometry": "Actual reduced axial FV centers and faces, no CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -9699,6 +9699,73 @@
    "storage": "github-raw",
    "artifact_commit": "faaca4fea8bd757505e8cb4f461bbaecb77c062e",
    "github_available": true
+  },
+  "campaign_automotive_full_car_impact_repeat80": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_automotive_full_car_impact_data",
+   "task": "Civil full-length passenger-car equivalent body early-contact low-speed impact — 80-epoch repeat on previously exposed split",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM",
+    "repeat"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-automotive-full-car-impact-repeat80",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "size": 87537,
+     "sha256": "46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/models/campaign_automotive_full_car_impact_repeat80/weights.pt.part0000",
+       "sha256": "46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a",
+       "size": 87537
+      }
+     ]
+    },
+    "model_card.json": {
+     "size": 6644,
+     "sha256": "2d31ce2cab79ab65c3ed251a540772f158a7e32af548f87d8bd9a4380c576665",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/models/campaign_automotive_full_car_impact_repeat80/model_card.json.part0000",
+       "sha256": "2d31ce2cab79ab65c3ed251a540772f158a7e32af548f87d8bd9a4380c576665",
+       "size": 6644
+      }
+     ],
+     "bundled": "models/campaign_automotive_full_car_impact_repeat80/model_card.json"
+    },
+    "config.json": {
+     "size": 435,
+     "sha256": "d9047d7d3f7fe666add13d94081ebd00305df9b2641c4176b15f69536abe5c99",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/models/campaign_automotive_full_car_impact_repeat80/config.json.part0000",
+       "sha256": "d9047d7d3f7fe666add13d94081ebd00305df9b2641c4176b15f69536abe5c99",
+       "size": 435
+      }
+     ],
+     "bundled": "models/campaign_automotive_full_car_impact_repeat80/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77",
+   "github_available": true
   }
  },
  "datasets": {
@@ -40815,6 +40882,441 @@
    "redacted_log_derivatives": 4,
    "storage": "github-raw",
    "artifact_commit": "3cc11db475fed6ddb0260525784dc75e31ac79b8",
+   "github_available": true
+  },
+  "campaign_native_industrial_visual_derivatives_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "model_generated": false,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
+   "source_commit": "3bea6756a5469fad286f11a2f089a2392710f393",
+   "title": "Original industrial LPM visual comparison derivatives (seven cases)",
+   "description": "Exact original scene JSON, signed numerical comparison arrays, PNGs, offline HTML and point-cloud PLY, all derived from already registered expanded research models. No new native labels, simulated geometry or trained checkpoint. Original compressed scene binaries with runtime-local paths remain private.",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
+   "license": "apache-2.0",
+   "verification": "All seven original model source reports REJECT; visualization only, not independent validation.",
+   "experimental": true,
+   "tabular": false,
+   "tags": [
+    "experimental",
+    "visualization derivative",
+    "no trained model"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-industrial-visual-derivatives-data",
+   "repo_type": "dataset",
+   "files": {
+    "evidence.zip": {
+     "size": 16460743,
+     "sha256": "e336c1e04706d9e62c1176f09e40e4b0b0ac348b35cf5c562a4224d4a47559e7",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0000",
+       "sha256": "e7f2270d9af477aac25a287af615e3f7b4dbc356a4c47678bb4244333ba75d54",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0001",
+       "sha256": "edf5a4c5340703e1175bd37e5703e4fc35fb6951a1afd002a191fa4a78ccc6ad",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0002",
+       "sha256": "ed8155675460da0c3fbb595b3d0e494e22b39e152d6deb384d65a9c83cb070b2",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0003",
+       "sha256": "8a248bae81a48ac3dea22dd1fe67b83af04352c2c68b92b78755a29c237a680e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0004",
+       "sha256": "c49619c69f1ddc8e88a82262f8b03e073314ceeed13ab50c93621ec7d8e725c6",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0005",
+       "sha256": "ede6a83d19834338d23f9dc550f1b8e49bc36d484b6b573b7e8bac7a1c2cb7db",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0006",
+       "sha256": "062b99ab24ad1cec9feb109ce64c9f6666e82dc53faef0e97eb000281af061fd",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0007",
+       "sha256": "dc7141989d8dc3a8c559ca792384dd107835efe443fe4cbba9658a5bcc0ec88e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0008",
+       "sha256": "7358736291bf0073bec0183b2944fbfb11df51f872686507f9e3461ccead9d68",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0009",
+       "sha256": "36968893fdea8f067e8cf4dfd17e024614283d4b42281ee470e62d0b53fac017",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0010",
+       "sha256": "a089dc4f4e013927df8014ea2bc448132908670701e3b091032ea98a0bd6ba8a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0011",
+       "sha256": "c9ac4ca77f365e8103994307229193c42f1549fc0293306471065efaf012aacf",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0012",
+       "sha256": "0bd5de8578577c9c64bf5dd321f50cf5362db64fcb3bca9fe122beaa6e447c89",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0013",
+       "sha256": "ef4a2c5b08843ce1985a23e583d0c29f85b3970805da024d25b73f943e170ca5",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0014",
+       "sha256": "9b63296d5e836c03f2345ae28f91b5bbc0f2b92dd846bce71604025af826fbec",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0015",
+       "sha256": "78c6267d831521500c7eada1a380ea4f76cec5396a717ba3d829cb74e4ef0dd0",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0016",
+       "sha256": "9b254d2ea4c47d7ed1e70a3c107130f7449c7c02c7e0df77aeeff6a5067a17b9",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0017",
+       "sha256": "0b25f9630f12ab1f5719b92cea51ccaf2338c6b9d96903b42a491a71971ef571",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0018",
+       "sha256": "67b53b83def95c767e35d0df444e787d7982db5b184068d3bd3bc81d1c9b3a87",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0019",
+       "sha256": "e0c5c5dafe9d318aff27e700572e9913d50496c2d4618cc2353336fc89032775",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0020",
+       "sha256": "6edf104d268bccaf714c07f3deef78851bde272e478936d0ac0b0a5c95ab519c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0021",
+       "sha256": "ee137ba98c13f34056fbc42ebaf23a96c69ad155c81607c36f8bd3249d59df22",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0022",
+       "sha256": "43d2e680c20506207ae4241532c2b1f8fbfa1286042934b2e3de49f4eb275a09",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0023",
+       "sha256": "4cdacecac300e27f3a60c0b2e84a2ce1a4fd4440dc52bec788481e1896779dcc",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0024",
+       "sha256": "06df1fd108765743b99afcc5a8e5904b5a1f04c7eb34f0876cc91ea6e148f33c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0025",
+       "sha256": "7ebb28f3ac630021c9f6d7b03f96cec96e85ad507715cb1d6ddef999154918bd",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0026",
+       "sha256": "242c4bb376157c5dad7d93afb86b50f30935ff390ec252782b2559c455560897",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0027",
+       "sha256": "ed831e8cc2f5f362b6b556e7f27876f8614ec7f418a8ce79c66ae617d42ea39d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0028",
+       "sha256": "11e1670218a77b004d6ec890634290fc8420014972f8ec0e1a2c43a74c71f41e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.zip.part0029",
+       "sha256": "735a96ce8992543bd44f35ba5ce8a17c5852c327405d65fee906c05d7a76f9c6",
+       "size": 510743
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 35855,
+     "sha256": "2c98a7d5bcc02d88107b16d6f297ff81a4b55efdbd7accadb40d0a2239334717",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/evidence.json.part0000",
+       "sha256": "2c98a7d5bcc02d88107b16d6f297ff81a4b55efdbd7accadb40d0a2239334717",
+       "size": 35855
+      }
+     ]
+    },
+    "data.npz": {
+     "size": 77828,
+     "sha256": "5a71dc591ac681d8d98af8775455ca4b954ab18aeaab74f5f5f4d5e954469523",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/78bf2595bf6ae7bce649a6fed3815b196751d0c5/assets/datasets/campaign_native_industrial_visual_derivatives_data/data.npz.part0000",
+       "sha256": "5a71dc591ac681d8d98af8775455ca4b954ab18aeaab74f5f5f4d5e954469523",
+       "size": 77828
+      }
+     ]
+    }
+   },
+   "splits": {
+    "exchanger": {
+     "n": 528,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "furnace": {
+     "n": 464,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "reservoir": {
+     "n": 36,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "drill_pipe": {
+     "n": 360,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "impact": {
+     "n": 84,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "ship": {
+     "n": 351,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    },
+    "elastoplastic": {
+     "n": 20,
+     "description": "Original displayed locked sample; visualization derivative, not new train/test data."
+    }
+   },
+   "split_rule": "Seven already archived locked comparison examples; not new training/evaluation groups.",
+   "columns": {
+    "query_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    },
+    "native": {
+     "unit": "Original field units (see scene JSON)",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    },
+    "prediction": {
+     "unit": "Original field units (see scene JSON)",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    },
+    "error": {
+     "unit": "Original field units (see scene JSON)",
+     "dtype": "float64",
+     "description": "Exact original displayed array"
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "visualization_derivative_original_archive",
+    "original_member_count": 67,
+    "distributed_member_count": 60,
+    "private_staged_member_count": 14,
+    "private_staged_member_bytes": 23764214,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true,
+    "distributed_original_member_count": 53,
+    "distributed_derivative_member_count": 7
+   },
+   "source_archive_sha256": [
+    "b674d79ddbb4289f1ece381643b70c740ff80befc65d0008abea95165488c89e",
+    "1db9ce499cc9aee270231e460cb28a3ce7736ccee833ff5f9172ee1888d885d8",
+    "8b099645f817394917d7da051a740553b7e8dc3cb20be47838057a26e799424e"
+   ],
+   "publication_blockers": [],
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "78bf2595bf6ae7bce649a6fed3815b196751d0c5",
+   "github_available": true
+  },
+  "campaign_native_car_mesh_time_sensitivity_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "title": "Four native civil car early-contact mesh/time sensitivity cases and repeat evidence",
+   "description": "Actual distinct axial or time sensitivity studies, final native query fields and global time/energy/work histories, geometry and native solver inputs. Full nodal histories remain private; original repeat reports identify previous six-case training dataset, not new training or locked samples.",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "verification": "Four numerical sensitivity examples; no production/crashworthiness qualification. Original distinct model repeat REJECT on previously exposed split.",
+   "license": "apache-2.0",
+   "experimental": true,
+   "tabular": false,
+   "model_generated": false,
+   "publication_blockers": [],
+   "tags": [
+    "experimental",
+    "native sensitivity",
+    "no new training cases"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-car-mesh-time-sensitivity-data",
+   "repo_type": "dataset",
+   "files": {
+    "evidence.zip": {
+     "size": 1797802,
+     "sha256": "8444346741f66d546a239ba29ac70dcff1f51b6237e60049db971606eb137af6",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0000",
+       "sha256": "828ee58e09b8c36375ae0047034e52f4868922e20e3212f55471f4da40520292",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0001",
+       "sha256": "7e91f6788b117d230a3d1967f037b907ea6c2c77705b95602dbaef80e7cf5dbe",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0002",
+       "sha256": "765c62128927a8eda201fc0f685e5ae1fc4e1d52b9fb002b7b863ed6450a4760",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0003",
+       "sha256": "ce43aa5149e7e4f8ed24e68f0e7ddb739be2590d5b5538721c00bf5f31ca9cc3",
+       "size": 147802
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 44269,
+     "sha256": "aed9cdac225ab3ee0f6bab64ffd7c3f67420bcedf769ee6b921778e00209ac6f",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.json.part0000",
+       "sha256": "aed9cdac225ab3ee0f6bab64ffd7c3f67420bcedf769ee6b921778e00209ac6f",
+       "size": 44269
+      }
+     ]
+    },
+    "data.npz": {
+     "size": 465696,
+     "sha256": "2b1428d259395319d8e124fad549d7fa29885e8bca23c765749e39033a5438f3",
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77/assets/datasets/campaign_native_car_mesh_time_sensitivity_data/data.npz.part0000",
+       "sha256": "2b1428d259395319d8e124fad549d7fa29885e8bca23c765749e39033a5438f3",
+       "size": 465696
+      }
+     ]
+    }
+   },
+   "splits": {
+    "mesh2": {
+     "n": 4064,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "mesh2_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    },
+    "mesh3": {
+     "n": 6016,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "mesh3_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    },
+    "time2": {
+     "n": 2112,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "time2_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    },
+    "time3": {
+     "n": 2112,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "time3_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    }
+   },
+   "split_rule": "Four native sensitivity cases and their global time histories; no new train/validation/locked designation.",
+   "columns": {
+    "query_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "target": {
+     "unit": "original field units",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "time_s": {
+     "unit": "s",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "total_energy_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "work_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_native_sensitivity",
+    "original_member_count": 100,
+    "distributed_member_count": 58,
+    "private_staged_member_count": 42,
+    "private_staged_member_bytes": 639763906,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "source_archive_sha256": [
+    "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+    "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+    "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+    "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+    "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199"
+   ],
+   "redacted_log_derivatives": 9,
+   "storage": "github-raw",
+   "artifact_commit": "8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77",
    "github_available": true
   }
  }

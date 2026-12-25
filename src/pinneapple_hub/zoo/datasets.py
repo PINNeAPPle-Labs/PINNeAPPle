@@ -69,9 +69,14 @@ class DatasetInfo:
             lines += ["Split rule: " + self.split_rule, ""]
         if self.native_evidence_scope:
             q = self.native_evidence_scope
-            lines += ["Native evidence distribution: compact subset of exact originals; full original remains staged privately.",
-                      f"{q['distributed_member_count']} distributed members / {q['original_member_count']} original; "
-                      f"{q['private_staged_member_count']} original members are not distributed. Exact omission hashes in evidence.json.", ""]
+            if q.get("distributed_derivative_member_count"):
+                lines += ["Evidence distribution: exact original members plus explicitly transformed public derivatives; original private members retained privately.",
+                          f"{q['distributed_original_member_count']} exact original members and {q['distributed_derivative_member_count']} derivatives distributed; "
+                          f"{q['private_staged_member_count']} of {q['original_member_count']} original members not distributed. Exact original and derivative hashes in evidence.json.", ""]
+            else:
+                lines += ["Native evidence distribution: compact subset of exact originals; full original remains staged privately.",
+                          f"{q['distributed_member_count']} distributed members / {q['original_member_count']} original; "
+                          f"{q['private_staged_member_count']} original members are not distributed. Exact omission hashes in evidence.json.", ""]
         card = audit_card(self.name)
         if card is not None:
             lines += [_audit_markdown(card), ""]

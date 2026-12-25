@@ -27050,3 +27050,243 @@ Native evidence distribution: compact subset of exact originals; full original r
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794
+
+
+---
+
+## Repeated checkpoint and source-linked visual and sensitivity evidence
+
+<a id="campaign-automotive-full-car-impact-repeat80"></a>
+
+### campaign_automotive_full_car_impact_repeat80
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_automotive_full_car_impact_repeat80')
+out = model.predict_case('custom-0000002', split='locked')
+print(pp.zoo.evaluate('campaign_automotive_full_car_impact_repeat80'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_automotive_full_car_impact_repeat80
+
+Original distinct repeat checkpoint; reuses exact already registered six-case native dataset with original 3/1/2 group split. No new training cases or fresh independent validation.
+
+**Task:** Civil full-length passenger-car equivalent body early-contact low-speed impact — 80-epoch repeat on previously exposed split
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `uy` | m |  |
+| `uz` | m |  |
+| `vx` | m/s |  |
+| `von_mises` | Pa |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [4.15, 4.55], 'width_m': [1.72, 1.92], 'height_m': [1.38, 1.55], 'equivalent_skin_m': [0.026, 0.032], 'cabin_ratio': [0.96, 1.04]}
+- `operating`: {'young_modulus_pa': [2000000000.0, 4000000000.0], 'density_kg_m3': [1700.0, 2500.0], 'speed_m_s': [1.5, 2.5]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Previously exposed locked split, no fresh qualification. Both locked designs OOD. Original REJECT, no deployment approval.
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 5, "n_params": 8, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 16, "code": 16, "n_heads": 2, "backbone": "attention", "attn_heads": 4, "attn_layers": 1, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Same original numerical labels on previously exposed locked split; repeat, not fresh independent validation
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.6487580152638057 |
+| locked/relative_l2 | 0.6690495409966805 |
+
+## Cost
+- trainable_parameters: 18330
+- wall_time_s: 17.76
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original repeat VeriPhysics verdict REJECT: falhou (crítica)
+- independent fresh physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Original repeat REJECT, previously exposed split, no deployment approval
+
+## Training data
+
+- dataset: campaign_automotive_full_car_impact_data
+- source_commit: b48bc0693a8a67154c3f831965a928c7d941a53b
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934
+- runtime_commit: da2e9ab
+- checkpoint_sha256: 46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a
+- dataset_manifest_sha256: aebc5efe92b4f95ce059c4ceb329354f8ca6c94ed514dab6d6959e41997e84ac
+- split: {'labels': {'train': ['custom-0000000', 'custom-0000001', 'custom-0000004'], 'validation': ['custom-0000003'], 'locked': ['custom-0000002', 'custom-0000005']}, 'geometry_ids': {'train': [0, 1, 4], 'validation': [3], 'locked': [2, 5]}, 'design_count': {'train': 3, 'validation': 1, 'locked': 2}, 'geometry_count': {'train': 3, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- original_model: campaign_automotive_full_car_impact
+- previously_exposed_locked: True
+- fresh_validation: False
+- new_training_cases: 0
+- repeat_evidence_dataset: campaign_native_car_mesh_time_sensitivity_data
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': []}
+- original_veriphysics_report_sha256: df0b46b08ca39d9ed635d91f16eb55c5300b9b80aff32cc3ec824a8f7adeae71
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934
+```
+
+<a id="campaign-native-car-mesh-time-sensitivity-data"></a>
+
+### campaign_native_car_mesh_time_sensitivity_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_native_car_mesh_time_sensitivity_data")            # {split: DatasetSplit}
+mesh2 = every["mesh2"]                    # 4064 rows, 5 columns
+mesh2["query_m"].shape, mesh2["target"].shape
+
+# splits: mesh2 (4064), mesh2_history (100), mesh3 (6016), mesh3_history (100), time2 (2112), time2_history (100), time3 (2112), time3_history (100)
+pp.datasets.info("campaign_native_car_mesh_time_sensitivity_data").to_markdown()      # schema, provenance, verification
+```
+
+# Four native civil car early-contact mesh/time sensitivity cases and repeat evidence
+
+Actual distinct axial or time sensitivity studies, final native query fields and global time/energy/work histories, geometry and native solver inputs. Full nodal histories remain private; original repeat reports identify previous six-case training dataset, not new training or locked samples.
+
+`campaign_native_car_mesh_time_sensitivity_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77 (Hub not published) · 3 file(s), 2.3 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `mesh2` | 4064 | Exact original native final field sample; sensitivity only, not training data. |
+| `mesh2_history` | 100 | Original native global time/energy/work histories; full nodal fields retained privately. |
+| `mesh3` | 6016 | Exact original native final field sample; sensitivity only, not training data. |
+| `mesh3_history` | 100 | Original native global time/energy/work histories; full nodal fields retained privately. |
+| `time2` | 2112 | Exact original native final field sample; sensitivity only, not training data. |
+| `time2_history` | 100 | Original native global time/energy/work histories; full nodal fields retained privately. |
+| `time3` | 2112 | Exact original native final field sample; sensitivity only, not training data. |
+| `time3_history` | 100 | Original native global time/energy/work histories; full nodal fields retained privately. |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `query_m` | m | float64 | Exact array extracted from original native sensitivity fields |
+| `target` | original field units | float64 | Exact array extracted from original native sensitivity fields |
+| `time_s` | s | float64 | Exact array extracted from original native sensitivity fields |
+| `total_energy_j` | J | float64 | Exact array extracted from original native sensitivity fields |
+| `work_j` | J | float64 | Exact array extracted from original native sensitivity fields |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934
+
+## Verification
+
+Four numerical sensitivity examples; no production/crashworthiness qualification. Original distinct model repeat REJECT on previously exposed split.
+
+Split rule: Four native sensitivity cases and their global time histories; no new train/validation/locked designation.
+
+Native evidence distribution: compact subset of exact originals; full original remains staged privately.
+58 distributed members / 100 original; 42 original members are not distributed. Exact omission hashes in evidence.json.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934
+
+
+<a id="campaign-native-industrial-visual-derivatives-data"></a>
+
+### campaign_native_industrial_visual_derivatives_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_native_industrial_visual_derivatives_data")            # {split: DatasetSplit}
+exchanger = every["exchanger"]                    # 528 rows, 4 columns
+exchanger["query_m"].shape, exchanger["native"].shape
+
+# splits: exchanger (528), furnace (464), reservoir (36), drill_pipe (360), impact (84), ship (351), elastoplastic (20)
+pp.datasets.info("campaign_native_industrial_visual_derivatives_data").to_markdown()      # schema, provenance, verification
+```
+
+# Original industrial LPM visual comparison derivatives (seven cases)
+
+Exact original scene JSON, signed numerical comparison arrays, PNGs, offline HTML and point-cloud PLY, all derived from already registered expanded research models. No new native labels, simulated geometry or trained checkpoint. Original compressed scene binaries with runtime-local paths remain private.
+
+`campaign_native_industrial_visual_derivatives_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 78bf2595bf6ae7bce649a6fed3815b196751d0c5 (Hub not published) · 3 file(s), 16.6 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `exchanger` | 528 | Original displayed locked sample; visualization derivative, not new train/test data. |
+| `furnace` | 464 | Original displayed locked sample; visualization derivative, not new train/test data. |
+| `reservoir` | 36 | Original displayed locked sample; visualization derivative, not new train/test data. |
+| `drill_pipe` | 360 | Original displayed locked sample; visualization derivative, not new train/test data. |
+| `impact` | 84 | Original displayed locked sample; visualization derivative, not new train/test data. |
+| `ship` | 351 | Original displayed locked sample; visualization derivative, not new train/test data. |
+| `elastoplastic` | 20 | Original displayed locked sample; visualization derivative, not new train/test data. |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `query_m` | m | float64 | Exact original displayed array |
+| `native` | Original field units (see scene JSON) | float64 | Exact original displayed array |
+| `prediction` | Original field units (see scene JSON) | float64 | Exact original displayed array |
+| `error` | Original field units (see scene JSON) | float64 | Exact original displayed array |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792
+
+## Verification
+
+All seven original model source reports REJECT; visualization only, not independent validation.
+
+Split rule: Seven already archived locked comparison examples; not new training/evaluation groups.
+
+Evidence distribution: exact original members plus explicitly transformed public derivatives; original private members retained privately.
+53 exact original members and 7 derivatives distributed; 14 of 67 original members not distributed. Exact original and derivative hashes in evidence.json.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792

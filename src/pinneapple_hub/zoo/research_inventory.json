@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 89",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 90",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -4179,8 +4179,23 @@
       "kind": "visual_derivative",
       "group": "earlier_industrial_lpm",
       "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3792",
-      "status": "source_visual_derivative_pending_distribution",
-      "description": "Seven genuine scenes and 18 plots already derived from the earlier actual campaign fields; no extra trained checkpoint counted."
+      "status": "registered_pinned_github_compact",
+      "description": "Seven original numerical source-matched visualization derivatives, 18 original field PNGs, seven offline HTML, PLY and scene JSON, seven pixel-preserving metadata-stripped Blender renders. Original Blender files and private-tagged PNGs retained privately with exact hashes. No new trained model or physical qualification.",
+      "dataset": "campaign_native_industrial_visual_derivatives_data",
+      "source_commit": "3bea6756a5469fad286f11a2f089a2392710f393",
+      "artifact_commit": "78bf2595bf6ae7bce649a6fed3815b196751d0c5",
+      "native_evidence_scope": {
+        "kind": "visualization_derivative_original_archive",
+        "original_member_count": 67,
+        "distributed_member_count": 60,
+        "private_staged_member_count": 14,
+        "private_staged_member_bytes": 23764214,
+        "full_original_evidence_available": false,
+        "raw_originals_retained_privately": true,
+        "distributed_original_member_count": 53,
+        "distributed_derivative_member_count": 7
+      },
+      "model_generated": false
     },
     {
       "id": "private_cad_projects_excluded",
@@ -5097,6 +5112,51 @@
       },
       "api_metric_reproduced": true,
       "production_approved": false
+    },
+    {
+      "id": "preset_90",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 90,
+      "title": "Civil full-length passenger-car equivalent body early-contact low-speed impact — 80-epoch repeat on previously exposed split",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+      "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_automotive_full_car_impact_repeat80",
+      "dataset": "campaign_automotive_full_car_impact_data",
+      "supplemental_native_dataset": "campaign_native_car_mesh_time_sensitivity_data",
+      "checkpoint_sha256": "46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "training_dataset_deduplicated": true,
+      "previously_exposed_locked": true,
+      "fresh_validation": false,
+      "new_training_cases": 0,
+      "new_native_sensitivity_cases": 4
+    },
+    {
+      "id": "car_mesh_time_sensitivity",
+      "kind": "native_data_only",
+      "group": "whole_civil_structures",
+      "title": "Four native civil car early-contact mesh/time sensitivity cases and repeat evidence",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+      "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_native_car_mesh_time_sensitivity_data",
+      "artifact_commit": "8bfa39d8b7f8b97fc130d7416b8dcb88d6060a77",
+      "native_evidence_scope": {
+        "kind": "compact_original_native_sensitivity",
+        "original_member_count": 100,
+        "distributed_member_count": 58,
+        "private_staged_member_count": 42,
+        "private_staged_member_bytes": 639763906,
+        "full_original_evidence_available": false,
+        "raw_originals_retained_privately": true
+      },
+      "model_generated": false,
+      "native_cases": 4
     }
   ]
 }

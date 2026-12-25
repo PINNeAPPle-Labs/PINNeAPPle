@@ -66,3 +66,38 @@ def test_partial_coupon_is_only_four_original_simulations_not_training():
     r = next(x for x in pp.zoo.research_inventory() if x["id"] == "profiled_coupon_partial")
     assert r["admitted_cases"] == 4 and r["planned_cases"] == 12
     assert not r["model_generated"] and "model" not in r
+
+
+def test_original_visualization_derivatives_not_new_training():
+    name = "campaign_native_industrial_visual_derivatives_data"
+    info = pp.datasets.info(name)
+    assert name not in pp.zoo.list()
+    assert len(info.splits) == 7
+    assert sum(x["n"] for x in info.splits.values()) == 1843
+    scope = info.native_evidence_scope
+    assert scope["original_member_count"] == 67
+    assert scope["distributed_original_member_count"] == 53
+    assert scope["distributed_derivative_member_count"] == 7
+    assert scope["private_staged_member_count"] == 14
+    assert "explicitly transformed public derivatives" in info.to_markdown()
+    assert "REJECT" in info.verification
+
+
+def test_repeat_checkpoint_shares_prior_training_dataset_and_sensitivity_is_separate():
+    from pinneapple_hub.zoo import _artifacts as art
+    original = 'campaign_automotive_full_car_impact'
+    repeat = original + '_repeat80'
+    a = pp.zoo.info(original)
+    b = pp.zoo.info(repeat)
+    assert b.data_lineage['dataset'] == a.data_lineage['dataset']
+    assert b.data_lineage['dataset_manifest_sha256'] == a.data_lineage['dataset_manifest_sha256']
+    assert b.data_lineage['checkpoint_sha256'] != a.data_lineage['checkpoint_sha256']
+    assert b.data_lineage['previously_exposed_locked'] and not b.data_lineage['fresh_validation']
+    assert b.data_lineage['new_training_cases'] == 0
+    assert b.trust_decision == 'REJECT'
+    assert repeat + '_data' not in pp.datasets.list()
+    sensitivity = 'campaign_native_car_mesh_time_sensitivity_data'
+    assert b.data_lineage['repeat_evidence_dataset'] == sensitivity
+    assert art.entry('datasets', sensitivity)['model_generated'] is False
+    assert len(pp.datasets.info(sensitivity).splits) == 8
+    assert sensitivity not in pp.zoo.list()

@@ -1,0 +1,1 @@
+Add a purely dimensionless scalar mixed-boundary weak-integral Galerkin reference with independent manufactured continuous L2/H1/flux comparison and grouped LPM. No Maxwell, physical conversion, or applied equipment; legacy preset untouched.

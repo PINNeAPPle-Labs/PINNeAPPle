@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "classroom_static_wire": ("classroom_static_wire", "attention", "Classroom low-current DC static circular scalar reference."),
     "low_voltage_layered_dielectric": ("low_voltage_layered_dielectric", "attention", "Static classroom fitted dielectric weak scalar reference."),
@@ -1182,6 +1183,26 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_inventory_relative","global_inventory_relative","flux_archive_relative","initial_max_scaled","range_excess_scaled","impermeable_flux_relative"):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.passive_tracer."+key,val<=1e-8,val,1e-8,"Native synthetic tracer inventory, face flux and mathematical bounds.").to_dict())
+        if case_name == "civil_enclosure_exchange":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_enclosure_exchange")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted);val=float(d["temperature_below_supply_k"])
+            results.append(SurrogateGateResult("civil_enclosure.temperature_below_supply_k",val<=.01,val,.01,"Unmodified predicted positive thermal rise in prescribed heating analogue.").to_dict())
+            results.append(SurrogateGateResult("civil_enclosure.learned_face_balance",None,detail="Cell-centred model lacks actual pressure-corrected face phi; native learned mass, momentum and energy balance not verified.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_enclosure",None,detail="Missing hash-verified native enclosure CFD.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native enclosure CFD evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("local_mass_relative","global_mass_relative","inlet_flow_relative","blocked_wall_flux_relative","local_energy_relative","global_energy_relative","volume_relative","prescribed_heat_relative","temperature_below_supply_k"):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_enclosure."+key,val<=1e-6,val,1e-6,"Actual native mesh, flux, independently reconstructed thermal/volume balance and prescribed heat.").to_dict())
         if case_name == "civil_rack_room_openfoam":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_rack_room_openfoam")

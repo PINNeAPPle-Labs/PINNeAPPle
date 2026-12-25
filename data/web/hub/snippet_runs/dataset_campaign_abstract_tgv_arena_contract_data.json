@@ -1,0 +1,12 @@
+{
+ "code_hash": "6b31c64904162816",
+ "figures": [],
+ "id": "dataset:campaign_abstract_tgv_arena_contract_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 5.94,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original dimensionless Arena Taylor-Green protocol audit\n{'reference': 4} Apache-2.0",
+ "timed_out": false
+}

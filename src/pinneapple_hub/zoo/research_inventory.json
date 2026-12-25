@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227; 223; 224; 172; 187; 156 and safe civil process reconciliation",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227; 223; 224; 172; 187; 156 and safe civil process reconciliation; supplemental adjuncts 158, 182, 194 + duplicate/scope reconciliation",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -7413,6 +7413,97 @@
       "trained_neural_model": false,
       "geometry": "Actual mathematical interval, twenty original separate periodic/Dirichlet variants and all 80 numerical solutions, independent grid error/energy/bounds and legacy differences replayed; no CAD or physical qualification.",
       "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_158",
+      "kind": "native_dataset",
+      "group": "adjunct",
+      "number": 158,
+      "status": "registered_pinned_github",
+      "dataset": "campaign_abstract_tgv_arena_contract_data",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3999",
+      "source_commit": "3fc04e70378c530f8a7bbabfe5212f3af0d6f5df",
+      "artifact_commit": "189deebb2413b4f5aa8d7d4a2e9d1c3a8722703b",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "description": "Actual four periodic reference grid native fields at original distinct phase/viscosity, four temporal diagnostics, original coordinate sample protocol, no independent group holdout and no new model; prior translated parameterized distinct study unchanged.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_182",
+      "kind": "native_dataset",
+      "group": "adjunct",
+      "number": 182,
+      "status": "registered_pinned_github",
+      "dataset": "campaign_abstract_duffing_contract_data",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4000",
+      "source_commit": "d92fa262f69d6ba63c328770f4c252baf0872184",
+      "artifact_commit": "189deebb2413b4f5aa8d7d4a2e9d1c3a8722703b",
+      "original_report_verdict": "REVIEW",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "description": "Actual 16 dimensionless initial/coefficient groups ×3 RK4 and independent DOP853 resolutions (48 each), harmonic/default exact arrays, no model.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_194",
+      "kind": "statistical_dataset",
+      "group": "adjunct",
+      "number": 194,
+      "status": "registered_pinned_github",
+      "dataset": "campaign_uci_wine_quality_grouped_audit_data",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4001",
+      "source_commit": "29369889c3d02579c76e4492607fd63a3d3441a7",
+      "artifact_commit": "189deebb2413b4f5aa8d7d4a2e9d1c3a8722703b",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "description": "Actual UCI observational original red and white rows unchanged, CC BY 4.0 citation, exact duplicate-aware group segmentation, non-neural fixed mean/ridge coefficients, original historical row-split leakage, not physical simulation.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_160",
+      "kind": "scope_reconciliation",
+      "group": "adjunct",
+      "number": 160,
+      "status": "reconciled_existing_no_duplicate",
+      "description": "Independent abstract mathematical complement already catalogued at 161; no new generation or equivalence to original applied preset.",
+      "trained_neural_model": false,
+      "new_dataset_generated": false,
+      "prior_inventory_id": "adjunct_161"
+    },
+    {
+      "id": "adjunct_186",
+      "kind": "scope_reconciliation",
+      "group": "adjunct",
+      "number": 186,
+      "status": "reconciled_existing_no_duplicate",
+      "description": "Exact same original analytical reference audit #3993 as historic adjacent item 187; no duplicate assets.",
+      "trained_neural_model": false,
+      "new_dataset_generated": false,
+      "prior_inventory_id": "adjunct_187"
+    },
+    {
+      "id": "adjunct_207",
+      "kind": "scope_reconciliation",
+      "group": "adjunct",
+      "number": 207,
+      "status": "reconciled_existing_no_duplicate",
+      "description": "Exact same prior inverse mathematical spectral audit #3986 as adjacent item 208; no duplicate assets.",
+      "trained_neural_model": false,
+      "new_dataset_generated": false,
+      "prior_inventory_id": "adjunct_208"
+    },
+    {
+      "id": "adjunct_253",
+      "kind": "scope_reconciliation",
+      "group": "adjunct",
+      "number": 253,
+      "status": "excluded_scope_no_generation",
+      "description": "Original applied scope excluded and untouched/unvalidated. Prior independent abstract diffusion is not an equivalent original preset; no new generation.",
+      "trained_neural_model": false,
+      "new_dataset_generated": false
     }
   ]
 }

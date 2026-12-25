@@ -92,6 +92,8 @@ def assemble_grid(axes,region,props=PROPS):
 def irradiance_flux(T,inner,P):
     ids,A,g,e,_,_=inner
     tc=T[ids];coef=SB*A*e
+    if P==0 and np.ptp(tc)==0:
+        return np.zeros_like(tc),tc.copy(),float(tc[0])
     def face(tr):
         ts=tc.copy()
         for _ in range(9):
@@ -130,7 +132,7 @@ def solve(c):
         qi,si,tr=irradiance_flux(T[j],m["inner"],P[j])
         qo,so=exterior_flux(T[j],m["outer"],c.outer_h_w_m2k,c.outer_emissivity,c.ambient_k)
         b=np.bincount(m["inner"][0],weights=qi,minlength=len(C))-np.bincount(m["outer"][0],weights=qo,minlength=len(C))
-        T[j+1]=step(C/dt*T[j]+b)
+        T[j+1]=c.ambient_k+step(C/dt*(T[j]-c.ambient_k)+b)
         if not np.all(np.isfinite(T[j+1])) or np.min(T[j+1])<c.ambient_k-1e-6 or np.max(T[j+1])>1100:
             raise ValueError("Native temperature outside illustrative material scope")
         Qi.append(qi);Qo.append(qo);Si.append(si);So.append(so);Tr.append(tr)
@@ -170,3 +172,18 @@ def audit(c,r):
             "sample_peak_k":float(np.max(T[:,sample])),"sample_final_mean_k":float(np.average(T[-1,sample],weights=C[sample])),
             "door_peak_k":float(np.max(T[:,door])),"outer_peak_k":float(np.max(U)),
             "radiant_node_peak_k":float(np.max(Tr))}
+
+def analytic_box_control(n,steps):
+    """Independent insulated homogeneous box cosine decay using same conductance builder."""
+    axes=[np.linspace(0,1,n+1),np.linspace(0,.8,n+1),np.linspace(0,.6,n+1)]
+    m=assemble_grid(axes,np.ones((n,n,n),int))
+    C=m["capacity"];K=m["K"];alpha=PROPS[1,0]/PROPS[1,1]
+    duration=.1/(alpha*np.pi**2);dt=duration/steps
+    step=factorized(K+diags(C/dt))
+    # Cosine has zero normal flux at both x ends. Exact cell-average factor.
+    initial=np.cos(np.pi*m["points"][:,0])*np.sinc(1/(2*n))
+    T=initial.copy()
+    for _ in range(steps):T=step(C/dt*T)
+    ref=initial*np.exp(-alpha*np.pi**2*duration)
+    return {"analytic_relative_l2":float(np.linalg.norm(T-ref)/np.linalg.norm(ref)),
+            "inventory_relative":float(abs(np.sum(C*(T-initial)))/np.sum(C*abs(initial)))}

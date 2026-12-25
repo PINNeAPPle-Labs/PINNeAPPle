@@ -1,7 +1,7 @@
 """Civil indicative geometry and independent local heat ledger controls."""
 import numpy as np
 
-from pinneapple_twin3d.wear.bof_lining_reference import columns,study,surface
+from pinneapple_twin3d.wear.bof_lining_reference import columns, study, surface
 
 
 def test_actual_vessel_surface():
@@ -30,3 +30,4 @@ def test_geometry_and_discrete_refinement():
         vals=[x["stored"] for x in result[key]]
         assert abs(vals[-1]-vals[-2])<abs(vals[1]-vals[0])
     assert result["equilibrium_error"]<1e-9
+    assert result["steady_outer_error"]<1e-5

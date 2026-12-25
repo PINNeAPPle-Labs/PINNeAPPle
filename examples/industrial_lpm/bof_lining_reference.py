@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from pinneapple_twin3d.wear.bof_lining_reference import SEED,case,study
+from pinneapple_twin3d.wear.bof_lining_reference import SEED, case, study
 from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult
 
 GROUPS={"train":list(range(12)),"dev":list(range(12,16)),"locked":list(range(16,20))}
@@ -107,7 +107,9 @@ def fit(out):
             with torch.no_grad():
                 pred=net(torch.tensor(x,dtype=torch.float32)).numpy()
             base=((x-xm)/xs@ridge)*ys+ym
-            p.append(pred);y.append(t);r.append(base)
+            p.append(pred)
+            y.append(t)
+            r.append(base)
         p,y,r=map(np.stack,(p,y,r))
         group_predictions[key]=(p,y,r)
         metrics[key]={"model_scaled_rmse":np.sqrt(np.mean(((p-y)/ys)**2,axis=(0,1))).tolist(),
@@ -154,7 +156,6 @@ def fit(out):
             coll.set_array(np.repeat(values,2))
             coll.set_clim(float(y[0,:,0].min()*1000),float(y[0,:,0].max()*1000))
             ax.add_collection3d(coll)
-            ax.auto_scale_xyz(vertices[:,0],vertices[:,2],vertices[:,1])
             # Render using original coordinates with y vertical represented by axis label.
             ax.auto_scale_xyz(vertices[:,0],vertices[:,1],vertices[:,2])
             ax.set_box_aspect(np.ptp(vertices,axis=0))

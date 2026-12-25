@@ -55,7 +55,7 @@ def thomas(lower,diag,upper,rhs):
     return out
 
 
-def columns(working,exposure,*,nwork=8,nback=4,steps=96,duration=86400.):
+def columns(working,exposure,*,nwork=8,nback=4,steps=96,duration=86400.,constant=False):
     """Fixed local planar columns, prescribed generic thermal exposure; no lateral heat or chemistry."""
     w=np.asarray(working,dtype=float)
     hot=np.asarray(exposure,dtype=float)
@@ -80,7 +80,7 @@ def columns(working,exposure,*,nwork=8,nback=4,steps=96,duration=86400.):
     eout=np.zeros(n)
     max_residual=0.
     for j in range(steps):
-        prescribed=300+(hot-300)*(.6+.4*np.sin(np.pi*(j+.5)/steps))
+        prescribed=hot if constant else 300+(hot-300)*(.6+.4*np.sin(np.pi*(j+.5)/steps))
         rhs=cap*t/dt
         rhs[:,0]+=ghot*prescribed
         rhs[:,-1]+=gcold*300
@@ -114,7 +114,13 @@ def study():
         temporal.append(dict(steps=n,stored=float(x["stored"][0]),outer=float(x["temperature"][0,-1]),
                              energy=float(x["residual"].max())))
     equilibrium=columns(np.array([.65]),np.array([300.]),steps=8)
+    # Independent steady series-resistance solution of a long constant-exposure column.
+    steady=columns(np.array([.65]),np.array([600.]),nwork=16,nback=8,steps=400,
+                   duration=5e7,constant=True)
+    q=300/(1/16+.65/1.7+.15/.8+1/8)
+    outer_exact=300+q*(1/8+.15/16/.8)
     return dict(geometry=geom,spatial=spatial,temporal=temporal,
+                steady_outer_error=float(abs(steady["temperature"][0,-1]-outer_exact)),
                 equilibrium_error=float(np.max(np.abs(equilibrium["temperature"]-300))))
 
 

@@ -1,0 +1,423 @@
+{
+ "models": {
+  "campaign_historical_log_views_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3958",
+   "source_commit": "a067ff43af43e9f8010229d5d13df7a194b804cb",
+   "adapter": "external_historical_log_views_forecast",
+   "dataset": "campaign_historical_log_views_forecast_data",
+   "task": "Historical nonidentifying log10 daily aggregate-view forecast audit",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/h1_rmse_model",
+    "locked/h7_rmse_model"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-historical-log-views-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "72d813b8618f8a226e7f8d9c821f4c546ad9ef7a5a41a0ab503a39b5996c89b9",
+     "size": 3721,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_historical_log_views_forecast/weights.pt.part0000",
+       "sha256": "72d813b8618f8a226e7f8d9c821f4c546ad9ef7a5a41a0ab503a39b5996c89b9",
+       "size": 3721
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "ecbe9d5fc0e246cd7b400a1dc72269cb23e328b9f7352760b717348783281088",
+     "size": 13295,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_historical_log_views_forecast/model_card.json.part0000",
+       "sha256": "ecbe9d5fc0e246cd7b400a1dc72269cb23e328b9f7352760b717348783281088",
+       "size": 13295
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "c664349545e72958bc9cb836c351e53e3d06ad0ae64c3eeae439cb8561695249",
+     "size": 3105,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_historical_log_views_forecast/config.json.part0000",
+       "sha256": "c664349545e72958bc9cb836c351e53e3d06ad0ae64c3eeae439cb8561695249",
+       "size": 3105
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_historical_log_views_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3958",
+   "source_commit": "a067ff43af43e9f8010229d5d13df7a194b804cb",
+   "title": "Historical nonidentifying log10 daily aggregate-view forecast audit reference data",
+   "description": "Original nonidentifying date/summed view/entry aggregates and exact historical causal windows.",
+   "license": "CC0-1.0",
+   "source": "https://www.kaggle.com/datasets/datasnaek/youtube-new",
+   "citation": "CC0-1.0, datasnaek Kaggle historical Trending YouTube Video Statistics",
+   "verification": "Original retrospective metrics, REJECT; no prospective claim",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-historical-log-views-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 47,
+     "description": "Exact original contiguous historical windows with no block crossing"
+    },
+    "dev": {
+     "n": 30,
+     "description": "Exact original contiguous historical windows with no block crossing"
+    },
+    "locked": {
+     "n": 40,
+     "description": "Exact original contiguous historical windows with no block crossing"
+    }
+   },
+   "split_rule": "Original contiguous calendar windows entirely inside disjoint historical blocks, no imputation.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_12": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_13": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_14": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "obs_15": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "historical_logview_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "historical_logview_h2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "historical_logview_h3": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "historical_logview_h5": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "historical_logview_h7": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original aggregate causal observation, output or origin date"
+    },
+    "origin_date": {
+     "unit": "1",
+     "dtype": "<U10",
+     "description": "Original aggregate causal observation, output or origin date"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "d281be5309c7521a96bef5a8642fb70b713fb8bee17a2f9542c9c7eadb8ba818",
+     "size": 181222,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_historical_log_views_forecast_data/evidence.zip.part0000",
+       "sha256": "d281be5309c7521a96bef5a8642fb70b713fb8bee17a2f9542c9c7eadb8ba818",
+       "size": 181222
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "b2ab8dec979176fa951c8e86a252cb5bd1ffecccdcc07eae29588971a3524caf",
+     "size": 2386,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_historical_log_views_forecast_data/evidence.json.part0000",
+       "sha256": "b2ab8dec979176fa951c8e86a252cb5bd1ffecccdcc07eae29588971a3524caf",
+       "size": 2386
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "231c337f5df8e72fc6c987a134a74fa52cf562eca9dc664a8ca1797a4dcc50ff",
+     "size": 34171,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_historical_log_views_forecast_data/data.npz.part0000",
+       "sha256": "231c337f5df8e72fc6c987a134a74fa52cf562eca9dc664a8ca1797a4dcc50ff",
+       "size": 34171
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_abstract_exponential_inference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959",
+   "source_commit": "e382b1e569ff2a8741426279fe8e219ce876c5c0",
+   "title": "Abstract dimensionless exponential identifiability, posterior inference archive",
+   "description": "20 original mathematical configurations and actual 121×121 normalized posterior inference; not a pretrained model.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959",
+   "verification": "Original REVIEW; grid inference and empirical summaries reproduced; rank defect, no physical qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematics",
+    "inference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-exponential-inference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original distinct synthetic mathematical configurations"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original distinct synthetic mathematical configurations"
+    },
+    "locked": {
+     "n": 4,
+     "description": "Original distinct synthetic mathematical configurations"
+    }
+   },
+   "split_rule": "Original independent synthetic configuration groups (12/4/4); two prediction coordinates withheld from calibration.",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "theta_truth": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "clean_response": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "observed_response": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "coordinates": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "sample_times": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "1_coordinate_theta_mean": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "1_coordinate_theta_cov": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "1_coordinate_prediction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "1_coordinate_pred_sd": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "1_coordinate_dev_radius": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "2_coordinate_theta_mean": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "2_coordinate_theta_cov": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "2_coordinate_prediction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "2_coordinate_pred_sd": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    },
+    "2_coordinate_dev_radius": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original synthetic reference or archived posterior summary"
+    }
+   },
+   "publication_blockers": [],
+   "inference_artifact": "inference.npz",
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "8911756e540a8cf13790cd3a891c7104226f741a3420847f4fdcfbdf5317f327",
+     "size": 115850,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_exponential_inference_data/evidence.zip.part0000",
+       "sha256": "8911756e540a8cf13790cd3a891c7104226f741a3420847f4fdcfbdf5317f327",
+       "size": 115850
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "36f11775638adbfb05b0f8dca900254c61f29266fc733473a4daf89cfbbcfc86",
+     "size": 2359,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_exponential_inference_data/evidence.json.part0000",
+       "sha256": "36f11775638adbfb05b0f8dca900254c61f29266fc733473a4daf89cfbbcfc86",
+       "size": 2359
+      }
+     ]
+    },
+    "inference.npz": {
+     "sha256": "3469dc84562075e118e61f757fb44c650f8273083f9a8ec33e29c2d2e6b15f1c",
+     "size": 10594,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_exponential_inference_data/inference.npz.part0000",
+       "sha256": "3469dc84562075e118e61f757fb44c650f8273083f9a8ec33e29c2d2e6b15f1c",
+       "size": 10594
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "74634d74a9ab995f46e335c4ea39fbea7587ae5b6b04f79659c185407b63f47e",
+     "size": 26086,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_exponential_inference_data/data.npz.part0000",
+       "sha256": "74634d74a9ab995f46e335c4ea39fbea7587ae5b6b04f79659c185407b63f47e",
+       "size": 26086
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1
+  }
+ }
+}

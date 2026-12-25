@@ -1,0 +1,71 @@
+{
+ "schema": "pinneapple.forecast_research/1",
+ "members": [
+  {
+   "name": "curve.npz",
+   "sha256": "b36422eaad2e2812908e6726d0e59dbdcf84ff73150753f1ecc0e5a3fa08bf3d",
+   "size": 887
+  },
+  {
+   "name": "data.npz",
+   "sha256": "94873cb555891316efbbb34734fd070751fae5d5bcfff4f7fca89f687d0b0768",
+   "size": 4036
+  },
+  {
+   "name": "data.sha256",
+   "sha256": "661f060176e9a9521cff4291199fc840327951a53d99ba3ec9956d88d761e61d",
+   "size": 64
+  },
+  {
+   "name": "historical_backtest.png",
+   "sha256": "b76f7f5723f60e8db067758ec9f6c2630a7365fec3ae51c90407a3a17cb03889",
+   "size": 169620
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "63088bfa009a60f7791d6da127ca736d30b665d74ec80cdb1843d720234915c6",
+   "size": 5204
+  },
+  {
+   "name": "normalizers.npz",
+   "sha256": "8b37cf0e98b2fa27a996dcb6959d353389b4864be406430b0d4727985c1726e5",
+   "size": 2027
+  },
+  {
+   "name": "report.json",
+   "sha256": "5bc53083cf728be133caafca28caaae3be3e3eeccc085370c2c08574e91dfbf5",
+   "size": 6760
+  },
+  {
+   "name": "sha256.json",
+   "sha256": "c1c3922d3f3fed602ad6d52040c27fef342d18f6a3654d974433de659cd38e70",
+   "size": 872
+  },
+  {
+   "name": "source.json",
+   "sha256": "9123855c1f1c88c7b17c3467b0b6b2a3b4c1fb8055c979f20d56b1734cb8fcf5",
+   "size": 816
+  },
+  {
+   "name": "windows.npz",
+   "sha256": "7cadda987b7b7943e2f2f5d2ad628b2b5ff950ab6507f36ba2739b6297ab53f1",
+   "size": 5201
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3958",
+ "source_commit": "a067ff43af43e9f8010229d5d13df7a194b804cb",
+ "final_evidence_commit": "3705d81d6037b1d9cbad8d0aa7b792716e54035f",
+ "source_archive_sha256": "b77ecf124df22f4f38bd89154460ccbe55575e35559e09fd301f18f026cc7eef",
+ "original_data_sha256": "94873cb555891316efbbb34734fd070751fae5d5bcfff4f7fca89f687d0b0768",
+ "original_checkpoint_sha256": "72d813b8618f8a226e7f8d9c821f4c546ad9ef7a5a41a0ab503a39b5996c89b9",
+ "source_snapshot_sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2",
+ "source_snapshot_commit": "5dc260b68ed054ba460b53817faa0158e9367c5f",
+ "source_url": "https://www.kaggle.com/datasets/datasnaek/youtube-new",
+ "source_attribution": "CC0-1.0, datasnaek Kaggle historical Trending YouTube Video Statistics",
+ "source_rows_retrieved": false,
+ "aggregate_only": true,
+ "publication_blockers": [],
+ "geometry": null,
+ "omitted": [],
+ "redaction_transformations": []
+}

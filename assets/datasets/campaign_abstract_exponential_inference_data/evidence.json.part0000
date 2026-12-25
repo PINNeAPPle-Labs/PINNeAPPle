@@ -1,0 +1,69 @@
+{
+ "schema": "pinneapple.mathematical_inverse_research/1",
+ "members": [
+  {
+   "name": "report.json",
+   "sha256": "17122fe9819bec0df616b7787b08a5ad3f5cfb0d6428bfa232a0586081d45e7c",
+   "size": 8127
+  },
+  {
+   "name": "inference.png",
+   "sha256": "2a26913ca5a0a50460499e09a50790cba18d992b9598a7cfafdc40e1b85ab969",
+   "size": 105633
+  },
+  {
+   "name": "inference.npz",
+   "sha256": "3469dc84562075e118e61f757fb44c650f8273083f9a8ec33e29c2d2e6b15f1c",
+   "size": 10594
+  },
+  {
+   "name": "reference.json",
+   "sha256": "7a40a6ecd04b8143b3774947a73558e867a59a10a459b886b643aec9c817f066",
+   "size": 1116
+  },
+  {
+   "name": "data.npz",
+   "sha256": "9a557b9d22f6c4a16ccd190b80b4d3e65f90dbaaf3fe496e6e3d473b5108b7e4",
+   "size": 8267
+  },
+  {
+   "name": "tests.log.public.txt",
+   "sha256": "f98d2b9447f5ed668da078c022c257c5624b11d7b18edf3c8560230a16be0d4d",
+   "size": 596,
+   "original_name": "tests.log",
+   "original_sha256": "2aaee220380ceb7ac7286f392d805e179cd679a71fb05a2041d5ba68adac7565",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "run.log",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959",
+ "source_commit": "e382b1e569ff2a8741426279fe8e219ce876c5c0",
+ "final_evidence_commit": "3fbed665d095928687fb235d89930a629fa7f5e2",
+ "original_data_sha256": "9a557b9d22f6c4a16ccd190b80b4d3e65f90dbaaf3fe496e6e3d473b5108b7e4",
+ "original_inference_sha256": "3469dc84562075e118e61f757fb44c650f8273083f9a8ec33e29c2d2e6b15f1c",
+ "source_archive_sha256": "37c390af7e1d57e4b8098b8836d70a130a7b3fe0badfaa0d4fe45a6863c4662d",
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "geometry": null,
+ "trained_neural_model": false,
+ "omitted": [
+  {
+   "name": "tests.log",
+   "sha256": "2aaee220380ceb7ac7286f392d805e179cd679a71fb05a2041d5ba68adac7565",
+   "reason": "original remains private"
+  }
+ ],
+ "redaction_transformations": [
+  {
+   "original_name": "tests.log",
+   "original_sha256": "2aaee220380ceb7ac7286f392d805e179cd679a71fb05a2041d5ba68adac7565",
+   "derived_name": "tests.log.public.txt",
+   "derived_sha256": "f98d2b9447f5ed668da078c022c257c5624b11d7b18edf3c8560230a16be0d4d",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

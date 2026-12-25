@@ -1,0 +1,549 @@
+{
+ "name": "campaign_historical_log_views_forecast",
+ "version": "0.1.0",
+ "task": "Historical nonidentifying log10 daily aggregate-view forecast audit",
+ "description": "Exact archived retrospective checkpoint, no refitting.",
+ "inputs": [
+  {
+   "name": "obs_00",
+   "unit": "1"
+  },
+  {
+   "name": "obs_01",
+   "unit": "1"
+  },
+  {
+   "name": "obs_02",
+   "unit": "1"
+  },
+  {
+   "name": "obs_03",
+   "unit": "1"
+  },
+  {
+   "name": "obs_04",
+   "unit": "1"
+  },
+  {
+   "name": "obs_05",
+   "unit": "1"
+  },
+  {
+   "name": "obs_06",
+   "unit": "1"
+  },
+  {
+   "name": "obs_07",
+   "unit": "1"
+  },
+  {
+   "name": "obs_08",
+   "unit": "1"
+  },
+  {
+   "name": "obs_09",
+   "unit": "1"
+  },
+  {
+   "name": "obs_10",
+   "unit": "1"
+  },
+  {
+   "name": "obs_11",
+   "unit": "1"
+  },
+  {
+   "name": "obs_12",
+   "unit": "1"
+  },
+  {
+   "name": "obs_13",
+   "unit": "1"
+  },
+  {
+   "name": "obs_14",
+   "unit": "1"
+  },
+  {
+   "name": "obs_15",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "historical_logview_h1",
+   "unit": "1"
+  },
+  {
+   "name": "historical_logview_h2",
+   "unit": "1"
+  },
+  {
+   "name": "historical_logview_h3",
+   "unit": "1"
+  },
+  {
+   "name": "historical_logview_h5",
+   "unit": "1"
+  },
+  {
+   "name": "historical_logview_h7",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "obs_00": [
+   8.145432695014671,
+   8.597388396595194
+  ],
+  "obs_01": [
+   8.145432695014671,
+   8.597388396595194
+  ],
+  "obs_02": [
+   8.176321640382074,
+   8.597388396595194
+  ],
+  "obs_03": [
+   8.176321640382074,
+   8.597388396595194
+  ],
+  "obs_04": [
+   8.176321640382074,
+   8.597388396595194
+  ],
+  "obs_05": [
+   8.176321640382074,
+   8.597388396595194
+  ],
+  "obs_06": [
+   8.176321640382074,
+   8.597388396595194
+  ],
+  "obs_07": [
+   8.176321640382074,
+   8.597388396595194
+  ],
+  "obs_08": [
+   8.176321640382074,
+   8.597388396595194
+  ],
+  "obs_09": [
+   8.20567909637613,
+   8.597388396595194
+  ],
+  "obs_10": [
+   8.250302824586509,
+   8.597388396595194
+  ],
+  "obs_11": [
+   8.250302824586509,
+   8.597388396595194
+  ],
+  "obs_12": [
+   8.250302824586509,
+   8.597388396595194
+  ],
+  "obs_13": [
+   8.250302824586509,
+   8.597388396595194
+  ],
+  "obs_14": [
+   8.250302824586509,
+   8.597388396595194
+  ],
+  "obs_15": [
+   8.250302824586509,
+   8.597388396595194
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT; all horizons lose persistence; original coverage 0 retained.",
+  "205 historical aggregate dates, 8 missing calendar days retained; no interpolation.",
+  "No raw individual records, media, prospective use, platform optimization, engineering or physical qualification."
+ ],
+ "architecture": "16→16→5 GELU MLP, train-only normalization",
+ "architecture_config": {
+  "layers": [
+   16,
+   16,
+   5
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 11917,
+  "train_only_scaling": true
+ },
+ "cost": {
+  "trainable_parameters": 357
+ },
+ "validation_metrics": {
+  "locked/h1_rmse_model": 0.3652307527708054,
+  "locked/h1_rmse_ridge": 0.20935565379749985,
+  "locked/h1_rmse_persistence": 0.04825257446716576,
+  "locked/h1_rmse_seasonal7": 0.07270205435704113,
+  "locked/h1_rmse_train_mean": 0.5857385905120499,
+  "locked/h1_coverage": 0.0,
+  "locked/h1_bias": -0.35984230241727955,
+  "locked/h2_rmse_model": 0.5108755379511697,
+  "locked/h2_rmse_ridge": 0.3881539111403594,
+  "locked/h2_rmse_persistence": 0.06255069495311165,
+  "locked/h2_rmse_seasonal7": 0.07175270871523029,
+  "locked/h2_rmse_train_mean": 0.588843711591559,
+  "locked/h2_coverage": 0.0,
+  "locked/h2_bias": -0.5052328656598254,
+  "locked/h3_rmse_model": 0.8875006045643915,
+  "locked/h3_rmse_ridge": 0.5354234965728348,
+  "locked/h3_rmse_persistence": 0.0666231762932232,
+  "locked/h3_rmse_seasonal7": 0.07151235374499779,
+  "locked/h3_rmse_train_mean": 0.5909755998633235,
+  "locked/h3_coverage": 0.0,
+  "locked/h3_bias": -0.8811235241775606,
+  "locked/h5_rmse_model": 1.028957880057272,
+  "locked/h5_rmse_ridge": 0.8161590975012796,
+  "locked/h5_rmse_persistence": 0.06900702653267472,
+  "locked/h5_rmse_seasonal7": 0.07162734763788291,
+  "locked/h5_rmse_train_mean": 0.5968627870987344,
+  "locked/h5_coverage": 0.0,
+  "locked/h5_bias": -1.023339600562812,
+  "locked/h7_rmse_model": 1.5520850095168894,
+  "locked/h7_rmse_ridge": 1.0446437799299726,
+  "locked/h7_rmse_persistence": 0.07117179409937671,
+  "locked/h7_rmse_seasonal7": 0.07117179409937671,
+  "locked/h7_rmse_train_mean": 0.6024950410457852,
+  "locked/h7_coverage": 0.0,
+  "locked/h7_bias": -1.5454256024159534
+ },
+ "reference_source": "Original archived nonidentifying aggregate daily observations, strict historical blocks",
+ "data_lineage": {
+  "dataset": "campaign_historical_log_views_forecast_data",
+  "original_data_sha256": "94873cb555891316efbbb34734fd070751fae5d5bcfff4f7fca89f687d0b0768",
+  "original_checkpoint_sha256": "72d813b8618f8a226e7f8d9c821f4c546ad9ef7a5a41a0ab503a39b5996c89b9",
+  "source_snapshot_sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2",
+  "source_snapshot_commit": "5dc260b68ed054ba460b53817faa0158e9367c5f",
+  "source_url": "https://www.kaggle.com/datasets/datasnaek/youtube-new",
+  "source_attribution": "CC0-1.0, datasnaek Kaggle historical Trending YouTube Video Statistics",
+  "source_rows_retrieved": false,
+  "aggregate_only": true,
+  "original_report": {
+   "case": "historical_log_views",
+   "source_sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2",
+   "units": "log10(sum of cumulative view counts of trending entries)",
+   "blocks": {
+    "train": [
+     "2017-11-14",
+     "2018-02-14"
+    ],
+    "dev": [
+     "2018-02-15",
+     "2018-04-07"
+    ],
+    "locked": [
+     "2018-04-08",
+     "2018-06-14"
+    ]
+   },
+   "horizons_calendar_days": [
+    1,
+    2,
+    3,
+    5,
+    7
+   ],
+   "seed": 11917,
+   "epochs": 80,
+   "parameters": 357,
+   "train_mean": 8.393925033189308,
+   "train_std": 0.111157391741016,
+   "window_counts": {
+    "train": 47,
+    "dev": 30,
+    "locked": 40
+   },
+   "source_study": {
+    "observed_days": 205,
+    "missing_days": [
+     "2018-01-10",
+     "2018-01-11",
+     "2018-04-08",
+     "2018-04-09",
+     "2018-04-10",
+     "2018-04-11",
+     "2018-04-12",
+     "2018-04-13"
+    ],
+    "rows": 40949,
+    "min_log10_views": 8.145432695014671,
+    "max_log10_views": 9.084016843515858,
+    "max_entries": 200,
+    "windows": {
+     "train": 47,
+     "dev": 30,
+     "locked": 40
+    }
+   },
+   "metrics": {
+    "1": {
+     "rmse_log10_units": {
+      "model": 0.3652307527708054,
+      "ridge": 0.20935565379749985,
+      "persistence": 0.04825257446716576,
+      "seasonal7": 0.07270205435704113,
+      "train_mean": 0.5857385905120499
+     },
+     "coverage": 0.0,
+     "dev_halfwidth": 0.1916837240993754,
+     "model_bias": -0.35984230241727955
+    },
+    "2": {
+     "rmse_log10_units": {
+      "model": 0.5108755379511697,
+      "ridge": 0.3881539111403594,
+      "persistence": 0.06255069495311165,
+      "seasonal7": 0.07175270871523029,
+      "train_mean": 0.588843711591559
+     },
+     "coverage": 0.0,
+     "dev_halfwidth": 0.2663301204634987,
+     "model_bias": -0.5052328656598254
+    },
+    "3": {
+     "rmse_log10_units": {
+      "model": 0.8875006045643915,
+      "ridge": 0.5354234965728348,
+      "persistence": 0.0666231762932232,
+      "seasonal7": 0.07151235374499779,
+      "train_mean": 0.5909755998633235
+     },
+     "coverage": 0.0,
+     "dev_halfwidth": 0.42210667031297255,
+     "model_bias": -0.8811235241775606
+    },
+    "5": {
+     "rmse_log10_units": {
+      "model": 1.028957880057272,
+      "ridge": 0.8161590975012796,
+      "persistence": 0.06900702653267472,
+      "seasonal7": 0.07162734763788291,
+      "train_mean": 0.5968627870987344
+     },
+     "coverage": 0.0,
+     "dev_halfwidth": 0.4862073570947487,
+     "model_bias": -1.023339600562812
+    },
+    "7": {
+     "rmse_log10_units": {
+      "model": 1.5520850095168894,
+      "ridge": 1.0446437799299726,
+      "persistence": 0.07117179409937671,
+      "seasonal7": 0.07117179409937671,
+      "train_mean": 0.6024950410457852
+     },
+     "coverage": 0.0,
+     "dev_halfwidth": 0.7027729760758668,
+     "model_bias": -1.5454256024159534
+    }
+   },
+   "gates": [
+    {
+     "check_id": "h=1:beats_all_baselines",
+     "passed": false,
+     "value": 0.3652307527708054,
+     "tolerance": 0.04825257446716576,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=1:nonnegative_log10",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=1:coverage_shortfall",
+     "passed": false,
+     "value": 0.9,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=2:beats_all_baselines",
+     "passed": false,
+     "value": 0.5108755379511697,
+     "tolerance": 0.06255069495311165,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=2:nonnegative_log10",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=2:coverage_shortfall",
+     "passed": false,
+     "value": 0.9,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=3:beats_all_baselines",
+     "passed": false,
+     "value": 0.8875006045643915,
+     "tolerance": 0.0666231762932232,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=3:nonnegative_log10",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=3:coverage_shortfall",
+     "passed": false,
+     "value": 0.9,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=5:beats_all_baselines",
+     "passed": false,
+     "value": 1.028957880057272,
+     "tolerance": 0.06900702653267472,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=5:nonnegative_log10",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=5:coverage_shortfall",
+     "passed": false,
+     "value": 0.9,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=7:beats_all_baselines",
+     "passed": false,
+     "value": 1.5520850095168894,
+     "tolerance": 0.07117179409937671,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=7:nonnegative_log10",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=7:coverage_shortfall",
+     "passed": false,
+     "value": 0.9,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "physical_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Retrospective aggregate statistics only.",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "status": "REJECT"
+  },
+  "source_commit": "a067ff43af43e9f8010229d5d13df7a194b804cb",
+  "final_evidence_commit": "3705d81d6037b1d9cbad8d0aa7b792716e54035f"
+ },
+ "provenance": {
+  "solver": "original historical statistical audit",
+  "seed": 11917,
+  "library_version": "1.2.0",
+  "commit": "a067ff43af43e9f8010229d5d13df7a194b804cb",
+  "data_hash": "sha256:94873cb555891316efbbb34734fd070751fae5d5bcfff4f7fca89f687d0b0768"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3958",
+ "tags": [
+  "experimental",
+  "research",
+  "forecast"
+ ],
+ "trust_report": {
+  "modelo": "campaign_historical_log_views_forecast",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original historical baseline gate: falhou (crítica)",
+   "independent physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original historical baseline gate",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

@@ -54,6 +54,7 @@ CASES = {
     "civil_warm_water_storage": ("civil_warm_water_storage","attention","Ordinary terrestrial nonpressurized warm-water passive sensible heat storage."),
     "civil_profiled_plasticity": ("civil_profiled_plasticity","attention","Refined native civil profiled specimen compression and complete release."),
     "civil_drill_joint_static": ("civil_drill_joint_static","attention","Independent unthreaded civilian drilling component static axisymmetric elasticity."),
+    "countercurrent_axisymmetric_cht": ("countercurrent_axisymmetric_cht","attention","Independent annular water countercurrent thermal CHT native reference; not 3D OpenFOAM."),
     "academic_poisson_mixed": ("academic_poisson_mixed","attention","Pure mathematical mixed-boundary Poisson FVM manufactured reference."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
@@ -1761,6 +1762,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_drill_joint_static."+key,val<=limit,val,limit,"Independent native axisymmetric Q4 force, energy, constitutive and geometry checks.").to_dict())
+        if case_name == "countercurrent_axisymmetric_cht":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"countercurrent_axisymmetric_cht")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("local_energy_relative",.05),("global_energy_relative",.05),("regional_energy_relative",.05),("temperature_bound_k",.5)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("countercurrent_axisymmetric_cht."+key,val<=limit,val,limit,"Unmodified learned consecutive thermal snapshots; reconstructed native face fluxes and storage conditional on given BCs, not independently learned full history.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.countercurrent_axisymmetric_cht",None,detail="Missing hash-verified native CHT thermal history and face fluxes.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native CHT evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.countercurrent_axisymmetric_cht."+key,val<=limit,val,limit,"Actual native annular CHT FV and independent replay of physical face heat fluxes, region energy and total storage.").to_dict())
         if case_name == "academic_poisson_mixed":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_poisson_mixed")

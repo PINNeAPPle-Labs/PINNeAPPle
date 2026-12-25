@@ -1,0 +1,252 @@
+{
+ "name": "campaign_civil_passive_dye_reference",
+ "version": "0.1.0",
+ "task": "Original reduced passive-dye mathematical square-cell recirculation reference",
+ "description": "Exact original reduced mathematical checkpoint; no refitting.",
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1"
+  },
+  {
+   "name": "y",
+   "unit": "1"
+  },
+  {
+   "name": "prescribed_amplitude",
+   "unit": "1"
+  },
+  {
+   "name": "diffusivity",
+   "unit": "1"
+  },
+  {
+   "name": "frequency",
+   "unit": "1"
+  },
+  {
+   "name": "initial_mix_fraction",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "u",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "x": [
+   0.015625,
+   0.984375
+  ],
+  "y": [
+   0.015625,
+   0.984375
+  ],
+  "prescribed_amplitude": [
+   0.04945279232901206,
+   0.14564379834746305
+  ],
+  "diffusivity": [
+   0.004163348284920162,
+   0.0164917846487634
+  ],
+  "frequency": [
+   0.7647741487503565,
+   1.5442083909441624
+  ],
+  "initial_mix_fraction": [
+   0.1794812213390532,
+   0.8161501131294688
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: predicted scalar mass error 0.02071 exceeds 0.001; mixing spatial sensitivity not converged.",
+  "Prescribed abstract velocity only, no solved momentum, native 3D mixer, CAD, pressure loss or experimental qualification."
+ ],
+ "architecture": "6–64–64–1 GELU MLP with training-only scalers",
+ "architecture_config": {
+  "layers": [
+   6,
+   64,
+   64,
+   1
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 22117
+ },
+ "cost": {
+  "trainable_parameters": 4673
+ },
+ "validation_metrics": {
+  "locked/model_rmse": 0.0325579965791567,
+  "locked/ridge_rmse": 0.12605952794642983,
+  "locked/no_stir_rmse": 0.08933035182405683,
+  "locked/coverage": 0.990478515625,
+  "locked/mass": 0.0207101545756585
+ },
+ "reference_source": "Original 20 paired synthetic 32x32 abstract passive scalar configurations and train-only ridge",
+ "data_lineage": {
+  "dataset": "campaign_civil_passive_dye_reference_data",
+  "original_dataset_sha256": "bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e",
+  "original_checkpoint_sha256": "4166549833e8e956900db14540cdd15a371fe4c8e62cbe8981b92bbab8535bc8",
+  "source_commit": "4c772c108790200932bdfc1f07100b41dc30cf67",
+  "original_report": {
+   "groups": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "epochs": 80,
+   "parameters": 4673,
+   "errors": {
+    "model": 0.0325579965791567,
+    "ridge": 0.12605952794642983,
+    "no_stir": 0.08933035182405683
+   },
+   "mass": 0.0207101545756585,
+   "coverage": 0.990478515625,
+   "checks": {
+    "mass_error": 1.1102230246251565e-16,
+    "div_error": 1.1324274851176597e-14,
+    "variance_increase": 0.0
+   },
+   "gates": [
+    {
+     "check_id": "native_scalar_balance",
+     "passed": true,
+     "value": 1.1324274851176597e-14,
+     "tolerance": 1e-10,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "beat_train_only_ridge",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "bounds",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "model_mass",
+     "passed": false,
+     "value": 0.0207101545756585,
+     "tolerance": 0.001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "coverage",
+     "passed": true,
+     "value": 0.990478515625,
+     "tolerance": 0.85,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "experimental_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "No solved momentum or actual mixer geometry",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "decision": "REJECT",
+   "hashes": {
+    "dataset.npz": "bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e",
+    "model.pt": "4166549833e8e956900db14540cdd15a371fe4c8e62cbe8981b92bbab8535bc8"
+   }
+  }
+ },
+ "provenance": {
+  "solver": "Original reduced finite-volume passive scalar numerical reference",
+  "seed": 22117,
+  "library_version": "1.2.0",
+  "commit": "4c772c108790200932bdfc1f07100b41dc30cf67",
+  "data_hash": "sha256:bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977",
+ "tags": [
+  "experimental",
+  "mathematical"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_passive_dye_reference",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original surrogate scalar mass gate: falhou (crítica)",
+   "physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original surrogate scalar mass gate",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "schema": "pinneapple.abstract_passive_dye_research/1",
+ "members": [
+  {
+   "name": "dataset.npz",
+   "size": 461920,
+   "sha256": "bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e"
+  },
+  {
+   "name": "predictions.npz",
+   "size": 92715,
+   "sha256": "3832b27abf5b5580c3b53f772791b4522b5595917616200f34b360686955941e"
+  },
+  {
+   "name": "report.json",
+   "size": 2254,
+   "sha256": "503ebe0217298fed48660999810a594a84d9e10da180f1c3a02591a091d42351"
+  },
+  {
+   "name": "study.json",
+   "size": 768,
+   "sha256": "94bcb8e751b0be9d48aba298aab36376e13a454efa79b6aa6f5d5821015f91aa"
+  },
+  {
+   "name": "scalar.png",
+   "size": 37242,
+   "sha256": "227f646371907ea2b03b6a3a8971aa569856795af5d7adcf742bc6381c8523d2"
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977",
+ "original_dataset_sha256": "bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e",
+ "original_checkpoint_sha256": "4166549833e8e956900db14540cdd15a371fe4c8e62cbe8981b92bbab8535bc8",
+ "source_commit": "4c772c108790200932bdfc1f07100b41dc30cf67",
+ "source_archive_sha256": "e8d1733df57bd16dd21dcff740037915bb94130435f43ed83df437fabbc83c8c",
+ "geometry": "Actual abstract 32x32 grid, no physical mixer CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

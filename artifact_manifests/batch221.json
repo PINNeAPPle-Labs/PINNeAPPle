@@ -1,0 +1,201 @@
+{
+ "models": {
+  "campaign_civil_passive_dye_reference": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977",
+   "source_commit": "4c772c108790200932bdfc1f07100b41dc30cf67",
+   "adapter": "external_passive_dye_research",
+   "dataset": "campaign_civil_passive_dye_reference_data",
+   "task": "Original reduced passive-dye mathematical square-cell recirculation reference",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "guard_metrics": [
+    "locked/model_rmse",
+    "locked/ridge_rmse",
+    "locked/no_stir_rmse",
+    "locked/coverage",
+    "locked/mass"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-passive-dye-reference",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "4166549833e8e956900db14540cdd15a371fe4c8e62cbe8981b92bbab8535bc8",
+     "size": 21565,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_passive_dye_reference/weights.pt.part0000",
+       "sha256": "4166549833e8e956900db14540cdd15a371fe4c8e62cbe8981b92bbab8535bc8",
+       "size": 21565
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "66a435f9506921b85ae83d4031ebef8e2c954cabb58a7d04498940cff672ae42",
+     "size": 5732,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_passive_dye_reference/model_card.json.part0000",
+       "sha256": "66a435f9506921b85ae83d4031ebef8e2c954cabb58a7d04498940cff672ae42",
+       "size": 5732
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "a8d3924d546cee67ea8236baf8bd5dee06a9d78fd1a25476fe0d491096fce306",
+     "size": 154,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_passive_dye_reference/config.json.part0000",
+       "sha256": "a8d3924d546cee67ea8236baf8bd5dee06a9d78fd1a25476fe0d491096fce306",
+       "size": 154
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_passive_dye_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977",
+   "source_commit": "4c772c108790200932bdfc1f07100b41dc30cf67",
+   "title": "Original reduced passive-dye mathematical square-cell recirculation reference reference data",
+   "description": "Original 20 paired recirculation/no-stir numerical scalar configurations (40 actual numerical runs), 32×32 abstract grid, original initial/final fields and numerical mix/sensitivity metrics.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-passive-dye-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12288,
+     "description": "Original distinct paired recirculation and no-stir mathematical configurations"
+    },
+    "dev": {
+     "n": 4096,
+     "description": "Original distinct paired recirculation and no-stir mathematical configurations"
+    },
+    "locked": {
+     "n": 4096,
+     "description": "Original distinct paired recirculation and no-stir mathematical configurations"
+    }
+   },
+   "split_rule": "Original disjoint 12/4/4 configurations, training sampled every fourth cell",
+   "columns": {
+    "x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "prescribed_amplitude": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "diffusivity": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "frequency": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "initial_mix_fraction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "u": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "no_stir_u": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "initial_u": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original scalar parameter, coordinate, numerical output or group"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "bff3506be985efd9f7ba4447e18ea85d3b9a7f7f7399170f181ea8e29c7743c9",
+     "size": 586915,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_passive_dye_reference_data/evidence.zip.part0000",
+       "sha256": "05ca51cd71fe8c940181886a9adf6c9c57dbe80336181fa54fb92043e34f972c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_passive_dye_reference_data/evidence.zip.part0001",
+       "sha256": "793ebe625f67b19295db4a87c3d72c1aa01da4d7ef3d996f8453ab769e898bd6",
+       "size": 36915
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "e8b75320358b0f82f514d252162bd59e13b973a95e644287875804ecd3b73874",
+     "size": 1311,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_passive_dye_reference_data/evidence.json.part0000",
+       "sha256": "e8b75320358b0f82f514d252162bd59e13b973a95e644287875804ecd3b73874",
+       "size": 1311
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "65922ef96a3c1ad27b85b79b2499c3068a6f2eedb3f1d3dad0506aed8bf753b5",
+     "size": 471316,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_passive_dye_reference_data/data.npz.part0000",
+       "sha256": "65922ef96a3c1ad27b85b79b2499c3068a6f2eedb3f1d3dad0506aed8bf753b5",
+       "size": 471316
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

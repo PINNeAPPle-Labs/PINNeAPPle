@@ -252,3 +252,16 @@ def test_joint_peak_stress_nonconvergence_and_independent_numerical_scope():
     info = pp.datasets.info(model.data_lineage['dataset'])
     assert 'not met' in info.verification
     assert info.splits['train']['n'] == 8 and info.splits['validation']['n'] == info.splits['locked']['n'] == 4
+
+
+def test_profiled_coupon_recovery_preserves_failed_scope_and_distinct_new_dataset():
+    m = pp.zoo.info('campaign_civil_profiled_plasticity')
+    scope = m.data_lineage['recovery_scope']
+    assert scope['initial_failed_case'] == 'custom-0000012'
+    assert scope['retry_increments'] == [0.0125, 0.00625]
+    assert scope['no_failed_label_admission'] and scope['final_native_cases'] == 16
+    assert m.trust_decision == 'REJECT'
+    assert m.data_lineage['dataset'] != 'campaign_elastoplastic_coupon_expanded_data'
+    info = pp.datasets.info(m.data_lineage['dataset'])
+    assert info.native_evidence_scope['kind'] == 'compact_original_evidence_direct'
+    assert info.splits['train']['n'] + info.splits['validation']['n'] + info.splits['locked']['n'] == 16

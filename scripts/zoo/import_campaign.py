@@ -145,7 +145,7 @@ def read_archives(*paths, archive_prefix=None, verified_native_overlay=False, al
 
 
 def register(archives, pr, source, expected, library_version, expected_archive=None, stage_dir=None,
-             archive_prefix=None, name_suffix=None, verified_native_overlay=False, recovery_summary=None, allow_snapshot_status_conflicts=False):
+             archive_prefix=None, name_suffix=None, verified_native_overlay=False, recovery_summary=None, allow_snapshot_status_conflicts=False, direct_compact_budget=None):
     if not re.fullmatch(r"[0-9a-f]{40}", source) or not re.fullmatch(r"[0-9a-f]{64}", expected):
         raise ValueError("exact source commit and checkpoint SHA-256 required")
     staged = stage_dir is not None
@@ -182,6 +182,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         raise ValueError("locked report pointer/hash/verdict mismatch")
     nm = json.loads(a["native_manifest.json"])
     required_native = set()
+    verified_native = {}
     for row in nm["cases"].values():
         for filename, expected_file in row["files"].items():
             key = row["native_dir"] + "/" + filename
@@ -190,6 +191,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                 raise ValueError("campaign consistency or original hash validation failed")
             del raw
             required_native.add(key)
+            verified_native[key] = {"name":key,"sha256":expected_file["sha256"],"size":expected_file["bytes"]}
     dm = json.loads(a["dataset/manifest.json"])
     checkpoint = a["model/model.pt"]
     if not (sha(checkpoint) == expected):
@@ -276,13 +278,45 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                 evidence.append({"name": n, "archive": archive.name, "sha256": sha(raw), "size": len(raw)})
         data_files[archive.name] = file_spec(archive)
         pending.clear()
+    compact_omitted = []
+    compact_scope = None
+    direct_specs = {}
+    selected_names = None
+    if direct_compact_budget is not None:
+        if not staged or direct_compact_budget < 1:
+            raise ValueError("positive direct compact budget and private source stage required")
+        from compact_campaign_stage import priority, priority_key
+        for n in sorted(a):
+            allowed = (n in required_native or (n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu",
+                       ".vtk", ".stp", ".step", ".obj", ".stl", ".ply")) and
+                       (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "convergence/", "convergence_scaled/", "inverse/", "inverse_final/", "source_snapshots/"))
+                        or "/" not in n)))
+            if allowed:
+                if n in verified_native:
+                    direct_specs[n]=verified_native[n]
+                else:
+                    raw=a[n]
+                    direct_specs[n]={"name":n,"sha256":sha(raw),"size":len(raw)}
+        selected_names=set()
+        total=0
+        for n in sorted(direct_specs,key=lambda x:priority_key(x,True)):
+            fs=direct_specs[n]
+            if priority(n)==6 or total+fs["size"]>direct_compact_budget:
+                if priority(n)==0:
+                    raise ValueError("mandatory original metadata exceeds budget")
+                compact_omitted.append({**fs,"reason":"full original source archived privately; direct compact omitted"})
+            else:
+                selected_names.add(n)
+                total+=fs["size"]
     for n in sorted(a):
         allowed = (n in required_native or (n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu",
                    ".vtk", ".stp", ".step", ".obj", ".stl", ".ply")) and
                    (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "convergence/", "convergence_scaled/", "inverse/", "inverse_final/", "source_snapshots/"))
                     or "/" not in n)))
-        if allowed:
+        if allowed and (selected_names is None or n in selected_names):
             raw = a[n]
+            if n in direct_specs and (sha(raw)!=direct_specs[n]["sha256"] or len(raw)!=direct_specs[n]["size"]):
+                raise ValueError("selected original source member digest mismatch")
             if any(
                 marker in raw for marker in (b"/workspace/", b"/home/agent/", b"/opt/codex", b"libfile_", b"HF_TOKEN",
                                               b"Authorization:", b"ghp_")):
@@ -292,10 +326,14 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                     blockers.append({"name": n, "reason": "original solver log contains a runtime-local locator; review/redact before public upload"})
                 else:
                     omitted.append({"name": n, "sha256": sha(raw), "reason": "runtime-local locator, not distributed"})
+                    if selected_names is not None:
+                        compact_omitted.append({**direct_specs[n],"reason":"private original runtime locator"})
                     continue
             if sum(len(b) for _, b in pending) + len(raw) > 650_000:
                 flush()
             pending.append((n, raw))
+    if direct_compact_budget is not None:
+        compact_scope={"kind":"compact_original_evidence_direct","original_member_count":len(direct_specs),"distributed_member_count":len(direct_specs)-len(compact_omitted),"private_staged_member_count":len(compact_omitted),"private_staged_member_bytes":sum(x["size"] for x in compact_omitted),"original_byte_budget":direct_compact_budget,"full_original_evidence_available":False,"raw_originals_retained_privately":True}
     flush()
     p = data_dir / "evidence.json"
     dump(p, {"schema": "pinneapple.campaign_evidence/1", "members": evidence,
@@ -305,6 +343,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
              "source_archives_verified_public_sha256": expected_archives, "archive_prefix": archive_prefix,
              "original_summary_verdict": original_summary_verdict, "original_recovery_summary": recovery_summary,
              "omitted": omitted,
+             **({"compact_distribution":compact_scope,"compact_omitted_members":compact_omitted} if compact_scope else {}),
              "verified_native_overlay_selections": a.overlay_selections,
              "publication_blockers": blockers,
              "verdict": verdict})
@@ -366,7 +405,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         "hf_repo":"PINNeAPPle-Labs/"+ds.replace("_","-"),"repo_type":"dataset",
         "splits":{s:{"n":len(v),"description":"original grouped "+s+" designs"} for s,v in labels.items()},
         "split_rule":"Original geometry-group split: no shared groups between train, validation, locked.",
-        "columns":cols,"files":data_files}
+        "columns":cols,"files":data_files, **({"native_evidence_scope":compact_scope} if compact_scope else {})}
     dump(manifest_path,model)
     a.close()
     print(name, len(rows), verdict, len(evidence), "original evidence members")

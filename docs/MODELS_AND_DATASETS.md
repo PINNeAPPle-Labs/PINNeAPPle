@@ -27807,3 +27807,174 @@ Native evidence distribution: compact subset of exact originals; full original r
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937
+
+
+---
+
+## Additional civil profiled material coupon original recovery research
+
+<a id="campaign-civil-profiled-plasticity"></a>
+
+### campaign_civil_profiled_plasticity
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_civil_profiled_plasticity')
+out = model.predict_case('custom-0000000', split='locked')
+print(pp.zoo.evaluate('campaign_civil_profiled_plasticity'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_civil_profiled_plasticity
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Civil profiled elastoplastic material specimen
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `equivalent_plastic_strain` | 1 |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [0.045, 0.055], 'grip_width_m': [0.009, 0.012], 'depth_m': [0.008, 0.011], 'gauge_ratio': [0.62, 0.78]}
+- `operating`: {'young_modulus_pa': [1800000000.0, 2200000000.0], 'poisson_ratio': [0.25, 0.32], 'yield_stress_pa': [9000000.0, 11000000.0], 'hardening_modulus_pa': [80000000.0, 120000000.0], 'peak_compression': [0.012, 0.016]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+- Initial native case 12 failed compression/free unloading/plasticity screen. Deterministic fine retries (increments 0.0125 and 0.00625) preserved separately; only final exact admitted native manifest supplies reference labels. No hidden failed labels or duplicate training cases.
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 2, "n_params": 9, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 48, "code": 24, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.21162313620686285 |
+| locked/relative_l2 | 0.19561944382987195 |
+
+## Cost
+- trainable_parameters: 65072
+- wall_time_s: 11.312
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_civil_profiled_plasticity_data
+- source_commit: 8f27f13193b2ca1469c2911875d0e51a7ab6c078
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938
+- runtime_commit: 5ca38e6
+- checkpoint_sha256: 632bfc640c5c8e7e397619ad281d313e360c64e5b04e0a0659866777ff73e672
+- dataset_manifest_sha256: c559c9d16d77a8e68180b6ad366adffe7617db2d07c18e77ff8fbeab90fec73d
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': ['--fit-existing', '../campaign']}
+- split: {'labels': {'train': ['custom-0000002', 'custom-0000003', 'custom-0000006', 'custom-0000007', 'custom-0000008', 'custom-0000009', 'custom-0000010', 'custom-0000011', 'custom-0000012', 'custom-0000013'], 'validation': ['custom-0000004', 'custom-0000005'], 'locked': ['custom-0000000', 'custom-0000001', 'custom-0000014', 'custom-0000015']}, 'geometry_ids': {'train': [1, 3, 4, 5, 6], 'validation': [2], 'locked': [0, 7]}, 'design_count': {'train': 10, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 5, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: campaign/
+- original_summary_verdict: REJECT
+- recovery_scope: {'initial_failed_case': 'custom-0000012', 'retry_increments': [0.0125, 0.00625], 'final_native_cases': 16, 'original_archive_provenance': 'source_archive_provenance.json', 'no_failed_label_admission': True}
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938
+```
+
+<a id="campaign-civil-profiled-plasticity-data"></a>
+
+### campaign_civil_profiled_plasticity_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_profiled_plasticity_data', split='locked')
+a = pp.datasets.design('campaign_civil_profiled_plasticity_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_civil_profiled_plasticity_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_civil_profiled_plasticity_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Civil profiled elastoplastic material specimen original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only. All 16 original final geometry and per-case provenance available; one complete original native field history, all original normalized train/validation/locked arrays. Full additional heavy source fields and initial failure/retries preserved privately, exact omission ledger.
+
+`campaign_civil_profiled_plasticity_data` v0.1.0 · licence apache-2.0 · GitHub raw @ cbe5552d8fd68bc2ac62689fe246bd425f1fafde (Hub not published) · 27 file(s), 6.9 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 10 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938
+
+## Verification
+
+Original native numerical evidence; repaired deterministic refinement after failed initial case 12, two independent fine retries retained separately. Not independent experimental qualification.
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+Native evidence distribution: compact subset of exact originals; full original remains staged privately.
+131 distributed members / 411 original; 280 original members are not distributed. Exact omission hashes in evidence.json.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3938

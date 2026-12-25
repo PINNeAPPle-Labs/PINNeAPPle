@@ -167,6 +167,7 @@ The [research-source inventory](native_campaign_inventory.md) and `pp.zoo.resear
 | `campaign_civil_warm_water_storage` | experimental | 0.1.0 | Ordinary terrestrial nonpressurized warm-water sensible storage passive thermal cooldown | locked/relative_l2 0.624 | REJECT | 0.15 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/eb277eda2f4c83753d6898af69d3cbb0a218ff32/assets/models/campaign_civil_warm_water_storage) |
 | `campaign_civil_full_ship_axial_refined` | experimental | 0.1.0 | Civil whole cargo hull axial-refined static reference | locked/relative_l2 0.681 | REJECT | 0.29 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/0349ef233b860bf3d1e4d28362415a82c1fe3753/assets/models/campaign_civil_full_ship_axial_refined) |
 | `campaign_civil_drill_joint_static` | experimental | 0.1.0 | Independent ordinary civilian drilling component static axial elastic reference | locked/relative_l2 0.318 | REJECT | 0.15 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6b857a8139a6c89bf650212d4d201a5d92a08c3d/assets/models/campaign_civil_drill_joint_static) |
+| `campaign_civil_profiled_plasticity` | experimental | 0.1.0 | Civil profiled elastoplastic material specimen | locked/relative_l2 0.196 | REJECT | 0.29 MB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/cbe5552d8fd68bc2ac62689fe246bd425f1fafde/assets/models/campaign_civil_profiled_plasticity) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
@@ -356,8 +357,9 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_civil_warm_water_storage_data` | 0.1.0 | Ordinary terrestrial nonpressurized warm-water sensible storage passive thermal cooldown original native data | train 8, validation 4, locked 4 | apache-2.0 | 0.76 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/eb277eda2f4c83753d6898af69d3cbb0a218ff32/assets/datasets/campaign_civil_warm_water_storage_data) |
 | `campaign_civil_full_ship_axial_refined_data` | 0.1.0 | Civil whole cargo hull axial-refined static reference original native data | train 10, validation 2, locked 4 | apache-2.0 | 12 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/0349ef233b860bf3d1e4d28362415a82c1fe3753/assets/datasets/campaign_civil_full_ship_axial_refined_data) |
 | `campaign_civil_drill_joint_static_data` | 0.1.0 | Independent ordinary civilian drilling component static axial elastic reference original native data | train 8, validation 4, locked 4 | apache-2.0 | 6.49 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6b857a8139a6c89bf650212d4d201a5d92a08c3d/assets/datasets/campaign_civil_drill_joint_static_data) |
+| `campaign_civil_profiled_plasticity_data` | 0.1.0 | Civil profiled elastoplastic material specimen original native data | train 10, validation 2, locked 4 | apache-2.0 | 6.87 MB (GitHub raw; compact native evidence) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/cbe5552d8fd68bc2ac62689fe246bd425f1fafde/assets/datasets/campaign_civil_profiled_plasticity_data) |
 
-159 models and 182 datasets, 2074.4 MB in total (44.4 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+160 models and 183 datasets, 2081.6 MB in total (44.4 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

@@ -11,6 +11,7 @@ from __future__ import annotations
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
     "classroom_dielectric_differential": (192, 6, "Native unfitted layer differential FV", "Normalized static <=1V scalar classroom; independent exact integrated interface resistance and analytic manufactured field, reconstructed flux and normalized identity; no physical storage or equipment."),
+    "volterra_unit_exp": (192, 6, "Native causal trapezoid Nyström Volterra", "Independent analytic delayed ramp, causal prefix integral and initial value; dimensionless interval"),
     "fredholm_unit_exp": (192, 6, "Native constant-kernel weighted Nyström Fredholm", "Independent analytic integral/amplification, constant-shift invariant and continuous quadrature; dimensionless interval"),
     "log_fredholm_product_integration": (192, 6, "Native P1 log singular product integration", "Analytic self-cell weights, independent adaptive weighted log quadrature, linear/quadratic manufactured fields and mesh order; pure mathematical"),
     "fredholm_separable_exp": (192, 6, "Native rank-one weighted Nyström Fredholm", "Independent analytic moment/amplification, continuous quadrature residual, condition and singularity screens; pure mathematical interval"),

@@ -48,8 +48,9 @@ def main(argv=None) -> int:
         res = load(a.name).run(fidelity="surrogate" if a.surrogate else "solver",
                                **{k: _value(v) for k, v in kw.items()})
         print(json.dumps(res.to_dict(), indent=1, ensure_ascii=False) if a.json else res.summary())
-        for x in res.decision.get("reasons", []):
-            print("  -", x)
+        if not a.json:
+            for x in res.decision.get("reasons", []):
+                print("  -", x)
     elif a.cmd == "validate":
         v = load(a.name).validate()
         for row in v["references"]:

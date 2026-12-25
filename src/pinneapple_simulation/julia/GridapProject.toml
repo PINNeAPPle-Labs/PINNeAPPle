@@ -1,0 +1,6 @@
+# Optional Gridap FEM project, independent of the SciML and flow/network projects.
+[deps]
+Gridap = "56d4f2e9-7ea1-5844-9cf6-b9c51ca7ce8e"
+[compat]
+Gridap = "~0.20.12"
+julia = "1.10"

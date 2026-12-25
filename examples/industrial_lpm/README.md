@@ -2705,3 +2705,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Bounded textbook mathematical Riemann conservation-law profile
 
 `--case academic_riemann_conservation` is a separate normalized 1D mathematical initial-value exercise, conservative first-order FV without positivity clipping, independent legacy exact analytic profile, prescribed boundary flux balance and grid/time sensitivity. Query labels are final cell averages only, not a learned trajectory. The existing Sod academic API is unchanged. No real apparatus, blast, detonation, explosives, propulsion, or operational application is validated.
+
+### Civil steady volumetrically heated solid with a service opening
+
+`--case civil_solid_heat_opening` solves real 3D steady solid conduction on active hexahedral finite volumes with a rectangular service opening, uniform volume heat, fixed temperature at both z faces, exterior insulated side faces and linear inner Robin exchange. Actual CAD and active grid; independent uniform no-opening slab and source/flux/dissipation checks. Illustrative constant materials, no radiation, flow, time integration or qualification; legacy unchanged.

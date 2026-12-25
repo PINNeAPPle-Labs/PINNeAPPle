@@ -78,6 +78,8 @@ def centers(c):
 
 def cad_mesh(c, *, beam=False, order=1):
     c.validate()
+    if order not in (1, 2):
+        raise ValueError("Only linear or quadratic tetrahedral mesh order is supported")
     volume = {}
 
     def build(g):

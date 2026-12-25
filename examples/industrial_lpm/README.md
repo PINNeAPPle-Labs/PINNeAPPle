@@ -2317,3 +2317,13 @@ repository Gmsh license boundary ADR for commercial use.
 python -m examples.industrial_lpm.run --case civil_control_arm_cyclic_lab --out outputs/civil-arm --geometries 10 --conditions 2 --epochs 80 --width 48 --code 24 --attention-layers 2 --ensemble-heads 4 --holdout-fraction .3 --locked-fraction .5
 python -c "from examples.industrial_lpm.civil_control_arm_lab import run_convergence; run_convergence('outputs/civil-arm-study')"
 ```
+
+Optional independent P2 follow-up (no change to P1 LPM labels or checkpoint):
+```sh
+python -c "from pinneapple_simulation.numerical_solvers.civil_control_arm_p2 import compare_p2; compare_p2('outputs/civil-arm-p2')"
+```
+Uses existing TetFEM curved tet10 isoparametric volume/surface operators and
+quadrature-consistent distal load. Native Gauss and volume-weighted element
+stress/index separately archived; all sampled Jacobians positive and force and
+energy replay checked. Nominal two-level independent comparison only, no
+asymptotic mesh convergence or revalidated P1 surrogate claim. Research only.

@@ -4244,7 +4244,10 @@
       "status": "data_dependent_no_generated_artifacts",
       "model_generated": false,
       "data_generated": false,
-      "validation_performed": false
+      "validation_performed": false,
+      "active_catalogue_entry": false,
+      "withdrawal_requested": true,
+      "withdrawal_reason": "Original rotating TC50 preset requires unavailable mesh; user requested removal of active preset only. No generated model, dataset, geometry or validation; generic separate civil complements unaffected."
     },
     {
       "id": "cad_channel_archived_operator",

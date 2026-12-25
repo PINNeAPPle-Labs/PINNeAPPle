@@ -2504,3 +2504,7 @@ python -m examples.industrial_lpm.run --case abstract_weak_integral_elliptic --p
 ```
 
 Native data retain nodes, triangles, boundary tags, scalar, volume/natural loads and Dirichlet reactions. Coordinates are dimensionless, z=0 is display embedding. The model's unmodified nodal scalar is assessed with known assembled weak operators and boundary values, not hidden native labels. The measured surrogate remains rejected; numerical verification of the reference does not validate the original Maxwell preset.
+
+### Classroom two-layer scalar weak reference
+
+`low_voltage_layered_dielectric` complements the legacy `em_two_dielectric_capacitor` / lab_em alias without modifying its API or claiming validation of its integral residual implementation. Static <=1 V teaching domain with normalized geometric coordinates, fitted dielectric interface, analytic prescribed side values and independently exact layerwise linear field, continuous normalized flux and weak energy identity. A separate mathematical manufactured nonzero volume-source exercise studies spatial order; excluded from training. No real device geometry, charge/energy conversion, high voltage, breakdown, storage/rating or differential preset equivalence. Run `python -m examples.industrial_lpm.run --case low_voltage_layered_dielectric` with the documented grouped campaign flags.

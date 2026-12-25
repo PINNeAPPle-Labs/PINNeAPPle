@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "low_voltage_layered_dielectric": ("low_voltage_layered_dielectric", "attention", "Static classroom fitted dielectric weak scalar reference."),
     "abstract_weak_integral_elliptic": ("abstract_weak_integral_elliptic", "attention", "Pure dimensionless mixed-boundary scalar elliptic weak integral."),
     "abstract_rectangular_eigenvalues": ("abstract_rectangular_eigenvalues", "attention", "Pure dimensionless rectangular Dirichlet Laplacian generalized eigenproblem."),
     "civil_round_ac_conductor": ("civil_round_ac_conductor", "attention", "Low-frequency civil round AC conductor RMS current and internal Joule losses."),
@@ -1315,6 +1316,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "low_voltage_layered_dielectric":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"low_voltage_layered_dielectric")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("weak_relative",.05),("boundary_relative",.01),("normal_flux_relative",.05),("lateral_flux_relative",.05),("range_relative",.01),("analytic_energy_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("classroom_dielectric."+key,val<=limit,val,limit,"Unmodified learned low-voltage nodal field; weak equation, boundary and normalized scalar flux/energy.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.classroom_dielectric",None,detail="Missing hash-verified fitted layer reference.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native classroom evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("weak_relative","boundary_relative","global_balance","energy_relative","mesh_area_relative","normal_flux_relative","lateral_flux_relative","analytic_energy_relative","continuous_l2","continuous_h1"):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.classroom_dielectric."+key,val<=1e-8,val,1e-8,"Fitted static scalar weak reference, independently compared to piecewise-linear exact limit.").to_dict())
         if case_name == "abstract_weak_integral_elliptic":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"abstract_weak_integral_elliptic")

@@ -10,6 +10,7 @@ from __future__ import annotations
 # solver and declared physics gates that require independent future evidence.
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
+    "low_voltage_layered_dielectric": (192, 6, "Native static fitted dielectric P1 Galerkin", "Low-voltage classroom layered scalar weak equation; independent exact flux/energy, separate manufactured convergence and learned Galerkin gates"),
     "abstract_weak_integral_elliptic": (192, 6, "Native abstract P1 mixed-boundary Galerkin", "Pure dimensionless scalar integral identity, independent manufactured L2/H1/flux quadrature, learned weak residual and boundary; not Maxwell."),
     "abstract_rectangular_eigenvalues": (128, 6, "PINNeAPPle pure dimensionless P1 generalized eigensystem", "Independent exact mathematical sine modes/eigenvalues and separable FD eigenvalues, normalized fundamental and pair-invariant density/subspace, spatial convergence only"),
     "visible_glass_microrod": (128, 6, "PINNeAPPle fitted scalar complex visible optical FEM", "Independent near-field cylindrical transmission, fitted mesh and outer-boundary approximation refinement, lossless contour flux; no measured optical qualification"),

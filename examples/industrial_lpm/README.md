@@ -2369,3 +2369,46 @@ python -c "from examples.industrial_lpm.transient_rectangular_duct import run_co
 ### Local atmospheric shallow-water channel (preset refinement 29)
 
 `local_atmospheric_shallow_water` is a separate native local SI f-plane reference, not a replacement for legacy `climate_atmosphere_2d`. The latter exposes degrees as x/y while its differential equation is written with SI gravity and Coriolis terms; the longitude periodicity is a comment and pole zero-gradient conditions are not impermeable walls. Its API is unchanged. The new solver explicitly uses metres, seconds, a flat hydrostatic single-layer wet channel, periodic zonal boundaries, reflected normal wall momentum, second-order limited finite volume/SSPRK2 and symmetric exact Coriolis rotation. It preserves every native substep and separately evaluates dry-state/CFL, mass, wall normal flux, momentum impulse closure, available energy growth and numerical dissipation. The linear traveling wave is independent only in the small-amplitude nonrotating limit; the geostrophic control quantifies imbalance of the numerical scheme. No sphere, vertical stratification, moisture, radiation, climate/forecast prediction or physical validation is claimed. Native model queries use area-conservative 2x2 block averages and seven report times encoded in a mathematical third coordinate. Run `python -m examples.industrial_lpm.run --case local_atmospheric_shallow_water --out runs/local_atmosphere`; studies use `atmospheric_channel.run_convergence(folder)`.
+
+### Idealized transient linear barotropic beta-plane gyre
+
+`transient_beta_plane_gyre` is a distinct time-dependent mathematical
+extension of the existing steady Stommel `climate_ocean_gyre` preset;
+the fitted steady solver and aliases remain unchanged. The dimensional
+equation is ∂t Δψ + β ψ_x + r Δψ = curl(τ)/(ρH), velocity convention
+u=-ψ_y, v=ψ_x. Constant depth and properties, rectangular impermeable
+streamfunction boundaries ψ=0, prescribed odd/even basin mode initially,
+wind forcing step-down at T/4 and shutdown at T/2. No nonlinear
+advection, realistic coastline, stratification, climatology or forecast.
+
+A symmetric discrete Dirichlet Laplacian and skew centered beta derivative
+give an implicit midpoint vorticity update. The dimensional scaling uses
+L, r⁻¹ and Ψ=(τ₀π/W)/(ρH)·L²/r. The independent replay derives normal
+edge transport from actual streamfunction differences; finite-volume
+continuity cancels exactly, and no-normal transport follows ψ=0 wall
+values. Vorticity on interior nodes and integrated signed circulation
+record drag, beta and midpoint wind forcing rather than imposing a
+fabricated conserved integral. The dimensional energy is
+ρH·∫|∇ψ|²/2 dA; Rayleigh dissipation, wind work and the skew beta term
+are separately replayed. The manufactured exponential sine mode uses a
+**continuous** analytic source, not the discrete residual. Spatial
+refinement of that mode, actual wind-case sensitivity and fixed-grid
+temporal refinement are reported independently.
+
+Model groups are joint basin size and initial-amplitude parameters;
+physical forcing/drag/density/depth are operating inputs. Three declared
+ψ snapshots are predicted on all physical x/y nodes (third coordinate
+zero is a mathematical geometry embedding, not a 3D ocean). Learned
+wall ψ and derived wall-normal flow and unforced shutdown energy-decay
+checks are applied without clipping. Exact discrete transport divergence
+is algebraic for any streamfunction, and is not evidence of learned
+local vorticity/PDE validation. All native midpoint forcing, ψ histories,
+SI vorticity and face velocities are archived.
+
+```bash
+python -m examples.industrial_lpm.run --case transient_beta_plane_gyre --profile smoke --out outputs/gyre --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+python -c "from examples.industrial_lpm.transient_beta_plane_gyre import run_convergence; run_convergence('outputs/gyre-study')"
+```
+
+Only an idealized academic numerical reference, not a climate forecast,
+ocean-state estimate or field-validated model.

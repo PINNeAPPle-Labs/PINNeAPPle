@@ -90,3 +90,12 @@ def test_native_archive_tamper_and_predictions(tmp_path):
     np.savez_compressed(p, **arrays)
     with pytest.raises(ValueError):
         audit_native(p, g, o, q, y)
+
+
+def test_uniform_time_audit_for_nonbinary_report_length():
+    c = AtmosphericChannel(end_s=4373.123)
+    r = solve(c)
+    assert audit(c, r)["recurrence_relative"] == 0.0
+    r["t"][2] += 0.01
+    with pytest.raises(ValueError, match="uniform time"):
+        audit(c, r)

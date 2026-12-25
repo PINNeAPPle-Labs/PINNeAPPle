@@ -196,10 +196,10 @@ def run_convergence(folder):
         {
             f"time_{label}": replace(c, max_dt_s=dt)
             for label, dt in (
-                ("coarse", 120.0),
-                ("medium", 60.0),
-                ("fine", 30.0),
-                ("reference", 15.0),
+                ("coarse", 30.0),
+                ("medium", 15.0),
+                ("fine", 7.5),
+                ("reference", 3.75),
             )
         }
     )
@@ -246,7 +246,7 @@ def run_convergence(folder):
             {
                 "resolutions": results,
                 "space": "Common conservative 16x8 blocks at 7 report times; fixed 15s maximum step.",
-                "time": "Fixed spatial grid against 15s reference; not continuum error.",
+                "time": "Fixed spatial grid against 3.75s maximum-step reference; not continuum error.",
                 "analytic": "Travel uses linearized f=0 at amplitude .01m. Geostrophic control is independently steady, not exactly well-balanced by this discretization.",
             },
             indent=2,

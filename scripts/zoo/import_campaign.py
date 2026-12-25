@@ -26,11 +26,14 @@ def dump(p, data):
     p.write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n")
 
 
-def spec(p):
+def spec(p, assets=ASSETS, *, staged=False):
     b = p.read_bytes()
-    if len(b) >= 2_000_000:
+    if len(b) >= 2_000_000 and not staged:
         raise ValueError("file exceeds bundle limit; stage for approved official Hub upload")
-    return {"sha256": sha(b), "size": len(b), "bundled": p.relative_to(ASSETS).as_posix()}
+    info = {"sha256": sha(b), "size": len(b)}
+    if not staged:
+        info["bundled"] = p.relative_to(assets).as_posix()
+    return info
 
 
 def read_archives(*paths):
@@ -55,47 +58,67 @@ def read_archives(*paths):
     return out
 
 
-def register(archives, pr, source, expected, library_version, expected_archive=None):
+def register(archives, pr, source, expected, library_version, expected_archive=None, stage_dir=None):
+    staged = stage_dir is not None
+    assets = stage_dir / "assets" if staged else ASSETS
+    manifest_path = stage_dir / "manifest.fragment.json" if staged else MANIFEST
+
+    def file_spec(path):
+        return spec(path, assets, staged=staged)
     if expected_archive and (len(archives) != 1 or sha(archives[0].read_bytes()) != expected_archive):
         raise ValueError("public source-archive SHA-256 mismatch")
     a = read_archives(*archives)
     card = json.loads(a["model/card.json"])
     summary = json.loads(a["industrial_summary.json"])
     report = json.loads(a["locked_veriphysics.json"])
-    assert json.loads(a["model/industrial_veriphysics.json"])["sha256"] == sha(a["locked_veriphysics.json"])
+    if not (json.loads(a["model/industrial_veriphysics.json"])["sha256"] == sha(a["locked_veriphysics.json"])):
+        raise ValueError("campaign consistency or original hash validation failed")
     nm = json.loads(a["native_manifest.json"])
     required_native = set()
     for row in nm["cases"].values():
         for filename, expected_file in row["files"].items():
             key = row["native_dir"] + "/" + filename
-            assert sha(a[key]) == expected_file["sha256"] and len(a[key]) == expected_file["bytes"]
+            if not (sha(a[key]) == expected_file["sha256"] and len(a[key]) == expected_file["bytes"]):
+                raise ValueError("campaign consistency or original hash validation failed")
             required_native.add(key)
     dm = json.loads(a["dataset/manifest.json"])
     checkpoint = a["model/model.pt"]
-    assert sha(checkpoint) == expected
-    assert sha(a["dataset/manifest.json"]) == summary["dataset"]["dataset_manifest_sha256"]
-    assert card["family"]["name"] == summary["case"]
+    if not (sha(checkpoint) == expected):
+        raise ValueError("campaign consistency or original hash validation failed")
+    if not (sha(a["dataset/manifest.json"]) == summary["dataset"]["dataset_manifest_sha256"]):
+        raise ValueError("campaign consistency or original hash validation failed")
+    if not (card["family"]["name"] == summary["case"]):
+        raise ValueError("campaign consistency or original hash validation failed")
     verdict = report["verdict"]
-    assert verdict == summary["locked_veriphysics"]["verdict"] and verdict in {"REJECT", "REVIEW"}
-    assert not summary["production_approved"]
+    if not (verdict == summary["locked_veriphysics"]["verdict"] and verdict in {"REJECT", "REVIEW"}):
+        raise ValueError("campaign consistency or original hash validation failed")
+    if not (not summary["production_approved"]):
+        raise ValueError("campaign consistency or original hash validation failed")
     payload = torch.load(io.BytesIO(checkpoint), map_location="cpu", weights_only=True)
-    assert payload["config"] == card["model"]["config"]
+    if not (payload["config"] == card["model"]["config"]):
+        raise ValueError("campaign consistency or original hash validation failed")
     name = "campaign_" + summary["case"]
     ds = name + "_data"
-    model_dir = ASSETS / "models" / name
-    data_dir = ASSETS / "datasets" / ds
+    model_dir = assets / "models" / name
+    data_dir = assets / "datasets" / ds
     model_dir.mkdir(parents=True, exist_ok=True)
     data_dir.mkdir(parents=True, exist_ok=True)
-    model = json.loads(MANIFEST.read_text())
-    assert name not in model["models"] and ds not in model["datasets"]
+    model = json.loads(manifest_path.read_text()) if manifest_path.exists() else {"models": {}, "datasets": {}}
+    if not (name not in model["models"] and ds not in model["datasets"]):
+        raise ValueError("campaign consistency or original hash validation failed")
     rows = {r["label"]: r for r in dm["designs"]}
     labels = summary["split"]["labels"]
-    assert set(labels) == {"train", "validation", "locked"}
-    assert set().union(*map(set, labels.values())) == set(rows)
-    assert sum(map(len, labels.values())) == len(rows)
-    assert set(nm["cases"]) == set(rows)
+    if not (set(labels) == {"train", "validation", "locked"}):
+        raise ValueError("campaign consistency or original hash validation failed")
+    if not (set().union(*map(set, labels.values())) == set(rows)):
+        raise ValueError("campaign consistency or original hash validation failed")
+    if not (sum(map(len, labels.values())) == len(rows)):
+        raise ValueError("campaign consistency or original hash validation failed")
+    if not (set(nm["cases"]) == set(rows)):
+        raise ValueError("campaign consistency or original hash validation failed")
     groups = [{rows[label]["geometry_id"] for label in v} for v in labels.values()]
-    assert not any(g & h for i, g in enumerate(groups) for h in groups[i+1:])
+    if not (not any(g & h for i, g in enumerate(groups) for h in groups[i+1:])):
+        raise ValueError("campaign consistency or original hash validation failed")
     data_files = {}
     cols = {}
     for split, ls in labels.items():
@@ -103,7 +126,8 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         for label in ls:
             r = rows[label]
             raw = a["dataset/" + r["file"]]
-            assert sha(raw) == r["sha256"]
+            if not (sha(raw) == r["sha256"]):
+                raise ValueError("campaign consistency or original hash validation failed")
             with np.load(io.BytesIO(raw), allow_pickle=False) as z:
                 arrays.append({k: z[k] for k in z.files})
         out = {"label": np.asarray(ls), "geometry_id": np.asarray([rows[label]["geometry_id"] for label in ls]),
@@ -113,7 +137,8 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         for k in ("points", "normals", "query", "target", "local"):
             if all(k in v for v in arrays):
                 out[k] = np.concatenate([v[k] for v in arrays])
-        assert all(np.isfinite(v).all() for k, v in out.items() if k != "label")
+        if not (all(np.isfinite(v).all() for k, v in out.items() if k != "label")):
+            raise ValueError("campaign consistency or original hash validation failed")
         desc = {"label": "original design label", "geometry_id": "original geometry group",
                 "conditioning": "original normalized vector", "point_offsets": "offsets in geometry/normal arrays",
                 "query_offsets": "offsets in query/target/local arrays", "points": "normalized geometry coordinates",
@@ -122,9 +147,9 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         cols.update({k: {"unit": "-", "dtype": str(v.dtype), "description": desc[k]} for k, v in out.items()})
         p = data_dir / f"{split}.npz"
         np.savez_compressed(p, **{f"{split}__{k}": v for k, v in out.items()})
-        data_files[p.name] = spec(p)
+        data_files[p.name] = file_spec(p)
     # Keep exact bytes; bounded archives avoid large individual repository blobs.
-    evidence, pending, omitted = [], [], []
+    evidence, pending, omitted, blockers = [], [], [], []
     def flush():
         if not pending:
             return
@@ -135,7 +160,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                 zi.compress_type = zipfile.ZIP_DEFLATED
                 z.writestr(zi, raw)
                 evidence.append({"name": n, "archive": archive.name, "sha256": sha(raw), "size": len(raw)})
-        data_files[archive.name] = spec(archive)
+        data_files[archive.name] = file_spec(archive)
         pending.clear()
     for n, raw in sorted(a.items()):
         allowed = (n in required_native or (n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu",
@@ -147,9 +172,12 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                 marker in raw for marker in (b"/workspace/", b"/home/agent/", b"/opt/codex", b"libfile_", b"HF_TOKEN",
                                               b"Authorization:", b"ghp_")):
                 if n in required_native:
-                    raise ValueError("required raw native file contains a non-public runtime locator; review manually")
-                omitted.append({"name": n, "sha256": sha(raw), "reason": "runtime-local locator, not distributed"})
-                continue
+                    if not staged:
+                        raise ValueError("required raw native file contains a non-public runtime locator; stage privately")
+                    blockers.append({"name": n, "reason": "original solver log contains a runtime-local locator; review/redact before public upload"})
+                else:
+                    omitted.append({"name": n, "sha256": sha(raw), "reason": "runtime-local locator, not distributed"})
+                    continue
             if sum(len(b) for _, b in pending) + len(raw) > 650_000:
                 flush()
             pending.append((n, raw))
@@ -159,8 +187,9 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
              "checkpoint_sha256": expected, "source_commit": source, "source_pr": f"{REPO}/pull/{pr}",
              "source_archives": [{"sha256": sha(p.read_bytes()), "size": p.stat().st_size} for p in archives],
              "source_archive_verified_public_sha256": expected_archive, "omitted": omitted,
+             "publication_blockers": blockers,
              "verdict": verdict})
-    data_files[p.name] = spec(p)
+    data_files[p.name] = file_spec(p)
     source_pr = f"{REPO}/pull/{pr}"
     meta = {"version": "0.1.0", "revision": "v0.1.0", "published": False, "research_only": True,
             "source_commit": source, "source_pr": source_pr}
@@ -172,7 +201,8 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     tr = TrustReport([checagem_booleana(f"original campaign verdict {verdict}",
                                        False if verdict=="REJECT" else None, critica=verdict=="REJECT"),
                       checagem_booleana("independent experimental qualification",None)], model=name)
-    assert tr.decisao == verdict
+    if not (tr.decisao == verdict):
+        raise ValueError("campaign consistency or original hash validation failed")
     metrics = {"validation/relative_l2": card["held_out"]["relative_l2"],
                "locked/relative_l2": card["locked_test"]["relative_l2"]}
     dump(model_dir/"model_card.json", {"name": name, "version":"0.1.0", "task": card["family"]["title"],
@@ -204,16 +234,16 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         "tags":["native campaign","experimental","LPM"],"guard_metrics":["locked/relative_l2"],
         "card_tolerance":.001,"trust_decision":verdict,"production_approved":False,
         "hf_repo":"PINNeAPPle-Labs/"+name.replace("_","-"),"repo_type":"model",
-        "files":{p.name:spec(p) for p in model_dir.iterdir()}}
+        "files":{p.name:file_spec(p) for p in model_dir.iterdir()}}
     model["datasets"][ds] = {**meta,"title":card["family"]["title"]+" original native data",
         "description":"Exact original normalized arrays, native evidence and grouped splits; research only.",
         "license":"apache-2.0","source":source_pr,"citation":source_pr,"verification":"Native numerical evidence, not independently qualified",
-        "experimental":True,"tabular":False,"campaign_layout":True,"tags":["native campaign","experimental","geometry"],
+        "experimental":True,"tabular":False,"campaign_layout":True,"publication_blockers":blockers,"tags":["native campaign","experimental","geometry"],
         "hf_repo":"PINNeAPPle-Labs/"+ds.replace("_","-"),"repo_type":"dataset",
         "splits":{s:{"n":len(v),"description":"original grouped "+s+" designs"} for s,v in labels.items()},
         "split_rule":"Original geometry-group split: no shared groups between train, validation, locked.",
         "columns":cols,"files":data_files}
-    dump(MANIFEST,model)
+    dump(manifest_path,model)
     print(name, len(rows), verdict, len(evidence), "original evidence members")
 
 
@@ -225,5 +255,6 @@ if __name__ == "__main__":
     p.add_argument("--checkpoint-sha256",required=True)
     p.add_argument("--library-version",required=True,help="verify from exact source commit pyproject.toml")
     p.add_argument("--source-archive-sha256", help="optional entire source archive SHA recorded publicly")
+    p.add_argument("--stage-only-dir", type=Path, help="write verified files and unpublished manifest fragment outside the package")
     a=p.parse_args()
-    register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256)
+    register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256,a.stage_only_dir)

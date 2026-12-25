@@ -898,6 +898,92 @@
      "bundled": "models/campaign_reservoir_history_match_fv/config.json"
     }
    }
+  },
+  "campaign_civil_water_distribution_eps": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "c21ffed9afd8be5390513472e13c2fceeaf6db67",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3839",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_water_distribution_eps_data",
+   "task": "Civil looped water district with tank and dual supplies",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-water-distribution-eps",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "dca35a4efd6c9b56e162982b49d3f808f5b6d63c2310991510e22f002039eb27",
+     "size": 286329,
+     "bundled": "models/campaign_civil_water_distribution_eps/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "d4ad1c66bdeacfff5d31ea9fd55afed3614e75c07f076252767378b210f6146a",
+     "size": 7287,
+     "bundled": "models/campaign_civil_water_distribution_eps/model_card.json"
+    },
+    "config.json": {
+     "sha256": "7fdba814c93897229eab97ba5f3008d9b39e82d825f0866362d8d3c72e712b55",
+     "size": 408,
+     "bundled": "models/campaign_civil_water_distribution_eps/config.json"
+    }
+   }
+  },
+  "campaign_civil_phasefield_tensile_coupon": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "6296c23761e8c6b622303070f8136becb5519bdf",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_phasefield_tensile_coupon_data",
+   "task": "Civil laboratory diffuse material coupon",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-phasefield-tensile-coupon",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "1ab326f284b0683c92e54dbbe583163ebb2015c910ef27e1932f1c3153586fbc",
+     "size": 284345,
+     "bundled": "models/campaign_civil_phasefield_tensile_coupon/weights.pt"
+    },
+    "model_card.json": {
+     "sha256": "8cf8aaf011cccef9beaa293fd8bdd0071caccd6531b93dd2af3a46f8cf5f99ad",
+     "size": 6275,
+     "bundled": "models/campaign_civil_phasefield_tensile_coupon/model_card.json"
+    },
+    "config.json": {
+     "sha256": "218c27cd8f9b5684edb6533aa5d052204e2e44e828ec1dfbe2fffc0e58dbb924",
+     "size": 410,
+     "bundled": "models/campaign_civil_phasefield_tensile_coupon/config.json"
+    }
+   }
   }
  },
  "datasets": {
@@ -4225,6 +4311,277 @@
      "sha256": "53519f0bc01726aa51553cb9825734558fe2f6a0cc0058dedcf4fc387bf89014",
      "size": 13292,
      "bundled": "datasets/campaign_reservoir_history_match_fv_data/evidence.json"
+    }
+   }
+  },
+  "campaign_civil_water_distribution_eps_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "c21ffed9afd8be5390513472e13c2fceeaf6db67",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3839",
+   "title": "Civil looped water district with tank and dual supplies original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3839",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3839",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-water-distribution-eps-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "0ce8e3690e4bff45b5bc8b6df7ac13fb6b36ed0ff0d33f548d350032e91d2daa",
+     "size": 25960,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "d361812ce48d8bb8f6018a9d5a93b85b6b0ef903103886113fba896a7a83bf24",
+     "size": 5914,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "b85a8877f44cdff67956b97056ec295fe451f89a890257433bcdcb695e3cac1a",
+     "size": 9165,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/locked.npz"
+    },
+    "evidence-00.zip": {
+     "sha256": "5eee8edc32ef4010cd88e3dd91f7e2b7771a3d90a75e08e03aff454afde598ef",
+     "size": 258111,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/evidence-00.zip"
+    },
+    "evidence-01.zip": {
+     "sha256": "34b0ff58de85fcba370f49c426fdc0cd105989ece2a7a088595146facfc783a9",
+     "size": 525768,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/evidence-01.zip"
+    },
+    "evidence-02.zip": {
+     "sha256": "ccc9404e7088da31664608a6fd0464fc4bdd7e300793195d477d023e0e41065f",
+     "size": 529793,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/evidence-02.zip"
+    },
+    "evidence-03.zip": {
+     "sha256": "46e0fd769da98a9d1aca5057119815096aa6fda406faad887e3402c7e9b704bd",
+     "size": 40810,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/evidence-03.zip"
+    },
+    "evidence.json": {
+     "sha256": "1cf7b36429d49839e056204d25db0cad6e455abc2857dc4389924bd3ccd694b2",
+     "size": 25060,
+     "bundled": "datasets/campaign_civil_water_distribution_eps_data/evidence.json"
+    }
+   }
+  },
+  "campaign_civil_phasefield_tensile_coupon_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "6296c23761e8c6b622303070f8136becb5519bdf",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908",
+   "title": "Civil laboratory diffuse material coupon original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3908",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-phasefield-tensile-coupon-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 14,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "3acffc500a0b323e549a05dfbd890c0ba148dd88d7e824bb6708014e51cc570f",
+     "size": 75455,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/train.npz"
+    },
+    "validation.npz": {
+     "sha256": "5d020be2c5d624fda01573b4f722b1ce83427963d661453ceb221149838365d6",
+     "size": 12933,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/validation.npz"
+    },
+    "locked.npz": {
+     "sha256": "e85bf022f8d9cb7f6154f1e8cb2b4b3dfd56b20b820c12a03cab2b0ac596e8db",
+     "size": 23404,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/locked.npz"
+    },
+    "evidence-00.zip": {
+     "sha256": "52583fe59455b43ec67e1517e120431c24278d611f3ee0a5fad64ed436dc8252",
+     "size": 227563,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/evidence-00.zip"
+    },
+    "evidence-01.zip": {
+     "sha256": "b89ad4f3469a45421544241e79f2b02d7adea64c4ed1780c88228abff4d1f62e",
+     "size": 469423,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/evidence-01.zip"
+    },
+    "evidence-02.zip": {
+     "sha256": "47178c498238b0dd591ac5c11ae5e847f0cc8c9b712898f940c65917d64fc737",
+     "size": 621138,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/evidence-02.zip"
+    },
+    "evidence-03.zip": {
+     "sha256": "88e5ab6fb4fcd8438c8beb41c6e471acdcce2cd575a607cb2eed4d32ba72d5d7",
+     "size": 535719,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/evidence-03.zip"
+    },
+    "evidence-04.zip": {
+     "sha256": "821b2b2bfa868a783ad6e095aee1a0fcc3f9914b5ebed73c147bf8c4deccc4a5",
+     "size": 200628,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/evidence-04.zip"
+    },
+    "evidence.json": {
+     "sha256": "53e0d9473665d5d24f85203b3cef31f21d2b01d9b8ecf12d0f447cd9d1565b93",
+     "size": 26711,
+     "bundled": "datasets/campaign_civil_phasefield_tensile_coupon_data/evidence.json"
     }
    }
   }

@@ -26,6 +26,8 @@ Every pre-trained model and dataset of `pp.zoo` / `pp.datasets`, generated from 
 | `campaign_steel_footbridge_frame` | experimental | 0.1.0 | Civil steel pedestrian bridge twin-girder frame | locked/relative_l2 0.142 | REJECT | 0.29 MB | bundled (not published) |
 | `campaign_iron_reduction_shaft` | experimental | 0.1.0 | Civil iron reduction shaft: cross-section-averaged transient fields | locked/relative_l2 0.984 | REJECT | 92 kB | bundled (not published) |
 | `campaign_reservoir_history_match_fv` | experimental | 0.1.0 | Heterogeneous 2-D two-phase reference for history matching | locked/relative_l2 0.511 | REJECT | 0.12 MB | bundled (not published) |
+| `campaign_civil_water_distribution_eps` | experimental | 0.1.0 | Civil looped water district with tank and dual supplies | locked/relative_l2 0.0959 | REJECT | 0.29 MB | bundled (not published) |
+| `campaign_civil_phasefield_tensile_coupon` | experimental | 0.1.0 | Civil laboratory diffuse material coupon | locked/relative_l2 0.174 | REJECT | 0.29 MB | bundled (not published) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
@@ -66,8 +68,10 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_steel_footbridge_frame_data` | 0.1.0 | Civil steel pedestrian bridge twin-girder frame original native data | train 14, validation 2, locked 4 | apache-2.0 | 0.68 MB (bundled) | bundled (not published) |
 | `campaign_iron_reduction_shaft_data` | 0.1.0 | Civil iron reduction shaft: cross-section-averaged transient fields original native data | train 3, validation 1, locked 2 | apache-2.0 | 0.51 MB (bundled) | bundled (not published) |
 | `campaign_reservoir_history_match_fv_data` | 0.1.0 | Heterogeneous 2-D two-phase reference for history matching original native data | train 3, validation 1, locked 2 | apache-2.0 | 0.30 MB (bundled) | bundled (not published) |
+| `campaign_civil_water_distribution_eps_data` | 0.1.0 | Civil looped water district with tank and dual supplies original native data | train 14, validation 2, locked 4 | apache-2.0 | 1.42 MB (bundled) | bundled (not published) |
+| `campaign_civil_phasefield_tensile_coupon_data` | 0.1.0 | Civil laboratory diffuse material coupon original native data | train 14, validation 2, locked 4 | apache-2.0 | 2.19 MB (bundled) | bundled (not published) |
 
-20 models and 33 datasets, 1774.7 MB in total (28.8 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+22 models and 35 datasets, 1778.9 MB in total (33.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

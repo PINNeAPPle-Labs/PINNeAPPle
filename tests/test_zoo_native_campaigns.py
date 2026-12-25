@@ -19,6 +19,8 @@ CAMPAIGNS = {
     "campaign_steel_footbridge_frame": ("6d2539eae2639bb40bf04b898d11b63cbf4529b72a5ae34cb54ea678fd01697c", .14212892378515626, (14,2,4)),
     "campaign_iron_reduction_shaft": ("206d8b6fc70ed7928406583f0c53af42e0cebaab3f89a0a93bbb85084ef68743", .9842885286890958, (3,1,2)),
     "campaign_reservoir_history_match_fv": ("fd78fa40d632869edb0343e1226be7330b522355a848d935f7297716f0544a6a", .5108996866228018, (3,1,2)),
+    "campaign_civil_water_distribution_eps": ("dca35a4efd6c9b56e162982b49d3f808f5b6d63c2310991510e22f002039eb27", .09593753903118064, (14,2,4)),
+    "campaign_civil_phasefield_tensile_coupon": ("1ab326f284b0683c92e54dbbe583163ebb2015c910ef27e1932f1c3153586fbc", .17399886913116525, (14,2,4)),
 }
 
 
@@ -86,3 +88,28 @@ def test_actual_civil_connectivity_not_fabricated():
     f = pp.datasets.load("campaign_steel_footbridge_frame_data",split="locked")
     g = pp.datasets.native_case(f.name,str(f["label"][0]))["geometry"]
     assert g["surface_triangles"].shape == (912,3)
+
+def test_official_stage_plan_fails_closed_on_corrupt_bytes(tmp_path):
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("publisher", Path(__file__).resolve().parents[1] /
+                                                  "scripts/zoo/publish_campaign_stage.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    name = "campaign_fixture"
+    root = tmp_path / "assets" / "models" / name
+    root.mkdir(parents=True)
+    path = root / "weights.pt"
+    path.write_bytes(b"fixture")
+    data = {"models":{name:{"research_only":True,"published":False,
+                            "hf_repo":"PINNeAPPle-Labs/campaign-fixture","repo_type":"model",
+                            "version":"0.1.0","revision":"v0.1.0","source_pr":"https://example.invalid",
+                            "files":{"weights.pt":{"size":7,"sha256":hashlib.sha256(b"fixture").hexdigest()}}}},
+            "datasets":{}}
+    (tmp_path/"manifest.fragment.json").write_text(json.dumps(data))
+    manifest, items = module.plan(tmp_path)
+    assert items[0]["files"]["weights.pt"] == path
+    assert not manifest["models"][name]["published"]
+    path.write_bytes(b"tampered")
+    with pytest.raises(ValueError, match="SHA-256"):
+        module.plan(tmp_path)

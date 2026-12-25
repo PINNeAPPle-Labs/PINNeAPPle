@@ -393,11 +393,11 @@ def load_scene(out, label=None):
     scope = family["title"]
     return {"case":family["name"], "title":scope,"label":label,"geometry_id":record["geometry_id"],
             "geometry":record["geometry"],"operating":record["operating"],"query":query.tolist(),"surface":surface.tolist(),
-            "edges":edges,"mesh_context":context,"coordinate_dimension":2 if planar else 3,"fields":values,"verdict":verif["verdict"],
+            "edges":edges,"mesh_context":context,"coordinate_dimension":2 if planar or family["name"] == "abstract_rectangular_eigenvalues" else 3,"fields":values,"verdict":verif["verdict"],
             "production_approved":False,"failed_checks":sum(r["status"]=="failed" for r in report["checks"]),
             "source_sha256":{"locked_prediction":_hash(p),"dataset":_hash(dataset),"veriphysics":_hash(report_path)},
             "default_field":names.index(PRIMARY.get(family["name"])) if PRIMARY.get(family["name"]) in names else 0,
-            "note":("MATHEMATICAL 2D DOMAIN: x=log(S/K), y=remaining years, z=0; not metres or physical geometry. " if family["name"] == "european_log_price_call_put" else "TIME HISTORY ONLY: x encodes time as barrel length × t/duration, not an axial spatial field. Receiver geometry is context only. " if family["name"] == "civil_stationary_air_utility" else ("Original 2-D coordinates embedded at z=0; not 3-D physics. " if planar else "Undeformed native 3-D query coordinates in metres. "))+"Native and prediction share one scale; signed error = prediction − native. Point values only; no interpolation, smoothing, or deformation. Native labels are numerical, not plant measurements."}
+            "note":("PURE DIMENSIONLESS MATHEMATICAL RECTANGLE: x and y are abstract coordinates; z=0 is display embedding. No metres or physical geometry. " if family["name"] == "abstract_rectangular_eigenvalues" else "MATHEMATICAL 2D DOMAIN: x=log(S/K), y=remaining years, z=0; not metres or physical geometry. " if family["name"] == "european_log_price_call_put" else "TIME HISTORY ONLY: x encodes time as barrel length × t/duration, not an axial spatial field. Receiver geometry is context only. " if family["name"] == "civil_stationary_air_utility" else ("Original 2-D coordinates embedded at z=0; not 3-D physics. " if planar else "Undeformed native 3-D query coordinates in metres. "))+"Native and prediction share one scale; signed error = prediction − native. Point values only; no interpolation, smoothing, or deformation. Native labels are numerical, not plant measurements."}
 
 
 def _palette(name):
@@ -512,7 +512,7 @@ def render_saved_run(out, *, label=None, blender=False):
         # preserving all other fields in the interactive artifact.
         primary=scene["fields"][scene["default_field"]]
         with (dest/"native_query_fields.ply").open("w",encoding="ascii") as ply:
-            ply.write("ply\nformat ascii 1.0\ncomment Native coordinates in metres; scalar values in " + primary["unit"].encode("ascii","replace").decode("ascii") + "\n")
+            ply.write("ply\nformat ascii 1.0\ncomment Native coordinates in " + ("dimensionless abstract coordinates" if scene["case"] == "abstract_rectangular_eigenvalues" else "metres") + "; scalar values in " + primary["unit"].encode("ascii","replace").decode("ascii") + "\n")
             ply.write(f"element vertex {len(scene['query'])}\nproperty double x\nproperty double y\nproperty double z\nproperty double native_value\nproperty double surrogate_value\nproperty double signed_error\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n")
             for p,a,b,e in zip(scene["query"],primary["native"],primary["prediction"],primary["error"],strict=True):
                 lo,hi=primary["scale"]

@@ -162,7 +162,11 @@ def info(name: str) -> DatasetInfo:
 
 def split_files(name: str, split: str | None = None) -> builtins.list[str]:
     """Files holding ``split`` (all files when None): ``data.npz``, or ``<split>.npz`` / ``<split>-NN.npz``."""
-    files = sorted(f for f in art.entry("datasets", name)["files"] if f.endswith(".npz"))
+    entry = art.entry("datasets", name)
+    # A declared archived inference NPZ is not a table split; it is available
+    # through artifact() with the same immutable checksum contract.
+    auxiliary = entry.get("inference_artifact")
+    files = sorted(f for f in entry["files"] if f.endswith(".npz") and f != auxiliary)
     if "data.npz" in files or split is None:
         return files
     return [f for f in files if re.fullmatch(rf"{re.escape(split)}(-\d+)?\.npz", f)]

@@ -6144,6 +6144,94 @@
           "2018-06-14"
         ]
       }
+    },
+    {
+      "id": "preset_119",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 119,
+      "title": "Historical nonidentifying daily log10 aggregate-view forecast",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3958",
+      "source_commit": "a067ff43af43e9f8010229d5d13df7a194b804cb",
+      "final_evidence_commit": "3705d81d6037b1d9cbad8d0aa7b792716e54035f",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_historical_log_views_forecast",
+      "dataset": "campaign_historical_log_views_forecast_data",
+      "checkpoint_sha256": "72d813b8618f8a226e7f8d9c821f4c546ad9ef7a5a41a0ab503a39b5996c89b9",
+      "original_dataset_sha256": "94873cb555891316efbbb34734fd070751fae5d5bcfff4f7fca89f687d0b0768",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "7991b1dac9447a93efb2547394ffb4c268cffdab",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "historical_only": true,
+      "original_source_snapshot_sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2",
+      "source_license": "CC0-1.0",
+      "original_source_rows_retrieved": false,
+      "individual_records_distributed": false,
+      "media_distributed": false,
+      "native_shape": [
+        205
+      ],
+      "causal_windows": [
+        47,
+        30,
+        40
+      ],
+      "chronological_blocks": {
+        "train": [
+          "2017-11-14",
+          "2018-02-14"
+        ],
+        "dev": [
+          "2018-02-15",
+          "2018-04-07"
+        ],
+        "locked": [
+          "2018-04-08",
+          "2018-06-14"
+        ]
+      },
+      "original_coverage_zero": true,
+      "missing_days": 8
+    },
+    {
+      "id": "preset_120",
+      "kind": "native_dataset_inference",
+      "group": "preset",
+      "number": 120,
+      "title": "Abstract dimensionless exponential identifiability Bayesian posterior",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959",
+      "source_commit": "e382b1e569ff2a8741426279fe8e219ce876c5c0",
+      "final_evidence_commit": "3fbed665d095928687fb235d89930a629fa7f5e2",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_abstract_exponential_inference_data",
+      "original_dataset_sha256": "9a557b9d22f6c4a16ccd190b80b4d3e65f90dbaaf3fe496e6e3d473b5108b7e4",
+      "original_inference_sha256": "3469dc84562075e118e61f757fb44c650f8273083f9a8ec33e29c2d2e6b15f1c",
+      "inference_artifact": "inference.npz",
+      "original_report_verdict": "REVIEW",
+      "artifact_commit": "7991b1dac9447a93efb2547394ffb4c268cffdab",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        4,
+        5
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "trained_neural_model": false,
+      "prior_train_only": true,
+      "original_grid": [
+        121,
+        121
+      ],
+      "posterior_recomputed": true,
+      "no_original_scope_alias": true
     }
   ]
 }

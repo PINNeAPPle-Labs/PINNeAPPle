@@ -32795,3 +32795,321 @@ Split rule: Original disjoint trajectory groups or strictly disjoint chronologic
 ## Citation
 
 Original datasnaek dataset, CC0; only historical aggregate date/category count/total retained
+
+<a id="campaign-historical-log-views-forecast"></a>
+
+### campaign_historical_log_views_forecast
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load("campaign_historical_log_views_forecast")           # weights checked against the manifest's SHA-256
+out = model.predict({
+    "obs_00": 8.73993,
+    "obs_01": 8.75749,
+    "obs_02": 8.79015,
+    "obs_03": 8.79672,
+    "obs_04": 8.81862,
+    "obs_05": 8.81434,
+    "obs_06": 8.81925,
+    "obs_07": 8.81192,
+    "obs_08": 8.83013,
+    "obs_09": 8.83851,
+    "obs_10": 8.84955,
+    "obs_11": 8.86438,
+    "obs_12": 8.89933,
+    "obs_13": 8.9311,
+    "obs_14": 8.88506,
+    "obs_15": 8.91589,
+})
+
+# the design above is a case the release ships; the answer is the one the card was measured on
+pp.zoo.info("campaign_historical_log_views_forecast").to_markdown()          # inputs, range, metrics, limitations
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_historical_log_views_forecast
+
+Exact archived retrospective checkpoint, no refitting.
+
+**Task:** Historical nonidentifying log10 daily aggregate-view forecast audit
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `obs_00` | 1 |  |
+| `obs_01` | 1 |  |
+| `obs_02` | 1 |  |
+| `obs_03` | 1 |  |
+| `obs_04` | 1 |  |
+| `obs_05` | 1 |  |
+| `obs_06` | 1 |  |
+| `obs_07` | 1 |  |
+| `obs_08` | 1 |  |
+| `obs_09` | 1 |  |
+| `obs_10` | 1 |  |
+| `obs_11` | 1 |  |
+| `obs_12` | 1 |  |
+| `obs_13` | 1 |  |
+| `obs_14` | 1 |  |
+| `obs_15` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `historical_logview_h1` | 1 |  |
+| `historical_logview_h2` | 1 |  |
+| `historical_logview_h3` | 1 |  |
+| `historical_logview_h5` | 1 |  |
+| `historical_logview_h7` | 1 |  |
+
+## Validity range
+
+- `obs_00`: [8.145432695014671, 8.597388396595194]
+- `obs_01`: [8.145432695014671, 8.597388396595194]
+- `obs_02`: [8.176321640382074, 8.597388396595194]
+- `obs_03`: [8.176321640382074, 8.597388396595194]
+- `obs_04`: [8.176321640382074, 8.597388396595194]
+- `obs_05`: [8.176321640382074, 8.597388396595194]
+- `obs_06`: [8.176321640382074, 8.597388396595194]
+- `obs_07`: [8.176321640382074, 8.597388396595194]
+- `obs_08`: [8.176321640382074, 8.597388396595194]
+- `obs_09`: [8.20567909637613, 8.597388396595194]
+- `obs_10`: [8.250302824586509, 8.597388396595194]
+- `obs_11`: [8.250302824586509, 8.597388396595194]
+- `obs_12`: [8.250302824586509, 8.597388396595194]
+- `obs_13`: [8.250302824586509, 8.597388396595194]
+- `obs_14`: [8.250302824586509, 8.597388396595194]
+- `obs_15`: [8.250302824586509, 8.597388396595194]
+
+## Known limitations
+
+- Original REJECT; all horizons lose persistence; original coverage 0 retained.
+- 205 historical aggregate dates, 8 missing calendar days retained; no interpolation.
+- No raw individual records, media, prospective use, platform optimization, engineering or physical qualification.
+
+## Architecture
+- `16→16→5 GELU MLP, train-only normalization` — `{"layers": [16, 16, 5]}`
+
+## Physics
+
+## Validation
+Reference: Original archived nonidentifying aggregate daily observations, strict historical blocks
+
+| Metric | Value |
+|---|---|
+| locked/h1_rmse_model | 0.3652307527708054 |
+| locked/h1_rmse_ridge | 0.20935565379749985 |
+| locked/h1_rmse_persistence | 0.04825257446716576 |
+| locked/h1_rmse_seasonal7 | 0.07270205435704113 |
+| locked/h1_rmse_train_mean | 0.5857385905120499 |
+| locked/h1_coverage | 0.0 |
+| locked/h1_bias | -0.35984230241727955 |
+| locked/h2_rmse_model | 0.5108755379511697 |
+| locked/h2_rmse_ridge | 0.3881539111403594 |
+| locked/h2_rmse_persistence | 0.06255069495311165 |
+| locked/h2_rmse_seasonal7 | 0.07175270871523029 |
+| locked/h2_rmse_train_mean | 0.588843711591559 |
+| locked/h2_coverage | 0.0 |
+| locked/h2_bias | -0.5052328656598254 |
+| locked/h3_rmse_model | 0.8875006045643915 |
+| locked/h3_rmse_ridge | 0.5354234965728348 |
+| locked/h3_rmse_persistence | 0.0666231762932232 |
+| locked/h3_rmse_seasonal7 | 0.07151235374499779 |
+| locked/h3_rmse_train_mean | 0.5909755998633235 |
+| locked/h3_coverage | 0.0 |
+| locked/h3_bias | -0.8811235241775606 |
+| locked/h5_rmse_model | 1.028957880057272 |
+| locked/h5_rmse_ridge | 0.8161590975012796 |
+| locked/h5_rmse_persistence | 0.06900702653267472 |
+| locked/h5_rmse_seasonal7 | 0.07162734763788291 |
+| locked/h5_rmse_train_mean | 0.5968627870987344 |
+| locked/h5_coverage | 0.0 |
+| locked/h5_bias | -1.023339600562812 |
+| locked/h7_rmse_model | 1.5520850095168894 |
+| locked/h7_rmse_ridge | 1.0446437799299726 |
+| locked/h7_rmse_persistence | 0.07117179409937671 |
+| locked/h7_rmse_seasonal7 | 0.07117179409937671 |
+| locked/h7_rmse_train_mean | 0.6024950410457852 |
+| locked/h7_coverage | 0.0 |
+| locked/h7_bias | -1.5454256024159534 |
+
+## Cost
+- trainable_parameters: 357
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original historical baseline gate: falhou (crítica)
+- independent physical qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+## Training data
+
+- dataset: campaign_historical_log_views_forecast_data
+- original_data_sha256: 94873cb555891316efbbb34734fd070751fae5d5bcfff4f7fca89f687d0b0768
+- original_checkpoint_sha256: 72d813b8618f8a226e7f8d9c821f4c546ad9ef7a5a41a0ab503a39b5996c89b9
+- source_snapshot_sha256: 09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2
+- source_snapshot_commit: 5dc260b68ed054ba460b53817faa0158e9367c5f
+- source_url: https://www.kaggle.com/datasets/datasnaek/youtube-new
+- source_attribution: CC0-1.0, datasnaek Kaggle historical Trending YouTube Video Statistics
+- source_rows_retrieved: False
+- aggregate_only: True
+- original_report: {'case': 'historical_log_views', 'source_sha256': '09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2', 'units': 'log10(sum of cumulative view counts of trending entries)', 'blocks': {'train': ['2017-11-14', '2018-02-14'], 'dev': ['2018-02-15', '2018-04-07'], 'locked': ['2018-04-08', '2018-06-14']}, 'horizons_calendar_days': [1, 2, 3, 5, 7], 'seed': 11917, 'epochs': 80, 'parameters': 357, 'train_mean': 8.393925033189308, 'train_std': 0.111157391741016, 'window_counts': {'train': 47, 'dev': 30, 'locked': 40}, 'source_study': {'observed_days': 205, 'missing_days': ['2018-01-10', '2018-01-11', '2018-04-08', '2018-04-09', '2018-04-10', '2018-04-11', '2018-04-12', '2018-04-13'], 'rows': 40949, 'min_log10_views': 8.145432695014671, 'max_log10_views': 9.084016843515858, 'max_entries': 200, 'windows': {'train': 47, 'dev': 30, 'locked': 40}}, 'metrics': {'1': {'rmse_log10_units': {'model': 0.3652307527708054, 'ridge': 0.20935565379749985, 'persistence': 0.04825257446716576, 'seasonal7': 0.07270205435704113, 'train_mean': 0.5857385905120499}, 'coverage': 0.0, 'dev_halfwidth': 0.1916837240993754, 'model_bias': -0.35984230241727955}, '2': {'rmse_log10_units': {'model': 0.5108755379511697, 'ridge': 0.3881539111403594, 'persistence': 0.06255069495311165, 'seasonal7': 0.07175270871523029, 'train_mean': 0.588843711591559}, 'coverage': 0.0, 'dev_halfwidth': 0.2663301204634987, 'model_bias': -0.5052328656598254}, '3': {'rmse_log10_units': {'model': 0.8875006045643915, 'ridge': 0.5354234965728348, 'persistence': 0.0666231762932232, 'seasonal7': 0.07151235374499779, 'train_mean': 0.5909755998633235}, 'coverage': 0.0, 'dev_halfwidth': 0.42210667031297255, 'model_bias': -0.8811235241775606}, '5': {'rmse_log10_units': {'model': 1.028957880057272, 'ridge': 0.8161590975012796, 'persistence': 0.06900702653267472, 'seasonal7': 0.07162734763788291, 'train_mean': 0.5968627870987344}, 'coverage': 0.0, 'dev_halfwidth': 0.4862073570947487, 'model_bias': -1.023339600562812}, '7': {'rmse_log10_units': {'model': 1.5520850095168894, 'ridge': 1.0446437799299726, 'persistence': 0.07117179409937671, 'seasonal7': 0.07117179409937671, 'train_mean': 0.6024950410457852}, 'coverage': 0.0, 'dev_halfwidth': 0.7027729760758668, 'model_bias': -1.5454256024159534}}, 'gates': [{'check_id': 'h=1:beats_all_baselines', 'passed': False, 'value': 0.3652307527708054, 'tolerance': 0.04825257446716576, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=1:nonnegative_log10', 'passed': True, 'value': 0.0, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=1:coverage_shortfall', 'passed': False, 'value': 0.9, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=2:beats_all_baselines', 'passed': False, 'value': 0.5108755379511697, 'tolerance': 0.06255069495311165, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=2:nonnegative_log10', 'passed': True, 'value': 0.0, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=2:coverage_shortfall', 'passed': False, 'value': 0.9, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=3:beats_all_baselines', 'passed': False, 'value': 0.8875006045643915, 'tolerance': 0.0666231762932232, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=3:nonnegative_log10', 'passed': True, 'value': 0.0, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=3:coverage_shortfall', 'passed': False, 'value': 0.9, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=5:beats_all_baselines', 'passed': False, 'value': 1.028957880057272, 'tolerance': 0.06900702653267472, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=5:nonnegative_log10', 'passed': True, 'value': 0.0, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=5:coverage_shortfall', 'passed': False, 'value': 0.9, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=7:beats_all_baselines', 'passed': False, 'value': 1.5520850095168894, 'tolerance': 0.07117179409937671, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'h=7:nonnegative_log10', 'passed': True, 'value': 0.0, 'tolerance': 0.0, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'passed'}, {'check_id': 'h=7:coverage_shortfall', 'passed': False, 'value': 0.9, 'tolerance': 0.1, 'detail': '', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'failed'}, {'check_id': 'physical_validation', 'passed': None, 'value': None, 'tolerance': None, 'detail': 'Retrospective aggregate statistics only.', 'tool': 'pinneapple_veriphysics.surrogate_gates', 'status': 'not run'}], 'status': 'REJECT'}
+- source_commit: a067ff43af43e9f8010229d5d13df7a194b804cb
+- final_evidence_commit: 3705d81d6037b1d9cbad8d0aa7b792716e54035f
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3958
+```
+
+<a id="campaign-historical-log-views-forecast-data"></a>
+
+### campaign_historical_log_views_forecast_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+
+every = pp.datasets.load("campaign_historical_log_views_forecast_data")            # {split: DatasetSplit}
+train = every["train"]                    # 47 rows, 22 columns
+train["obs_00"].shape, train["obs_01"].shape
+
+# splits: train (47), dev (30), locked (40)
+pp.datasets.info("campaign_historical_log_views_forecast_data").to_markdown()      # schema, provenance, verification
+```
+
+# Historical nonidentifying log10 daily aggregate-view forecast audit reference data
+
+Original nonidentifying date/summed view/entry aggregates and exact historical causal windows.
+
+`campaign_historical_log_views_forecast_data` v0.1.0 · licence CC0-1.0 · GitHub raw @ 7991b1dac9447a93efb2547394ffb4c268cffdab (Hub not published) · 3 file(s), 0.2 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 47 | Exact original contiguous historical windows with no block crossing |
+| `dev` | 30 | Exact original contiguous historical windows with no block crossing |
+| `locked` | 40 | Exact original contiguous historical windows with no block crossing |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `obs_00` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_01` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_02` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_03` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_04` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_05` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_06` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_07` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_08` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_09` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_10` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_11` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_12` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_13` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_14` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `obs_15` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `historical_logview_h1` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `historical_logview_h2` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `historical_logview_h3` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `historical_logview_h5` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `historical_logview_h7` | 1 | float64 | Original aggregate causal observation, output or origin date |
+| `origin_date` | 1 | <U10 | Original aggregate causal observation, output or origin date |
+
+## Provenance
+
+https://www.kaggle.com/datasets/datasnaek/youtube-new
+
+## Verification
+
+Original retrospective metrics, REJECT; no prospective claim
+
+Split rule: Original contiguous calendar windows entirely inside disjoint historical blocks, no imputation.
+
+## Citation
+
+CC0-1.0, datasnaek Kaggle historical Trending YouTube Video Statistics
+
+
+<a id="campaign-abstract-exponential-inference-data"></a>
+
+### campaign_abstract_exponential_inference_data
+
+**Load it**
+
+```python
+import numpy as np
+import pinneapple as pp
+d = pp.datasets.load('campaign_abstract_exponential_inference_data', split="locked")
+with np.load(pp.datasets.artifact('campaign_abstract_exponential_inference_data', "inference.npz"), allow_pickle=False) as posterior:
+    print(posterior["2_coordinate_prediction"].shape)
+# Archived numerical posterior inference, not a pretrained neural model.
+```
+
+# Abstract dimensionless exponential identifiability, posterior inference archive
+
+20 original mathematical configurations and actual 121×121 normalized posterior inference; not a pretrained model.
+
+`campaign_abstract_exponential_inference_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 7991b1dac9447a93efb2547394ffb4c268cffdab (Hub not published) · 4 file(s), 0.2 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 12 | Original distinct synthetic mathematical configurations |
+| `dev` | 4 | Original distinct synthetic mathematical configurations |
+| `locked` | 4 | Original distinct synthetic mathematical configurations |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `configuration_id` | 1 | int64 | Original synthetic reference or archived posterior summary |
+| `theta_truth` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `clean_response` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `observed_response` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `coordinates` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `sample_times` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `1_coordinate_theta_mean` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `1_coordinate_theta_cov` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `1_coordinate_prediction` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `1_coordinate_pred_sd` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `1_coordinate_dev_radius` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `2_coordinate_theta_mean` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `2_coordinate_theta_cov` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `2_coordinate_prediction` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `2_coordinate_pred_sd` | 1 | float64 | Original synthetic reference or archived posterior summary |
+| `2_coordinate_dev_radius` | 1 | float64 | Original synthetic reference or archived posterior summary |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959
+
+## Verification
+
+Original REVIEW; grid inference and empirical summaries reproduced; rank defect, no physical qualification.
+
+Split rule: Original independent synthetic configuration groups (12/4/4); two prediction coordinates withheld from calibration.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959

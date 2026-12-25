@@ -62,6 +62,7 @@ EXTERNAL_MODELS += ["campaign_lorenz63_forecast", "campaign_lorenz96_forecast"]
 EXTERNAL_MODELS += ["campaign_mackey_glass_forecast", "campaign_ou_forecast", "campaign_random_walk_forecast"]
 EXTERNAL_MODELS += ["campaign_stochastic_oscillator_forecast", "campaign_sunspots_historical_forecast", "campaign_fx_historical_forecast"]
 EXTERNAL_MODELS += ["campaign_white_noise_forecast", "campaign_aggregate_count_historical_forecast"]
+EXTERNAL_MODELS += ["campaign_historical_log_views_forecast"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
                 "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data", "campaign_native_five_engine_cad_geometry_data",
@@ -69,6 +70,7 @@ NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_fl
 NATIVE_DEMOS += ["campaign_native_profiled_coupon_partial_data"]
 NATIVE_DEMOS += ["campaign_native_industrial_visual_derivatives_data"]
 NATIVE_DEMOS += ["campaign_native_car_mesh_time_sensitivity_data"]
+NATIVE_DEMOS += ["campaign_abstract_exponential_inference_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

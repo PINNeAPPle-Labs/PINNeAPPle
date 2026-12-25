@@ -182,6 +182,7 @@ The [research-source inventory](native_campaign_inventory.md) and `pp.zoo.resear
 | `campaign_fx_historical_forecast` | experimental | 0.1.0 | Historical DEXUSEU log-difference retrospective audit | locked/rmse_h1 0.521, locked/coverage_h1 0.922 | REJECT | 46 kB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/c70e4aa27da7f42b83eb24fa6e743511c5f9cc28/assets/models/campaign_fx_historical_forecast) |
 | `campaign_white_noise_forecast` | experimental | 0.1.0 | Dimensionless mathematical white-noise null | locked/rmse_h1 1.01, locked/conditional_mean_rmse_h1 0.994 | REJECT | 42 kB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_white_noise_forecast) |
 | `campaign_aggregate_count_historical_forecast` | experimental | 0.1.0 | Historical nonidentifying daily aggregate count audit | locked/rmse_h1 47.6, locked/coverage_h1 0.9 | REJECT | 39 kB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_aggregate_count_historical_forecast) |
+| `campaign_historical_log_views_forecast` | experimental | 0.1.0 | Historical nonidentifying log10 daily aggregate-view forecast audit | locked/h1_rmse_model 0.365, locked/h7_rmse_model 1.55 | REJECT | 20 kB | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7991b1dac9447a93efb2547394ffb4c268cffdab/assets/models/campaign_historical_log_views_forecast) |
 
 Metric names are `<split>/<metric>`; the full set, the validity range and the physics checks are in each model card (`pp.zoo.info(name)`).
 
@@ -386,8 +387,10 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_fx_historical_forecast_data` | 0.1.0 | Historical DEXUSEU log-difference retrospective audit reference data | train 1985, dev 599, locked 599 | ODC-PDDL-1.0 | 1.41 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/c70e4aa27da7f42b83eb24fa6e743511c5f9cc28/assets/datasets/campaign_fx_historical_forecast_data) |
 | `campaign_white_noise_forecast_data` | 0.1.0 | Dimensionless mathematical white-noise null reference data | train 6924, dev 2308, locked 2308 | apache-2.0 | 1.81 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_white_noise_forecast_data) |
 | `campaign_aggregate_count_historical_forecast_data` | 0.1.0 | Historical nonidentifying daily aggregate count audit reference data | train 47, dev 30, locked 40 | CC0-1.0 | 0.15 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_aggregate_count_historical_forecast_data) |
+| `campaign_historical_log_views_forecast_data` | 0.1.0 | Historical nonidentifying log10 daily aggregate-view forecast audit reference data | train 47, dev 30, locked 40 | CC0-1.0 | 0.22 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7991b1dac9447a93efb2547394ffb4c268cffdab/assets/datasets/campaign_historical_log_views_forecast_data) |
+| `campaign_abstract_exponential_inference_data` | 0.1.0 | Abstract dimensionless exponential identifiability, posterior inference archive | train 12, dev 4, locked 4 | apache-2.0 | 0.15 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7991b1dac9447a93efb2547394ffb4c268cffdab/assets/datasets/campaign_abstract_exponential_inference_data) |
 
-174 models and 197 datasets, 2148.5 MB in total (44.7 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+175 models and 199 datasets, 2148.9 MB in total (44.7 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

@@ -319,6 +319,9 @@ class StochasticOscillatorForecast(DoubleWellForecast):
 class HistoricalSunspotsForecast(ExternalResearch):
     adapter = "external_historical_sunspots_forecast"
     horizons = (1,2,4,5)
+    n_inputs = 12
+    seasonal_period = 11
+    checkpoint_seed = 9231
     reference_outputs = [f"future_h{h}" for h in horizons]
 
     def _build(self, config):
@@ -326,17 +329,18 @@ class HistoricalSunspotsForecast(ExternalResearch):
 
         self.norm = {k:np.asarray(config["normalizers"][k],dtype=float)
                      for k in ("center","scale","xm","ym","ridge","dev_halfwidth")}
-        for key,shape in (("center",()),("scale",()),("xm",(12,)),("ym",(4,)),("ridge",(12,4)),("dev_halfwidth",(4,))):
+        n_out=len(self.horizons)
+        for key,shape in (("center",()),("scale",()),("xm",(self.n_inputs,)),("ym",(n_out,)),("ridge",(self.n_inputs,n_out)),("dev_halfwidth",(n_out,))):
             if self.norm[key].shape != shape or not np.isfinite(self.norm[key]).all():
                 raise ValueError("invalid archived historical normalizer")
         if self.norm["scale"] <= 0 or np.any(self.norm["dev_halfwidth"] < 0):
             raise ValueError("invalid archived historical scale")
-        return nn.Sequential(nn.Linear(12,16),nn.GELU(),nn.Linear(16,4))
+        return nn.Sequential(nn.Linear(self.n_inputs,16),nn.GELU(),nn.Linear(16,n_out))
 
     def _load_state(self, state):
         import torch
 
-        if set(state)!={"state_dict","seed","epochs"} or state["seed"]!=9231 or state["epochs"]!=80:
+        if set(state)!={"state_dict","seed","epochs"} or state["seed"]!=self.checkpoint_seed or state["epochs"]!=80:
             raise ValueError("unexpected historical checkpoint")
         expected=self.module.state_dict()
         if set(expected)!=set(state["state_dict"]):
@@ -367,13 +371,13 @@ class HistoricalSunspotsForecast(ExternalResearch):
         prediction=self._forward(X)
         p=np.column_stack([prediction[k] for k in self.reference_outputs])
         ridge=((z-self.norm["xm"])@self.norm["ridge"]+self.norm["ym"])*scale+center
-        persistence=np.repeat(X[:,-1:],4,axis=1)
-        seasonal=X[:,np.asarray(self.horizons)-11+12-1]
+        persistence=np.repeat(X[:,-1:],len(self.horizons),axis=1)
+        seasonal=X[:,np.asarray(self.horizons)-self.seasonal_period+self.n_inputs-1]
         mean=np.full_like(p,center)
         result={}
         err=p-Y
         for i,h in enumerate(self.horizons):
-            for key,v in (("model",p),("ridge",ridge),("persistence",persistence),("seasonal11",seasonal),("train_mean",mean)):
+            for key,v in (("model",p),("ridge",ridge),("persistence",persistence),(f"seasonal{self.seasonal_period}",seasonal),("train_mean",mean)):
                 result[f"h{h}_rmse_{key}"]=float(np.sqrt(np.mean((v[:,i]-Y[:,i])**2)))
             result[f"h{h}_coverage"]=float(np.mean(abs(err[:,i])<=self.norm["dev_halfwidth"][i]))
             result[f"h{h}_bias"]=float(np.mean(err[:,i]))
@@ -413,3 +417,11 @@ class HistoricalAggregateCountForecast(DoubleWellForecast):
     horizons = (1,2,3,5,7)
     n_inputs = 16
     reference_outputs = [f"historical_count_h{h}" for h in horizons]
+
+class HistoricalLogViewsForecast(HistoricalSunspotsForecast):
+    adapter = "external_historical_log_views_forecast"
+    horizons = (1,2,3,5,7)
+    n_inputs = 16
+    seasonal_period = 7
+    checkpoint_seed = 11917
+    reference_outputs = [f"historical_logview_h{h}" for h in horizons]

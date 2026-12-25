@@ -643,6 +643,7 @@ _LAZY_ADAPTERS = {
     "external_random_walk_forecast": ("pinneapple_hub.zoo._forecast_research", "RandomWalkForecast"),
     "external_stochastic_oscillator_forecast": ("pinneapple_hub.zoo._forecast_research", "StochasticOscillatorForecast"),
     "external_historical_fx_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalFXForecast"),
+    "external_historical_log_views_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalLogViewsForecast"),
     "external_historical_sunspots_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalSunspotsForecast"),
     "external_white_noise_forecast": ("pinneapple_hub.zoo._forecast_research", "WhiteNoiseForecast"),
     "external_historical_aggregate_count_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalAggregateCountForecast"),

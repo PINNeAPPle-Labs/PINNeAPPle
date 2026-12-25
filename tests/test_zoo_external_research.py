@@ -211,3 +211,38 @@ def test_white_noise_and_aggregate_count_forecast(name,counts,metric_count):
         else:
             x,_=d.xy(m.input_names,m.output_names)
             assert all(v.shape==(2,2) for v in m.known_law_interval(x[:2]).values())
+
+
+def test_historical_log_views_exact_original_aggregate():
+    m=pp.zoo.load("campaign_historical_log_views_forecast",offline=True)
+    ds=m.card.data_lineage["dataset"]
+    r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and r["max_rel_diff_vs_card"] < 1e-6 and len(r["metrics"])==35
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    raw=pp.datasets.evidence_member(ds,"data.npz",offline=True)
+    with np.load(io.BytesIO(raw),allow_pickle=False) as data:
+        assert set(data.files)=={"dates","summed_views","entries","values"} and len(data["dates"])==205
+        np.testing.assert_array_equal(np.log10(data["summed_views"]),data["values"])
+    assert hashlib.sha256(raw).hexdigest()==m.card.data_lineage["original_data_sha256"]
+    for role,n in zip(("train","dev","locked"),(47,30,40),strict=True):
+        assert pp.datasets.load(ds,role,offline=True).n_rows==n
+
+
+def test_abstract_inference_is_dataset_only_and_exact():
+    name="campaign_abstract_exponential_inference_data"
+    assert name not in pp.zoo.list()
+    assert pp.datasets.split_files(name)==["data.npz"]
+    assert pp.datasets.info(name).splits["locked"]["n"]==4
+    for role,groups in (("train",range(12)),("dev",range(12,16)),("locked",range(16,20))):
+        d=pp.datasets.load(name,role,offline=True)
+        assert set(d["configuration_id"])==set(groups)
+        assert d["observed_response"].shape==(len(groups),4,5)
+    f=pp.datasets.artifact(name,"inference.npz",offline=True)
+    assert hashlib.sha256(f.read_bytes()).hexdigest()=="3469dc84562075e118e61f757fb44c650f8273083f9a8ec33e29c2d2e6b15f1c"
+    raw=pp.datasets.evidence_member(name,"data.npz",offline=True)
+    assert hashlib.sha256(raw).hexdigest()=="9a557b9d22f6c4a16ccd190b80b4d3e65f90dbaaf3fe496e6e3d473b5108b7e4"
+    with np.load(f,allow_pickle=False) as posterior,np.load(io.BytesIO(raw),allow_pickle=False) as native:
+        err=posterior["2_coordinate_prediction"][native["locked"]]-native["observed"][native["locked"],2:]
+        report=json.loads(pp.datasets.evidence_member(name,"report.json",offline=True))
+        assert np.sqrt(np.mean(err**2))==pytest.approx(report["metrics"]["2_coordinate"]["locked"]["prediction_rmse"])
+        assert report["decision"]=="REVIEW"

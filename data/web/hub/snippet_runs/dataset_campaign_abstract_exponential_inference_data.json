@@ -1,0 +1,12 @@
+{
+ "code_hash": "506e90421cab3b16",
+ "figures": [],
+ "id": "dataset:campaign_abstract_exponential_inference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.19,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Abstract dimensionless exponential identifiability, posterior inference archive\n{'train': 12, 'dev': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

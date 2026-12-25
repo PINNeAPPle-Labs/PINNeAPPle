@@ -2687,3 +2687,8 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Bounded planar annular mathematical scalar exercise
 
 `--case academic_annular_harmonic` is a separate pure dimensionless 2D Laplace Dirichlet exercise on a bounded annulus with periodic angular identification, Fourier boundary values and log-polar finite volumes. No physical potential, exterior domain, motions, forces, trajectory, or operational validation. In the preset audit the existing `satellite_j2_perturbation` remains out of scope, untouched and NOT validated; this is not an alias or numerical reference for that preset.
+
+
+### Abstract bounded weak-parameter scalar quadrature
+
+`abstract_bounded_weak_parameter_integral` is independent purely dimensionless bounded mathematical Taylor-remainder exercise, not a geodesic or physical weak-field solution; legacy astrophysical `schwarzschild_light_bending_weak_field` is untouched and not validated or aliased. Native composite midpoint Simpson cumulative scalar quadrature, independent exact asinh and Taylor theorem lower/upper remainder bounds, prefix and mesh quadrature accuracy, parameter-zero exact control. No physical constants, ray/trajectory/angle/aiming/operational mapping. Abstract interval only. Use `--case abstract_bounded_weak_parameter_integral`; learned outputs assessed as mathematical scalars only.

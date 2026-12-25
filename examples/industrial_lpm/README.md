@@ -2592,3 +2592,8 @@ Native archive contains actual geometry, material tags/capacities, initial face 
 ### Isolated dimensionless two-mass Hamiltonian
 
 `abstract_two_body_hamiltonian` is an independent purely mathematical natural periodic two-point-mass exercise; existing dimensional astrophysics preset and its API left unchanged, not validated. Positive abstract masses sum to one, fixed coupling one, zero barycenter, bounded noncollision ellipse. Native velocity-Verlet symplectic stepping and independent bracketed analytical mathematical ellipse, total energy/angular/linear momentum and barycenter, temporal sensitivity. Actual mathematical time intervals group parameter settings, not physical CAD; fields and coordinates dimensionless, no real-unit conversion. No navigation, propulsion, control, optimization, operational or equipment application. Use the grouped research flags with `--case abstract_two_body_hamiltonian`.
+
+
+### Academic Lane–Emden mathematical benchmark
+
+`academic_lane_emden` complements the unchanged legacy `lane_emden_polytrope`. Dimensionless regular centre with theta(0)=1, phi(0)=0, series through x^6, native RK4 mass-integral system, first zero event via Hermite bracket; independent DOP853 theta/phi formulation and exact n=0,1,5. Interior-only grouped LPM uses prescribed interval endpoints before simulation; first-zero study separated to prevent geometry leakage. No exterior labels, dimensional stellar or engineering calculations. Independent learned integral identities, centre, theta bounds and monotonicity; native consistency does not approve surrogate. Use grouped flags with `--case academic_lane_emden`.

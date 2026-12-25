@@ -5404,6 +5404,53 @@
       "local_saturation_converged": false,
       "initial_failed_PVDO_excluded": true,
       "no_legacy_alias": true
+    },
+    {
+      "id": "preset_98",
+      "kind": "external_benchmark_metadata",
+      "group": "preset",
+      "number": 98,
+      "title": "AhmedML official native field benchmark (blocked) and separate auxiliary scalar force experiment",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3942",
+      "source_commit": "6673b633f6aaf2771cb09d08686a7491f59deae8",
+      "original_source": "https://huggingface.co/datasets/neashton/ahmedml/tree/02688c727cdb8dc8678e28abc6bbbb7e93c5fa15",
+      "paper": "https://arxiv.org/abs/2407.20801",
+      "original_source_license": "CC BY-SA 4.0",
+      "original_source_attribution": "Ashton et al. (2024); neashton/ahmedml",
+      "benchmark_contract_commit": "f82962a3f9c8bd6c48256c23442dbcd1bfc864dc",
+      "status": "external_license_review_private_auxiliary_artifacts_only",
+      "official_native_field_benchmark_status": "blocked_missing_local_native_fields_and_support",
+      "official_field_score": null,
+      "official_submission_performed": false,
+      "official_full_test_input_bytes": 282524867232,
+      "expanded_prepared_support_bytes": 6614560270,
+      "local_required_case_files_missing": 250,
+      "auxiliary_model_generated": true,
+      "auxiliary_scalar_rows": 500,
+      "auxiliary_split": {
+        "train": 400,
+        "validation": 50,
+        "locked_test": 50
+      },
+      "auxiliary_architecture": "MLP",
+      "auxiliary_parameters": 4866,
+      "auxiliary_epochs": 80,
+      "auxiliary_locked_relative_l2": {
+        "Cd": 0.050038,
+        "Cl": 0.263448
+      },
+      "auxiliary_scalar_threshold": 0.2,
+      "auxiliary_checks": {
+        "pass": 1,
+        "fail": 1,
+        "not_run": 5
+      },
+      "auxiliary_is_official_field_score": false,
+      "model_distributed": false,
+      "dataset_distributed": false,
+      "production_approved": false,
+      "license_review_required_before_redistribution": true,
+      "notes": "Original source and derivative redistribution/relicensing requires separate review. No original/derived source data, weights or private archive locations distributed. The actual auxiliary checkpoint was privately retained. Public source and reproducible methodology are referenced only."
     }
   ]
 }

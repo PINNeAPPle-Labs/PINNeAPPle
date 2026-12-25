@@ -229,3 +229,43 @@ def run_convergence(folder):
     }
     (folder / "results.json").write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
     return data
+
+
+def run_transient_refinement(folder):
+    """Resolve the power-step transient at nonzero warm-up/cooldown times.
+
+    Late steady peak and near-zero end alone hide transient time-step error.
+    Fixed geometry and physical inputs; no surrogate refit or locked selection.
+    """
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=False)
+    c = RackVentilation()
+    samples = {}
+    results = {}
+    for label, dt in (
+        ("coarse", 0.125),
+        ("medium", 0.0625),
+        ("fine", 0.03125),
+        ("reference", 0.015625),
+    ):
+        conf = replace(c, heat_steps=round(c.heat_s / dt), cool_steps=round(c.cool_s / dt))
+        _, _, q, y = simulate_native({}, {}, folder / label, config=conf)
+        path = folder / label / "native_fields.npz"
+        results[label] = audit_native(path, {}, {}, q, y, config=conf)
+        with np.load(path, allow_pickle=False) as a:
+            samples[label] = {
+                str(t): a["temperature_rise_k"][np.argmin(abs(a["time_s"] - t))]
+                for t in (1.0, 2.0, 42.0, 44.0)
+            }
+    ref = samples["reference"]
+    peak = max(results["reference"]["temperature_peak_rise_k"], 1.0)
+    for label in ("coarse", "medium", "fine"):
+        results[label]["sample_relative_l2"] = {
+            t: float(np.linalg.norm(a - ref[t]) / max(np.linalg.norm(ref[t]), 1e-12))
+            for t, a in samples[label].items()
+        }
+        results[label]["sample_rmse_over_peak"] = {
+            t: float(np.sqrt(np.mean((a - ref[t]) ** 2)) / peak) for t, a in samples[label].items()
+        }
+    (folder / "results.json").write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
+    return results

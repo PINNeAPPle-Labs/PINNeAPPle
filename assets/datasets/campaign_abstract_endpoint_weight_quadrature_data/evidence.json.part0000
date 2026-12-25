@@ -1,0 +1,29 @@
+{
+ "schema": "pinneapple.endpoint_quadrature_research/1",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3974",
+ "source_commit": "dad98a96e4a5185e396e963622db7dd45ea19aa4",
+ "original_dataset_sha256": "f215bc0ac138f251527a0bf66a32b19302d6f0d20b5e33f944f629f266b84612",
+ "source_archive_sha256": "70fc4c7ab3498fc7dacdb318b582d357108b573545224cf5248f0aa9a27689f4",
+ "members": [
+  {
+   "name": "dataset.npz",
+   "size": 5694,
+   "sha256": "f215bc0ac138f251527a0bf66a32b19302d6f0d20b5e33f944f629f266b84612"
+  },
+  {
+   "name": "report.json",
+   "size": 2744,
+   "sha256": "e254370411160eae49090c4d0d3ee3ce2efa62a0af271640aef0d8cbc455582d"
+  },
+  {
+   "name": "quadrature.png",
+   "size": 83679,
+   "sha256": "b074df4f1beb79dfb157801e1af777aecbb2890c548adb154f20e8221c4eaaa5"
+  }
+ ],
+ "geometry": null,
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

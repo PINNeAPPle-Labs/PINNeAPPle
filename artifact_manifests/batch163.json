@@ -1,0 +1,104 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_abstract_endpoint_weight_quadrature_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3974",
+   "source_commit": "dad98a96e4a5185e396e963622db7dd45ea19aa4",
+   "title": "Original abstract endpoint-weighted polynomial quadrature reference",
+   "description": "20 actual dimensionless polynomial configurations, five orders, three quadrature methods, 300 genuine evaluations and independent beta moments. No learned model or physical geometry.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3974",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3974",
+   "verification": "Original REVIEW; mathematical exactness and convergence only",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical",
+    "quadrature"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-endpoint-weight-quadrature-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 20,
+     "description": "All original mathematical configurations, no model fitting"
+    }
+   },
+   "split_rule": "Deterministic reference only, no learning split",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless numerical parameter or measurement"
+    },
+    "levels": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless numerical parameter or measurement"
+    },
+    "coefficients": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical parameter or measurement"
+    },
+    "truth": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical parameter or measurement"
+    },
+    "estimates": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical parameter or measurement"
+    },
+    "errors": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless numerical parameter or measurement"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "e9574f9a52f5ab81334711a78137a0d0877bb596366f25f58b3409b6f402d2b6",
+     "size": 84569,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_endpoint_weight_quadrature_data/evidence.zip.part0000",
+       "sha256": "e9574f9a52f5ab81334711a78137a0d0877bb596366f25f58b3409b6f402d2b6",
+       "size": 84569
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "faf11725e0b0362edb620fcca09e4a8311428df233b8badd1f6fb7bbadd60fee",
+     "size": 937,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_endpoint_weight_quadrature_data/evidence.json.part0000",
+       "sha256": "faf11725e0b0362edb620fcca09e4a8311428df233b8badd1f6fb7bbadd60fee",
+       "size": 937
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "aae739b14e349da14acc92051a59a474af3da6e62ea1956fdfa5b7a27477b8bf",
+     "size": 6093,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_endpoint_weight_quadrature_data/data.npz.part0000",
+       "sha256": "aae739b14e349da14acc92051a59a474af3da6e62ea1956fdfa5b7a27477b8bf",
+       "size": 6093
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

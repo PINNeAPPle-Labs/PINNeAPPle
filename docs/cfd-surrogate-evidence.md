@@ -171,3 +171,16 @@ a new model on these locked results. Numerical-data admission is separate
 from the surrogate's trust decision. Multiple new geometry groups and
 representative per-design grid/physical verification, independent external
 tests, uncertainty calibration, and field-level modeling are still required.
+
+For weights-only catalog storage, export the self-produced, trusted campaign
+checkpoint into numeric NPZ + JSON:
+
+    python examples/cfd_civil_evidence/export_safe_model.py --folder civil-campaign
+
+The exporter checks the original archive hash and architecture before loading,
+then verifies bitwise-identical predictions on all 12 native design rows and
+exact OOD flags including an outside query. The exported 5→64→64→64→2 MLP
+weights, normalization and OOD metadata load with NumPy allow_pickle=False;
+use the export module's predict_screened for guarded research inference.
+Original pickle remains private and must not be distributed as a public model.
+The safe export does not change the REJECT status.

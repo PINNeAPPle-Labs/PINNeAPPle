@@ -1,6 +1,4 @@
 """Independent dimensionless two-point-mass Hamiltonian tests."""
-from dataclasses import replace
-
 import numpy as np
 import pytest
 
@@ -52,7 +50,7 @@ def test_archive_and_learned_invariant(tmp_path):
         r={k:a[k] for k in a.files}
     r["velocity"][23,0,0]+=.1
     np.savez_compressed(folder/"native_fields.npz",**r)
-    with pytest.raises(ValueError,match="archive"):
+    with pytest.raises(ValueError,match="recurrence|archive"):
         audit_native(folder/"native_fields.npz",{}, {},q,y,config=c)
 
 

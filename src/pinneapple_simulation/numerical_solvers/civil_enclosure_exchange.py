@@ -171,7 +171,7 @@ def write_case(c, folder):
     put(
         folder,
         "system/fvSolution",
-        "solvers { p_rgh { solver GAMG; tolerance 1e-14; relTol 0; smoother GaussSeidel; } U { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-14; relTol 0; } T { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-14; relTol 0; } } SIMPLE { nNonOrthogonalCorrectors 0; pRefCell 0; pRefValue 0; } relaxationFactors { fields { p_rgh 0.3; } equations { U 0.7; T 0.9; } }",
+        "solvers { p_rgh { solver GAMG; tolerance 1e-14; relTol 0; smoother GaussSeidel; } U { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-14; relTol 0; } T { solver PBiCGStab; preconditioner DILU; tolerance 1e-14; relTol 0; maxIter 5000; } } SIMPLE { nNonOrthogonalCorrectors 0; pRefCell 0; pRefValue 0; } relaxationFactors { fields { p_rgh 0.3; } equations { U 0.7; T 1; } }",
     )
     put(
         folder,

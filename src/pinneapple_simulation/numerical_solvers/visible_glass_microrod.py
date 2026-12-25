@@ -131,9 +131,11 @@ def boundary_trace(c, qp, normal, modes=24):
     for m in range(-modes, modes + 1):
         v = k * a
         aa, _ = np.linalg.solve(
-            np.array([[hankel1(m, v), -jv(m, index * v)],
-                      [h1vp(m, v), -index * jvp(m, index * v)]], complex),
-            -1j**m * np.array([jv(m, v), jvp(m, v)], complex),
+            np.array(
+                [[hankel1(m, v), -jv(m, index * v)], [h1vp(m, v), -index * jvp(m, index * v)]],
+                complex,
+            ),
+            -(1j**m) * np.array([jv(m, v), jvp(m, v)], complex),
         )
         h = hankel1(m, k * rr)
         phase = np.exp(1j * m * theta)

@@ -20,6 +20,7 @@ import numpy as np
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "classroom_static_wire": ("classroom_static_wire", "attention", "Classroom low-current DC static circular scalar reference."),
     "low_voltage_layered_dielectric": ("low_voltage_layered_dielectric", "attention", "Static classroom fitted dielectric weak scalar reference."),
     "abstract_weak_integral_elliptic": ("abstract_weak_integral_elliptic", "attention", "Pure dimensionless mixed-boundary scalar elliptic weak integral."),
     "abstract_rectangular_eigenvalues": ("abstract_rectangular_eigenvalues", "attention", "Pure dimensionless rectangular Dirichlet Laplacian generalized eigenproblem."),
@@ -1338,6 +1339,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
                     val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
                     results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
+        if case_name == "classroom_static_wire":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"classroom_static_wire")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("weak_relative",.05),("gauge_relative",.01),("negative_relative",.01),("weak_energy_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("classroom_static_wire."+key,val<=limit,val,limit,"Unmodified learned static scalar potential, weak equation, gauge and normalized identity.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.classroom_static_wire",None,detail="Missing hash-verified native scalar reference.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native classroom wire evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("weak_relative",1e-8),("gauge_max",1e-8),("global_ampere_reaction_relative",1e-8),("energy_relative",1e-8),("polygon_current_relative",.025),("continuous_l2",.05),("continuous_h1",.15),("core_circulation_relative",.15),("outer_circulation_relative",.15)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.classroom_static_wire."+key,val<=limit,val,limit,"Native scalar weak balance, independent Ampere field and direct polygon gradient circulation.").to_dict())
         if case_name == "low_voltage_layered_dielectric":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"low_voltage_layered_dielectric")

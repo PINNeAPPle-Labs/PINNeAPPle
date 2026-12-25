@@ -2519,3 +2519,7 @@ python -m examples.industrial_lpm.run --case classroom_dielectric_differential -
 ```
 
 The stored geometry and PLY are normalized, not SI meters. Native materials, exact series link transmissibilities, mathematical source, voltage and signed face fluxes are retained. Predicted cell values are assessed without clipping, including the linked-interface flux comparison, which is not a pointwise reconstructed interface value when forcing varies. The actual heldout model remains REJECT.
+
+### Static classroom scalar wire reference
+
+`classroom_static_wire` complements the legacy `em_wire_az` and laboratory alias while leaving their square-domain API/gauge untouched. Separate DC <=0.5 A ordinary classroom numerical circular cross section, uniform prescribed source and homogeneous nonmagnetic medium. A_z=0 at circular numerical boundary, unlike legacy gauge A_z=0 at conductor radius. P1 fitted polygon mesh, dimensional A_z Wb/m and coordinates m, normalized scalar weak solve, independent Ampere formula, direct polygon gradient circulation distinct from assembled reaction, polygon area error and mesh convergence. No AC skin effect (see distinct prior reference), RF, pulsed fields, actuator or equipment design, current/thermal rating. Use the documented grouped LPM flags with `--case classroom_static_wire`.

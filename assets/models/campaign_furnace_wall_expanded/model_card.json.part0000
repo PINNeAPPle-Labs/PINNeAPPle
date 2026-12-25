@@ -1,0 +1,324 @@
+{
+  "name": "campaign_furnace_wall_expanded",
+  "version": "0.1.0",
+  "task": "Industrial furnace: transient refractory wall conduction",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "thickness_m": [
+        0.18,
+        0.32
+      ],
+      "width_m": [
+        0.4,
+        0.6
+      ],
+      "height_m": [
+        0.6,
+        0.8
+      ]
+    },
+    "operating": {
+      "conductivity_w_m_k": [
+        1.5,
+        2.5
+      ],
+      "capacity_j_m3_k": [
+        1600000.0,
+        2400000.0
+      ],
+      "hot_bulk_k": [
+        1350.0,
+        1550.0
+      ],
+      "cold_bulk_k": [
+        295.0,
+        320.0
+      ],
+      "hot_film_w_m2_k": [
+        50.0,
+        90.0
+      ],
+      "cold_film_w_m2_k": [
+        8.0,
+        20.0
+      ],
+      "report_time_s": [
+        1800.0,
+        7200.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 1,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 64,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 240,
+    "lr": 0.002,
+    "seed": 20270124,
+    "batch_designs": 4,
+    "loss_first": 0.39493101835250854,
+    "loss_last": 0.0006153936265036464,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 23.029,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 70356,
+    "wall_time_s": 23.029
+  },
+  "data_lineage": {
+    "dataset": "campaign_furnace_wall_expanded_data",
+    "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+    "runtime_commit": "3285a0e54",
+    "checkpoint_sha256": "3554d41cf93435a5931d4434b40196f5ec8638f2980bb804d1945fcbaa3c10e1",
+    "dataset_manifest_sha256": "1b0715574af9c01fbd871994476f94ceeb2f54cf7219e408cbb485dd14881d4b",
+    "environment": {
+      "python": "3.13.5",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {
+        "openfoam": "v1912",
+        "calculix": "This is Version 2.20"
+      },
+      "argv": [
+        "--case",
+        "furnace_wall",
+        "--out",
+        "[RUNTIME_LOCATOR_REDACTED]",
+        "--geometries",
+        "24",
+        "--conditions",
+        "2",
+        "--epochs",
+        "240",
+        "--seed",
+        "20270124",
+        "--width",
+        "64"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000008",
+          "custom-0000009",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000012",
+          "custom-0000013",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000020",
+          "custom-0000021",
+          "custom-0000028",
+          "custom-0000029",
+          "custom-0000030",
+          "custom-0000031",
+          "custom-0000032",
+          "custom-0000033",
+          "custom-0000038",
+          "custom-0000039",
+          "custom-0000044",
+          "custom-0000045",
+          "custom-0000046",
+          "custom-0000047"
+        ],
+        "validation": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000024",
+          "custom-0000025",
+          "custom-0000026",
+          "custom-0000027",
+          "custom-0000034",
+          "custom-0000035",
+          "custom-0000036",
+          "custom-0000037",
+          "custom-0000042",
+          "custom-0000043"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000018",
+          "custom-0000019",
+          "custom-0000022",
+          "custom-0000023",
+          "custom-0000040",
+          "custom-0000041"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          4,
+          5,
+          6,
+          7,
+          8,
+          10,
+          14,
+          15,
+          16,
+          19,
+          22,
+          23
+        ],
+        "validation": [
+          0,
+          12,
+          13,
+          17,
+          18,
+          21
+        ],
+        "locked": [
+          1,
+          2,
+          3,
+          9,
+          11,
+          20
+        ]
+      },
+      "design_count": {
+        "train": 24,
+        "validation": 12,
+        "locked": 12
+      },
+      "geometry_count": {
+        "train": 12,
+        "validation": 6,
+        "locked": 6
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "furnace_expanded_q1/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.07257843191775627,
+    "locked/relative_l2": 0.06265474275375567
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+  "trust_report": {
+    "modelo": "campaign_furnace_wall_expanded",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 20270124,
+    "data_hash": "sha256:1b0715574af9c01fbd871994476f94ceeb2f54cf7219e408cbb485dd14881d4b",
+    "commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "runtime_commit": "3285a0e54"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T13:17:37+00:00"
+  }
+}

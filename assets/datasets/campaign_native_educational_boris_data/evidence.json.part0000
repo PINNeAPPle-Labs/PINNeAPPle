@@ -1,0 +1,67 @@
+{
+ "schema": "pinneapple.native_demo_evidence/1",
+ "members": [
+  {
+   "name": "examples/educational_particle_beam/make_panel.py",
+   "sha256": "d4e22b1d5863d7fdf5f2277328ad3ee8e3e268e3f0805bec98d931b83094d10a",
+   "size": 2874
+  },
+  {
+   "name": "examples/educational_particle_beam/README.md",
+   "sha256": "0ab5e7e90100dcef3ce138887106b7c09004849af70b768b6d1fdd50568ead30",
+   "size": 2206
+  },
+  {
+   "name": "examples/educational_particle_beam/render_blender.py",
+   "sha256": "837023471b0c94d1f148c2c2d753610c0ce81f11ec051d75bbdbb9f03948c8df",
+   "size": 3954
+  },
+  {
+   "name": "examples/educational_particle_beam/test_beam.py",
+   "sha256": "27305ccbe08f607cbde68d0921d0c891d1d43ddd0937bf4e9e69221e7873f080",
+   "size": 1558
+  },
+  {
+   "name": "examples/educational_particle_beam/run.py",
+   "sha256": "7e99199ad7385b12f4cc13b2fc6f862998ac50395bbb43cf30b298924eea1150",
+   "size": 4215
+  },
+  {
+   "name": "results/educational_beam.blend",
+   "sha256": "2be2905557c87fcd9b8a3b311ffac44c2644c38de1eab435655a496fb0e5d470",
+   "size": 149903
+  },
+  {
+   "name": "results/trajectories.npz",
+   "sha256": "489383e6b71238912392bc0976b249b82c00a5d5a6a7e240dff9e6abde3373c2",
+   "size": 1218141
+  },
+  {
+   "name": "results/scene_input.json",
+   "sha256": "ae9a51c75d8d0609196ec06559facea13c37edacdafd28dc88baa2dc859cb749",
+   "size": 157717
+  },
+  {
+   "name": "results/metrics.json",
+   "sha256": "d404a0fba425c2d56fcfcb28fd77ec33b8933c3d37eb0b6fbf628d1b89ac45dc",
+   "size": 1926
+  },
+  {
+   "name": "results/PINNeAPPle_Beam_Visualization.png",
+   "sha256": "133584d93c0f5c53fe9b5c538c3df1a5e7531faa373d1079c8ef517615d9e99c",
+   "size": 1288530
+  },
+  {
+   "name": "SOURCE.txt",
+   "sha256": "8b60b664eb2cfd636970af83a9e3d1c731328bfed1ac5868ac83c11b95bbbb9d",
+   "size": 221
+  }
+ ],
+ "source_archive_sha256": "f39491d79905df52fbda89fb3b2c940fee7319c0467fba8da008c528d8095a63",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
+ "source_commit": "b050891ec70c49416240df139c6d717b6f1052f5",
+ "model_generated": false,
+ "omitted": [],
+ "publication_blockers": [],
+ "redaction_transformations": []
+}

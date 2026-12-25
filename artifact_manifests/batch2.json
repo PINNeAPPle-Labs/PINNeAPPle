@@ -1,0 +1,1586 @@
+{
+ "models": {
+  "campaign_oil_reservoir_smoke": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_oil_reservoir_smoke_data",
+   "task": "Layered reservoir waterflood at day 15",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-oil-reservoir-smoke",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "2e8ac0d70fee9a1979e0e6dff06654273be481ae6d462861247c6dcc90078d73",
+     "size": 136777,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_oil_reservoir_smoke/weights.pt.part0000",
+       "sha256": "2e8ac0d70fee9a1979e0e6dff06654273be481ae6d462861247c6dcc90078d73",
+       "size": 136777
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "db53d65c0386fefb9a15d08447fb6557786094e18d631d853f2ca5307774d6d0",
+     "size": 6359,
+     "original_private_sha256": "996e75f285c305cc5dff00f3e15d4a579eccca8ee22f4c7f1870be60594887d4",
+     "transformation": "runtime path redaction in generated model card",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_oil_reservoir_smoke/model_card.json.part0000",
+       "sha256": "db53d65c0386fefb9a15d08447fb6557786094e18d631d853f2ca5307774d6d0",
+       "size": 6359
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "4cba329315af040bf47492a9d2181fe23c50da3bff413dc561963de27d84b9e5",
+     "size": 403,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_oil_reservoir_smoke/config.json.part0000",
+       "sha256": "4cba329315af040bf47492a9d2181fe23c50da3bff413dc561963de27d84b9e5",
+       "size": 403
+      }
+     ]
+    }
+   }
+  },
+  "campaign_oil_reservoir_expanded": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_oil_reservoir_expanded_data",
+   "task": "Layered reservoir waterflood at day 15",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-oil-reservoir-expanded",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "ddfa74c8dc036b7c6e9d66366279e3bd4f488562efcb917072c8d1929ba6be84",
+     "size": 141193,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_oil_reservoir_expanded/weights.pt.part0000",
+       "sha256": "ddfa74c8dc036b7c6e9d66366279e3bd4f488562efcb917072c8d1929ba6be84",
+       "size": 141193
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "ac350dd4cbdab512ca664ecd35f04a3d5f5ea88f0b2edff6dbcc7fad127ea92f",
+     "size": 7880,
+     "original_private_sha256": "b0b16f218eeaae0bab507a871e8fa6aeb6e2de1393b997a4a9ff331c0208dafd",
+     "transformation": "runtime path redaction in generated model card",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_oil_reservoir_expanded/model_card.json.part0000",
+       "sha256": "ac350dd4cbdab512ca664ecd35f04a3d5f5ea88f0b2edff6dbcc7fad127ea92f",
+       "size": 7880
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "4cba329315af040bf47492a9d2181fe23c50da3bff413dc561963de27d84b9e5",
+     "size": 403,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_oil_reservoir_expanded/config.json.part0000",
+       "sha256": "4cba329315af040bf47492a9d2181fe23c50da3bff413dc561963de27d84b9e5",
+       "size": 403
+      }
+     ]
+    }
+   }
+  },
+  "campaign_furnace_wall_smoke": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_furnace_wall_smoke_data",
+   "task": "Industrial furnace: transient refractory wall conduction",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-furnace-wall-smoke",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "d9beb2ec1da19ed0205e807f6f867a049106c02538605d1615336a2f60e5c4b1",
+     "size": 136585,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_furnace_wall_smoke/weights.pt.part0000",
+       "sha256": "d9beb2ec1da19ed0205e807f6f867a049106c02538605d1615336a2f60e5c4b1",
+       "size": 136585
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "1a0c37465628c28a07edf135e9b6f68986f9f1928802c229327d0ef3224b9d0c",
+     "size": 6417,
+     "original_private_sha256": "bee2dad155e91c4e20e9cec2087474d40886f3b9fe280863cd3813c930a9fd24",
+     "transformation": "runtime path redaction in generated model card",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_furnace_wall_smoke/model_card.json.part0000",
+       "sha256": "1a0c37465628c28a07edf135e9b6f68986f9f1928802c229327d0ef3224b9d0c",
+       "size": 6417
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "a3de368749358ba0578c33fc12271190e1a155517fffdd85c779c9f49bcce6b9",
+     "size": 391,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_furnace_wall_smoke/config.json.part0000",
+       "sha256": "a3de368749358ba0578c33fc12271190e1a155517fffdd85c779c9f49bcce6b9",
+       "size": 391
+      }
+     ]
+    }
+   }
+  },
+  "campaign_furnace_wall_expanded": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_furnace_wall_expanded_data",
+   "task": "Industrial furnace: transient refractory wall conduction",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-furnace-wall-expanded",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "3554d41cf93435a5931d4434b40196f5ec8638f2980bb804d1945fcbaa3c10e1",
+     "size": 303177,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_furnace_wall_expanded/weights.pt.part0000",
+       "sha256": "3554d41cf93435a5931d4434b40196f5ec8638f2980bb804d1945fcbaa3c10e1",
+       "size": 303177
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "5e188c8b4b2107e7867a6c51b0a4270001b1aecdbe594b53783e028fe7890717",
+     "size": 7797,
+     "original_private_sha256": "98fcfb6237efe92466b153fc30cc3c4df29980b99cf54eb28eef993231ff6237",
+     "transformation": "runtime path redaction in generated model card",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_furnace_wall_expanded/model_card.json.part0000",
+       "sha256": "5e188c8b4b2107e7867a6c51b0a4270001b1aecdbe594b53783e028fe7890717",
+       "size": 7797
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "72620fd0f3e43213a0487018af050cb9c5ed41b6c1bbd381d9aa62bfd1f33b64",
+     "size": 391,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_furnace_wall_expanded/config.json.part0000",
+       "sha256": "72620fd0f3e43213a0487018af050cb9c5ed41b6c1bbd381d9aa62bfd1f33b64",
+       "size": 391
+      }
+     ]
+    }
+   }
+  },
+  "campaign_drill_pipe_smoke": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_drill_pipe_smoke_data",
+   "task": "Axially loaded hollow drill-pipe segment",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-drill-pipe-smoke",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "b7ec7a1772a1185fbf518c52f52a6156bcf50408b0273f62d66e8658b2137e4b",
+     "size": 137545,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_drill_pipe_smoke/weights.pt.part0000",
+       "sha256": "b7ec7a1772a1185fbf518c52f52a6156bcf50408b0273f62d66e8658b2137e4b",
+       "size": 137545
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "04737375c77affa8e5f1d63bcc2c67d9ad4a49a6a2ac68578e6c320eac5e2f97",
+     "size": 6362,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_drill_pipe_smoke/model_card.json.part0000",
+       "sha256": "04737375c77affa8e5f1d63bcc2c67d9ad4a49a6a2ac68578e6c320eac5e2f97",
+       "size": 6362
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "52b2d2ed8c11e654d9ab216fbf398a94008b7beffa4d96605e3b7365082bbe96",
+     "size": 427,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_drill_pipe_smoke/config.json.part0000",
+       "sha256": "52b2d2ed8c11e654d9ab216fbf398a94008b7beffa4d96605e3b7365082bbe96",
+       "size": 427
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_oil_reservoir_smoke_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "title": "Layered reservoir waterflood at day 15 original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-oil-reservoir-smoke-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 6,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "2051706ff06292d0f4f36c1f9c5916aae3799e0f7b51720687d08038b4b6ad0e",
+     "size": 7297,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_smoke_data/train.npz.part0000",
+       "sha256": "2051706ff06292d0f4f36c1f9c5916aae3799e0f7b51720687d08038b4b6ad0e",
+       "size": 7297
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "03d5c58770d0edbfc0f6cf36f915c8ee55f5e2812d373649f037592d7c307eb1",
+     "size": 4170,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_smoke_data/validation.npz.part0000",
+       "sha256": "03d5c58770d0edbfc0f6cf36f915c8ee55f5e2812d373649f037592d7c307eb1",
+       "size": 4170
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "7ad641a562b7523ebc0d7f47105e3af4da095f6aebe7e6d89d74c505d37224ee",
+     "size": 5525,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_smoke_data/locked.npz.part0000",
+       "sha256": "7ad641a562b7523ebc0d7f47105e3af4da095f6aebe7e6d89d74c505d37224ee",
+       "size": 5525
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "17d5d19585bffe985a09c5f1af7107905e1b998a778ccb35e86e0471f533abe4",
+     "size": 159764,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_smoke_data/evidence-00.zip.part0000",
+       "sha256": "17d5d19585bffe985a09c5f1af7107905e1b998a778ccb35e86e0471f533abe4",
+       "size": 159764
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "6800f2f26c3fed3ce98a1dcbab59df20d48d2177690842f5349ba6e65d451bb4",
+     "size": 148998,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_smoke_data/evidence-01.zip.part0000",
+       "sha256": "6800f2f26c3fed3ce98a1dcbab59df20d48d2177690842f5349ba6e65d451bb4",
+       "size": 148998
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "dead8132ffc8ff93e6f5a611e2d12e130d158226c79dbb9260107a55ac3b56f0",
+     "size": 77357,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_smoke_data/evidence-02.zip.part0000",
+       "sha256": "dead8132ffc8ff93e6f5a611e2d12e130d158226c79dbb9260107a55ac3b56f0",
+       "size": 77357
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "b0d5e6e72fb8e5f2652d0739c109cd276105a607576347d33de63e070fe898fa",
+     "size": 53496,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_smoke_data/evidence.json.part0000",
+       "sha256": "b0d5e6e72fb8e5f2652d0739c109cd276105a607576347d33de63e070fe898fa",
+       "size": 53496
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 24
+  },
+  "campaign_oil_reservoir_expanded_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "title": "Layered reservoir waterflood at day 15 original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-oil-reservoir-expanded-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 24,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 12,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 12,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "f9e5567b1a88338af8424d51d2d9c8d0f1d08b868b348e7af5c765f12cd56626",
+     "size": 21016,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/train.npz.part0000",
+       "sha256": "f9e5567b1a88338af8424d51d2d9c8d0f1d08b868b348e7af5c765f12cd56626",
+       "size": 21016
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "2e69dcd565639deadf7d98508cb175171149be7050bd3c6d77146bd0b588201c",
+     "size": 11902,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/validation.npz.part0000",
+       "sha256": "2e69dcd565639deadf7d98508cb175171149be7050bd3c6d77146bd0b588201c",
+       "size": 11902
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "a205ecdb7f78deeede0168c17d03121428ff52c6cbb3c1810712b9d37555f71b",
+     "size": 11896,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/locked.npz.part0000",
+       "sha256": "a205ecdb7f78deeede0168c17d03121428ff52c6cbb3c1810712b9d37555f71b",
+       "size": 11896
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "198ca5f11653d159b8e157709840763b0eaef3fe18e9b1251a6a1cef125ebd33",
+     "size": 179745,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-00.zip.part0000",
+       "sha256": "198ca5f11653d159b8e157709840763b0eaef3fe18e9b1251a6a1cef125ebd33",
+       "size": 179745
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "cdf92c2c279e2ca28bc9e3f27d15fb24cea29f73d7470ab9642eafc26ce27c55",
+     "size": 148549,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-01.zip.part0000",
+       "sha256": "cdf92c2c279e2ca28bc9e3f27d15fb24cea29f73d7470ab9642eafc26ce27c55",
+       "size": 148549
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "fa3a23fe7f18e7726eb214d13442084f0e2d9ed8a5817fba1ff27c09c81f6a06",
+     "size": 138012,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-02.zip.part0000",
+       "sha256": "fa3a23fe7f18e7726eb214d13442084f0e2d9ed8a5817fba1ff27c09c81f6a06",
+       "size": 138012
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "2247eb8da24ae41ba9ffdbd48cfa8b835e81824fecbdad5b8fa455dc5721fa4f",
+     "size": 137484,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-03.zip.part0000",
+       "sha256": "2247eb8da24ae41ba9ffdbd48cfa8b835e81824fecbdad5b8fa455dc5721fa4f",
+       "size": 137484
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "fa44a17aea4d5d400c36f8d8ba387cf6f647f6768eb430ac68d2e2e12436a267",
+     "size": 138178,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-04.zip.part0000",
+       "sha256": "fa44a17aea4d5d400c36f8d8ba387cf6f647f6768eb430ac68d2e2e12436a267",
+       "size": 138178
+      }
+     ]
+    },
+    "evidence-05.zip": {
+     "sha256": "a6b1389d19907f960cb1273d42e75734f0518ad116fd54a14ef01789e2917512",
+     "size": 137762,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-05.zip.part0000",
+       "sha256": "a6b1389d19907f960cb1273d42e75734f0518ad116fd54a14ef01789e2917512",
+       "size": 137762
+      }
+     ]
+    },
+    "evidence-06.zip": {
+     "sha256": "a50627cb9c1f0e7f250636f6499b4fe5b0ce0497005496f11fabe8c521fc6156",
+     "size": 137656,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-06.zip.part0000",
+       "sha256": "a50627cb9c1f0e7f250636f6499b4fe5b0ce0497005496f11fabe8c521fc6156",
+       "size": 137656
+      }
+     ]
+    },
+    "evidence-07.zip": {
+     "sha256": "25121610b743d588cb59d6731b6457a1aa3cce9284107635b3409d5d0e0cdafe",
+     "size": 137550,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-07.zip.part0000",
+       "sha256": "25121610b743d588cb59d6731b6457a1aa3cce9284107635b3409d5d0e0cdafe",
+       "size": 137550
+      }
+     ]
+    },
+    "evidence-08.zip": {
+     "sha256": "410bd673d43d080375e7a85ba7c3c4c9f2131fa4a7dce346b0a21ce9b2d77f43",
+     "size": 138450,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-08.zip.part0000",
+       "sha256": "410bd673d43d080375e7a85ba7c3c4c9f2131fa4a7dce346b0a21ce9b2d77f43",
+       "size": 138450
+      }
+     ]
+    },
+    "evidence-09.zip": {
+     "sha256": "dcada66bc458a8e0bf570f908cae8ac0c98e4784ea78d019ce570b02aef8fa1f",
+     "size": 137559,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-09.zip.part0000",
+       "sha256": "dcada66bc458a8e0bf570f908cae8ac0c98e4784ea78d019ce570b02aef8fa1f",
+       "size": 137559
+      }
+     ]
+    },
+    "evidence-10.zip": {
+     "sha256": "18459156ee255374509dc292a4cfeeb9796e48cad46ffbc4110ed968391fae05",
+     "size": 66976,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence-10.zip.part0000",
+       "sha256": "18459156ee255374509dc292a4cfeeb9796e48cad46ffbc4110ed968391fae05",
+       "size": 66976
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "8e9b6e40c64c900f61348223f4f745594a230df9f2bd9a76ab05f6059716e0b3",
+     "size": 205192,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_oil_reservoir_expanded_data/evidence.json.part0000",
+       "sha256": "8e9b6e40c64c900f61348223f4f745594a230df9f2bd9a76ab05f6059716e0b3",
+       "size": 205192
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 96
+  },
+  "campaign_furnace_wall_smoke_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "title": "Industrial furnace: transient refractory wall conduction original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-furnace-wall-smoke-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 6,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "ed6bc13908403f5fb887add996af02ce86ca11c6368f03bd77528a03b5c2dc90",
+     "size": 25698,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/train.npz.part0000",
+       "sha256": "ed6bc13908403f5fb887add996af02ce86ca11c6368f03bd77528a03b5c2dc90",
+       "size": 25698
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "612665001e8970ec1c20d1fe9f253793430a801406d32acaf5e827daf0054bc9",
+     "size": 10555,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/validation.npz.part0000",
+       "sha256": "612665001e8970ec1c20d1fe9f253793430a801406d32acaf5e827daf0054bc9",
+       "size": 10555
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "3dc333141978f582aad2434c151b9f658524de37e8888321754748e35ccf1eeb",
+     "size": 17695,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/locked.npz.part0000",
+       "sha256": "3dc333141978f582aad2434c151b9f658524de37e8888321754748e35ccf1eeb",
+       "size": 17695
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "3bd0f45edbff98c05a01f6fb715e8cabf819827575cbb7dc24d9966e0efb54b3",
+     "size": 141969,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/evidence-00.zip.part0000",
+       "sha256": "3bd0f45edbff98c05a01f6fb715e8cabf819827575cbb7dc24d9966e0efb54b3",
+       "size": 141969
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "6ce8f703ba507c1869a2966c3227e0672fc64d8b6693daba6bb324d0eac67656",
+     "size": 472016,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/evidence-01.zip.part0000",
+       "sha256": "6ce8f703ba507c1869a2966c3227e0672fc64d8b6693daba6bb324d0eac67656",
+       "size": 472016
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "708a66c18d60c74110712eb4e489e32fdff47b163c8e045fb8cc62c23ff88c15",
+     "size": 470757,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/evidence-02.zip.part0000",
+       "sha256": "708a66c18d60c74110712eb4e489e32fdff47b163c8e045fb8cc62c23ff88c15",
+       "size": 470757
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "534e04f303bde030b5b6230f982408c12b804726d4bc9f8c0ee2b6cf2c6b4e51",
+     "size": 466928,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/evidence-03.zip.part0000",
+       "sha256": "534e04f303bde030b5b6230f982408c12b804726d4bc9f8c0ee2b6cf2c6b4e51",
+       "size": 466928
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "fea1c36283871d2556fff45ba725f50f9908d4ef523d6775129940e72a5f09d4",
+     "size": 471222,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/evidence-04.zip.part0000",
+       "sha256": "fea1c36283871d2556fff45ba725f50f9908d4ef523d6775129940e72a5f09d4",
+       "size": 471222
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "a712782473d545a28912a005ab9897bf9ace98458ecf895ca3a7c191cda2e57c",
+     "size": 12655,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_smoke_data/evidence.json.part0000",
+       "sha256": "a712782473d545a28912a005ab9897bf9ace98458ecf895ca3a7c191cda2e57c",
+       "size": 12655
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_furnace_wall_expanded_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "title": "Industrial furnace: transient refractory wall conduction original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-furnace-wall-expanded-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 24,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 12,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 12,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "b3753b28f9e534cd33f232bca312a66f78be883e27f5faae4338f411fd31421b",
+     "size": 210020,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/train.npz.part0000",
+       "sha256": "b3753b28f9e534cd33f232bca312a66f78be883e27f5faae4338f411fd31421b",
+       "size": 210020
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "e0b40b03859a9f7d55c6448d19f551cf60332f3aff770b5e27c028735c7e8c05",
+     "size": 108422,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/validation.npz.part0000",
+       "sha256": "e0b40b03859a9f7d55c6448d19f551cf60332f3aff770b5e27c028735c7e8c05",
+       "size": 108422
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "a62efbd624e25575f35db9ceebdd93e0d151188b34785191a767526f5e45f9f2",
+     "size": 106310,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/locked.npz.part0000",
+       "sha256": "a62efbd624e25575f35db9ceebdd93e0d151188b34785191a767526f5e45f9f2",
+       "size": 106310
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "f1995a1bb105fce9240d83fa59e68dcb9b28405ba048bacaa4cccb7d55d0efce",
+     "size": 135041,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-00.zip.part0000",
+       "sha256": "f1995a1bb105fce9240d83fa59e68dcb9b28405ba048bacaa4cccb7d55d0efce",
+       "size": 135041
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "dbeaedeb9a9481b01b54b577c97e6b82e9119ebb206dbfa4175cc2480218ac21",
+     "size": 135906,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-01.zip.part0000",
+       "sha256": "dbeaedeb9a9481b01b54b577c97e6b82e9119ebb206dbfa4175cc2480218ac21",
+       "size": 135906
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "88fadd3af8763ec4644d966153596765a4a561ba26dc56bcd259662f892fbd33",
+     "size": 130982,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-02.zip.part0000",
+       "sha256": "88fadd3af8763ec4644d966153596765a4a561ba26dc56bcd259662f892fbd33",
+       "size": 130982
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "55c83057d241c478f7bd2c33c982d0b57fd2a4669969414550d878502428f48c",
+     "size": 134876,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-03.zip.part0000",
+       "sha256": "55c83057d241c478f7bd2c33c982d0b57fd2a4669969414550d878502428f48c",
+       "size": 134876
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "613908e6255794cf5bcfc33ac2c5006c846ef9f16afb3f405fd31599e81d93ea",
+     "size": 320282,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-04.zip.part0000",
+       "sha256": "613908e6255794cf5bcfc33ac2c5006c846ef9f16afb3f405fd31599e81d93ea",
+       "size": 320282
+      }
+     ]
+    },
+    "evidence-05.zip": {
+     "sha256": "ae3e687e0dafb767d8745258d61da3dfbe0bbc00ceb50cc117ea74e08900df51",
+     "size": 603120,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-05.zip.part0000",
+       "sha256": "e5cc63aca062771deb4ffa958fa5fc58f3844855e56fc7b32bb69973b2f9b079",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-05.zip.part0001",
+       "sha256": "373cb98414a30ccf4063270c097958fbea7ba43aa3e1c20ecb873a9d09745e29",
+       "size": 53120
+      }
+     ]
+    },
+    "evidence-06.zip": {
+     "sha256": "b331200d077ab0719f5d635fbcbbeca1049853da1a392b22577ff1eb88396c1b",
+     "size": 557464,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-06.zip.part0000",
+       "sha256": "7ab67d370c647c18717abc8c89c97ef6e96dc1e1dde0189e140d2ec823937e15",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-06.zip.part0001",
+       "sha256": "01f729bff9b2b42e5a79e27d4f3ad2810992252742e0d550dba6543498708164",
+       "size": 7464
+      }
+     ]
+    },
+    "evidence-07.zip": {
+     "sha256": "5efa0d6791d8c591e24542a0b84d9ed4596e639ed5f17aea017a5ae092c0946d",
+     "size": 549205,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-07.zip.part0000",
+       "sha256": "5efa0d6791d8c591e24542a0b84d9ed4596e639ed5f17aea017a5ae092c0946d",
+       "size": 549205
+      }
+     ]
+    },
+    "evidence-08.zip": {
+     "sha256": "a069b0202f575b4939937cf982674f6b3eaa317bc9ae8c5556cb1ff7b0d76e0d",
+     "size": 572179,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-08.zip.part0000",
+       "sha256": "50b7fe012b9867572f67396990e7275a129f2097b36cd93db3f00f350864c6fe",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-08.zip.part0001",
+       "sha256": "e24a60dd6608110ed381df4cbcb75ec37c6c0be991d0d26a59fc5b572fe2e688",
+       "size": 22179
+      }
+     ]
+    },
+    "evidence-09.zip": {
+     "sha256": "d090bcffe4cce1141151ef46b8b618bb27a0dc6cc62b614461f801b91a7f3327",
+     "size": 612487,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-09.zip.part0000",
+       "sha256": "c1c06463ca4868be969724eda6fcc8c72d3bbd7c046fd778d55c49e3df152a8d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-09.zip.part0001",
+       "sha256": "7449627cc8ca29a9a59fa65ad6af70f793749d79804de16779b49f66d5d53059",
+       "size": 62487
+      }
+     ]
+    },
+    "evidence-10.zip": {
+     "sha256": "de328c89f923690211ad7463ed238838f7c91e88fa582c39376cb7115ad4c07d",
+     "size": 538919,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-10.zip.part0000",
+       "sha256": "de328c89f923690211ad7463ed238838f7c91e88fa582c39376cb7115ad4c07d",
+       "size": 538919
+      }
+     ]
+    },
+    "evidence-11.zip": {
+     "sha256": "eec48828b839db3acc906acdd94f6a3a32f445e69ce6bd8729ffb56d79e51aff",
+     "size": 574780,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-11.zip.part0000",
+       "sha256": "c00aa82604bc7b9ea19d7984daf5df60f9171e1afafb74c0757fe56b504f50e8",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-11.zip.part0001",
+       "sha256": "72dcd70ab032dc7d45898fa77fce72d03fb5f5372deaf95a9f1311a6ddbc7475",
+       "size": 24780
+      }
+     ]
+    },
+    "evidence-12.zip": {
+     "sha256": "54122686e79d3902650eb45abde2fb74b83c17eb09474206473009faaa8c7d40",
+     "size": 185734,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence-12.zip.part0000",
+       "sha256": "54122686e79d3902650eb45abde2fb74b83c17eb09474206473009faaa8c7d40",
+       "size": 185734
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "63d27dccf4878d9b2ded7419289e2469031a675061457d33ce744c91cdfe6cec",
+     "size": 42171,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_furnace_wall_expanded_data/evidence.json.part0000",
+       "sha256": "63d27dccf4878d9b2ded7419289e2469031a675061457d33ce744c91cdfe6cec",
+       "size": 42171
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_drill_pipe_smoke_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "title": "Axially loaded hollow drill-pipe segment original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-drill-pipe-smoke-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 6,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 2,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "2c9b6b604ef9b724d1829f14ce2591b141d605078e91e120aa98323b94941e2e",
+     "size": 37466,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/train.npz.part0000",
+       "sha256": "2c9b6b604ef9b724d1829f14ce2591b141d605078e91e120aa98323b94941e2e",
+       "size": 37466
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "65e3e1ad94932c67b488437da95e74121623d5309bb25ac67adb8db19cf37cf5",
+     "size": 12293,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/validation.npz.part0000",
+       "sha256": "65e3e1ad94932c67b488437da95e74121623d5309bb25ac67adb8db19cf37cf5",
+       "size": 12293
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "9cf7e7d7038f7a8cd6850eafc4dd14f3c135c60c7a09dc5357fbf9254f928bda",
+     "size": 23483,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/locked.npz.part0000",
+       "sha256": "9cf7e7d7038f7a8cd6850eafc4dd14f3c135c60c7a09dc5357fbf9254f928bda",
+       "size": 23483
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "49fe367f0605a9f99abbc1e042323a4e84840a2d27fe414e03f5f112a1c63fe6",
+     "size": 153507,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/evidence-00.zip.part0000",
+       "sha256": "49fe367f0605a9f99abbc1e042323a4e84840a2d27fe414e03f5f112a1c63fe6",
+       "size": 153507
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "17a32abacba2febb6ba96a1ec99ab0a72e0396c601e148426c90d5b52f9c754e",
+     "size": 188033,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/evidence-01.zip.part0000",
+       "sha256": "17a32abacba2febb6ba96a1ec99ab0a72e0396c601e148426c90d5b52f9c754e",
+       "size": 188033
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "ccd1d3564205cc5c0fa0ae488e2fd3277ad76ab9e06eb63f8a0e23af397bec46",
+     "size": 141911,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/evidence-02.zip.part0000",
+       "sha256": "ccd1d3564205cc5c0fa0ae488e2fd3277ad76ab9e06eb63f8a0e23af397bec46",
+       "size": 141911
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "1875e1ce7239c82d9a76a0c4fcc3158a5ca24b1273b059e13d6d89ad9c9b0dd3",
+     "size": 141892,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/evidence-03.zip.part0000",
+       "sha256": "1875e1ce7239c82d9a76a0c4fcc3158a5ca24b1273b059e13d6d89ad9c9b0dd3",
+       "size": 141892
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "c2f1d496d6aecbc6dc3dc6f20550222e0d9feac1d84b8f48c49795d6eef90017",
+     "size": 75862,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/evidence-04.zip.part0000",
+       "sha256": "c2f1d496d6aecbc6dc3dc6f20550222e0d9feac1d84b8f48c49795d6eef90017",
+       "size": 75862
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "9d0dd3cbf0517d1c0c713b65c154698feb619e10a27d2c43b978df2989ab57b5",
+     "size": 40178,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_drill_pipe_smoke_data/evidence.json.part0000",
+       "sha256": "9d0dd3cbf0517d1c0c713b65c154698feb619e10a27d2c43b978df2989ab57b5",
+       "size": 40178
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 12
+  },
+  "campaign_native_educational_boris_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "title": "Educational low-energy test-electron numerical trajectories",
+   "description": "Nine independent low-energy numerical test particles, analytic comparison only; decorative Blender scene, no device or accelerator design, no trained model.",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
+   "source_commit": "b050891ec70c49416240df139c6d717b6f1052f5",
+   "license": "apache-2.0",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
+   "verification": "Original numerical demonstration or generated input; not independent experimental qualification.",
+   "experimental": true,
+   "model_generated": false,
+   "tabular": false,
+   "tags": [
+    "experimental",
+    "native data",
+    "no trained model"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-educational-boris-data",
+   "repo_type": "dataset",
+   "source_archive_sha256": "f39491d79905df52fbda89fb3b2c940fee7319c0467fba8da008c528d8095a63",
+   "splits": {
+    "trajectories": {
+     "n": 1601,
+     "description": "original numerical array(s); not a training split"
+    }
+   },
+   "columns": {
+    "t_s": {
+     "unit": "s",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    },
+    "positions_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    },
+    "velocities_m_s": {
+     "unit": "m/s",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    },
+    "kinetic_energy_eV": {
+     "unit": "eV",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    },
+    "exact_positions_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    },
+    "exact_velocities_m_s": {
+     "unit": "m/s",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    },
+    "exact_energy_eV": {
+     "unit": "eV",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    },
+    "work_eV": {
+     "unit": "eV",
+     "dtype": "float64",
+     "description": "exact original array; non-tabular axis layout"
+    }
+   },
+   "files": {
+    "data.npz": {
+     "sha256": "07a359b3b7499903e2d86f193bb4e90186b936e51512e6210b8708972af27820",
+     "size": 1218365,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/data.npz.part0000",
+       "sha256": "dc4b48ff440f99adc21c47a9c5f7e3046810738e85584abedc1fc282d958bbc8",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/data.npz.part0001",
+       "sha256": "4cec11954ed2567ded022d06d9debfe7d22db6810f4ae2ef5f6a9998632096ba",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/data.npz.part0002",
+       "sha256": "0d07387d7aa127667a95cbf5629e4fab5fe218c2ec0757813cb4f51c94b32052",
+       "size": 118365
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d618f427977f1f167e920a023f1d4ae815d8e2d632c4cd5510dd734d2e1f8000",
+     "size": 2124,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/evidence.json.part0000",
+       "sha256": "d618f427977f1f167e920a023f1d4ae815d8e2d632c4cd5510dd734d2e1f8000",
+       "size": 2124
+      }
+     ]
+    },
+    "evidence.zip": {
+     "sha256": "f39491d79905df52fbda89fb3b2c940fee7319c0467fba8da008c528d8095a63",
+     "size": 2715383,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0000",
+       "sha256": "93502710005a30653e1ae43dfe662030487572b4a1e04bc9091d4edecae1eae9",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0001",
+       "sha256": "f65c18d9cc587580ed49f5e2323cc519d32feaa7670eb680ba5ad301d87f88fb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0002",
+       "sha256": "0cceae6339a466eadb87c789a8cc73ba26cda4f78b4ad3664cc62bae956d73fd",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0003",
+       "sha256": "14e3edbf5188fe7354669df5d75c65710f7f54f1b8dde2fbb7bf3eef58d1ea8a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0004",
+       "sha256": "2b147c593c40444f309a2d437ac457e50fcd60cd6f9b7af811ba552d2db4ec40",
+       "size": 515383
+      }
+     ]
+    }
+   },
+   "publication_blockers": [],
+   "redacted_log_derivatives": 0
+  }
+ }
+}

@@ -125,8 +125,9 @@ def solve_ode(
     start, end = jnp.asarray(t0), jnp.asarray(t1)
     if ts.ndim != 1 or ts.size == 0 or start.ndim != 0 or end.ndim != 0:
         raise ValueError("save_times must be a nonempty vector; t0 and t1 scalars")
-    if not jnp.issubdtype(ts.dtype, jnp.number):
-        raise ValueError("save_times must be real numeric")
+    for a in (ts, start, end):
+        if not (jnp.issubdtype(a.dtype, jnp.floating) or jnp.issubdtype(a.dtype, jnp.integer)):
+            raise ValueError("Integration times must be real numeric")
     # JIT-compatible bounds/order check, without host tracer conversion.
     ts = eqx.error_if(
         ts,
@@ -349,6 +350,8 @@ def export_ode(solution, path, *, config: ODEConfig | None = None):
     """
     import numpy as np
 
+    if config is not None and not isinstance(config, ODEConfig):
+        raise TypeError("config must be ODEConfig")
     d, _, jax, _ = _diffrax()
     _host_success(solution, d.RESULTS.successful)
     ts = np.asarray(jax.device_get(solution.ts))
@@ -382,6 +385,9 @@ def export_nonlinear(solution, path, *, kind: str, config=None, residual=None):
     """
     if kind not in ("root", "least_squares"):
         raise ValueError("kind must be root or least_squares")
+    expected = RootConfig if kind == "root" else LeastSquaresConfig
+    if config is not None and not isinstance(config, expected):
+        raise TypeError("config must match declared nonlinear kind")
     o, jax = _optimistix()
     _host_success(solution, o.RESULTS.successful)
     arrays = {}

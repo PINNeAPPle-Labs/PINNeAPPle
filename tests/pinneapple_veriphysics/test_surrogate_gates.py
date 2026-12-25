@@ -103,7 +103,7 @@ def test_a_region_that_names_no_edge_is_reported_not_ignored():
     bcs = [BoundaryCondition(field="rho", region="inlet", kind="dirichlet", value=0.0)]
     report = run_surrogate_gates(bundle_for(wave_field(), bcs=bcs), field="rho", gates=("boundary",))
     gate = report.get("boundary")
-    assert gate.passed is False and "does not name an edge" in gate.detail
+    assert gate.passed is None and "does not name an edge" in gate.detail
 
 
 def test_no_boundary_condition_is_not_run():
@@ -119,7 +119,7 @@ def test_the_residual_separates_the_right_speed_from_the_wrong_one():
     wrong = run_surrogate_gates(exact, field="rho", gates=("residual",), equation="advection",
                                 parameters={"c": 0.5})
     assert right.get("residual").passed is True and right.get("residual").value < 1e-2
-    assert wrong.get("residual").passed is False and wrong.get("residual").value > 1.0
+    assert wrong.get("residual").passed is False and wrong.get("residual").value == pytest.approx(0.2, abs=1e-3)
 
 
 def test_the_residual_needs_an_equation_it_can_discretise():
@@ -176,3 +176,78 @@ def test_the_verdicts_seal_into_the_ledger():
     report.record(ledger, inputs_sha256=exact.digest())
     assert ledger.status("surrogate/accuracy") == "passed"
     assert ledger.latest("surrogate/accuracy").outputs["model"] == "fno"
+
+def test_boundary_checks_only_selected_field_and_local_max():
+    u = np.ones((NT, NX))
+    bcs = [BoundaryCondition(field="other", region="x_low", value=500),
+           BoundaryCondition(field="rho", region="x_low", value=1)]
+    assert run_surrogate_gates(bundle_for(u, bcs=bcs), field="rho", gates=("boundary",)).ok
+    u[0, 0] = 1.2
+    g = run_surrogate_gates(bundle_for(u, bcs=bcs), field="rho", gates=("boundary",)).get("boundary")
+    assert g.passed is False and g.value == pytest.approx(1/6)
+
+
+def test_missing_boundary_value_cannot_be_inferred_zero():
+    bcs = [BoundaryCondition(field="rho", region="x_low")]
+    report = run_surrogate_gates(bundle_for(np.zeros((NT, NX)), bcs=bcs), field="rho", gates=("boundary",))
+    assert report.get("boundary").passed is None
+    assert report.decision() == "REVIEW"
+
+
+def test_nonfinite_boundary_rejected():
+    bcs = [BoundaryCondition(field="rho", region="x_low", value=1)]
+    bundle = bundle_for(np.ones((NT, NX)), bcs=bcs)
+    bundle.field_array("rho")[0, 0] = np.nan
+    assert run_surrogate_gates(bundle, field="rho", gates=("boundary",)).decision() == "REJECT"
+
+
+def test_reference_conservation_leak_is_a_failure():
+    u = wave_field()
+    ref = u * (1 - 0.05 * np.linspace(0, 1, NT))[:, None]
+    result = run_surrogate_gates(bundle_for(u), reference=bundle_for(ref), field="rho", gates=("conservation",))
+    assert result.get("conservation").passed is False
+    assert result.get("conservation").value == pytest.approx(0.05, abs=2e-3)
+
+
+def steady_bundle(u, x):
+    return PhysicsDataBundle.from_arrays(
+        {"field:rho": u, "axis:case": np.arange(u.shape[0]), "axis:x": x},
+        fields=[Field.from_array("rho", u, axes=("case", "x"))],
+        axes=[AxisSpec("case", "1"), AxisSpec("x", "m")],
+        physics=Physics(governing="steady conduction"),
+        source="synthetic profile", license="CC0-1.0", kind="synthetic")
+
+
+@pytest.mark.parametrize("n_cases", [1, 2, 5])
+def test_steady_residual_checks_all_cases_on_nonuniform_coordinates(n_cases):
+    x = np.linspace(0, 1, 24)**2
+    u = np.broadcast_to(x, (n_cases, len(x))).copy()
+    kwargs = dict(field="rho", gates=("residual",), equation="conduction", axes=("case", "x"))
+    assert run_surrogate_gates(steady_bundle(u, x), **kwargs).decision() == "APPROVED"
+    u[-1] += x*x
+    assert run_surrogate_gates(steady_bundle(u, x), **kwargs).decision() == "REJECT"
+
+
+def test_reference_alignment_and_missing_gate_scope():
+    u = wave_field()
+    pred, ref = bundle_for(u.copy()), bundle_for(u.copy())
+    report = run_surrogate_gates(pred, reference=ref, field="rho", gates=("accuracy", "boundary"))
+    assert report.ok and report.decision() == "REVIEW"
+    assert report.decision(required=("accuracy", "mesh_convergence")) == "REVIEW"
+    ref.axis_array("x")[:] += 1
+    assert run_surrogate_gates(pred, reference=ref, field="rho", gates=("accuracy",)).decision() == "REVIEW"
+
+
+@pytest.mark.parametrize("tol", [float("inf"), float("nan"), -1])
+def test_nonfinite_or_negative_tolerance_rejected(tol):
+    with pytest.raises(ValueError, match="finite"):
+        run_surrogate_gates(bundle_for(wave_field()), field="rho", tolerance=tol)
+
+def test_public_case_verification_refuses_a_missing_reference_grid_check():
+    from pinneapple.case_verification import verify_cases
+    u = wave_field()
+    predicted, reference = bundle_for(u.copy()), bundle_for(u.copy())
+    case = {"case_id": "civil-wave", "field": "rho", "predicted": predicted, "reference": reference}
+    assert verify_cases([case], required=("accuracy",)).status == "APPROVED"
+    reference.axis_array("x")[:] += 0.01
+    assert verify_cases([case], required=("accuracy",)).status == "NOT_EVALUATED"

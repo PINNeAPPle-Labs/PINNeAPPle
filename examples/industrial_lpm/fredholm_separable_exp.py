@@ -24,8 +24,8 @@ def config_for(g,o):
     return FredholmConfig(**g,**o)
 
 
-def geometry():
-    x=np.linspace(0,1,17)
+def geometry(c):
+    x=np.linspace(0,c.length,17)
     p=np.column_stack((x,np.zeros(len(x)),np.zeros(len(x))))
     n=np.tile([0.,1.,0.],(len(x),1))
     n[0]=[-1.,0.,0.]
@@ -53,13 +53,13 @@ def simulate_native(g,o,folder,*,config=None,screen=True):
     folder.mkdir(parents=True,exist_ok=False)
     r=solve(c)
     d=audit(c,r)
-    p,n=geometry()
+    p,n=geometry(c)
     q,y=targets(r)
     np.savez_compressed(folder/"native_fields.npz",**r,query_m=q,target=y)
     np.savez_compressed(folder/"geometry.npz",points_m=p,normals=n,groups=np.zeros(len(p),int),quadrature_nodes=r["nodes"],quadrature_weights=r["weights"])
     (folder/"provenance.json").write_text(json.dumps({"solver":"Native quadrature-weighted symmetric Nyström linear solve of rank-one second-kind Fredholm",
         "configuration":asdict(c),"diagnostics":d,"production_approved":False,
-        "scope":"Academic interval x in [0,1], exact legacy e^x case at amplitude=exponent=1 and zero source perturbation; separate generalized exponential and source perturbation. Continuous singular lambda=3 rejected; near ill-conditioned screen before discretization, independent of rule.",
+        "scope":"Academic interval x in [0,L], exact legacy L=1, e^x case at amplitude=exponent=1 and zero source perturbation; separate generalized exponential and source perturbation. Continuous singular lambda=3/L^3 rejected; near ill-conditioned screen before discretization, independent of rule.",
         "representation":"Dimensionless 1D query with two zero display coordinates (generic *_m names only); auxiliary interval sample normals for generic point operator, not physical geometry. Raw nodes, weights, full matrix, solution, moment, 129 native reconstructed values."},indent=2,allow_nan=False)+"\n")
     if screen:
         native_check(d)
@@ -93,10 +93,10 @@ def make(case_name,native_dir):
         raise ValueError(case_name)
     p=pp.lpm.problem(CASE_NAME,dim=3,title="Academic rank-one Fredholm exponential Nyström integral",
         domain="abstract mathematical integral equation",fields=FIELDS,field_scale=(3.,),characteristic_length_m=1.,tolerance=.1,
-        geometry_params={"amplitude":(.8,1.3),"exponent":(.65,1.35)},
-        operating_params={"lam":(-1.4,2.4),"perturbation":(-.08,.08)},
+        geometry_params={"length":(.85,1.12),"amplitude":(.8,1.3),"exponent":(.65,1.35)},
+        operating_params={"lam":(-1.4,1.9),"perturbation":(-.08,.08)},
         reference={"name":"Native weighted Nyström system and independent analytic rank-one solution",
-            "implements":"solver","provenance":"Pure mathematical coefficient groups, fixed interval; no physical geometry.","licence":"Apache-2.0"})
+            "implements":"solver","provenance":"Pure mathematical coefficient groups with actual varying interval length; no physical geometry.","licence":"Apache-2.0"})
     def simulate(spec):
         p.validate_parameters(spec)
         if not re.fullmatch(r"custom-\d{7}",spec.label):
@@ -110,7 +110,7 @@ def run_convergence(folder):
     folder=Path(folder)
     folder.mkdir(parents=True,exist_ok=False)
     c=FredholmConfig(amplitude=1.2,exponent=1.3,lam=1.8,perturbation=.07)
-    cases={"legacy":FredholmConfig()}
+    cases={"legacy":FredholmConfig(),"extended_interval":replace(c,length=1.1,lam=1.3)}
     for rule,orders in (("gauss",(2,4,8,12)),("trapezoid",(8,16,32,64))):
         for order in orders:
             cases[f"{rule}_{order}"]=replace(c,rule=rule,order=order)
@@ -119,6 +119,7 @@ def run_convergence(folder):
     # Trapezoid might shift the discrete singularity; continuous singular
     # rejection must occur for every quadrature rule.
     cases["singular_trapezoid"]=replace(c,lam=3.,rule="trapezoid",order=8)
+    cases["singular_extended"]=replace(c,length=1.1,lam=3/1.1**3)
     results={}
     for label,conf in cases.items():
         try:

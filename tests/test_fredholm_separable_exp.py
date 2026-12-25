@@ -41,6 +41,10 @@ def test_analytic_amplification_and_condition():
     assert np.isclose(d["perturbation_gain"],300.)
     assert d["exact_relative_l2"]<1e-9
     assert np.isclose(exact(c,np.array([1.]))[0]-np.e,.9)
+    ext=replace(c,length=1.1,lam=1.2)
+    assert audit(ext,solve(ext))["exact_relative_l2"]<1e-9
+    with pytest.raises(ValueError,match="Continuous singular"):
+        solve(replace(ext,lam=3/ext.length**3))
     for rule in ("gauss","trapezoid"):
         for perturbation in (0.,.003):
             with pytest.raises(ValueError,match="Continuous singular"):

@@ -1,0 +1,1 @@
+Add civil electric chamber solid-shell/door/sample 3D transient finite-volume warmup/cooldown reference with conservative nonlinear surface exchange and independent conduction limit, grouped LPM. No combustion/gas flow or actual thermal qualification.

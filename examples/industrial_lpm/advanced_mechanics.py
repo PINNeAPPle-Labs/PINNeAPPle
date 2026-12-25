@@ -96,8 +96,11 @@ def crash_deck(g,o):
     return "\n".join(lines)+"\n",moving,wall,end,gap
 
 
-def coupon_deck(g,o):
-    mesh=profiled_material_coupon(g);L=g["length_m"]
+def coupon_deck(g,o, *, axial_refinement=1, cross_refinement=1, increment=.05, uniform_control=False):
+    if not 0<increment<=.05:
+        raise ValueError("invalid coupon step increment")
+    mesh=profiled_material_coupon(g,axial_refinement=axial_refinement,cross_refinement=cross_refinement,uniform_control=uniform_control)
+    L=g["length_m"]
     ids=np.arange(1,len(mesh.nodes)+1)
     root=ids[np.isclose(mesh.nodes[:,0],0)];tip=ids[np.isclose(mesh.nodes[:,0],L)]
     p=mesh.nodes[root-1];corner=root[np.argmin(p[:,1]+p[:,2])];edge=root[np.argmax(p[:,1]-p[:,2])]
@@ -112,7 +115,10 @@ def coupon_deck(g,o):
            "*NODE FILE, FREQUENCY=1","U, RF","*EL FILE, FREQUENCY=1","S, PE, E","*END STEP",
            "*STEP, NLGEOM, INC=1000","*STATIC",".025, 1., 1e-8, .05","*BOUNDARY, OP=NEW",*supports,
            "*NODE FILE, FREQUENCY=1","U, RF","*EL FILE, FREQUENCY=1","S, PE, E","*END STEP"]
-    return "\n".join(lines)+"\n",mesh,tip,displacement
+    deck="\n".join(lines)+"\n"
+    if increment != .05:
+        deck=deck.replace(".025, 1., 1e-8, .05",f"{increment/2:.12g}, 1., 1e-8, {increment:.12g}")
+    return deck,mesh,tip,displacement
 
 
 def coupon_replay_with_ramped_reaction(deck,tip,reaction):
@@ -177,7 +183,7 @@ def _matched(native,mesh,wall=None):
     return validate_hex(native.frd.coordinates[order],mesh.cells),order
 
 
-def simulate_native(case,g,o,folder):
+def simulate_native(case,g,o,folder, *, coupon_options=None, integration_stress=False):
     from pinneapple_simulation.external_solvers.calculix.native import NativeCase,run_native_case
     folder=Path(folder);folder.mkdir(parents=True,exist_ok=False)
     if case=="automotive_crash_box":
@@ -207,7 +213,9 @@ def simulate_native(case,g,o,folder):
         evidence={"native_final_time_s":float(time[-1]),"energy_residual_relative":err,"momentum_residual_relative":float(momentum_err),"mass_kg":mass,
                   "scope":"Guided elastic low-speed axial contact of actual tapered hollow crash-box; lateral constrained, not folding/crush plasticity, complete vehicle or crash safety."}
     elif case=="elastoplastic_profiled_coupon":
-        deck,generated,tip,displacement=coupon_deck(g,o)
+        if coupon_options is None:
+            coupon_options={}
+        deck,generated,tip,displacement=coupon_deck(g,o,**coupon_options)
         # Abrupt displacement release can give a nonconvergent load jump.
         # Solve the exact compression first and apply measured nodal reactions
         # as equivalent loads at the start of step two, ramped down to zero.
@@ -218,7 +226,7 @@ def simulate_native(case,g,o,folder):
         reaction=preload.field("FORC").aligned(tip)[:,0]
         if not np.allclose(before,displacement,rtol=2e-4,atol=1e-9):raise ValueError("native preload displacement mismatch")
         deck=coupon_replay_with_ramped_reaction(deck,tip,reaction)
-        deck=deck.replace("*END STEP","*EL PRINT, ELSET=COUPON, FREQUENCY=1\nPEEQ\n*END STEP")
+        deck=deck.replace("*END STEP","*EL PRINT, ELSET=COUPON, FREQUENCY=1\n"+("S, PEEQ" if integration_stress else "PEEQ")+"\n*END STEP")
         r=run_native_case(NativeCase(deck,"SI",required_fields=("DISP","STRESS","PE","FORC","TOSTRAIN")),folder/"ccx",timeout=180.)
         mesh,order=_matched(r,generated);log=(r.workdir/"solver.log").read_text()
         if log.count("Static analysis was selected")<2 or "Nonlinear material laws are taken into account" not in log:raise ValueError("native nonlinear static two-step analysis not confirmed")
@@ -239,7 +247,14 @@ def simulate_native(case,g,o,folder):
         # Native nodal extrapolation of integration-point PEEQ may overshoot
         # below zero at a yield front. Preserve it for diagnosis; supervise
         # on physical integration-point values, not clipped nodal negatives.
-        gp=read_coupon_integration_peeq((r.workdir/"job.dat").read_text(),len(mesh.cells),times)
+        dat_text=(r.workdir/"job.dat").read_text()
+        extra={}
+        if integration_stress:
+            from .civil_profiled_plasticity import parse_integration_stress
+            stress,peeq_text=parse_integration_stress(dat_text,len(mesh.cells),times)
+            extra["native_integration_stress_pa"]=stress
+            dat_text=peeq_text
+        gp=read_coupon_integration_peeq(dat_text,len(mesh.cells),times)
         if peak>=len(times)-1 or not np.isclose(tip_u[peak],displacement,rtol=2e-4,atol=1e-9) or not displacement<tip_u[-1]<0 or scale<=0 or abs(tip_force[-1])/scale>.01 or np.max(gp[-1])<=0:
             raise ValueError("native profile coupon compression/free unload/plasticity screen failed")
         # Common cell-center query: exact C3D8 shape-function center value
@@ -249,7 +264,7 @@ def simulate_native(case,g,o,folder):
         target=np.column_stack((u[-1,order,0][mesh.cells].mean(1),gp[-1].mean(1)))
         np.savez_compressed(folder/"native_fields.npz",time=times,query_m=query,target=target,displacement_m=u,
                             native_nodal_pe_extrapolated=pe,native_integration_peeq=gp,force_n=force,
-                            native_node_ids=ids,tip_force_n=tip_force,tip_displacement_m=tip_u)
+                            native_node_ids=ids,tip_force_n=tip_force,tip_displacement_m=tip_u,**extra)
         evidence={"peak_displacement_m":float(tip_u[peak]),"residual_tip_displacement_m":float(tip_u[-1]),"final_force_relative_peak":float(abs(tip_force[-1])/scale),"preload_native_manifest":preload.manifest,
                   "unloading":"Measured native peak nodal axial reactions restated as CLOAD and ramped to zero; native compression replay checked.",
                   "native_nodal_extrapolation_min":float(pe.min()),"native_integration_peeq_min":float(gp.min()),

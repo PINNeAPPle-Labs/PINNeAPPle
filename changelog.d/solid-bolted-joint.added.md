@@ -1,0 +1,1 @@
+Add distinct native civil solid bolted joint refinement with annular holes, volumetric preload section, actual face contact and force ledger, mesh study and LPM campaign; preserve existing beam-based preload API.

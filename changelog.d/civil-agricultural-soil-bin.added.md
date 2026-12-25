@@ -1,0 +1,1 @@
+Add separate civilian agricultural soil-bin smooth-wheel contact quadrature, native stress/resultant and signed mechanical work, existing independent adaptive and analytic pressure reference, angular/width sensitivity and grouped LPM/VeriPhysics. Synthetic soil and uniform-width contact only; existing legacy terramechanics contract preserved.

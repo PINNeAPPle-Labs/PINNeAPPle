@@ -211,9 +211,15 @@ def _surface_at_x(mesh, x, offset=0):
     return faces
 
 
-def impact_deck(g, o):
+def impact_deck(g, o, *, axial_refinement=1, time_refinement=1):
     """Native deformable full-length body impacting fixed plane at low speed."""
     car, tags = geometry(g)
+    from .full_car_refinement import axial_subdivide, min_edge
+    if axial_refinement not in (1, 2, 3) or time_refinement not in (1, 2, 3):
+        raise ValueError("Unsupported prescribed sensitivity resolution")
+    baseline_h = min_edge(car)
+    if axial_refinement != 1:
+        car, tags = axial_subdivide(car, tags, axial_refinement)
     L, W, H = (float(g[k]) for k in ("length_m", "width_m", "height_m"))
     E, rho, speed = (float(o[k]) for k in ("young_modulus_pa", "density_kg_m3", "speed_m_s"))
     if not (1e9 <= E <= 8e9 and 1000 <= rho <= 3500 and 0.5 <= speed <= 3):
@@ -251,7 +257,7 @@ def impact_deck(g, o):
     # also emits FRD/DAT on the final fractional increment. Arrange an
     # integer multiple of exactly 100 output blocks and round the step
     # downward so the native energy history includes the endpoint.
-    freq = max(1, int(np.ceil(end / stable_dt / 100)))
+    freq = time_refinement * max(1, int(np.ceil(end / stable_dt / 100)))
     nsteps = 100 * freq
     dt = float(np.floor((end / nsteps) * 1e15) / 1e15)
     end = dt * nsteps
@@ -289,7 +295,7 @@ def impact_deck(g, o):
         *_surface_at_x(car, L),
         "*SURFACE INTERACTION, NAME=CONTACTLAW",
         "*SURFACE BEHAVIOR, PRESSURE-OVERCLOSURE=LINEAR",
-        f"{E / h:.12g}",
+        f"{E / baseline_h:.12g}",
         "*CONTACT PAIR, INTERACTION=CONTACTLAW, TYPE=SURFACE TO SURFACE",
         "SLAVE, MASTER",
         "*BOUNDARY",

@@ -472,6 +472,46 @@ def _apply_plane_dirichlet(K, f, cond, nodes: torch.Tensor, idx: torch.Tensor, c
     return K, f
 
 
+def _axisym_top_traction(spec, nodes: torch.Tensor, edge_map, f: torch.Tensor):
+    """Integrate explicitly mapped axial top traction with r-weighted edge Gauss.
+
+    The existing generic Q1 reference previously ignored every Neumann BC.
+    Support the civil solid compression top-traction contract only; unsupported
+    Neumann conditions fail closed, rather than masquerading as free surfaces.
+    The common 2*pi factor cancels against the axisymmetric stiffness.
+    """
+    from . import _bc
+
+    top = edge_map["top"]
+    for cond in getattr(spec, "conditions", ()):
+        if getattr(cond, "kind", None) != "neumann":
+            continue
+        fields = tuple(cond.fields)
+        mapping = getattr(cond, "traction_map", None) or {}
+        if (len(fields) != 1 or mapping != {fields[0]: "u_z"}
+                or getattr(cond, "order", 1) != 1 or getattr(cond, "normal_stress_field", None)):
+            raise NotImplementedError("Generic axisymmetric FEM supports explicitly mapped axial top traction only")
+        selected = _bc.select(cond, nodes, edges=edge_map, boundary=_bc.boundary_rect(nodes, edge_map))
+        if not len(selected) or not torch.isin(selected, top).all():
+            raise NotImplementedError("Generic axisymmetric FEM traction selector must select top-edge nodes")
+        top = edge_map["top"][torch.argsort(nodes[edge_map["top"], 0])]
+        if not torch.isin(top, selected).all():
+            raise NotImplementedError("Generic axisymmetric FEM traction currently requires the complete top edge")
+        # Two-point quadrature is exact for uniform top traction (linear shape
+        # times radius). A mapped varying traction is evaluated at quadrature points.
+        for a, b in zip(top[:-1], top[1:], strict=True):
+            endpoints = nodes[torch.stack((a, b))].to(dtype=f.dtype)
+            edge_length = endpoints[1, 0] - endpoints[0, 0]
+            for xi in (-_GQ, _GQ):
+                n = f.new_tensor([(1.0 - xi) / 2.0, (1.0 + xi) / 2.0])
+                point = (n @ endpoints).reshape(1, 2)
+                value = _bc.values(cond, point, field=0)[0]
+                if not torch.isfinite(value):
+                    raise ValueError("Non-finite axisymmetric top traction")
+                f[2 * torch.stack((a, b)) + 1] += n * value * point[0, 0] * edge_length / 2.0
+    return f
+
+
 # ---------------------------------------------------------------------------
 # BC application
 # ---------------------------------------------------------------------------
@@ -642,6 +682,7 @@ class FEMSolver(SolverBase):
             E, nu = _elastic_constants(params)
             body_force = (tuple(float(v) for v in params.get("body_force", (0.0, 0.0))) + (0.0, 0.0))[:2]
             K, f = _assemble_axisym_elasticity(nodes, elems, E, nu, body_force=body_force)
+            f = _axisym_top_traction(spec, nodes, edge_map, f)
         elif (plane_model := _plane_elasticity_model(kind, params, spec)) is not None:
             E, nu = _elastic_constants(params)
             thickness = float(params.get("thickness", 1.0))
@@ -665,11 +706,24 @@ class FEMSolver(SolverBase):
             dofs = _bc.select(cond, nodes, edges=edge_map, boundary=_bc.boundary_rect(nodes, edge_map))
             if two_field is not None:
                 # 2 dofs per node: the condition picks its component from its own field names
+                if axisymmetric and bounds["x"][0] == 0.0:
+                    axis_nodes = dofs[nodes[dofs, 0] == 0.0]
+                    for comp, column in _axisym_components(cond):
+                        if comp == 0 and len(axis_nodes):
+                            try:
+                                axis_values = _bc.values(cond, nodes[axis_nodes], field=column)
+                            except IndexError:
+                                axis_values = _bc.values(cond, nodes[axis_nodes], field=0)
+                            if torch.any(axis_values != 0):
+                                raise ValueError("Nonzero radial displacement on the symmetry axis")
                 K, f = _apply_plane_dirichlet(K, f, cond, nodes, dofs, components=two_field)
                 continue
             vals = _bc.values(cond, nodes[dofs])
             K, f = _apply_dirichlet(K, f, dofs, vals.to(nodes.device))
 
+        if axisymmetric and bounds["x"][0] == 0.0:
+            axis = torch.where(nodes[:, 0] == 0.0)[0]
+            K, f = _apply_dirichlet(K, f, 2 * axis, f.new_zeros(len(axis)))
         u = self._linear_solve(K, f)
 
         residual = torch.norm(K @ u - f) / torch.norm(f).clamp_min(1e-12)

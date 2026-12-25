@@ -1,0 +1,1 @@
+Add distinct stationary civilian passenger-car viscous-liquid scale-model reference with actual 3D voxel body/cabin/static wheels, connected-mask staggered Stokes, native pressure-work/continuity, independent empty duct limit and grouped LPM/VeriPhysics. No road-aero or high-Re validation; legacy moving-ground API preserved.

@@ -1,0 +1,1 @@
+Add bounded low-amplitude audible civil rectangular room complex scalar Helmholtz pressure FV with passive Robin/bulk dissipation, independent rigid-wall manufactured comparison, and grouped LPM. Legacy Dirichlet API unchanged; no audio, sonar, detection, RF, shock or defense use.

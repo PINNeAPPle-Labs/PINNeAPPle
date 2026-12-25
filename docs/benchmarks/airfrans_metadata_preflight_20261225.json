@@ -1,0 +1,92 @@
+{
+  "schema": "pinneapple.external.airfrans_metadata/1",
+  "external_case": "external_benchmark:airfrans",
+  "status": "METADATA_ONLY_INCOMPLETE",
+  "original_airfrans": {
+    "state": "source_manifest_missing",
+    "published_sha256": "3d1320005bcf3d94df80df2bf8338dd6ce6d394c6beafa14849b4ce1de7def13"
+  },
+  "fluidsbench": {
+    "state": "metadata_conflict",
+    "revision_asserted": "052c2a959df093ada80a1a0deb46701ae1a43a4a",
+    "dataset_version": "airfrans-native-v1",
+    "evaluation_reference_version": "airfrans-scoring-v2",
+    "support_release_id": "airfrans-native-support-v1",
+    "split_metadata": {
+      "full": {
+        "count": 200,
+        "sha256": "b300910d8eb27c11652064ba1c72a669fe4539addd76222f03af072f2f169e9f",
+        "case_id_status": "official"
+      },
+      "scarce": {
+        "count": 200,
+        "sha256": "c63cb0e1ccc480623ab2fb953335e37086b5203350a7ab4b9563ea4872cf9ebb",
+        "case_id_status": "official"
+      },
+      "aoa_extrapolation": {
+        "count": 196,
+        "sha256": "58621bbd012d3d14f45f49783696ddb4f03766bd2db144624c2d77711b17961b",
+        "case_id_status": "official"
+      }
+    },
+    "digests": {
+      "submission-spec.json": "a823213825c549bd08ba664a1440bf4093cec222e1bb6a356feac047ea2e00bf",
+      "official-release-binding.json": "d85da818db5b1fb94e086d850477a5a8a119cb5fac150d3d6f4ce1bed3050c78",
+      "splits/full.json": "b300910d8eb27c11652064ba1c72a669fe4539addd76222f03af072f2f169e9f",
+      "splits/scarce.json": "c63cb0e1ccc480623ab2fb953335e37086b5203350a7ab4b9563ea4872cf9ebb",
+      "splits/aoa_extrapolation.json": "58621bbd012d3d14f45f49783696ddb4f03766bd2db144624c2d77711b17961b",
+      "releases/airfrans-evaluation-v1/airfrans/scoring-support/airfrans-native-support-v1/manifest.json": "18231e558012d74c39ed4df4083ee2d5a60e7b9c6492ed3c10496a3ca70fd606"
+    },
+    "publication_flags": {
+      "spec_submissions_open": true,
+      "binding_publicly_published": false,
+      "binding_submissions_opened": false,
+      "binding_status": "dev_approved_draft"
+    },
+    "submission_eligibility_verified": false,
+    "metadata_conflict": true,
+    "case_identifiers_returned": false
+  },
+  "ai_physics": {
+    "state": "distinct_unverified_pack_metadata",
+    "ids": [
+      "airfrans-scarce",
+      "airfrans-aoa",
+      "airfrans-reynolds"
+    ],
+    "cross_provider_case_mapping_verified": false
+  },
+  "licenses": {
+    "original_database": "ODbL-1.0",
+    "original_reader": "MIT",
+    "upstream_license_document": "https://airfrans.readthedocs.io/en/latest/notes/introduction.html",
+    "third_party_derived_artifacts_cleared": false
+  },
+  "data_loaded": false,
+  "native_cases_executed": 0,
+  "model_trained": false,
+  "physics_verified": false,
+  "official_score": null,
+  "submission_sent": false,
+  "production_approved": false,
+  "source_references": {
+    "official_contract_url": "https://raw.githubusercontent.com/FluidsBench/fluidsbench-submission/052c2a959df093ada80a1a0deb46701ae1a43a4a/benchmark-specs/airfrans/submission-spec.json",
+    "official_binding_url": "https://raw.githubusercontent.com/FluidsBench/fluidsbench-submission/052c2a959df093ada80a1a0deb46701ae1a43a4a/benchmark-specs/airfrans/official-release-binding.json",
+    "public_status_page": "https://fluidsbench.org/run/",
+    "public_status_observed": "Full, Scarce and AoA listed; Reynolds extrapolation closed",
+    "original_dataset_doc": "https://airfrans.readthedocs.io/en/latest/notes/dataset.html",
+    "original_license_doc": "https://airfrans.readthedocs.io/en/latest/notes/introduction.html"
+  },
+  "source_acquisition": {
+    "metadata_bytes": 69550,
+    "original_archive_head": "timeout; no size inferred",
+    "original_manifest_pin_origin": "existing pinned PINNeAPPle release reader, not independently observed source bytes",
+    "original_data_opened": false,
+    "raw_case_metadata_redistributed": false
+  },
+  "tests": {
+    "focused_passed": 6,
+    "ruff_clean": true,
+    "scope": "opaque synthetic metadata fixtures only"
+  }
+}

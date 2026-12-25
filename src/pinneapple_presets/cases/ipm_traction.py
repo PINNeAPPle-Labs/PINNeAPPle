@@ -27,6 +27,18 @@ def machine(n_gap: int) -> IPMMachine:
 
 
 class IPMTraction(Preset):
+    @staticmethod
+    def refined_reference(config=None):
+        """Separate full electrical-period road EV native reference and loss ledger."""
+        from pinneapple_simulation.numerical_solvers.civil_ipm_period_loss import (
+            CivilIPMConfig,
+            audit,
+            solve,
+        )
+        c = CivilIPMConfig() if config is None else config
+        result = solve(c)
+        return {"configuration": c, "fields": result, "diagnostics": audit(c, result)}
+
     name = "ipm_traction_motor"
     title = "Motor de tração de ímãs internos (geometria do Toyota Prius 2004): torque, MTPA e tensão"
     sector = "Eletromagnetismo / mobilidade elétrica"

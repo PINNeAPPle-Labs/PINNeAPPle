@@ -71,6 +71,7 @@ NATIVE_DEMOS += ["campaign_native_profiled_coupon_partial_data"]
 NATIVE_DEMOS += ["campaign_native_industrial_visual_derivatives_data"]
 NATIVE_DEMOS += ["campaign_native_car_mesh_time_sensitivity_data"]
 NATIVE_DEMOS += ["campaign_abstract_exponential_inference_data"]
+NATIVE_DEMOS += ["campaign_cooling_ratio_inference_data", "campaign_civil_fin_inverse_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

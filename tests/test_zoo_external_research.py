@@ -246,3 +246,36 @@ def test_abstract_inference_is_dataset_only_and_exact():
         report=json.loads(pp.datasets.evidence_member(name,"report.json",offline=True))
         assert np.sqrt(np.mean(err**2))==pytest.approx(report["metrics"]["2_coordinate"]["locked"]["prediction_rmse"])
         assert report["decision"]=="REVIEW"
+
+
+@pytest.mark.parametrize("name,artifact,raw_name,inf_sha,data_sha,verdict",[
+    ("campaign_cooling_ratio_inference_data","posterior.npz","source.npz",
+     "49bc212c63d619acc475f55f9722c854200f2c00170733cd6cdf17f9a1cb35e0",
+     "2e3e0867420ea1625464711ddcf0c9d0cb2d3484f90dc42824992f9af8c3d5fd","REJECT"),
+    ("campaign_civil_fin_inverse_data","inference.npz","data.npz",
+     "5939f2bf3a65e7540eeb8de5ae6131e7d05ac682493a3bd46f733619530133be",
+     "e572dba0e1f80627122b3312bf21c4b9a7fec5ae6911eecbd76d25fd840ef9a0","REVIEW"),
+])
+def test_civil_inverse_dataset_and_actual_posterior(name,artifact,raw_name,inf_sha,data_sha,verdict):
+    assert name not in pp.zoo.list()
+    assert pp.datasets.split_files(name)==["data.npz"]
+    for role,groups in (("train",range(12)),("dev",range(12,16)),("locked",range(16,20))):
+        d=pp.datasets.load(name,role,offline=True)
+        assert set(d["configuration_id"])==set(groups)
+        if "fin" in name:
+            assert d["nodes_m"].shape==(len(groups),257)
+            assert d["connectivity"].shape==(len(groups),256,2)
+            assert d["temperature_field_C"].shape==(len(groups),257)
+    f=pp.datasets.artifact(name,artifact,offline=True)
+    raw=pp.datasets.evidence_member(name,raw_name,offline=True)
+    assert hashlib.sha256(f.read_bytes()).hexdigest()==inf_sha and hashlib.sha256(raw).hexdigest()==data_sha
+    report=json.loads(pp.datasets.evidence_member(name,"report.json",offline=True))
+    assert report.get("status",report.get("decision"))==verdict
+    with np.load(f,allow_pickle=False) as inf,np.load(io.BytesIO(raw),allow_pickle=False) as source:
+        if "fin" in name:
+            np.testing.assert_array_equal(source["nodes_m"],source["geometry"][:,1,None]*source["coordinate"])
+            assert inf["hk_flux_pred"].shape==(20,6)
+        else:
+            assert inf["forecast"].shape==(20,2048,8)
+            err=abs(source["observed"][16:,31:]-inf["center_pred"][16:])
+            assert np.mean(err<=inf["calibrated_width"][16:])==.9375

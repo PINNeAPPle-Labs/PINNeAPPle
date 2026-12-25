@@ -33113,3 +33113,146 @@ Split rule: Original independent synthetic configuration groups (12/4/4); two pr
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3959
+
+<a id="campaign-cooling-ratio-inference-data"></a>
+
+### campaign_cooling_ratio_inference_data
+
+**Load it**
+
+```python
+import numpy as np
+import pinneapple as pp
+d = pp.datasets.load('campaign_cooling_ratio_inference_data', split="locked")
+with np.load(pp.datasets.artifact('campaign_cooling_ratio_inference_data', 'posterior.npz'), allow_pickle=False) as posterior:
+    print(posterior.files)
+# Exact archived numerical posterior, not a pretrained neural model.
+
+```
+
+# Low-temperature civil lumped cooling ratio identifiability, posterior archive
+
+20 original synthetic bench cases with actual 401-point normalized posterior and 2048 draws; not a pretrained neural model.
+
+`campaign_cooling_ratio_inference_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 7575604cbffa94d5c881319e17d9073d6d426bc6 (Hub not published) · 4 file(s), 4.0 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 12 | Original disjoint synthetic civilian bench case groups |
+| `dev` | 4 | Original disjoint synthetic civilian bench case groups |
+| `locked` | 4 | Original disjoint synthetic civilian bench case groups |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `configuration_id` | 1 | int64 | Original synthetic source observation or archived posterior summary |
+| `heat_transfer_h` | W/(m^2*K) | float64 | Original synthetic source observation or archived posterior summary |
+| `heat_capacity_C` | J/K | float64 | Original synthetic source observation or archived posterior summary |
+| `initial_temperature` | degC | float64 | Original synthetic source observation or archived posterior summary |
+| `ambient_temperature` | degC | float64 | Original synthetic source observation or archived posterior summary |
+| `time` | s | float64 | Original synthetic source observation or archived posterior summary |
+| `latent_temperature` | degC | float64 | Original synthetic source observation or archived posterior summary |
+| `observed_temperature` | degC | float64 | Original synthetic source observation or archived posterior summary |
+| `posterior_future_mean` | degC | float64 | Original synthetic source observation or archived posterior summary |
+| `posterior_future_width` | K | float64 | Original synthetic source observation or archived posterior summary |
+| `least_squares_baseline` | degC | float64 | Original synthetic source observation or archived posterior summary |
+| `posterior_median_rate` | 1/s | float64 | Original synthetic source observation or archived posterior summary |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960
+
+## Verification
+
+Original REJECT: individually unknown h/C structurally nonidentifiable; archived posterior and held-out rate/forecast summaries reproduced, no physical measurements.
+
+Split rule: Original independent synthetic configuration groups 12/4/4; eight future observations withheld from calibration.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960
+
+
+<a id="campaign-civil-fin-inverse-data"></a>
+
+### campaign_civil_fin_inverse_data
+
+**Load it**
+
+```python
+import numpy as np
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_fin_inverse_data', split="locked")
+with np.load(pp.datasets.artifact('campaign_civil_fin_inverse_data', 'inference.npz'), allow_pickle=False) as posterior:
+    print(posterior.files)
+# Exact archived numerical posterior, not a pretrained neural model.
+print(d["nodes_m"].shape, d["connectivity"].shape) # original axial meshes
+
+```
+
+# Civil low-temperature 1D fin inverse observability, native mesh and posterior archive
+
+20 actual original nodal FV cylinder configurations, 257 nodes/256 cells each, three posterior modes and native fields; not neural training or 3D CAD.
+
+`campaign_civil_fin_inverse_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 7575604cbffa94d5c881319e17d9073d6d426bc6 (Hub not published) · 4 file(s), 0.3 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 12 | Original separate synthetic civil fin geometries |
+| `dev` | 4 | Original separate synthetic civil fin geometries |
+| `locked` | 4 | Original separate synthetic civil fin geometries |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `configuration_id` | 1 | int64 | Original native geometry/field/observation or posterior summary |
+| `log_h` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `log_k` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `diameter_m` | m | float64 | Original native geometry/field/observation or posterior summary |
+| `length_m` | m | float64 | Original native geometry/field/observation or posterior summary |
+| `base_temperature_C` | degC | float64 | Original native geometry/field/observation or posterior summary |
+| `ambient_temperature_C` | degC | float64 | Original native geometry/field/observation or posterior summary |
+| `nodes_m` | m | float64 | Original native geometry/field/observation or posterior summary |
+| `connectivity` | 1 | int64 | Original native geometry/field/observation or posterior summary |
+| `temperature_field_C` | degC | float64 | Original native geometry/field/observation or posterior summary |
+| `calibration_temperature_C` | degC | float64 | Original native geometry/field/observation or posterior summary |
+| `holdout_temperature_C` | degC | float64 | Original native geometry/field/observation or posterior summary |
+| `flux_observed_W` | W | float64 | Original native geometry/field/observation or posterior summary |
+| `flux_holdout_W` | W | float64 | Original native geometry/field/observation or posterior summary |
+| `flux_true_W` | W | float64 | Original native geometry/field/observation or posterior summary |
+| `energy_residual` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `h_known_k_log_parameters` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `h_known_k_cov` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `h_known_k_pred` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `h_known_k_sd` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `h_known_k_dev_multiplier` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_temp_log_parameters` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_temp_cov` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_temp_pred` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_temp_sd` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_temp_dev_multiplier` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_flux_log_parameters` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_flux_cov` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_flux_pred` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_flux_sd` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+| `hk_flux_dev_multiplier` | 1 | float64 | Original native geometry/field/observation or posterior summary |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961
+
+## Verification
+
+Original REVIEW; all native FV fields and 60 original posterior fits replayed, no physical experiment qualification; temperature-only ratio ambiguity.
+
+Split rule: Original separate 12/4/4 synthetic fin geometry configurations.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961

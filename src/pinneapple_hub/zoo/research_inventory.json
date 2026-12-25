@@ -6232,6 +6232,79 @@
       ],
       "posterior_recomputed": true,
       "no_original_scope_alias": true
+    },
+    {
+      "id": "preset_121",
+      "kind": "native_dataset_inference",
+      "group": "preset",
+      "number": 121,
+      "title": "Civil low-temperature lumped cooling ratio identifiability posterior",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3960",
+      "source_commit": "c8aba6d5f131bc10258189077bf987bed717cbd7",
+      "final_evidence_commit": "f4dedeff16345e2f1626c36c988fafcae71fe098",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_cooling_ratio_inference_data",
+      "original_dataset_sha256": "2e3e0867420ea1625464711ddcf0c9d0cb2d3484f90dc42824992f9af8c3d5fd",
+      "original_inference_sha256": "49bc212c63d619acc475f55f9722c854200f2c00170733cd6cdf17f9a1cb35e0",
+      "inference_artifact": "posterior.npz",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "7575604cbffa94d5c881319e17d9073d6d426bc6",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        39
+      ],
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "trained_neural_model": false,
+      "prior_train_only": true,
+      "original_grid_points": 401,
+      "draws_per_case": 2048,
+      "posterior_recomputed": true,
+      "locked_coverage": 0.9375,
+      "structural_separate_identification_failed": true
+    },
+    {
+      "id": "preset_122",
+      "kind": "native_dataset_inference",
+      "group": "preset",
+      "number": 122,
+      "title": "Civil low-temperature fin native axial mesh and inverse observability",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3961",
+      "source_commit": "2369bbf005d212d6962c1205ac07fbf9781938e2",
+      "final_evidence_commit": "faf7056374220865b3383cf19fd8b8730ec0a47e",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_civil_fin_inverse_data",
+      "original_dataset_sha256": "e572dba0e1f80627122b3312bf21c4b9a7fec5ae6911eecbd76d25fd840ef9a0",
+      "original_inference_sha256": "5939f2bf3a65e7540eeb8de5ae6131e7d05ac682493a3bd46f733619530133be",
+      "inference_artifact": "inference.npz",
+      "original_report_verdict": "REVIEW",
+      "artifact_commit": "7575604cbffa94d5c881319e17d9073d6d426bc6",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": "20 original 1D axial meshes and circular section dimensions, no 3D CAD",
+      "native_shape": [
+        20,
+        257
+      ],
+      "nodes_per_case": 257,
+      "cells_per_case": 256,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "trained_neural_model": false,
+      "prior_train_only": true,
+      "original_posterior_fits": 60,
+      "posterior_recomputed": true,
+      "native_fields_recomputed": true,
+      "actual_native_mesh_api": "pp.datasets.load(...)[nodes_m,connectivity]"
     }
   ]
 }

@@ -1,0 +1,12 @@
+{
+ "code_hash": "49c4ee71faf56a2a",
+ "figures": [],
+ "id": "dataset:campaign_civil_fin_inverse_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.76,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil low-temperature 1D fin inverse observability, native mesh and posterior archive\n{'train': 12, 'dev': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

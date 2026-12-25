@@ -2713,3 +2713,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Civil thin thermoelastic coupon (preset #82)
 
 `civil_thermoelastic_coupon` complements unchanged `thermoelasticity_2d` plane-stress thermal eigenstrain and steady conduction. The mapped thin civil specimen has prescribed end temperature rise, insulated sides, cold-end mechanical clamp and otherwise free traction. Native conductivity and full quadrature Q4 stiffness, actual midplane mesh/outline CAD, one-way small-strain thermoelasticity. Independent rectangular linear heat and uniform free/fixed expansion controls; global mesh sensitivity only, no corner stress qualification, plasticity or experimental calibration. Use `--case civil_thermoelastic_coupon`.
+
+### Civil low-service water plumbing elastic ring
+
+`--case civil_water_pipe_elastic_ring` is a separate bounded low-service civilian water plumbing static plane-strain elastic section using native Q4 finite elements and actual circular CAD context. Illustrative material, independent analytic displacement/stress, weak force, reaction, energy and mesh checks. No rating, failure, high-pressure equipment or optimization. Existing `thick_walled_cylinder_lame` and `cilindro_lame` contain broader high-pressure scope and are excluded, untouched and NOT validated; no alias or operational mapping.

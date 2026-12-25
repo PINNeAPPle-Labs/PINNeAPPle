@@ -28,6 +28,7 @@ CASES = {
     "civil_static_elasticity_coupon": ("civil_static_elasticity_coupon", "attention", "Native 3D static civil material coupon."),
     "academic_harmonic_rectangle": ("academic_harmonic_rectangle", "attention", "Academic dimensionless harmonic Dirichlet rectangle."),
     "civil_cavity_openfoam": ("civil_cavity_openfoam","attention","Native civilian 3D transient lid cavity with actual OpenFOAM."),
+    "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
     "volterra_unit_exp": ("volterra_unit_exp", "attention", "Academic causal Volterra exponential Nyström integral."),
     "fredholm_unit_exp": ("fredholm_unit_exp", "attention", "Academic constant-kernel Fredholm exponential Nyström integral."),
@@ -1439,6 +1440,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in (("local_mass_relative",1e-7),("global_mass_relative",1e-10),("wall_flux_relative",1e-10),("spanwise_symmetry_relative",1e-6),("volume_mean_velocity_relative",.02),("lid_bc_relative",1e-12),("wall_bc_relative",1e-12),("volume_relative",1e-10)):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_cavity_openfoam."+key,val<=limit,val,limit,"Actual native PISO face flux balance, no leakage, spanwise symmetry and wall velocity.").to_dict())
+        if case_name == "academic_nfw_radial":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_nfw_radial")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("potential_sign_violation",.01),("mass_nonnegative_violation",.01),("mass_monotone_violation",.01),("potential_monotone_violation",.01),("gradient_mass_identity_relative",.05),("gradient_potential_relative",.05),("source_mass_relative",.05)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_nfw_radial."+key,val<=limit,val,limit,"Unmodified normalized radial learned fields; independent derivative, enclosed-source mass and monotonicity identities.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_nfw_radial",None,detail="Missing hash-verified radial shell source/Poisson flux and field.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native NFW evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("potential_exact_relative_l2",1e-3),("central_potential_relative",1e-3),("mass_exact_relative_l2",1e-7),("gradient_exact_relative_l2",1e-7),("local_flux_relative",1e-10),("potential_flux_relative",1e-10),("energy_identity_relative",1e-10),("independent_total_mass_relative",1e-7)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_nfw_radial."+key,val<=limit,val,limit,"Native conservative radial FV with independent analytic potential, source integral and energy identity.").to_dict())
         if case_name == "academic_lane_emden":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_lane_emden")

@@ -2692,3 +2692,7 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Abstract bounded weak-parameter scalar quadrature
 
 `abstract_bounded_weak_parameter_integral` is independent purely dimensionless bounded mathematical Taylor-remainder exercise, not a geodesic or physical weak-field solution; legacy astrophysical `schwarzschild_light_bending_weak_field` is untouched and not validated or aliased. Native composite midpoint Simpson cumulative scalar quadrature, independent exact asinh and Taylor theorem lower/upper remainder bounds, prefix and mesh quadrature accuracy, parameter-zero exact control. No physical constants, ray/trajectory/angle/aiming/operational mapping. Abstract interval only. Use `--case abstract_bounded_weak_parameter_integral`; learned outputs assessed as mathematical scalars only.
+
+### Academic normalized thin-disc radial quadrature
+
+`--case academic_disk_radial` integrates the conservative transformed radial source with log-radius midpoint cells and derives normalized thermal scalar. Independent exact zero-inner-flux SS73 profile is the canonical limit; synthetic boundary lifts and source scales are mathematical extensions, not calibrated disk regimes. Separate exact luminosity integral and grid/domain sensitivity. Nested mathematical radial-domain groups are not independent physical disks. Legacy unchanged; no physical dynamics, vertical structure or operational design.

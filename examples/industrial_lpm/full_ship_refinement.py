@@ -137,3 +137,37 @@ def run_case(g,o,folder,*,factor=2,screen=True):
     (folder/"independent_audit.json").write_text(json.dumps(d,indent=2,allow_nan=False)+"\n")
     if screen:native_check(d)
     return mesh,q,y,d
+
+CASE_NAME="civil_full_ship_axial_refined"
+NATIVE_LIMITS={"force_relative":2e-4,"moment_relative":2e-4,"energy_relative":.005,"weak_relative":.01,
+    "support_displacement_relative":1e-8,"independent_reaction_relative":.01,"vm_relative":1e-6,"mass_relative":1e-10}
+
+def make(case_name,native_dir):
+    import re
+    import pinneapple as pp
+    from .full_ship import GEOMETRY,OPERATING
+    if case_name!=CASE_NAME:raise ValueError(case_name)
+    p=pp.lpm.problem(CASE_NAME,dim=3,title="Civil whole cargo hull axial-refined static reference",domain="ordinary civil commercial vessel restrained static structural research",
+        fields={"ux":"m","uy":"m","uz":"m","von_mises":"Pa"},field_scale=(.01,.01,.03,5e7),characteristic_length_m=100.,
+        geometry_params=GEOMETRY,operating_params=OPERATING,tolerance=.15,
+        reference={"name":"Actual native axial-refined hexahedral CalculiX and independent strain energy/work audit","implements":"solver","provenance":"Same generic supported commercial ship geometry, fixed axial subdivision, no floating, class, failure or experimental qualification.","licence":"Apache-2.0"})
+    def simulate(spec):
+        p.validate_parameters(spec)
+        if not re.fullmatch(r"custom-\d{7}",spec.label):raise ValueError("Unsafe native label")
+        mesh,q,y,d=run_case(spec.geometry,spec.operating,Path(native_dir)/spec.label,factor=2)
+        folder=Path(native_dir)/spec.label
+        prov=json.loads((folder/"provenance.json").read_text())
+        prov["axial_refinement"]=2;prov["independent_audit"]=d
+        prov["representation"]="Full actual native fields and mesh archived. Fixed stride-4 surface and native node queries before training; no claim of complete learned structural field."
+        (folder/"provenance.json").write_text(json.dumps(prov,indent=2,allow_nan=False)+"\n")
+        return pp.lpm.case(spec,points=mesh.points[::4],normals=mesh.normals[::4],query=q[::4],target=y[::4])
+    return p,simulate
+
+def audit_native(path,g,o,q,target):
+    folder=Path(path).parent
+    with np.load(path,allow_pickle=False) as f,np.load(folder/"geometry.npz",allow_pickle=False) as geom,np.load(folder/"structural_regions.npz",allow_pickle=False) as reg:
+        if not np.allclose(q,f["query_m"][::4],rtol=1e-6,atol=1e-8) or not np.allclose(target,f["target"][::4],rtol=1e-6,atol=1e-8):
+            raise ValueError("Sampled native dataset mismatch")
+        d=audit_fields(g,o,f,geom,reg,factor=2)
+    native_check(d)
+    return d

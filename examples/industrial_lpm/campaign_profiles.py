@@ -141,6 +141,7 @@ CASE_BUDGETS = {
     "oil_reservoir_corner_point": (256, 6, "OPM Flow", "Corner-point cell acceptance, well/phase mass balance and time/grid convergence; independent geology"),
     "civil_hull_panel": (128, 4, "CalculiX", "Hydrostatic load and structural force equilibrium; mesh refinement"),
     "civil_stiffened_hull_panel": (192, 5, "CalculiX", "Force equilibrium, stress and deformation on native mesh, local refinement and uncertainty"),
+    "civil_full_ship_axial_refined": (128, 5, "Native CalculiX C3D8 axial subdivision", "Full native force/moment, independent element work/reaction, physical mass and axial sensitivity; sampled LPM is not full-field equilibrium."),
     "civil_full_ship": (128, 5, "CalculiX", "Supported hull force/moment balance, hull-girder/plate mesh convergence and independent load cases"),
     "elastoplastic_coupon": (128, 5, "CalculiX", "Load/unload force, permanent strain and independently measured plastic work/material data"),
     "elastoplastic_profiled_coupon": (192, 5, "CalculiX", "Free unload, native integration-point PEEQ, instability exclusion, material calibration and mesh sensitivity"),

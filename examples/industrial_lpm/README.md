@@ -2747,3 +2747,7 @@ The original `automotive_full_car_impact` remains an equivalent elastic full-len
 ### Ordinary terrestrial warm-water sensible storage cooldown
 
 `--case civil_warm_water_storage` is independent ordinary stationary nonpressurized warm-water passive storage, radially lumped axial water bins coupled with annular r-z insulation FV and radial/end ambient losses. Actual meridian volume connectivity and CAD context, independent two-capacity matrix exponential and adiabatic controls, conservative component and per-step energy. Final/temperature-time integral outputs, no learned trajectory or resolved water circulation. No pressure, aerospace, propellant, cryogenic equipment, rating or optimization. Previously measured inert ground jacket unchanged, no alias.
+
+### Civil full cargo hull axial refinement (preset #92)
+
+`civil_full_ship_axial_refined` retains the original generic supported dry-cargo hull, physical region/face assignments and geometry as a conforming axial subdivision with original supports. Actual native CalculiX C3D8, pressure re-integrated on refined faces, independent Gauss constitutive strain energy/force/reaction and spectral invariant. Original `civil_full_ship` API/default unchanged. Full native geometry and fields archived; fixed stride-four surface and native-node query sample for practical CPU LPM, hence learned full-field work/equilibrium is explicitly not run. No floating equilibrium, detailed ship scantling/weld, fatigue or class qualification. Use `--case civil_full_ship_axial_refined`.

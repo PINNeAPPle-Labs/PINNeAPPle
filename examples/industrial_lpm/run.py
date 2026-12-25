@@ -152,6 +152,7 @@ CASES = {
     "drill_tool_joint": ("advanced_structural", "attention", "Tapered upset tool-joint pipe segment, native axial loading."),
     "civil_stiffened_hull_panel": ("advanced_structural", "attention", "Curved integrated stiffener plating; native hydrostatic loading."),
     "civil_aerospace_ground_storage": ("civil_ground_thermal", "attention", "Stationary civilian aerospace ground storage thermal jacket; no flight physics."),
+    "civil_full_ship_axial_refined": ("full_ship_refinement", "attention", "Civil supported cargo hull axial refinement."),
     "civil_full_ship": ("full_ship", "attention", "Full civilian ship hull and structural geometry; native static structural research."),
     "automotive_full_car_impact": ("full_car", "attention", "Complete passenger-car body/chassis geometry; controlled native frontal impact research."),
 }
@@ -2094,6 +2095,25 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in mod.KEYS:
                     val=float(diag[key]);limit=1e-8
                     results.append(SurrogateGateResult("native_reference.civil_grooved_annular_coupon."+key,val<=limit,val,limit,"Native r-weighted Q4 and independent 3D constitutive law, volume, force and work.").to_dict())
+        if case_name == "civil_full_ship_axial_refined":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"full_ship_refinement")
+            results.append(SurrogateGateResult("civil_ship.learned_full_field_equilibrium",None,detail="Fixed sampled LPM queries are not a complete structural nodal field; no learned equilibrium or work claim.").to_dict())
+            native_dir=out/"native"/label
+            files=native_cases.get(label,{}).get("files",{})
+            required=("native_fields.npz","geometry.npz","structural_regions.npz")
+            if any(k not in files or not (native_dir/k).is_file() for k in required):
+                results.append(SurrogateGateResult("native_reference.civil_ship",None,detail="Missing complete hash-verified native mesh and structural fields.").to_dict())
+            else:
+                for k in required:
+                    if _hash(_contained(out,native_dir/k))!=files[k]["sha256"]:
+                        raise ValueError(f"Native civil ship evidence hash mismatch: {label}/{k}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_dir/"native_fields.npz",record["geometry"],record["operating"],query,target)
+                for key,limit in mod.NATIVE_LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_ship."+key,val<=limit,val,limit,"Actual native restrained hull and independent Gauss-point internal force/work and principal invariant.").to_dict())
         if case_name == "civil_biaxial_stress_invariant":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_biaxial_stress_invariant")

@@ -21,7 +21,7 @@ PRIMARY = {"civil_warm_water_storage": "final_temperature_rise_k", "academic_wav
            "furnace_lining": "temperature_k", "drill_tool_joint": "sigma_zz",
            "civil_stiffened_hull_panel": "von_mises", "exchanger_double_pipe_refined": "temperature_k",
            "automotive_crash_box": "sigma_xx", "elastoplastic_profiled_coupon": "equivalent_plastic_strain",
-           "civil_full_ship": "von_mises", "automotive_full_car_impact": "von_mises",
+           "civil_full_ship_axial_refined": "von_mises", "civil_full_ship": "von_mises", "automotive_full_car_impact": "von_mises",
            "civil_aerospace_ground_storage": "temperature_k"}
 
 
@@ -271,7 +271,7 @@ def _mesh_context(case, root, record):
             "file": str(Path(record["native_dir"])/name), "sha256": files[name]["sha256"]}
     if case in {"reservoir_history_match_fv", "reservoir_layered_history_match", "multipass_welding_section", "multipass_welding_deposited", "steel_continuous_casting", "steel_casting_graded", "oil_reservoir_corner_point", "furnace_lining", "drill_tool_joint", "civil_stiffened_hull_panel",
                 "exchanger_double_pipe_refined", "automotive_crash_box", "elastoplastic_profiled_coupon",
-                "civil_full_ship", "automotive_full_car_impact", "civil_aerospace_ground_storage"}:
+                "civil_full_ship_axial_refined", "civil_full_ship", "automotive_full_car_impact", "civil_aerospace_ground_storage"}:
         name = "geometry.npz"
         p = _checked(native, name, files[name]["sha256"])
         with np.load(p, allow_pickle=False) as d:

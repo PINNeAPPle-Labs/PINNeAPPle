@@ -64,7 +64,8 @@ def markdown() -> str:
         splits = ", ".join(f"{s} {v['n']}" for s, v in d.splits.items())
         repo = e["hf_repo"]
         lines.append(f"| `{name}` | {e['version']} | {d.title} | {splits} | {d.license} | {_size(e)} "
-                     f"({_where(e)}) | [{repo}]({HF}/datasets/{repo}/tree/{e['revision']}) |")
+                     f"({_where(e)}) | " + (f"[{repo}]({HF}/datasets/{repo}/tree/{e['revision']})"
+                                               if e.get("published", True) else "bundled (not published)") + " |")
     total = sum(f["size"] for k in ("models", "datasets") for x in man[k].values() for f in x["files"].values())
     bundled = sum(f["size"] for k in ("models", "datasets") for x in man[k].values() for f in x["files"].values()
                   if f.get("bundled"))

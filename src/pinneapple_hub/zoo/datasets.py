@@ -144,7 +144,7 @@ def info(name: str) -> DatasetInfo:
 
 def split_files(name: str, split: str | None = None) -> builtins.list[str]:
     """Files holding ``split`` (all files when None): ``data.npz``, or ``<split>.npz`` / ``<split>-NN.npz``."""
-    files = sorted(art.entry("datasets", name)["files"])
+    files = sorted(f for f in art.entry("datasets", name)["files"] if f.endswith(".npz"))
     if "data.npz" in files or split is None:
         return files
     return [f for f in files if re.fullmatch(rf"{re.escape(split)}(-\d+)?\.npz", f)]
@@ -222,3 +222,42 @@ def _register_with_data_registry() -> None:
 
 
 _register_with_data_registry()
+
+
+def artifacts(name: str) -> dict[str, dict[str, Any]]:
+    """Declared checksummed files, including original geometry/field and campaign evidence archives."""
+    return {k: dict(v) for k, v in art.entry("datasets", name)["files"].items()}
+
+
+def artifact(name: str, filename: str, *, offline: bool | None = None) -> Path:
+    """Resolve one declared file, verify SHA-256, and never implicitly extract an archive."""
+    return art.fetch("datasets", name, filename, offline=offline)
+
+
+def design_from_split(data: DatasetSplit, label: str) -> dict[str, np.ndarray]:
+    """Return exact normalized input/target arrays of a campaign design (no padded geometry)."""
+    if "point_offsets" not in data or "query_offsets" not in data:
+        raise ValueError("not a campaign design dataset")
+    matches = np.flatnonzero(data["label"] == label)
+    if len(matches) != 1:
+        raise KeyError(label)
+    i = int(matches[0])
+    p0, p1 = data["point_offsets"][i:i+2]
+    q0, q1 = data["query_offsets"][i:i+2]
+    out = {k: data[k][p0:p1] for k in ("points", "normals")}
+    out.update({k: data[k][q0:q1] for k in ("query", "target", "local") if k in data})
+    out["params"] = data["conditioning"][i]
+    return out
+
+
+def design(name: str, label: str, *, split: str | None = None,
+           offline: bool | None = None) -> dict[str, np.ndarray]:
+    """Retrieve normalized original geometry, query, conditioning and native target by design label."""
+    if split is not None:
+        return design_from_split(load(name, split=split, offline=offline), label)
+    for s in info(name).splits:
+        try:
+            return design_from_split(load(name, split=s, offline=offline), label)
+        except KeyError:
+            continue
+    raise KeyError(f"{name}: no design {label!r}")

@@ -144,7 +144,7 @@ def models() -> list[dict[str, Any]]:
         onnx = web / f"{name}.onnx"
         if onnx.exists():
             flist.append(_file("ONNX graph with query checks (browser)", onnx))
-        hub = f"https://huggingface.co/{m['hf_repo']}" if m.get("hf_repo") else ""
+        hub = f"https://huggingface.co/{m['hf_repo']}" if m.get("hf_repo") and m.get("published", True) else ""
         out.append({
             "id": f"model:{name}", "kind": "model", "name": name, "title": card.get("task") or m.get("task") or name,
             "summary": _first_line(card.get("description") or m.get("task", "")),
@@ -154,7 +154,8 @@ def models() -> list[dict[str, Any]]:
                         "label": f"zoo validation {tr.get('decisao', 'not run')}", "source": "model card trust report",
                         "checks": [{"name": c.get("name"), "status": c.get("status"), "value": c.get("value"),
                                     "limit": c.get("limit")} for c in tr.get("checagens", [])][:8]},
-            "code": S.model(name, x),
+            "code": (f"import pinneapple as pp\nm = pp.zoo.load({name!r})\nprint(m.example())"
+                     if m.get("adapter") == "lpm_campaign" else S.model(name, x)),
             "results": {"metrics": metrics,
                         "reference_row": {"split": split, "inputs": x, "outputs": y} if x else None,
                         "limitations": card.get("known_limitations", [])},
@@ -182,16 +183,17 @@ def datasets() -> list[dict[str, Any]]:
         for f, e in files.items():
             if e.get("bundled") and (_assets() / e["bundled"]).exists():
                 flist.append(_file(f"{f} (bundled)", _assets() / e["bundled"], sha256=e.get("sha256", "")))
-            elif d.get("hf_repo"):
+            elif d.get("hf_repo") and d.get("published", True):
                 flist.append(_file(f, url=f"https://huggingface.co/datasets/{d['hf_repo']}/resolve/"
                                           f"{d.get('revision', 'main')}/{f}", size=e.get("size"),
                                    sha256=e.get("sha256", "")))
-        hub = f"https://huggingface.co/datasets/{d['hf_repo']}" if d.get("hf_repo") else ""
+        hub = f"https://huggingface.co/datasets/{d['hf_repo']}" if d.get("hf_repo") and d.get("published", True) else ""
         out.append({
             "id": f"dataset:{name}", "kind": "dataset", "name": name, "title": d.get("title", name),
             "summary": _first_line(d.get("description", "")), "description": d.get("description", ""),
             "domain": domain(name + " " + d.get("title", ""), d.get("tags", [])), "tags": sorted(d.get("tags", [])),
-            "quality": {"label": "source verified", "verification": d.get("verification", ""),
+            "quality": {"label": ("experimental (not independently qualified)" if d.get("experimental") else "source verified"),
+                        "verification": d.get("verification", ""),
                         "source": "zoo manifest"} if d.get("verification") else None,
             "code": S.dataset(name, split if bundled else None),
             "results": {"splits": {k: v.get("n") for k, v in splits.items()}, "split_rule": d.get("split_rule", ""),

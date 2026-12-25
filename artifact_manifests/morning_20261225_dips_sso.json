@@ -1,0 +1,250 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_jax_dips_interface_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+   "source_commit": "a45a9d87e7967679af83b28314fa793a1c6574c3",
+   "title": "Native JAX-DIPS passive mathematical interface reference",
+   "description": "Actual dimensionless passive 3D interface advection and native geometric quadrature on 17³/25³/33³ grids, 3 frames per grid; not elliptic or Navier-Stokes solver and no learned model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+   "verification": "Original REVIEW18/0/3 retained. Archived narrow-band and geometric sums replayed within numerical precision; no physical experiment or qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-dips-interface-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Three actual numerical grid refinements; not training groups"
+    }
+   },
+   "split_rule": "Original numerical reference grids only",
+   "columns": {
+    "n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "steps": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dt": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dx": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "time": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "band_rms": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "area": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "volume": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "analytic_area": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "analytic_volume": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_relative_area_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_relative_volume_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_volume_drift": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "analytic_flux_identity_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "23b4f587a4e68708cfe4cb9ff297d82a1cf3480d4c66e36d22db80961fc6d3cb",
+     "size": 972003,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_dips_interface_reference_data/evidence.zip.part0000",
+       "sha256": "2870e180364f5712500d2edbef2a998f963891ccd147e28fbfaee6732e7cda46",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_dips_interface_reference_data/evidence.zip.part0001",
+       "sha256": "5614dd68a307b649671c001eb21bbf530ced28c9d4f00f23b59a8157131d5fad",
+       "size": 422003
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "7bed07d5b55ed23ffaa3e674190e5e6dfe20aa07b03b9341bc08f8e2d00cf8f0",
+     "size": 3638,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_dips_interface_reference_data/evidence.json.part0000",
+       "sha256": "7bed07d5b55ed23ffaa3e674190e5e6dfe20aa07b03b9341bc08f8e2d00cf8f0",
+       "size": 3638
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "4b78ac68e051de51e9aa8f5f5a2e3d0c79ea45735c65d6367b8fea8f83ce4372",
+     "size": 3391,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_dips_interface_reference_data/data.npz.part0000",
+       "sha256": "4b78ac68e051de51e9aa8f5f5a2e3d0c79ea45735c65d6367b8fea8f83ce4372",
+       "size": 3391
+      }
+     ]
+    }
+   },
+   "backend_license": "LGPL-2.1",
+   "redacted_log_derivatives": 0
+  },
+  "campaign_jaxsso_civil_beam_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+   "source_commit": "e963bcfa73605645d11fc960edfcbb5fb8be65a7",
+   "title": "Native JaxSSO civil beam numerical reference",
+   "description": "Three independently reexecuted actual JaxSSO civil Euler–Bernoulli beam configurations on 2/4/8 element line meshes, native displacement, rotation and reactions vs analytical references. No neural model or experimental qualification.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+   "verification": "Original numerical comparisons reproduced; VeriPhysics NOT_RUN (no original report). No structural qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jaxsso-civil-beam-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Three original civil numerical configurations; no supervised split"
+    }
+   },
+   "split_rule": "Original distinct beam reference configurations only",
+   "columns": {
+    "case": {
+     "unit": "1",
+     "dtype": "<U5",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "tip_displacement_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "exact_tip_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "displacement_relative_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "rotation_relative_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "0e594eb6eeedde4c27d612e887c4503b798395da434cc3fad1c17b0cfded2d62",
+     "size": 175514,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jaxsso_civil_beam_reference_data/evidence.zip.part0000",
+       "sha256": "0e594eb6eeedde4c27d612e887c4503b798395da434cc3fad1c17b0cfded2d62",
+       "size": 175514
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "15e023deb5802a72c533cd58df4db41006f7850bf012cbf7c7b549ceb17a6d59",
+     "size": 1973,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jaxsso_civil_beam_reference_data/evidence.json.part0000",
+       "sha256": "15e023deb5802a72c533cd58df4db41006f7850bf012cbf7c7b549ceb17a6d59",
+       "size": 1973
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "8c14c7e611d9e3499db06ed314dd3400e64f0ef30ae9f7b71a1fbae0016160b4",
+     "size": 1488,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jaxsso_civil_beam_reference_data/data.npz.part0000",
+       "sha256": "8c14c7e611d9e3499db06ed314dd3400e64f0ef30ae9f7b71a1fbae0016160b4",
+       "size": 1488
+      }
+     ]
+    }
+   },
+   "backend_license": "MIT",
+   "redacted_log_derivatives": 0
+  }
+ }
+}

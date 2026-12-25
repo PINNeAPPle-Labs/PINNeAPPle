@@ -1,0 +1,77 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "actual/runtime_check_full_metadata.txt",
+   "sha256": "ebb0e3c17be1d49b5654c374c8dfbae9a1248d0fbe82f2414c884d1389523e87",
+   "size": 2061
+  },
+  {
+   "name": "actual/report.json",
+   "sha256": "a222016c75856803e2eaf49e659a29869c4a25583af7641b7ff431ffd21168a6",
+   "size": 14339
+  },
+  {
+   "name": "actual/interface_17.npz",
+   "sha256": "c5933372570ac7484886b944709247f74c3858a67947ee9cd1c34a89b1e84827",
+   "size": 91246
+  },
+  {
+   "name": "actual/interface_33.npz",
+   "sha256": "63675daaa9a58350099b9b75c4bf4c452e2acdb464b2c2ec0573e24aabc6ab61",
+   "size": 645531
+  },
+  {
+   "name": "actual/runtime_freeze.txt",
+   "sha256": "dedaf98a0486253da1c9fcec395bab25e5312e0f44ef281b130c88adc1a07c67",
+   "size": 132
+  },
+  {
+   "name": "actual/interface_25.npz",
+   "sha256": "06e8cd9e95bdc847dad798dbb817cfbce50c0bfea5b83c152562963c304f7d12",
+   "size": 306537
+  },
+  {
+   "name": "actual/reference.png",
+   "sha256": "270de39490874ad66cc4e31db07d6b046f1660e11876a97b510dd7e3af0633b9",
+   "size": 81002
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "a4b148bc18772825353320cf61d8b0301f3ab3694db2d076a34bb5748eeecb05",
+   "size": 291
+  },
+  {
+   "name": "original_archive_manifest.json",
+   "sha256": "e7fb5a67495dee53aa460261fbf2ed361471dcdec1c5e25ce77d94f4e9966036",
+   "size": 2939
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+ "source_commit": "a45a9d87e7967679af83b28314fa793a1c6574c3",
+ "source_archive_sha256": "b62d5e12dad85cfd065712adc07fa500991688846494b19d993fd4891e778b81",
+ "original_member_hashes": {
+  "actual/runtime_check_full_metadata.txt": "ebb0e3c17be1d49b5654c374c8dfbae9a1248d0fbe82f2414c884d1389523e87",
+  "actual/report.json": "a222016c75856803e2eaf49e659a29869c4a25583af7641b7ff431ffd21168a6",
+  "actual/worker.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+  "actual/interface_17.npz": "c5933372570ac7484886b944709247f74c3858a67947ee9cd1c34a89b1e84827",
+  "actual/interface_33.npz": "63675daaa9a58350099b9b75c4bf4c452e2acdb464b2c2ec0573e24aabc6ab61",
+  "actual/runtime_freeze.txt": "1b4cfd35d07a7cc4be34b60827c5c8a386459df4a841f60055db61bea29a7822",
+  "actual/interface_25.npz": "06e8cd9e95bdc847dad798dbb817cfbce50c0bfea5b83c152562963c304f7d12",
+  "actual/reference.png": "270de39490874ad66cc4e31db07d6b046f1660e11876a97b510dd7e3af0633b9",
+  "actual.log": "6b376785ed2e19c8fe66d529ed0aab8deca0dea5caa35db9847e90dec37ec2cf",
+  "install.log": "22a9eee0de119fb176cbe347cf02cbca2a1885c2168cadc895f3cb6a18422461",
+  "repo/src/pinneapple_simulation/external_solvers/jax_dips/__main__.py": "abd71a793b2284aa33b7ef3780de407a7b22643ab58124136b99632537508844",
+  "repo/src/pinneapple_simulation/external_solvers/jax_dips/_worker.py": "95e2b736e055389b460856f71bb3e6ec7ad5bc8b14567e042c5cfe7cf7b38dd6",
+  "repo/src/pinneapple_simulation/external_solvers/jax_dips/__init__.py": "cb0ccb99d6d50c42f31acb19608f4be79e34cf66292d0bc4b961857317d27a51",
+  "repo/src/pinneapple_simulation/external_solvers/jax_dips/__pycache__/__init__.cpython-312.pyc": "d73d86debeefb94f4de09b4c7827f84234b11ff75a5ce2a2a6725caee2f5ec7c",
+  "repo/src/pinneapple_simulation/external_solvers/jax_dips/__pycache__/__main__.cpython-312.pyc": "7080a7f8f485bbf095939cc5c7939cb4ee71162112602cd9c95686ba8b31e171",
+  "repo/tests/test_jax_dips_reference.py": "2cafa8982f3b0ba953d833b097f4940e7d6ee400b077839e343eb89e3811b54e"
+ },
+ "original_report_verdict": "REVIEW",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

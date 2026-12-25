@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_rack_room_openfoam": ("civil_rack_room_openfoam", "attention", "Actual OpenFOAM 3D solid-rack controlled laminar thermal analogue."),
     "civil_rack_ventilation": ("civil_rack_ventilation", "attention", "Reduced civil rack-row nonlinear porous resistance ventilation, transient sensible heat; not full CFD."),
     "heterogeneous_darcy3d": ("heterogeneous_darcy3d", "attention", "Civil 3D aligned-anisotropic heterogeneous pressure and conservative face flows."),
     "gray_angular_phonon_slab": ("gray_angular_phonon", "attention", "Actual gray angle-resolved phonon RTA transport, black wall reservoirs."),
@@ -1130,6 +1131,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "civil_rack_room_openfoam":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_rack_room_openfoam")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            val=float(d["temperature_range_excess_scaled"])
+            results.append(SurrogateGateResult("rack_room.temperature_range_excess_scaled",val<=.01,val,.01,"Unmodified learned temperature maximum principle in fixed-temperature laminar analogue.").to_dict())
+            results.append(SurrogateGateResult("rack_room.learned_face_balance",None,detail="Cell-centred surrogate lacks pressure-corrected native face flux; learned momentum/mass/energy closure not verified.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.rack_room",None,detail="Missing hash-verified native OpenFOAM field and mesh evidence.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native OpenFOAM evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("local_mass_relative","global_mass_relative","inlet_flow_relative","blocked_wall_flux_relative","local_energy_relative","global_energy_relative","volume_relative","temperature_excess_k"):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.rack_room."+key,val<=1e-6,val,1e-6,"Native OpenFOAM mesh, phi and independent orthogonal thermal face balance, physical range and inlet flow.").to_dict())
         if case_name == "heterogeneous_darcy3d":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"heterogeneous_darcy3d")

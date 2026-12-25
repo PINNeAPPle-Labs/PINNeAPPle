@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "transient_rectangular_duct": ("transient_rectangular_duct", "attention", "Actual 3D pressure-driven transient rectangular Stokes duct startup/step/shutdown."),
     "civil_car_scale_tunnel": ("civil_car_scale_tunnel", "attention", "Actual stationary civil passenger-car scale model voxelized 3D creeping-flow tunnel."),
     "burgers_fixed_wall_conservative": ("burgers_fixed_wall", "attention", "Dimensionless fixed-wall viscous Burgers conservative flux and Cole-Hopf mathematical reference."),
     "civil_agricultural_soil_bin": ("civil_agricultural_soil_bin", "attention", "Civil low-speed smooth agricultural soil-bin contact quadrature and work."),
@@ -1122,6 +1123,32 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "transient_rectangular_duct":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"transient_rectangular_duct")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("section_flux_relative",.05),("mirror_relative",.01),("axial_invariance_relative",.01),
+                              ("shutdown_energy_growth_relative",.01),("negative_axial_relative",.001),("active_pressure_exact_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("transient_duct."+key,val<=limit,val,limit,"Raw learned axial snapshots, section/energy symmetry and independent developed active pressure; not full local PDE.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.transient_duct_ledger",None,detail="Missing hash-verified native transient face history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native transient duct evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("momentum_relative","continuity_max","wall_face_error","cell_replay_error",
+                    "global_flux_relative","energy_step_relative","energy_global_relative")))
+                results.append(SurrogateGateResult("native_reference.transient_duct_ledger",res<=1e-7,res,1e-7,"Independent native transient momentum, direct face continuity and dimensional kinetic/viscous work.").to_dict())
+                exact=float(max(diag["exact_velocity_l2"],diag["exact_flow_l2"]))
+                results.append(SurrogateGateResult("native_reference.transient_duct_fourier",exact<=.05,exact,.05,"Independent developed rectangular Fourier field and volume transient agreement.").to_dict())
+                series=float(diag["exact_series_check"])
+                results.append(SurrogateGateResult("native_reference.transient_duct_series",series<=.001,series,.001,"Independent higher Fourier truncation check.").to_dict())
         if case_name == "civil_car_scale_tunnel":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_car_scale_tunnel")

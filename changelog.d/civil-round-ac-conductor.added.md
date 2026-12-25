@@ -1,0 +1,1 @@
+Add a bounded civilian low-frequency AC round conductor radial complex RMS finite-volume reference with Bessel analytical, current and Joule/complex-power checks plus grouped LPM. Existing slab preset and lab alias preserved; no rating, RF, pulse or defense applications.

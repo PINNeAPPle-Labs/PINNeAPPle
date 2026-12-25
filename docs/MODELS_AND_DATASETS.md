@@ -33979,3 +33979,16 @@ d = pp.datasets.load("campaign_civil_beam_pod_archive_data", "locked")
 p = pp.datasets.artifact("campaign_civil_beam_pod_archive_data", "rom.npz")
 print(d.n_rows, p)
 ```
+
+### campaign_civil_wake_rom_archive_data
+
+Ten original actual independent D2Q9 trajectory groups, exact full training/evaluation windows, original coordinate/mask and selected pilot/mesh fields with explicit compact-source manifest. Actual rank-sixteen non-neural POD/affine ROM, REJECT. Full original 100-frame raw records separately retained.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_wake_rom_archive_data", "locked")
+p = pp.datasets.artifact("campaign_civil_wake_rom_archive_data", "rom.npz")
+print(d.n_rows, p)
+```

@@ -647,3 +647,20 @@ def test_adjunct_civil_beam_pod_archive():
     assert hashlib.sha256(raw).hexdigest()=="c17ac97de0c58d112e757d521b44afccfd2a67846ffd2ca025f9dcee22336fd3"
     r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True))
     assert r["decision"]=="REJECT" and r["locked_metrics"]["free_residual"]>14
+
+
+def test_adjunct_civil_wake_rom_archive():
+    n="campaign_civil_wake_rom_archive_data";assert n not in pp.zoo.list()
+    assert {k:pp.datasets.load(n,k,offline=True).n_rows for k in ("train","dev","locked")}=={"train":6,"dev":2,"locked":2}
+    p=pp.datasets.artifact(n,"rom.npz",offline=True)
+    assert hashlib.sha256(p.read_bytes()).hexdigest()=="a1e0979bfe88477bd0c45290511f19447ea846ca97149e23a27d427a91e04479"
+    with np.load(p,allow_pickle=False) as a:
+        assert a["basis"].shape==(25596,16) and int(a["rank"])==16
+    meta=json.loads(pp.datasets.evidence_member(n,"native_derivative_manifest.json",offline=True))
+    assert len(meta["derived_members"])==15
+    for i in (0,7,8,9):
+        path=f"campaign/case_{i:02}/selected_snapshots.npz";b=pp.datasets.evidence_member(n,path,offline=True)
+        assert hashlib.sha256(b).hexdigest()==meta["derived_members"][path]["distributed_sha256"]
+        with np.load(io.BytesIO(b),allow_pickle=False) as a:
+            assert a["mask"].shape==(144,60) and a["rho"].shape==((60 if i<6 else 13),144,60)
+    r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True));assert r["status"]=="REJECT"

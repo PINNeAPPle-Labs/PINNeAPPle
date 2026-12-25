@@ -1,0 +1,12 @@
+{
+ "code_hash": "0cf90767fd0eba3a",
+ "figures": [],
+ "id": "dataset:campaign_civil_wake_rom_archive_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.45,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original educational low-Re numerical flow POD affine ROM archive\n{'train': 6, 'dev': 2, 'locked': 2} Apache-2.0",
+ "timed_out": false
+}

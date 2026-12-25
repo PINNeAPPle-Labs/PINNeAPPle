@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227; 223",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227; 223; 224",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -7335,6 +7335,26 @@
       "trained_neural_model": false,
       "trained_non_neural_rom": true,
       "geometry": "20 original actual 3D FEM geometry groups, 540 hex cells/868 nodes each and three independent mesh tiers, actual original rank-4 train SVD basis, exact held-out Galerkin metrics independently computed from archived fields and actual stiffness. No speedup, physical qualification or original nominal replacement.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_224",
+      "kind": "native_dataset",
+      "group": "adjunct",
+      "number": 224,
+      "title": "Original educational low-Re numerical flow POD affine archive",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3991",
+      "source_commit": "3b8cc4d7870e2d3087e642c84fdf11b58bf9a2cc",
+      "status": "registered_pinned_github_compact",
+      "dataset": "campaign_civil_wake_rom_archive_data",
+      "original_plan_sha256": "55b95113b36371d6dc4f2acf1f37251bcb231f3fc3a564d27deebf8f8c478710",
+      "original_rom_sha256": "a1e0979bfe88477bd0c45290511f19447ea846ca97149e23a27d427a91e04479",
+      "artifact_commit": "43bdf70e27ee80b5a094fa38ebdfaed9cb267753",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "trained_non_neural_rom": true,
+      "geometry": "Actual fixed 2D LBM circle masks, original lattice and coordinates, actual all 360 training snapshots and 52 exact dev/locked evaluation frames; original initial arrays, final populations, selected pilot/refinement frames and D10 nonfinite failure preserved; full original 100-frame archives privately retained with original and derivative hashes, no fake full archive or CAD.",
       "api_metric_reproduced": true
     }
   ]

@@ -1,0 +1,451 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_nc50_civil_static_research_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4005",
+   "source_commit": "931da0794efc93fb64195b2989aee2e27bee9ea4",
+   "title": "NC50-inspired civil static research specimen",
+   "description": "Representative original civil research geometry, actual native numerical fields on four mesh tiers; neither certified API geometry nor operational qualification. No independent training groups or neural model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4005",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4005",
+   "verification": "Original REJECT 45 pass, 2 fail, 2 not run; initial three-mesh sensitivity failures retained, supplemental directional refinement only. No production approval.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-academic"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-nc50-civil-static-research-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 4,
+     "description": "Four actual mesh refinements of one specimen; no train split."
+    }
+   },
+   "split_rule": "One specimen; numerical mesh comparison only",
+   "columns": {
+    "label": {
+     "unit": "1",
+     "dtype": "<U17",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "node_count": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "element_count": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "volume_m3": {
+     "unit": "m^3",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "min_jacobian_m3": {
+     "unit": "m^3",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "fixture_reaction_n": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "thread_contact_axial_n": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "shoulder_contact_axial_n": {
+     "unit": "N",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "contact_pressure_max_pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "force_balance_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "contact_balance_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "moment_balance_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "top_displacement_error_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "bulk_energy_native_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "bulk_energy_independent_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "bulk_energy_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "external_work_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "penalty_energy_approx_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "work_bulk_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "work_with_approx_penalty_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "vm_p95_pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "vm_max_pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "b6f404d090cdb9deeff1a93a7f35fbe4001eeae4d5a9764bac603ddb3fb3b06e",
+     "size": 8586651,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0000",
+       "sha256": "18194bfc4f60b030611b3b9d53e230325eaa2832fb36bb31ea784af0b2f0d540",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0001",
+       "sha256": "6e276a86f377c6bb7ff8b1abe3e3640755228941aa45636a8713d425e2a90f09",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0002",
+       "sha256": "6b8db545ba4fd6186e428f54a6297e21c21c8838fad8154528df1a2683800d3f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0003",
+       "sha256": "51027c2c2ca33185c1650007aa192ebbe10fd61fca6088adbf71e8cebbe93c1e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0004",
+       "sha256": "a603f0ecbfad6746f83d06a9a864a07ed5c5494d3afd82c3c352a2364edb2008",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0005",
+       "sha256": "6485de0419a4a6a12cbb6eb704f26a57ab9b639da57a46e9a9d29e75ab79987b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0006",
+       "sha256": "f157ccdaa28566311ae5e55a5fec342d8ceb8af6c1f9d623797cd9d5f580d5b4",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0007",
+       "sha256": "8cc1106486ceffdf5310a62f95f38f86882964c5a244de607e2aaa6cb2613ba5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0008",
+       "sha256": "7dda1d7765bc835d6c956ef3f2591c20d962aaefbcd4e0e7d6ac6d3c1842b072",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0009",
+       "sha256": "efb2db8868f15a1f9e0db59489eb8f5be48b6c53c3d162ab26c9df9dff3809b0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0010",
+       "sha256": "87726cce0a26d3a56cfe7db82adfd835463a3b85ec7a06f6a81376b448fc8820",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0011",
+       "sha256": "4664e6bc211cc00431052447f4425587fe343d87678ba8b48f4a4177a6ec05c5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0012",
+       "sha256": "7c8dbbcb9e806aedaa0188ab74259cbdfbf50dd9a6a5e8e1b4f0ce19a9944278",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0013",
+       "sha256": "209fbd551161c5d4363dc4543368f0e1a3fcabe62b008bc849375657a6a43b2e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0014",
+       "sha256": "131b850e3104d59b518b29687930891d919794faddf04112c581b0ba856cb412",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.zip.part0015",
+       "sha256": "cc1ea9c74d34c584840c61f5210b44ea9021f34fcc3a07ffaf2b116b361c3871",
+       "size": 336651
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "72bb3c759206bb8f4a22e12365de9e53781d5c76425651b8976b61f9827a7bf4",
+     "size": 7728,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/evidence.json.part0000",
+       "sha256": "72bb3c759206bb8f4a22e12365de9e53781d5c76425651b8976b61f9827a7bf4",
+       "size": 7728
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "89248059c3fe0aea4090602315dbf8bdc86ac856a5407d02f305e073da40ec53",
+     "size": 5754,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_nc50_civil_static_research_data/data.npz.part0000",
+       "sha256": "89248059c3fe0aea4090602315dbf8bdc86ac856a5407d02f305e073da40ec53",
+       "size": 5754
+      }
+     ]
+    }
+   },
+   "geometry": "Actual C3D8 mesh and VTK; not CAD/gauge profile",
+   "redacted_log_derivatives": 0
+  },
+  "campaign_julia_waterlily_periodic_shear_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+   "source_commit": "4b6ca2eff9403a04036d0b87f420934556190e56",
+   "title": "Native Julia WaterLily periodic shear flow",
+   "description": "Actual native WaterLily 1.8.0 16²/32²/64² periodic shear-decay numerical solutions; exact comparison at actual returned solver times. No model, no physical approval.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+   "verification": "Independent numerical metrics replayed; VeriPhysics NOT_RUN (no report issued). No training or production qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-julia-waterlily-periodic-shear-data",
+   "repo_type": "dataset",
+   "splits": {
+    "flow_16": {
+     "n": 256,
+     "description": "Original numerical reference rows (no training split)"
+    },
+    "flow_32": {
+     "n": 1024,
+     "description": "Original numerical reference rows (no training split)"
+    },
+    "flow_64": {
+     "n": 4096,
+     "description": "Original numerical reference rows (no training split)"
+    }
+   },
+   "split_rule": "All original numerical rows, not supervised train/test",
+   "columns": {
+    "points": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "velocity": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "divergence": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reference": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "d858ec322d962256a967fc54198256251895db0a2f435f9cb5bbe0c51cb2fedf",
+     "size": 167826,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_waterlily_periodic_shear_data/evidence.zip.part0000",
+       "sha256": "d858ec322d962256a967fc54198256251895db0a2f435f9cb5bbe0c51cb2fedf",
+       "size": 167826
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "e9d80a1d3f05c38a55432ea48b19cfa99a3f37282b535c28eaf90edf8c0aa4f2",
+     "size": 2395,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_waterlily_periodic_shear_data/evidence.json.part0000",
+       "sha256": "e9d80a1d3f05c38a55432ea48b19cfa99a3f37282b535c28eaf90edf8c0aa4f2",
+       "size": 2395
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "7025d248872a06996b9bd090cbc543d957261a084c74df991b0d26407c7913ed",
+     "size": 15171,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_waterlily_periodic_shear_data/data.npz.part0000",
+       "sha256": "7025d248872a06996b9bd090cbc543d957261a084c74df991b0d26407c7913ed",
+       "size": 15171
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_julia_networkdynamics_thermal_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+   "source_commit": "4b6ca2eff9403a04036d0b87f420934556190e56",
+   "title": "Native Julia NetworkDynamics passive thermal network",
+   "description": "Actual native NetworkDynamics 1.5.0 three-node passive linear thermal solution using OrdinaryDiffEqTsit5 2.2.1; independent matrix-exponential comparison. No model or physical approval.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+   "verification": "Independent numerical metrics replayed; VeriPhysics NOT_RUN (no report issued). No training or production qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-julia-networkdynamics-thermal-data",
+   "repo_type": "dataset",
+   "splits": {
+    "thermal": {
+     "n": 101,
+     "description": "Original numerical reference rows (no training split)"
+    }
+   },
+   "split_rule": "All original numerical rows, not supervised train/test",
+   "columns": {
+    "time": {
+     "unit": "s",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "temperature": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "edge_heat": {
+     "unit": "W",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reference": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "thermal_energy": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "879fa7a1aaf7683cdc9666b7a35e814eecda8dbf0eda88fead7df8bfbdce6049",
+     "size": 240676,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_networkdynamics_thermal_data/evidence.zip.part0000",
+       "sha256": "879fa7a1aaf7683cdc9666b7a35e814eecda8dbf0eda88fead7df8bfbdce6049",
+       "size": 240676
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "4a078bd0c1d1c4ef6a1cc60481e7de76a8a907d9b64efd69d62db8510886f078",
+     "size": 1970,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_networkdynamics_thermal_data/evidence.json.part0000",
+       "sha256": "4a078bd0c1d1c4ef6a1cc60481e7de76a8a907d9b64efd69d62db8510886f078",
+       "size": 1970
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "8d178f58c9f6fcb921743ecfece2ced4f2aa9b72f20d9dbffab4a9c3ef770730",
+     "size": 7440,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_networkdynamics_thermal_data/data.npz.part0000",
+       "sha256": "8d178f58c9f6fcb921743ecfece2ced4f2aa9b72f20d9dbffab4a9c3ef770730",
+       "size": 7440
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

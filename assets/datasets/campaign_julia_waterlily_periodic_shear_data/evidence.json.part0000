@@ -1,0 +1,69 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "flow_16.npz",
+   "sha256": "6538ca461c07e3144a4fa1d36d4e830aeea9bd7dfdc9069d03f9775c956801fc",
+   "size": 1487
+  },
+  {
+   "name": "flow_32.npz",
+   "sha256": "54f8818b0809d82860c0f8e2cf54725558ffb823c32ccdce21edb507bf2b8936",
+   "size": 3287
+  },
+  {
+   "name": "flow_64.npz",
+   "sha256": "553c3cc136c9328f0326dc20bdcc8758d52c7137e21dd34dd3e6342b3783e16e",
+   "size": 10225
+  },
+  {
+   "name": "metrics.json",
+   "sha256": "7a981aec0fc21bff66dfe847805f2413bbf0dc78e4c7429d913c7705e675bfe1",
+   "size": 1077
+  },
+  {
+   "name": "Project.toml",
+   "sha256": "b27985aa7c385279f88560685ea613ce080ce141caf7ab467e498e1f4a05f469",
+   "size": 427
+  },
+  {
+   "name": "Manifest.toml",
+   "sha256": "5e93433dee04b24bbb4f575f4b79048291ac33aa2c812e3ceb59f92db7e583ae",
+   "size": 71624
+  },
+  {
+   "name": "README.md",
+   "sha256": "bfcbdc4a6fc89ac4285f7bd53cc1f647d5a896a9d6de8a157d6e22b75e3f565e",
+   "size": 4507
+  },
+  {
+   "name": "waterlily.png",
+   "sha256": "8ba9d78aa49855059bbe0f0126ed3607bbb10b5770c0af27aff46e03a328ac8f",
+   "size": 146807
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "d5816062ac96694fd6c306c8fd2b6872c5fe2d5585e3aeac502d8442bc6c24fc",
+   "size": 1284
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+ "source_commit": "4b6ca2eff9403a04036d0b87f420934556190e56",
+ "source_archive_sha256": "1e7bbb7ef8cb933b3d06fffd4a697040d13d9d6a012bc5bd2863ac4fd48bfb3a",
+ "original_member_hashes": {
+  "flow_16.npz": "6538ca461c07e3144a4fa1d36d4e830aeea9bd7dfdc9069d03f9775c956801fc",
+  "flow_32.npz": "54f8818b0809d82860c0f8e2cf54725558ffb823c32ccdce21edb507bf2b8936",
+  "flow_64.npz": "553c3cc136c9328f0326dc20bdcc8758d52c7137e21dd34dd3e6342b3783e16e",
+  "metrics.json": "7a981aec0fc21bff66dfe847805f2413bbf0dc78e4c7429d913c7705e675bfe1",
+  "Project.toml": "b27985aa7c385279f88560685ea613ce080ce141caf7ab467e498e1f4a05f469",
+  "Manifest.toml": "5e93433dee04b24bbb4f575f4b79048291ac33aa2c812e3ceb59f92db7e583ae",
+  "README.md": "bfcbdc4a6fc89ac4285f7bd53cc1f647d5a896a9d6de8a157d6e22b75e3f565e",
+  "waterlily.png": "8ba9d78aa49855059bbe0f0126ed3607bbb10b5770c0af27aff46e03a328ac8f"
+ },
+ "original_report_verdict": "NOT_RUN",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

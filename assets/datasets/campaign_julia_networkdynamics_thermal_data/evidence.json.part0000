@@ -1,0 +1,57 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "thermal.npz",
+   "sha256": "d20948951bf6418cb9cdd7279514d4da0dbc777a5f3ce29f6f2a10e1e1e52ca9",
+   "size": 7350
+  },
+  {
+   "name": "metrics.json",
+   "sha256": "29455d9c37d8cc320cf8eaad890b52beeff80484ce95668768ff46a671164843",
+   "size": 400
+  },
+  {
+   "name": "Project.toml",
+   "sha256": "b27985aa7c385279f88560685ea613ce080ce141caf7ab467e498e1f4a05f469",
+   "size": 427
+  },
+  {
+   "name": "Manifest.toml",
+   "sha256": "5e93433dee04b24bbb4f575f4b79048291ac33aa2c812e3ceb59f92db7e583ae",
+   "size": 71624
+  },
+  {
+   "name": "README.md",
+   "sha256": "bfcbdc4a6fc89ac4285f7bd53cc1f647d5a896a9d6de8a157d6e22b75e3f565e",
+   "size": 4507
+  },
+  {
+   "name": "networkdynamics.png",
+   "sha256": "dc9c7ff32c1cb6a51c9be257216112286c5746ecc274fd3f0113f2dc22b5f481",
+   "size": 221879
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "19470064668c9fe107e24acc5bfa1d73b52b5d651be81d52ed7214c718a7a857",
+   "size": 555
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004",
+ "source_commit": "4b6ca2eff9403a04036d0b87f420934556190e56",
+ "source_archive_sha256": "6d0231f709d987759d1f8f10fc25a0c7b6f26bf9bb63db3b273edc4b9ec60583",
+ "original_member_hashes": {
+  "thermal.npz": "d20948951bf6418cb9cdd7279514d4da0dbc777a5f3ce29f6f2a10e1e1e52ca9",
+  "metrics.json": "29455d9c37d8cc320cf8eaad890b52beeff80484ce95668768ff46a671164843",
+  "Project.toml": "b27985aa7c385279f88560685ea613ce080ce141caf7ab467e498e1f4a05f469",
+  "Manifest.toml": "5e93433dee04b24bbb4f575f4b79048291ac33aa2c812e3ceb59f92db7e583ae",
+  "README.md": "bfcbdc4a6fc89ac4285f7bd53cc1f647d5a896a9d6de8a157d6e22b75e3f565e",
+  "networkdynamics.png": "dc9c7ff32c1cb6a51c9be257216112286c5746ecc274fd3f0113f2dc22b5f481"
+ },
+ "original_report_verdict": "NOT_RUN",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

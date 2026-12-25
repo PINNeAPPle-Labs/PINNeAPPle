@@ -1,6 +1,7 @@
 """Native JAX-DIPS passive interface translation (dimensionless mathematics)."""
 
 import argparse
+import hashlib
 import json
 import math
 import subprocess
@@ -41,9 +42,7 @@ def native_geometry(grid, phi):
         points = grid.R[start : start + 256]
         size = len(points)
         if size < 256:
-            points = jnp.concatenate(
-                [points, jnp.repeat(points[-1:], 256 - size, axis=0)]
-            )
+            points = jnp.concatenate([points, jnp.repeat(points[-1:], 256 - size, axis=0)])
         values.append(np.asarray(evaluate(points))[:size])
     return np.concatenate(values)
 
@@ -79,9 +78,7 @@ def case(out, n, steps):
             time = i * dt
             native_phi = np.asarray(state.phi)
             ref = (
-                np.linalg.norm(
-                    np.asarray(grid.R) - np.asarray(center + time * velocity), axis=1
-                )
+                np.linalg.norm(np.asarray(grid.R) - np.asarray(center + time * velocity), axis=1)
                 - radius
             )
             if not np.isfinite(native_phi).all():
@@ -168,13 +165,24 @@ def main():
         raise ValueError("JAX-DIPS source is dirty")
     if version("jax-dips") != "0.2.1" or version("jax") != "0.6.2":
         raise ValueError("unsupported isolated JAX-DIPS runtime")
-    # Imported wheel APIs are from the pinned source installed by user; no fallback.
+    import jax_dips
+
+    # Match installed source to the exact official checkout, not merely version metadata.
+    installed = Path(jax_dips.__file__).parent
+    source_hashes = {}
+    for path in sorted(installed.rglob("*.py")):
+        rel = path.relative_to(installed)
+        expected = checkout / "jax_dips" / rel
+        if not expected.is_file() or path.read_bytes() != expected.read_bytes():
+            raise ValueError(f"installed JAX-DIPS source differs: {rel}")
+        source_hashes[str(rel)] = hashlib.sha256(path.read_bytes()).hexdigest()
     out = args.out
     out.mkdir(parents=True, exist_ok=True)
     rows = [case(out, n, s) for n, s in ((17, 8), (25, 16), (33, 32))]
     report = {
         "backend": "JAX-DIPS",
         "native": True,
+        "installed_source_hashes": source_hashes,
         "commit": sha,
         "upstream": version("jax-dips"),
         "jax": version("jax"),

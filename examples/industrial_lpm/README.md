@@ -2583,3 +2583,8 @@ Native archive contains actual geometry, material tags/capacities, initial face 
 ### Weakly singular logarithmic Fredholm mathematical reference
 
 `log_fredholm_product_integration` complements the existing `integral_log_kernel_linear` without changing its API/kernel/source or diagonal handler. Actual log|x-s| kernel on [0,L], legacy L=1 linear manufactured field, quadratic extension for nontrivial spatial order. P1 product integration analytically integrates each logarithmic cell including self-cell/endpoint contributions (no epsilon, diagonal point substitution or dropped cell). Independent adaptive weighted log quadrature on native/learned interpolants, exact polynomial source comparison, convergence and finite matrix condition diagnostics. The varying mathematical interval separates groups legitimately, not CAD. No continuous operator spectral certification. Use grouped flags with `--case log_fredholm_product_integration`.
+
+
+### Causal Volterra mathematical benchmark
+
+`volterra_unit_exp` complements unchanged legacy `integral_volterra_unit_exp` (f=1, lambda=1, L=1). Actual causal composite trapezoid Nyström march in O(N), prefix ledger, independent manufactured exponential and delayed continuous ramp; zero/negative lambda, initial value, refinement and no-future influence. Learned integral residual uses samples up to each query; native independent Simpson residual is a separate accuracy check rather than a causal integration implementation. Actual varying mathematical interval, not physical geometry. Use grouped LPM flags and `--case volterra_unit_exp`; native labels do not grant surrogate approval.

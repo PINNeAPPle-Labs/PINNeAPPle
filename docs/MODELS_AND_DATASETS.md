@@ -33463,3 +33463,32 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_abstract_box_divergence_data", "reference")
 print(d["configuration_id"], d["levels"])
 ```
+
+### campaign_civil_converter_lining_pointwise
+
+Original 80-epoch 5573-parameter pointwise model, experimental REJECT. Original locked metrics and train-only baseline/calibration reproduced without refitting. No plant qualification.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_converter_lining_pointwise")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only exact archived checkpoint. The original study source is linked in the model card.
+
+### campaign_civil_converter_lining_pointwise_data
+
+All 61,200 original rows and actual native triangular surfaces, local depth fields and numerical ledger for every configuration. The separately archived failed native sample is not used for training.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_converter_lining_pointwise_data", "locked")
+print(d.n_rows)
+mesh = pp.datasets.evidence_member("campaign_civil_converter_lining_pointwise_data", "native_16.npz")
+```

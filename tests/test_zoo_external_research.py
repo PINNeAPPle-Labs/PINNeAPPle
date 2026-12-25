@@ -345,3 +345,26 @@ def test_original_abstract_quadrature_data(name,sha):
             np.testing.assert_allclose(e.mean(0),v["mean"])
             np.testing.assert_allclose(e.max(0),v["max"])
             np.testing.assert_allclose(np.log2(e[:,:-1]/e[:,1:]).min(),v["min_order"])
+
+def test_original_civil_converter_pointwise():
+    n="campaign_civil_converter_lining_pointwise";d=n+"_data"
+    model=pp.zoo.load(n,offline=True)
+    r=pp.zoo.evaluate(model,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==51
+    assert r["metrics"]["locked/surrogate_max_energy_residual"]>.02
+    assert pp.zoo.validate(model,offline=True).decisao=="REJECT"
+    for role,ids in (("train",range(12)),("dev",range(12,16)),("locked",range(16,20))):
+        s=pp.datasets.load(d,role,offline=True)
+        assert set(s["configuration_id"])==set(ids)
+        assert s.n_rows==3060*len(ids)
+    hashes=json.loads(pp.datasets.evidence_member(d,"hashes.json",offline=True))
+    assert len(hashes)==20
+    for name,digest in hashes.items():
+        raw=pp.datasets.evidence_member(d,name,offline=True)
+        assert hashlib.sha256(raw).hexdigest()==digest
+        with np.load(io.BytesIO(raw),allow_pickle=False) as f:
+            assert f["vertices"].shape==(12240,3)
+            assert f["faces"].shape==(6120,3)
+            assert f["temperature"].shape==(3060,12)
+    failure=json.loads(pp.datasets.evidence_member(d,"failure_provenance.json",offline=True))
+    assert hashlib.sha256(pp.datasets.evidence_member(d,"failed_train06.npz",offline=True)).hexdigest()==failure["original_member_hashes"]["failed_train06.npz"]

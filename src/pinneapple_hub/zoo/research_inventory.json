@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 147",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 148",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -6716,6 +6716,41 @@
       "data_generated": false,
       "validation_performed": false,
       "production_approved": false
+    },
+    {
+      "id": "preset_148",
+      "kind": "model_dataset",
+      "group": "preset",
+      "number": 148,
+      "title": "Civil converter local thermal-column pointwise surrogate",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3967",
+      "source_commit": "e2b12c56c62a82632eb2b402cdbbf5741b7e4e4c",
+      "native_source_commit": "30d7f49309c2d0fd3eeaf51ede039f922b837984",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_converter_lining_pointwise",
+      "dataset": "campaign_civil_converter_lining_pointwise_data",
+      "original_checkpoint_sha256": "e653563f08ee17f7d22666840a8dab0fb637ac5ea1945b1a0e81a11cfe6bfa6c",
+      "original_hash_manifest_sha256": "7fd053626f205567705ad27ace03ceaab9bee2df0d75a5a0785d4b32368bb6c6",
+      "artifact_commit": "6f10e2214a1495862fdfde30688566fe9d339898",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "trainable_parameters": 5573,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "native_shape": [
+        20,
+        3060,
+        12
+      ],
+      "geometry": "All 20 actual triangular surfaces 12240 vertices and 6120 faces each; local numeric depth fields; no plant CAD",
+      "native_fields_archived": 20,
+      "failed_original_sample_archived": true,
+      "api_metric_reproduced": true
     }
   ]
 }

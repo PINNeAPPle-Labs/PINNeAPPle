@@ -76,9 +76,8 @@ def material(c):
     return D, lam, mu
 
 
-def assemble(c):
-    p, cells, edges, tags = mesh(c)
-    D, lam, mu = material(c)
+def q4_operators(p, cells, D, thickness=1.0):
+    """Shared full-integration mapped Q4 operator; det is geometric area."""
     xyz = p[cells]
     signs = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]])
     bs = []
@@ -105,12 +104,19 @@ def assemble(c):
             dets.append(det)
     Bs = np.stack(bs, axis=1)
     det = np.stack(dets, axis=1)
-    ke = np.einsum("egia,ij,egjb,eg->eab", Bs, D, Bs, det)
+    ke = np.einsum("egia,ij,egjb,eg->eab", Bs, D, Bs, det * thickness)
     dofs = (2 * cells[:, :, None] + np.arange(2)).reshape(len(cells), 8)
     K = coo_matrix(
         (ke.ravel(), (np.repeat(dofs, 8, axis=1).ravel(), np.tile(dofs, (1, 8)).ravel())),
         shape=(2 * len(p), 2 * len(p)),
     ).tocsr()
+    return K, dofs, Bs, det
+
+
+def assemble(c):
+    p, cells, edges, tags = mesh(c)
+    D, lam, mu = material(c)
+    K, dofs, Bs, det = q4_operators(p, cells, D)
     f = np.zeros(2 * len(p))
     loaded = edges[tags == 2]
     for edge in loaded:

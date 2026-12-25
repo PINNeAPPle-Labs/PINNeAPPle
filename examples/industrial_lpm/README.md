@@ -2696,3 +2696,8 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Academic normalized thin-disc radial quadrature
 
 `--case academic_disk_radial` integrates the conservative transformed radial source with log-radius midpoint cells and derives normalized thermal scalar. Independent exact zero-inner-flux SS73 profile is the canonical limit; synthetic boundary lifts and source scales are mathematical extensions, not calibrated disk regimes. Separate exact luminosity integral and grid/domain sensitivity. Nested mathematical radial-domain groups are not independent physical disks. Legacy unchanged; no physical dynamics, vertical structure or operational design.
+
+
+### Pure abstract three-state mathematical bilinear exchange
+
+`abstract_three_state_bilinear_exchange` is separate synthetic dimensionless nonlinear mathematical ODE, legacy clinical/epidemiological `sir_epidemic` untouched and unvalidated. Native positivity-preserving SSPRK3, independent adaptive DOP853 and analytic zero-interaction/zero-conversion controls, total, bounds, monotone states, integrated equations and log identity. Actual mathematical time intervals only; no pathogen, disease, disease-specific rates, human data, transmission optimization, forecasts, clinical or public health interpretation. Use `--case abstract_three_state_bilinear_exchange`; learned mathematical outputs do not inherit native approval.

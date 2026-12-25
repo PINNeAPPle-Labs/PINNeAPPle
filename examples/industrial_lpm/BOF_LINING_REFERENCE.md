@@ -1,0 +1,10 @@
+# Indicative civil converter lining surface and local thermal reference
+
+Distinct from planar/radial lining benchmarks and synthetic wear twin forecasting. Reuses the existing indicative six-zone BOF geometry (dished floor, lower/mid/upper barrel, cone, mouth) as actual per-cell triangular 3D surfaces, never claim a plant drawing. Varying overall proportions, lining thickness and generic prescribed thermal exposure; recession map is an explicitly prescribed illustrative quantity independent of heat solve, not a calibrated wear model, process chemistry, heat count or recommended operating condition.
+
+```
+python -m examples.industrial_lpm.bof_lining_reference --out results/bof_lining --generate-only
+python -m examples.industrial_lpm.bof_lining_reference --out results/bof_lining --fit-existing
+```
+
+Each geometric surface cell hosts a local planar fixed-thickness working layer and backing layer, transient implicit finite volumes with prescribed films and generic thermal cycle. Area-integrated ledger can be obtained by multiplying per-area heat quantities by native area. No lateral coupling, moving-grid enthalpy remap, process flow/chemistry or full solid CAD. Independent geometric area from exact frusta of original profile; spatial and temporal refinements; equilibrium and per-step energy checks. True surface vertices/triangles, thermal nodes/field, prescribed recession, depth and ledger retained for 20 native design configurations. Fixed group split (12/4/4), pointwise neural research regressor trained 80 epochs on fixed stride-4 train cells, full native cells evaluated on all groups, input and target train-only scaling, train-only ridge baseline, dev-only marginal empirical interval with correlated cells (no guarantee). This standalone companion is a research pointwise surrogate, not a production LPM certificate. Preserve failure/no locked tuning. Actual geometry, native fields, inference checkpoint and visualization retained; no experimental or industrial qualification.

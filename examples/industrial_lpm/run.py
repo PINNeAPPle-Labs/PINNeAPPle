@@ -23,6 +23,7 @@ CASES = {
     "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
     "volterra_unit_exp": ("volterra_unit_exp", "attention", "Academic causal Volterra exponential Nyström integral."),
     "fredholm_unit_exp": ("fredholm_unit_exp", "attention", "Academic constant-kernel Fredholm exponential Nyström integral."),
     "abstract_two_body_hamiltonian": ("abstract_two_body_hamiltonian", "attention", "Isolated pure dimensionless two-mass Hamiltonian reference."),
@@ -1412,6 +1413,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
                     val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
                     results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
+        if case_name == "academic_lane_emden":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_lane_emden")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("center_error",.01),("theta_bounds_violation",.01),("monotonic_theta_violation",.01),("integral_mass_relative",.05),("theta_integral_relative",.05),("mass_derivative_identity_relative",.05)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_lane_emden."+key,val<=limit,val,limit,"Unmodified dimensionless learned fields, independent integral identities and regular centre.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_lane_emden",None,detail="Missing hash-verified dimensionless radial state/nodes/derivatives.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native Lane–Emden evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("adaptive_relative_l2",5e-5),("independent_mass_relative",5e-4),("independent_theta_relative",5e-4),("center_error",1e-12),("max_theta_increase",1e-12)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_lane_emden."+key,val<=limit,val,limit,"Native regular-centre RK4 with independent adaptive and integral checks.").to_dict())
         if case_name == "volterra_unit_exp":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"volterra_unit_exp")

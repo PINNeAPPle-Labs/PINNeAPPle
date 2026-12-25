@@ -633,3 +633,17 @@ def test_adjunct_square_bar_reference():
         assert hashlib.sha256(b).hexdigest()==meta["original_member_hashes"][p]
         with np.load(io.BytesIO(b),allow_pickle=False) as a:
             assert a["connectivity"].shape==(864,8) and a["native_u_m"].shape==(1225,3)
+
+
+def test_adjunct_civil_beam_pod_archive():
+    n="campaign_civil_beam_pod_archive_data";assert n not in pp.zoo.list()
+    assert {k:pp.datasets.load(n,k,offline=True).n_rows for k in ("train","dev","locked")}=={"train":12,"dev":4,"locked":4}
+    p=pp.datasets.artifact(n,"rom.npz",offline=True)
+    assert hashlib.sha256(p.read_bytes()).hexdigest()=="7777cf3425b84b9e6faf75333b31f428752727b47b63f39fff77fde0a7ccc1f3"
+    with np.load(p,allow_pickle=False) as a:
+        assert a["basis"].shape==(2604,4) and int(a["rank"])==4
+        np.testing.assert_allclose(a["basis"].T@a["basis"],np.eye(4),atol=1e-12)
+    raw=pp.datasets.evidence_member(n,"dataset.npz",offline=True)
+    assert hashlib.sha256(raw).hexdigest()=="c17ac97de0c58d112e757d521b44afccfd2a67846ffd2ca025f9dcee22336fd3"
+    r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True))
+    assert r["decision"]=="REJECT" and r["locked_metrics"]["free_residual"]>14

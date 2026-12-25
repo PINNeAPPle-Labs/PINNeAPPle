@@ -33966,3 +33966,16 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_square_bar_reference_data", "reference")
 print(d.n_rows)
 ```
+
+### campaign_civil_beam_pod_archive_data
+
+Original twenty actual built-in 3D FEM groups and three mesh tiers; rank-four trained non-neural POD-Galerkin basis, experimental REJECT. Access exact ROM file through dataset artifact API, no neural count.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_beam_pod_archive_data", "locked")
+p = pp.datasets.artifact("campaign_civil_beam_pod_archive_data", "rom.npz")
+print(d.n_rows, p)
+```

@@ -57302,6 +57302,144 @@
    "storage": "github-raw",
    "artifact_commit": "c98d265ec7f180a21a5ba4d01b0ec661196da673",
    "github_available": true
+  },
+  "campaign_civil_beam_pod_archive_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3990",
+   "source_commit": "b8cd1e32697156780673fdb3ea7ee1f04ae6495c",
+   "title": "Original civil parametric low-load POD-Galerkin archive",
+   "description": "20 actual built-in 3D FEM groups and actual train-SVD rank-four non-neural Galerkin basis; no neural training or speedup promise. Original REJECT on full residual, energy and coverage.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3990",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3990",
+   "verification": "Original REJECT, exact original basis, held-out numerical comparison independently replayed; no physical qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-academic",
+    "rom"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-beam-pod-archive-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 12,
+     "description": "Original independent numerical geometry groups"
+    },
+    "dev": {
+     "n": 4,
+     "description": "Original independent numerical geometry groups"
+    },
+    "locked": {
+     "n": 4,
+     "description": "Original independent numerical geometry groups"
+    }
+   },
+   "split_rule": "Original physically independent 12/4/4 groups",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical group geometry, native field or reference metric"
+    },
+    "height_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical group geometry, native field or reference metric"
+    },
+    "width_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical group geometry, native field or reference metric"
+    },
+    "load_angle_deg": {
+     "unit": "deg",
+     "dtype": "float64",
+     "description": "Original numerical group geometry, native field or reference metric"
+    },
+    "native_displacement_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical group geometry, native field or reference metric"
+    },
+    "force_moment_energy_analytic_errors": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original numerical group geometry, native field or reference metric"
+    }
+   },
+   "publication_blockers": [],
+   "inference_artifact": "rom.npz",
+   "production_approved": false,
+   "files": {
+    "rom.npz": {
+     "sha256": "7777cf3425b84b9e6faf75333b31f428752727b47b63f39fff77fde0a7ccc1f3",
+     "size": 63217,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data/rom.npz.part0000",
+       "sha256": "7777cf3425b84b9e6faf75333b31f428752727b47b63f39fff77fde0a7ccc1f3",
+       "size": 63217
+      }
+     ]
+    },
+    "evidence.zip": {
+     "sha256": "eb46a958602b52f37b242abc57a97d5035be6676dcb025b4c0ad044f9f08a82e",
+     "size": 1864331,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data/evidence.zip.part0000",
+       "sha256": "8f95ce01e5700e7b5c38d1f0ee196dbaf5e3bf9d8849b944e55e1d222061b780",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data/evidence.zip.part0001",
+       "sha256": "d0cd78071c36b43fed130b94dad4cec47600e059e2c7c63228763f5e920f5937",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data/evidence.zip.part0002",
+       "sha256": "cdd4f2ab0ce4fcc1d36cb6ef1e3144ff1baf89173115650ff340a0fa82012d8f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data/evidence.zip.part0003",
+       "sha256": "2550558a22128fccc2f24c29c920b52462927de2fb27eaf146b8b27df1895221",
+       "size": 214331
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "5180a93bf4733db150d2ff270b40958ae3c27830fe0b2f1ee7bd76d5e4031927",
+     "size": 2151,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data/evidence.json.part0000",
+       "sha256": "5180a93bf4733db150d2ff270b40958ae3c27830fe0b2f1ee7bd76d5e4031927",
+       "size": 2151
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "5fcf109678d8c4849e621ac4354e0c4016457aada48fdd60529a63109a35553c",
+     "size": 300615,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/3c928f79eaad07efdf21d2f9c9bb0293f3207ab8/assets/datasets/campaign_civil_beam_pod_archive_data/data.npz.part0000",
+       "sha256": "5fcf109678d8c4849e621ac4354e0c4016457aada48fdd60529a63109a35553c",
+       "size": 300615
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "3c928f79eaad07efdf21d2f9c9bb0293f3207ab8",
+   "github_available": true
   }
  }
 }

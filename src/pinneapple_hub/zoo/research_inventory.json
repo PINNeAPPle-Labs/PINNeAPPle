@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227; 223",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -7315,6 +7315,26 @@
       "production_approved": false,
       "trained_neural_model": false,
       "geometry": "16 original independent low-load educational configurations and three mesh tiers, all 19 actual full native/builtin mesh fields and original CCX decks/logs, numeric metric replay and original stiffness ledger preserved. No CAD or physical qualification.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_223",
+      "kind": "native_dataset",
+      "group": "adjunct",
+      "number": 223,
+      "title": "Original civil low-load numerical POD-Galerkin archive",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3990",
+      "source_commit": "b8cd1e32697156780673fdb3ea7ee1f04ae6495c",
+      "status": "registered_pinned_github",
+      "dataset": "campaign_civil_beam_pod_archive_data",
+      "original_dataset_sha256": "c17ac97de0c58d112e757d521b44afccfd2a67846ffd2ca025f9dcee22336fd3",
+      "original_rom_sha256": "7777cf3425b84b9e6faf75333b31f428752727b47b63f39fff77fde0a7ccc1f3",
+      "artifact_commit": "3c928f79eaad07efdf21d2f9c9bb0293f3207ab8",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "trained_non_neural_rom": true,
+      "geometry": "20 original actual 3D FEM geometry groups, 540 hex cells/868 nodes each and three independent mesh tiers, actual original rank-4 train SVD basis, exact held-out Galerkin metrics independently computed from archived fields and actual stiffness. No speedup, physical qualification or original nominal replacement.",
       "api_metric_reproduced": true
     }
   ]

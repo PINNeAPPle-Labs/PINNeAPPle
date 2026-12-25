@@ -4,7 +4,6 @@ Unthreaded hollow tapered profile; no rotation, contact, pressure, well dynamics
 weapon, load-to-failure, rating or optimization.
 """
 
-
 from dataclasses import asdict, dataclass
 
 import numpy as np
@@ -18,58 +17,80 @@ LIMITATIONS = "Ordinary civilian oil/water well laboratory component; unthreaded
 
 @dataclass(frozen=True)
 class CivilDrillJointConfig:
-    length_m: float=.54
-    inner_radius_m: float=.038
-    outer_radius_m: float=.060
-    upset_ratio: float=1.30
-    young_modulus_pa: float=205e9
-    poisson_ratio: float=.29
-    axial_force_n: float=40000.
-    nr: int=10
-    axial_subdiv: int=6
+    length_m: float = 0.54
+    inner_radius_m: float = 0.038
+    outer_radius_m: float = 0.060
+    upset_ratio: float = 1.30
+    young_modulus_pa: float = 205e9
+    poisson_ratio: float = 0.29
+    axial_force_n: float = 40000.0
+    nr: int = 10
+    axial_subdiv: int = 6
 
     def __post_init__(self):
         if not np.isfinite(list(asdict(self).values())).all() or not (
-            .40<=self.length_m<=.70 and .032<=self.inner_radius_m<=.045
-            and .052<=self.outer_radius_m<=.07 and 1.<=self.upset_ratio<=1.45
-            and 185e9<=self.young_modulus_pa<=220e9 and .24<=self.poisson_ratio<=.34
-            and 0<=self.axial_force_n<=60000 and isinstance(self.nr,int) and 2<=self.nr<=40
-            and isinstance(self.axial_subdiv,int) and 2<=self.axial_subdiv<=24
+            0.40 <= self.length_m <= 0.70
+            and 0.032 <= self.inner_radius_m <= 0.045
+            and 0.052 <= self.outer_radius_m <= 0.07
+            and 1.0 <= self.upset_ratio <= 1.45
+            and 185e9 <= self.young_modulus_pa <= 220e9
+            and 0.24 <= self.poisson_ratio <= 0.34
+            and 0 <= self.axial_force_n <= 60000
+            and isinstance(self.nr, int)
+            and 2 <= self.nr <= 40
+            and isinstance(self.axial_subdiv, int)
+            and 2 <= self.axial_subdiv <= 24
         ):
             raise ValueError("Outside bounded ordinary civil unpressurized static component")
 
     @property
-    def nz(self):return 9*self.axial_subdiv
+    def nz(self):
+        return 9 * self.axial_subdiv
 
     @property
-    def young_pa(self):return self.young_modulus_pa
+    def young_pa(self):
+        return self.young_modulus_pa
 
     @property
-    def poisson(self):return self.poisson_ratio
+    def poisson(self):
+        return self.poisson_ratio
 
     @property
-    def height_m(self):return self.length_m
+    def height_m(self):
+        return self.length_m
 
     @property
     def traction_pa(self):
-        return self.axial_force_n/(np.pi*((self.outer_radius_m*self.upset_ratio)**2-self.inner_radius_m**2))
+        return self.axial_force_n / (
+            np.pi * ((self.outer_radius_m * self.upset_ratio) ** 2 - self.inner_radius_m**2)
+        )
 
 
 def profile(c):
-    levels=np.array([0,.08,.16,.24,.40,.60,.76,.84,.92,1.])*c.length_m
-    outer=c.outer_radius_m*np.array([c.upset_ratio,c.upset_ratio,1.,1.,1.,1.,1.,1.,c.upset_ratio,c.upset_ratio])
-    z=np.concatenate([np.linspace(a,b,c.axial_subdiv,endpoint=False) for a,b in zip(levels[:-1],levels[1:],strict=True)]+[levels[-1:]])
-    ro=np.interp(z,levels,outer)
-    return z,ro
+    levels = np.array([0, 0.08, 0.16, 0.24, 0.40, 0.60, 0.76, 0.84, 0.92, 1.0]) * c.length_m
+    outer = c.outer_radius_m * np.array(
+        [c.upset_ratio, c.upset_ratio, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, c.upset_ratio, c.upset_ratio]
+    )
+    z = np.concatenate(
+        [
+            np.linspace(a, b, c.axial_subdiv, endpoint=False)
+            for a, b in zip(levels[:-1], levels[1:], strict=True)
+        ]
+        + [levels[-1:]]
+    )
+    ro = np.interp(z, levels, outer)
+    return z, ro
 
 
 def mesh(c):
-    z,ro=profile(c)
-    r=c.inner_radius_m+np.linspace(0,1,c.nr+1)[:,None]*(ro[None,:]-c.inner_radius_m)
-    nodes=np.column_stack((r.ravel(),np.broadcast_to(z,r.shape).ravel()))
-    ids=np.arange(len(nodes)).reshape(r.shape)
-    cells=np.column_stack((ids[:-1,:-1].ravel(),ids[1:,:-1].ravel(),ids[1:,1:].ravel(),ids[:-1,1:].ravel()))
-    return nodes,cells
+    z, ro = profile(c)
+    r = c.inner_radius_m + np.linspace(0, 1, c.nr + 1)[:, None] * (ro[None, :] - c.inner_radius_m)
+    nodes = np.column_stack((r.ravel(), np.broadcast_to(z, r.shape).ravel()))
+    ids = np.arange(len(nodes)).reshape(r.shape)
+    cells = np.column_stack(
+        (ids[:-1, :-1].ravel(), ids[1:, :-1].ravel(), ids[1:, 1:].ravel(), ids[:-1, 1:].ravel())
+    )
+    return nodes, cells
 
 
 def operators(c):
@@ -159,9 +180,11 @@ def diagnostics(c, u):
     reaction = np.zeros_like(residual)
     reaction[fixed] = residual[fixed]
     force = c.axial_force_n
-    r = nodes[-(c.nz+1):,0]
-    z = nodes[-(c.nz+1):,1]
-    volume = np.pi*np.sum(((r[:-1]**2+r[:-1]*r[1:]+r[1:]**2)/3-c.inner_radius_m**2)*np.diff(z))
+    r = nodes[-(c.nz + 1) :, 0]
+    z = nodes[-(c.nz + 1) :, 1]
+    volume = np.pi * np.sum(
+        ((r[:-1] ** 2 + r[:-1] * r[1:] + r[1:] ** 2) / 3 - c.inner_radius_m**2) * np.diff(z)
+    )
     energy = 0.5 * np.sum(np.einsum("egi,egi->eg", eps, s) * w)
     work = 0.5 * np.sum(f * u)
     scale = max(force, 1.0)

@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "heterogeneous_darcy3d": ("heterogeneous_darcy3d", "attention", "Civil 3D aligned-anisotropic heterogeneous pressure and conservative face flows."),
     "gray_angular_phonon_slab": ("gray_angular_phonon", "attention", "Actual gray angle-resolved phonon RTA transport, black wall reservoirs."),
     "abstract_three_body_equilibrium": ("abstract_three_body_equilibrium", "attention", "Short abstract dimensionless local equilibrium invariant exercise."),
     "cpu_package_cooldown": ("cpu_package_cooldown", "attention", "Actual finite silicon/TIM/spreader/base/fins with transient heating and cooldown, prescribed films."),
@@ -1128,6 +1129,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "heterogeneous_darcy3d":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"heterogeneous_darcy3d")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("local_mass_relative",.05),("global_mass_relative",.02),("pressure_work_relative",.05),("pressure_range_excess_scaled",.01)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("darcy3d."+key,val<=limit,val,limit,"Unmodified learned pressure reconstructed face flux, mass and pressure-work equilibrium.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.darcy3d",None,detail="Missing hash-verified native pressure, permeability and flux.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native Darcy evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("local_mass_relative","global_mass_relative","pressure_work_relative","lateral_flux_relative","flux_archive_relative","pressure_range_excess_scaled"):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.darcy3d."+key,val<=1e-8,val,1e-8,"Reconstructed native mesh/material/flux and mass/pressure work.").to_dict())
         if case_name == "abstract_three_body_equilibrium":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"abstract_three_body_equilibrium")

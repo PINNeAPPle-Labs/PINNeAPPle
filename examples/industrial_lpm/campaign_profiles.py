@@ -28,6 +28,7 @@ CASE_BUDGETS = {
     "abstract_bistable_diffusion": (192, 6, "Native abstract bounded SSPRK2 reaction diffusion", "Mathematical source balance, zero flux, energy and analytic limits; no real social data"),
     "civil_lining_thermal_bridges": (192, 6, "Native heterogeneous refractory lining FV", "Material seams, heat balance, bounds, dissipation; layered analytic control"),
     "academic_annular_harmonic": (192, 6, "Native bounded planar annular scalar FV", "Analytic Dirichlet separation, periodic flux and energy; pure math only"),
+    "academic_disk_radial": (192, 6, "Native normalized log-radius midpoint source quadrature", "Analytic radial profile, source balance, thermal identity and luminosity"),
     "academic_poisson_mixed": (192, 6, "Native conservative mixed-boundary manufactured Poisson FV", "Explicit negative Laplacian, independent exact source/field, Neumann flux and energy; alias family dedup"),
     "academic_nfw_radial": (192, 6, "Native spherical radial NFW finite volume", "Independent exact mass/potential/gradient, flux/energy identity, central limit; normalized mathematical interval"),
     "academic_lane_emden": (192, 6, "Native regular-centre RK4 Lane–Emden", "Independent DOP853, exact n=0/1/5, integral identities, root events; dimensionless interior"),

@@ -1,0 +1,103 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_civil_legacy_fin_heat_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983",
+   "source_commit": "6d1c2c422b9a8aff11a62aad049955d97bfdf896",
+   "title": "Original actual civil steady fin 3D native thermal verification",
+   "description": "Original 50/400/3200 cell C3D8 thermal grids with 5466 actual original nodal T/FLUX/analytical values, independent original weak conduction/Robin energy residual and FRD output rounding envelope. No learned model or experimental qualification.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983",
+   "verification": "Original REVIEW; original numerical checks, no physical verification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-legacy-fin-heat-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 5466,
+     "description": "Three original numerical mesh refinements, no fit"
+    }
+   },
+   "split_rule": "Native numerical reference only",
+   "columns": {
+    "tier": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "node_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "coords_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "analytic_temperature_C": {
+     "unit": "degC",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    },
+    "native_flux": {
+     "unit": "W/m^2",
+     "dtype": "float64",
+     "description": "Original numerical node/thermal measurement or grid index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "4ca8e65484e146ee9fb9632b6a32923afe6d5282f9ebb05e5794d6e66a2ce3ac",
+     "size": 496652,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_legacy_fin_heat_reference_data/evidence.zip.part0000",
+       "sha256": "4ca8e65484e146ee9fb9632b6a32923afe6d5282f9ebb05e5794d6e66a2ce3ac",
+       "size": 496652
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "1265ea25fcf6c35b612c10228586472ddbf6f3bac499296b5d0f69b07b119b05",
+     "size": 5140,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_legacy_fin_heat_reference_data/evidence.json.part0000",
+       "sha256": "1265ea25fcf6c35b612c10228586472ddbf6f3bac499296b5d0f69b07b119b05",
+       "size": 5140
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "70114d2bd6f8e97615e4242e3cb0359f4c84d82e632e16a75337520b36c4d857",
+     "size": 79027,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_legacy_fin_heat_reference_data/data.npz.part0000",
+       "sha256": "70114d2bd6f8e97615e4242e3cb0359f4c84d82e632e16a75337520b36c4d857",
+       "size": 79027
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

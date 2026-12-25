@@ -1,0 +1,165 @@
+{
+ "schema": "pinneapple.civil_legacy_fin_reference/1",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3983",
+ "source_commit": "6d1c2c422b9a8aff11a62aad049955d97bfdf896",
+ "original_report_sha256": "070d89658ffe99a32a2b0ef037d0788f5e06fb971c8474bdf68a4969993091c4",
+ "source_archive_sha256": "4e990ae34afdb319e4be01f747f4dbdb283078c3aeb5e79e6d7ebed428552389",
+ "native_archive_sha256": "50868c358d2c5284905de3643ba3eaabfab37b05f76e7d80fd8866b1b636acf8",
+ "members": [
+  {
+   "name": "report.json",
+   "size": 9448,
+   "sha256": "070d89658ffe99a32a2b0ef037d0788f5e06fb971c8474bdf68a4969993091c4"
+  },
+  {
+   "name": "fin.png",
+   "size": 145553,
+   "sha256": "450fe090fc872b3fa0db4e814a46112f0180ab0bfccda9dd81fd864ac944d94d"
+  },
+  {
+   "name": "campaign/tier0/job.inp",
+   "size": 8093,
+   "sha256": "7e91260ced0aafc6a6db15bc97446a5d6c8d7d08bc23231615951b6278e420e8"
+  },
+  {
+   "name": "campaign/tier0/job.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a"
+  },
+  {
+   "name": "campaign/tier0/job.cvg",
+   "size": 438,
+   "sha256": "44559e91bed796f462b9b7fde57641ee90c54f27c1a9f1ed6ae51663e4d2f690"
+  },
+  {
+   "name": "campaign/tier0/settings.json",
+   "size": 208,
+   "sha256": "615a47a03238527759e2b50de10a9c881890b87881c27a1831214233ed7a8d18"
+  },
+  {
+   "name": "campaign/tier0/ccx.log",
+   "size": 3325,
+   "sha256": "d17dac388459709e1d64ab9b0d61c263469ad5624a8b2604e2c8d201073af8ff"
+  },
+  {
+   "name": "campaign/tier0/metrics.json",
+   "size": 694,
+   "sha256": "b132774aa1b1ea21e39c2bbe4a63a9e30637cef68544f15398457386b1832e82"
+  },
+  {
+   "name": "campaign/tier0/job.frd",
+   "size": 26729,
+   "sha256": "59fb10cfdacff50aa4dadbc3f4ee756042e0bc71634eb46c43b6660b18cbe296"
+  },
+  {
+   "name": "campaign/tier0/metrics_before_rounding_diagnostic.json",
+   "size": 578,
+   "sha256": "1a367e37d4f2450c403e63d41ee3811a20c828ed0c30b5539668ee6756828b76"
+  },
+  {
+   "name": "campaign/tier0/fields.npz",
+   "size": 7335,
+   "sha256": "ecfadfb23ad87a04420cb87433f2bcb142356626673ec955013468ccb55cdc52"
+  },
+  {
+   "name": "campaign/tier1/job.inp",
+   "size": 44622,
+   "sha256": "f57e812b79c02bb07d73cb5bcd1a647e75b6d4a81c5bbe56fe46fb61fe494d68"
+  },
+  {
+   "name": "campaign/tier1/job.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a"
+  },
+  {
+   "name": "campaign/tier1/job.cvg",
+   "size": 438,
+   "sha256": "2f692b4343db056ce5d083e0a8b7c13f26df3bda5a43e539efbc05de5592b07a"
+  },
+  {
+   "name": "campaign/tier1/settings.json",
+   "size": 207,
+   "sha256": "ac961dd3979c21e5acf9c275c78d51e7009c619a1b1d3ce8ea4492906a9e6460"
+  },
+  {
+   "name": "campaign/tier1/ccx.log",
+   "size": 3327,
+   "sha256": "bfcdc667aeedf4b357faa383e7a19b4ff10ade45ed15ae82e3424614a21e26c1"
+  },
+  {
+   "name": "campaign/tier1/metrics.json",
+   "size": 705,
+   "sha256": "a11a5fd584c0df67e69553ebc2cc384b1c4732d872d81dde7113c41a430e96be"
+  },
+  {
+   "name": "campaign/tier1/job.frd",
+   "size": 143013,
+   "sha256": "de972c633c58aaa0a9e4cff2dbf8fff7806923b340eed7929d777b600ee95e53"
+  },
+  {
+   "name": "campaign/tier1/metrics_before_rounding_diagnostic.json",
+   "size": 588,
+   "sha256": "abb1bcedaa1828ebdd3e061f1895ab1c5a677159ae623a9efea323b0b89e32e1"
+  },
+  {
+   "name": "campaign/tier1/fields.npz",
+   "size": 24212,
+   "sha256": "038693f63195239887481e0602b247da7d15723a750c36c0abee492fc485de20"
+  },
+  {
+   "name": "campaign/tier2/job.inp",
+   "size": 319625,
+   "sha256": "7bfca95e8db5e30f502dd80c4242231c2d104310f5c23cd1fb85b4bd829e5fc9"
+  },
+  {
+   "name": "campaign/tier2/job.sta",
+   "size": 170,
+   "sha256": "4ab47f724c0ad1289736843a05bbee326354a6ab8018c080fa63c9ab003deb6a"
+  },
+  {
+   "name": "campaign/tier2/job.cvg",
+   "size": 438,
+   "sha256": "8437e49ccd03d516a889147d3dbda2a9134b19c4b47721a471ed58f637c5e335"
+  },
+  {
+   "name": "campaign/tier2/settings.json",
+   "size": 209,
+   "sha256": "1d3ee9927bc3d302c88dab4141dbc799461c829dc0d8991157af04d4a733bd61"
+  },
+  {
+   "name": "campaign/tier2/ccx.log",
+   "size": 3332,
+   "sha256": "5d1e80dc98867e5d706365c3d7a10bab88f4b6ec9b83dd7f5d99842d379e0722"
+  },
+  {
+   "name": "campaign/tier2/metrics.json",
+   "size": 705,
+   "sha256": "9ee2d2da1aae018f09c3faf863d27185e877cd953e364b1da599e019a6d522ea"
+  },
+  {
+   "name": "campaign/tier2/job.frd",
+   "size": 935693,
+   "sha256": "e4dbfcc3495a694a4198db10153808a807ad8b6ddf26bc2e7ae1fb73027b9100"
+  },
+  {
+   "name": "campaign/tier2/metrics_before_rounding_diagnostic.json",
+   "size": 588,
+   "sha256": "8a86ef37dd551da06869d94c913426ac94a38ba3cd1465ef7020405618e9fa1a"
+  },
+  {
+   "name": "campaign/tier2/fields.npz",
+   "size": 110591,
+   "sha256": "9fbb6c010572c1004c34d62649e4ba05c8bd0dc1694eb799b9469afaf4b4d3f3"
+  },
+  {
+   "name": "native_archive_manifest.json",
+   "size": 6397,
+   "sha256": "a57d5ba3de129a91111f37942c763ab38f6fc62da68a41224ee50686440ed7b6"
+  }
+ ],
+ "geometry": "Three actual C3D8 meshes with original 3D temperature/FLUX field, film faces, prescribed nodes; no CAD solid",
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

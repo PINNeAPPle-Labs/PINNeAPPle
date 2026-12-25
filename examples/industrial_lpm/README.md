@@ -2731,3 +2731,7 @@ For this complementary coupon only, `pressure_pa` is the inherited constitutive 
 ### Civil stepped solid transient volumetric heat pulse
 
 `--case civil_stepped_transient_solid` is real 3D transient solid conduction on a conforming active hexahedral mesh with stepped shape, localized volumetric source pulse, cooldown and exterior linear Robin exchange. Actual CAD, full native history, per-step energy, independent uniform insulated and analytic sinusoidal slab controls. Surrogate predicts final/peak/time-integral fields; integrated heat balance can be reconstructed, but no learned full trajectory. No field qualification, radiation, contact or flow; legacy unchanged.
+
+### Civil biaxial stress invariant coupon (preset #88)
+
+`civil_biaxial_stress_invariant` complements unchanged `von_mises_2d` derived-output plane-stress API. Actual thin perforated civil material coupon, self-equilibrated biaxial and shear outer tractions, free opening, 3 rigid modes removed. Reuses mapped Q4 and plane-stress constitutive operators. Independent 3D eigenvalue/deviatoric invariant, exact homogeneous rectangle mixed, equibiaxial and pure-shear controls; actual CAD/mesh and recovered nodal invariant, all stresses illustrative static linear elastic. No yield, fracture, rating or calibration. Use `--case civil_biaxial_stress_invariant`.

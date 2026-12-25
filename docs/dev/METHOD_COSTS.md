@@ -255,7 +255,6 @@ A closed set of blockers, so the gap can be counted and cannot be waved away:
 | **P2.9** | Solids: thick_walled_cylinder_lame | `definition` | problem definition: not an executable of its own, its cost belongs to the solver that discretizes it |
 | **P2.10** | Solids: threaded_coupling_tc50_box | `definition` | problem definition: not an executable of its own, its cost belongs to the solver that discretizes it |
 | **P2.11** | Solids: threaded_coupling_tc50_pin | `definition` | problem definition: not an executable of its own, its cost belongs to the solver that discretizes it |
-| **P2.12** | Solids: threaded_coupling_tc50_rotating | `definition` | problem definition: not an executable of its own, its cost belongs to the solver that discretizes it |
 | **P2.13** | Solids: von_mises_2d | `definition` | problem definition: not an executable of its own, its cost belongs to the solver that discretizes it |
 | **P3.1** | Aero / automotive: aircraft_wing_aerodynamics | `definition` | problem definition: not an executable of its own, its cost belongs to the solver that discretizes it |
 | **P3.2** | Aero / automotive: aircraft_wing_structural | `definition` | problem definition: not an executable of its own, its cost belongs to the solver that discretizes it |

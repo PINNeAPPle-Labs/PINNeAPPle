@@ -9,7 +9,7 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 | A. Solvers (S) | 36 | 13 | 1 |
 | B. Métodos de treino (T) | 6 | 18 | 2 |
 | C. Equações físicas (E) | 56 | 15 | 2 |
-| D. Problemas físicos (P) | 31 | 38 | 1 |
+| D. Problemas físicos (P) | 31 | 37 | 1 |
 
 ## A. Solvers (S)
 
@@ -1072,12 +1072,6 @@ Referências: "no código" = já citadas no docstring do módulo; "adicionadas" 
 - **Equações:** E20
 
 ### P2.11 — Solids: threaded_coupling_tc50_pin
-- **Estado:** 🟡 testado, sem referência
-- **Evidência:** `PINNeAPPle/tests/pinneapple_physics/test_preset_core_contracts.py::test_industry_multidisciplinary_and_mechanics_factories`
-- **Código:** `pinneapple_physics/pde_environment/presets/`
-- **Equações:** E20
-
-### P2.12 — Solids: threaded_coupling_tc50_rotating
 - **Estado:** 🟡 testado, sem referência
 - **Evidência:** `PINNeAPPle/tests/pinneapple_physics/test_preset_core_contracts.py::test_industry_multidisciplinary_and_mechanics_factories`
 - **Código:** `pinneapple_physics/pde_environment/presets/`

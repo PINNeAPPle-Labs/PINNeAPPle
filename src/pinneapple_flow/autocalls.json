@@ -7956,65 +7956,6 @@
    "check": "needs input: with its defaults, timeout after 30 s"
   },
   {
-   "key": "auto.physics.pde_environment.presets.solid_mechanics.threaded_coupling_tc50_rotating_default",
-   "target": "pinneapple_physics.pde_environment.presets.solid_mechanics:threaded_coupling_tc50_rotating_default",
-   "module": "pinneapple_physics.pde_environment.presets.solid_mechanics",
-   "title": "threaded coupling tc50 rotating default",
-   "description": "TC50 threaded coupling under combined loading.",
-   "params": [
-    {
-     "name": "body",
-     "kind": "str",
-     "default": "BOX",
-     "choices": null,
-     "required": false
-    },
-    {
-     "name": "E",
-     "kind": "float",
-     "default": 210000000000.0,
-     "choices": null,
-     "required": false
-    },
-    {
-     "name": "nu",
-     "kind": "float",
-     "default": 0.3,
-     "choices": null,
-     "required": false
-    },
-    {
-     "name": "p_inner",
-     "kind": "float",
-     "default": 20000000.0,
-     "choices": null,
-     "required": false
-    },
-    {
-     "name": "F_axial",
-     "kind": "float",
-     "default": 500000.0,
-     "choices": null,
-     "required": false
-    },
-    {
-     "name": "T_torque",
-     "kind": "float",
-     "default": 40000.0,
-     "choices": null,
-     "required": false
-    },
-    {
-     "name": "rpm",
-     "kind": "float",
-     "default": 90.0,
-     "choices": null,
-     "required": false
-    }
-   ],
-   "check": "needs input: with its defaults, timeout after 30 s"
-  },
-  {
    "key": "auto.physics.pde_environment.presets.structural.linear_elasticity_3d",
    "target": "pinneapple_physics.pde_environment.presets.structural:linear_elasticity_3d",
    "module": "pinneapple_physics.pde_environment.presets.structural",

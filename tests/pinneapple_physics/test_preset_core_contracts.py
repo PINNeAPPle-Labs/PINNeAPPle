@@ -82,7 +82,6 @@ def test_industry_multidisciplinary_and_mechanics_factories():
                  solid_mechanics.thick_walled_cylinder_lame_default(),
                  solid_mechanics.threaded_coupling_tc50_box_default(),
                  solid_mechanics.threaded_coupling_tc50_pin_default(),
-                 solid_mechanics.threaded_coupling_tc50_rotating_default(),
                  structural.linear_elasticity_3d(), structural.plane_strain_2d_default(),
                  structural.plane_stress_2d_default(), structural.rotary_coupling_torsion_default(),
                  structural.thermoelasticity_2d_default(), structural.von_mises_2d_default(),

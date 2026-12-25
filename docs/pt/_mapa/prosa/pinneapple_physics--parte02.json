@@ -480,7 +480,6 @@
   "pinneapple_physics.pde_environment.presets.solid_mechanics:thick_walled_cylinder_lame_default": "Preset do cilindro de parede grossa sob pressão (problema de Lamé).",
   "pinneapple_physics.pde_environment.presets.solid_mechanics:lame_analytical": "Solução analítica de Lamé para o cilindro de parede grossa.",
   "pinneapple_physics.pde_environment.presets.solid_mechanics:threaded_coupling_tc50_box_default": "Preset 2D axissimétrico do corpo BOX de um acoplamento roscado TC50.",
-  "pinneapple_physics.pde_environment.presets.solid_mechanics:threaded_coupling_tc50_rotating_default": "Preset do acoplamento TC50 sob carga combinada (pressão, força axial, torque, rotação).",
   "pinneapple_physics.pde_environment.presets.solid_mechanics:threaded_coupling_tc50_pin_default": "Preset do corpo PIN do acoplamento TC50 (mesma física do BOX, outra geometria).",
   "pinneapple_physics.pde_environment.presets.structural:plane_stress_2d_default": "Preset de elasticidade linear em estado plano de tensão.",
   "pinneapple_physics.pde_environment.presets.structural:plane_strain_2d_default": "Preset de elasticidade linear em estado plano de deformação.",

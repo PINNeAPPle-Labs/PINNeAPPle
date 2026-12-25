@@ -445,27 +445,6 @@ PHENOMENON_KNOWLEDGE_BASE: tuple[PhenomenonEntry, ...] = (
         preset_module=_SOLID_MECHANICS,
         preset_function="thick_walled_cylinder_lame_default",
     ),
-    PhenomenonEntry(
-        phenomenon="Threaded coupling under combined pressure/axial/torque load",
-        governing_equation=(
-            "Axisymmetric linear elasticity (u_r,u_z) decoupled from the "
-            "torsional Navier equation d^2(u_th)/dr^2 + (1/r)d(u_th)/dr "
-            "- u_th/r^2 + d^2(u_th)/dz^2 = 0"
-        ),
-        typical_parameters={
-            "E": "2.1e11 Pa (AISI 4145H steel)",
-            "p_inner": "20e6 Pa",
-            "T_torque": "40e3 N*m",
-        },
-        assumptions=(
-            "Linear elasticity: meridional and torsional problems decouple",
-            "Quasi-static (inertia neglected)",
-            "Full 6-component von Mises: sqrt(1/2[(s_rr-s_zz)^2+"
-            "(s_zz-s_tt)^2+(s_tt-s_rr)^2+6(t_rz^2+t_rth^2+t_thz^2)])",
-        ),
-        preset_module=_SOLID_MECHANICS,
-        preset_function="threaded_coupling_tc50_rotating_default",
-    ),
     # ------------------------------------------------------------------
     # Astrophysics (pinneapple_physics/pde_environment/presets/astrophysics.py)
     # ------------------------------------------------------------------

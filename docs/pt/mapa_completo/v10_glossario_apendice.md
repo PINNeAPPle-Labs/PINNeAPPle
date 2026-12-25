@@ -339,7 +339,6 @@ Projeto `pinneapple` versão `0.7.0`, Python `>=3.10`. Dependências obrigatóri
 | P1.13 |  | untested | 0 | 0 |  |
 | P2.10 |  | untested | 0 | 0 |  |
 | P2.11 |  | untested | 0 | 0 |  |
-| P2.12 |  | untested | 0 | 0 |  |
 | P2.13 |  | untested | 0 | 0 |  |
 | P7.10 |  | validated | 1 | 1 |  |
 | S1 | Finite differences 1D/2D/3D | validated | 2 | 11 | pinneapple_simulation/numerical_solvers/fdm.py, pinneapple_simulation/numerical_solvers/fdm3d.py |

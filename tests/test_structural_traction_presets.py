@@ -38,7 +38,6 @@ def _boundary_loss(spec, name, points, normal, analytic):
     ("linear_elasticity_3d", "traction"),
     ("threaded_coupling_tc50_pin", "traction_top"),
     ("threaded_coupling_tc50_box", "traction_shoulder"),
-    ("threaded_coupling_tc50_rotating", "axial_traction_top"),
     ("axisymmetric_linear_elasticity_2d", "axial_traction_top"),
 ])
 def test_uniaxial_traction_uses_stress(preset, condition):
@@ -101,8 +100,7 @@ def test_lame_exact_pressure_on_both_walls(condition, radius, normal):
     assert _boundary_loss(spec, condition, points, normal, lambda X: 0.0*X) / pressure**2 > 1e-4
 
 
-@pytest.mark.parametrize("preset,condition", [("threaded_coupling_tc50_rotating", "bore_pressure"),
-                                               ("axisymmetric_linear_elasticity_2d", "inner_pressure")])
+@pytest.mark.parametrize("preset,condition", [("axisymmetric_linear_elasticity_2d", "inner_pressure")])
 def test_axisymmetric_pressure_includes_hoop_strain(preset, condition):
     spec = get_preset(preset, **({"p_inner": 1e6} if preset == "axisymmetric_linear_elasticity_2d" else {}))
     bc = next(c for c in spec.conditions if c.name == condition)

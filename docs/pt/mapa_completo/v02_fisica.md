@@ -1745,7 +1745,6 @@ Presets de mecânica dos sólidos: elasticidade axissimétrica, cilindro de pare
 | `thick_walled_cylinder_lame_default` | função | `(a=20.0, b=60.0, L=100.0, p_a=100000000.0, p_b=0.0, E=210000000000.0, nu=0.3) -> ProblemS…)` | Preset do cilindro de parede grossa sob pressão (problema de Lamé). |
 | `lame_analytical` | função | `(r, a, b, p_a, p_b, E, nu) -> dict` | Solução analítica de Lamé para o cilindro de parede grossa. |
 | `threaded_coupling_tc50_box_default` | função | `(clearance=0.1, thread_height=0.8, offset=1.0, E=210000000000.0, nu=0.3, traction_top=100…)` | Preset 2D axissimétrico do corpo BOX de um acoplamento roscado TC50. |
-| `threaded_coupling_tc50_rotating_default` | função | `(body='BOX', E=210000000000.0, nu=0.3, p_inner=20000000.0, F_axial=500000.0, T_torque=400…)` | Preset do acoplamento TC50 sob carga combinada (pressão, força axial, torque, rotação). |
 | `threaded_coupling_tc50_pin_default` | função | `(thread_height=0.8, E=210000000000.0, nu=0.3, traction_top=100000000.0) -> ProblemSpec` | Preset do corpo PIN do acoplamento TC50 (mesma física do BOX, outra geometria). |
 
 #### `pinneapple_physics.pde_environment.presets.structural`

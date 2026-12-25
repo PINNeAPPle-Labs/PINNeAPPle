@@ -323,7 +323,7 @@ opinion_dynamics_2d, pcb_thermal (heat_equation_steady), pk_two_compartment
 (pk_two_compartment_ode), plane_strain_2d, plane_stress_2d
 (linear_elasticity_plane_stress), refractory_lining
 (heat_equation_steady), rocket_nozzle_cfd, rocket_structural, sir_epidemic
-(sir_ode), thermoelasticity_2d, threaded_coupling_tc50_rotating,
+(sir_ode), thermoelasticity_2d, [retired TC50 rotating preset],
 von_mises_2d (linear_elasticity_plane_stress)
 ```
 
@@ -475,7 +475,7 @@ solution simultaneously.
 MMS test, per the gap noted above).
 
 **Sixth batch**: `axisymmetric_linear_elasticity_torsion`
-(`threaded_coupling_tc50_rotating`) — an axisymmetric threaded-coupling
+(historical TC50 rotating preset, since retired) — an axisymmetric threaded-coupling
 problem where the meridional displacements (`u_r`, `u_z`) are IDENTICAL
 physics to the existing `axisymmetric_linear_elasticity` kind, but the
 preset also needs a torsional displacement `u_θ`, which decouples from

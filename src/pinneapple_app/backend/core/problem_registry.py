@@ -410,14 +410,6 @@ _REGISTRY: dict[str, dict[str, Any]] = {
         "description": "TC-50 pin-thread structural analysis.",
         "tags": ["3D", "structural", "oilfield"],
     },
-    "threaded_coupling_tc50_rotating": {
-        "family": "structural", "time_dependent": True,
-        "recommended_solver": "fdm_3d_generic",
-        "recommended_models": ["modified_mlp", "mesh_graph_net"],
-        "collocation_strategy": "sobol",
-        "description": "TC-50 rotating thread contact mechanics.",
-        "tags": ["3D", "structural", "oilfield"],
-    },
 }
 
 # ── Solver-to-pinneapple_solvers mapping ───────────────────────────────────

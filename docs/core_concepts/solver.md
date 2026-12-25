@@ -126,7 +126,6 @@ weights agree to floating-point summation order. Measured with `benchmark` (80 e
 | crystal_phonon | 1 of 3 | 3.26 s | 2.52 s | 1.29x | 6e-8 |
 | heston_pde_2d | 4 of 6 | 7.49 s | 6.31 s | 1.19x | 5e-8 |
 | sod_shock_tube_astro | 5 of 6 | 4.21 s | 3.57 s | 1.18x | 0 |
-| threaded_coupling_tc50_rotating | 10 of 11 | 9.58 s | 9.11 s | 1.05x | 2e-8 |
 
 The gain is modest and depends on how many derivatives the PDE repeats. Where the time goes: about half of a PINN
 step is the backward pass through the second-order graph, which caching does not touch. Two other ideas were measured

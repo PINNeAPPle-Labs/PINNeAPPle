@@ -12,6 +12,7 @@ from __future__ import annotations
 CASE_BUDGETS = {
     "classroom_dielectric_differential": (192, 6, "Native unfitted layer differential FV", "Normalized static <=1V scalar classroom; independent exact integrated interface resistance and analytic manufactured field, reconstructed flux and normalized identity; no physical storage or equipment."),
     "civil_shelf_bracket": (192, 6, "Native Q1 3D nonconvex structural support", "Actual force/reaction/moment, constitutive energy, affine patch; no corner stress qualification"),
+    "academic_periodic_taylor_green": (192, 6, "Native periodic vorticity FDM RK4", "Independent Taylor–Green continuum and discrete eigenmode decay, divergence, circulation/enstrophy and pressure Poisson; mathematical"),
     "civil_phasefield_tensile_coupon": (192, 6, "Native P1 plane-strain AT2 staggered", "Independent homogeneous analytic diffuse damage, history, weak residual, reaction and energy, mesh/load increments; civil coupon"),
     "civil_static_elasticity_coupon": (192, 6, "Native 3D static Q1 hexahedral elasticity", "Independent Lamé constitutive stress, uniform affine nu=0, reactions and energy, mesh sensitivity; civil coupon"),
     "academic_harmonic_rectangle": (192, 6, "Native sparse five-point harmonic FDM", "Independent separated exact harmonic field, discrete Green and flux identities, boundary and mesh order; dimensionless"),

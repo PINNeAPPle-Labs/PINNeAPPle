@@ -2629,3 +2629,8 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Academic normalized spherical NFW radial Poisson
 
 `academic_nfw_radial` complements the legacy `nfw_dark_matter_potential` without changing its Cartesian-domain/regularized-source contract. Distinct mathematical spherical finite-volume radial reduction on [0,R], Gauss shell mass quadrature, conservative radial flux and discrete source-work identity, analytic NFW potential/mass/gradient and independent adaptive source integral. The unregularized 1/r density cusp is integrable; no evaluation of point density at exactly zero. Potential finite and one-sided radial derivative nonzero, so exact central vector gradient undefined. Outer Dirichlet gauge corresponds to the infinite NFW potential rather than a finite truncated mass. Native shell geometry, field and flux archives, domain/mesh sensitivity and grouped model. No actual halo inference or Cartesian validation. Use grouped flags with `--case academic_nfw_radial`.
+
+
+### Academic periodic Taylor–Green vortex
+
+`academic_periodic_taylor_green` complements unchanged `ns_incompressible_2d` parabolic inlet/no-slip/outlet dp/dn=0; periodic dimensionless chart has no walls or inlet/outlet. Native conservative Arakawa vorticity/streamfunction FDM, RK4, second-order discrete pressure Poisson with zero-mean gauge, independent exact continuum and semidiscrete mode decay, divergence/mean/circulation/enstrophy, mesh and time studies. Single-mode vorticity advection cancels; separate nonparallel bracket invariant test, no turbulent or open-boundary validation. Final snapshot learned gates cannot approve a complete transient. Use `--case academic_periodic_taylor_green`.

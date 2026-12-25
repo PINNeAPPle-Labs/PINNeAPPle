@@ -24,6 +24,7 @@ CASES = {
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "civil_shelf_bracket": ("civil_shelf_bracket","attention","Civil static L-shaped support native 3D FEA."),
+    "academic_periodic_taylor_green": ("academic_periodic_taylor_green", "attention", "Academic dimensionless periodic Taylor Green vortex."),
     "civil_phasefield_tensile_coupon": ("civil_phasefield_tensile_coupon", "attention", "Civil laboratory unnotched diffuse material coupon."),
     "civil_static_elasticity_coupon": ("civil_static_elasticity_coupon", "attention", "Native 3D static civil material coupon."),
     "academic_harmonic_rectangle": ("academic_harmonic_rectangle", "attention", "Academic dimensionless harmonic Dirichlet rectangle."),
@@ -1693,6 +1694,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("free_residual_relative","force_relative","moment_relative","fixed_relative","energy_relative","applied_force_relative","applied_moment_relative","volume_relative"):
                     val=float(diag[key]);limit=1e-7
                     results.append(SurrogateGateResult("native_reference.civil_shelf_bracket."+key,val<=limit,val,limit,"Native Q1 FEA, independent constitutive stress and force/energy ledger.").to_dict())
+        if case_name == "academic_periodic_taylor_green":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"academic_periodic_taylor_green")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("divergence_relative",.05),("pressure_poisson_relative",.05),("mean_velocity_scaled",.01),("pressure_gauge_scaled",.01),("velocity_relative_l2",.1),("pressure_relative_l2",.1)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("academic_periodic_vortex."+key,val<=limit,val,limit,"Unmodified final learned periodic velocity/pressure; divergence and discrete pressure consistency, no learned time history.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_periodic_vortex",None,detail="Missing hash-verified periodic vorticity history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native periodic vortex evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("divergence_relative",1e-8),("pressure_poisson_relative",1e-8),("circulation_scaled",1e-8),("enstrophy_increase_scaled",1e-8),("velocity_relative_l2",.015),("pressure_relative_l2",.04),("semidiscrete_relative_l2",1e-5),("trajectory_relative_l2",1e-5)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_periodic_vortex."+key,val<=limit,val,limit,"Native periodic history, independent analytic continuum and semidiscrete exponential.").to_dict())
         if case_name == "civil_phasefield_tensile_coupon":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_phasefield_tensile_coupon")

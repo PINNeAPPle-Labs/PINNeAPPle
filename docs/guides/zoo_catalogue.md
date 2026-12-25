@@ -438,8 +438,11 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_civil_roadcar_lbm_reference_data` | 0.1.0 | Original fixed civil road-car low-lattice-Re transient numerical reference | reference 3 | Apache-2.0 | 5.66 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/7c0691dd0f3b9a8a1e192f5fa511da506152f022/assets/datasets/campaign_civil_roadcar_lbm_reference_data) |
 | `campaign_analytical_kovasznay_reference_data` | 0.1.0 | Original dimensionless Kovasznay mathematical analytical reference | reference 16 | Apache-2.0 | 1.11 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/e3bf73cfa66674f66a7b447837716473af7b1823/assets/datasets/campaign_analytical_kovasznay_reference_data) |
 | `campaign_abstract_allen_cahn_contract_data` | 0.1.0 | Original dimensionless Allen-Cahn numerical protocol contract | reference 20 | Apache-2.0 | 5.92 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data) |
+| `campaign_abstract_tgv_arena_contract_data` | 0.1.0 | Original dimensionless Arena Taylor-Green protocol audit | reference 4 | Apache-2.0 | 2.32 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/189deebb2413b4f5aa8d7d4a2e9d1c3a8722703b/assets/datasets/campaign_abstract_tgv_arena_contract_data) |
+| `campaign_abstract_duffing_contract_data` | 0.1.0 | Original dimensionless Duffing numerical dataset contract | reference 16 | Apache-2.0 | 4.11 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/189deebb2413b4f5aa8d7d4a2e9d1c3a8722703b/assets/datasets/campaign_abstract_duffing_contract_data) |
+| `campaign_uci_wine_quality_grouped_audit_data` | 0.1.0 | UCI wine quality grouped statistical regression audit | red_train 1118, red_dev 241, red_locked 240, white_train 3401, white_dev 729, white_locked 768 | cc-by-4.0 | 0.63 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/189deebb2413b4f5aa8d7d4a2e9d1c3a8722703b/assets/datasets/campaign_uci_wine_quality_grouped_audit_data) |
 
-190 models and 233 datasets, 2404.8 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+190 models and 236 datasets, 2411.8 MB in total (45.0 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

@@ -1,0 +1,12 @@
+{
+ "code_hash": "dca64e682c89321b",
+ "figures": [],
+ "id": "dataset:campaign_uci_wine_quality_grouped_audit_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 6.37,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "UCI wine quality grouped statistical regression audit\n{'red_train': 1118, 'red_dev': 241, 'red_locked': 240, 'white_train': 3401, 'white_dev': 729, 'white_locked': 768} cc-by-4.0",
+ "timed_out": false
+}

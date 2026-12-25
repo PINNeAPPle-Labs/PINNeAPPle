@@ -2,7 +2,7 @@
 
 # Models and datasets
 
-Catalogue snapshot: 190 pre-trained entries and 233 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
+Catalogue snapshot: 190 pre-trained entries and 236 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
 the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
 drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
@@ -489,6 +489,10 @@ access preserve original evidence and verdicts; some archived models are inferen
 | [`single_wheel_tests`](#single-wheel-tests) | Published single-wheel testbed points (drawbar pull, sinkage, torque vs slip) | RoverDevKit, data/validation/single_wheel_experiments.csv, commit ec0b198f01bca4c8ce2892577e72e9c9c65914b5 (MIT, Copyright (c) 2026 Coordinated Autonomous Systems Lab, Duke University); copy in pinneapple_simulation/terramechanics/data/single_wheel_tests.csv | all 27 |
 | [`thermal_channel_cfd`](#thermal-channel-cfd) | Actuated heated-channel CFD, 2-D incompressible flow + heat (82 trajectories, 128 x 32, 101 snapshots) | python scripts/zoo/thermal_channel_data.py generate --out DIR; recipe of PINNeAPPle-Benchmark experiment 05 (Apache-2.0) on pinneapple_simulation.numerical_solvers.thermal_channel_2d (staggered MAC grid, Chorin projection, dt 0.01), seeds per trajectory in pinneapple_simulation.numerical_solvers.thermal_channel_datasets.PLAN | train 48, val 8, test_same_family 12, test_unseen_sinusoid 8, test_unseen_edge_steps 6 |
 | [`zhu_solidification_1d_reference`](#zhu-solidification-1d-reference) | 1-D solidification: the sharp-interface similarity solution | benchmarks/industrial/zhu_am_bench_2018/solidification_1d.py::reference | heldout 1501 |
+
+| [`campaign_abstract_tgv_arena_contract_data`](#campaign-abstract-tgv-arena-contract-data) | Original dimensionless Arena Taylor-Green protocol audit | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3999 | reference 4 |
+| [`campaign_abstract_duffing_contract_data`](#campaign-abstract-duffing-contract-data) | Original dimensionless Duffing numerical dataset contract | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4000 | reference 16 |
+| [`campaign_uci_wine_quality_grouped_audit_data`](#campaign-uci-wine-quality-grouped-audit-data) | UCI wine quality grouped statistical regression audit | https://archive.ics.uci.edu/dataset/186/wine%2Bquality | red_train 1118, red_dev 241, red_locked 240, white_train 3401, white_dev 729, white_locked 768 |
 
 ---
 
@@ -34720,4 +34724,50 @@ Twenty actual mathematical variants and 80 original FD/spectral integration fiel
 import pinneapple as pp
 d = pp.datasets.load("campaign_abstract_allen_cahn_contract_data", "reference")
 print(d.n_rows)
+```
+
+
+<a id="campaign-abstract-tgv-arena-contract-data"></a>
+
+### campaign_abstract_tgv_arena_contract_data
+
+Original distinct dimensionless periodic reference protocol, four native spatial resolution fields, four temporal diagnostics and original sample coordinates. REJECT46/3/2NR; not a new model evaluation, no independent physical/group holdout and no device simulation. Prior #3910 distinct parameterized dataset and trained model remain unchanged.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_abstract_tgv_arena_contract_data", "reference")
+raw = pp.datasets.evidence_member("campaign_abstract_tgv_arena_contract_data", "campaign/native_n64.npz")
+print(d.n_rows, len(raw))
+```
+
+<a id="campaign-abstract-duffing-contract-data"></a>
+
+### campaign_abstract_duffing_contract_data
+
+Sixteen actual original independent dimensionless initial/coefficient groups, native RK4 and independent DOP853 numerical arrays at three resolutions (48 each), actual harmonic and default data. REVIEW50/0/2NR, no learned model.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_abstract_duffing_contract_data", "reference")
+raw = pp.datasets.evidence_member("campaign_abstract_duffing_contract_data", "campaign/case_00.npz")
+print(d.n_rows, len(raw))
+```
+
+<a id="campaign-uci-wine-quality-grouped-audit-data"></a>
+
+### campaign_uci_wine_quality_grouped_audit_data
+
+Actual original observational red/white UCI samples (1599 /4898) and unchanged labels; train/dev/locked feature groups disjoint, original legacy duplicate leakage preserved (99/399 and 100/900), actual fixed train-only ridge coefficients and scaling downloadable. REJECT legacy contract despite new zero-leakage groups; statistical data only, not a physical simulation or neural network. Neither split nor metric is an official author benchmark. Original source citation: Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Feature groups, deterministic split and statistical baselines are audit derivatives; originals byte-preserved with attribution.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_uci_wine_quality_grouped_audit_data", "red_locked")
+p = pp.datasets.artifact("campaign_uci_wine_quality_grouped_audit_data", "baseline.npz")
+print(d.n_rows, p)
 ```

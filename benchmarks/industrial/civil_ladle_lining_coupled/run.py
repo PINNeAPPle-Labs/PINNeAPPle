@@ -586,7 +586,25 @@ def fit(out):
                 / max(np.sum((abs(pred[sel, 3]) + abs(pred[sel, 4])) * area), 1.0)
             )
         )
+    native = json.loads((out / "native.json").read_text())
+    surface = native["study"]["surface_thermal"]
+    a, b = surface[-2]["lateral_absolute_J"], surface[-1]["lateral_absolute_J"]
+    # Additional documented post-native-study numerical sensitivity screen, set before model training.
+    surface_change = abs(b - a) / abs(b)
     gates = [
+        gate("native_local_balance", max(v["local"] for v in native["cases"]), 1e-8),
+        gate("native_global_balance", max(v["global"] for v in native["cases"]), 1e-8),
+        gate(
+            "native_lateral_cancellation",
+            max(v["lateral_cancel"] for v in native["cases"]),
+            1e-8,
+        ),
+        gate(
+            "native_steady_series", native["study"]["steady_series_outer_error"], 1e-8
+        ),
+        gate("native_surface_lateral_sensitivity", surface_change, 0.05),
+    ]
+    gates += [
         gate(f"{name}:beats_ridge", v, b)
         for name, v, b in zip(TARGETS, rmse, base, strict=True)
     ]
@@ -618,7 +636,8 @@ def fit(out):
         "epochs": EPOCHS,
         "parameters": sum(p.numel() for p in net.parameters()),
         "targets": TARGETS,
-        "native": json.loads((out / "native.json").read_text()),
+        "native": native,
+        "surface_lateral_sensitivity": surface_change,
         "scaled_rmse": rmse.tolist(),
         "ridge_scaled_rmse": base.tolist(),
         "coverage": coverage.tolist(),

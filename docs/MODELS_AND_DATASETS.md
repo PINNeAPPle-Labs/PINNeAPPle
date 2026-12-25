@@ -2,7 +2,7 @@
 
 # Models and datasets
 
-Catalogue snapshot: 190 pre-trained entries and 236 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
+Catalogue snapshot: 190 pre-trained entries and 243 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
 the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
 drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
@@ -493,6 +493,13 @@ access preserve original evidence and verdicts; some archived models are inferen
 | [`campaign_abstract_tgv_arena_contract_data`](#campaign-abstract-tgv-arena-contract-data) | Original dimensionless Arena Taylor-Green protocol audit | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3999 | reference 4 |
 | [`campaign_abstract_duffing_contract_data`](#campaign-abstract-duffing-contract-data) | Original dimensionless Duffing numerical dataset contract | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4000 | reference 16 |
 | [`campaign_uci_wine_quality_grouped_audit_data`](#campaign-uci-wine-quality-grouped-audit-data) | UCI wine quality grouped statistical regression audit | https://archive.ics.uci.edu/dataset/186/wine%2Bquality | red_train 1118, red_dev 241, red_locked 240, white_train 3401, white_dev 729, white_locked 768 |
+| [`campaign_jax_exponax_numerical_data`](#campaign-jax-exponax-numerical-data) | Native JAX exponax numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006 | reference 2 |
+| [`campaign_jax_fluxfem_numerical_data`](#campaign-jax-fluxfem-numerical-data) | Native JAX fluxfem numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006 | reference 2 |
+| [`campaign_jax_phiflow_numerical_data`](#campaign-jax-phiflow-numerical-data) | Native JAX phiflow numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006 | reference 2 |
+| [`campaign_julia_gridap_heat_numerical_data`](#campaign-julia-gridap-heat-numerical-data) | Native Julia Gridap Q1 heat numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4007 | gridap_8 64, gridap_16 256, gridap_32 1024 |
+| [`campaign_julia_networkdynamics_thermal_data`](#campaign-julia-networkdynamics-thermal-data) | Native Julia NetworkDynamics passive thermal network | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004 | thermal 101 |
+| [`campaign_julia_waterlily_periodic_shear_data`](#campaign-julia-waterlily-periodic-shear-data) | Native Julia WaterLily periodic shear flow | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4004 | flow_16 256, flow_32 1024, flow_64 4096 |
+| [`campaign_nc50_civil_static_research_data`](#campaign-nc50-civil-static-research-data) | NC50-inspired civil static research specimen | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4005 | reference 4 |
 
 ---
 
@@ -34770,4 +34777,129 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_uci_wine_quality_grouped_audit_data", "red_locked")
 p = pp.datasets.artifact("campaign_uci_wine_quality_grouped_audit_data", "baseline.npz")
 print(d.n_rows, p)
+```
+
+<a id="campaign-jax-exponax-numerical-data"></a>
+
+### campaign_jax_exponax_numerical_data
+
+Actual repeated native Exponax short forced periodic vorticity flow, three grids 24²/48²/96²; finer-grid same-solver reference only; not fully developed or experimentally validated. No trained model.
+
+Original numerical comparisons replayed from exact arrays; VeriPhysics NOT_RUN (no original report issued).
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jax_exponax_numerical_data", "reference")
+raw = pp.datasets.evidence_member("campaign_jax_exponax_numerical_data", "metadata.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-jax-fluxfem-numerical-data"></a>
+
+### campaign_jax_fluxfem_numerical_data
+
+Actual repeated native FluxFEM small civil affine elasticity patch on two meshes, numerical displacement/stress against exact solution; not structural qualification. No trained model.
+
+Original numerical comparisons replayed from exact arrays; VeriPhysics NOT_RUN (no original report issued).
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jax_fluxfem_numerical_data", "reference")
+raw = pp.datasets.evidence_member("campaign_jax_fluxfem_numerical_data", "metadata.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-jax-phiflow-numerical-data"></a>
+
+### campaign_jax_phiflow_numerical_data
+
+Actual repeated native PhiFlow periodic shear reference at 16²/32²; independent exact field. No general CFD qualification. No trained model.
+
+Original numerical comparisons replayed from exact arrays; VeriPhysics NOT_RUN (no original report issued).
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_jax_phiflow_numerical_data", "reference")
+raw = pp.datasets.evidence_member("campaign_jax_phiflow_numerical_data", "metadata.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-julia-gridap-heat-numerical-data"></a>
+
+### campaign_julia_gridap_heat_numerical_data
+
+Actual Gridap 0.20.12 native manufactured rectangle on 8²/16²/32² grids; raw outward FE heat flux is not conservative reconstruction. No surrogate.
+
+Actual reported quadrature errors and raw flux integrals retained, cell-center maximum errors replayed. VeriPhysics NOT_RUN; no qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_julia_gridap_heat_numerical_data", "gridap_8")
+raw = pp.datasets.evidence_member("campaign_julia_gridap_heat_numerical_data", "metrics.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-julia-networkdynamics-thermal-data"></a>
+
+### campaign_julia_networkdynamics_thermal_data
+
+Actual native NetworkDynamics 1.5.0 three-node passive linear thermal solution using OrdinaryDiffEqTsit5 2.2.1; independent matrix-exponential comparison. No model or physical approval.
+
+Independent numerical metrics replayed; VeriPhysics NOT_RUN (no report issued). No training or production qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_julia_networkdynamics_thermal_data", "thermal")
+raw = pp.datasets.evidence_member("campaign_julia_networkdynamics_thermal_data", "metrics.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-julia-waterlily-periodic-shear-data"></a>
+
+### campaign_julia_waterlily_periodic_shear_data
+
+Actual native WaterLily 1.8.0 16²/32²/64² periodic shear-decay numerical solutions; exact comparison at actual returned solver times. No model, no physical approval.
+
+Independent numerical metrics replayed; VeriPhysics NOT_RUN (no report issued). No training or production qualification.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_julia_waterlily_periodic_shear_data", "flow_16")
+raw = pp.datasets.evidence_member("campaign_julia_waterlily_periodic_shear_data", "metrics.json")
+print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-nc50-civil-static-research-data"></a>
+
+### campaign_nc50_civil_static_research_data
+
+Representative original civil research geometry, actual native numerical fields on four mesh tiers; neither certified API geometry nor operational qualification. No independent training groups or neural model.
+
+Original REJECT 45 pass, 2 fail, 2 not run; initial three-mesh sensitivity failures retained, supplemental directional refinement only. No production approval.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_nc50_civil_static_research_data", "reference")
+raw = pp.datasets.evidence_member("campaign_nc50_civil_static_research_data", "study/report.json")
+print(d.n_rows, len(raw))
 ```

@@ -196,14 +196,14 @@ def audit(c,r):
     gas_mean=np.average(U[:,~solid],axis=1,weights=s["capacity"][~solid])
     stock_stored=(U[:,solid]-U[0,solid])@s["capacity"][solid]
     stock_expected=np.r_[0,np.cumsum((np.array(stock)-np.array(stock_wall))*dt)]
-    stock_scale=max(np.max(abs(stock_stored)),np.sum(abs(stock))*dt,np.sum(abs(stock_wall))*dt,1.)
+    stock_scale=max(np.max(abs(stock_stored)),np.sum(np.abs(stock))*dt,np.sum(np.abs(stock_wall))*dt,1.)
     initial=650+20*np.cos(np.pi*s["points"][:,0]/c.length_m) if c.control=="diffusion" else np.full(len(s["points"]),650.)
     if not np.array_equal(U[0],initial):
         raise ValueError("Thermal initial condition mismatch")
     out={"volume_flux_max":float(np.max(abs(s["mix"]))),"energy_relative":float(np.max(abs(stored-expected))/scale),
         "energy_absolute_j":float(np.max(abs(stored-expected))),
         "stock_energy_relative":float(np.max(abs(stock_stored-stock_expected))/stock_scale) if c.control!="diffusion" else 0.,
-        "local_relative":float(max(local)/max(c.heat_power_w,np.max(abs(wall)),max(local_scale),1.)),
+        "local_relative":float(max(local)/max(c.heat_power_w,np.max(np.abs(wall)),max(local_scale),1.)),
         "min_temperature_k":float(U.min()),"max_temperature_k":float(U.max()),
         "peak_gas_mean_k":float(gas_mean.max()),"peak_gas_cell_k":float(U[:,~solid].max()),
         "peak_stock_mean_k":float(stock_mean.max()),"final_stock_mean_k":float(stock_mean[-1]),

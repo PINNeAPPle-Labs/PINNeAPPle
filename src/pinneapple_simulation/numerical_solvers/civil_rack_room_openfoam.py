@@ -319,7 +319,7 @@ def value(s, name, count, vector=False):
     return a
 
 
-def load_native(c, folder):
+def load_native(c, folder, *, patch_names=("inlet", "outlet", "walls", "racks")):
     folder = Path(folder)
     poly = folder / "constant/polyMesh"
     t = folder / str(c.iterations)
@@ -330,7 +330,7 @@ def load_native(c, folder):
     ncell = int(max(owner.max(), neighbor.max()) + 1)
     ni = len(neighbor)
     bounds = {}
-    for name in ("inlet", "outlet", "walls", "racks"):
+    for name in patch_names:
         m = re.search(r"\b" + name + r"\s*\{([^}]*)\}", clean(poly / "boundary"))
         if not m:
             raise ValueError("Missing native patch " + name)

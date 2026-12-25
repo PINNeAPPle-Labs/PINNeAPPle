@@ -66,12 +66,11 @@ PRESETS: dict[str, BenchmarkPreset] = {
         extra={"cases": 1000, "splits_sizes": {"full": "800/200", "scarce": "47/200"}}),
     "ahmedml": BenchmarkPreset(
         dataset_id="ahmedml", name="AhmedML", status="open", domain="automotive external aerodynamics",
-        splits=("full", "scarce", "geometry", "super_scarce"),
+        splits=("full", "medium", "scarce", "super_scarce", "geometry", "high_drag", "low_drag", "image_wake"),
         outputs=("pressure", "wall_shear_stress", "velocity"),
-        metric_note="native surface and volume fields, equal-entity and physical weighting reported separately",
-        data_note="500 Ahmed bodies, ~83 MB per case with the truth in CellData; the surface half fits a laptop, the "
-                  "volume does not",
-        extra={"cases": 500}),
+        metric_note="complete native surface pMean/wall shear and volume pMean/UMean; surface area weighted and volume equal-cell primary; reconstructed forces and seven evaluator-owned profiles",
+        data_note="500 Ahmed bodies, source CC BY-SA 4.0, 3.08 TB repository; approximately 83 MB boundary and 5.6 GB volume per case. Use pinned official support preflight before fetching.",
+        extra={"cases": 500, "source_revision": "02688c727cdb8dc8678e28abc6bbbb7e93c5fa15", "official_contract_revision": "f82962a3f9c8bd6c48256c23442dbcd1bfc864dc"}),
     "drivaerml": BenchmarkPreset(
         dataset_id="drivaerml", name="DrivAerML", status="open", domain="automotive external aerodynamics",
         splits=("full", "scarce", "geometry", "rear_separation", "high_drag", "medium"),

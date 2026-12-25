@@ -4,7 +4,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import re
 import subprocess
 from pathlib import Path
@@ -35,7 +34,7 @@ def designs():
 def phi_internal(text, n):
     if "format      binary" in text:
         raise ValueError("ASCII phi required")
-    m = re.search(r"internalField\s+nonuniform\s+List<scalar>\s*(\d+)\s*\((.*?)\)\s*;", text, re.S)
+    m = re.search(r"internalField\s+nonuniform\s+List<scalar>\s*(\d+)\s*\((.*?)\)\s*;", text, re.DOTALL)
     if m:
         vals = np.fromstring(m[2], sep=" ")
         if len(vals) != n or int(m[1]) != n:
@@ -50,7 +49,11 @@ def phi_internal(text, n):
 def native(p, out, density=1, straight=False):
     from pinneapple_data.cae.foam import read_boundary_values
     from pinneapple_simulation.numerical_solvers.external_flow import CaseFields
-    from pinneapple_simulation.numerical_solvers.internal_flow import InternalFlow, Route, _project
+    from pinneapple_simulation.numerical_solvers.internal_flow import (
+        InternalFlow,
+        Route,
+        _project,
+    )
 
     if not (.025 <= p["D"] <= .065 and 30 <= p["Re"] <= 170 and 1.7 <= p["R"] <= 2.7):
         raise ValueError("Outside this ordinary low-Re water study")

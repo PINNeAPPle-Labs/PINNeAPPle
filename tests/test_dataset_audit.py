@@ -225,6 +225,101 @@ def test_impossible_requested_floor_fails_even_within_round_off():     # #3764
     assert at.status == "pass" and at.evidence["attainable"]            # the bound itself still passes
 
 
+def _leaky_split(nan_at=None):
+    """30 train / 10 test rows: test row 4 copies train row 7, train row 12 copies train row 3."""
+    rng = np.random.default_rng(0)
+    tr, te = rng.normal(size=(30, 3)), rng.normal(size=(10, 3))
+    te[4], tr[12] = tr[7], tr[3]
+    if nan_at:
+        {"train": tr, "test": te}[nan_at[0]][nan_at[1], 0] = np.nan
+    return {"train": {f"x{i}": tr[:, i] for i in range(3)}, "test": {f"x{i}": te[:, i] for i in range(3)}}
+
+
+@pytest.mark.parametrize("nan_at", [None, ("train", 0), ("test", 0), ("train", 20), ("test", 9)])
+def test_rows_with_nan_are_left_out_of_duplicates_and_leakage(nan_at):    # #3765
+    """One NaN made every distance NaN: real copies were missed and every test row was flagged as leaked."""
+    card = audit_dataset(_leaky_split(nan_at))
+    dup, lk = card["diversity.duplicates"], card["leakage"]
+    assert dup.status == "fail" and dup.evidence["train"]["exact"] == 2
+    assert lk.status == "fail" and lk.evidence["n_flagged"] == 1 and lk.evidence["pairs"][0][:2] == (4, 7)
+    if nan_at:
+        split, row = nan_at
+        assert dup.evidence[split]["excluded"] == [row] and "left out for NaN or inf" in dup.summary
+        assert lk.evidence[f"excluded_{split}"] == [row] and f"1 {split}" in lk.summary
+    else:
+        assert "left out" not in dup.summary + lk.summary
+
+
+def test_a_split_without_finite_rows_is_not_compared():                 # #3765
+    splits = _leaky_split()
+    splits["train"] = {k: np.full_like(v, np.nan) for k, v in splits["train"].items()}
+    card = audit_dataset(splits)
+    dup = card["diversity.duplicates"]
+    assert dup.status == "pass" and dup.evidence["test"]["n_valid"] == 10     # test is still compared on its own
+    assert "train: fewer than two rows without NaN or inf, not compared" in dup.summary
+    assert card["leakage"].status == "not-applicable"
+    splits["test"] = {k: np.full_like(v, np.nan) for k, v in splits["test"].items()}
+    assert audit_dataset(splits)["diversity.duplicates"].status == "not-applicable"
+
+
+def test_near_duplicates_and_leakage_report_rows_of_the_input():        # #3765
+    x = np.random.default_rng(0).normal(size=(10, 3))
+    x[7], x[0, 1] = x[3], np.inf
+    r = near_duplicates(x)
+    assert (r["n"], r["n_valid"], r["excluded"], r["exact"]) == (10, 9, [0], 2) and r["pairs"][0][:2] == (3, 7)
+    lk = leakage(x, x[[5, 0]])
+    assert lk["n_flagged"] == 1 and lk["pairs"][0][:2] == (0, 5) and lk["excluded_test"] == [1]
+
+
+@pytest.mark.parametrize("draw", ["identical", "zeros", "single", "copies"])
+@pytest.mark.parametrize("fields", [True, False])
+def test_a_generator_that_does_not_vary_is_reported(draw, fields):       # #3765
+    """Its count is 0 (the ratio was eff / 1e-300, a pass, and for fields the empty spectrum raised) or, for copies
+    of a row that the mean does not reproduce exactly, 1 from round-off (a ratio that passed)."""
+    rng = np.random.default_rng(0)
+    shape = (4, 4) if fields else (2,)
+    row = rng.normal(size=(1, *shape))
+    make = {"identical": lambda n: np.ones((n, *shape)), "zeros": lambda n: np.zeros((n, *shape)),
+            "single": lambda n: rng.normal(size=(1, *shape)), "copies": lambda n: np.repeat(row, n, 0)}[draw]
+    if fields:
+        splits, inputs = {"train": {"a": rng.normal(size=(30, 4, 4))}}, ["a"]
+    else:
+        splits, inputs = {"train": {"x": rng.normal(size=30), "y": rng.normal(size=30)}}, ["x", "y"]
+    e = audit_dataset(splits, inputs=inputs, generator=lambda n, s: make(n))["diversity.effective"]
+    assert e.status == "not-applicable" and "do not vary" in e.summary
+
+
+@pytest.mark.parametrize("m", [4, 7, 16, 33])
+def test_spectrum_with_nothing_beyond_the_mean_shell_is_reported(m):    # #3765
+    """Constant fields: the FFT leaves the other shells at exactly 0 or at round-off, depending on the size."""
+    fields = {"train": {"a": np.random.default_rng(0).normal(size=(30, m, m))}}
+    card = audit_dataset(fields, inputs=["a"], generator=lambda n, s: np.random.default_rng(s).normal(size=(n, 1, 1))
+                         * np.full((n, m, m), 0.3))
+    assert card["diversity.spectrum"].status == "not-applicable"
+    one = audit_dataset({"train": {"a": fields["train"]["a"][:1]}}, inputs=["a"],   # one sample: one drawn
+                        generator=lambda n, s: np.random.default_rng(s).normal(size=(n, 4, 4)))
+    assert one["diversity.effective"].status == "not-applicable"
+
+
+@pytest.mark.parametrize("scale", [1e-300, 1e-150, 1e150, 1e300])
+def test_generator_far_from_unit_scale_gives_a_card(scale):              # #3765
+    """X.T @ X overflowed (LinAlgError) or underflowed to a count of 0 (division by zero); the spectrum overflowed."""
+    fields = {"train": {"a": np.random.default_rng(0).normal(size=(30, 4, 4))}}
+    card = audit_dataset(fields, inputs=["a"], generator=lambda n, s: scale * np.random.default_rng(s).normal(size=(n, 4, 4)))
+    assert card["diversity.effective"].status == "pass"              # the count does not depend on scale
+    assert card["diversity.spectrum"].status in ("fail", "not-applicable")   # never a pass at another scale
+    x = np.random.default_rng(1).normal(size=(20, 4))
+    assert effective_sample_count(scale * x) == pytest.approx(effective_sample_count(x))
+
+
+def test_empty_generator_draw_and_empty_test_split():                     # #3765
+    fields = {"train": {"a": np.random.default_rng(0).normal(size=(30, 4, 4))}}
+    e = audit_dataset(fields, inputs=["a"], generator=lambda n, s: np.zeros((0, 4, 4)))["diversity.effective"]
+    assert e.status == "not-applicable" and "0 drawn" in e.summary
+    lk = leakage(np.random.default_rng(0).normal(size=(5, 3)), np.zeros((0, 3)))
+    assert lk["n_test"] == 0 and lk["n_flagged"] == 0
+
+
 def test_five_percent_leakage_fails(darcy_set):
     d = {"train": dict(darcy_set["train"]), "test": {k: v.copy() for k, v in darcy_set["test"].items()}}
     d["test"]["a"][3] = d["train"]["a"][17]                             # 1 of 20 test samples = 5 %

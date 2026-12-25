@@ -63,10 +63,12 @@ __all__ = ["decision", "evidence_report", "applicability", "scope", "robustness"
            "history_domain",
            "thermodynamics", "constitutive", "contracts", "domain_expansion", "multiscale",
            "constitutive_reference", "check_record", "structural_dynamics", "evidence_graph", "verifiers",
-           "metrology", "stages"]
+           "metrology", "stages", "remediation", "advise", "RemediationContext", "RemediationBudget", "RemediationReport", "context_from_lpm_card"]
 
 
 def __getattr__(name: str):
+    if name in {"advise", "RemediationContext", "RemediationBudget", "RemediationReport", "context_from_lpm_card"}:
+        return getattr(_importlib.import_module(f"{__name__}.remediation"), name)
     if name in __all__:
         return _importlib.import_module(f"{__name__}.{name}")
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

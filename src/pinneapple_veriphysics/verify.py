@@ -86,10 +86,18 @@ class Report:
             raise ValueError(f"verification of the {self.stage} stage did not pass -- {reasons}")
         return self
 
-    def to_dict(self) -> dict[str, Any]:
-        return {"stage": self.stage, "ok": self.ok,
+    def remediation(self, *, context=None, budget=None):
+        """Explain this stage without changing require() or ok."""
+        from .remediation import advise
+        return advise(self, context=context, budget=budget)
+
+    def to_dict(self, *, include_remediation: bool = False) -> dict[str, Any]:
+        result = {"stage": self.stage, "ok": self.ok,
                 "checks": [{"check": c.check_id, "status": c.status, "value": c.value, "tolerance": c.tolerance,
                             "detail": c.detail} for c in self.checks]}
+        if include_remediation:
+            result["remediation"] = self.remediation().to_dict()
+        return result
 
 
 def verify(stage: str, artifact: Any, **kwargs: Any) -> Report:

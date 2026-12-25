@@ -119,15 +119,25 @@ class CheckReport:
         """Failures first, passes last -- the order a reviewer reads them in."""
         return tuple(sorted(self.results, key=lambda r: (SEVERITY[r.status], r.name)))
 
-    def render(self) -> str:
+    def render(self, *, include_remediation: bool = True) -> str:
         head = f"{self.title}" + (f" -- {self.subject}" if self.subject else "")
         lines = [head, f"status: {self.status}  coverage: {self.coverage:.0%}"
                       f" ({len(self.ran)} of {len(self.results)} checks produced a verdict)"]
         lines += [f"  {r.render()}" for r in self.sorted()]
         lines += [f"  note: {n}" for n in self.notes]
+        if include_remediation:
+            lines += ["", self.remediation().render()]
         return "\n".join(lines)
 
-    def to_dict(self) -> dict[str, Any]:
-        return {"title": self.title, "subject": self.subject, "status": self.status,
+    def remediation(self, *, context=None, budget=None):
+        """Explain existing checks without changing the reported status."""
+        from .remediation import advise
+        return advise(self, context=context, budget=budget)
+
+    def to_dict(self, *, include_remediation: bool = False) -> dict[str, Any]:
+        result = {"title": self.title, "subject": self.subject, "status": self.status,
                 "coverage": self.coverage, "results": [r.to_dict() for r in self.results],
                 "notes": list(self.notes)}
+        if include_remediation:
+            result["remediation"] = self.remediation().to_dict()
+        return result

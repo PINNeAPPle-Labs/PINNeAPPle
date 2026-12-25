@@ -1290,6 +1290,12 @@ def verify_saved_run(out, *, prediction_reports=None):
                "production_approved": False,
                "notes": "No locked-test selection. Conservation/BC/PDE require applicable physical operators; "
                         "missing gates remain not run. This supplemental report never approves deployment."}
+    from pinneapple_veriphysics.remediation import advise, context_from_lpm_card
+    # Only actual archived geometry-group counts and declared campaign
+    # metadata. Never treat locked error or optimizer loss as a learning curve.
+    remediation = advise(payload, context=context_from_lpm_card(card, split=split)).to_dict()
+    payload["remediation"] = remediation
+    _write_json(out/"remediation.json", remediation)
     _write_json(out/"locked_veriphysics.json", payload)
     # Native card schema stays immutable. Adjacent evidence links exact report
     # bytes, retaining a failure/review without writing an approval flag.
@@ -1297,6 +1303,7 @@ def verify_saved_run(out, *, prediction_reports=None):
         "report": "../locked_veriphysics.json", "sha256": _hash(out/"locked_veriphysics.json"),
         "verdict": payload["verdict"], "production_approved": False,
         "scope": payload["scope"],
+        "remediation": "../remediation.json", "remediation_sha256": _hash(out/"remediation.json"),
     })
     state_path = out/"pipeline_status.json"
     if state_path.is_file():
@@ -1412,6 +1419,7 @@ def _fit_and_verify(case_name, config, out, problem, manifest, data_audit, *, bl
             "research_tolerance": locked["tolerance"], "native_gates": summary["gates"],
             "native_trust_decision": card["trust"]["decision"],
             "locked_veriphysics": {k: verification[k] for k in ("verdict", "passed", "failed", "not_run")},
+            "remediation": "remediation.json",
             "locked_predictions": predictions, "field_names": card["family"]["field_names"],
             "field_units": card["family"]["field_units"], "model_parameters": card["model"]["parameters"],
             "uq_note": "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",

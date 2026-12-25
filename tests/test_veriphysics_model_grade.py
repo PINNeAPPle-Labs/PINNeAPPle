@@ -93,3 +93,39 @@ def test_the_user_sets_the_approval_rules_and_can_save_them_as_default(tmp_path,
     assert TrustReport(checks=[]).min_score == 0.0                          # trust reports read it too
     with pytest.raises(ValueError, match="unknown policy fields"):
         load_policy({"residual_tolerance": 0.1})
+
+
+def test_model_grade_remediation_with_effective_explicit_criteria():
+    from copy import deepcopy
+
+    from pinneapple_veriphysics.remediation import advise
+
+    kwargs = dict(reference=REF, validity=BOX, reference_tol=.0123,
+                  condition_tol=.00456, residual_tol=.01789, n_points=100)
+    def model(X):
+        return exact(X, .2) + .05
+
+    legacy = grade_model(model, SYS, BOX, **kwargs)
+    enriched = grade_model(model, SYS, BOX, include_check_criteria=True, **kwargs)
+    assert legacy["decision"] == enriched["decision"] == "REJECT"
+    assert all(set(check) == {"code", "value", "status", "detail"} for check in legacy["checks"])
+    stripped = deepcopy(enriched)
+    for check in stripped["checks"]:
+        for key in ("threshold", "comparison", "limit"):
+            check.pop(key, None)
+    assert stripped == legacy
+    original = deepcopy(enriched)
+    report = advise(enriched)
+    assert enriched == original and report.original_verdict == "REJECT"
+    diags = {d["check_id"]: d for d in report.diagnostics}
+    for code, expected in (("grade.reference", .0123),
+                           ("grade.conditions", .00456), ("grade.pde_residual", .01789)):
+        check = next(c for c in enriched["checks"] if c["code"] == code)
+        d = diags[code]
+        assert check["threshold"] == expected and d["threshold"] == expected
+        assert d["comparison_direction"] == "upper"
+        assert d["margin_to_threshold"] == pytest.approx(expected - d["value"])
+        assert d["recorded_status"] == "fail"
+        assert d["field"] == ""
+    rb = next(c for c in enriched["checks"] if c["code"] == "grade.robustness")
+    assert rb["comparison"] == "band" and rb["limit"] == list(enriched["policy"]["robustness_band"])

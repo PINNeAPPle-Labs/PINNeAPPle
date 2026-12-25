@@ -230,6 +230,11 @@ def audit(c, r):
     ):
         raise ValueError("Invalid channel archive")
     nt = len(q) - 1
+    if nt < c.reports:
+        raise ValueError("Missing substep history")
+    dt = c.end_s / nt
+    if not np.array_equal(t, np.arange(nt + 1) * dt):
+        raise ValueError("Invalid uniform time axis")
     if nt % c.reports or not np.array_equal(
         r["report_indices"], np.arange(c.reports + 1) * (nt // c.reports)
     ):
@@ -242,7 +247,7 @@ def audit(c, r):
     wall_max = 0.0
     cfl_max = 0.0
     ledger = 0.0
-    for j, dt in enumerate(np.diff(t)):
+    for j in range(nt):
         z, b, i, w = step(q[j], c, dt)
         rec = max(rec, float(np.max(abs(z - q[j + 1])) / max(np.max(abs(z)), 1.0)))
         actual_cfl = dt * np.max(

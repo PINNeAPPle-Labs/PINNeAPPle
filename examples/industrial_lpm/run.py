@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "civil_electric_furnace_shell": ("civil_electric_furnace_shell", "attention", "Civil electric solid chamber shell, front door and sample transient conduction."),
     "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
@@ -1186,6 +1187,28 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_inventory_relative","global_inventory_relative","flux_archive_relative","initial_max_scaled","range_excess_scaled","impermeable_flux_relative"):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.passive_tracer."+key,val<=1e-8,val,1e-8,"Native synthetic tracer inventory, face flux and mathematical bounds.").to_dict())
+        if case_name == "civil_electric_furnace_shell":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_electric_furnace_shell")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("below_ambient_k",.01),("inventory_excess_relative",.01)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_furnace_shell."+key,val<=limit,val,limit,"Unmodified learned solid temperatures and independent supplied-energy upper bound.").to_dict())
+            results.append(SurrogateGateResult("civil_furnace_shell.learned_full_history",None,detail="Only three scalar snapshots predicted; full transient/surface flux balance not verified.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_furnace_shell",None,detail="Missing hash-verified native solid shell thermal history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native electric furnace evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("local_energy_relative","global_energy_relative","radiant_node_balance_relative","surface_physics_relative","volume_relative","initial_max_error_k"):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_furnace_shell."+key,val<=1e-6,val,1e-6,"Actual solid mesh, transient conduction, nonlinear surfaces and electric power exchange balance.").to_dict())
         if case_name == "civil_room_acoustic_pressure":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_room_acoustic_pressure")

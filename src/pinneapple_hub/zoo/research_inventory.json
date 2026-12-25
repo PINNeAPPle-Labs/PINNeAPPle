@@ -5597,6 +5597,27 @@
       "dataset_distributed": false,
       "production_approved": false,
       "notes": "Announced public benchmark status only, author source license statement distinct from official benchmark admission. Scope exclusion; no technical data acquired, implementation, simulation, training or score."
+    },
+    {
+      "id": "preset_104",
+      "kind": "excluded",
+      "group": "preset",
+      "number": 104,
+      "title": "External benchmark coming-soon metadata-only scope exclusion",
+      "source_commit": "185de2db185a8be2c2c30449dddc229ec28eb595",
+      "status": "excluded_no_generated_artifacts",
+      "announced_metadata_verified": true,
+      "original_source_license_stated": "CC BY 4.0",
+      "official_submission_eligibility_verified": false,
+      "official_score": null,
+      "model_generated": false,
+      "data_generated": false,
+      "geometry_retrieved": false,
+      "validation_performed": false,
+      "model_distributed": false,
+      "dataset_distributed": false,
+      "production_approved": false,
+      "notes": "Official coming-soon announcement only; original source license statement separate from benchmark open status. Scope exclusion, no technical source data obtained or engineering implementation, simulation, training, validation or scoring."
     }
   ]
 }

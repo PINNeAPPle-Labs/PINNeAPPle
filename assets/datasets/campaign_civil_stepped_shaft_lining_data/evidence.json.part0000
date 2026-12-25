@@ -1,0 +1,156 @@
+{
+ "schema": "pinneapple.civil_coupled_lining_research/1",
+ "original_hash_manifest_sha256": "69db8317e1484f137745f1f07e3bec360e3846b0ca663fa4ded4ca5b645c6acd",
+ "original_checkpoint_sha256": "0c7bf5774d8bb3c53c135f9f9133b16efbaabb573262f0a35ab75729c597dd18",
+ "source_commit": "e3f7892de83c05820bac214a06c6dd4577bd5636",
+ "final_evidence_commit": "7d1a25cc9798a263f0c54e995ed9fff492f21689",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3970",
+ "source_archive_sha256": "b301e96790ea6a90b84bf473df44145fbfa5dcae929c42801b3373c5721a242a",
+ "native_archive_sha256": "53809b96c5401879a88acd5a7d33d19bc2831783c5cad097668ea1723d979d50",
+ "members": [
+  {
+   "name": "case_00.npz",
+   "sha256": "927608f461ce7b20dfeca5b36f71f4841168f49c07408fa36a233f34a8b3e7c3",
+   "size": 208218
+  },
+  {
+   "name": "case_01.npz",
+   "sha256": "5cba6c1443dc3a5400d93b8784a2210ac24cda6407a54b2205a88ad23438e233",
+   "size": 207164
+  },
+  {
+   "name": "case_02.npz",
+   "sha256": "1bb3c20d50e70d6902d5f2913223c516ec941b0058dc0ff97f2041f295da8bb6",
+   "size": 208649
+  },
+  {
+   "name": "case_03.npz",
+   "sha256": "ca969feae587a1426a9a5ef9d84ff312577984f64831d4191e6848c03b1de7da",
+   "size": 207592
+  },
+  {
+   "name": "case_04.npz",
+   "sha256": "aeaabf5746b5cec1344380cd1ef657c42ce4277e1b296e3f774c3fec4a5ae622",
+   "size": 209179
+  },
+  {
+   "name": "case_05.npz",
+   "sha256": "573e802fcaf9f964de64b0f0538a37860b8af1fc7f5d0b7fddebf633c5a0bbd6",
+   "size": 207796
+  },
+  {
+   "name": "case_06.npz",
+   "sha256": "422c4a84194f51252c40adf480ab92101a5ec7bae06536a9818278806ba4cef7",
+   "size": 207120
+  },
+  {
+   "name": "case_07.npz",
+   "sha256": "5c443392a4a7521fd73c19baadf2b0499e48208818f7675d377fb9fe15eff7e5",
+   "size": 208915
+  },
+  {
+   "name": "case_08.npz",
+   "sha256": "1249741c894f2ca77a0708f84143ca5f9f6878897dddb6eb174dd9240bfa1fa1",
+   "size": 208371
+  },
+  {
+   "name": "case_09.npz",
+   "sha256": "3e89ec6821bcd071fc01ba05d411440eca72812edc9de260e9ca12b600ae9e52",
+   "size": 208134
+  },
+  {
+   "name": "case_10.npz",
+   "sha256": "fe8f7027b7de1b61e8bb674f3d36ced5c3f4402060b0fc07ee93a1ef5e9ced8a",
+   "size": 208298
+  },
+  {
+   "name": "case_11.npz",
+   "sha256": "6cb85424cfe0de7f495a9d98cee88d47d6c6894eb8cdcc49b6ea90397d49c156",
+   "size": 208710
+  },
+  {
+   "name": "case_12.npz",
+   "sha256": "145ce4c2fcafcd91b0842a49be692e380104fe9bcaa9c00dae8c80f56cb418e2",
+   "size": 207535
+  },
+  {
+   "name": "case_13.npz",
+   "sha256": "94c85546dac3ca6bdc4eca70cb07752c84a5b4181866f546b4d89e6d260ec9a1",
+   "size": 207077
+  },
+  {
+   "name": "case_14.npz",
+   "sha256": "9d9c3c715733ac971c795d6bc75b33900044197feeb1248b14aad9d5c7a6aadc",
+   "size": 206941
+  },
+  {
+   "name": "case_15.npz",
+   "sha256": "34636171960442eadc89cd5fe153f935bf2aab1295b9ac6d682ac4ad4bd3c53a",
+   "size": 207656
+  },
+  {
+   "name": "case_16.npz",
+   "sha256": "010cde09afe563b403cbb088d76f09c8dd0ce1e24bf49efdc04eb1222c930728",
+   "size": 207957
+  },
+  {
+   "name": "case_17.npz",
+   "sha256": "33b65359eab9994fd85fd3e748e3833e3f052e8a8c439f990ac8e0a2da3a52f9",
+   "size": 209095
+  },
+  {
+   "name": "case_18.npz",
+   "sha256": "c9dce8d21b39cfa0a364c503996d71965cf8b4e7e6be4b4a180cc13d518b221d",
+   "size": 208909
+  },
+  {
+   "name": "case_19.npz",
+   "sha256": "9bfc74f59c89a1dbe11164e8bb39b89079762d602daae7c1496d55dd824d7471",
+   "size": 208140
+  },
+  {
+   "name": "native_hashes.json",
+   "sha256": "69db8317e1484f137745f1f07e3bec360e3846b0ca663fa4ded4ca5b645c6acd",
+   "size": 1703
+  },
+  {
+   "name": "native.json",
+   "sha256": "c1a6ac32817a291f09b7b1e9eb94d11bbfe1b382952a707d1e047d9bf1251837",
+   "size": 8684
+  },
+  {
+   "name": "sha256.json",
+   "sha256": "a5e41255dcc126dfccc7e2766f54e70e325c6a7edc9d3ac0dd51dcb3590e98fa",
+   "size": 2398
+  },
+  {
+   "name": "report.json",
+   "sha256": "0c9d09ad02eedcaa2d6711ef5da2c4f60aac046a7b6562f30b2cfe7f6f4a99d9",
+   "size": 14572
+  },
+  {
+   "name": "normalizers.npz",
+   "sha256": "bf92d363284dd20fc57a80168b5f9ec4a0acda69e68242f4b1162b18897905c5",
+   "size": 2415
+  },
+  {
+   "name": "curve.npz",
+   "sha256": "7b56b5edbef88dda5b581e63abb7549a41f496651af1df786b53f6cb19044ae6",
+   "size": 922
+  },
+  {
+   "name": "locked_predictions.npz",
+   "sha256": "f56c28acdb3ee302a23fd0231a372f6b110ee618b4a677244470dd7a6eabc306",
+   "size": 449332
+  },
+  {
+   "name": "shaft.png",
+   "sha256": "10a92017ce2d9f4fce6a75dd7da4baae7cb014252a87818200e74923504a904f",
+   "size": 194711
+  }
+ ],
+ "geometry": "All 20 genuine original 3D triangular surfaces, graph adjacency and 12-depth-cell thermal columns; no plant CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

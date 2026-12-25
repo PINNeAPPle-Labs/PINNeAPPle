@@ -1,0 +1,344 @@
+{
+ "models": {
+  "campaign_civil_stepped_shaft_lining": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3970",
+   "source_commit": "e3f7892de83c05820bac214a06c6dd4577bd5636",
+   "adapter": "external_civil_coupled_lining_research",
+   "dataset": "campaign_civil_stepped_shaft_lining_data",
+   "task": "Civil stepped shaft laterally coupled local lining-column pointwise surrogate",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "guard_metrics": [
+    "locked/scaled_rmse_inner_K",
+    "locked/scaled_rmse_outer_K",
+    "locked/scaled_rmse_stored_J_m2",
+    "locked/scaled_rmse_heat_in_J_m2",
+    "locked/scaled_rmse_heat_out_J_m2",
+    "locked/scaled_rmse_lateral_J_m2",
+    "locked/ridge_scaled_rmse_inner_K",
+    "locked/ridge_scaled_rmse_outer_K",
+    "locked/ridge_scaled_rmse_stored_J_m2",
+    "locked/ridge_scaled_rmse_heat_in_J_m2",
+    "locked/ridge_scaled_rmse_heat_out_J_m2",
+    "locked/ridge_scaled_rmse_lateral_J_m2",
+    "locked/coverage_inner_K",
+    "locked/coverage_outer_K",
+    "locked/coverage_stored_J_m2",
+    "locked/coverage_heat_in_J_m2",
+    "locked/coverage_heat_out_J_m2",
+    "locked/coverage_lateral_J_m2",
+    "locked/local_energy",
+    "locked/global_energy_16",
+    "locked/global_energy_17",
+    "locked/global_energy_18",
+    "locked/global_energy_19"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-stepped-shaft-lining",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "0c7bf5774d8bb3c53c135f9f9133b16efbaabb573262f0a35ab75729c597dd18",
+     "size": 17021,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_stepped_shaft_lining/weights.pt.part0000",
+       "sha256": "0c7bf5774d8bb3c53c135f9f9133b16efbaabb573262f0a35ab75729c597dd18",
+       "size": 17021
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "7ef37257dbd45b94d344ea95ff44522ad81a9e78bb075eaa779f6c93b4563155",
+     "size": 20219,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_stepped_shaft_lining/model_card.json.part0000",
+       "sha256": "7ef37257dbd45b94d344ea95ff44522ad81a9e78bb075eaa779f6c93b4563155",
+       "size": 20219
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "7727b12cf5848ff4d0386d86323aa2110cef191e4d068daca2de54a209f71cf8",
+     "size": 4484,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_stepped_shaft_lining/config.json.part0000",
+       "sha256": "7727b12cf5848ff4d0386d86323aa2110cef191e4d068daca2de54a209f71cf8",
+       "size": 4484
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_stepped_shaft_lining_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3970",
+   "source_commit": "e3f7892de83c05820bac214a06c6dd4577bd5636",
+   "title": "Civil stepped shaft laterally coupled local lining-column pointwise surrogate reference data",
+   "description": "All original 16,320 cell rows, 20 native triangular surfaces, adjacency, numerical fields and convergence evidence.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3970",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3970",
+   "verification": "Original REJECT with failed surface convergence; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-thermal"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-stepped-shaft-lining-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 9792,
+     "description": "All original cells of disjoint design groups"
+    },
+    "dev": {
+     "n": 3264,
+     "description": "All original cells of disjoint design groups"
+    },
+    "locked": {
+     "n": 3264,
+     "description": "All original cells of disjoint design groups"
+    }
+   },
+   "split_rule": "Original disjoint configuration groups 12/4/4",
+   "columns": {
+    "center_x_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "center_y_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "center_z_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "zone_0": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "zone_1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "zone_2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "zone_3": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "zone_4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "remaining_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "backing_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "exposure_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "radial_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "axial_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "working_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "backing_scale": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "peak_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "prescribed_recession_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "phase_rad": {
+     "unit": "rad",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "inner_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "outer_K": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "stored_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "heat_in_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "heat_out_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "lateral_J_m2": {
+     "unit": "J/m^2",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "cell_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original input, output, grouping, area or cell index"
+    },
+    "area_m2": {
+     "unit": "m^2",
+     "dtype": "float64",
+     "description": "Original input, output, grouping, area or cell index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "055988b603b58930ba0616301776c6bb85d7c156be1c6023c19b0091e0727e85",
+     "size": 4614123,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0000",
+       "sha256": "f01975f982c05c5230525cd10fcbd0a26e171fe84928208ad0432fb767876d0e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0001",
+       "sha256": "36d71d0a72dc4d97cef5ecaf529ca88854cf29507a963d19a3f28e5d6af0ad87",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0002",
+       "sha256": "351e6ffab7ae6852b5587b62e0a626a693db495675f534b2e15724a1f2360cfa",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0003",
+       "sha256": "1e077e73750974737aa85074889cf1caa9e69f3ec4c245bd5ae7da8eb04f9cde",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0004",
+       "sha256": "47d9fa694a5c9459cbf8a5282db503b1f890d5c717a5f0423233a81ae5e01cd7",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0005",
+       "sha256": "5b8db7e1caccf70fbd8d249660d925abf2a02b5d00706464ad79955914ceaa46",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0006",
+       "sha256": "3295a681f148575bff4f3dd05fc6b5e05d57f1d51acf39f26bdaeca0c89c7935",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0007",
+       "sha256": "837a1ad856bd1faeb46ef42c5957d9024d843a60e455fb735026b012f0ca98c5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.zip.part0008",
+       "sha256": "e7afc01cc147d3bfd8996a0e9798546f94b1514e1915c12dcaec06bc9e54d21a",
+       "size": 214123
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "7ce91c9a8b246488ef3b250e41daddc52f297ee9a59a157c514ffe02687e4462",
+     "size": 4636,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/evidence.json.part0000",
+       "sha256": "7ce91c9a8b246488ef3b250e41daddc52f297ee9a59a157c514ffe02687e4462",
+       "size": 4636
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "9407ad3a510f04256396fb327e18264ac738be8f8e30ccd572f20c505d3ad533",
+     "size": 1063232,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/data.npz.part0000",
+       "sha256": "96508cf151259bd14d3fca059282991e7998f96bf21d6c9959142e8e247fb5fc",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_stepped_shaft_lining_data/data.npz.part0001",
+       "sha256": "f7707bef30bf59491c4562fda44dc61a6bbff0cc66ed3febbe6e52aacb4ca383",
+       "size": 513232
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

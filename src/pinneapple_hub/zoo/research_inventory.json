@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 90",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), snapshot through preset 91",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -5157,6 +5157,36 @@
       },
       "model_generated": false,
       "native_cases": 4
+    },
+    {
+      "id": "preset_91",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 91,
+      "title": "Ordinary terrestrial nonpressurized warm-water sensible storage passive thermal cooldown",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3935",
+      "source_commit": "963318ec5540105de83992930f8f36b60b55549f",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_warm_water_storage",
+      "dataset": "campaign_civil_warm_water_storage_data",
+      "checkpoint_sha256": "cebd79dee8614d9e99962ddc5e09bcf79bd24f2d67b9b566cf99a0187f3189c0",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "eb277eda2f4c83753d6898af69d3cbb0a218ff32",
+      "native_evidence_scope": {
+        "kind": "compact_original_evidence",
+        "original_index_sha256": "706d62872a74b0d53409a416444ab2a6118a83df95104a9df6cb6e12adada8de",
+        "original_member_count": 224,
+        "distributed_member_count": 94,
+        "distinct_distributed_members": 93,
+        "private_staged_member_count": 130,
+        "private_staged_member_bytes": 5290008,
+        "original_byte_budget": 750000,
+        "distributed_original_payload_bytes": 749753,
+        "full_original_evidence_available": false,
+        "raw_originals_retained_privately": true
+      },
+      "api_metric_reproduced": true,
+      "production_approved": false
     }
   ]
 }

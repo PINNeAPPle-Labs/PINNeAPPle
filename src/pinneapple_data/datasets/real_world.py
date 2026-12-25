@@ -640,6 +640,74 @@ def _load_sklearn_diabetes() -> dict[str, np.ndarray]:
                 "description": "Diabetes synthetic placeholder", "source": "synthetic"}
 
 
+# UCI Wine Quality (dataset 186), not sklearn Wine classification (dataset 109).
+_WINE_QUALITY_FEATURES = (
+    "fixed_acidity", "volatile_acidity", "citric_acid", "residual_sugar",
+    "chlorides", "free_sulfur_dioxide", "total_sulfur_dioxide", "density",
+    "pH", "sulphates", "alcohol",
+)
+_WINE_QUALITY_FILES = {
+    "red": (1599, "4a402cf041b025d4566d954c3b9ba8635a3a8a01e039005d97d6a710278cf05e"),
+    "white": (4898, "76c3f809815c17c07212622f776311faeb31e87610d52c26d87d6e361b169836"),
+}
+_WINE_QUALITY_URL = "https://archive.ics.uci.edu/static/public/186/wine%2Bquality.zip"
+
+
+@lru_cache(maxsize=1)
+def _wine_quality_archive() -> bytes:
+    return _fetch(_WINE_QUALITY_URL)
+
+
+def _load_wine_quality(variant: str = "red", path=None) -> dict[str, np.ndarray]:
+    """Load original UCI 186 data, with exact content verification.
+
+    New explicit default red variant; optionally select white or supply a local
+    copy of the original selected CSV (or the official ZIP). No synthetic
+    fallback, no row deduplication or split, and no label recoding.
+    CC BY 4.0: Cortez et al. (2009), doi:10.24432/C56S3T.
+    """
+    import csv
+    import hashlib
+    import zipfile
+    from pathlib import Path
+
+    if variant not in _WINE_QUALITY_FILES:
+        raise ValueError("variant must be 'red' or 'white'")
+    n, expected_hash = _WINE_QUALITY_FILES[variant]
+    raw = _wine_quality_archive() if path is None else Path(path).read_bytes()
+    if raw[:4] == b"PK\x03\x04":
+        with zipfile.ZipFile(_io.BytesIO(raw)) as zf:
+            raw = zf.read(f"winequality-{variant}.csv")
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != expected_hash:
+        raise ValueError("Wine Quality source checksum mismatch; obtain the original UCI CSV")
+    reader = csv.reader(_io.StringIO(raw.decode("utf-8")), delimiter=";")
+    header = next(reader)
+    fields = [f.replace(" ", "_") for f in header]
+    if fields != [*_WINE_QUALITY_FEATURES, "quality"]:
+        raise ValueError("Unexpected UCI Wine Quality schema")
+    data = np.asarray([[float(v) for v in row] for row in reader], dtype=np.float64)
+    if (
+        data.shape != (n, 12)
+        or not np.isfinite(data).all()
+        or not np.all((data[:, -1] >= 0) & (data[:, -1] <= 10))
+        or not np.all(data[:, -1] == np.floor(data[:, -1]))
+    ):
+        raise ValueError("Unexpected UCI Wine Quality data")
+    x, y = data[:, :-1], data[:, -1:]
+    result = {name: x[:, i] for i, name in enumerate(_WINE_QUALITY_FEATURES)}
+    result.update({
+        "X": x, "y": y, "quality": y[:, 0],
+        "feature_names": list(_WINE_QUALITY_FEATURES), "target_name": "quality",
+        "variant": variant, "source": "UCI Machine Learning Repository dataset 186",
+        "source_url": _WINE_QUALITY_URL, "source_sha256": digest,
+        "license": "CC-BY-4.0",
+        "reference": "Cortez et al. (2009), https://doi.org/10.24432/C56S3T",
+        "description": "UCI Wine Quality observational regression data",
+    })
+    return result
+
+
 @lru_cache(maxsize=1)
 def _load_sklearn_wine() -> dict[str, np.ndarray]:
     try:
@@ -1229,6 +1297,7 @@ _LOADERS = {
     "airfoil_noise":               _load_airfoil_noise,
     "concrete_strength":           _load_concrete_strength,
     "energy_efficiency":           _load_energy_efficiency,
+    "wine_quality":                _load_wine_quality,
     # Physics simulations / CFD / materials / geoscience
     "nasa_exoplanet_archive":      _load_nasa_exoplanet_archive,
     "nist_fluid_properties":       _load_nist_fluid_properties,
@@ -1660,4 +1729,19 @@ DatasetRegistry.register(
         reference="Pearson 1993, Science 261",
     ),
     _load_reaction_diffusion,
+)
+
+
+DatasetRegistry.register(
+    DatasetInfo(
+        id="wine_quality",
+        name="UCI Wine Quality",
+        category="regression",
+        description="UCI dataset 186, 11 measured features and ordinal quality labels.",
+        fields=[*_WINE_QUALITY_FEATURES, "quality", "X", "y"],
+        tags=["tabular", "regression", "uci", "observational"],
+        license="CC-BY-4.0",
+        reference="Cortez et al. (2009), https://doi.org/10.24432/C56S3T",
+    ),
+    _load_wine_quality,
 )

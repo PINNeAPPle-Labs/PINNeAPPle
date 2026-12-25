@@ -481,11 +481,6 @@
       "reason": "problem definition: not an executable of its own, its cost belongs to the solver that discretizes it",
       "status": "unmeasured"
     },
-    "P2.12": {
-      "blocker": "definition",
-      "reason": "problem definition: not an executable of its own, its cost belongs to the solver that discretizes it",
-      "status": "unmeasured"
-    },
     "P2.13": {
       "blocker": "definition",
       "reason": "problem definition: not an executable of its own, its cost belongs to the solver that discretizes it",

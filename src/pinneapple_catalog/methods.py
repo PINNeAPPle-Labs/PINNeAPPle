@@ -598,7 +598,7 @@ _PRESET_GROUPS = {
         "linear_elasticity_3d_industry": ["E19"], "axisymmetric_linear_elasticity_2d": ["E20"],
         "thick_walled_cylinder_lame": ["E20"], "von_mises_2d": ["E19", "E52"], "thermoelasticity_2d": ["E24"],
         "material_fracture_2d": ["E25"], "rotary_coupling_torsion": ["E20"], "threaded_coupling_tc50_box": ["E20"],
-        "threaded_coupling_tc50_pin": ["E20"], "threaded_coupling_tc50_rotating": ["E20"]}),
+        "threaded_coupling_tc50_pin": ["E20"]}),
     "P3": ("Aero / automotive", {
         "aircraft_wing_aerodynamics": ["E10"], "aircraft_wing_structural": ["E19"], "rocket_nozzle_cfd": ["E16"],
         "rocket_structural": ["E19"], "car_external_aero": ["E10"], "car_brake_thermal": ["E4"],
@@ -627,7 +627,9 @@ _PRESET_GROUPS = {
 }
 for _pid, (_group, _presets) in _PRESET_GROUPS.items():
     for _i, (_preset, _eqs) in enumerate(sorted(_presets.items()), start=1):
-        METHODS.append(_m(f"{_pid}.{_i}", f"{_group}: {_preset}",
+        # P2.12 is retired; preserve every other published method ID.
+        _stable_i = _i + 1 if _pid == "P2" and _i >= 12 else _i
+        METHODS.append(_m(f"{_pid}.{_stable_i}", f"{_group}: {_preset}",
                           ["pinneapple_physics/pde_environment/presets/"], [_preset], equations=_eqs))
 METHODS.append(_m("P9", "PINNeAPPle-CFD v1: pipes + particle erosion (CFD-04 pilot)",
                   ["PINNeAPPle-CFD/pinneapple_cfd/"], ["CFD-04"], equations=["E10", "E45", "E46", "E47", "E48", "E50"]))

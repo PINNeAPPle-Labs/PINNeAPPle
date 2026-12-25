@@ -1474,13 +1474,6 @@
    "reference_tests": [],
    "status": "tested"
   },
-  "P2.12": {
-   "other_tests": [
-    "PINNeAPPle/tests/pinneapple_physics/test_preset_core_contracts.py::test_industry_multidisciplinary_and_mechanics_factories"
-   ],
-   "reference_tests": [],
-   "status": "tested"
-  },
   "P2.13": {
    "other_tests": [
     "PINNeAPPle/tests/pinneapple_physics/test_preset_core_contracts.py::test_industry_multidisciplinary_and_mechanics_factories"

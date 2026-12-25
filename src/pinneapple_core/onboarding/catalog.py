@@ -63,7 +63,6 @@ _CURATED: dict[str, tuple[str, str, tuple[str, ...]]] = {
     "rotary_coupling_torsion": ("structural", "Torsion in a rotary coupling.", ("torsion", "shaft", "torque")),
     "threaded_coupling_tc50_box": ("structural", "Threaded coupling TC50, box side: contact stress in the thread.", ("thread", "coupling", "contact")),
     "threaded_coupling_tc50_pin": ("structural", "Threaded coupling TC50, pin side.", ("thread", "coupling", "contact")),
-    "threaded_coupling_tc50_rotating": ("structural", "Threaded coupling TC50 under rotation, with the centrifugal load.", ("thread", "rotating", "coupling")),
     "bekker_wong_surrogate_2d": ("terramechanics", "Bekker-Wong soil pressure-sinkage surrogate for a wheel.", ("soil", "wheel", "sinkage")),
     "aircraft_wing_structural": ("aerospace", "Wing box under lift load: structural sizing of the spar.", ("wing", "spar", "lift")),
     "rocket_structural": ("aerospace", "Rocket case under internal pressure and axial load.", ("pressure vessel", "rocket", "case")),

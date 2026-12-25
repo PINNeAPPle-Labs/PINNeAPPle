@@ -1098,7 +1098,7 @@ def compile_problem(
             res_list.append(res_z)
 
         elif pde_kind == "axisymmetric_linear_elasticity_torsion":
-            # threaded_coupling_tc50_rotating: axisymmetric elasticity
+            # Axisymmetric elasticity with a decoupled torsional component:
             # (u_r, u_z) -- identical physics to "axisymmetric_linear_elasticity"
             # above -- PLUS a decoupled torsional equation for u_theta
             # (the preset's own docstring/meta already state the torsion

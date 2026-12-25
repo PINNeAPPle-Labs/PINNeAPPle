@@ -2,17 +2,17 @@
  "schema": "pinneapple.lint_debt/1",
  "recorded_at": "2026-11-25T15:34:33Z",
  "how": "ruff check . (selection from pyproject.toml), one count per file and rule",
- "total": 9472,
+ "total": 9470,
  "by_rule": {
   "UP006": 1928,
-  "I001": 1735,
+  "I001": 1734,
   "E402": 1290,
   "E702": 1173,
   "UP045": 839,
   "UP035": 574,
   "B905": 367,
   "F401": 236,
-  "F841": 197,
+  "F841": 196,
   "E731": 137,
   "UP037": 131,
   "F821": 130,
@@ -838,14 +838,8 @@
    "B905": 1,
    "E702": 3
   },
-  "examples/use_cases/solid_mechanics/drill_pipe_rotating_pipeline.py": {
-   "F841": 1
-  },
   "examples/use_cases/solid_mechanics/generate_geometry.py": {
    "B904": 4
-  },
-  "examples/use_cases/solid_mechanics/run_simulations_rotating.py": {
-   "I001": 1
   },
   "examples/use_cases/solid_mechanics/solid_mechanics_pipeline.py": {
    "B007": 1,

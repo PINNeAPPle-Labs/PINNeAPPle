@@ -1,0 +1,1 @@
+- Retire the unverified `threaded_coupling_tc50_rotating` preset and its dedicated rotating-only examples from active discovery. Preserve BOX/PIN presets and published method IDs; P2.12 remains reserved.

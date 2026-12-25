@@ -6,7 +6,7 @@ Gera geometrias 3D (STL) e meshes 2D axissimétricas (.msh) para o
 problema do acoplamento TC50 em rotação, com suporte a datasets paramétricos.
 
 Adaptação do pipeline original de CadQuery + gmsh ao framework PINNeAPPle:
-  - Usa os parâmetros do preset `threaded_coupling_tc50_rotating` como fonte de verdade
+  - Geometria independente das peças BOX e PIN; não depende de preset rotativo ativo
   - Os parâmetros de variação (clearance, thread_height, offset) geram o dataset
   - O mesh 2D (r, z) é o que o FEM e o PINN usam de fato
 
@@ -48,7 +48,7 @@ from pathlib import Path
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Parâmetros TC50 base
-# (devem coincidir com o preset threaded_coupling_tc50_rotating)
+# (dados geométricos independentes; sem vínculo com preset rotativo ativo)
 # ══════════════════════════════════════════════════════════════════════════════
 
 LENGTH_THREAD   = 120.0    # mm

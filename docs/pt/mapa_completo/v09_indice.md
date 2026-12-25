@@ -8116,7 +8116,6 @@
 - `thin_airfoil_zero_lift` f — `pinneapple_presets.cases.airfoil` (v02)
 - `threaded_coupling_tc50_box_default` f — `pinneapple_physics.pde_environment.presets.solid_mechanics` (v02)
 - `threaded_coupling_tc50_pin_default` f — `pinneapple_physics.pde_environment.presets.solid_mechanics` (v02)
-- `threaded_coupling_tc50_rotating_default` f — `pinneapple_physics.pde_environment.presets.solid_mechanics` (v02)
 - `ThreadedConnectionMesher` C — `pinneapple_design.geometry.gen.threaded_connection` (v06)
 - `ThreadProfile` C — `pinneapple_design.geometry.gen.threaded_connection` (v06)
 - `threejs_config` f — `pinneapple_tools.visualization.studio.lighting` (v07)

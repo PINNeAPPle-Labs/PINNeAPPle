@@ -1,0 +1,386 @@
+{
+ "models": {
+  "campaign_civil_drill_joint_static": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "bfcae4e96e3008dbecc67b87701bbfae9f23feb2",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_drill_joint_static_data",
+   "task": "Independent ordinary civilian drilling component static axial elastic reference",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-drill-joint-static",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "4d8d659641a9e55e9c0fc7674d4fc3de3107c7f2dc77fe60d153fed6575fa63c",
+     "size": 137609,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_drill_joint_static/weights.pt.part0000",
+       "sha256": "4d8d659641a9e55e9c0fc7674d4fc3de3107c7f2dc77fe60d153fed6575fa63c",
+       "size": 137609
+      }
+     ]
+    },
+    "model_card.json": {
+     "size": 7336,
+     "sha256": "cd29a6e9dddfce2fee7c4e3608df5761ae28ed73f6a6ff9fc4a49f167e6e8034",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_drill_joint_static/model_card.json.part0000",
+       "sha256": "cd29a6e9dddfce2fee7c4e3608df5761ae28ed73f6a6ff9fc4a49f167e6e8034",
+       "size": 7336
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "82f54e53732a83aeeafac49663151100b639a229957a00090369b42c24b7a3f3",
+     "size": 415,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_drill_joint_static/config.json.part0000",
+       "sha256": "82f54e53732a83aeeafac49663151100b639a229957a00090369b42c24b7a3f3",
+       "size": 415
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_drill_joint_static_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "bfcae4e96e3008dbecc67b87701bbfae9f23feb2",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937",
+   "title": "Independent ordinary civilian drilling component static axial elastic reference original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3937",
+   "verification": "Native numerical evidence only; local peak Gauss stress convergence criterion not met (8.06% vs 5%). Independent native solver numerical comparison is not experimental qualification.",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-drill-joint-static-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "fd2cafbf34ba2fdd024daefd0849dbf963e1807511b7e4b68b776600bb30ffcc",
+     "size": 192628,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/train.npz.part0000",
+       "sha256": "fd2cafbf34ba2fdd024daefd0849dbf963e1807511b7e4b68b776600bb30ffcc",
+       "size": 192628
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "0dc1a4c5139d26eae0af09a7d35cb96048d178de325dfacbb0d96f2bf428aff9",
+     "size": 95527,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/validation.npz.part0000",
+       "sha256": "0dc1a4c5139d26eae0af09a7d35cb96048d178de325dfacbb0d96f2bf428aff9",
+       "size": 95527
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "dc962855b462a97bb8fa260d74fee9f0517baeab82b89fa93f040248301d35e7",
+     "size": 94823,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/locked.npz.part0000",
+       "sha256": "dc962855b462a97bb8fa260d74fee9f0517baeab82b89fa93f040248301d35e7",
+       "size": 94823
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 48434,
+     "sha256": "48afbcfef73ac596be130b97db24062e6fb05edd7e2e3802e1254a58c2bbbd3e",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence.json.part0000",
+       "sha256": "48afbcfef73ac596be130b97db24062e6fb05edd7e2e3802e1254a58c2bbbd3e",
+       "size": 48434
+      }
+     ]
+    },
+    "evidence-essential-0072.zip": {
+     "size": 672872,
+     "sha256": "6760c47a9136406b98f04abd02b59b3139931dda75d156730d8720f29036f51b",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0072.zip.part0000",
+       "sha256": "ce3071283a55bc57230ce16ae6a7a4a5a26c59e936157c742e43df95a998ccfa",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0072.zip.part0001",
+       "sha256": "9f33b6a0abfe05b4cf54e7a2377edd21e29e37cd6c48b8b9689ca06ca62b8c3c",
+       "size": 122872
+      }
+     ]
+    },
+    "evidence-essential-0034.zip": {
+     "size": 356945,
+     "sha256": "a570eda8ec675cd2499813692104cd2305acb2b064994e10c47df7f90e7e0951",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0034.zip.part0000",
+       "sha256": "a570eda8ec675cd2499813692104cd2305acb2b064994e10c47df7f90e7e0951",
+       "size": 356945
+      }
+     ]
+    },
+    "evidence-essential-0066.zip": {
+     "size": 670987,
+     "sha256": "739d65900862630ccaae5f4dd3e1a97254773cf597cb17ac27fe34fc9c41543b",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0066.zip.part0000",
+       "sha256": "3018f66a55d22743dbe5ba108e0968591570279b37ffc3ead9741edab1d2f1f9",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0066.zip.part0001",
+       "sha256": "fe297a003d11236f183f207e8cf703f15e9aeef1abe9612a2dc3d3a842d4766c",
+       "size": 120987
+      }
+     ]
+    },
+    "evidence-essential-0070.zip": {
+     "size": 669925,
+     "sha256": "e36470b01c23e7740cb03ebb1b3469789a4332111723a50cfd583c5364e18fcb",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0070.zip.part0000",
+       "sha256": "dfb3adf262ee479648a51736cb4eaec15ab35a09ceee75ba1e10a92c7f7f8611",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0070.zip.part0001",
+       "sha256": "b633f64985c8b9be0d2116f6196076f9959f51c6fcdae8c0cfb7c25243e8a99d",
+       "size": 119925
+      }
+     ]
+    },
+    "evidence-essential-0068.zip": {
+     "size": 673229,
+     "sha256": "b81fc9b06df44fbb7601c9d7891542b51aa18921dee74e087371f5c5b2b30d2b",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0068.zip.part0000",
+       "sha256": "c46cd034f82f008241b71d2cfb152ecf0780c83249354af8ccb2fda6b966cb3b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0068.zip.part0001",
+       "sha256": "4ab7e73e3abab6d04c6d753e3a800a38c9e42860283c767ef9f35c2d9a32a972",
+       "size": 123229
+      }
+     ]
+    },
+    "evidence-essential-0062.zip": {
+     "size": 671316,
+     "sha256": "91da2f14bd701665d458d1d36dbab4281ec98e4b43e3990aa961f6d6abc6b7f3",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0062.zip.part0000",
+       "sha256": "159fe5afd63e3a8c11ca5ccd92813462dfddb3451ab43d4526b7622209632222",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0062.zip.part0001",
+       "sha256": "8a981ea66803011f7420d6b1eb4dca799e928c8f2174b8695399b21f05fbd345",
+       "size": 121316
+      }
+     ]
+    },
+    "evidence-essential-0064.zip": {
+     "size": 668054,
+     "sha256": "70e0d304bc763a9e7099afa6b47d17749f29ab75c11d251edaba53c2a4d5dddd",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0064.zip.part0000",
+       "sha256": "a5321ac34e8af355cb06ffc467d1de1e49c44209a5ee35d2b83da7688514ac20",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0064.zip.part0001",
+       "sha256": "1790df9a5c7fd343223ae14261d1ab4f56de52af6a81867b1ff1eb699b7ccfe1",
+       "size": 118054
+      }
+     ]
+    },
+    "evidence-essential-0000.zip": {
+     "size": 262579,
+     "sha256": "5149e4cd6244980647d4744175efd75f07211cadf643942819ed82986cf44abc",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0000.zip.part0000",
+       "sha256": "5149e4cd6244980647d4744175efd75f07211cadf643942819ed82986cf44abc",
+       "size": 262579
+      }
+     ]
+    },
+    "evidence-essential-0074.zip": {
+     "size": 338203,
+     "sha256": "ef518fd841c84f0047bc267cc890530fe2fda39acd628c62eff3759ee8d07ec6",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0074.zip.part0000",
+       "sha256": "ef518fd841c84f0047bc267cc890530fe2fda39acd628c62eff3759ee8d07ec6",
+       "size": 338203
+      }
+     ]
+    },
+    "evidence-essential-0076.zip": {
+     "size": 88342,
+     "sha256": "d050bc35966f8d888077fb39b087904d5f03b34ceed714bebc6fba0cc0678034",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0076.zip.part0000",
+       "sha256": "d050bc35966f8d888077fb39b087904d5f03b34ceed714bebc6fba0cc0678034",
+       "size": 88342
+      }
+     ]
+    },
+    "evidence-essential-0060.zip": {
+     "size": 671004,
+     "sha256": "f4749ab0a59bf5c989075a262ef7d05945fb5ca25a25bdb3f80c62da30941620",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0060.zip.part0000",
+       "sha256": "be5232f55c2c7d996bf2ebeb45f981f14ba5c39fc0bb73de353059e4c8c48ce5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0060.zip.part0001",
+       "sha256": "1ca31f4ef1fa2c54086937545b9dc4f7c94d170540a17092e605f1b13bb83e43",
+       "size": 121004
+      }
+     ]
+    },
+    "evidence-essential-0016.zip": {
+     "size": 317774,
+     "sha256": "4bbd522e7970e20d2cad5874e41c9fdb32bd17dbbcbfa936020fb4d54757d95b",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_drill_joint_static_data/evidence-essential-0016.zip.part0000",
+       "sha256": "4bbd522e7970e20d2cad5874e41c9fdb32bd17dbbcbfa936020fb4d54757d95b",
+       "size": 317774
+      }
+     ]
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_evidence",
+    "original_index_sha256": "692bce9cc51cd451064210070c3fd47a52f3a932600bd5184d7a240660fb2c49",
+    "original_member_count": 199,
+    "distributed_member_count": 124,
+    "distinct_distributed_members": 124,
+    "private_staged_member_count": 75,
+    "private_staged_member_bytes": 15564098,
+    "original_byte_budget": 7500000,
+    "distributed_original_payload_bytes": 7273969,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

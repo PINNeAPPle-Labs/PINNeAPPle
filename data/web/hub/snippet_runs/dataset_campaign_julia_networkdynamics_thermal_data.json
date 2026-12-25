@@ -1,0 +1,12 @@
+{
+ "code_hash": "3e53de08dd0af368",
+ "figures": [],
+ "id": "dataset:campaign_julia_networkdynamics_thermal_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.53,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native Julia NetworkDynamics passive thermal network\n{'thermal': 101} Apache-2.0",
+ "timed_out": false
+}

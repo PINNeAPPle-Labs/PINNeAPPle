@@ -96,6 +96,8 @@ NATIVE_DEMOS += ["campaign_civil_roadcar_lbm_reference_data"]
 NATIVE_DEMOS += ["campaign_analytical_kovasznay_reference_data"]
 NATIVE_DEMOS += ["campaign_abstract_allen_cahn_contract_data"]
 NATIVE_DEMOS += ["campaign_abstract_tgv_arena_contract_data", "campaign_abstract_duffing_contract_data", "campaign_uci_wine_quality_grouped_audit_data"]
+NATIVE_DEMOS += ['campaign_nc50_civil_static_research_data', 'campaign_julia_waterlily_periodic_shear_data', 'campaign_julia_networkdynamics_thermal_data', 'campaign_jax_phiflow_numerical_data', 'campaign_jax_exponax_numerical_data', 'campaign_jax_fluxfem_numerical_data', 'campaign_julia_gridap_heat_numerical_data']
+NATIVE_DEMOS += ["campaign_jax_md_native_reference_data", "campaign_jax_sph_native_reference_data", "campaign_jax_diffrax_optimistix_numerical_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

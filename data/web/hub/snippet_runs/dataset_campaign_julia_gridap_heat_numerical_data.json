@@ -1,0 +1,12 @@
+{
+ "code_hash": "8766cfa111db6ca7",
+ "figures": [],
+ "id": "dataset:campaign_julia_gridap_heat_numerical_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.6,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native Julia Gridap Q1 heat numerical reference\n{'gridap_8': 64, 'gridap_16': 256, 'gridap_32': 1024} Apache-2.0",
+ "timed_out": false
+}

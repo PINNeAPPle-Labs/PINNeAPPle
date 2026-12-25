@@ -903,5 +903,45 @@
    "original_format_count": 2
   },
   "dimensions_m": {}
+ },
+ "archived_nc50_civil_static_research": {
+  "title": "NC50-inspired civil specimen (archived mesh)",
+  "category": "civil",
+  "description": "Actual original static numerical civil coupon mesh; representative only, not certified CAD or qualification. VTK and NPZ at the original recorded resolution.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4005",
+  "dataset": "campaign_nc50_civil_static_research_data",
+  "files": {
+   "vtk": "study/nc50_native_mesh.vtk",
+   "npz": "study/interface_refined/fields.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2,
+   "cells": 27648,
+   "nodes": 34240
+  },
+  "dimensions_m": {}
+ },
+ "archived_fluxfem_affine_reference": {
+  "title": "FluxFEM civil affine patch (archived meshes)",
+  "category": "civil",
+  "description": "Actual repeated original numerical affine patch meshes, nodes, connectivity and fields; no CAD or structural qualification.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+  "dataset": "campaign_jax_fluxfem_numerical_data",
+  "files": {
+   "npz": "fields.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 2
+  },
+  "dimensions_m": {}
  }
 }

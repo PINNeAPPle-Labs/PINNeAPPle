@@ -1,0 +1,12 @@
+{
+ "code_hash": "0386d6d6836b7028",
+ "figures": [],
+ "id": "dataset:campaign_jax_diffrax_optimistix_numerical_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.74,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native Diffrax and Optimistix mathematical numerical references\n{'ode_0': 61, 'ode_1': 61, 'ode_2': 61, 'stiff': 41, 'root': 2, 'least_squares': 5} Apache-2.0",
+ "timed_out": false
+}

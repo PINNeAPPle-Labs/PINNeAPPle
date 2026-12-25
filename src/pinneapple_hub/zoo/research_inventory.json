@@ -5618,6 +5618,48 @@
       "dataset_distributed": false,
       "production_approved": false,
       "notes": "Official coming-soon announcement only; original source license statement separate from benchmark open status. Scope exclusion, no technical source data obtained or engineering implementation, simulation, training, validation or scoring."
+    },
+    {
+      "id": "preset_105",
+      "kind": "excluded",
+      "group": "preset",
+      "number": 105,
+      "title": "External benchmark coming-soon metadata-only scope exclusion",
+      "source_commit": "185de2db185a8be2c2c30449dddc229ec28eb595",
+      "status": "excluded_no_generated_artifacts",
+      "announced_metadata_verified": true,
+      "original_source_license_stated": "CC BY-SA 4.0",
+      "official_submission_eligibility_verified": false,
+      "official_score": null,
+      "model_generated": false,
+      "data_generated": false,
+      "geometry_retrieved": false,
+      "validation_performed": false,
+      "model_distributed": false,
+      "dataset_distributed": false,
+      "production_approved": false,
+      "notes": "Official coming-soon announcement only; source card license statement distinct from benchmark open status. Scope exclusion; no technical source data acquired, engineering implementation, simulation, training, validation or score."
+    },
+    {
+      "id": "preset_106",
+      "kind": "excluded",
+      "group": "preset",
+      "number": 106,
+      "title": "External benchmark coming-soon metadata-only scope exclusion",
+      "source_commit": "185de2db185a8be2c2c30449dddc229ec28eb595",
+      "status": "excluded_no_generated_artifacts",
+      "announced_metadata_verified": true,
+      "original_source_license_stated": "CC BY-SA 4.0",
+      "official_submission_eligibility_verified": false,
+      "official_score": null,
+      "model_generated": false,
+      "data_generated": false,
+      "geometry_retrieved": false,
+      "validation_performed": false,
+      "model_distributed": false,
+      "dataset_distributed": false,
+      "production_approved": false,
+      "notes": "Verified announced/coming-soon metadata only; original publication/source license statement distinct from open benchmark status. Scope exclusion; no technical source data acquired, engineering implementation, simulation, training, validation or score."
     }
   ]
 }

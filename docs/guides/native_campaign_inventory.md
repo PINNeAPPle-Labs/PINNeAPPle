@@ -195,3 +195,7 @@ Position 102: [DrivAerNet++ source](https://doi.org/10.7910/DVN/K7PWNJ) v1.0 and
 Position 103: announced external benchmark status metadata verified; stated source CC BY 4.0 distinct from benchmark eligibility, no official open submission or results. Scope exclusion with no technical data, geometry, model, implementation, simulation, validation or score performed. No downloadable assets generated.
 
 Position 104: verified official coming-soon benchmark metadata, source CC BY 4.0 statement distinct from open status. Scope exclusion with no technical data, geometry, implementation, model, simulation or score. No downloadable assets generated.
+
+Position 105: verified official coming-soon metadata, original source card CC BY-SA 4.0 statement does not establish benchmark open status. Scope exclusion; no technical data, geometry, implementation, model, simulation or score. No downloadable assets generated.
+
+Position 106: verified official coming-soon metadata; original publication/source card CC BY-SA 4.0 statement separate from official scoring open status. Scope exclusion; no technical data, geometry, implementation, model, simulation or score. No downloadable assets generated.

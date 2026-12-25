@@ -24,6 +24,7 @@ CASES = {
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "civil_shelf_bracket": ("civil_shelf_bracket","attention","Civil static L-shaped support native 3D FEA."),
+    "abstract_two_compartment_transfer": ("abstract_two_compartment_transfer", "attention", "Pure abstract dimensionless two-state transfer and sink."),
     "civil_pcb_transient_sheet": ("civil_pcb_transient_sheet", "attention", "Civil anisotropic PCB thermal workload/cooldown sheet."),
     "academic_periodic_taylor_green": ("academic_periodic_taylor_green", "attention", "Academic dimensionless periodic Taylor Green vortex."),
     "civil_phasefield_tensile_coupon": ("civil_phasefield_tensile_coupon", "attention", "Civil laboratory unnotched diffuse material coupon."),
@@ -1739,6 +1740,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("free_residual_relative","force_relative","moment_relative","fixed_relative","energy_relative","applied_force_relative","applied_moment_relative","volume_relative"):
                     val=float(diag[key]);limit=1e-7
                     results.append(SurrogateGateResult("native_reference.civil_shelf_bracket."+key,val<=limit,val,limit,"Native Q1 FEA, independent constitutive stress and force/energy ledger.").to_dict())
+        if case_name == "abstract_two_compartment_transfer":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"abstract_two_compartment_transfer")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("total_mass_abs_error",.02),("initial_abs_error",.02),("negative_violation",.001),("upper_violation",.001),("sink_decrease_violation",.001),("live_increase_violation",.001),("integrated_ode_max_abs_error",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("abstract_exchange."+key,val<=limit,val,limit,"Unmodified learned abstract mathematical transfer/sink; total, positivity, monotonic and independent integral identities.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.abstract_exchange",None,detail="Missing hash-verified mathematical history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native abstract exchange evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("total_mass_abs_error",1e-10),("initial_abs_error",1e-10),("negative_violation",1e-10),("upper_violation",1e-10),("sink_decrease_violation",1e-10),("live_increase_violation",1e-10),("integrated_ode_max_abs_error",1e-5),("matrix_exponential_relative_l2",1e-6)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.abstract_exchange."+key,val<=limit,val,limit,"Native mathematical exchange plus sink, independent exact matrix exponential and integrated ODE.").to_dict())
         if case_name == "civil_pcb_transient_sheet":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_pcb_transient_sheet")

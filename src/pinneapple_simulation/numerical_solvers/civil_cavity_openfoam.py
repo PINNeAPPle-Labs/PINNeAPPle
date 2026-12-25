@@ -265,12 +265,18 @@ def load_native(c, folder):
 
 def grid(c, r, field):
     x = r["centers_m"]
-    axes = tuple(np.unique(np.round(x[:, i], 12)) for i in range(3))
-    if any(len(a) != c.n for a in axes):
-        raise ValueError("Not a uniform tensor grid")
-    idx = tuple(np.searchsorted(a, np.round(x[:, i], 12)) for i, a in enumerate(axes))
+    delta = np.array([c.length_m, c.width_m, c.height_m]) / c.n
+    ijk = np.rint(x / delta - 0.5).astype(int)
+    if (
+        np.min(ijk) < 0
+        or np.max(ijk) >= c.n
+        or len(np.unique(ijk, axis=0)) != c.n**3
+        or not np.allclose(x, (ijk + 0.5) * delta, rtol=1e-10, atol=1e-12)
+    ):
+        raise ValueError("Native cell centers do not match uniform tensor grid")
+    axes = tuple((np.arange(c.n) + 0.5) * d for d in delta)
     arr = np.empty((c.n, c.n, c.n) + field.shape[1:])
-    arr[idx] = field
+    arr[tuple(ijk.T)] = field
     return axes, arr
 
 

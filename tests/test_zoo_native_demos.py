@@ -52,3 +52,17 @@ def test_research_inventory_does_not_make_pending_models_downloadable():
             assert x["dataset"] in pp.datasets.list()
     ids = {x["id"] for x in r if x["status"]=="verified_private_staging_pending_distribution"}
     assert not ids.intersection(pp.zoo.list())
+
+
+def test_partial_coupon_is_only_four_original_simulations_not_training():
+    name = "campaign_native_profiled_coupon_partial_data"
+    info = pp.datasets.info(name)
+    assert set(info.splits) == {f"custom_{i:07d}" for i in range(4)}
+    assert all(x["n"] == 224 for x in info.splits.values())
+    from pinneapple_hub.zoo import _artifacts as art
+    assert art.entry("datasets", name)["experimental"]
+    assert "failed" in info.verification
+    assert name not in pp.zoo.list()
+    r = next(x for x in pp.zoo.research_inventory() if x["id"] == "profiled_coupon_partial")
+    assert r["admitted_cases"] == 4 and r["planned_cases"] == 12
+    assert not r["model_generated"] and "model" not in r

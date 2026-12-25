@@ -1,0 +1,12 @@
+{
+ "code_hash": "3d4a6610b93d485c",
+ "figures": [],
+ "id": "dataset:campaign_civil_grooved_annular_coupon_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.29,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil unpressurized rounded annular relief coupon original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

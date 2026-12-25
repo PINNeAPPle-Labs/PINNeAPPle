@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "visible_glass_microrod": ("visible_glass_microrod", "attention", "Visible transparent glass microrod educational near-field scalar optical FEM."),
     "synthetic_passive_tracer_sheet": ("synthetic_passive_tracer_sheet", "attention", "Dimensionless synthetic sheet passive tracer and linear removal inventory."),
     "server_multi_thermal": ("server_multi_thermal", "attention", "Finite server multi-component board/chassis and prescribed air thermal FV with workload changes."),
     "civil_rack_room_openfoam": ("civil_rack_room_openfoam", "attention", "Actual OpenFOAM 3D solid-rack controlled laminar thermal analogue."),
@@ -1290,6 +1291,29 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_car_tunnel_ledger",res<=1e-7,res,1e-7,"Native staggered continuity, pressure-work and wall replay; no high-Re equivalence.").to_dict())
                 part=min(diag["body_voxels"],diag["cabin_voxels"],*diag["wheel_voxels"])
                 results.append(SurrogateGateResult("native_reference.civil_car_model_parts",part>=1,float(part),1.,"Each declared body/cabin/wheel part occupies at least one native cell; not local geometric convergence.").to_dict())
+        if case_name == "visible_glass_microrod":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"visible_glass_microrod")
+            d=mod.predicted_ledger(predicted)
+            for key,limit in (("intensity_negative_scaled",.001),("intensity_complex_consistency_relative",.05)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("visible_glass."+key,val<=limit,val,limit,"Locked near-field normalized intensity and complex optical-field agreement; no full Maxwell residual.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.visible_glass_ledger",None,detail="Missing hash-verified native fitted complex optical fields.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native optical evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                res=float(max(diag[k] for k in ("weak_residual_relative","robin_imaginary_identity_relative","polygon_area_relative","analytical_truncation_relative")))
+                results.append(SurrogateGateResult("native_reference.visible_glass_ledger",res<=1e-8,res,1e-8,"Native fitted complex FEM weak residual, imaginary identity and geometry.").to_dict())
+                net=float(diag["total_boundary_net_flux_normalized"])
+                results.append(SurrogateGateResult("native_reference.visible_glass_net_flux",net<=.02,net,.02,"Native lossless total optical contour flux normalized to incident reference.").to_dict())
+                error=float(diag["near_field_complex_relative_l2"])
+                results.append(SurrogateGateResult("native_reference.visible_glass_analytic",error<=.1,error,.1,"Independent near-field cylindrical transmission complex field discrepancy.").to_dict())
         if case_name == "server_multi_thermal":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"server_multi_thermal")

@@ -691,3 +691,20 @@ def test_adjunct_analytical_kovasznay_reference():
     assert hashlib.sha256(b).hexdigest()=="d5db3125ba2f9e90412ba72cbbf8c16ff0e28f08da921648944dd3737899b9c3"
     b=pp.datasets.evidence_member(n,"complete/report.json",offline=True)
     assert hashlib.sha256(b).hexdigest()=="17d405c6dbaa60f0fb180d9f8f8f2db8c84a76edc24fa70cd435a27fdcefa23e"
+
+
+def test_adjunct_abstract_allen_cahn_contract():
+    n="campaign_abstract_allen_cahn_contract_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True);assert d.n_rows==20 and d["periodic"].sum()==10
+    for name,shape in (("eps00_periodic",(51,512)),("eps00_dirichlet",(51,513))):
+        b=pp.datasets.evidence_member(n,f"campaign/{name}.npz",offline=True)
+        with np.load(io.BytesIO(b),allow_pickle=False) as a:assert a["reference"].shape==shape
+    r=json.loads(pp.datasets.evidence_member(n,"report.json",offline=True));assert r["status"]=="REJECT"
+
+def test_safe_particle_catalogue_contains_only_reconciled_processes():
+    n="campaign_native_particle_methods_data"
+    assert "campaign_native_educational_boris_data" not in pp.datasets.list()
+    d=pp.datasets.load(n,offline=True);assert set(d)=={"water","beads"}
+    b=pp.datasets.evidence_member(n,"results/process_snapshots.npz",offline=True)
+    assert hashlib.sha256(b).hexdigest()=="d972098537a80b3142282d9cbd8c60bc793934928739fad33a97b07c2917483d"
+    assert d["water"]["positions_m"].shape==(11,30,2) and d["beads"]["positions_m"].shape==(12,12,3)

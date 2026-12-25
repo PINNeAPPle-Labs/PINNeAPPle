@@ -75,7 +75,7 @@ EXTERNAL_MODELS += ["campaign_civil_bonded_thermal_coupon"]
 EXTERNAL_MODELS += ["campaign_civil_conjugate_channel_reference"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
-                "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data", "campaign_native_five_engine_cad_geometry_data",
+                "campaign_native_geometry_variants_data",  "campaign_native_five_engine_cad_geometry_data",
                 "campaign_native_cad_engineering_geometry_data", "campaign_native_cad_cht_geometry_data", "campaign_native_cad_transfer_geometry_data"]
 NATIVE_DEMOS += ["campaign_native_profiled_coupon_partial_data"]
 NATIVE_DEMOS += ["campaign_native_industrial_visual_derivatives_data"]
@@ -94,6 +94,7 @@ NATIVE_DEMOS += ["campaign_civil_beam_pod_archive_data"]
 NATIVE_DEMOS += ["campaign_civil_wake_rom_archive_data"]
 NATIVE_DEMOS += ["campaign_civil_roadcar_lbm_reference_data"]
 NATIVE_DEMOS += ["campaign_analytical_kovasznay_reference_data"]
+NATIVE_DEMOS += ["campaign_abstract_allen_cahn_contract_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

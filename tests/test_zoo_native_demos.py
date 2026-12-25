@@ -7,7 +7,8 @@ import pinneapple as pp
 
 
 @pytest.mark.parametrize("name,split,source,original,actual",[
- ("campaign_native_particle_methods_data","wcsph","examples/particle_methods/results/trajectories.npz","wcsph","trajectory_or_history"),
+ ("campaign_native_particle_methods_data","water","results/process_snapshots.npz","water","positions_m"),
+ ("campaign_native_particle_methods_data","beads","results/process_snapshots.npz","beads","positions_m"),
  ("campaign_native_pic_flip_tank_data","tank","results/snapshots.npz","positions","positions"),
  ("campaign_native_geometry_variants_data","furnace_lining","geometry-verified-inputs/furnace_lining/geometry.npz","vertices_m","vertices_m"),
 ])

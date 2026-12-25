@@ -1,0 +1,12 @@
+{
+ "code_hash": "38fef0595648b2db",
+ "figures": [],
+ "id": "dataset:campaign_abstract_allen_cahn_contract_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.56,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original dimensionless Allen-Cahn numerical protocol contract\n{'reference': 20} Apache-2.0",
+ "timed_out": false
+}

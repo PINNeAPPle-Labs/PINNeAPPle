@@ -5200,62 +5200,15 @@ https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793
 
 ### campaign_native_particle_methods_data
 
+Exact deduplicated safe-only stationary civil water and granular beads laboratory demonstration, original coarse numerical trajectory snapshots, no learned model or experimental qualification.
+
 **Load it**
 
 ```python
 import pinneapple as pp
-
-every = pp.datasets.load("campaign_native_particle_methods_data")            # {split: DatasetSplit}
-wcsph = every["wcsph"]                    # 11 rows, 2 columns
-wcsph["trajectory_or_history"].shape, wcsph["positions_m"].shape
-
-# splits: wcsph (11), dfsph (11), isph (11), differentiable_sph (11), mpm (2), geo_mpm (5), dem (2), settling (26), granular_coupling_final (1), md_energy (301), md_final (8), charged_trajectory (201), water (11), beads (12)
-pp.datasets.info("campaign_native_particle_methods_data").to_markdown()      # schema, provenance, verification
+d = pp.datasets.load("campaign_native_particle_methods_data", "water")
+print(d["positions_m"].shape)
 ```
-
-# Native particle-method research demos
-
-11 original numerical checks and two interacting process demos; no trained model.
-
-`campaign_native_particle_methods_data` v0.1.0 · licence apache-2.0 · bundled (Hub not published) · 3 file(s), 0.1 MB, bundled with the package
-
-## Splits
-
-| Split | Rows | Content |
-|---|---|---|
-| `wcsph` | 11 | original numerical array(s); not a training split |
-| `dfsph` | 11 | original numerical array(s); not a training split |
-| `isph` | 11 | original numerical array(s); not a training split |
-| `differentiable_sph` | 11 | original numerical array(s); not a training split |
-| `mpm` | 2 | original numerical array(s); not a training split |
-| `geo_mpm` | 5 | original numerical array(s); not a training split |
-| `dem` | 2 | original numerical array(s); not a training split |
-| `settling` | 26 | original numerical array(s); not a training split |
-| `granular_coupling_final` | 1 | original numerical array(s); not a training split |
-| `md_energy` | 301 | original numerical array(s); not a training split |
-| `md_final` | 8 | original numerical array(s); not a training split |
-| `charged_trajectory` | 201 | original numerical array(s); not a training split |
-| `water` | 11 | original numerical array(s); not a training split |
-| `beads` | 12 | original numerical array(s); not a training split |
-
-## Columns
-
-| Column | Unit | Type | Description |
-|---|---|---|---|
-| `trajectory_or_history` | original simulation units / indices | float64 | exact original array; non-tabular axis layout |
-| `positions_m` | m | float64 | exact original array; non-tabular axis layout |
-
-## Provenance
-
-https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3847
-
-## Verification
-
-Original numerical demonstration or generated input; not independent experimental qualification.
-
-## Citation
-
-https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3847
 
 
 ### campaign_native_pic_flip_tank_data
@@ -6804,58 +6757,6 @@ Split rule: Original geometry-group split: no shared groups between train, valid
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790
 
-
-### campaign_native_educational_boris_data
-
-**Load it**
-
-```python
-import pinneapple as pp
-
-every = pp.datasets.load("campaign_native_educational_boris_data")            # {split: DatasetSplit}
-trajectories = every["trajectories"]                    # 1601 rows, 8 columns
-trajectories["t_s"].shape, trajectories["positions_m"].shape
-
-# or straight to the one split: pp.datasets.load("campaign_native_educational_boris_data", split="trajectories")
-pp.datasets.info("campaign_native_educational_boris_data").to_markdown()      # schema, provenance, verification
-```
-
-# Educational low-energy test-electron numerical trajectories
-
-Nine independent low-energy numerical test particles, analytic comparison only; decorative Blender scene, no device or accelerator design, no trained model.
-
-`campaign_native_educational_boris_data` v0.1.0 · licence apache-2.0 · GitHub raw @ baac077a185693ccd497233e595e49d09bdf1ea2 (Hub not published) · 3 file(s), 3.9 MB, downloaded on first use
-
-## Splits
-
-| Split | Rows | Content |
-|---|---|---|
-| `trajectories` | 1601 | original numerical array(s); not a training split |
-
-## Columns
-
-| Column | Unit | Type | Description |
-|---|---|---|---|
-| `t_s` | s | float64 | exact original array; non-tabular axis layout |
-| `positions_m` | m | float64 | exact original array; non-tabular axis layout |
-| `velocities_m_s` | m/s | float64 | exact original array; non-tabular axis layout |
-| `kinetic_energy_eV` | eV | float64 | exact original array; non-tabular axis layout |
-| `exact_positions_m` | m | float64 | exact original array; non-tabular axis layout |
-| `exact_velocities_m_s` | m/s | float64 | exact original array; non-tabular axis layout |
-| `exact_energy_eV` | eV | float64 | exact original array; non-tabular axis layout |
-| `work_eV` | eV | float64 | exact original array; non-tabular axis layout |
-
-## Provenance
-
-https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849
-
-## Verification
-
-Original numerical demonstration or generated input; not independent experimental qualification.
-
-## Citation
-
-https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849
 
 
 ### campaign_oil_reservoir_expanded_data
@@ -34014,5 +33915,18 @@ Sixteen actual original analytical mathematical parameter groups on 65×65 dimen
 ```python
 import pinneapple as pp
 d = pp.datasets.load("campaign_analytical_kovasznay_reference_data", "reference")
+print(d.n_rows)
+```
+
+
+### campaign_abstract_allen_cahn_contract_data
+
+Twenty actual mathematical variants and 80 original FD/spectral integration fields, distinct periodic and Dirichlet protocols. Original REJECT on nonmonotone error and seam differences. No neural model.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_abstract_allen_cahn_contract_data", "reference")
 print(d.n_rows)
 ```

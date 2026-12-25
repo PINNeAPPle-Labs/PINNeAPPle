@@ -16836,114 +16836,62 @@
    }
   },
   "campaign_native_particle_methods_data": {
-   "version": "0.1.0",
-   "revision": "v0.1.0",
+   "version": "0.1.1",
+   "revision": "v0.1.1",
    "published": false,
    "research_only": true,
-   "title": "Native particle-method research demos",
-   "description": "11 original numerical checks and two interacting process demos; no trained model.",
-   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3847",
-   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3847",
-   "source_commit": "509aab3e464814e12b2dd4e41be6fe2fcebab13f",
+   "title": "Native stationary civil particle process demonstrations",
+   "description": "Exact original interacting water WCSPH and granular beads DEM stationary laboratory numerical trajectories, uncalibrated and qualitative, 30 water and 12 bead particles. No trained model.",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3996",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3996",
+   "source_commit": "54089ceb18afe1474923621846c106dfa5b0b224",
    "license": "apache-2.0",
-   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3847",
-   "verification": "Original numerical demonstration or generated input; not independent experimental qualification.",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3996",
+   "verification": "Original numerical demonstration, not independent experimental qualification.",
    "experimental": true,
    "model_generated": false,
+   "production_approved": false,
    "tabular": false,
    "tags": [
     "experimental",
-    "native data",
+    "civil",
     "no trained model"
    ],
    "hf_repo": "PINNeAPPle-Labs/campaign-native-particle-methods-data",
    "repo_type": "dataset",
-   "source_archive_sha256": "1936a3258d25d86565e83f5dd1967ac147430e8520b03b97aaadf6ce15f3c710",
+   "source_archive_sha256": "6822a83c164aa2ba8700275870c7369bd0d2dc50ef58b3e509a45ccef11f41d2",
    "splits": {
-    "wcsph": {
-     "n": 11,
-     "description": "original numerical array(s); not a training split"
-    },
-    "dfsph": {
-     "n": 11,
-     "description": "original numerical array(s); not a training split"
-    },
-    "isph": {
-     "n": 11,
-     "description": "original numerical array(s); not a training split"
-    },
-    "differentiable_sph": {
-     "n": 11,
-     "description": "original numerical array(s); not a training split"
-    },
-    "mpm": {
-     "n": 2,
-     "description": "original numerical array(s); not a training split"
-    },
-    "geo_mpm": {
-     "n": 5,
-     "description": "original numerical array(s); not a training split"
-    },
-    "dem": {
-     "n": 2,
-     "description": "original numerical array(s); not a training split"
-    },
-    "settling": {
-     "n": 26,
-     "description": "original numerical array(s); not a training split"
-    },
-    "granular_coupling_final": {
-     "n": 1,
-     "description": "original numerical array(s); not a training split"
-    },
-    "md_energy": {
-     "n": 301,
-     "description": "original numerical array(s); not a training split"
-    },
-    "md_final": {
-     "n": 8,
-     "description": "original numerical array(s); not a training split"
-    },
-    "charged_trajectory": {
-     "n": 201,
-     "description": "original numerical array(s); not a training split"
-    },
     "water": {
      "n": 11,
-     "description": "original numerical array(s); not a training split"
+     "description": "Exact original numerical snapshot array; no training"
     },
     "beads": {
      "n": 12,
-     "description": "original numerical array(s); not a training split"
+     "description": "Exact original numerical snapshot array; no training"
     }
    },
    "columns": {
-    "trajectory_or_history": {
-     "unit": "original simulation units / indices",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
     "positions_m": {
      "unit": "m",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
+     "dtype": "float32",
+     "description": "Original numerical particle positions; snapshot × particle × coordinate"
     }
    },
    "files": {
-    "data.npz": {
-     "sha256": "a016348a55ba7b25390c15a8b3d19d0b15564de585e1225fc462c1476b73ba92",
-     "size": 21639,
-     "bundled": "datasets/campaign_native_particle_methods_data/data.npz"
+    "evidence.zip": {
+     "sha256": "d7ed5c6d9218d1efba768dc7ddc53701884ebbccae558689968cef39c325a4e1",
+     "size": 98644,
+     "bundled": "datasets/campaign_native_particle_methods_data/evidence.zip"
     },
     "evidence.json": {
-     "sha256": "d30ed13d8c144d9221782f792ccf9d4ed36c8f6deafb4d1b316aa2aef6c17d33",
-     "size": 1822,
+     "sha256": "aae8390627519d029b6efb672ea46e65e3c47298eb2cabc6ac52dd50a8170b5b",
+     "size": 1315,
      "bundled": "datasets/campaign_native_particle_methods_data/evidence.json"
     },
-    "evidence.zip": {
-     "sha256": "1936a3258d25d86565e83f5dd1967ac147430e8520b03b97aaadf6ce15f3c710",
-     "size": 125528,
-     "bundled": "datasets/campaign_native_particle_methods_data/evidence.zip"
+    "data.npz": {
+     "sha256": "8a26a232f0bf0720c87c338380ee8ddea15dd42b89559523e7e9023121650e2a",
+     "size": 4195,
+     "bundled": "datasets/campaign_native_particle_methods_data/data.npz"
     }
    }
   },
@@ -18260,149 +18208,6 @@
     }
    },
    "redacted_log_derivatives": 12,
-   "storage": "github-raw",
-   "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
-   "github_available": true
-  },
-  "campaign_native_educational_boris_data": {
-   "version": "0.1.0",
-   "revision": "v0.1.0",
-   "published": false,
-   "research_only": true,
-   "title": "Educational low-energy test-electron numerical trajectories",
-   "description": "Nine independent low-energy numerical test particles, analytic comparison only; decorative Blender scene, no device or accelerator design, no trained model.",
-   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
-   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
-   "source_commit": "b050891ec70c49416240df139c6d717b6f1052f5",
-   "license": "apache-2.0",
-   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
-   "verification": "Original numerical demonstration or generated input; not independent experimental qualification.",
-   "experimental": true,
-   "model_generated": false,
-   "tabular": false,
-   "tags": [
-    "experimental",
-    "native data",
-    "no trained model"
-   ],
-   "hf_repo": "PINNeAPPle-Labs/campaign-native-educational-boris-data",
-   "repo_type": "dataset",
-   "source_archive_sha256": "f39491d79905df52fbda89fb3b2c940fee7319c0467fba8da008c528d8095a63",
-   "splits": {
-    "trajectories": {
-     "n": 1601,
-     "description": "original numerical array(s); not a training split"
-    }
-   },
-   "columns": {
-    "t_s": {
-     "unit": "s",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
-    "positions_m": {
-     "unit": "m",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
-    "velocities_m_s": {
-     "unit": "m/s",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
-    "kinetic_energy_eV": {
-     "unit": "eV",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
-    "exact_positions_m": {
-     "unit": "m",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
-    "exact_velocities_m_s": {
-     "unit": "m/s",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
-    "exact_energy_eV": {
-     "unit": "eV",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    },
-    "work_eV": {
-     "unit": "eV",
-     "dtype": "float64",
-     "description": "exact original array; non-tabular axis layout"
-    }
-   },
-   "files": {
-    "data.npz": {
-     "sha256": "07a359b3b7499903e2d86f193bb4e90186b936e51512e6210b8708972af27820",
-     "size": 1218365,
-     "source_parts": [
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/data.npz.part0000",
-       "sha256": "dc4b48ff440f99adc21c47a9c5f7e3046810738e85584abedc1fc282d958bbc8",
-       "size": 550000
-      },
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/data.npz.part0001",
-       "sha256": "4cec11954ed2567ded022d06d9debfe7d22db6810f4ae2ef5f6a9998632096ba",
-       "size": 550000
-      },
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/data.npz.part0002",
-       "sha256": "0d07387d7aa127667a95cbf5629e4fab5fe218c2ec0757813cb4f51c94b32052",
-       "size": 118365
-      }
-     ]
-    },
-    "evidence.json": {
-     "sha256": "d618f427977f1f167e920a023f1d4ae815d8e2d632c4cd5510dd734d2e1f8000",
-     "size": 2124,
-     "source_parts": [
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/evidence.json.part0000",
-       "sha256": "d618f427977f1f167e920a023f1d4ae815d8e2d632c4cd5510dd734d2e1f8000",
-       "size": 2124
-      }
-     ]
-    },
-    "evidence.zip": {
-     "sha256": "f39491d79905df52fbda89fb3b2c940fee7319c0467fba8da008c528d8095a63",
-     "size": 2715383,
-     "source_parts": [
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0000",
-       "sha256": "93502710005a30653e1ae43dfe662030487572b4a1e04bc9091d4edecae1eae9",
-       "size": 550000
-      },
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0001",
-       "sha256": "f65c18d9cc587580ed49f5e2323cc519d32feaa7670eb680ba5ad301d87f88fb",
-       "size": 550000
-      },
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0002",
-       "sha256": "0cceae6339a466eadb87c789a8cc73ba26cda4f78b4ad3664cc62bae956d73fd",
-       "size": 550000
-      },
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0003",
-       "sha256": "14e3edbf5188fe7354669df5d75c65710f7f54f1b8dde2fbb7bf3eef58d1ea8a",
-       "size": 550000
-      },
-      {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/baac077a185693ccd497233e595e49d09bdf1ea2/assets/datasets/campaign_native_educational_boris_data/evidence.zip.part0004",
-       "sha256": "2b147c593c40444f309a2d437ac457e50fcd60cd6f9b7af811ba552d2db4ec40",
-       "size": 515383
-      }
-     ]
-    }
-   },
-   "publication_blockers": [],
-   "redacted_log_derivatives": 0,
    "storage": "github-raw",
    "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
    "github_available": true
@@ -58425,6 +58230,167 @@
    "redacted_log_derivatives": 0,
    "storage": "github-raw",
    "artifact_commit": "e3bf73cfa66674f66a7b447837716473af7b1823",
+   "github_available": true
+  },
+  "campaign_abstract_allen_cahn_contract_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+   "source_commit": "bbbddd492ded06ca63961a5bb9e25565ebdc38d4",
+   "title": "Original dimensionless Allen-Cahn numerical protocol contract",
+   "description": "Twenty actual distinct mathematical variants each with 3 FD and one spectral field integration (80 total). Original native fields and legacy protocol reference arrays, all actual endpoint counts retained separately. REJECT on fine-error decrease and protocol seam checks; no new learned model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+   "verification": "Original REJECT, exact original field-grid comparison, Lyapunov energy, bounds and legacy reference differences replayed; no physical validation.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-allen-cahn-contract-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 20,
+     "description": "Twenty original mathematical protocol variants, no training"
+    }
+   },
+   "split_rule": "Deterministic mathematical numerical comparison only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "epsilon": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "periodic": {
+     "unit": "1",
+     "dtype": "bool",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "errors": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "max_energy_growth": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "energy_initial": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "energy_final": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "overshoot": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "1e8d1d22bce47e6723003ad96741e0a8b394ed622da2dabd1de0c439b156a047",
+     "size": 5913287,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0000",
+       "sha256": "e5984587a7a65cd134e361b73ebd4216ee534511cd4728597df1274876b890c6",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0001",
+       "sha256": "ed2b3b57d5abec6315be26ddd4501499d02befb0a2886a283b1f6a41d03803b0",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0002",
+       "sha256": "c47e56845c7866988bab5e7d1de3aaf06172bf118d7e6f7217cf167995967cd1",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0003",
+       "sha256": "d88c6832a030de7bd467c53743308d5d5bb4ce390ba13ad7957409944cb4829f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0004",
+       "sha256": "6e624ee1623184e6eee27cb95847030443a53855f3353ce094c8bcd7b35a48e1",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0005",
+       "sha256": "de38a56a25e43aab973de8a477ff54bbe12e5bca4f2647d316673c33b51fdedc",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0006",
+       "sha256": "b1e81d9c2e9a37a71106c39a6012371c3b9c0f7dc81fd2cd984ea002887842e8",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0007",
+       "sha256": "00da1e644e17fd0ce3174b6a421ec96cefd167fcebdeec4a1489d1cd1aaa1dae",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0008",
+       "sha256": "2e3d045b236a38588fb57dd15ce4049d682469f72e4cd710639b5a92e3533d79",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0009",
+       "sha256": "a6c7f0f168edc73cd753917a9ed50a3b38ec4125989dc696203bf2b943bc3e9d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0010",
+       "sha256": "056d45765142d9453165049173cd4a8269592291f89b5a43e3c5de9055b747ae",
+       "size": 413287
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "ec26554968d94a50862e8a7066b4f3b89caedf701c230c5d7ee88ada952d9af9",
+     "size": 6201,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.json.part0000",
+       "sha256": "ec26554968d94a50862e8a7066b4f3b89caedf701c230c5d7ee88ada952d9af9",
+       "size": 6201
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "131e4761230cf13560ccff7dac4bd391c90c95141f611f86d5aefa327f525e61",
+     "size": 2597,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/417eb969d007b4be836a8b2254654bd2d663f308/assets/datasets/campaign_abstract_allen_cahn_contract_data/data.npz.part0000",
+       "sha256": "131e4761230cf13560ccff7dac4bd391c90c95141f611f86d5aefa327f525e61",
+       "size": 2597
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "417eb969d007b4be836a8b2254654bd2d663f308",
    "github_available": true
   }
  }

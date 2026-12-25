@@ -87,13 +87,7 @@ def add_dataset(source, name, pr, commit, title, desc, splits, *, stage=None, ex
 
 
 def main(inputs: Path, stage: Path):
-    p=inputs/"PINNeAPPle_Particle_Methods_Examples.zip"
-    with zipfile.ZipFile(p) as z:
-        tr=read_npz(z,"examples/particle_methods/results/trajectories.npz")
-        proc=read_npz(z,"examples/particle_methods/results/process_snapshots.npz")
-    add_dataset(p,"campaign_native_particle_methods_data",3847,"509aab3e464814e12b2dd4e41be6fe2fcebab13f",
-                "Native particle-method research demos","11 original numerical checks and two interacting process demos; no trained model.",
-                {**{k:{"trajectory_or_history":v} for k,v in tr.items()},**{k:{"positions_m":v} for k,v in proc.items()}})
+    # Safe civil particle processes imported separately by replace_safe_particle_demos.py.
     p=inputs/"PINNeAPPle_PIC_FLIP_tank.zip"
     with zipfile.ZipFile(p) as z:
         d=read_npz(z,"results/snapshots.npz")
@@ -135,12 +129,6 @@ def main(inputs: Path, stage: Path):
                 verified["scope"]+" Six numerical meshes and one generated blockMesh input; no new field labels.",
                 splits,expected_source="dd7d7f67a321757532af6541def8682f764f657facc591b0771e0902ca91a9f4")
     write(ROOT/"src/pinneapple_design/geometry_library/research_archive.json",archive)
-    p=inputs/"PINNeAPPle_Educational_Beam.zip"
-    with zipfile.ZipFile(p) as z:
-        d=read_npz(z,"results/trajectories.npz")
-    add_dataset(p,"campaign_native_educational_boris_data",3849,"b050891ec70c49416240df139c6d717b6f1052f5",
-                "Educational low-energy test-electron numerical trajectories","Nine independent low-energy numerical test particles, analytic comparison only; decorative Blender scene, no device or accelerator design, no trained model.",
-                {"trajectories":d},stage=stage)
 
 
 if __name__=="__main__":

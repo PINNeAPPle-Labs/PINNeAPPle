@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227; 223; 224; 172; 187",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjuncts 161–166, 212–215, 220–222; 237; 208, 238–239; 225–226; 227; 223; 224; 172; 187; 156 and safe civil process reconciliation",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -3885,10 +3885,12 @@
       "id": "campaign_native_particle_methods_data",
       "kind": "native_data_only",
       "group": "standalone_numerical_or_geometry",
-      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3847",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3996",
       "status": "registered_bundled",
-      "description": "11 distinct numerical checks plus 2 actual interacting process demos",
-      "model_generated": false
+      "description": "Exact deduplicated safe-only stationary water and granular bead process demos; historical mixed source superseded, no duplicate dataset or learned model",
+      "model_generated": false,
+      "source_commit": "54089ceb18afe1474923621846c106dfa5b0b224",
+      "supersedes_mixed_source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3847"
     },
     {
       "id": "campaign_native_pic_flip_tank_data",
@@ -3913,11 +3915,9 @@
       "kind": "native_data_only",
       "group": "standalone_numerical_or_geometry",
       "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
-      "status": "registered_pinned_github",
-      "description": "Nine low-energy independent test-particle trajectories and illustrative Blender scene",
-      "model_generated": false,
-      "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
-      "dataset": "campaign_native_educational_boris_data"
+      "status": "excluded_scope_no_download",
+      "description": "Prior historical applied-scope content excluded; not part of published catalogue download availability. No new data/model generated or exposed.",
+      "model_generated": false
     },
     {
       "id": "archived_automotive_crash_box",
@@ -7391,6 +7391,24 @@
       "production_approved": false,
       "trained_neural_model": false,
       "geometry": "Actual 16 independent analytical dimensionless parameter groups 65×65 fields and original 128 boundary targets; exact analytical and three FD reference levels independently replayed, gauge and pressure labels kept distinct, no CFD or CAD.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_156",
+      "kind": "native_dataset",
+      "group": "adjunct",
+      "number": 156,
+      "title": "Original dimensionless Allen-Cahn mathematical numerical contract",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+      "source_commit": "bbbddd492ded06ca63961a5bb9e25565ebdc38d4",
+      "status": "registered_pinned_github",
+      "dataset": "campaign_abstract_allen_cahn_contract_data",
+      "original_native_archive_sha256": "3ccb8f1236db44e0b0105e88fd52b589f91ae85dc1b107769c675445824fba29",
+      "artifact_commit": "417eb969d007b4be836a8b2254654bd2d663f308",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": false,
+      "geometry": "Actual mathematical interval, twenty original separate periodic/Dirichlet variants and all 80 numerical solutions, independent grid error/energy/bounds and legacy differences replayed; no CAD or physical qualification.",
       "api_metric_reproduced": true
     }
   ]

@@ -36,8 +36,14 @@ def config_for(g, o):
 
 
 def geometry(c):
-    x = np.array([[1.0, 0.0, 0.0], [c.outer, 0.0, 0.0]])
-    return x, np.array([[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0]])
+    # Mathematical interval samples for the generic point encoder;
+    # interior normals are display embedding only, not physical surfaces.
+    r = np.geomspace(1.0, c.outer, 33)
+    p = np.column_stack([r, np.zeros(len(r)), np.zeros(len(r))])
+    normals = np.tile([0.0, 1.0, 0.0], (len(r), 1))
+    normals[0] = [-1.0, 0.0, 0.0]
+    normals[-1] = [1.0, 0.0, 0.0]
+    return p, normals
 
 
 def targets(r):

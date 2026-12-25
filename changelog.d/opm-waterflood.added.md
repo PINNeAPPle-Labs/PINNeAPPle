@@ -1,1 +1,0 @@
-- Add an optional OPM Flow bridge for a generated Cartesian oil/water reservoir case with strict unified-restart extraction, SI fields and deck/solver provenance; unsupported or incomplete runs fail closed.

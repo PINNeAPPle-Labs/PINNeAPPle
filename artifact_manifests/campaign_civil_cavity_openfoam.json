@@ -1,0 +1,690 @@
+{
+ "models": {
+  "campaign_civil_cavity_openfoam": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "790976346a16743de2e6e4ca0b979c26572a5c46",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_civil_cavity_openfoam_data",
+   "task": "Civil 3D lid-driven cavity transient OpenFOAM",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-cavity-openfoam",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "532257896d34cf3533558e55457d5b7c286354ef0c1337c2936f1bdab1c8bf71",
+     "size": 137801,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_cavity_openfoam/weights.pt.part0000",
+       "sha256": "532257896d34cf3533558e55457d5b7c286354ef0c1337c2936f1bdab1c8bf71",
+       "size": 137801
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "ea020c535ff7b4c9033fb21db4247f4b0aab62e074dcc33fcc90c3e2bb062659",
+     "size": 6612,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_cavity_openfoam/model_card.json.part0000",
+       "sha256": "ea020c535ff7b4c9033fb21db4247f4b0aab62e074dcc33fcc90c3e2bb062659",
+       "size": 6612
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "fbe72b28d3a461ec5a464aae07d02aae3567d5b23ca8a93839cb5f13f2f9db46",
+     "size": 420,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_cavity_openfoam/config.json.part0000",
+       "sha256": "fbe72b28d3a461ec5a464aae07d02aae3567d5b23ca8a93839cb5f13f2f9db46",
+       "size": 420
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_cavity_openfoam_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "790976346a16743de2e6e4ca0b979c26572a5c46",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904",
+   "title": "Civil 3D lid-driven cavity transient OpenFOAM original native data",
+   "description": "Exact original normalized arrays, native evidence and grouped splits; research only.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3904",
+   "verification": "Native numerical evidence, not independently qualified",
+   "experimental": true,
+   "tabular": false,
+   "campaign_layout": true,
+   "publication_blockers": [],
+   "tags": [
+    "native campaign",
+    "experimental",
+    "geometry"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-cavity-openfoam-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 8,
+     "description": "original grouped train designs"
+    },
+    "validation": {
+     "n": 4,
+     "description": "original grouped validation designs"
+    },
+    "locked": {
+     "n": 4,
+     "description": "original grouped locked designs"
+    }
+   },
+   "split_rule": "Original geometry-group split: no shared groups between train, validation, locked.",
+   "columns": {
+    "label": {
+     "unit": "-",
+     "dtype": "<U14",
+     "description": "original design label"
+    },
+    "geometry_id": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "original geometry group"
+    },
+    "conditioning": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normalized vector"
+    },
+    "point_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in geometry/normal arrays"
+    },
+    "query_offsets": {
+     "unit": "-",
+     "dtype": "int64",
+     "description": "offsets in query/target/local arrays"
+    },
+    "points": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized geometry coordinates"
+    },
+    "normals": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original normals"
+    },
+    "query": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "normalized query coordinates"
+    },
+    "target": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "original native normalized target"
+    },
+    "local": {
+     "unit": "-",
+     "dtype": "float32",
+     "description": "cached neighborhood features"
+    }
+   },
+   "files": {
+    "train.npz": {
+     "sha256": "4d462ca766db14a5be9a6ee622c2f11ad141354d35fb6703d0b5db085f5ac100",
+     "size": 537333,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/train.npz.part0000",
+       "sha256": "4d462ca766db14a5be9a6ee622c2f11ad141354d35fb6703d0b5db085f5ac100",
+       "size": 537333
+      }
+     ]
+    },
+    "validation.npz": {
+     "sha256": "7708d1ad0d9ca10ccfd1977d16a1f05f86e1f2900f4a20e584a31bd6fc62a436",
+     "size": 271292,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/validation.npz.part0000",
+       "sha256": "7708d1ad0d9ca10ccfd1977d16a1f05f86e1f2900f4a20e584a31bd6fc62a436",
+       "size": 271292
+      }
+     ]
+    },
+    "locked.npz": {
+     "sha256": "fa68adf036f618ae3cbc4ad93e75cc244e002d49ed345256cf0b6f80335ee59a",
+     "size": 263230,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/locked.npz.part0000",
+       "sha256": "fa68adf036f618ae3cbc4ad93e75cc244e002d49ed345256cf0b6f80335ee59a",
+       "size": 263230
+      }
+     ]
+    },
+    "evidence-00.zip": {
+     "sha256": "b71fde521512e327318177ec8f19ea2cf78b6085b6595399063778742721050f",
+     "size": 205314,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-00.zip.part0000",
+       "sha256": "b71fde521512e327318177ec8f19ea2cf78b6085b6595399063778742721050f",
+       "size": 205314
+      }
+     ]
+    },
+    "evidence-01.zip": {
+     "sha256": "e364ed4850f8cc4830cd957a24a7cdab29c59579402ba12270317be1170bfcd6",
+     "size": 209338,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-01.zip.part0000",
+       "sha256": "e364ed4850f8cc4830cd957a24a7cdab29c59579402ba12270317be1170bfcd6",
+       "size": 209338
+      }
+     ]
+    },
+    "evidence-02.zip": {
+     "sha256": "0e87dc7be31d60e530a43a3aff6a93a1a947170f79ce23f3320f56e51d05dca4",
+     "size": 214625,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-02.zip.part0000",
+       "sha256": "0e87dc7be31d60e530a43a3aff6a93a1a947170f79ce23f3320f56e51d05dca4",
+       "size": 214625
+      }
+     ]
+    },
+    "evidence-03.zip": {
+     "sha256": "63824f73a122e517db9d116b4fc412af87e1b64c28e741cce714f96aded78f36",
+     "size": 210113,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-03.zip.part0000",
+       "sha256": "63824f73a122e517db9d116b4fc412af87e1b64c28e741cce714f96aded78f36",
+       "size": 210113
+      }
+     ]
+    },
+    "evidence-04.zip": {
+     "sha256": "5d988cd43f35d9adb2be75c518ac25821f30631b96afe93be942d6a1b40f80ed",
+     "size": 204433,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-04.zip.part0000",
+       "sha256": "5d988cd43f35d9adb2be75c518ac25821f30631b96afe93be942d6a1b40f80ed",
+       "size": 204433
+      }
+     ]
+    },
+    "evidence-05.zip": {
+     "sha256": "b13794c351a272352e084500825fd1067208220a02c3e87590b6011518fb8f4e",
+     "size": 440376,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-05.zip.part0000",
+       "sha256": "b13794c351a272352e084500825fd1067208220a02c3e87590b6011518fb8f4e",
+       "size": 440376
+      }
+     ]
+    },
+    "evidence-06.zip": {
+     "sha256": "d2bf8204b679b0304e9abeb9c833b4a0d09968db2087ca34f6b0715e6fd98818",
+     "size": 187816,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-06.zip.part0000",
+       "sha256": "d2bf8204b679b0304e9abeb9c833b4a0d09968db2087ca34f6b0715e6fd98818",
+       "size": 187816
+      }
+     ]
+    },
+    "evidence-07.zip": {
+     "sha256": "96971fb1bd30c14dd6b04da0caca83fd841938d047a887ed92bcb2df39601630",
+     "size": 160501,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-07.zip.part0000",
+       "sha256": "96971fb1bd30c14dd6b04da0caca83fd841938d047a887ed92bcb2df39601630",
+       "size": 160501
+      }
+     ]
+    },
+    "evidence-08.zip": {
+     "sha256": "10d5eaa7b55bbd1a7db8cccb1963644e4e7c298ed0d42a79861f0e505bcb0eee",
+     "size": 361449,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-08.zip.part0000",
+       "sha256": "10d5eaa7b55bbd1a7db8cccb1963644e4e7c298ed0d42a79861f0e505bcb0eee",
+       "size": 361449
+      }
+     ]
+    },
+    "evidence-09.zip": {
+     "sha256": "4ea9e1f8564ba6dee4ac48c658bfd7ea5bb6d6f49c4d21cb80aa923edb6b520a",
+     "size": 205377,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-09.zip.part0000",
+       "sha256": "4ea9e1f8564ba6dee4ac48c658bfd7ea5bb6d6f49c4d21cb80aa923edb6b520a",
+       "size": 205377
+      }
+     ]
+    },
+    "evidence-10.zip": {
+     "sha256": "ed8af6ecac64033403eab75b0bb4442b1e3b28d50b2a4278e5c0c032a6c8ec28",
+     "size": 333083,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-10.zip.part0000",
+       "sha256": "ed8af6ecac64033403eab75b0bb4442b1e3b28d50b2a4278e5c0c032a6c8ec28",
+       "size": 333083
+      }
+     ]
+    },
+    "evidence-11.zip": {
+     "sha256": "f9916dbe1228baba5e318b09e2340a39cb7f1cbc8e4721953b32cfec630998aa",
+     "size": 196273,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-11.zip.part0000",
+       "sha256": "f9916dbe1228baba5e318b09e2340a39cb7f1cbc8e4721953b32cfec630998aa",
+       "size": 196273
+      }
+     ]
+    },
+    "evidence-12.zip": {
+     "sha256": "e16b2429028d887999f84382684dd08dfedac15f064a92b4eb63ee3ce66538ee",
+     "size": 110667,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-12.zip.part0000",
+       "sha256": "e16b2429028d887999f84382684dd08dfedac15f064a92b4eb63ee3ce66538ee",
+       "size": 110667
+      }
+     ]
+    },
+    "evidence-13.zip": {
+     "sha256": "c4f472c932d3e4e13fb3fd578178b82f522d12f272a4c52eaf5c07493e65fd83",
+     "size": 367053,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-13.zip.part0000",
+       "sha256": "c4f472c932d3e4e13fb3fd578178b82f522d12f272a4c52eaf5c07493e65fd83",
+       "size": 367053
+      }
+     ]
+    },
+    "evidence-14.zip": {
+     "sha256": "a8e6a818ce670a8100bff75b4268ae863b97f1bad3130c27e353559169533770",
+     "size": 161080,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-14.zip.part0000",
+       "sha256": "a8e6a818ce670a8100bff75b4268ae863b97f1bad3130c27e353559169533770",
+       "size": 161080
+      }
+     ]
+    },
+    "evidence-15.zip": {
+     "sha256": "038c5a2e8e2140ff0ac219fb227b33d5379960f2b71d91b39ae8690e0a109615",
+     "size": 365101,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-15.zip.part0000",
+       "sha256": "038c5a2e8e2140ff0ac219fb227b33d5379960f2b71d91b39ae8690e0a109615",
+       "size": 365101
+      }
+     ]
+    },
+    "evidence-16.zip": {
+     "sha256": "8b6d2aea423d323588f64a6dae7d64612a642981f735796b0f8cfca196237368",
+     "size": 206826,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-16.zip.part0000",
+       "sha256": "8b6d2aea423d323588f64a6dae7d64612a642981f735796b0f8cfca196237368",
+       "size": 206826
+      }
+     ]
+    },
+    "evidence-17.zip": {
+     "sha256": "5faec35a3b039edd38dafc69871a71101b0540d4d72a2653ac96d39140814a7f",
+     "size": 334113,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-17.zip.part0000",
+       "sha256": "5faec35a3b039edd38dafc69871a71101b0540d4d72a2653ac96d39140814a7f",
+       "size": 334113
+      }
+     ]
+    },
+    "evidence-18.zip": {
+     "sha256": "bae83d891577a899997d46ef9a5b075c57e83aee0a590fbb7aeefe21e640ecf0",
+     "size": 196490,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-18.zip.part0000",
+       "sha256": "bae83d891577a899997d46ef9a5b075c57e83aee0a590fbb7aeefe21e640ecf0",
+       "size": 196490
+      }
+     ]
+    },
+    "evidence-19.zip": {
+     "sha256": "da2e655e0de66d3ecec9d741c18999b9be5959327805103a3a1178aa4b034e25",
+     "size": 110849,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-19.zip.part0000",
+       "sha256": "da2e655e0de66d3ecec9d741c18999b9be5959327805103a3a1178aa4b034e25",
+       "size": 110849
+      }
+     ]
+    },
+    "evidence-20.zip": {
+     "sha256": "289178621211f35a39afc3c21c0227f171355ded7f6bdadf34588e88616ff63f",
+     "size": 365933,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-20.zip.part0000",
+       "sha256": "289178621211f35a39afc3c21c0227f171355ded7f6bdadf34588e88616ff63f",
+       "size": 365933
+      }
+     ]
+    },
+    "evidence-21.zip": {
+     "sha256": "a1d0944e36b4eda24e3743ed37dea3d4b1b76bb4c141e062943af028155d379e",
+     "size": 161331,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-21.zip.part0000",
+       "sha256": "a1d0944e36b4eda24e3743ed37dea3d4b1b76bb4c141e062943af028155d379e",
+       "size": 161331
+      }
+     ]
+    },
+    "evidence-22.zip": {
+     "sha256": "d32952baa98e8a210031d5136723d7bd98604cf31b26944f262696e11e21aed1",
+     "size": 365731,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-22.zip.part0000",
+       "sha256": "d32952baa98e8a210031d5136723d7bd98604cf31b26944f262696e11e21aed1",
+       "size": 365731
+      }
+     ]
+    },
+    "evidence-23.zip": {
+     "sha256": "e2968b6eee7515b577a548e9a1c464514df07bc3f1e061c23dfb62b1cdffb9a4",
+     "size": 208333,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-23.zip.part0000",
+       "sha256": "e2968b6eee7515b577a548e9a1c464514df07bc3f1e061c23dfb62b1cdffb9a4",
+       "size": 208333
+      }
+     ]
+    },
+    "evidence-24.zip": {
+     "sha256": "75d8d2d823b7c0b1929593554d1744cabbd9717b03b20bbc24de2da90a669b86",
+     "size": 334646,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-24.zip.part0000",
+       "sha256": "75d8d2d823b7c0b1929593554d1744cabbd9717b03b20bbc24de2da90a669b86",
+       "size": 334646
+      }
+     ]
+    },
+    "evidence-25.zip": {
+     "sha256": "2f128a22f35ca3b4c4a5375d6e6f982c6ea49434b4eb6d6120c0e1bd60115232",
+     "size": 198135,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-25.zip.part0000",
+       "sha256": "2f128a22f35ca3b4c4a5375d6e6f982c6ea49434b4eb6d6120c0e1bd60115232",
+       "size": 198135
+      }
+     ]
+    },
+    "evidence-26.zip": {
+     "sha256": "fcecdd333bc31f0e6cd99f0169c91928c07463aaee419775a8ff7083e103f401",
+     "size": 111361,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-26.zip.part0000",
+       "sha256": "fcecdd333bc31f0e6cd99f0169c91928c07463aaee419775a8ff7083e103f401",
+       "size": 111361
+      }
+     ]
+    },
+    "evidence-27.zip": {
+     "sha256": "c510f429bf9925ef37d1af190964d1b62e3ab28b2e4e0469e92ebf202824b784",
+     "size": 370241,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-27.zip.part0000",
+       "sha256": "c510f429bf9925ef37d1af190964d1b62e3ab28b2e4e0469e92ebf202824b784",
+       "size": 370241
+      }
+     ]
+    },
+    "evidence-28.zip": {
+     "sha256": "d9d91497941d1cdc6d123fb9b7441e42355820977feb941a55ee9dac848f855f",
+     "size": 161651,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-28.zip.part0000",
+       "sha256": "d9d91497941d1cdc6d123fb9b7441e42355820977feb941a55ee9dac848f855f",
+       "size": 161651
+      }
+     ]
+    },
+    "evidence-29.zip": {
+     "sha256": "8d6303bb650e970a92c23df47934015be479855b16dfbeefdd391fee4b184e1f",
+     "size": 366271,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-29.zip.part0000",
+       "sha256": "8d6303bb650e970a92c23df47934015be479855b16dfbeefdd391fee4b184e1f",
+       "size": 366271
+      }
+     ]
+    },
+    "evidence-30.zip": {
+     "sha256": "e6395c731c5c7bde225841e170df1da133031643e0219c16643a27d51732bfea",
+     "size": 208813,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-30.zip.part0000",
+       "sha256": "e6395c731c5c7bde225841e170df1da133031643e0219c16643a27d51732bfea",
+       "size": 208813
+      }
+     ]
+    },
+    "evidence-31.zip": {
+     "sha256": "3d05231d416ae207b79a80235b5d2afdb82304427d60fe6d316ed5ac72399ec4",
+     "size": 334522,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-31.zip.part0000",
+       "sha256": "3d05231d416ae207b79a80235b5d2afdb82304427d60fe6d316ed5ac72399ec4",
+       "size": 334522
+      }
+     ]
+    },
+    "evidence-32.zip": {
+     "sha256": "8c7ae05c866fa184a0fc3c65e9bf40424777da650eaa74295eae9e461b52f58a",
+     "size": 197377,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-32.zip.part0000",
+       "sha256": "8c7ae05c866fa184a0fc3c65e9bf40424777da650eaa74295eae9e461b52f58a",
+       "size": 197377
+      }
+     ]
+    },
+    "evidence-33.zip": {
+     "sha256": "35fcc374a0e5e4a6ab0e6776b2479db965e5451021e5960fa203315b98f7f916",
+     "size": 111200,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-33.zip.part0000",
+       "sha256": "35fcc374a0e5e4a6ab0e6776b2479db965e5451021e5960fa203315b98f7f916",
+       "size": 111200
+      }
+     ]
+    },
+    "evidence-34.zip": {
+     "sha256": "23e20dfb9c9c3be3c1128251a5875f0dfe8579d68b3068239790da04357a363a",
+     "size": 367289,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-34.zip.part0000",
+       "sha256": "23e20dfb9c9c3be3c1128251a5875f0dfe8579d68b3068239790da04357a363a",
+       "size": 367289
+      }
+     ]
+    },
+    "evidence-35.zip": {
+     "sha256": "9f8e54afe52ff31b4d7059bb237f9866125b21b67804022c95893bbe8a5a2074",
+     "size": 160078,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-35.zip.part0000",
+       "sha256": "9f8e54afe52ff31b4d7059bb237f9866125b21b67804022c95893bbe8a5a2074",
+       "size": 160078
+      }
+     ]
+    },
+    "evidence-36.zip": {
+     "sha256": "66fd08c51151aa2c97b3b6f7d6c3cd210f5584450f93ad5f85e63f25cef52a1a",
+     "size": 363730,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-36.zip.part0000",
+       "sha256": "66fd08c51151aa2c97b3b6f7d6c3cd210f5584450f93ad5f85e63f25cef52a1a",
+       "size": 363730
+      }
+     ]
+    },
+    "evidence-37.zip": {
+     "sha256": "2c381807eadee8cb1673520653b3cb1ea553273d69e4e93a45e76240004d6ef7",
+     "size": 205414,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-37.zip.part0000",
+       "sha256": "2c381807eadee8cb1673520653b3cb1ea553273d69e4e93a45e76240004d6ef7",
+       "size": 205414
+      }
+     ]
+    },
+    "evidence-38.zip": {
+     "sha256": "3b7c2949f0bbb812b69d792f698de295eb4bd2276a8e97202cbb88968face96e",
+     "size": 326735,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-38.zip.part0000",
+       "sha256": "3b7c2949f0bbb812b69d792f698de295eb4bd2276a8e97202cbb88968face96e",
+       "size": 326735
+      }
+     ]
+    },
+    "evidence-39.zip": {
+     "sha256": "22da764d2b45d77f7b63f7024fdd78fa4fea80f8f4a4d46e9dcaf9cfd6030350",
+     "size": 196777,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-39.zip.part0000",
+       "sha256": "22da764d2b45d77f7b63f7024fdd78fa4fea80f8f4a4d46e9dcaf9cfd6030350",
+       "size": 196777
+      }
+     ]
+    },
+    "evidence-40.zip": {
+     "sha256": "a9b58e4c058c473db00cb24408c15f2ed8234cd68b4c53e09e48b0ae4d0a9c4e",
+     "size": 111540,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-40.zip.part0000",
+       "sha256": "a9b58e4c058c473db00cb24408c15f2ed8234cd68b4c53e09e48b0ae4d0a9c4e",
+       "size": 111540
+      }
+     ]
+    },
+    "evidence-41.zip": {
+     "sha256": "0f43820508860fcf2de4ad84692c33ca8e3d4a1cc53b0477392f8a7f76accefc",
+     "size": 367830,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-41.zip.part0000",
+       "sha256": "0f43820508860fcf2de4ad84692c33ca8e3d4a1cc53b0477392f8a7f76accefc",
+       "size": 367830
+      }
+     ]
+    },
+    "evidence-42.zip": {
+     "sha256": "31f44fb912e96c41deb9850abc2b2bcc2207501f8829429a1cdd30efbbad1379",
+     "size": 159872,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-42.zip.part0000",
+       "sha256": "31f44fb912e96c41deb9850abc2b2bcc2207501f8829429a1cdd30efbbad1379",
+       "size": 159872
+      }
+     ]
+    },
+    "evidence-43.zip": {
+     "sha256": "a2ea275302db5891b0c2d29076e2635b537ec3410a208df5d783130524590ae4",
+     "size": 340673,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence-43.zip.part0000",
+       "sha256": "a2ea275302db5891b0c2d29076e2635b537ec3410a208df5d783130524590ae4",
+       "size": 340673
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "51bbe5fc1461f2df1afc6541bb241caac54523e1ce3ffbb9cd0a72269afe3a58",
+     "size": 144039,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_cavity_openfoam_data/evidence.json.part0000",
+       "sha256": "51bbe5fc1461f2df1afc6541bb241caac54523e1ce3ffbb9cd0a72269afe3a58",
+       "size": 144039
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 48
+  }
+ }
+}

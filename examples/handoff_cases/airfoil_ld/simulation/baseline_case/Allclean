@@ -1,4 +1,0 @@
-#!/bin/bash
-cd "${0%/*}" || exit 1
-for d in [1-9]*; do [ -d "$d" ] && rm -r "$d"; done
-rm -f log.* result.json

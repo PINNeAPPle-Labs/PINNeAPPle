@@ -1,9 +1,0 @@
-#!/bin/bash
-# NACA 2412 (CST fit), alpha 4 deg, Re 4e6, simpleFoam k-omega SST, campaign ("medium") O-grid, 20 064 cells.
-# Needs OpenFOAM (tested with v1912, Ubuntu 24.04 package "openfoam"). About 100 s on one core.
-cd "${0%/*}" || exit 1
-[ -n "$WM_PROJECT_DIR" ] || source /usr/share/openfoam/etc/bashrc > /dev/null 2>&1
-checkMesh > log.checkMesh 2>&1
-simpleFoam > log.simpleFoam 2>&1
-# Cl, Cd, Cm from the wall fields at every write (needs Python 3 + numpy and the PINNeAPPle repository):
-#   python ../forces.py .      

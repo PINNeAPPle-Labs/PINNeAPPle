@@ -1,2 +1,0 @@
-# Explicit research-only, separately installed GPL-3.0 component. Do not bundle in commercial artifacts.
-jaxfluids @ git+https://github.com/tumaer/JAXFLUIDS.git@b9774a1

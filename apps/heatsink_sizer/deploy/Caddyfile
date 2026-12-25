@@ -1,8 +1,0 @@
-{$DOMAIN} {
-	encode gzip
-	reverse_proxy app:8080 {
-		transport http {
-			read_timeout 120s
-		}
-	}
-}

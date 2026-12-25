@@ -1,5 +1,0 @@
-{
-  "schema": "pinneapple.compliance_exceptions/1",
-  "description": "Narrow, explicit exceptions to the commercial profile. Each entry names the component, scope, approver, reason and expiry; the release gate refuses an expired or malformed entry. An empty list is the normal state.",
-  "entries": []
-}

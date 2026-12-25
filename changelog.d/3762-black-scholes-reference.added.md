@@ -1,1 +1,0 @@
-- Add a numerical European-call Black–Scholes FDM reference in time-to-maturity, with Crank–Nicolson, Rannacher startup and closed-form/grid-convergence validation (#3762).

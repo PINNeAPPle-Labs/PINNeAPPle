@@ -1,1 +1,0 @@
-- FDM reference solves reject unsupported equations and coordinate scopes instead of silently solving an unrelated equation; unsupported FDM references are not sampled as PINN training data (#3762).

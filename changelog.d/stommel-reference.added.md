@@ -1,1 +1,0 @@
-- Add a finite-difference reference for the wind-driven rectangular Stommel gyre with zero streamfunction walls, including the same default forcing in the PINN residual.

@@ -1,3 +1,0 @@
-pinneapple[surrogate]
-fastapi
-uvicorn

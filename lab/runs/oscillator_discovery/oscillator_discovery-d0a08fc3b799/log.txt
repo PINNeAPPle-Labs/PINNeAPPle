@@ -1,2 +1,0 @@
-[17:06:57] check omega_recovered: PASS 
-[17:06:57] check zeta_recovered: PASS 

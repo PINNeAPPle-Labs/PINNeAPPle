@@ -1,1 +1,0 @@
-- Add native CalculiX explicit guided low-speed elastic automotive component impact with configurable mesh/material/initial velocity and face-to-face barrier contact, aligned time histories, measured energy/support impulse and scoped numerical screens, plus reproducible native field artifacts. This is not a full-vehicle or validated irreversible-crush model.

@@ -471,3 +471,20 @@ def test_adjunct_reduced_passive_dye():
     assert hashlib.sha256(raw).hexdigest()=="bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e"
     with np.load(io.BytesIO(raw),allow_pickle=False) as a:
         assert a["field"].shape==a["no_stir"].shape==(20,32,32)
+
+def test_adjunct_civil_laminar_elbow():
+    n="campaign_civil_laminar_elbow"; d=n+"_data";m=pp.zoo.load(n,offline=True)
+    r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==14
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    assert r["metrics"]["locked/kinematic_pressure_over_straight_drop_model"]>r["metrics"]["locked/kinematic_pressure_over_straight_drop_baseline"]
+    red=json.loads(pp.datasets.evidence_member(d,"native_redaction_manifest.json",offline=True))
+    assert len(red["modified_members"])==75
+    assert len(red["original_member_hashes"])==672
+    for i in range(20):
+        name=f"campaign/case_{i:02}/fields.npz";raw=pp.datasets.evidence_member(d,name,offline=True)
+        assert hashlib.sha256(raw).hexdigest()==red["original_member_hashes"][name]
+        with np.load(io.BytesIO(raw),allow_pickle=False) as a:
+            assert a["centers_m"].shape==(3072,3) and a["U_m_s"].shape==(3072,3)
+            assert a["p_kinematic"].shape==(3072,) and len(a["phi_m3_s"])>3072
+    s=pp.datasets.load(d,"locked",offline=True);assert s.n_rows==192

@@ -33756,3 +33756,32 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_passive_dye_reference_data", "locked")
 print(d.n_rows)
 ```
+
+### campaign_civil_laminar_elbow
+
+Original 80-epoch 4610-parameter laminar elbow section-average numerical model, original REJECT; no full 3D model or physical validation.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_laminar_elbow")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only exact original model.
+
+### campaign_civil_laminar_elbow_data
+
+Original 20 actual curved O-grid numerical cases, 960 actual section points, real native mesh and U/p/phi data and original mesh/straight comparison. Native geometry represented as OpenFOAM mesh, not a CAD solid.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_laminar_elbow_data", "locked")
+print(d.n_rows)
+raw = pp.datasets.evidence_member("campaign_civil_laminar_elbow_data", "campaign/case_00/fields.npz")
+```

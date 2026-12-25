@@ -363,3 +363,93 @@ class CivilPlanarCouponResearch(ExternalResearch):
 
     def save(self, directory):
         raise NotImplementedError("exact original checkpoint available")
+
+
+class CivilElbowSectionResearch(ExternalResearch):
+    """Original civil laminar elbow section averages, not full 3D CFD surrogate."""
+
+    adapter = "external_civil_elbow_section_research"
+    eval_splits = ("train", "dev", "locked")
+
+    @property
+    def reference_outputs(self):
+        return self.output_names
+
+    def _build(self, config):
+        from torch import nn
+
+        return nn.Sequential(
+            nn.Linear(4, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, 2)
+        )
+
+    def _load_state(self, state):
+        import torch
+
+        if (
+            set(state) != {"state_dict", "mean", "scale", "inputs", "outputs", "seed", "epochs"}
+            or state["seed"] != 22017
+            or state["epochs"] != 80
+            or list(state["inputs"]) != self.input_names
+            or list(state["outputs"]) != self.output_names
+        ):
+            raise ValueError("unexpected original checkpoint metadata")
+        self.mean = np.asarray(state["mean"], float)
+        self.scale = np.asarray(state["scale"], float)
+        if (
+            self.mean.shape != (4,)
+            or self.scale.shape != (4,)
+            or not np.isfinite(self.mean).all()
+            or not np.isfinite(self.scale).all()
+            or np.any(self.scale <= 0)
+        ):
+            raise ValueError("invalid original scaler")
+        ts = state["state_dict"]
+        expected = self.module.state_dict()
+        if set(ts) != set(expected) or any(
+            v.shape != expected[k].shape
+            or v.dtype != expected[k].dtype
+            or not torch.isfinite(v).all()
+            for k, v in ts.items()
+        ):
+            raise ValueError("invalid original tensor layout")
+        self.module.load_state_dict(ts, strict=True)
+
+    def _forward(self, X):
+        import torch
+
+        if not np.isfinite(X).all():
+            raise ValueError("finite input required")
+        with torch.no_grad():
+            p = self.module(
+                torch.as_tensor((X - self.mean) / self.scale, dtype=torch.float32)
+            ).numpy()
+        return {k: p[:, i] for i, k in enumerate(self.output_names)}
+
+    def evaluate_splits(self, splits=("train", "dev", "locked"), *, offline=None):
+        from pinneapple_veriphysics.surrogate_gates import relative_l2
+
+        from . import datasets
+
+        name = self.card.data_lineage["dataset"]
+        train = datasets.load(name, "train", offline=offline)
+        _, y = train.xy(self.input_names, self.output_names)
+        baseline = y.reshape(-1, 48, 2).mean(0)
+        result = {}
+        for role in splits:
+            d = datasets.load(name, role, offline=offline)
+            x, y = d.xy(self.input_names, self.output_names)
+            p = np.column_stack([self._forward(x)[k] for k in self.output_names]).reshape(-1, 48, 2)
+            y = y.reshape(-1, 48, 2)
+            b = np.broadcast_to(baseline, y.shape)
+            for j, k in enumerate(self.output_names):
+                result[f"{role}/{k}_model"] = relative_l2(p[:, :, j], y[:, :, j])
+                result[f"{role}/{k}_baseline"] = relative_l2(b[:, :, j], y[:, :, j])
+            if role == "locked":
+                result[f"{role}/predicted_section_mean_error"] = float(np.max(abs(p[:, :, 1] - 1)))
+                result[f"{role}/predicted_positive_drop"] = float(
+                    max(0.0, -np.min(p[:, 0, 0] - p[:, -1, 0]))
+                )
+        return result
+
+    def save(self, directory):
+        raise NotImplementedError("exact original checkpoint available")

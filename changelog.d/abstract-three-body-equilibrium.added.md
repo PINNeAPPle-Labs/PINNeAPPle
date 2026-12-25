@@ -1,0 +1,1 @@
+Add a bounded abstract dimensionless local three-body equilibrium numerical exercise with independent time-step and invariant verification and a grouped LPM example. Legacy astrophysics presets stay unchanged; this example is not a navigation or mission-design tool.

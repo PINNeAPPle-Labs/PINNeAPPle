@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+
 from pinneapple_simulation.granular import Material, Sphere, Wall, World
 from pinneapple_simulation.numerical_solvers.sph import SPHSolver, SPHState
 from pinneapple_simulation.numerical_solvers.sph_boundaries import reflect_box

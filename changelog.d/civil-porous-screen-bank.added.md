@@ -1,0 +1,1 @@
+Add a distinct stationary civil porous ventilation laboratory Darcy finite-volume reference, native signed face fluxes, exact planar series-pressure limit, mesh study and grouped LPM/VeriPhysics; explicitly not a compressor cascade or rotating-machinery validation.

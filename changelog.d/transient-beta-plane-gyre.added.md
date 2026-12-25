@@ -1,0 +1,1 @@
+Add separate idealized transient linear barotropic beta-plane gyre with prescribed wind events, impermeable streamfunction transport, dimensional energy and circulation, independent continuous manufactured mode and separate space/time convergence, grouped LPM/VeriPhysics. Existing fitted steady Stommel API and solver unchanged; not a climate forecast.

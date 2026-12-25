@@ -194,17 +194,23 @@ def tapered_crash_box(g,*,axial=20,side=4,radial=2):
     return validate_hex(grid.reshape(-1,3),cells)
 
 
-def profiled_material_coupon(g):
+def profiled_material_coupon(g, *, axial_refinement=1, cross_refinement=1, uniform_control=False):
     """Rectangular dogbone material coupon, reduced gauge and tapered shoulders.
 
     Piecewise-linear shoulders and solid volume cells (no cosmetic fillet).
     Actual grip-end and gauge dimensions are specified.
     """
     L=g["length_m"];W=g["grip_width_m"];H=g["depth_m"];ratio=g["gauge_ratio"]
-    if min(L,W,H)<=0 or not .4<ratio<.9:raise ValueError("invalid coupon geometry")
+    if min(L,W,H)<=0 or not (.4<ratio<.9 or (uniform_control and ratio==1.)):
+        raise ValueError("invalid coupon geometry")
+    if not isinstance(axial_refinement,int) or not isinstance(cross_refinement,int) or not 1<=axial_refinement<=4 or not 1<=cross_refinement<=4:
+        raise ValueError("invalid coupon resolution")
     x=L*np.unique(np.r_[np.linspace(0,1,25),.18,.32,.68,.82])
+    if axial_refinement>1:
+        x=np.r_[np.concatenate([np.linspace(a,b,axial_refinement,endpoint=False) for a,b in zip(x[:-1],x[1:],strict=True)]),x[-1]]
     width=W*np.interp(x/L,[0,.18,.32,.68,.82,1],[1,1,ratio,ratio,1,1])
-    v=np.linspace(-.5,.5,5);w=np.linspace(-.5,.5,3)
+    v=np.linspace(-.5,.5,4*cross_refinement+1)
+    w=np.linspace(-.5,.5,2*cross_refinement+1)
     grid=np.empty((len(x),len(v),len(w),3));grid[...,0]=x[:,None,None]
     grid[...,1]=(width[:,None]*v[None,:])[...,None];grid[...,2]=H*w[None,None,:]
     ids=np.arange(grid.size//3).reshape(grid.shape[:-1]);cells=[]

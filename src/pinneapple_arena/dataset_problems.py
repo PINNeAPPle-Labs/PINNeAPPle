@@ -305,7 +305,8 @@ def _allen_cahn_residual(eps=0.01, **kw):
         u_t = _grad(u, xt, 1)
         u_x = _grad(u, xt, 0)
         u_xx = _grad(u_x, xt, 0)
-        pde = ((u_t - _eps ** 2 * u_xx - u + u ** 3) ** 2).mean()
+        # The dataset loader uses the coefficient 5, unlike the standalone arena tanh case.
+        pde = ((u_t - _eps ** 2 * u_xx - 5.0 * u + 5.0 * u ** 3) ** 2).mean()
         bc = ((_unwrap(net(xy_bc)) - uv_bc) ** 2).mean()
         return pde, bc
     return residual

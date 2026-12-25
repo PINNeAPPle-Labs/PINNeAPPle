@@ -27,49 +27,58 @@ EPOCHS = 80
 
 
 def generate(out):
-    rng=np.random.default_rng(SEED)
-    state=rng.standard_normal((20,N))
-    np.savez_compressed(out/"trajectories.npz",state=state,time=np.arange(N),seed=SEED)
+    rng = np.random.default_rng(SEED)
+    state = rng.standard_normal((20, N))
+    np.savez_compressed(
+        out / "trajectories.npz", state=state, time=np.arange(N), seed=SEED
+    )
 
 
 def verify_raw(state):
-    if state.shape!=(20,N) or not np.isfinite(state).all():
+    if state.shape != (20, N) or not np.isfinite(state).all():
         raise ValueError("unexpected frozen trajectory shape or nonfinite values")
-    if not np.array_equal(state,np.random.default_rng(SEED).standard_normal((20,N))):
+    if not np.array_equal(state, np.random.default_rng(SEED).standard_normal((20, N))):
         raise ValueError("frozen seeded white-noise path mismatch")
 
 
 def audit_native(state):
     verify_raw(state)
-    result={}
+    result = {}
     for h in HORIZONS:
         # Each x/y pair uses two unique samples, pairs at a fixed horizon are disjoint.
-        a=state[:,0:N-h:2*h].ravel()
-        b=state[:,h:N:2*h].ravel()
-        if len(a)!=len(b):
-            first=min(len(a),len(b))
-            a,b=a[:first],b[:first]
-        values=np.r_[a,b]
-        n=len(values)
-        mean=float(values.mean())
-        variance=float(values.var(ddof=1))
-        corr=float(np.corrcoef(a,b)[0,1])
-        result[str(h)]={"n":n,"pair_count":len(a),"mean":mean,"variance":variance,
-                        "mean_z":abs(mean)*np.sqrt(n),"variance_z":abs(variance-1)/np.sqrt(2/(n-1)),
-                        "lag_correlation":corr,"correlation_z":abs(np.arctanh(corr))*np.sqrt(len(a)-3)}
+        a = state[:, 0 : N - h : 2 * h].ravel()
+        b = state[:, h : N : 2 * h].ravel()
+        if len(a) != len(b):
+            first = min(len(a), len(b))
+            a, b = a[:first], b[:first]
+        values = np.r_[a, b]
+        n = len(values)
+        mean = float(values.mean())
+        variance = float(values.var(ddof=1))
+        corr = float(np.corrcoef(a, b)[0, 1])
+        result[str(h)] = {
+            "n": n,
+            "pair_count": len(a),
+            "mean": mean,
+            "variance": variance,
+            "mean_z": abs(mean) * np.sqrt(n),
+            "variance_z": abs(variance - 1) / np.sqrt(2 / (n - 1)),
+            "lag_correlation": corr,
+            "correlation_z": abs(np.arctanh(corr)) * np.sqrt(len(a) - 3),
+        }
     return result
 
 
-def windows(state,groups):
-    x,y,g,t,level=[],[],[],[],[]
+def windows(state, groups):
+    x, y, g, t, level = [], [], [], [], []
     for group in groups:
-        for origin in range(LAGS-1,N-max(HORIZONS),2):
-            x.append(state[group,origin-LAGS+1:origin+1])
-            y.append(state[group,origin+np.asarray(HORIZONS)])
+        for origin in range(LAGS - 1, N - max(HORIZONS), 2):
+            x.append(state[group, origin - LAGS + 1 : origin + 1])
+            y.append(state[group, origin + np.asarray(HORIZONS)])
             g.append(group)
             t.append(origin)
-            level.append(state[group,origin])
-    return tuple(np.asarray(a) for a in (x,y,g,t,level))
+            level.append(state[group, origin])
+    return tuple(np.asarray(a) for a in (x, y, g, t, level))
 
 
 def model():
@@ -132,7 +141,7 @@ def fit(out):
 
     dnet, _ = predict(dev)
     width = np.quantile(np.abs(dnet - dev[1]), 0.9, axis=0, method="higher")
-    exact_width = np.full(len(HORIZONS),norm.ppf(0.95))
+    exact_width = np.full(len(HORIZONS), norm.ppf(0.95))
     torch.save(
         {"state_dict": net.state_dict(), "seed": SEED, "epochs": EPOCHS},
         out / "model.pt",
@@ -175,8 +184,8 @@ def fit(out):
             "optimal_conditional_mean_rmse": scores[2],
             "rmse_over_irreducible_population_rmse": scores[0],
             "exact_population_rmse": 1.0,
-            "train_mean_rmse": float(np.sqrt(np.mean((ym[i]-delta)**2))),
-            "persistence_rmse": float(np.sqrt(np.mean((locked[4]-delta)**2))),
+            "train_mean_rmse": float(np.sqrt(np.mean((ym[i] - delta) ** 2))),
+            "persistence_rmse": float(np.sqrt(np.mean((locked[4] - delta) ** 2))),
             "empirical_dev_interval_coverage": coverage,
             "exact_gaussian_interval_coverage": exact_coverage,
             "empirical_halfwidth": width[i],
@@ -189,7 +198,7 @@ def fit(out):
         gates += [
             gate(f"h={h}:mean_z", native[str(h)]["mean_z"], 4.0),
             gate(f"h={h}:variance_z", native[str(h)]["variance_z"], 4.0),
-            gate(f"h={h}:correlation_z", native[str(h)]["correlation_z"], 4.),
+            gate(f"h={h}:correlation_z", native[str(h)]["correlation_z"], 4.0),
             gate(f"h={h}:beats_conditional_mean", scores[0], scores[2]),
             gate(f"h={h}:dev_coverage_shortfall", max(0.0, 0.9 - coverage), 0.08),
         ]
@@ -233,8 +242,8 @@ def plot(out):
     for key, name in (
         ("rmse", "MLP"),
         ("ridge_rmse", "Ridge"),
-        ("train_mean_rmse","Train mean"),
-        ("persistence_rmse","Persistence"),
+        ("train_mean_rmse", "Train mean"),
+        ("persistence_rmse", "Persistence"),
         ("optimal_conditional_mean_rmse", "Conditional mean"),
         ("exact_population_rmse", "Irreducible population RMSE"),
     ):

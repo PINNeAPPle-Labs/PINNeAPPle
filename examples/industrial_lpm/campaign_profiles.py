@@ -17,6 +17,7 @@ CASE_BUDGETS = {
     "civil_phasefield_tensile_coupon": (192, 6, "Native P1 plane-strain AT2 staggered", "Independent homogeneous analytic diffuse damage, history, weak residual, reaction and energy, mesh/load increments; civil coupon"),
     "civil_static_elasticity_coupon": (192, 6, "Native 3D static Q1 hexahedral elasticity", "Independent Lamé constitutive stress, uniform affine nu=0, reactions and energy, mesh sensitivity; civil coupon"),
     "academic_harmonic_rectangle": (192, 6, "Native sparse five-point harmonic FDM", "Independent separated exact harmonic field, discrete Green and flux identities, boundary and mesh order; dimensionless"),
+    "civil_circular_pipe_openfoam": (192, 6, "Native OpenFOAM circular O-grid water pipe", "PISO flux/wall/pressure BC and independent Hagen-Poiseuille developed laminar flow"),
     "civil_cavity_openfoam": (192, 6, "OpenFOAM icoFoam native 3D cavity", "Actual PISO flux balance, wall BC, spanwise symmetry; separate published Re100 numerical comparison"),
     "abstract_bistable_diffusion": (192, 6, "Native abstract bounded SSPRK2 reaction diffusion", "Mathematical source balance, zero flux, energy and analytic limits; no real social data"),
     "academic_nfw_radial": (192, 6, "Native spherical radial NFW finite volume", "Independent exact mass/potential/gradient, flux/energy identity, central limit; normalized mathematical interval"),

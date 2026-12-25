@@ -15,6 +15,7 @@ registry-wide run (``python -m pinneapple_core.analysis.check``) says which ones
 from __future__ import annotations
 
 import math
+import string
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -22,6 +23,7 @@ import numpy as np
 
 from .contracts import Result
 from .registry import Analysis, analyses, get_analysis
+from .text import text_of
 
 __all__ = ["junk_calls", "check_analysis", "check_all"]
 
@@ -97,8 +99,38 @@ def check_analysis(spec: Analysis | str, *, cases: Sequence[tuple[str, Mapping[s
         else:
             if not example.ok or not example.sentence:
                 problems.append(f"{analysis.id}: its own example came back {example.status.value}: {example.sentence}")
+            else:
+                problems.extend(_check_describe(analysis, example.metrics))
     return problems
 
+
+def _check_describe(spec: Analysis, example_metrics: Mapping[str, Any]) -> list[str]:
+    """Report unknown metric names in the static wording, independently of runtime fallback."""
+    if not spec.describe or callable(spec.describe):
+        return []
+
+    known = set(spec.outputs) | set(example_metrics)
+    languages = ("pt", "en") if isinstance(spec.describe, Mapping) else (None,)
+    problems: list[str] = []
+    formatter = string.Formatter()
+    for lang in languages:
+        template = text_of(spec.describe, lang)
+        label = f"describe ({lang})" if lang else "describe"
+        fields = set()
+        pending = [template]
+        try:
+            while pending:
+                for _, field, format_spec, _ in formatter.parse(pending.pop()):
+                    if field is not None:
+                        fields.add(field.split(".", 1)[0].split("[", 1)[0])
+                        if format_spec:
+                            pending.append(format_spec)
+        except ValueError:
+            problems.append(f"{spec.id}: invalid {label} template")
+            continue
+        for name in sorted(fields - known):
+            problems.append(f"{spec.id}: {label} names unknown metric {name!r}")
+    return problems
 
 def check_all(*, category: str | None = None) -> dict[str, list[str]]:
     """``{analysis id: problems}`` for every registered analysis (only the ones that fail)."""

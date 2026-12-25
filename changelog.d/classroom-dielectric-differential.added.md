@@ -1,0 +1,1 @@
+Add separate normalized <=1 V static layered scalar differential finite-volume reference with exact unfitted series interface transmissibility, manufactured potential and source, flux and normalized identity gates, grouped LPM. Legacy APIs maintained; no device geometry, physical storage or optimization.

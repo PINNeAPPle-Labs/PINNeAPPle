@@ -2739,3 +2739,7 @@ For this complementary coupon only, `pressure_pa` is the inherited constitutive 
 ### Pure mathematical 3D scalar wave calibration box
 
 `--case academic_wave_calibration_box` is a bounded dimensionless scalar Dirichlet wave benchmark, synthetic separated modes and explicit initial scalar and velocity, zero initial control, independent continuum/semidiscrete modes and leapfrog half-step energy. Final scalar and half-step velocity are predicted, not a full learned trajectory. No actual acoustic apparatus/materials, transducer, detection, treatment, sonar, audio, blast or operational application; original legacy API unchanged. Actual dimensionless grid, no physical CAD.
+
+### Civil full-car early-contact audit (preset #90)
+
+The original `automotive_full_car_impact` remains an equivalent elastic full-length passenger-car early-contact pulse, not calibrated crashworthiness/occupant model. `full_car_refinement` independently audits the actual previously archived six native cases, full input/output hash identity, stored-field mass/energy/impulse and principal-stress invariant. Optional fixed-input axial mesh subdivision and time-step subdivisions preserve original mapped shape, regions, physical mass and contact law; they do not constitute transverse mesh convergence or new vehicle design. No performance optimization, full crush/rebound, injury, rating or material qualification. Case aliases remain unchanged.

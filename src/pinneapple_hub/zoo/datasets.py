@@ -297,18 +297,47 @@ def native_file(name: str, label: str, filename: str, *, offline: bool | None = 
 
 
 def native_case(name: str, label: str, *, offline: bool | None = None) -> dict[str, Any]:
-    """Return exact original native geometry, fields and provenance associated with a stored label.
+    """Return original native geometry and fields, and original or explicitly redacted provenance.
 
     No connectivity/CAD is synthesized. A study with no physical CAD returns only original numerical geometry.
+    A byte-distinct public provenance derivative includes its original and derived digests.
     """
     import io
 
+    index = json.loads(artifact(name, "evidence.json", offline=offline).read_text())
+    prefix = f"native/{label}/"
+    members = [m for m in index.get("members", []) if m["name"].startswith(prefix)]
+    if not members:
+        raise KeyError(f"{name}: native case {label!r} was not distributed")
     result = {}
+    missing = []
     for key, ext in (("geometry", "npz"), ("native_fields", "npz"), ("provenance", "json")):
-        raw = native_file(name, label, f"{key}.{ext}", offline=offline)
+        try:
+            raw = native_file(name, label, f"{key}.{ext}", offline=offline)
+        except KeyError:
+            if ext != "json":
+                missing.append(f"{key}.{ext}")
+                continue
+            original = f"native/{label}/{key}.{ext}"
+            matches = [m for m in index.get("redaction_transformations", []) if m["original_name"] == original]
+            if len(matches) != 1:
+                missing.append(f"{key}.{ext}")
+                continue
+            transformation = matches[0]
+            raw = evidence_member(name, transformation["derived_name"], offline=offline)
+            result["provenance_redaction"] = transformation
         if ext == "json":
             result[key] = json.loads(raw)
         else:
             with np.load(io.BytesIO(raw), allow_pickle=False) as payload:
                 result[key] = {k: payload[k] for k in payload.files}
+    if missing:
+        # Earlier native solvers retained INP/FRD and solver-specific arrays, not
+        # necessarily the later common geometry/native_fields NPZ contract.
+        result["missing_standardized_files"] = missing
+        result["native_files"] = [{**m, "filename": m["name"].removeprefix(prefix)} for m in members]
+        if any(m["name"] == prefix + "lpm_fields.npz" for m in members):
+            with np.load(io.BytesIO(native_file(name, label, "lpm_fields.npz", offline=offline)),
+                         allow_pickle=False) as payload:
+                result["lpm_fields"] = {k: payload[k] for k in payload.files}
     return result

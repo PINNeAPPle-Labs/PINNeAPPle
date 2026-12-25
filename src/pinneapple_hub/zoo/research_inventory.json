@@ -896,8 +896,13 @@
    "number": 62,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3909",
    "title": "Refine preset 62: academic spherical NFW conservative radial Poisson",
-   "status": "source_evidence_pending_artifact_reconciliation",
-   "public_checkpoint_sha256": "74055e6ce34ae49a0beca94727bd388bc27425ef29519840fa528d57c58977b2"
+   "status": "registered_bundled",
+   "public_checkpoint_sha256": "74055e6ce34ae49a0beca94727bd388bc27425ef29519840fa528d57c58977b2",
+   "model": "campaign_academic_nfw_radial",
+   "dataset": "campaign_academic_nfw_radial_data",
+   "production_approved": false,
+   "original_report_verdict": "REJECT",
+   "checkpoint_sha256": "74055e6ce34ae49a0beca94727bd388bc27425ef29519840fa528d57c58977b2"
   },
   {
    "id": "preset_63",
@@ -916,8 +921,14 @@
    "number": 64,
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3911",
    "title": "Refine preset 64: abstract mathematical Allen–Cahn scalar diffusion",
-   "status": "source_evidence_pending_artifact_reconciliation",
-   "public_checkpoint_sha256": "73fb9c4d31d760f4f6d01623449135e1efcbe59f83cfa49778392a3330778278"
+   "status": "verified_private_staging_pending_distribution",
+   "public_checkpoint_sha256": "73fb9c4d31d760f4f6d01623449135e1efcbe59f83cfa49778392a3330778278",
+   "staged_model_identifier": "campaign_abstract_bistable_diffusion",
+   "production_approved": false,
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0.0,
+   "locked_relative_l2": 0.5197137806312757,
+   "original_report_verdict": "REJECT"
   },
   {
    "id": "preset_65",
@@ -928,6 +939,56 @@
    "title": "Preset #65: civil PCB anisotropic transient thermal sheet",
    "status": "source_evidence_pending_artifact_reconciliation",
    "public_checkpoint_sha256": "10d41a5a3b8b887f1892f78fce67c849d7054e5ab81587e62bd5442292e8753b"
+  },
+  {
+   "id": "preset_66",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 66,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3913",
+   "title": "Native civil circular water-pipe OpenFOAM",
+   "status": "source_evidence_pending_artifact_reconciliation",
+   "public_checkpoint_sha256": "247445ff1f48abb56d7ccdb80db79c1bbdeb2dbd4486f5cf8fdb1c756776a4fe"
+  },
+  {
+   "id": "preset_67",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 67,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3914",
+   "title": "Abstract dimensionless two-state exchange and sink",
+   "status": "registered_bundled",
+   "public_checkpoint_sha256": "5ece2d4d82b0fba2df78ef0efd3d6116df9ac7ec91d140580844f251f60d0a1b",
+   "model": "campaign_abstract_two_compartment_transfer",
+   "dataset": "campaign_abstract_two_compartment_transfer_data",
+   "production_approved": false,
+   "original_report_verdict": "REJECT",
+   "checkpoint_sha256": "5ece2d4d82b0fba2df78ef0efd3d6116df9ac7ec91d140580844f251f60d0a1b"
+  },
+  {
+   "id": "preset_68",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 68,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3915",
+   "title": "Civil plane-strain plate with hole",
+   "status": "registered_bundled",
+   "public_checkpoint_sha256": "414e33b2d5f1871db43dcbc5ec5aa00ad6fe7317fd002544171a1b38b8d1d8dc",
+   "model": "campaign_civil_plane_strain_hole",
+   "dataset": "campaign_civil_plane_strain_hole_data",
+   "production_approved": false,
+   "original_report_verdict": "REJECT",
+   "checkpoint_sha256": "414e33b2d5f1871db43dcbc5ec5aa00ad6fe7317fd002544171a1b38b8d1d8dc"
+  },
+  {
+   "id": "preset_69",
+   "kind": "campaign_front",
+   "group": "preset",
+   "number": 69,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3916",
+   "title": "Civil tapered plane-stress tensile coupon",
+   "status": "source_evidence_pending_artifact_reconciliation",
+   "public_checkpoint_sha256": "1c60b6ef4d9c8836880ff7f0b9d23e90b64b9b190b6ee96434a12f9857f2bfed"
   },
   {
    "id": "campaign_exchanger_cht_smoke",
@@ -984,10 +1045,13 @@
    "private_log_blockers": 0,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
+   "model": "campaign_furnace_wall_smoke",
+   "dataset": "campaign_furnace_wall_smoke_data"
   },
   {
    "id": "campaign_furnace_wall_expanded",
@@ -1004,10 +1068,13 @@
    "private_log_blockers": 0,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
+   "model": "campaign_furnace_wall_expanded",
+   "dataset": "campaign_furnace_wall_expanded_data"
   },
   {
    "id": "campaign_oil_reservoir_smoke",
@@ -1024,10 +1091,13 @@
    "private_log_blockers": 0,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
+   "model": "campaign_oil_reservoir_smoke",
+   "dataset": "campaign_oil_reservoir_smoke_data"
   },
   {
    "id": "campaign_oil_reservoir_expanded",
@@ -1044,10 +1114,13 @@
    "private_log_blockers": 0,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
+   "model": "campaign_oil_reservoir_expanded",
+   "dataset": "campaign_oil_reservoir_expanded_data"
   },
   {
    "id": "campaign_automotive_impact_smoke",
@@ -1104,10 +1177,13 @@
    "private_log_blockers": 12,
    "kind": "trained_checkpoint",
    "group": "earlier_industrial_lpm",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "api_metric_reproduced": true,
    "max_relative_diff": 0,
-   "production_approved": false
+   "production_approved": false,
+   "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
+   "model": "campaign_drill_pipe_smoke",
+   "dataset": "campaign_drill_pipe_smoke_data"
   },
   {
    "id": "campaign_drill_pipe_expanded",
@@ -1214,72 +1290,96 @@
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "checkpoint_bytes_identified_native_stage_pending",
+   "status": "verified_private_staging_pending_distribution",
    "checkpoint_sha256": "798e68b862b82f0b82d3c06ad3f8d2c82935de71af29b9d92ceddda9bbfac756",
    "designs": 12,
    "groups": 6,
    "original_report_verdict": "REJECT",
-   "production_approved": false
+   "production_approved": false,
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 1.216650199175007,
+   "staged_model_identifier": "campaign_civil_full_ship_smoke"
   },
   {
    "id": "civil_full_ship_80epochs",
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "checkpoint_bytes_identified_native_stage_pending",
+   "status": "verified_private_staging_pending_distribution",
    "checkpoint_sha256": "27f94684a5e59edcb80f0dc40bf40e34abd84f396acb521861486b41166480b1",
    "designs": 12,
    "groups": 6,
    "original_report_verdict": "REJECT",
-   "production_approved": false
+   "production_approved": false,
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.6932220304970623,
+   "staged_model_identifier": "campaign_civil_full_ship_80epochs"
   },
   {
    "id": "civil_ground_storage_smoke",
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "checkpoint_bytes_identified_native_stage_pending",
+   "status": "verified_private_staging_pending_distribution",
    "checkpoint_sha256": "45eb4624c340acb63016b796f72d2baec7479fde37d26d6f82b18a079d5d2691",
    "designs": 12,
    "groups": 6,
    "original_report_verdict": "REJECT",
-   "production_approved": false
+   "production_approved": false,
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.9397687106299645,
+   "staged_model_identifier": "campaign_civil_aerospace_ground_storage_smoke"
   },
   {
    "id": "civil_ground_storage_80epochs",
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "checkpoint_bytes_identified_native_stage_pending",
+   "status": "verified_private_staging_pending_distribution",
    "checkpoint_sha256": "fa500879bfb7b060aea33dcc3fc966e5475024715f33ff424b507aea6b424a8e",
    "designs": 12,
    "groups": 6,
    "original_report_verdict": "REJECT",
-   "production_approved": false
+   "production_approved": false,
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.032230634113037046,
+   "staged_model_identifier": "campaign_civil_aerospace_ground_storage_80epochs"
   },
   {
    "id": "automotive_full_car_impact",
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "checkpoint_bytes_identified_native_stage_pending",
+   "status": "verified_private_staging_pending_distribution",
    "checkpoint_sha256": "eefdb46d66ffcfdbb93310ab37d52ddfefd295328f01a13251c618232efcf336",
    "designs": 6,
    "groups": 6,
    "original_report_verdict": "REJECT",
-   "production_approved": false
+   "production_approved": false,
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.9493879061049632,
+   "staged_model_identifier": "campaign_automotive_full_car_impact"
   },
   {
    "id": "drill_tool_joint",
    "kind": "trained_checkpoint",
    "group": "whole_civil_structures",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
-   "status": "checkpoint_bytes_identified_native_stage_pending",
+   "status": "verified_private_staging_pending_distribution",
    "checkpoint_sha256": "316df1f30384ecb6997e7b25ac661cf52b7259fa342cdaf38f1aae4e5856dc37",
    "designs": 12,
    "groups": 6,
    "original_report_verdict": "REJECT",
-   "production_approved": false
+   "production_approved": false,
+   "api_metric_reproduced": true,
+   "max_relative_diff": 0,
+   "locked_relative_l2": 0.40768700215291165,
+   "staged_model_identifier": "campaign_drill_tool_joint"
   },
   {
    "id": "external_torch_poisson_pinn",
@@ -1298,8 +1398,8 @@
     "test_seed": 1051,
     "target_marginal": 0.9,
     "empirical_coverage": 0.90625,
-    "half_width": 0.000018796142692512063,
-    "mean_width": 0.00003759228538502413,
+    "half_width": 1.8796142692512063e-05,
+    "mean_width": 3.759228538502413e-05,
     "covered_count": 464,
     "api": "pinneapple_analysis.uncertainty.ConformalPredictor",
     "scope": "iid uniform x within [0,1]; no physical OOD, epistemic or experimental guarantee"
@@ -1319,7 +1419,7 @@
    "uq_observed": {
     "alpha": 0.1,
     "target_coverage": 0.9,
-    "q": 0.00007602317121102597,
+    "q": 7.602317121102597e-05,
     "normalized": false,
     "n_cal": 256,
     "n_test": 1024,
@@ -1499,9 +1599,11 @@
    "kind": "native_data_only",
    "group": "standalone_numerical_or_geometry",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3849",
-   "status": "verified_private_staging_pending_distribution",
+   "status": "registered_pinned_github",
    "description": "Nine low-energy independent test-particle trajectories and illustrative Blender scene",
-   "model_generated": false
+   "model_generated": false,
+   "artifact_commit": "baac077a185693ccd497233e595e49d09bdf1ea2",
+   "dataset": "campaign_native_educational_boris_data"
   },
   {
    "id": "archived_automotive_crash_box",

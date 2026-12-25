@@ -36,12 +36,15 @@ BLACKHOLE_DATASETS = ["blackhole_riaf_density_256"]                 # Hub-only t
 CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "campaign_academic_lane_emden",
                    "campaign_steel_footbridge_frame", "campaign_iron_reduction_shaft",
                    "campaign_reservoir_history_match_fv", "campaign_civil_water_distribution_eps",
-                   "campaign_civil_phasefield_tensile_coupon", "campaign_civil_cavity_openfoam"]
+                   "campaign_civil_phasefield_tensile_coupon", "campaign_civil_cavity_openfoam",
+                   "campaign_oil_reservoir_smoke", "campaign_oil_reservoir_expanded",
+                   "campaign_furnace_wall_smoke", "campaign_furnace_wall_expanded", "campaign_drill_pipe_smoke",
+                   "campaign_academic_nfw_radial", "campaign_abstract_two_compartment_transfer", "campaign_civil_plane_strain_hole"]
 CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
 EXTERNAL_MODELS = ["external_torch_poisson_pinn", "external_jax_poisson_pinn", "external_torch_poisson_deeponet"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
-                "campaign_native_geometry_variants_data"]
+                "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 
@@ -103,8 +106,8 @@ def test_model_card_is_complete(name):
     assert "Validity range" in md and "Inputs" in md and "Training data" in md
 
 
-@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS + [n for n in CAMPAIGN_DATASETS if "cavity_openfoam" not in n]
-                         + EXTERNAL_DATASETS + NATIVE_DEMOS)
+@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS + [n for n in CAMPAIGN_DATASETS if zoo.datasets.info(n).storage != "github-raw"]
+                         + EXTERNAL_DATASETS + [n for n in NATIVE_DEMOS if zoo.datasets.info(n).storage != "github-raw"])
 def test_dataset_schema_and_splits(name):
     info = pp.datasets.info(name)
     splits = pp.datasets.load(name)

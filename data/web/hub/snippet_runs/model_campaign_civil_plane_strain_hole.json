@@ -1,0 +1,12 @@
+{
+ "code_hash": "138f3c8f94a5b953",
+ "figures": [],
+ "id": "model:campaign_civil_plane_strain_hole",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.28,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'campaign_civil_plane_strain_hole', 'version': '0.1.0', 'inputs': {'label': 'custom-0000000'}, 'outputs': {'ux_m': 5.574803253693972e-06, 'uy_m': -6.701950638898779e-08}, 'reference': {}, 'trust_decision': 'REJECT', 'note': 'actual held-out native design; not production approved'}",
+ "timed_out": false
+}

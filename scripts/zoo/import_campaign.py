@@ -28,55 +28,111 @@ def dump(p, data):
 
 
 def spec(p, assets=ASSETS, *, staged=False):
-    b = p.read_bytes()
-    if len(b) >= 2_000_000 and not staged:
+    size = p.stat().st_size
+    if size >= 2_000_000 and not staged:
         raise ValueError("file exceeds bundle limit; stage for approved official Hub upload")
-    info = {"sha256": sha(b), "size": len(b)}
+    info = {"sha256": sha_file(p), "size": size}
     if not staged:
         info["bundled"] = p.relative_to(assets).as_posix()
     return info
 
 
-def read_archives(*paths, archive_prefix=None):
-    out = {}
-    for path in paths:
-        with zipfile.ZipFile(path) as z:
-            roots = [n.removesuffix("industrial_summary.json") for n in z.namelist()
-                     if n.endswith("industrial_summary.json")]
-            if archive_prefix and roots:
-                if archive_prefix not in roots:
-                    raise ValueError("selected campaign root not present in source archive")
-                prefix = archive_prefix
-            elif len(roots) > 1:
-                raise ValueError("multiple campaign roots; select an explicit archive prefix")
-            else:
-                prefix = roots[0] if roots else ""
-            for i in z.infolist():
-                if archive_prefix and roots and not i.filename.startswith(prefix):
-                    continue
-                if i.is_dir():
-                    continue
-                p = Path(i.filename)
-                if p.is_absolute() or ".." in p.parts:
-                    raise ValueError("unsafe archive path")
-                n = p.as_posix().removeprefix(prefix) if prefix else p.as_posix()
-                if n in out and out[n] != z.read(i):
+def sha_file(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while block := f.read(1 << 20):
+            h.update(block)
+    return h.hexdigest()
+
+
+class ArchiveMembers:
+    """Lazy member access avoids loading multi-hundred-MB raw solver archives simultaneously."""
+
+    def __init__(self):
+        self.members = {}
+        self.handles = []
+        self.overlay_selections = []
+
+    def __contains__(self, key):
+        return key in self.members
+
+    def __iter__(self):
+        return iter(self.members)
+
+    def __getitem__(self, key):
+        z, info = self.members[key]
+        return z.read(info)
+
+    def close(self):
+        for z in self.handles:
+            z.close()
+        self.handles.clear()
+
+    def __del__(self):
+        self.close()
+
+
+def read_archives(*paths, archive_prefix=None, verified_native_overlay=False):
+    out = ArchiveMembers()
+    expected_native = {}
+    for archive_no, path in enumerate(paths):
+        z = zipfile.ZipFile(path)
+        out.handles.append(z)
+        roots = [n.removesuffix("industrial_summary.json") for n in z.namelist()
+                 if n.endswith("industrial_summary.json")]
+        if archive_prefix and roots:
+            if archive_prefix not in roots:
+                raise ValueError("selected campaign root not present in source archive")
+            prefix = archive_prefix
+        elif len(roots) > 1:
+            raise ValueError("multiple campaign roots; select an explicit archive prefix")
+        else:
+            prefix = roots[0] if roots else ""
+        for i in z.infolist():
+            if archive_prefix and roots and not i.filename.startswith(prefix):
+                continue
+            if i.is_dir():
+                continue
+            p = Path(i.filename)
+            if p.is_absolute() or ".." in p.parts:
+                raise ValueError("unsafe archive path")
+            n = p.as_posix().removeprefix(prefix) if prefix else p.as_posix()
+            if verified_native_overlay and archive_no > 0 and not n.startswith("native/"):
+                continue
+            if n in out and out[n] != z.read(i):
+                if not verified_native_overlay or n not in expected_native:
                     raise ValueError(f"conflicting artifact: {n}")
-                out[n] = z.read(i)
+                original_sha, incoming_sha = sha(out[n]), sha(z.read(i))
+                want = expected_native[n]
+                if original_sha == want:
+                    out.overlay_selections.append({"name": n, "kept_manifest_sha256": want,
+                                                   "superseded_source_sha256": incoming_sha})
+                    continue
+                if incoming_sha != want:
+                    raise ValueError("neither conflicting byte sequence matches the final native manifest")
+                out.overlay_selections.append({"name": n, "kept_manifest_sha256": want,
+                                               "superseded_source_sha256": original_sha})
+            out.members[n] = (z, i)
+        if verified_native_overlay and archive_no == 0:
+            if "native_manifest.json" not in out:
+                raise ValueError("verified overlay requires final manifest in the first source archive")
+            native = json.loads(out["native_manifest.json"])
+            expected_native = {row["native_dir"]+"/"+fn:spec["sha256"]
+                               for row in native["cases"].values() for fn,spec in row["files"].items()}
     return out
 
 
 def register(archives, pr, source, expected, library_version, expected_archive=None, stage_dir=None,
-             archive_prefix=None, name_suffix=None):
+             archive_prefix=None, name_suffix=None, verified_native_overlay=False):
     staged = stage_dir is not None
     assets = stage_dir / "assets" if staged else ASSETS
     manifest_path = stage_dir / "manifest.fragment.json" if staged else MANIFEST
 
     def file_spec(path):
         return spec(path, assets, staged=staged)
-    if expected_archive and (len(archives) != 1 or sha(archives[0].read_bytes()) != expected_archive):
+    if expected_archive and (len(archives) != 1 or sha_file(archives[0]) != expected_archive):
         raise ValueError("public source-archive SHA-256 mismatch")
-    a = read_archives(*archives, archive_prefix=archive_prefix)
+    a = read_archives(*archives, archive_prefix=archive_prefix, verified_native_overlay=verified_native_overlay)
     card = json.loads(a["model/card.json"])
     summary = json.loads(a["industrial_summary.json"])
     report = json.loads(a["locked_veriphysics.json"])
@@ -88,8 +144,10 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     for row in nm["cases"].values():
         for filename, expected_file in row["files"].items():
             key = row["native_dir"] + "/" + filename
-            if not (sha(a[key]) == expected_file["sha256"] and len(a[key]) == expected_file["bytes"]):
+            raw = a[key]
+            if sha(raw) != expected_file["sha256"] or len(raw) != expected_file["bytes"]:
                 raise ValueError("campaign consistency or original hash validation failed")
+            del raw
             required_native.add(key)
     dm = json.loads(a["dataset/manifest.json"])
     checkpoint = a["model/model.pt"]
@@ -177,13 +235,14 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
                 evidence.append({"name": n, "archive": archive.name, "sha256": sha(raw), "size": len(raw)})
         data_files[archive.name] = file_spec(archive)
         pending.clear()
-    for n, raw in sorted(a.items()):
+    for n in sorted(a):
         allowed = (n in required_native or (n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu",
                    ".vtk", ".stp", ".step", ".obj", ".stl", ".ply")) and
                    (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "inverse/"))
                     or "/" not in n)))
         if allowed:
-            if n.endswith((".json", ".txt", ".log", ".csv")) and any(
+            raw = a[n]
+            if any(
                 marker in raw for marker in (b"/workspace/", b"/home/agent/", b"/opt/codex", b"libfile_", b"HF_TOKEN",
                                               b"Authorization:", b"ghp_")):
                 if n in required_native:
@@ -200,9 +259,10 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     p = data_dir / "evidence.json"
     dump(p, {"schema": "pinneapple.campaign_evidence/1", "members": evidence,
              "checkpoint_sha256": expected, "source_commit": source, "source_pr": f"{REPO}/pull/{pr}",
-             "source_archives": [{"sha256": sha(p.read_bytes()), "size": p.stat().st_size} for p in archives],
+             "source_archives": [{"sha256": sha_file(p), "size": p.stat().st_size} for p in archives],
              "source_archive_verified_public_sha256": expected_archive, "archive_prefix": archive_prefix,
              "original_summary_verdict": original_summary_verdict, "omitted": omitted,
+             "verified_native_overlay_selections": a.overlay_selections,
              "publication_blockers": blockers,
              "verdict": verdict})
     data_files[p.name] = file_spec(p)
@@ -261,6 +321,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
         "split_rule":"Original geometry-group split: no shared groups between train, validation, locked.",
         "columns":cols,"files":data_files}
     dump(manifest_path,model)
+    a.close()
     print(name, len(rows), verdict, len(evidence), "original evidence members")
 
 
@@ -275,6 +336,8 @@ if __name__ == "__main__":
     p.add_argument("--stage-only-dir", type=Path, help="write verified files and unpublished manifest fragment outside the package")
     p.add_argument("--archive-prefix", help="select exactly one run root from a multi-campaign archive (with trailing /)")
     p.add_argument("--name-suffix", help="distinguish an independent smoke/expanded/seed checkpoint")
+    p.add_argument("--verified-native-overlay",action="store_true",
+                   help="choose conflicting native byte sequence only when exact final native-manifest digest matches")
     a=p.parse_args()
     register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256,a.stage_only_dir,
-             a.archive_prefix,a.name_suffix)
+             a.archive_prefix,a.name_suffix,a.verified_native_overlay)

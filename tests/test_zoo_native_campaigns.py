@@ -13,6 +13,9 @@ import pinneapple as pp
 from pinneapple_hub.zoo import _artifacts, publish
 
 CAMPAIGNS = {
+    "campaign_academic_nfw_radial": ("74055e6ce34ae49a0beca94727bd388bc27425ef29519840fa528d57c58977b2", .5786422987737371, (8,4,4)),
+    "campaign_abstract_two_compartment_transfer": ("5ece2d4d82b0fba2df78ef0efd3d6116df9ac7ec91d140580844f251f60d0a1b", .1748254423256417, (14,2,4)),
+    "campaign_civil_plane_strain_hole": ("414e33b2d5f1871db43dcbc5ec5aa00ad6fe7317fd002544171a1b38b8d1d8dc", .3145752498970325, (8,4,4)),
     "campaign_fredholm_unit_exp": ("8f45bfbb8efe11f1dc85a6e2e4e2d55dc52243772c71abdea8a237afe602328d", .13180066971298635, (8,4,4)),
     "campaign_volterra_unit_exp": ("2c022247eeca158e1f4c519c9a4066d7a2c04aa6c0f8b61e4a05579d04a2f38a", .1261917220582955, (8,4,4)),
     "campaign_academic_lane_emden": ("420065b35a71a7081e2b3a2c1e65d3974da6fa5610341f9364dce9b19eed76cb", .3621705163024934, (8,4,4)),
@@ -142,3 +145,35 @@ def test_pinned_raw_parts_atomic_integrity_and_allowlist(tmp_path, monkeypatch):
     assert not p.exists()
     with pytest.raises(art.ArtifactUnavailableError,match="immutable official"):
         art._download_source_parts([dict(parts[0],url="https://evil.invalid"),parts[1]],spec,p)
+
+
+def test_legacy_native_files_and_explicit_redacted_provenance(tmp_path, monkeypatch):
+    import pinneapple_hub.zoo.datasets as ds
+
+    label = "original"
+    prefix = f"native/{label}/"
+    payload = io.BytesIO()
+    np.savez(payload, field=np.array([1., 2.]))
+    original = b'{"path":"/workspace/private/run"}'
+    derived = b'{"path":"[RUNTIME_LOCATOR_REDACTED]"}'
+    files = {"lpm_fields.npz": payload.getvalue(), "ccx/job.inp": b"*NODE\n1,0,0,0\n",
+             "provenance.json.public.json": derived}
+    arc = tmp_path / "evidence.zip"
+    members = []
+    with zipfile.ZipFile(arc, "w") as z:
+        for n, raw in files.items():
+            z.writestr(prefix+n, raw)
+            members.append({"name": prefix+n, "size": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+    transform = {"original_name": prefix+"provenance.json", "original_sha256": hashlib.sha256(original).hexdigest(),
+                 "derived_name": prefix+"provenance.json.public.json", "derived_sha256": hashlib.sha256(derived).hexdigest()}
+    (tmp_path/"evidence.json").write_text(json.dumps({"members": members, "redaction_transformations": [transform]}))
+    monkeypatch.setattr(ds, "artifact", lambda _name, filename, **kw: tmp_path/filename)
+    c = ds.native_case("fixture", label, offline=True)
+    assert c["missing_standardized_files"] == ["geometry.npz", "native_fields.npz"]
+    assert c["provenance_redaction"] == transform and c["provenance"]["path"] == "[RUNTIME_LOCATOR_REDACTED]"
+    np.testing.assert_array_equal(c["lpm_fields"]["field"], [1.,2.])
+    assert ds.native_file("fixture",label,"ccx/job.inp",offline=True) == files["ccx/job.inp"]
+    with pytest.raises(KeyError):
+        ds.native_file("fixture",label,"provenance.json",offline=True)
+    with pytest.raises(KeyError):
+        ds.native_case("fixture","missing",offline=True)

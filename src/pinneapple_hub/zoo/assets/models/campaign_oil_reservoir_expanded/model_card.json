@@ -1,0 +1,328 @@
+{
+  "name": "campaign_oil_reservoir_expanded",
+  "version": "0.1.0",
+  "task": "Layered reservoir waterflood at day 15",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "water_saturation",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        80.0,
+        120.0
+      ],
+      "width_m": [
+        24.0,
+        48.0
+      ],
+      "thickness_m": [
+        8.0,
+        16.0
+      ],
+      "top_layer_fraction": [
+        0.32,
+        0.58
+      ]
+    },
+    "operating": {
+      "base_permx_md": [
+        80.0,
+        160.0
+      ],
+      "bottom_layer_perm_multiplier": [
+        1.8,
+        3.2
+      ],
+      "injection_rate_m3_day": [
+        18.0,
+        40.0
+      ],
+      "producer_bhp_bar": [
+        188.0,
+        196.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 2,
+    "n_params": 8,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 200,
+    "lr": 0.002,
+    "seed": 1042,
+    "batch_designs": 4,
+    "loss_first": 0.6096234917640686,
+    "loss_last": 0.0010084754321724176,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 3.37,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 29912,
+    "wall_time_s": 3.37
+  },
+  "data_lineage": {
+    "dataset": "campaign_oil_reservoir_expanded_data",
+    "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+    "runtime_commit": "90303a133",
+    "checkpoint_sha256": "ddfa74c8dc036b7c6e9d66366279e3bd4f488562efcb917072c8d1929ba6be84",
+    "dataset_manifest_sha256": "7ffa2fc71cbc9409daaf74b8ecb8a760abeae656be3b0d095616bf6ae6d9790e",
+    "environment": {
+      "python": "3.13.5",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {
+        "openfoam": "v1912",
+        "calculix": "This is Version 2.20"
+      },
+      "argv": [
+        "--case",
+        "oil_reservoir",
+        "--out",
+        "[RUNTIME_LOCATOR_REDACTED]",
+        "--geometries",
+        "24",
+        "--conditions",
+        "2",
+        "--epochs",
+        "200",
+        "--seed",
+        "1042",
+        "--architecture",
+        "attention",
+        "--width",
+        "32",
+        "--lr",
+        ".002",
+        "--holdout-fraction",
+        ".5",
+        "--locked-fraction",
+        ".5"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000012",
+          "custom-0000013",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000018",
+          "custom-0000019",
+          "custom-0000024",
+          "custom-0000025",
+          "custom-0000026",
+          "custom-0000027",
+          "custom-0000028",
+          "custom-0000029",
+          "custom-0000034",
+          "custom-0000035",
+          "custom-0000036",
+          "custom-0000037",
+          "custom-0000038",
+          "custom-0000039",
+          "custom-0000046",
+          "custom-0000047"
+        ],
+        "validation": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000008",
+          "custom-0000009",
+          "custom-0000020",
+          "custom-0000021",
+          "custom-0000032",
+          "custom-0000033",
+          "custom-0000040",
+          "custom-0000041",
+          "custom-0000044",
+          "custom-0000045"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000022",
+          "custom-0000023",
+          "custom-0000030",
+          "custom-0000031",
+          "custom-0000042",
+          "custom-0000043"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          3,
+          6,
+          8,
+          9,
+          12,
+          13,
+          14,
+          17,
+          18,
+          19,
+          23
+        ],
+        "validation": [
+          2,
+          4,
+          10,
+          16,
+          20,
+          22
+        ],
+        "locked": [
+          1,
+          5,
+          7,
+          11,
+          15,
+          21
+        ]
+      },
+      "design_count": {
+        "train": 24,
+        "validation": 12,
+        "locked": 12
+      },
+      "geometry_count": {
+        "train": 12,
+        "validation": 6,
+        "locked": 6
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "reservoir-expanded/",
+    "original_summary_verdict": null
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.0379582261328772,
+    "locked/relative_l2": 0.033039779180474585
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+  "trust_report": {
+    "modelo": "campaign_oil_reservoir_expanded",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1042,
+    "data_hash": "sha256:7ffa2fc71cbc9409daaf74b8ecb8a760abeae656be3b0d095616bf6ae6d9790e",
+    "commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "runtime_commit": "90303a133"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T13:13:49+00:00"
+  }
+}

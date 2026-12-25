@@ -51,8 +51,30 @@ def copy_public(stage: Path, out: Path):
             by_archive = {}
             for member in index["members"]:
                 by_archive.setdefault(member.get("archive", "evidence.zip"), []).append(member)
+            # Older private stages only scanned common text suffixes, omitting native OPM
+            # .DBG and .PRT reports. Recheck all verified archive bytes before distribution.
+            for archive, members in by_archive.items():
+                with zipfile.ZipFile(src / archive) as original:
+                    for member in members:
+                        n = member["name"]
+                        raw = original.read(n)
+                        if any(marker in raw for marker in SENSITIVE):
+                            if not n.lower().endswith((".log", ".json", ".dbg", ".prt")):
+                                raise ValueError("unreviewed non-public artifact; not eligible for GitHub")
+                            raw.decode("utf-8", errors="strict")
+                            blockers.add(n)
             transformed, omitted, new_members = [], list(index.get("omitted", [])), []
             for archive, members in by_archive.items():
+                if not any(m["name"] in blockers for m in members):
+                    with zipfile.ZipFile(src / archive) as original:
+                        for member in members:
+                            raw = original.read(member["name"])
+                            if sha(raw) != member["sha256"] or len(raw) != member["size"]:
+                                raise ValueError("original archive member hash mismatch")
+                            if any(marker in raw for marker in SENSITIVE):
+                                raise ValueError("unreviewed non-public artifact; not eligible for GitHub")
+                            new_members.append(member)
+                    continue
                 with zipfile.ZipFile(src / archive) as original, zipfile.ZipFile(dest / archive, "w", zipfile.ZIP_DEFLATED) as public:
                     for member in members:
                         n = member["name"]
@@ -61,14 +83,18 @@ def copy_public(stage: Path, out: Path):
                             raise ValueError("original archive member hash mismatch")
                         derived = dict(member)
                         if any(marker in raw for marker in SENSITIVE):
-                            if n not in blockers or not n.endswith(".log"):
+                            if n not in blockers or not n.lower().endswith((".log", ".json", ".dbg", ".prt")):
                                 raise ValueError("unreviewed non-public artifact; not eligible for GitHub")
                             if any(marker in raw for marker in SENSITIVE[3:]):
                                 raise ValueError("potential secret, manual review required; not eligible for automatic redaction")
                             redacted = LOCATOR.sub(b"[RUNTIME_LOCATOR_REDACTED]", raw)
                             if redacted == raw or any(marker in redacted for marker in SENSITIVE):
                                 raise ValueError("runtime locator remains after redaction")
-                            derived = {**member, "name": n + ".public.txt", "sha256": sha(redacted),
+                            if n.endswith(".json"):
+                                json.loads(raw)
+                                json.loads(redacted)
+                            suffix = ".public.json" if n.endswith(".json") else ".public.txt"
+                            derived = {**member, "name": n + suffix, "sha256": sha(redacted),
                                        "size": len(redacted), "original_name": n, "original_sha256": sha(raw),
                                        "transform": "runtime path redaction; byte-distinct public derivative"}
                             transformed.append({"original_name": n, "original_sha256": sha(raw),
@@ -94,7 +120,15 @@ def copy_public(stage: Path, out: Path):
                 p = output/kind/name/fn
                 raw = p.read_bytes()
                 if any(marker in raw for marker in SENSITIVE) and not fn.endswith(".zip"):
-                    raise ValueError("potential runtime-local content in direct artifact")
+                    if fn != "model_card.json" or any(marker in raw for marker in SENSITIVE[3:]):
+                        raise ValueError("potential runtime-local content in direct artifact")
+                    original_sha = sha(raw)
+                    raw = LOCATOR.sub(b"[RUNTIME_LOCATOR_REDACTED]", raw)
+                    json.loads(raw)
+                    if any(marker in raw for marker in SENSITIVE):
+                        raise ValueError("runtime locator remains in generated model card")
+                    p.write_bytes(raw)
+                    fs.update(original_private_sha256=original_sha, transformation="runtime path redaction in generated model card")
                 fs.update(sha256=sha(raw),size=len(raw))
                 pending = []
                 for i, start in enumerate(range(0,len(raw),PART)):

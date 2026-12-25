@@ -5576,6 +5576,27 @@
       "dataset_distributed": false,
       "production_approved": false,
       "notes": "Commercial use prohibited by original source license, separate commercial R&D licence unverified. Official metadata only, no source data, scoring support, labels, geometry, training, score or checkpoint acquired. Three stdlib tests passed; repository pytest not executed."
+    },
+    {
+      "id": "preset_103",
+      "kind": "excluded",
+      "group": "preset",
+      "number": 103,
+      "title": "External benchmark announced metadata-only scope exclusion",
+      "source_commit": "185de2db185a8be2c2c30449dddc229ec28eb595",
+      "status": "excluded_no_generated_artifacts",
+      "announced_metadata_verified": true,
+      "original_source_license_stated": "CC BY 4.0",
+      "official_submission_eligibility_verified": false,
+      "official_score": null,
+      "model_generated": false,
+      "data_generated": false,
+      "geometry_retrieved": false,
+      "validation_performed": false,
+      "model_distributed": false,
+      "dataset_distributed": false,
+      "production_approved": false,
+      "notes": "Announced public benchmark status only, author source license statement distinct from official benchmark admission. Scope exclusion; no technical data acquired, implementation, simulation, training or score."
     }
   ]
 }

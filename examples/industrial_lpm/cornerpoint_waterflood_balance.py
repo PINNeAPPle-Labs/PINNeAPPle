@@ -206,3 +206,65 @@ def audit_native(path,g,o,q,target,*,shape=SHAPE,substeps=1,check=True):
     d=audit_fields(actual)
     if check:screen(d)
     return d
+
+CASE_NAME="cornerpoint_waterflood_balance"
+FIELDS={"pressure_pa":"Pa","water_saturation":"1"}
+RELATED=("lpm:oil_reservoir_corner_point","lpm:oil_reservoir")
+
+def predicted_ledger(g,o,q,pred):
+    # Learned only final pressure/saturation. No independent learned well
+    # rate or flux outputs; do not claim learned phase balance.
+    _,m,_,cfg,_,_=make_deck(g,o)
+    p=np.asarray(pred,float)
+    q0=m.nodes[m.cells].mean(1)
+    if p.shape!=(len(q0),2) or not np.allclose(q,q0,rtol=0,atol=.0005) or not np.isfinite(p).all():
+        raise ValueError("Ordered full native corner-point final fields required")
+    pv=m.volumes*cfg.porosity.ravel(order="F")
+    initial=.2
+    # Maximum water addition by scheduled rate limit; production can only
+    # reduce net inventory, hence this is an independent necessary bound.
+    max_inj=2*o["injection_m3_day"]*(.6*15+1.*15+.9*30)
+    inc=float(np.dot(pv,p[:,1]-initial))
+    return dict(saturation_violation=max(float(p[:,1].max()-1),float(-p[:,1].min()),0.),
+                pressure_table_violation_pa=max(float(5e6-p[:,0].min()),float(p[:,0].max()-4e7),0.),
+                water_increase_limit_relative=max(0.,inc-max_inj)/max(max_inj,1.))
+
+def make(case_name,native_dir):
+    import re
+    import pinneapple as pp
+    if case_name!=CASE_NAME:raise ValueError(case_name)
+    p=pp.lpm.problem(CASE_NAME,dim=3,title="Rigid-carrier refined native OPM corner-point waterflood",domain="civil synthetic reservoir research",
+        fields=FIELDS,field_scale=(2e7,1.),characteristic_length_m=600.,tolerance=.08,
+        geometry_params={"length_m":(500.,700.),"width_m":(380.,520.),"thickness_m":(35.,50.),"dip_m":(15.,30.),"dome_relief_m":(8.,20.)},
+        operating_params={"base_permx_md":(70.,140.),"channel_contrast":(1.5,3.5),"channel_width_fraction":(.1,.2),"channel_meander":(.1,.2),"injection_m3_day":(100.,180.),"producer_bhp_bar":(195.,210.)},
+        reference={"name":"Native OPM Flow rigid carrier corner-point finite volume","implements":"solver","provenance":LIMITATIONS,"licence":"GPL-3.0-or-later"})
+    def simulate(spec):
+        p.validate_parameters(spec)
+        if not re.fullmatch(r"custom-\d{7}",spec.label):raise ValueError("Unsafe native case label")
+        x,n,q,y=simulate_native(spec.geometry,spec.operating,Path(native_dir)/spec.label)
+        return pp.lpm.case(spec,points=x,normals=n,query=q,target=y)
+    return p,simulate
+
+def midpoint():
+    return (dict(length_m=600.,width_m=450.,thickness_m=42.5,dip_m=22.5,dome_relief_m=14.),
+            dict(base_permx_md=105.,channel_contrast=2.5,channel_width_fraction=.15,channel_meander=.15,injection_m3_day=140.,producer_bhp_bar=202.5))
+
+def run_convergence(folder):
+    folder=Path(folder);folder.mkdir(parents=True,exist_ok=False)
+    g,o=midpoint()
+    configurations={"grid_12":((12,8,5),1),"grid_24":(SHAPE,1),"grid_48":((48,32,5),1),
+                    "time_2":(SHAPE,2),"time_4":(SHAPE,4)}
+    records={}
+    for name,(shape,substeps) in configurations.items():
+        _,_,q,y=simulate_native(g,o,folder/name,shape=shape,substeps=substeps,check=False)
+        d=audit_native(folder/name/"native_fields.npz",g,o,q,y,shape=shape,substeps=substeps,check=False)
+        records[name]=dict(shape=shape,report_substeps=substeps,metrics=d)
+    checks={}
+    for name,coarse,fine in (("lateral","grid_24","grid_48"),("report_step","time_2","time_4")):
+        for key in ("field_oil_produced_m3","field_water_produced_m3","field_water_injected_m3","min_pressure_pa","max_pressure_pa"):
+            a=records[coarse]["metrics"][key];b=records[fine]["metrics"][key]
+            change=abs(a-b)/max(abs(b),1.)
+            checks[name+"."+key]=dict(relative_change=change,limit=.05,passed=change<=.05)
+    result=dict(records=records,checks=checks,scope=LIMITATIONS,time_note="Adaptive solver report caps change; native internal timestep not forced equal to report interval. Vertical stratigraphic layer count is fixed.")
+    (folder/"results.json").write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
+    return result

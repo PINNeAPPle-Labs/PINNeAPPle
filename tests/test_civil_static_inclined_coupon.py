@@ -34,8 +34,8 @@ def test_native_low_load_coupon(tmp_path):
     assert np.max(y[:, 1] - params["friccao"] * y[:, 0]) < 1e-4
     reaction = result["measured"]["reactions"]["BFIX"]
     assert abs(reaction["fy"]) == pytest.approx(params["carga"], rel=.02)
-    assert abs(reaction["fx"]) == pytest.approx(
-        params["friccao"] * params["pressao"] * params["lado"]**2, rel=.02)
+    assert abs(reaction["fx"]) < .02 * params["carga"]
+    assert max(result["independent_errors"].values()) < .02
     assert all(c["outcome"] == "pass" for c in result["checks"])
 
 

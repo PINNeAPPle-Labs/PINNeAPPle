@@ -42,6 +42,7 @@ CASE_BUDGETS = {
     "civil_warm_water_storage": (192, 6, "Native ordinary terrestrial warm-water passive thermal storage", "Water/insulation integrated heat balance, independent two-capacity control; no pressure or aerospace"),
     "civil_profiled_plasticity": (192, 5, "Native CalculiX C3D8 civil coupon", "Force/constitutive history, PEEQ and mesh/increment sensitivity; synthetic material only"),
     "civil_drill_joint_static": (192, 6, "Independent native static axisymmetric civil drilling component Q4", "Force/energy/constitutive and smooth pipe limit; no thread/rotation/pressure/rating"),
+    "countercurrent_axisymmetric_cht": (192, 6, "Native annular conjugate thermal FV", "Mass-normalized exact laminar profiles, native local/regional/global energy and independent manufactured conduction; distinct from 3D OpenFOAM."),
     "academic_poisson_mixed": (192, 6, "Native conservative mixed-boundary manufactured Poisson FV", "Explicit negative Laplacian, independent exact source/field, Neumann flux and energy; alias family dedup"),
     "academic_nfw_radial": (192, 6, "Native spherical radial NFW finite volume", "Independent exact mass/potential/gradient, flux/energy identity, central limit; normalized mathematical interval"),
     "academic_lane_emden": (192, 6, "Native regular-centre RK4 Lane–Emden", "Independent DOP853, exact n=0/1/5, integral identities, root events; dimensionless interior"),

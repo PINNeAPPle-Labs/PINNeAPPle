@@ -249,6 +249,73 @@ def _load_sine_noise(n: int = 2000, dt: float = 0.05,
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# 9. Dimensionless, unforced single-well Duffing teaching benchmark
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _load_duffing_oscillator(
+    dt: float = 0.01,
+    T: float = 20.0,
+    alpha: float = 1.0,
+    beta: float = 0.5,
+    x0: float = 0.7,
+    v0: float = 0.0,
+) -> dict[str, np.ndarray]:
+    """New mathematical dataset for x'' + alpha*x + beta*x**3 = 0.
+
+    The advertised Arena preset previously had no corresponding loader.
+    This defines a dimensionless, conservative, single-well classroom problem,
+    not measured data, a driven/damped oscillator, or a physical device.
+    Output times follow the existing timeseries half-open [0, T) convention.
+    """
+    if not np.isfinite([dt, T, alpha, beta, x0, v0]).all() or not (
+        1e-4 <= dt <= 0.1
+        and 2 * dt <= T <= 100.0
+        and 0.25 <= alpha <= 4.0
+        and 0.0 <= beta <= 2.0
+        and abs(x0) <= 1.0
+        and abs(v0) <= 1.0
+    ):
+        raise ValueError("Parameters outside declared dimensionless Duffing dataset domain")
+
+    t = np.arange(0.0, T, dt, dtype=np.float64)
+    states = np.empty((len(t), 2), dtype=np.float64)
+    states[0] = (x0, v0)
+
+    def rhs(state):
+        x, v = state
+        return np.array([v, -alpha * x - beta * x**3])
+
+    # Dependency-free actual RK4, with substeps to keep the integration
+    # resolution independent of coarse requested reporting cadence.
+    for i, interval in enumerate(np.diff(t), start=1):
+        nsub = max(1, int(math.ceil(interval / 0.025)))
+        h = interval / nsub
+        state = states[i - 1].copy()
+        for _ in range(nsub):
+            a = rhs(state)
+            b = rhs(state + h * a / 2)
+            c = rhs(state + h * b / 2)
+            d = rhs(state + h * c)
+            state += h * (a + 2 * b + 2 * c + d) / 6
+        states[i] = state
+
+    if not np.isfinite(states).all():
+        raise FloatingPointError("Nonfinite Duffing integration")
+
+    return {
+        "t": t,
+        "x": states[:, 0],
+        "v": states[:, 1],
+        "X": states,
+        "alpha": np.float64(alpha),
+        "beta": np.float64(beta),
+        "x0": np.float64(x0),
+        "v0": np.float64(v0),
+        "description": "Dimensionless unforced single-well Duffing oscillator (RK4)",
+    }
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # Registration
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -350,4 +417,17 @@ DatasetRegistry.register(
         tags=["synthetic", "sine", "noise", "forecasting"],
     ),
     _load_sine_noise,
+)
+
+
+DatasetRegistry.register(
+    DatasetInfo(
+        id="duffing_oscillator",
+        name="Duffing Oscillator",
+        category="timeseries",
+        description="Dimensionless conservative single-well Duffing mathematical oscillator.",
+        fields=["t", "x", "v", "X"],
+        tags=["mathematics", "ode", "nonlinear", "synthetic"],
+    ),
+    _load_duffing_oscillator,
 )

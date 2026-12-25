@@ -116,16 +116,15 @@ def exterior_flux(T,outer,h,epsilon,ambient):
     return g*(tc-ts),ts
 
 def power_schedule(c,t):
-    # Step event aligned to nearest specified time step; explicit effective duration recorded.
-    cutoff=int(round(c.heat_fraction*c.n_steps))
-    return np.where(np.arange(len(t)-1)<cutoff,c.power_w,0.)
+    # Exact average power over each step, including a cut-off crossing.
+    return c.power_w*np.clip((c.heat_fraction*c.duration_s-t[:-1])/np.diff(t),0.,1.)
 
 def solve(c):
     axes,coords,regions=build_mesh(c);m=assemble_grid(axes,regions)
     t=np.linspace(0,c.duration_s,c.n_steps+1);dt=t[1];P=power_schedule(c,t)
     C=m["capacity"];K=m["K"]
     step=factorized(K+diags(C/dt))
-    T=np.full((len(t),len(C)),c.ambient_k)
+    T=np.full((len(t),len(C)),c.ambient_k,dtype=float)
     Qi=[];Qo=[];Si=[];So=[];Tr=[]
     for j in range(c.n_steps):
         qi,si,tr=irradiance_flux(T[j],m["inner"],P[j])

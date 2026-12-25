@@ -23,6 +23,7 @@ CASES = {
     "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "civil_static_annular_torsion": ("civil_static_annular_torsion", "attention", "Ordinary civil stationary annular torsion coupon."),
     "abstract_linear_reaction_diffusion": ("abstract_linear_reaction_diffusion", "attention", "Abstract linear scalar diffusion and decay rectangle."),
     "civil_plane_stress_tapered_coupon": ("civil_plane_stress_tapered_coupon", "attention", "Civil thin tapered tensile plane stress coupon."),
     "civil_plane_strain_hole": ("civil_plane_strain_hole","attention","Civil plane-strain circular-opening elastic section."),
@@ -1764,6 +1765,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("weak_relative","boundary_relative","global_balance","energy_relative","mesh_area_relative","normal_flux_relative","lateral_flux_relative","analytic_energy_relative","continuous_l2","continuous_h1"):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.classroom_dielectric."+key,val<=1e-8,val,1e-8,"Fitted static scalar weak reference, independently compared to piecewise-linear exact limit.").to_dict())
+        if case_name == "civil_static_annular_torsion":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_static_annular_torsion")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("free_residual_relative",.05),("force_relative",.05),("moment_relative",.05),("fixed_relative",.01),("energy_relative",.05),("twist_relative",.1)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_annular_torsion."+key,val<=limit,val,limit,"Unmodified learned static displacement, reconstructed Q1 equilibrium and elastic energy/twist.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_annular_torsion",None,detail="Missing hash-verified native annular mesh, strain/stress and reactions.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native annular torsion evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("free_residual_relative",1e-8),("force_relative",1e-8),("moment_relative",1e-8),("fixed_relative",1e-8),("energy_relative",1e-8),("applied_force_relative",1e-8),("applied_moment_relative",1e-8),("volume_relative",1e-8),("twist_relative",.06)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_annular_torsion."+key,val<=limit,val,limit,"Native mapped Q1, independent constitutive and circular Saint-Venant comparison.").to_dict())
         if case_name == "abstract_linear_reaction_diffusion":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"abstract_linear_reaction_diffusion")

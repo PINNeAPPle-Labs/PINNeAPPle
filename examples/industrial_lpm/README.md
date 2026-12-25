@@ -2678,3 +2678,8 @@ Initial wider strain campaign [.00025,.00045] failed native staggered iteration 
 ### Civil refractory lining thermal bridges
 
 `--case civil_lining_thermal_bridges` runs steady conservative 2D unit-depth conduction through three layers with staggered joints, material-aligned FV grid, fixed hot/cold face temperatures and insulated sides. Separate 1D layered resistance control, full flux/dissipation and mesh convergence. CAD is a unit-depth extrusion for context only. No degradation, radiation, temperature-dependent properties or field calibration. Legacy `refractory_lining` unchanged.
+
+
+### Civil stationary annular torsion coupon
+
+`civil_static_annular_torsion` supplements unchanged `rotary_coupling_torsion` three-component traction map and free bore with actual mapped 3D annular Q1 finite elements, small static torque/axial tension and fixed base. Consistent face traction normalized by actual faceted section area and polar integral, independent circular Saint-Venant comparison, full Lamé constitutive, force/moment/energy and mesh sensitivity. Pure torsion and nu=0 combined controls separate from clamped nonzero-Poisson axial response. Actual mesh-matched SCAD/OBJ and native fields. Ordinary civil laboratory coupon only, no dynamics, joints/contact, fatigue, failure, machinery rating or propulsion. Use `--case civil_static_annular_torsion`.

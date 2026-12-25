@@ -1,0 +1,12 @@
+{
+ "code_hash": "f7eb8699a1a696f1",
+ "figures": [],
+ "id": "dataset:campaign_aggregate_count_historical_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.09,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Historical nonidentifying daily aggregate count audit reference data\n{'train': 47, 'dev': 30, 'locked': 40} CC0-1.0",
+ "timed_out": false
+}

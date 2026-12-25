@@ -100,6 +100,7 @@ class Lorenz63Forecast(ExternalResearch):
     adapter = "external_lorenz63_forecast"
     horizons = (1, 4, 10, 20, 40)
     noise_levels = (0.01, 0.1, 0.3)
+    checkpoint_seed = 9231
     n_inputs = 25
     state_names = ("x", "y", "z")
     reference_outputs = [f"future_h{h}_{c}" for h in horizons for c in ("x", "y", "z")]
@@ -122,7 +123,7 @@ class Lorenz63Forecast(ExternalResearch):
     def _load_state(self, state):
         import torch
 
-        if set(state) != {"state_dict", "epochs", "seed"} or state["epochs"] != 80 or state["seed"] != 9231:
+        if set(state) != {"state_dict", "epochs", "seed"} or state["epochs"] != 80 or state["seed"] != self.checkpoint_seed:
             raise ValueError("unexpected original training checkpoint")
         tensors = state["state_dict"]
         expected = self.module.state_dict()
@@ -388,3 +389,27 @@ class HistoricalFXForecast(DoubleWellForecast):
     adapter = "external_historical_fx_forecast"
     horizons = (1,2,5,10,20)
     reference_outputs = [f"historical_logdiff_h{h}" for h in horizons]
+
+class WhiteNoiseForecast(RandomWalkForecast):
+    adapter = "external_white_noise_forecast"
+    checkpoint_seed = 1179231
+    reference_outputs = [f"future_h{h}" for h in RandomWalkForecast.horizons]
+
+    def evaluate_xy(self, X, Y):
+        X = self.as_array(X)
+        Y = np.asarray(Y, dtype=float)
+        result = super().evaluate_xy(X, Y)
+        mean = self.norm["ym"]
+        ridge = (X-self.norm["xm"])/self.norm["xs"] @ np.asarray(self.config["ridge"],dtype=float)*self.norm["ys"]+mean
+        for i,h in enumerate(self.horizons):
+            for key,err in (("ridge_rmse",ridge[:,i]-Y[:,i]),("train_mean_rmse",mean[i]-Y[:,i]),
+                            ("persistence_rmse",X[:,-1]-Y[:,i])):
+                result[f"{key}_h{h}"] = float(np.sqrt(np.mean(err**2)))
+        return result
+
+
+class HistoricalAggregateCountForecast(DoubleWellForecast):
+    adapter = "external_historical_aggregate_count_forecast"
+    horizons = (1,2,3,5,7)
+    n_inputs = 16
+    reference_outputs = [f"historical_count_h{h}" for h in horizons]

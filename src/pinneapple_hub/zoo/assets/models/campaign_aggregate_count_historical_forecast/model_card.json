@@ -1,0 +1,560 @@
+{
+ "name": "campaign_aggregate_count_historical_forecast",
+ "version": "0.1.0",
+ "task": "Historical nonidentifying daily aggregate count audit",
+ "description": "Exact original archived checkpoint, no refitting.",
+ "inputs": [
+  {
+   "name": "obs_00",
+   "unit": "1"
+  },
+  {
+   "name": "obs_01",
+   "unit": "1"
+  },
+  {
+   "name": "obs_02",
+   "unit": "1"
+  },
+  {
+   "name": "obs_03",
+   "unit": "1"
+  },
+  {
+   "name": "obs_04",
+   "unit": "1"
+  },
+  {
+   "name": "obs_05",
+   "unit": "1"
+  },
+  {
+   "name": "obs_06",
+   "unit": "1"
+  },
+  {
+   "name": "obs_07",
+   "unit": "1"
+  },
+  {
+   "name": "obs_08",
+   "unit": "1"
+  },
+  {
+   "name": "obs_09",
+   "unit": "1"
+  },
+  {
+   "name": "obs_10",
+   "unit": "1"
+  },
+  {
+   "name": "obs_11",
+   "unit": "1"
+  },
+  {
+   "name": "obs_12",
+   "unit": "1"
+  },
+  {
+   "name": "obs_13",
+   "unit": "1"
+  },
+  {
+   "name": "obs_14",
+   "unit": "1"
+  },
+  {
+   "name": "obs_15",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "historical_count_h1",
+   "unit": "1"
+  },
+  {
+   "name": "historical_count_h2",
+   "unit": "1"
+  },
+  {
+   "name": "historical_count_h3",
+   "unit": "1"
+  },
+  {
+   "name": "historical_count_h5",
+   "unit": "1"
+  },
+  {
+   "name": "historical_count_h7",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "obs_00": [
+   40.0,
+   59.0
+  ],
+  "obs_01": [
+   40.0,
+   59.0
+  ],
+  "obs_02": [
+   40.0,
+   59.0
+  ],
+  "obs_03": [
+   40.0,
+   59.0
+  ],
+  "obs_04": [
+   40.0,
+   59.0
+  ],
+  "obs_05": [
+   40.0,
+   59.0
+  ],
+  "obs_06": [
+   40.0,
+   59.0
+  ],
+  "obs_07": [
+   40.0,
+   59.0
+  ],
+  "obs_08": [
+   41.0,
+   59.0
+  ],
+  "obs_09": [
+   41.0,
+   59.0
+  ],
+  "obs_10": [
+   41.0,
+   59.0
+  ],
+  "obs_11": [
+   42.0,
+   59.0
+  ],
+  "obs_12": [
+   42.0,
+   59.0
+  ],
+  "obs_13": [
+   42.0,
+   59.0
+  ],
+  "obs_14": [
+   42.0,
+   59.0
+  ],
+  "obs_15": [
+   42.0,
+   59.0
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: mean, persistence and ridge win all five historical horizons, wide empirical intervals.",
+  "Historical aggregate-only audit; no current/prospective claim, no content or individual records are included.",
+  "Eight missing calendar days preserved; no interpolation; all histories and targets contiguous inside original blocks.",
+  "Source raw rows previously discarded after stream digest; catalogue verifies only archived aggregate bytes, not individual source rows.",
+  "No engineering/production qualification or CAD/mesh."
+ ],
+ "architecture": "16→64→64→5 Tanh MLP, original train-only normalization",
+ "architecture_config": {
+  "layers": [
+   16,
+   64,
+   64,
+   5
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 11817,
+  "train_only_scaling": true
+ },
+ "cost": {
+  "trainable_parameters": 5573
+ },
+ "validation_metrics": {
+  "train/rmse_h1": 42.23289368220691,
+  "train/coverage_h1": 1.0,
+  "train/rmse_h2": 40.985679898881806,
+  "train/coverage_h2": 1.0,
+  "train/rmse_h3": 41.32197019880755,
+  "train/coverage_h3": 1.0,
+  "train/rmse_h5": 41.708789921946476,
+  "train/coverage_h5": 1.0,
+  "train/rmse_h7": 40.713877688160096,
+  "train/coverage_h7": 1.0,
+  "dev/rmse_h1": 44.57812760399569,
+  "dev/coverage_h1": 0.9333333333333333,
+  "dev/rmse_h2": 43.843235280274214,
+  "dev/coverage_h2": 0.9333333333333333,
+  "dev/rmse_h3": 44.75922645135938,
+  "dev/coverage_h3": 0.9333333333333333,
+  "dev/rmse_h5": 46.63251048143396,
+  "dev/coverage_h5": 0.9333333333333333,
+  "dev/rmse_h7": 46.41497013452958,
+  "dev/coverage_h7": 0.9333333333333333,
+  "locked/rmse_h1": 47.63606041313496,
+  "locked/coverage_h1": 0.9,
+  "locked/rmse_h2": 46.694199577129474,
+  "locked/coverage_h2": 0.9,
+  "locked/rmse_h3": 47.21458954926516,
+  "locked/coverage_h3": 0.925,
+  "locked/rmse_h5": 48.13265040560924,
+  "locked/coverage_h5": 0.95,
+  "locked/rmse_h7": 47.04452263834329,
+  "locked/coverage_h7": 0.95
+ },
+ "reference_source": "Exact original numerical or historical aggregate observations",
+ "data_lineage": {
+  "dataset": "campaign_aggregate_count_historical_forecast_data",
+  "original_checkpoint_sha256": "7d71a92f5aabd4494d593bcd7aeddc20d72461941aa9f50ee1640d67a2de2f5d",
+  "original_data_sha256": "1fae214e03b9e981d58dfe37e844e51e2950f3624aeaad4109b2df8190d007d5",
+  "source_url": "https://www.kaggle.com/datasets/datasnaek/youtube-new",
+  "source_license": "CC0-1.0",
+  "source_snapshot_commit": "5dc260b68ed054ba460b53817faa0158e9367c5f",
+  "source_snapshot_sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2",
+  "source_attribution": "Original datasnaek dataset, CC0; only historical aggregate date/category count/total retained",
+  "full_source_retrieved_for_catalogue": false,
+  "prior_source_exposure": true,
+  "original_report": {
+   "historical_blocks": {
+    "train": [
+     "2017-11-14",
+     "2018-02-14"
+    ],
+    "dev": [
+     "2018-02-15",
+     "2018-04-07"
+    ],
+    "locked": [
+     "2018-04-08",
+     "2018-06-14"
+    ]
+   },
+   "epochs": 80,
+   "seconds": 0.029276281999955245,
+   "seed": 11817,
+   "horizons": [
+    1,
+    2,
+    3,
+    5,
+    7
+   ],
+   "parameters": 5573,
+   "source_series": "2017–2018 US entertainment category aggregate count",
+   "metrics": {
+    "train": {
+     "windows": 47,
+     "rmse": {
+      "model": [
+       42.23289368220691,
+       40.985679898881806,
+       41.32197019880755,
+       41.708789921946476,
+       40.713877688160096
+      ],
+      "mean": [
+       4.570260311175485,
+       4.611085506888092,
+       4.7856735045138885,
+       5.265516852404097,
+       5.223133415866924
+      ],
+      "persistence": [
+       2.7675936240866554,
+       3.6987634506453353,
+       4.339330274828427,
+       5.812678732095315,
+       6.2603106441854885
+      ],
+      "ridge": [
+       2.1219730190957033,
+       2.644148388945717,
+       3.062765861266727,
+       4.046485750511395,
+       4.339308757927837
+      ]
+     },
+     "coverage": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+     ],
+     "first_origin": "2017-11-29",
+     "last_origin": "2018-02-07"
+    },
+    "dev": {
+     "windows": 30,
+     "rmse": {
+      "model": [
+       44.57812760399569,
+       43.843235280274214,
+       44.75922645135938,
+       46.63251048143396,
+       46.41497013452958
+      ],
+      "mean": [
+       6.701007448879468,
+       6.691236225184118,
+       6.669090022807254,
+       7.284629135292379,
+       7.484907605245463
+      ],
+      "persistence": [
+       2.1291625896895083,
+       3.1304951684997055,
+       3.750555514409388,
+       4.498147766951785,
+       5.659799760886717
+      ],
+      "ridge": [
+       2.28951312120419,
+       3.541698675256241,
+       4.175384675009888,
+       4.666744177859974,
+       5.2863836242203615
+      ]
+     },
+     "coverage": [
+      0.9333333333333333,
+      0.9333333333333333,
+      0.9333333333333333,
+      0.9333333333333333,
+      0.9333333333333333
+     ],
+     "first_origin": "2018-03-02",
+     "last_origin": "2018-03-31"
+    },
+    "locked": {
+     "windows": 40,
+     "rmse": {
+      "model": [
+       47.63606041313496,
+       46.694199577129474,
+       47.21458954926516,
+       48.13265040560924,
+       47.04452263834329
+      ],
+      "mean": [
+       6.646904370409637,
+       6.673352615366405,
+       6.809527849544762,
+       7.332119105341974,
+       7.390602477445851
+      ],
+      "persistence": [
+       2.4392621835300936,
+       3.4964267474094175,
+       4.009364039345891,
+       5.152669211195301,
+       5.222547271207796
+      ],
+      "ridge": [
+       2.831982382660354,
+       3.992536650483951,
+       4.863352683170781,
+       6.508393052408395,
+       7.06625934074349
+      ]
+     },
+     "coverage": [
+      0.9,
+      0.9,
+      0.925,
+      0.95,
+      0.95
+     ],
+     "first_origin": "2018-04-29",
+     "last_origin": "2018-06-07"
+    }
+   },
+   "validation_radius": [
+    52.99592447280884,
+    51.82859516143799,
+    52.1467866897583,
+    53.31616449356079,
+    52.455995082855225
+   ],
+   "gates": {
+    "count_bounds": true,
+    "beats_train_mean_all_horizons": false,
+    "beats_persistence_all_horizons": false,
+    "beats_ridge_all_horizons": false,
+    "coverage_at_least_0.85_all_horizons": true
+   },
+   "veriphysics": {
+    "title": "External model verification",
+    "subject": "Forecast (torch, float32 on cpu)",
+    "status": "pass",
+    "coverage": 0.7,
+    "results": [
+     {
+      "name": "output shape",
+      "status": "pass",
+      "value": 15.0,
+      "threshold": 15.0,
+      "unit": "",
+      "message": "predict(3, 16) -> (3, 5), contract says (3, 5)",
+      "evidence": []
+     },
+     {
+      "name": "finite outputs",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "non-finite values",
+      "message": "every output is finite",
+      "evidence": []
+     },
+     {
+      "name": "deterministic in evaluation mode",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "",
+      "message": "evaluated twice on the same probes",
+      "evidence": []
+     },
+     {
+      "name": "units declared",
+      "status": "pass",
+      "value": 21.0,
+      "threshold": null,
+      "unit": "",
+      "message": "every input and output has a declared unit",
+      "evidence": []
+     },
+     {
+      "name": "analytic gradient against finite differences",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "the model declares 'none': there is no second derivative source to compare against",
+      "evidence": []
+     },
+     {
+      "name": "stateful protocol",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "the model declares no state: the history checks cannot follow it",
+      "evidence": []
+     },
+     {
+      "name": "output dtype and device",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "",
+      "message": "float32 on cpu in, the same out",
+      "evidence": []
+     },
+     {
+      "name": "sensitivity to every declared input",
+      "status": "pass",
+      "value": 0.24444444444444444,
+      "threshold": 1e-06,
+      "unit": "",
+      "message": "every declared input moves the output; the weakest by 2.44e-01 of the strongest",
+      "evidence": []
+     },
+     {
+      "name": "bounds: historical_target",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "1",
+      "message": "historical_target stayed inside [0, 200] 1 (min 5.35557, max 7.82472)",
+      "evidence": []
+     },
+     {
+      "name": "physics residuum",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=",
+      "evidence": []
+     }
+    ],
+    "notes": [
+     "A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.",
+     "Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.",
+     "The probes are the caller's batch of 3 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."
+    ]
+   },
+   "decision": "REJECT",
+   "note": "One historical count series; dependent windows, prior legacy exposure, no IID interval guarantee, platform optimization or physical validation.",
+   "sha256": {
+    "dataset": "1fae214e03b9e981d58dfe37e844e51e2950f3624aeaad4109b2df8190d007d5",
+    "checkpoint": "7d71a92f5aabd4494d593bcd7aeddc20d72461941aa9f50ee1640d67a2de2f5d"
+   }
+  },
+  "source_commit": "481bd913ee045d2bebbd10d2f2e05b8c6bf293ed",
+  "final_evidence_commit": "0714701704e0c8aad767f726d2fc651a836a323e"
+ },
+ "provenance": {
+  "solver": "original mathematical or historical retrospective study",
+  "seed": 11817,
+  "library_version": "1.2.0",
+  "commit": "481bd913ee045d2bebbd10d2f2e05b8c6bf293ed",
+  "data_hash": "sha256:1fae214e03b9e981d58dfe37e844e51e2950f3624aeaad4109b2df8190d007d5"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3957",
+ "tags": [
+  "experimental",
+  "research",
+  "forecast"
+ ],
+ "trust_report": {
+  "modelo": "campaign_aggregate_count_historical_forecast",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original forecast qualification: falhou (crítica)",
+   "independent physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original forecast qualification",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

@@ -183,3 +183,31 @@ def test_mathematical_and_historical_forecast_archives(name, counts, metric_coun
             assert all(lo<=v<=hi for v in a["origin_date"])
         if "sunspots" not in name:
             assert pp.zoo.evaluate(m,split=role,offline=True)["matches_card"]
+
+
+@pytest.mark.parametrize("name,counts,metric_count", [
+    ("campaign_white_noise_forecast", (6924,2308,2308),35),
+    ("campaign_aggregate_count_historical_forecast",(47,30,40),10),
+])
+def test_white_noise_and_aggregate_count_forecast(name,counts,metric_count):
+    m=pp.zoo.load(name,offline=True)
+    ds=m.card.data_lineage["dataset"]
+    result=pp.zoo.evaluate(m,offline=True)
+    assert result["matches_card"] and result["max_rel_diff_vs_card"] < 1e-6 and len(result["metrics"])==metric_count
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    assert hashlib.sha256(art.fetch("models",name,"weights.pt",offline=True).read_bytes()).hexdigest()==m.card.data_lineage["original_checkpoint_sha256"]
+    raw=pp.datasets.evidence_member(ds,"data.npz" if "aggregate" in name else "trajectories.npz",offline=True)
+    assert hashlib.sha256(raw).hexdigest()==m.card.data_lineage["original_data_sha256"]
+    with np.load(io.BytesIO(raw),allow_pickle=False) as data:
+        if "aggregate" in name:
+            assert set(data.files)=={"dates","values","totals"} and len(data["dates"])==205
+        else:
+            assert data["state"].shape==(20,1201)
+    for role,count in zip(("train","dev","locked"),counts,strict=True):
+        d=pp.datasets.load(ds,role,offline=True)
+        assert d.n_rows==count
+        if "aggregate" in name:
+            assert pp.zoo.evaluate(m,split=role,offline=True)["matches_card"]
+        else:
+            x,_=d.xy(m.input_names,m.output_names)
+            assert all(v.shape==(2,2) for v in m.known_law_interval(x[:2]).values())

@@ -10821,6 +10821,138 @@
    "storage": "github-raw",
    "artifact_commit": "c70e4aa27da7f42b83eb24fa6e743511c5f9cc28",
    "github_available": true
+  },
+  "campaign_white_noise_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3956",
+   "source_commit": "eac5c1eceb24841907c17206c9a081a18b6d42e3",
+   "adapter": "external_white_noise_forecast",
+   "dataset": "campaign_white_noise_forecast_data",
+   "task": "Dimensionless mathematical white-noise null",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h1",
+    "locked/conditional_mean_rmse_h1"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-white-noise-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "e90cf981e5653e51b8572675ed705037405eec8737b12701fe8382db824f2cd8",
+     "size": 22909,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_white_noise_forecast/weights.pt.part0000",
+       "sha256": "e90cf981e5653e51b8572675ed705037405eec8737b12701fe8382db824f2cd8",
+       "size": 22909
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "48835e26eba4d0a376e934d1cfe8e8ac9a48116a1e5e761da92432224af09356",
+     "size": 17245,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_white_noise_forecast/model_card.json.part0000",
+       "sha256": "48835e26eba4d0a376e934d1cfe8e8ac9a48116a1e5e761da92432224af09356",
+       "size": 17245
+      }
+     ],
+     "bundled": "models/campaign_white_noise_forecast/model_card.json"
+    },
+    "config.json": {
+     "sha256": "24133bde8c876a76a2b5eaaa1cde087981e2198901631efd9fa07255af76b714",
+     "size": 2210,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_white_noise_forecast/config.json.part0000",
+       "sha256": "24133bde8c876a76a2b5eaaa1cde087981e2198901631efd9fa07255af76b714",
+       "size": 2210
+      }
+     ],
+     "bundled": "models/campaign_white_noise_forecast/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "00d880ef9b8932145a144c54e5fa686d02b99b7b",
+   "github_available": true
+  },
+  "campaign_aggregate_count_historical_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3957",
+   "source_commit": "481bd913ee045d2bebbd10d2f2e05b8c6bf293ed",
+   "adapter": "external_historical_aggregate_count_forecast",
+   "dataset": "campaign_aggregate_count_historical_forecast_data",
+   "task": "Historical nonidentifying daily aggregate count audit",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h1",
+    "locked/coverage_h1"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-aggregate-count-historical-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "7d71a92f5aabd4494d593bcd7aeddc20d72461941aa9f50ee1640d67a2de2f5d",
+     "size": 25457,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_aggregate_count_historical_forecast/weights.pt.part0000",
+       "sha256": "7d71a92f5aabd4494d593bcd7aeddc20d72461941aa9f50ee1640d67a2de2f5d",
+       "size": 25457
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "85d0e6cf7ebd3c9065037ede1be54dca745923455a1030c30f6446aca9425006",
+     "size": 13197,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_aggregate_count_historical_forecast/model_card.json.part0000",
+       "sha256": "85d0e6cf7ebd3c9065037ede1be54dca745923455a1030c30f6446aca9425006",
+       "size": 13197
+      }
+     ],
+     "bundled": "models/campaign_aggregate_count_historical_forecast/model_card.json"
+    },
+    "config.json": {
+     "sha256": "1901322ec32f1dbe0afe167cf123136d4ba68b13bc02d457f6d6defefb5e37b6",
+     "size": 258,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/models/campaign_aggregate_count_historical_forecast/config.json.part0000",
+       "sha256": "1901322ec32f1dbe0afe167cf123136d4ba68b13bc02d457f6d6defefb5e37b6",
+       "size": 258
+      }
+     ],
+     "bundled": "models/campaign_aggregate_count_historical_forecast/config.json"
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "00d880ef9b8932145a144c54e5fa686d02b99b7b",
+   "github_available": true
   }
  },
  "datasets": {
@@ -48792,6 +48924,364 @@
    "redacted_log_derivatives": 1,
    "storage": "github-raw",
    "artifact_commit": "c70e4aa27da7f42b83eb24fa6e743511c5f9cc28",
+   "github_available": true
+  },
+  "campaign_white_noise_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3956",
+   "source_commit": "eac5c1eceb24841907c17206c9a081a18b6d42e3",
+   "title": "Dimensionless mathematical white-noise null reference data",
+   "description": "Original native or nonidentifying historical aggregate observations and exact causal windows.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3956",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3956",
+   "verification": "Original archived metrics reproduced; REJECT, no physical or prospective qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-white-noise-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 6924,
+     "description": "Exact causal original windows, separate groups or chronological contiguous blocks"
+    },
+    "dev": {
+     "n": 2308,
+     "description": "Exact causal original windows, separate groups or chronological contiguous blocks"
+    },
+    "locked": {
+     "n": 2308,
+     "description": "Exact causal original windows, separate groups or chronological contiguous blocks"
+    }
+   },
+   "split_rule": "Original disjoint trajectory groups or strictly disjoint chronological contiguous blocks.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h20": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "future_h40": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "current_level": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original source observation/target or causal origin"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "9aa1c4761df86a49683566232f56b782782350b33579edadaff51e11f64745b6",
+     "size": 545878,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_white_noise_forecast_data/evidence.zip.part0000",
+       "sha256": "9aa1c4761df86a49683566232f56b782782350b33579edadaff51e11f64745b6",
+       "size": 545878
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "3f1a91fee1449e60ff8926d365664b2f41dc03e69ee609ebdfe71f1d0ff90691",
+     "size": 1722,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_white_noise_forecast_data/evidence.json.part0000",
+       "sha256": "3f1a91fee1449e60ff8926d365664b2f41dc03e69ee609ebdfe71f1d0ff90691",
+       "size": 1722
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "56b6df05606c3eadd03430bd22b9c61a32afe4f1813c50b0710fb1b65e926ee1",
+     "size": 1257755,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_white_noise_forecast_data/data.npz.part0000",
+       "sha256": "15de3c44a11fd49b4a6761f26605935cea941bb15de97455706a9cd26762947f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_white_noise_forecast_data/data.npz.part0001",
+       "sha256": "27cdb8360f577cbd7ca3acbf23ddb35717f384630521a4caae6e362b99134599",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_white_noise_forecast_data/data.npz.part0002",
+       "sha256": "65f1230b1126059d160557e1c556da6e19033245d024c3a809644294b7c1005b",
+       "size": 157755
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "00d880ef9b8932145a144c54e5fa686d02b99b7b",
+   "github_available": true
+  },
+  "campaign_aggregate_count_historical_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3957",
+   "source_commit": "481bd913ee045d2bebbd10d2f2e05b8c6bf293ed",
+   "title": "Historical nonidentifying daily aggregate count audit reference data",
+   "description": "Original native or nonidentifying historical aggregate observations and exact causal windows.",
+   "license": "CC0-1.0",
+   "source": "https://www.kaggle.com/datasets/datasnaek/youtube-new",
+   "citation": "Original datasnaek dataset, CC0; only historical aggregate date/category count/total retained",
+   "verification": "Original archived metrics reproduced; REJECT, no physical or prospective qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-aggregate-count-historical-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 47,
+     "description": "Exact causal original windows, separate groups or chronological contiguous blocks"
+    },
+    "dev": {
+     "n": 30,
+     "description": "Exact causal original windows, separate groups or chronological contiguous blocks"
+    },
+    "locked": {
+     "n": 40,
+     "description": "Exact causal original windows, separate groups or chronological contiguous blocks"
+    }
+   },
+   "split_rule": "Original disjoint trajectory groups or strictly disjoint chronological contiguous blocks.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_12": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_13": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_14": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "obs_15": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_count_h1": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_count_h2": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_count_h3": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_count_h5": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "historical_count_h7": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original source observation/target or causal origin"
+    },
+    "origin_date": {
+     "unit": "1",
+     "dtype": "<U10",
+     "description": "Original source observation/target or causal origin"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "82aeac33bee219c84fb29253b69d309ae93dc3f6e97d1903b267062eea18cc57",
+     "size": 125834,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_aggregate_count_historical_forecast_data/evidence.zip.part0000",
+       "sha256": "82aeac33bee219c84fb29253b69d309ae93dc3f6e97d1903b267062eea18cc57",
+       "size": 125834
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "842dcaa68d2f29d5c51e7a5140273dcfbb5451f32cfd2383769c2a693392cde4",
+     "size": 3417,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_aggregate_count_historical_forecast_data/evidence.json.part0000",
+       "sha256": "842dcaa68d2f29d5c51e7a5140273dcfbb5451f32cfd2383769c2a693392cde4",
+       "size": 3417
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "4a13f50c52312e90764cef65d77da6713a77547d7b3efabae100bb4269e1f45e",
+     "size": 18220,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/00d880ef9b8932145a144c54e5fa686d02b99b7b/assets/datasets/campaign_aggregate_count_historical_forecast_data/data.npz.part0000",
+       "sha256": "4a13f50c52312e90764cef65d77da6713a77547d7b3efabae100bb4269e1f45e",
+       "size": 18220
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1,
+   "storage": "github-raw",
+   "artifact_commit": "00d880ef9b8932145a144c54e5fa686d02b99b7b",
    "github_available": true
   }
  }

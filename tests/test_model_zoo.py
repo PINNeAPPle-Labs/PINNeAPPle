@@ -61,6 +61,7 @@ EXTERNAL_MODELS += ["campaign_double_well_forecast"]
 EXTERNAL_MODELS += ["campaign_lorenz63_forecast", "campaign_lorenz96_forecast"]
 EXTERNAL_MODELS += ["campaign_mackey_glass_forecast", "campaign_ou_forecast", "campaign_random_walk_forecast"]
 EXTERNAL_MODELS += ["campaign_stochastic_oscillator_forecast", "campaign_sunspots_historical_forecast", "campaign_fx_historical_forecast"]
+EXTERNAL_MODELS += ["campaign_white_noise_forecast", "campaign_aggregate_count_historical_forecast"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
 NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
                 "campaign_native_geometry_variants_data", "campaign_native_educational_boris_data", "campaign_native_five_engine_cad_geometry_data",

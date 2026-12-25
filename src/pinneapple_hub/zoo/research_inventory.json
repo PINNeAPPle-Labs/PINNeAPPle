@@ -6055,6 +6055,95 @@
       },
       "historical_cutoff": "2024-12-31",
       "full_multi_country_csv_redistributed": false
+    },
+    {
+      "id": "preset_117",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 117,
+      "title": "Dimensionless mathematical white-noise null",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3956",
+      "source_commit": "eac5c1eceb24841907c17206c9a081a18b6d42e3",
+      "final_evidence_commit": "4d7ff4e2be179968cd72e926fd1b262a475be31a",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_white_noise_forecast",
+      "dataset": "campaign_white_noise_forecast_data",
+      "checkpoint_sha256": "e90cf981e5653e51b8572675ed705037405eec8737b12701fe8382db824f2cd8",
+      "original_dataset_sha256": "ef92422944354c2f9473bfb072da1dc3fbb05e64f07a5088bbdd3a7dc62a3a83",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "00d880ef9b8932145a144c54e5fa686d02b99b7b",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        20,
+        1201
+      ],
+      "causal_windows": [
+        6924,
+        2308,
+        2308
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "all original relevant scalar or nonidentifying aggregate observations, model checkpoint, predictions, source report and exact causal windows",
+      "split_groups": [
+        12,
+        4,
+        4
+      ]
+    },
+    {
+      "id": "preset_118",
+      "kind": "campaign_front",
+      "group": "preset",
+      "number": 118,
+      "title": "Historical nonidentifying daily aggregate count audit",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3957",
+      "source_commit": "481bd913ee045d2bebbd10d2f2e05b8c6bf293ed",
+      "final_evidence_commit": "0714701704e0c8aad767f726d2fc651a836a323e",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_aggregate_count_historical_forecast",
+      "dataset": "campaign_aggregate_count_historical_forecast_data",
+      "checkpoint_sha256": "7d71a92f5aabd4494d593bcd7aeddc20d72461941aa9f50ee1640d67a2de2f5d",
+      "original_dataset_sha256": "1fae214e03b9e981d58dfe37e844e51e2950f3624aeaad4109b2df8190d007d5",
+      "original_report_verdict": "REJECT",
+      "artifact_commit": "00d880ef9b8932145a144c54e5fa686d02b99b7b",
+      "api_metric_reproduced": true,
+      "production_approved": false,
+      "geometry": null,
+      "native_shape": [
+        205
+      ],
+      "causal_windows": [
+        47,
+        30,
+        40
+      ],
+      "validation_only_calibration": true,
+      "native_evidence_scope": "all original relevant scalar or nonidentifying aggregate observations, model checkpoint, predictions, source report and exact causal windows",
+      "source_license": "CC0-1.0",
+      "source_snapshot_sha256": "09b4eb71295752705e472ebefeac9d2afab4177b7a818af795dea62744a48eb2",
+      "source_snapshot_commit": "5dc260b68ed054ba460b53817faa0158e9367c5f",
+      "historical_only": true,
+      "source_rows_retrieved": false,
+      "individual_records_distributed": false,
+      "media_distributed": false,
+      "missing_days": 8,
+      "prior_source_exposure": true,
+      "chronological_blocks": {
+        "train": [
+          "2017-11-14",
+          "2018-02-14"
+        ],
+        "dev": [
+          "2018-02-15",
+          "2018-04-07"
+        ],
+        "locked": [
+          "2018-04-08",
+          "2018-06-14"
+        ]
+      }
     }
   ]
 }

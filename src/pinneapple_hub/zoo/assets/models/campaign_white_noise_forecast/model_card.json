@@ -1,0 +1,645 @@
+{
+ "name": "campaign_white_noise_forecast",
+ "version": "0.1.0",
+ "task": "Dimensionless mathematical white-noise null",
+ "description": "Exact original archived checkpoint, no refitting.",
+ "inputs": [
+  {
+   "name": "obs_00",
+   "unit": "1"
+  },
+  {
+   "name": "obs_01",
+   "unit": "1"
+  },
+  {
+   "name": "obs_02",
+   "unit": "1"
+  },
+  {
+   "name": "obs_03",
+   "unit": "1"
+  },
+  {
+   "name": "obs_04",
+   "unit": "1"
+  },
+  {
+   "name": "obs_05",
+   "unit": "1"
+  },
+  {
+   "name": "obs_06",
+   "unit": "1"
+  },
+  {
+   "name": "obs_07",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "future_h1",
+   "unit": "1"
+  },
+  {
+   "name": "future_h4",
+   "unit": "1"
+  },
+  {
+   "name": "future_h10",
+   "unit": "1"
+  },
+  {
+   "name": "future_h20",
+   "unit": "1"
+  },
+  {
+   "name": "future_h40",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "obs_00": [
+   -3.7649868453083246,
+   3.5384433360585303
+  ],
+  "obs_01": [
+   -3.3120191465098032,
+   3.485656078781087
+  ],
+  "obs_02": [
+   -3.7649868453083246,
+   3.5384433360585303
+  ],
+  "obs_03": [
+   -3.3120191465098032,
+   3.485656078781087
+  ],
+  "obs_04": [
+   -3.7649868453083246,
+   3.5384433360585303
+  ],
+  "obs_05": [
+   -3.3120191465098032,
+   3.485656078781087
+  ],
+  "obs_06": [
+   -3.7649868453083246,
+   3.5384433360585303
+  ],
+  "obs_07": [
+   -3.3120191465098032,
+   3.485656078781087
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: learned model fails exact zero conditional mean all five horizons.",
+  "Original empirical development interval and exact Gaussian reference separate; no physical qualification.",
+  "No engineering/production qualification or CAD/mesh."
+ ],
+ "architecture": "8→64→64→5 GELU MLP, original train-only normalization",
+ "architecture_config": {
+  "layers": [
+   8,
+   64,
+   64,
+   5
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 1179231,
+  "train_only_scaling": true
+ },
+ "cost": {
+  "trainable_parameters": 5061
+ },
+ "validation_metrics": {
+  "locked/rmse_h1": 1.0137831313098171,
+  "locked/conditional_mean_rmse_h1": 0.9942249583361069,
+  "locked/coverage_h1": 0.8999133448873483,
+  "locked/known_law_coverage_h1": 0.895580589254766,
+  "locked/ridge_rmse_h1": 0.9943194151777666,
+  "locked/train_mean_rmse_h1": 0.9942452908216077,
+  "locked/persistence_rmse_h1": 1.398423132307643,
+  "locked/rmse_h4": 0.9980605422325406,
+  "locked/conditional_mean_rmse_h4": 0.989660240611913,
+  "locked/coverage_h4": 0.8968804159445407,
+  "locked/known_law_coverage_h4": 0.9025129982668978,
+  "locked/ridge_rmse_h4": 0.9902667082597106,
+  "locked/train_mean_rmse_h4": 0.9896749350315031,
+  "locked/persistence_rmse_h4": 1.3745525850498936,
+  "locked/rmse_h10": 0.9964201575772964,
+  "locked/conditional_mean_rmse_h10": 0.9905955156160222,
+  "locked/coverage_h10": 0.8986135181975736,
+  "locked/known_law_coverage_h10": 0.9020797227036396,
+  "locked/ridge_rmse_h10": 0.9913819155223126,
+  "locked/train_mean_rmse_h10": 0.9906110276127063,
+  "locked/persistence_rmse_h10": 1.3870919121803675,
+  "locked/rmse_h20": 1.00524507639752,
+  "locked/conditional_mean_rmse_h20": 0.9922219554716988,
+  "locked/coverage_h20": 0.8990467937608319,
+  "locked/known_law_coverage_h20": 0.9016464471403813,
+  "locked/ridge_rmse_h20": 0.9924667376903493,
+  "locked/train_mean_rmse_h20": 0.9922191069259536,
+  "locked/persistence_rmse_h20": 1.4106284769668878,
+  "locked/rmse_h40": 0.9995034458151383,
+  "locked/conditional_mean_rmse_h40": 0.9918123358225298,
+  "locked/coverage_h40": 0.9051126516464472,
+  "locked/known_law_coverage_h40": 0.9020797227036396,
+  "locked/ridge_rmse_h40": 0.9919135302531022,
+  "locked/train_mean_rmse_h40": 0.9918378668387825,
+  "locked/persistence_rmse_h40": 1.3874120963563885
+ },
+ "reference_source": "Exact original numerical or historical aggregate observations",
+ "data_lineage": {
+  "dataset": "campaign_white_noise_forecast_data",
+  "original_checkpoint_sha256": "e90cf981e5653e51b8572675ed705037405eec8737b12701fe8382db824f2cd8",
+  "original_data_sha256": "ef92422944354c2f9473bfb072da1dc3fbb05e64f07a5088bbdd3a7dc62a3a83",
+  "original_report": {
+   "case": "white_noise_null_holdout",
+   "seed": 1179231,
+   "epochs": 80,
+   "horizons": [
+    1,
+    4,
+    10,
+    20,
+    40
+   ],
+   "parameters": 5061,
+   "groups": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "window_counts": {
+    "train": 6924,
+    "dev": 2308,
+    "locked": 2308
+   },
+   "native": {
+    "1": {
+     "n": 24000,
+     "pair_count": 12000,
+     "mean": -0.001571931401653151,
+     "variance": 1.0038182457925577,
+     "mean_z": 0.24352256559932542,
+     "variance_z": 0.41825915613187997,
+     "lag_correlation": -0.011566332545318192,
+     "correlation_z": 1.2669263586099773
+    },
+    "4": {
+     "n": 6000,
+     "pair_count": 3000,
+     "mean": -0.00025429554110686356,
+     "variance": 1.0078109851816264,
+     "mean_z": 0.019697647914433722,
+     "variance_z": 0.42778962443940427,
+     "lag_correlation": -0.00416237556799384,
+     "correlation_z": 0.22786999526162993
+    },
+    "10": {
+     "n": 2400,
+     "pair_count": 1200,
+     "mean": 0.014310593704467255,
+     "variance": 1.0038796246546455,
+     "mean_z": 0.7010730498446013,
+     "variance_z": 0.13436613862647714,
+     "lag_correlation": 0.026298573693001245,
+     "correlation_z": 0.9100796887524555
+    },
+    "20": {
+     "n": 1200,
+     "pair_count": 600,
+     "mean": 0.033059209567970156,
+     "variance": 1.0114509829098246,
+     "mean_z": 1.1452046125958293,
+     "variance_z": 0.2803737563607845,
+     "lag_correlation": -0.030593741053270212,
+     "correlation_z": 0.7477480748637473
+    },
+    "40": {
+     "n": 600,
+     "pair_count": 300,
+     "mean": 0.02683491013662401,
+     "variance": 1.024010964811867,
+     "mean_z": 0.6573183712816885,
+     "variance_z": 0.4155353969801071,
+     "lag_correlation": -0.06641474327049969,
+     "correlation_z": 1.1462582975913562
+    }
+   },
+   "metrics": {
+    "1": {
+     "rmse": 1.0137831313098171,
+     "ridge_rmse": 0.9943194151777666,
+     "optimal_conditional_mean_rmse": 0.9942249583361069,
+     "rmse_over_irreducible_population_rmse": 1.0137831313098171,
+     "exact_population_rmse": 1.0,
+     "train_mean_rmse": 0.9942452908216077,
+     "persistence_rmse": 1.398423132307643,
+     "empirical_dev_interval_coverage": 0.8999133448873483,
+     "exact_gaussian_interval_coverage": 0.895580589254766,
+     "empirical_halfwidth": 1.7075440588646564,
+     "exact_gaussian_halfwidth": 1.6448536269514722,
+     "locked_group_rmse": {
+      "16": 1.0476188652461849,
+      "17": 1.0256393671790949,
+      "18": 0.9903006380749431,
+      "19": 0.9903979993994703
+     }
+    },
+    "4": {
+     "rmse": 0.9980605422325406,
+     "ridge_rmse": 0.9902667082597106,
+     "optimal_conditional_mean_rmse": 0.989660240611913,
+     "rmse_over_irreducible_population_rmse": 0.9980605422325406,
+     "exact_population_rmse": 1.0,
+     "train_mean_rmse": 0.9896749350315031,
+     "persistence_rmse": 1.3745525850498936,
+     "empirical_dev_interval_coverage": 0.8968804159445407,
+     "exact_gaussian_interval_coverage": 0.9025129982668978,
+     "empirical_halfwidth": 1.6460176787620053,
+     "exact_gaussian_halfwidth": 1.6448536269514722,
+     "locked_group_rmse": {
+      "16": 0.9638400198378954,
+      "17": 0.9666771300318547,
+      "18": 1.0778333448947761,
+      "19": 0.9794500533009597
+     }
+    },
+    "10": {
+     "rmse": 0.9964201575772964,
+     "ridge_rmse": 0.9913819155223126,
+     "optimal_conditional_mean_rmse": 0.9905955156160222,
+     "rmse_over_irreducible_population_rmse": 0.9964201575772964,
+     "exact_population_rmse": 1.0,
+     "train_mean_rmse": 0.9906110276127063,
+     "persistence_rmse": 1.3870919121803675,
+     "empirical_dev_interval_coverage": 0.8986135181975736,
+     "exact_gaussian_interval_coverage": 0.9020797227036396,
+     "empirical_halfwidth": 1.629538830094339,
+     "exact_gaussian_halfwidth": 1.6448536269514722,
+     "locked_group_rmse": {
+      "16": 0.9782297328480428,
+      "17": 0.954009414339275,
+      "18": 1.0699026333565511,
+      "19": 0.9796190606384981
+     }
+    },
+    "20": {
+     "rmse": 1.00524507639752,
+     "ridge_rmse": 0.9924667376903493,
+     "optimal_conditional_mean_rmse": 0.9922219554716988,
+     "rmse_over_irreducible_population_rmse": 1.00524507639752,
+     "exact_population_rmse": 1.0,
+     "train_mean_rmse": 0.9922191069259536,
+     "persistence_rmse": 1.4106284769668878,
+     "empirical_dev_interval_coverage": 0.8990467937608319,
+     "exact_gaussian_interval_coverage": 0.9016464471403813,
+     "empirical_halfwidth": 1.656395664601605,
+     "exact_gaussian_halfwidth": 1.6448536269514722,
+     "locked_group_rmse": {
+      "16": 0.994168340044829,
+      "17": 0.9721686208306205,
+      "18": 1.0731908813033986,
+      "19": 0.9781868283195476
+     }
+    },
+    "40": {
+     "rmse": 0.9995034458151383,
+     "ridge_rmse": 0.9919135302531022,
+     "optimal_conditional_mean_rmse": 0.9918123358225298,
+     "rmse_over_irreducible_population_rmse": 0.9995034458151383,
+     "exact_population_rmse": 1.0,
+     "train_mean_rmse": 0.9918378668387825,
+     "persistence_rmse": 1.3874120963563885,
+     "empirical_dev_interval_coverage": 0.9051126516464472,
+     "exact_gaussian_interval_coverage": 0.9020797227036396,
+     "empirical_halfwidth": 1.6862226340104955,
+     "exact_gaussian_halfwidth": 1.6448536269514722,
+     "locked_group_rmse": {
+      "16": 0.9806151646369737,
+      "17": 0.9634073196948691,
+      "18": 1.0677664279655519,
+      "19": 0.9829260619890878
+     }
+    }
+   },
+   "gates": [
+    {
+     "check_id": "h=1:mean_z",
+     "passed": true,
+     "value": 0.24352256559932542,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=1:variance_z",
+     "passed": true,
+     "value": 0.41825915613187997,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=1:correlation_z",
+     "passed": true,
+     "value": 1.2669263586099773,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=1:beats_conditional_mean",
+     "passed": false,
+     "value": 1.0137831313098171,
+     "tolerance": 0.9942249583361069,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=1:dev_coverage_shortfall",
+     "passed": true,
+     "value": 8.665511265171233e-05,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=4:mean_z",
+     "passed": true,
+     "value": 0.019697647914433722,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=4:variance_z",
+     "passed": true,
+     "value": 0.42778962443940427,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=4:correlation_z",
+     "passed": true,
+     "value": 0.22786999526162993,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=4:beats_conditional_mean",
+     "passed": false,
+     "value": 0.9980605422325406,
+     "tolerance": 0.989660240611913,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=4:dev_coverage_shortfall",
+     "passed": true,
+     "value": 0.0031195840554593124,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=10:mean_z",
+     "passed": true,
+     "value": 0.7010730498446013,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=10:variance_z",
+     "passed": true,
+     "value": 0.13436613862647714,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=10:correlation_z",
+     "passed": true,
+     "value": 0.9100796887524555,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=10:beats_conditional_mean",
+     "passed": false,
+     "value": 0.9964201575772964,
+     "tolerance": 0.9905955156160222,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=10:dev_coverage_shortfall",
+     "passed": true,
+     "value": 0.001386481802426398,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=20:mean_z",
+     "passed": true,
+     "value": 1.1452046125958293,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=20:variance_z",
+     "passed": true,
+     "value": 0.2803737563607845,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=20:correlation_z",
+     "passed": true,
+     "value": 0.7477480748637473,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=20:beats_conditional_mean",
+     "passed": false,
+     "value": 1.00524507639752,
+     "tolerance": 0.9922219554716988,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=20:dev_coverage_shortfall",
+     "passed": true,
+     "value": 0.0009532062391681695,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=40:mean_z",
+     "passed": true,
+     "value": 0.6573183712816885,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=40:variance_z",
+     "passed": true,
+     "value": 0.4155353969801071,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=40:correlation_z",
+     "passed": true,
+     "value": 1.1462582975913562,
+     "tolerance": 4.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "h=40:beats_conditional_mean",
+     "passed": false,
+     "value": 0.9995034458151383,
+     "tolerance": 0.9918123358225298,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "h=40:dev_coverage_shortfall",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "physical_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Mathematical stochastic null; no external measurement.",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "status": "REJECT"
+  },
+  "source_commit": "eac5c1eceb24841907c17206c9a081a18b6d42e3",
+  "final_evidence_commit": "4d7ff4e2be179968cd72e926fd1b262a475be31a"
+ },
+ "provenance": {
+  "solver": "original mathematical or historical retrospective study",
+  "seed": 1179231,
+  "library_version": "1.2.0",
+  "commit": "eac5c1eceb24841907c17206c9a081a18b6d42e3",
+  "data_hash": "sha256:ef92422944354c2f9473bfb072da1dc3fbb05e64f07a5088bbdd3a7dc62a3a83"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3956",
+ "tags": [
+  "experimental",
+  "research",
+  "forecast"
+ ],
+ "trust_report": {
+  "modelo": "campaign_white_noise_forecast",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original forecast qualification: falhou (crítica)",
+   "independent physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original forecast qualification",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

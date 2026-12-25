@@ -1,0 +1,222 @@
+{
+ "models": {
+  "campaign_automotive_full_car_impact_repeat80": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "adapter": "lpm_campaign",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "dataset": "campaign_automotive_full_car_impact_data",
+   "task": "Civil full-length passenger-car equivalent body early-contact low-speed impact — 80-epoch repeat on previously exposed split",
+   "tags": [
+    "native campaign",
+    "experimental",
+    "LPM",
+    "repeat"
+   ],
+   "guard_metrics": [
+    "locked/relative_l2"
+   ],
+   "card_tolerance": 0.001,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-automotive-full-car-impact-repeat80",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "size": 87537,
+     "sha256": "46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_automotive_full_car_impact_repeat80/weights.pt.part0000",
+       "sha256": "46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a",
+       "size": 87537
+      }
+     ]
+    },
+    "model_card.json": {
+     "size": 6644,
+     "sha256": "2d31ce2cab79ab65c3ed251a540772f158a7e32af548f87d8bd9a4380c576665",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_automotive_full_car_impact_repeat80/model_card.json.part0000",
+       "sha256": "2d31ce2cab79ab65c3ed251a540772f158a7e32af548f87d8bd9a4380c576665",
+       "size": 6644
+      }
+     ]
+    },
+    "config.json": {
+     "size": 435,
+     "sha256": "d9047d7d3f7fe666add13d94081ebd00305df9b2641c4176b15f69536abe5c99",
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_automotive_full_car_impact_repeat80/config.json.part0000",
+       "sha256": "d9047d7d3f7fe666add13d94081ebd00305df9b2641c4176b15f69536abe5c99",
+       "size": 435
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_native_car_mesh_time_sensitivity_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "title": "Four native civil car early-contact mesh/time sensitivity cases and repeat evidence",
+   "description": "Actual distinct axial or time sensitivity studies, final native query fields and global time/energy/work histories, geometry and native solver inputs. Full nodal histories remain private; original repeat reports identify previous six-case training dataset, not new training or locked samples.",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+   "verification": "Four numerical sensitivity examples; no production/crashworthiness qualification. Original distinct model repeat REJECT on previously exposed split.",
+   "license": "apache-2.0",
+   "experimental": true,
+   "tabular": false,
+   "model_generated": false,
+   "publication_blockers": [],
+   "tags": [
+    "experimental",
+    "native sensitivity",
+    "no new training cases"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-car-mesh-time-sensitivity-data",
+   "repo_type": "dataset",
+   "files": {
+    "evidence.zip": {
+     "size": 1797802,
+     "sha256": "8444346741f66d546a239ba29ac70dcff1f51b6237e60049db971606eb137af6",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0000",
+       "sha256": "828ee58e09b8c36375ae0047034e52f4868922e20e3212f55471f4da40520292",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0001",
+       "sha256": "7e91f6788b117d230a3d1967f037b907ea6c2c77705b95602dbaef80e7cf5dbe",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0002",
+       "sha256": "765c62128927a8eda201fc0f685e5ae1fc4e1d52b9fb002b7b863ed6450a4760",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.zip.part0003",
+       "sha256": "ce43aa5149e7e4f8ed24e68f0e7ddb739be2590d5b5538721c00bf5f31ca9cc3",
+       "size": 147802
+      }
+     ]
+    },
+    "evidence.json": {
+     "size": 44269,
+     "sha256": "aed9cdac225ab3ee0f6bab64ffd7c3f67420bcedf769ee6b921778e00209ac6f",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_car_mesh_time_sensitivity_data/evidence.json.part0000",
+       "sha256": "aed9cdac225ab3ee0f6bab64ffd7c3f67420bcedf769ee6b921778e00209ac6f",
+       "size": 44269
+      }
+     ]
+    },
+    "data.npz": {
+     "size": 465696,
+     "sha256": "2b1428d259395319d8e124fad549d7fa29885e8bca23c765749e39033a5438f3",
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_car_mesh_time_sensitivity_data/data.npz.part0000",
+       "sha256": "2b1428d259395319d8e124fad549d7fa29885e8bca23c765749e39033a5438f3",
+       "size": 465696
+      }
+     ]
+    }
+   },
+   "splits": {
+    "mesh2": {
+     "n": 4064,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "mesh2_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    },
+    "mesh3": {
+     "n": 6016,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "mesh3_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    },
+    "time2": {
+     "n": 2112,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "time2_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    },
+    "time3": {
+     "n": 2112,
+     "description": "Exact original native final field sample; sensitivity only, not training data."
+    },
+    "time3_history": {
+     "n": 100,
+     "description": "Original native global time/energy/work histories; full nodal fields retained privately."
+    }
+   },
+   "split_rule": "Four native sensitivity cases and their global time histories; no new train/validation/locked designation.",
+   "columns": {
+    "query_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "target": {
+     "unit": "original field units",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "time_s": {
+     "unit": "s",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "total_energy_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    },
+    "work_j": {
+     "unit": "J",
+     "dtype": "float64",
+     "description": "Exact array extracted from original native sensitivity fields"
+    }
+   },
+   "native_evidence_scope": {
+    "kind": "compact_original_native_sensitivity",
+    "original_member_count": 100,
+    "distributed_member_count": 58,
+    "private_staged_member_count": 42,
+    "private_staged_member_bytes": 639763906,
+    "full_original_evidence_available": false,
+    "raw_originals_retained_privately": true
+   },
+   "source_archive_sha256": [
+    "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+    "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+    "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+    "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+    "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199"
+   ],
+   "redacted_log_derivatives": 9
+  }
+ }
+}

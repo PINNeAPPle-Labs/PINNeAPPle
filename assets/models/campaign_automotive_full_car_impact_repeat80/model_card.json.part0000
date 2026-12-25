@@ -1,0 +1,258 @@
+{
+  "name": "campaign_automotive_full_car_impact_repeat80",
+  "version": "0.1.0",
+  "task": "Civil full-length passenger-car equivalent body early-contact low-speed impact — 80-epoch repeat on previously exposed split",
+  "description": "Original distinct repeat checkpoint; reuses exact already registered six-case native dataset with original 3/1/2 group split. No new training cases or fresh independent validation.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ux",
+      "unit": "m"
+    },
+    {
+      "name": "uy",
+      "unit": "m"
+    },
+    {
+      "name": "uz",
+      "unit": "m"
+    },
+    {
+      "name": "vx",
+      "unit": "m/s"
+    },
+    {
+      "name": "von_mises",
+      "unit": "Pa"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        4.15,
+        4.55
+      ],
+      "width_m": [
+        1.72,
+        1.92
+      ],
+      "height_m": [
+        1.38,
+        1.55
+      ],
+      "equivalent_skin_m": [
+        0.026,
+        0.032
+      ],
+      "cabin_ratio": [
+        0.96,
+        1.04
+      ]
+    },
+    "operating": {
+      "young_modulus_pa": [
+        2000000000.0,
+        4000000000.0
+      ],
+      "density_kg_m3": [
+        1700.0,
+        2500.0
+      ],
+      "speed_m_s": [
+        1.5,
+        2.5
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 5,
+    "n_params": 8,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 16,
+    "code": 16,
+    "n_heads": 2,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 2,
+    "loss_first": 0.534487247467041,
+    "loss_last": 0.19373303651809692,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 17.76,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 18330,
+    "wall_time_s": 17.76
+  },
+  "data_lineage": {
+    "dataset": "campaign_automotive_full_car_impact_data",
+    "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+    "runtime_commit": "da2e9ab",
+    "checkpoint_sha256": "46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a",
+    "dataset_manifest_sha256": "aebc5efe92b4f95ce059c4ceb329354f8ca6c94ed514dab6d6959e41997e84ac",
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000005"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "original_model": "campaign_automotive_full_car_impact",
+    "previously_exposed_locked": true,
+    "fresh_validation": false,
+    "new_training_cases": 0,
+    "repeat_evidence_dataset": "campaign_native_car_mesh_time_sensitivity_data",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": []
+    },
+    "original_veriphysics_report_sha256": "df0b46b08ca39d9ed635d91f16eb55c5300b9b80aff32cc3ec824a8f7adeae71"
+  },
+  "reference_source": "Same original numerical labels on previously exposed locked split; repeat, not fresh independent validation",
+  "validation_metrics": {
+    "validation/relative_l2": 0.6487580152638057,
+    "locked/relative_l2": 0.6690495409966805
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Previously exposed locked split, no fresh qualification. Both locked designs OOD. Original REJECT, no deployment approval."
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+  "trust_report": {
+    "modelo": "campaign_automotive_full_car_impact_repeat80",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original repeat VeriPhysics verdict REJECT: falhou (crítica)",
+      "independent fresh physical qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original repeat VeriPhysics verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent fresh physical qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:aebc5efe92b4f95ce059c4ceb329354f8ca6c94ed514dab6d6959e41997e84ac",
+    "commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+    "runtime_commit": "da2e9ab"
+  },
+  "trust_override": {
+    "reason": "Original repeat REJECT, previously exposed split, no deployment approval",
+    "by": "scripts/zoo/import_car_repeat.py",
+    "decision": "REJECT",
+    "at": "2026-12-25T06:28:33+00:00"
+  }
+}

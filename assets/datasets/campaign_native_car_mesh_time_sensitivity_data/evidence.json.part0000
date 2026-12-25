@@ -1,0 +1,913 @@
+{
+ "schema": "pinneapple.repeated_checkpoint_native_sensitivity/1",
+ "members": [
+  {
+   "name": "repeat/model/view.json",
+   "sha256": "663516bb6b27f669323ea0ba92de204d3f33eac7df0c57348b439d17d7483bb7",
+   "size": 166711,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/model/view.json"
+  },
+  {
+   "name": "repeat/model/card.json",
+   "sha256": "cbf659b781dfce819e7d9f2c7cf533d0522cea7d7c737d00bab25c7b7e23dbc1",
+   "size": 10479,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/model/card.json"
+  },
+  {
+   "name": "repeat/model/industrial_veriphysics.json",
+   "sha256": "290224672302190cbd889e6fe2a5f0a7fe311d01be35b2b851add85557069e5a",
+   "size": 285,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/model/industrial_veriphysics.json"
+  },
+  {
+   "name": "repeat/industrial_summary.json",
+   "sha256": "b09bae61768aea570849476d12cd1fb9f76db6aeada95b37060dae748ffb2118",
+   "size": 2908,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/industrial_summary.json"
+  },
+  {
+   "name": "repeat/locked_veriphysics.json",
+   "sha256": "df0b46b08ca39d9ed635d91f16eb55c5300b9b80aff32cc3ec824a8f7adeae71",
+   "size": 10309,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/locked_veriphysics.json"
+  },
+  {
+   "name": "repeat/locked_predictions/custom-0000002.npz",
+   "sha256": "87f50cb51412007cfb9d37ed6920d51f420cf9934d82f05e1fb166b291d9c0e8",
+   "size": 154019,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/locked_predictions/custom-0000002.npz"
+  },
+  {
+   "name": "repeat/locked_predictions/custom-0000005.npz",
+   "sha256": "124d1459591ffb04eca2b7dcc264f9b28b667f20120b2ef3c715dba5cc672854",
+   "size": 154436,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/locked_predictions/custom-0000005.npz"
+  },
+  {
+   "name": "repeat/visualization/native_query_fields.ply",
+   "sha256": "ecc2c9ed0d6be231162ad8d810e8ce7df28b19a4072540fba4f3f8227c46a221",
+   "size": 266067,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/native_query_fields.ply"
+  },
+  {
+   "name": "repeat/visualization/render_status.json",
+   "sha256": "dc6db1161bc6bd21e1686539e60194bc6db722949870ddce106cd44997435584",
+   "size": 3295,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/render_status.json"
+  },
+  {
+   "name": "repeat/configuration.json",
+   "sha256": "3310aab2d807dd2be4a7ed052349c684e8b52215ab4929b78bd70b49ce5b982d",
+   "size": 2425,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/configuration.json"
+  },
+  {
+   "name": "repeat/split_audit.json",
+   "sha256": "6f777a97b6109ea1c715ae9845269f34668ab4ea0924a519dea4a359973a852a",
+   "size": 577,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/split_audit.json"
+  },
+  {
+   "name": "repeat/native_manifest.json",
+   "sha256": "99940b80014e061b10af491a90044faedf2adbc9719d46c462cfd8e7e84944bf",
+   "size": 12710,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/native_manifest.json"
+  },
+  {
+   "name": "repeat/archive_reuse.json",
+   "sha256": "9fb4d4b9346b451a7db24adb1023c95ad939531daae44b7c14c4b0372c719d7b",
+   "size": 7606,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/archive_reuse.json"
+  },
+  {
+   "name": "repeat/repeat_scope.json",
+   "sha256": "586c5cd1efdf6c4eda27ba73762f3e68c5d931981832fa154bf5ecce54a8c165",
+   "size": 199,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/repeat_scope.json"
+  },
+  {
+   "name": "archive_audit.json",
+   "sha256": "a7195dd5e86aceca46983cc30e7451d2da5b256af3f827778a255f4d82f10381",
+   "size": 7029,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "archive_audit.json"
+  },
+  {
+   "name": "initial-audit.log.public.txt",
+   "sha256": "9a9360d181f2d606cf7b02d7946eba1819e5b65887b4bba52079c425926ee13e",
+   "size": 232,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "initial-audit.log",
+   "original_name": "initial-audit.log",
+   "original_sha256": "4c66439b2a4364f98ee39e11d80d04b3af6a444e97795a6df60c1cf8959f1f74",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "repeat.log",
+   "sha256": "e25e8fae0e907532eb81f40ecead678b833a8e0555cd95aadc65bce19d7a37f1",
+   "size": 2294,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat.log"
+  },
+  {
+   "name": "sensitivity090.json",
+   "sha256": "3a3ae668502b2a154d87dbc363b7145278101dbfb450d296b600234ecfa9d430",
+   "size": 7427,
+   "original_archive_sha256": "3a3ae668502b2a154d87dbc363b7145278101dbfb450d296b600234ecfa9d430",
+   "original_archive_member": "sensitivity090.json"
+  },
+  {
+   "name": "native/mesh2/provenance.json.public.json",
+   "sha256": "71c255e6fe8ecd36d79bdd8ab89184fb80de96ba19d75e0268a10129b6cc5459",
+   "size": 197621,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/provenance.json",
+   "original_name": "native/mesh2/provenance.json",
+   "original_sha256": "869d1e60f4b65eed1efb8f57970ee6a6c35115de0b963dbd6f78649ea1fda835",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/mesh2/geometry.npz",
+   "sha256": "26af0f2687dee51de7ca47169e79e8be12935158efa12f2a0be5eef3d367bae5",
+   "size": 224130,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/geometry.npz"
+  },
+  {
+   "name": "native/mesh2/ccx/job.inp",
+   "sha256": "c4e5d3c23ced68e1ed0a08ab6932a0cabd10bd67fe0ec6363d078a09b7e9ef36",
+   "size": 353738,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/job.inp"
+  },
+  {
+   "name": "native/mesh2/ccx/job.sta",
+   "sha256": "20946efba93047e4092386fb9fedd29e43961806698459a19066356660f2e1a9",
+   "size": 98,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/job.sta"
+  },
+  {
+   "name": "native/mesh2/ccx/run.json.public.json",
+   "sha256": "2a05da17ab6daebccf746c676058783174a236fdd196b9e941dcf1da3ded6af0",
+   "size": 175024,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/run.json",
+   "original_name": "native/mesh2/ccx/run.json",
+   "original_sha256": "70eab4877fd3ed2984dd5b4f4535d4fccdfbbdbe67235bc3602c87ed2dead7c5",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/mesh2/display_only_wheels.obj",
+   "sha256": "16c2d6e48f5882740664287d14fa55fc944bab131b3efdc70c3fdac680615d81",
+   "size": 18921,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/display_only_wheels.obj"
+  },
+  {
+   "name": "native/mesh2/barrier_geometry/geometry.npz",
+   "sha256": "d9b680a51b079859dedcdb301fb0adbc411c120549f1e2184364adf2e444eb3f",
+   "size": 2182,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/barrier_geometry/geometry.npz"
+  },
+  {
+   "name": "native/mesh2/barrier_geometry/surface.obj",
+   "sha256": "6f244d1b3b649ca10257c8b78cb369bd1edba712463461bbd5a96243deec38c8",
+   "size": 1197,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/barrier_geometry/surface.obj"
+  },
+  {
+   "name": "native/mesh2/study.json",
+   "sha256": "81e7040f665edf39735556a64579ccb0977eb3a1886ea1f9dd6f5ca93c12a4f3",
+   "size": 743,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/study.json"
+  },
+  {
+   "name": "native/mesh2/surface.obj",
+   "sha256": "c10c3bc5b10c224812af608f972e772528019a5689aeac9a16607cdb9f1c77b4",
+   "size": 242381,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/surface.obj"
+  },
+  {
+   "name": "native/mesh3/provenance.json.public.json",
+   "sha256": "8c15f85444f70ded4b3aa0c53be1653a7eab04185e5464c6481349c6e661c42a",
+   "size": 197623,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/provenance.json",
+   "original_name": "native/mesh3/provenance.json",
+   "original_sha256": "6df2c1bc3b07139c978a2e543bb1338680501f10dd4365102a1637ff5a53a254",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/mesh3/geometry.npz",
+   "sha256": "9ad6483305fa7e156896658401b926fff91fcf7d2268786e6b7400c54f917980",
+   "size": 329788,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/geometry.npz"
+  },
+  {
+   "name": "native/mesh3/ccx/job.inp",
+   "sha256": "d6db37106acbbb9059ad34dbee3cf84e06eb850cd2051c7f38cf3c7192d26231",
+   "size": 529586,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/job.inp"
+  },
+  {
+   "name": "native/mesh3/ccx/job.sta",
+   "sha256": "20946efba93047e4092386fb9fedd29e43961806698459a19066356660f2e1a9",
+   "size": 98,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/job.sta"
+  },
+  {
+   "name": "native/mesh3/ccx/run.json.public.json",
+   "sha256": "b0579bc2bf95c9e3d57efc24c1ea2abab53312699ea9a11232563304bdde6beb",
+   "size": 175024,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/run.json",
+   "original_name": "native/mesh3/ccx/run.json",
+   "original_sha256": "2f39e557f231e92abb8b2818443fba87e8a5be52411632660a0af809cef1b859",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/mesh3/display_only_wheels.obj",
+   "sha256": "16c2d6e48f5882740664287d14fa55fc944bab131b3efdc70c3fdac680615d81",
+   "size": 18921,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/display_only_wheels.obj"
+  },
+  {
+   "name": "native/mesh3/barrier_geometry/geometry.npz",
+   "sha256": "d9b680a51b079859dedcdb301fb0adbc411c120549f1e2184364adf2e444eb3f",
+   "size": 2182,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/barrier_geometry/geometry.npz"
+  },
+  {
+   "name": "native/mesh3/barrier_geometry/surface.obj",
+   "sha256": "6f244d1b3b649ca10257c8b78cb369bd1edba712463461bbd5a96243deec38c8",
+   "size": 1197,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/barrier_geometry/surface.obj"
+  },
+  {
+   "name": "native/mesh3/study.json",
+   "sha256": "2f538111788d5d9cc283f3ede805825109fd01eb9c4bfdb59b6e566b1eaaa728",
+   "size": 746,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/study.json"
+  },
+  {
+   "name": "native/mesh3/surface.obj",
+   "sha256": "958ede6001ec41d3bd3421688e5a97892ed5cfe8d428e4b872cc4bb91e1f6d41",
+   "size": 357746,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/surface.obj"
+  },
+  {
+   "name": "native/time2/provenance.json.public.json",
+   "sha256": "d89f1ec3dc5dc0b8d3ca879986f2a45ec62ae405be9d8d4a82721cb5c16dc3c0",
+   "size": 197732,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/provenance.json",
+   "original_name": "native/time2/provenance.json",
+   "original_sha256": "528ebd6f1b955705390f0164a78291b9e95292a77085e300f09f0a2de4208335",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/time2/geometry.npz",
+   "sha256": "881c2052bb3890723e22eb22f2c1e5e780fbd3c1b9cfc506f644177bc821ddab",
+   "size": 115079,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/geometry.npz"
+  },
+  {
+   "name": "native/time2/ccx/job.inp",
+   "sha256": "3b8db23ee0a9c267a933f761f9136b1e2f342d1f5f10b4e115c2129d10403635",
+   "size": 177989,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/job.inp"
+  },
+  {
+   "name": "native/time2/ccx/job.sta",
+   "sha256": "20946efba93047e4092386fb9fedd29e43961806698459a19066356660f2e1a9",
+   "size": 98,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/job.sta"
+  },
+  {
+   "name": "native/time2/ccx/run.json.public.json",
+   "sha256": "5ad801685aa004dc8dbc88c57b6c2b33b08fabc5b32b8fb708b8d138df59072b",
+   "size": 175139,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/run.json",
+   "original_name": "native/time2/ccx/run.json",
+   "original_sha256": "a781317b9e28e9624cbc0619e657b90bd2229228226a07634a6cafe8f3432ace",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/time2/display_only_wheels.obj",
+   "sha256": "16c2d6e48f5882740664287d14fa55fc944bab131b3efdc70c3fdac680615d81",
+   "size": 18921,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/display_only_wheels.obj"
+  },
+  {
+   "name": "native/time2/barrier_geometry/geometry.npz",
+   "sha256": "d9b680a51b079859dedcdb301fb0adbc411c120549f1e2184364adf2e444eb3f",
+   "size": 2182,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/barrier_geometry/geometry.npz"
+  },
+  {
+   "name": "native/time2/barrier_geometry/surface.obj",
+   "sha256": "6f244d1b3b649ca10257c8b78cb369bd1edba712463461bbd5a96243deec38c8",
+   "size": 1197,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/barrier_geometry/surface.obj"
+  },
+  {
+   "name": "native/time2/study.json",
+   "sha256": "1764c8592e6493989f2e4e3d5bbcf42e6b9d6fbfea57f1d224fde8a52d4e116e",
+   "size": 739,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/study.json"
+  },
+  {
+   "name": "native/time2/surface.obj",
+   "sha256": "43012b2ad71b24ab5ec97b8f73f144732e2923ac6906ef4e432917fc5f7d39d4",
+   "size": 126110,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/surface.obj"
+  },
+  {
+   "name": "native/time3/provenance.json.public.json",
+   "sha256": "197b20fb8f082865b246fac0fff84fdf74b665b2d05cf6746e634aefacbd375e",
+   "size": 197773,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/provenance.json",
+   "original_name": "native/time3/provenance.json",
+   "original_sha256": "7ac23cbd8f88da336b1ec2255c83dd3ee1829e4d182b551431cb18e12e7f7fff",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/time3/geometry.npz",
+   "sha256": "881c2052bb3890723e22eb22f2c1e5e780fbd3c1b9cfc506f644177bc821ddab",
+   "size": 115079,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/geometry.npz"
+  },
+  {
+   "name": "native/time3/ccx/job.inp",
+   "sha256": "8ac5b586f43135c4b0b563e24c6e26d3c108484d4864ece2a5adad8ac757dca3",
+   "size": 177989,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/job.inp"
+  },
+  {
+   "name": "native/time3/ccx/job.sta",
+   "sha256": "20946efba93047e4092386fb9fedd29e43961806698459a19066356660f2e1a9",
+   "size": 98,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/job.sta"
+  },
+  {
+   "name": "native/time3/ccx/run.json.public.json",
+   "sha256": "114291bf43df251dd6d0de1a78e6b735776606af7bd1e363b2bdec898393656e",
+   "size": 175175,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/run.json",
+   "original_name": "native/time3/ccx/run.json",
+   "original_sha256": "95ccfb07c7b4ca183aaca038c96f46eae4a1efc2325469003780dd723b4d4f74",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "name": "native/time3/display_only_wheels.obj",
+   "sha256": "16c2d6e48f5882740664287d14fa55fc944bab131b3efdc70c3fdac680615d81",
+   "size": 18921,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/display_only_wheels.obj"
+  },
+  {
+   "name": "native/time3/barrier_geometry/geometry.npz",
+   "sha256": "d9b680a51b079859dedcdb301fb0adbc411c120549f1e2184364adf2e444eb3f",
+   "size": 2182,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/barrier_geometry/geometry.npz"
+  },
+  {
+   "name": "native/time3/barrier_geometry/surface.obj",
+   "sha256": "6f244d1b3b649ca10257c8b78cb369bd1edba712463461bbd5a96243deec38c8",
+   "size": 1197,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/barrier_geometry/surface.obj"
+  },
+  {
+   "name": "native/time3/study.json",
+   "sha256": "3f5e2711927bfb99310843a5f9c4f998d5cfc28f56266118edcb460b34fc70dc",
+   "size": 745,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/study.json"
+  },
+  {
+   "name": "native/time3/surface.obj",
+   "sha256": "43012b2ad71b24ab5ec97b8f73f144732e2923ac6906ef4e432917fc5f7d39d4",
+   "size": 126110,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/surface.obj"
+  }
+ ],
+ "compact_omitted_members": [
+  {
+   "name": "repeat/model/model.pt",
+   "sha256": "46f23f5a3efb0562b56376dc0b64750d6ee7cd77a655d4f56a2fe982c5feba0a",
+   "size": 87537,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/model/model.pt",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/dataset/designs/custom-0000002.npz",
+   "sha256": "19c6bc1ad1485cbf4b213e9ea915ece8ab83fdaade7097e7cb35e5caa07765fb",
+   "size": 297004,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/dataset/designs/custom-0000002.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/dataset/designs/custom-0000003.npz",
+   "sha256": "83eeeca3cfd10763b03f5a78dabed3bd658e680176a3f3568d59410eae5f6752",
+   "size": 297004,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/dataset/designs/custom-0000003.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/dataset/designs/custom-0000005.npz",
+   "sha256": "e2ab3b041b88d70e548c952a97100d39197c342b748da1552533709574b05b80",
+   "size": 297004,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/dataset/designs/custom-0000005.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/dataset/designs/custom-0000004.npz",
+   "sha256": "bc4240131f4f1853967a630e9d91b27b822afa405cc4cd65fe34201442db8929",
+   "size": 297004,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/dataset/designs/custom-0000004.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/dataset/designs/custom-0000001.npz",
+   "sha256": "ebcea20e82d23ece4276bb481fee5b331e999fb0d8edfc829813dd06b5add16b",
+   "size": 297004,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/dataset/designs/custom-0000001.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/dataset/designs/custom-0000000.npz",
+   "sha256": "c04056562eee44e1f385a20186778930c75522d11b43c1648f151988a1e076e5",
+   "size": 297004,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/dataset/designs/custom-0000000.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/dataset/manifest.json",
+   "sha256": "aebc5efe92b4f95ce059c4ceb329354f8ca6c94ed514dab6d6959e41997e84ac",
+   "size": 9123,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/dataset/manifest.json",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/visualization/interactive.html",
+   "sha256": "c4f3335bdf0ff1245cd94723200c1eacb6354f78cbd9977fb6193abf5ee71fa0",
+   "size": 1175777,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/interactive.html",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/visualization/field-03.png",
+   "sha256": "7c10e14eb752fecb2997e7bd907778c2ce0895a1d8c82cf61888440f06512af3",
+   "size": 501848,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/field-03.png",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/visualization/field-01.png",
+   "sha256": "7e22876ac0928b983c06d51d272d0925b4ed06ca2aad0e6c3b5cdf63362c15fa",
+   "size": 502758,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/field-01.png",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/visualization/field-02.png",
+   "sha256": "10e42fec8b3f0171294c43d08ec2513b3a33f0c57aea7422f8dbf14c22f75cec",
+   "size": 498914,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/field-02.png",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/visualization/field-04.png",
+   "sha256": "89a1ab31984fe9ecc399461f529d0b5947799884a476e53c2b85d7c68047d82a",
+   "size": 482790,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/field-04.png",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "repeat/visualization/field-00.png",
+   "sha256": "c9c527da1d7f6aff78f7580dfde963d3d7fb1b8630ff0569cbaf5ff865a31511",
+   "size": 497335,
+   "original_archive_sha256": "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+   "original_archive_member": "repeat/visualization/field-00.png",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh2/ccx/solver.log",
+   "sha256": "9a2d00f88a28e30e5f6dd6b5e2a15f90d8c78f899ddb33042727e38569c4f5e1",
+   "size": 56659,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/solver.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh2/ccx/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/job.cvg",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh2/ccx/job.dat",
+   "sha256": "0a5149adcf03a5b49d8959641a9d43621a0da711d3a58c83042cd31047af2834",
+   "size": 28800,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/job.dat",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh2/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/job.12d",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh2/ccx/job.frd",
+   "sha256": "8723c1aa8a96754faa32e271f5a14ea2099e2de303c3151af6905ee6bd611597",
+   "size": 142695673,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/ccx/job.frd",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh2/native_fields.npz",
+   "sha256": "4ac447a0919250e999566a3f575212f345023e9fd10e87b9560c850224ab5e53",
+   "size": 37775638,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2/native_fields.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh2.log",
+   "sha256": "b187067d7157d17ff2b3ac305e6abadd0ab1cd0b1d3d67853c818b979710cb6b",
+   "size": 707,
+   "original_archive_sha256": "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+   "original_archive_member": "mesh2.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh3/ccx/solver.log",
+   "sha256": "729bef15bb3029e8c1b4fc7054d85a4e515eedfa290665c59f9fb9e71cdc46b8",
+   "size": 56659,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/solver.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh3/ccx/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/job.cvg",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh3/ccx/job.dat",
+   "sha256": "7ca4263cdd16c06249389ef1c8fbd30590685db1d72163473123360169623596",
+   "size": 28800,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/job.dat",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh3/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/job.12d",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh3/ccx/job.frd",
+   "sha256": "f4bb5d21d2284510f2c50f06867f0084cf54ee01db0cd66274c8f98291a06015",
+   "size": 210844913,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/ccx/job.frd",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh3/native_fields.npz",
+   "sha256": "325262fb5f3c6c06cb456f5b8627cdca71021d75545c0d5015c4dbe8015f08b8",
+   "size": 57344712,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3/native_fields.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/mesh3.log",
+   "sha256": "a0fc8a5b8f4ecbc82fde551116162bb5cd9d98f831da8577310c75bccd558103",
+   "size": 710,
+   "original_archive_sha256": "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+   "original_archive_member": "mesh3.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time2/ccx/solver.log",
+   "sha256": "51fd489f6bf07d81415a8cce6bf94f836571c0515ad487250013386aed497e1c",
+   "size": 56576,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/solver.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time2/ccx/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/job.cvg",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time2/ccx/job.dat",
+   "sha256": "bb43b8dfb84283aadf78f389379c77b3870063f41a9e3744d1780cc9836432f0",
+   "size": 28800,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/job.dat",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time2/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/job.12d",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time2/ccx/job.frd",
+   "sha256": "7fabf409343afec3dc809d17332fef2d5e9621a2f088b2551a986c59a985bd50",
+   "size": 74546433,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/ccx/job.frd",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time2/native_fields.npz",
+   "sha256": "bf61a7fee9c257684411ab0fec32773a2fa1a4345c3ddf55b8735b7ae6175136",
+   "size": 18104974,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2/native_fields.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time2.log",
+   "sha256": "589ed1ea34baab12cc94b9837735973d04ad881296a43ade4a7a27911e0605ae",
+   "size": 703,
+   "original_archive_sha256": "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+   "original_archive_member": "time2.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time3/ccx/solver.log",
+   "sha256": "56f6db6b283cc303371f7084ba156e081130cbeaeb6381af62b57dc30fb6fdd9",
+   "size": 56660,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/solver.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time3/ccx/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/job.cvg",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time3/ccx/job.dat",
+   "sha256": "7e9e904bacdc1ecb2cc55bfb2062cebab36d10809565c3b7fbe0ab7ad9c006ef",
+   "size": 28800,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/job.dat",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time3/ccx/job.12d",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "size": 0,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/job.12d",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time3/ccx/job.frd",
+   "sha256": "70f4da84a5e12e2a49dd73b97b6732d3f13099f8b0e376860b1095dede85d331",
+   "size": 74546433,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/ccx/job.frd",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time3/native_fields.npz",
+   "sha256": "495236c696550b56b0cf4ec294ab7d7e1a2df284a06a04afe814dc221ce7d49d",
+   "size": 18021345,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3/native_fields.npz",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  },
+  {
+   "name": "native/time3.log",
+   "sha256": "293ba967c82742a1ec06b50d6149bb04859f3c6c65c4d71518f816c907300659",
+   "size": 709,
+   "original_archive_sha256": "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199",
+   "original_archive_member": "time3.log",
+   "reason": "Full original retained privately; original training data already registered or raw sensitivity history compacted."
+  }
+ ],
+ "compact_distribution": {
+  "kind": "compact_original_native_sensitivity",
+  "original_member_count": 100,
+  "distributed_member_count": 58,
+  "private_staged_member_count": 42,
+  "private_staged_member_bytes": 639763906,
+  "full_original_evidence_available": false,
+  "raw_originals_retained_privately": true
+ },
+ "publication_blockers": [],
+ "source_archive_sha256": [
+  "7176cdb04a7dc4ff092c522f93ebe82c17d3ec14a4b22e615bc6e90d4249c5c9",
+  "53524d20f0c4c2c06e5a3d34c32d3f61d9035878b43ff715e7cfdb8bbe153d32",
+  "5c5603913de6bc63e6ad6e3a5f244b3587b28fee42e1aae67f1fef1da2007aac",
+  "634318a649e50b2ea33b8ce2be4304f197a8e9a2d186b44118e433a42dcc26a6",
+  "b8a64584fe0008b20e1e327d6f7952a6e65b52cd8855f2884680fde47394f199"
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3934",
+ "source_commit": "b48bc0693a8a67154c3f831965a928c7d941a53b",
+ "repeat_checkpoint": "campaign_automotive_full_car_impact_repeat80",
+ "original_training_dataset": "campaign_automotive_full_car_impact_data",
+ "previously_exposed_locked": true,
+ "new_training_cases": 0,
+ "new_sensitivity_cases": 4,
+ "model_generated": false,
+ "omitted": [
+  {
+   "name": "initial-audit.log",
+   "sha256": "4c66439b2a4364f98ee39e11d80d04b3af6a444e97795a6df60c1cf8959f1f74",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/mesh2/provenance.json",
+   "sha256": "869d1e60f4b65eed1efb8f57970ee6a6c35115de0b963dbd6f78649ea1fda835",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/mesh2/ccx/run.json",
+   "sha256": "70eab4877fd3ed2984dd5b4f4535d4fccdfbbdbe67235bc3602c87ed2dead7c5",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/mesh3/provenance.json",
+   "sha256": "6df2c1bc3b07139c978a2e543bb1338680501f10dd4365102a1637ff5a53a254",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/mesh3/ccx/run.json",
+   "sha256": "2f39e557f231e92abb8b2818443fba87e8a5be52411632660a0af809cef1b859",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/time2/provenance.json",
+   "sha256": "528ebd6f1b955705390f0164a78291b9e95292a77085e300f09f0a2de4208335",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/time2/ccx/run.json",
+   "sha256": "a781317b9e28e9624cbc0619e657b90bd2229228226a07634a6cafe8f3432ace",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/time3/provenance.json",
+   "sha256": "7ac23cbd8f88da336b1ec2255c83dd3ee1829e4d182b551431cb18e12e7f7fff",
+   "reason": "original remains private"
+  },
+  {
+   "name": "native/time3/ccx/run.json",
+   "sha256": "95ccfb07c7b4ca183aaca038c96f46eae4a1efc2325469003780dd723b4d4f74",
+   "reason": "original remains private"
+  }
+ ],
+ "redaction_transformations": [
+  {
+   "original_name": "initial-audit.log",
+   "original_sha256": "4c66439b2a4364f98ee39e11d80d04b3af6a444e97795a6df60c1cf8959f1f74",
+   "derived_name": "initial-audit.log.public.txt",
+   "derived_sha256": "9a9360d181f2d606cf7b02d7946eba1819e5b65887b4bba52079c425926ee13e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/mesh2/provenance.json",
+   "original_sha256": "869d1e60f4b65eed1efb8f57970ee6a6c35115de0b963dbd6f78649ea1fda835",
+   "derived_name": "native/mesh2/provenance.json.public.json",
+   "derived_sha256": "71c255e6fe8ecd36d79bdd8ab89184fb80de96ba19d75e0268a10129b6cc5459",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/mesh2/ccx/run.json",
+   "original_sha256": "70eab4877fd3ed2984dd5b4f4535d4fccdfbbdbe67235bc3602c87ed2dead7c5",
+   "derived_name": "native/mesh2/ccx/run.json.public.json",
+   "derived_sha256": "2a05da17ab6daebccf746c676058783174a236fdd196b9e941dcf1da3ded6af0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/mesh3/provenance.json",
+   "original_sha256": "6df2c1bc3b07139c978a2e543bb1338680501f10dd4365102a1637ff5a53a254",
+   "derived_name": "native/mesh3/provenance.json.public.json",
+   "derived_sha256": "8c15f85444f70ded4b3aa0c53be1653a7eab04185e5464c6481349c6e661c42a",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/mesh3/ccx/run.json",
+   "original_sha256": "2f39e557f231e92abb8b2818443fba87e8a5be52411632660a0af809cef1b859",
+   "derived_name": "native/mesh3/ccx/run.json.public.json",
+   "derived_sha256": "b0579bc2bf95c9e3d57efc24c1ea2abab53312699ea9a11232563304bdde6beb",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/time2/provenance.json",
+   "original_sha256": "528ebd6f1b955705390f0164a78291b9e95292a77085e300f09f0a2de4208335",
+   "derived_name": "native/time2/provenance.json.public.json",
+   "derived_sha256": "d89f1ec3dc5dc0b8d3ca879986f2a45ec62ae405be9d8d4a82721cb5c16dc3c0",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/time2/ccx/run.json",
+   "original_sha256": "a781317b9e28e9624cbc0619e657b90bd2229228226a07634a6cafe8f3432ace",
+   "derived_name": "native/time2/ccx/run.json.public.json",
+   "derived_sha256": "5ad801685aa004dc8dbc88c57b6c2b33b08fabc5b32b8fb708b8d138df59072b",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/time3/provenance.json",
+   "original_sha256": "7ac23cbd8f88da336b1ec2255c83dd3ee1829e4d182b551431cb18e12e7f7fff",
+   "derived_name": "native/time3/provenance.json.public.json",
+   "derived_sha256": "197b20fb8f082865b246fac0fff84fdf74b665b2d05cf6746e634aefacbd375e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  },
+  {
+   "original_name": "native/time3/ccx/run.json",
+   "original_sha256": "95ccfb07c7b4ca183aaca038c96f46eae4a1efc2325469003780dd723b4d4f74",
+   "derived_name": "native/time3/ccx/run.json.public.json",
+   "derived_sha256": "114291bf43df251dd6d0de1a78e6b735776606af7bd1e363b2bdec898393656e",
+   "transform": "runtime path redaction; byte-distinct public derivative"
+  }
+ ]
+}

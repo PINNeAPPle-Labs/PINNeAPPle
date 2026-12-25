@@ -1,0 +1,12 @@
+{
+ "code_hash": "dcc2b6479f0c42a4",
+ "figures": [],
+ "id": "dataset:campaign_axisymmetric_pipe_integrity_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.28,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Axisymmetric moving-wall thermoelastic spool original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

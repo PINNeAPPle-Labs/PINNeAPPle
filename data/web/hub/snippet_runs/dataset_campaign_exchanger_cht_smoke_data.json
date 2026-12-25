@@ -1,0 +1,12 @@
+{
+ "code_hash": "91fd811f9d15d0e0",
+ "figures": [],
+ "id": "dataset:campaign_exchanger_cht_smoke_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.37,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Concentric exchanger: transient conjugate heat transfer original native data\n{'train': 6, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

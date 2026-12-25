@@ -1,0 +1,277 @@
+{
+  "name": "campaign_classroom_dielectric_differential",
+  "version": "0.1.0",
+  "task": "Classroom static low-voltage differential dielectric scalar",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "potential_v",
+      "unit": "V"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length": [
+        0.85,
+        1.15
+      ],
+      "width": [
+        0.65,
+        0.85
+      ],
+      "interface_fraction": [
+        0.32,
+        0.67
+      ],
+      "eps_left": [
+        1.5,
+        3.0
+      ],
+      "eps_right": [
+        3.5,
+        6.0
+      ]
+    },
+    "operating": {
+      "voltage_v": [
+        0.55,
+        1.0
+      ],
+      "perturbation": [
+        0.03,
+        0.08
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 1,
+    "n_params": 7,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 2,
+    "loss_first": 0.3563731014728546,
+    "loss_last": 0.003551044501364231,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 2.87,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 29748,
+    "wall_time_s": 2.87
+  },
+  "data_lineage": {
+    "dataset": "campaign_classroom_dielectric_differential_data",
+    "source_commit": "f460d8a5a62dd974d40e7be58d5141dd2ced7d73",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3889",
+    "runtime_commit": "cb6b892",
+    "checkpoint_sha256": "d1b1c0cfd47d1854381d6d789e90ffa024786ee7de053c9d84e725eec4854613",
+    "dataset_manifest_sha256": "723ae077e2b76e0bd37890f729f4bf5ad93a0e5692f15fc8a1b76284fbc5be85",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "classroom_dielectric_differential",
+        "--profile",
+        "smoke",
+        "--out",
+        "../model",
+        "--geometries",
+        "16",
+        "--conditions",
+        "1",
+        "--epochs",
+        "80",
+        "--width",
+        "32",
+        "--code",
+        "16",
+        "--ensemble-heads",
+        "4",
+        "--seed",
+        "1729",
+        "--batch-designs",
+        "2"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000009",
+          "custom-0000011",
+          "custom-0000013",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000010",
+          "custom-0000014"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000012"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          13,
+          15
+        ],
+        "validation": [
+          7,
+          8,
+          10,
+          14
+        ],
+        "locked": [
+          0,
+          1,
+          2,
+          12
+        ]
+      },
+      "design_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.1326064816469555,
+    "locked/relative_l2": 0.2245026939221163
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3889",
+  "trust_report": {
+    "modelo": "campaign_classroom_dielectric_differential",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:723ae077e2b76e0bd37890f729f4bf5ad93a0e5692f15fc8a1b76284fbc5be85",
+    "commit": "f460d8a5a62dd974d40e7be58d5141dd2ced7d73",
+    "runtime_commit": "cb6b892"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-25T02:04:48+00:00"
+  }
+}

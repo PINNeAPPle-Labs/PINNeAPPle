@@ -1,0 +1,12 @@
+{
+ "code_hash": "e053dff91efa89c1",
+ "figures": [],
+ "id": "dataset:campaign_civil_circular_pipe_openfoam_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.56,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil circular straight water-pipe OpenFOAM laminar original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

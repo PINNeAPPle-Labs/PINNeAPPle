@@ -1,0 +1,12 @@
+{
+ "code_hash": "528fc24d63ad6e43",
+ "figures": [],
+ "id": "geometry:archived_five_engine_cad_runs_bundle_openscad",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.03,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n10405",
+ "timed_out": false
+}

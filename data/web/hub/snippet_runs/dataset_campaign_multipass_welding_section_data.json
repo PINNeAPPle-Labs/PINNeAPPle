@@ -1,0 +1,12 @@
+{
+ "code_hash": "a06d6446a32f2cdb",
+ "figures": [],
+ "id": "dataset:campaign_multipass_welding_section_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.17,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Multipass moving heat-source and longitudinal section plasticity original native data\n{'train': 3, 'validation': 1, 'locked': 2} apache-2.0",
+ "timed_out": false
+}

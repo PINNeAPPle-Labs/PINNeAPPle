@@ -1,0 +1,305 @@
+{
+  "name": "campaign_binary_phase_heat_treatment",
+  "version": "0.1.0",
+  "task": "Binary solid-state equilibrium and heat treatment",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "alpha_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "beta_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "alpha_b_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "beta_b_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "gibbs_j_mol",
+      "unit": "J/mol"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "half_thickness_m": [
+        0.012,
+        0.03
+      ],
+      "width_m": [
+        0.08,
+        0.12
+      ],
+      "length_m": [
+        0.15,
+        0.25
+      ]
+    },
+    "operating": {
+      "bulk_b_mole_fraction": [
+        0.22,
+        0.55
+      ],
+      "peak_furnace_k": [
+        1000.0,
+        1150.0
+      ],
+      "heat_duration_s": [
+        120.0,
+        250.0
+      ],
+      "soak_duration_s": [
+        100.0,
+        220.0
+      ],
+      "cool_duration_s": [
+        200.0,
+        450.0
+      ],
+      "film_w_m2k": [
+        120.0,
+        300.0
+      ],
+      "rate_at_reference_per_s": [
+        0.015,
+        0.065
+      ],
+      "activation_energy_j_mol": [
+        30000.0,
+        55000.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 6,
+    "n_params": 11,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 3,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.2697937488555908,
+    "loss_last": 0.007106281351298094,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 0.961,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 22974,
+    "wall_time_s": 0.961
+  },
+  "data_lineage": {
+    "dataset": "campaign_binary_phase_heat_treatment_data",
+    "source_commit": "159065d03c24aa4e7f5a9a5d27da53cf2e8ace0d",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3798",
+    "runtime_commit": "",
+    "checkpoint_sha256": "8484a2bfbd763cf142ca6b988aeb6d1154f95d3ab41cebaca121cb1f52c7e2f9",
+    "dataset_manifest_sha256": "1278fee3390d668b07cdc54da51f742f09198c6950bae06eafa8e1e8f0c46bf0",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "binary_phase_heat_treatment",
+        "--out",
+        "../smoke-final",
+        "--geometries",
+        "8",
+        "--conditions",
+        "2",
+        "--epochs",
+        "80",
+        "--width",
+        "24",
+        "--code",
+        "12",
+        "--attention-layers",
+        "1",
+        "--ensemble-heads",
+        "3",
+        "--holdout-fraction",
+        ".375",
+        "--locked-fraction",
+        ".5"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000012",
+          "custom-0000013",
+          "custom-0000014",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000006",
+          "custom-0000007"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000008",
+          "custom-0000009"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          5,
+          6,
+          7
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          4
+        ]
+      },
+      "design_count": {
+        "train": 10,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 5,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.1380524472554843,
+    "locked/relative_l2": 0.2763995570167495
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3798",
+  "trust_report": {
+    "modelo": "campaign_binary_phase_heat_treatment",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:1278fee3390d668b07cdc54da51f742f09198c6950bae06eafa8e1e8f0c46bf0",
+    "commit": "159065d03c24aa4e7f5a9a5d27da53cf2e8ace0d",
+    "runtime_commit": ""
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T16:21:26+00:00"
+  }
+}

@@ -1,0 +1,13 @@
+{
+ "adapter": "external_historical_fx_forecast",
+ "original_verification": {
+  "research_verdict": "REJECT"
+ },
+ "validation_radius": [
+  0.9276873173866986,
+  0.908290246913468,
+  0.9726320533003612,
+  0.9351567833675399,
+  0.9043476285985946
+ ]
+}

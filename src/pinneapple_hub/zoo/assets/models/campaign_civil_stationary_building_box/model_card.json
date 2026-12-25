@@ -1,0 +1,291 @@
+{
+  "name": "campaign_civil_stationary_building_box",
+  "version": "0.1.0",
+  "task": "Civil stationary hollow building structural coupon",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ux_m",
+      "unit": "m"
+    },
+    {
+      "name": "uy_m",
+      "unit": "m"
+    },
+    {
+      "name": "uz_m",
+      "unit": "m"
+    },
+    {
+      "name": "displacement_m",
+      "unit": "m"
+    },
+    {
+      "name": "von_mises_pa",
+      "unit": "Pa"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        1.4,
+        1.8
+      ],
+      "width_m": [
+        0.1,
+        0.14
+      ],
+      "height_m": [
+        0.14,
+        0.18
+      ],
+      "wall_m": [
+        0.007,
+        0.01
+      ]
+    },
+    "operating": {
+      "young_pa": [
+        65000000000.0,
+        75000000000.0
+      ],
+      "poisson": [
+        0.27,
+        0.33
+      ],
+      "distributed_load_n_m": [
+        200.0,
+        450.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 5,
+    "n_params": 7,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 48,
+    "code": 24,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.12731999158859253,
+    "loss_last": 0.0034623537212610245,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 15.622,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 65564,
+    "wall_time_s": 15.622
+  },
+  "data_lineage": {
+    "dataset": "campaign_civil_stationary_building_box_data",
+    "source_commit": "526c824e285c0900200a3efa0c0742e46cf0b4cc",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3851",
+    "runtime_commit": "df5b3af",
+    "checkpoint_sha256": "2ee7d0341f9095baa117b9323aa4e327cd29ffe062bb51d67899e6eb1b86d9e4",
+    "dataset_manifest_sha256": "0cc1ff9774caa28033925e7d9dac947d8e0e44687cb87e837b229bd817b08ca8",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "civil_stationary_building_box",
+        "--out",
+        "../campaign",
+        "--geometries",
+        "10",
+        "--conditions",
+        "2",
+        "--epochs",
+        "80",
+        "--width",
+        "48",
+        "--code",
+        "24",
+        "--attention-layers",
+        "2",
+        "--ensemble-heads",
+        "4",
+        "--holdout-fraction",
+        ".3",
+        "--locked-fraction",
+        ".5"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000018",
+          "custom-0000019"
+        ],
+        "validation": [
+          "custom-0000008",
+          "custom-0000009"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000012",
+          "custom-0000013"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "validation": [
+          4
+        ],
+        "locked": [
+          2,
+          6
+        ]
+      },
+      "design_count": {
+        "train": 14,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 7,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "campaign/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.35066047326245486,
+    "locked/relative_l2": 0.588072555604427
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3851",
+  "trust_report": {
+    "modelo": "campaign_civil_stationary_building_box",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:0cc1ff9774caa28033925e7d9dac947d8e0e44687cb87e837b229bd817b08ca8",
+    "commit": "526c824e285c0900200a3efa0c0742e46cf0b4cc",
+    "runtime_commit": "df5b3af"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T22:40:11+00:00"
+  }
+}

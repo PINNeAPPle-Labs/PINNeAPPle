@@ -1,0 +1,172 @@
+{
+  "name": "external_torch_poisson_pinn",
+  "version": "0.1.0",
+  "task": "Dimensionless manufactured one-dimensional Poisson PINN trained in PyTorch",
+  "description": "Original externally trained synthetic research checkpoint. Not approved for production.",
+  "inputs": [
+    {
+      "name": "x",
+      "unit": "1"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "u",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "x": [
+      0,
+      1
+    ]
+  },
+  "known_limitations": [
+    "Synthetic manufactured problem, not experimental validation or production approval.",
+    "Only in-domain analytic-reference UQ; no OOD guarantees.",
+    "Inference-only archived research adapter; original trainer is included."
+  ],
+  "architecture": "Standalone 1-32-32-1 float64 tanh MLP",
+  "architecture_config": {
+    "layers": [
+      1,
+      32,
+      32,
+      1
+    ],
+    "dtype": "float64",
+    "original_verification": {
+      "research_verdict": "external PASS (80% measured coverage); no native model grade claimed",
+      "external_status": "pass",
+      "external_coverage": 0.8
+    },
+    "adapter": "external_torch_poisson_pinn"
+  },
+  "training_config": {
+    "seed": 20261224,
+    "collocation_seed": 20261225,
+    "torch": "2.16.0+cpu",
+    "architecture": [
+      1,
+      32,
+      32,
+      1
+    ],
+    "activation": "tanh",
+    "dtype": "float64",
+    "parameters": 1153,
+    "optimizer": "Adam + L-BFGS",
+    "adam_steps": 2500,
+    "adam_lr": 0.002,
+    "lbfgs_max_iter": 180,
+    "lbfgs_closure_evaluations": 211,
+    "pde": "-u'' = pi² sin(pi x), 0<x<1",
+    "boundary": "u(0)=u(1)=0",
+    "loss": "mean(residual²)+100 mean(boundary²)",
+    "training_time_s": 2.0606638900000007,
+    "training_analytic_labels_used": false,
+    "test_set": "257 independent fixed midpoints; exact u=sin(pi*x) used only for evaluation"
+  },
+  "cost": {
+    "trainable_parameters": 1153,
+    "wall_time_s": 2.0606638900000007
+  },
+  "validation_metrics": {
+    "locked/relative_l2": 1.6400239778900655e-05,
+    "locked/rmse": 1.159672076074602e-05
+  },
+  "reference_source": "257 deterministic independent midpoint analytic references; original external PyTorch example.",
+  "data_lineage": {
+    "dataset": "external_torch_poisson_pinn_data",
+    "source_archive_sha256": "da6c7283f7894dda25106d43f7848422cdcc1ee478920b3040fd8d3f08b27454",
+    "original_checkpoint_sha256": "a77dfd7c04cd02f3ef5df9d0c6c81d2445011413e823d48c968f03abcad131bf",
+    "source_training_sha256": "5ec26cc9a1ba47aeec136109406c55657ba6506f157112ea22d603c3c3a6cf3c",
+    "original_verification": {
+      "research_verdict": "external PASS (80% measured coverage); no native model grade claimed",
+      "external_status": "pass",
+      "external_coverage": 0.8
+    },
+    "original_veriphysics_result": "PASS",
+    "uq_calibration_observed": {
+      "calibration_n": 128,
+      "calibration_seed": 1050,
+      "test_n": 512,
+      "test_seed": 1051,
+      "target_marginal": 0.9,
+      "empirical_coverage": 0.90625,
+      "half_width": 1.8796142692512063e-05,
+      "mean_width": 3.759228538502413e-05,
+      "covered_count": 464,
+      "api": "pinneapple_analysis.uncertainty.ConformalPredictor",
+      "scope": "iid uniform x within [0,1]; no physical OOD, epistemic or experimental guarantee"
+    },
+    "catalogue_maturity": "REVIEW"
+  },
+  "provenance": {
+    "solver": "externally trained synthetic Poisson PINN/DeepONet",
+    "seed": 20261224,
+    "library_version": "external training; verifier source commit 5eccf5a5b305a9a2f78e153fe89d7146980f25db",
+    "commit": "5eccf5a5b305a9a2f78e153fe89d7146980f25db",
+    "data_hash": "sha256:f77bd80311b2dd9d19900cfcf0180ba00785fa2246009f5dd3e2f5bc151f33dc",
+    "training_script_sha256": "5ec26cc9a1ba47aeec136109406c55657ba6506f157112ea22d603c3c3a6cf3c"
+  },
+  "license": "apache-2.0",
+  "tags": [
+    "experimental",
+    "research",
+    "manufactured Poisson",
+    "external model"
+  ],
+  "trust_report": {
+    "decisao": "REVIEW",
+    "score": 1.0,
+    "cobertura": 0.25,
+    "min_coverage": 0.6,
+    "min_score": 0.8,
+    "motivos": [
+      "Synthetic result only; independent experimental qualification not run."
+    ],
+    "checagens": [
+      {
+        "name": "original research result",
+        "status": "supports",
+        "critical": false,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "archived original external verification",
+        "reason": ""
+      },
+      {
+        "name": "experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "not evaluated",
+        "reason": "synthetic research only"
+      },
+      {
+        "name": "industrial regime qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "not evaluated",
+        "reason": "synthetic research only"
+      },
+      {
+        "name": "OOD qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1,
+        "value": null,
+        "limit": null,
+        "source": "not evaluated",
+        "reason": "synthetic research only"
+      }
+    ]
+  }
+}

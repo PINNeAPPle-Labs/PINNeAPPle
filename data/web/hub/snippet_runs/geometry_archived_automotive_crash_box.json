@@ -1,0 +1,12 @@
+{
+ "code_hash": "1e4d7ad0fd60debd",
+ "figures": [],
+ "id": "geometry:archived_automotive_crash_box",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.19,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "geometry_and_input_only\n44663",
+ "timed_out": false
+}

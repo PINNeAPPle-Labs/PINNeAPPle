@@ -1,0 +1,12 @@
+{
+ "code_hash": "7aba0808607e176c",
+ "figures": [],
+ "id": "dataset:campaign_abstract_box_divergence_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.69,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original abstract box divergence quadrature dataset\n{'reference': 20} Apache-2.0",
+ "timed_out": false
+}

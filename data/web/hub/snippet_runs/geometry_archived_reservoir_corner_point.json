@@ -1,0 +1,12 @@
+{
+ "code_hash": "ef45cc5bd9348b8e",
+ "figures": [],
+ "id": "geometry:archived_reservoir_corner_point",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.04,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "geometry_and_input_only\n30816",
+ "timed_out": false
+}

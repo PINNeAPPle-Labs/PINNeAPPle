@@ -1,0 +1,12 @@
+{
+ "code_hash": "c3a1fbe1cbffead9",
+ "figures": [],
+ "id": "dataset:campaign_binary_compositional_displacement_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.27,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Binary compositional displacement and sensible thermal transport original native data\n{'train': 4, 'validation': 1, 'locked': 1} apache-2.0",
+ "timed_out": false
+}

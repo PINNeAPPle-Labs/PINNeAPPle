@@ -1,0 +1,12 @@
+{
+ "code_hash": "aafc5260df233cec",
+ "figures": [],
+ "id": "dataset:campaign_drill_pipe_expanded_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.41,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Axially loaded hollow drill-pipe segment original native data\n{'train': 24, 'validation': 12, 'locked': 12} apache-2.0",
+ "timed_out": false
+}

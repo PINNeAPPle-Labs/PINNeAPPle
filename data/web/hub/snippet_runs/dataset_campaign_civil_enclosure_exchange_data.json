@@ -1,0 +1,12 @@
+{
+ "code_hash": "f947cb0587e4e94d",
+ "figures": [],
+ "id": "dataset:campaign_civil_enclosure_exchange_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.27,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil stationary slot-ventilated fixed-heat-flux enclosure (native OpenFOAM) original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

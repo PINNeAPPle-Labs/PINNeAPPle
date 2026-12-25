@@ -1,0 +1,12 @@
+{
+ "code_hash": "ef837f3cee9f56d4",
+ "figures": [],
+ "id": "dataset:campaign_steel_casting_graded_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.3,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Graded 3-D steel billet transient phase-change thermal transport original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

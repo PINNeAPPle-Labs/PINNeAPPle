@@ -1,0 +1,12 @@
+{
+ "code_hash": "76bb2c0fa05d12e8",
+ "figures": [],
+ "id": "dataset:campaign_native_pic_flip_tank_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.39,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "3 rows; ['positions', 'speed', 'times_s']\napache-2.0",
+ "timed_out": false
+}

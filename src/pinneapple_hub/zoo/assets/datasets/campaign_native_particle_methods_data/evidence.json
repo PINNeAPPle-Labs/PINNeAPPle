@@ -1,0 +1,30 @@
+{
+ "schema": "pinneapple.civil_particle_processes/1",
+ "members": [
+  {
+   "name": "results/process_snapshots.npz",
+   "sha256": "d972098537a80b3142282d9cbd8c60bc793934928739fad33a97b07c2917483d",
+   "size": 4143
+  },
+  {
+   "name": "results/process_checks.json",
+   "sha256": "2f66aadf1d6e4c6fa1b54e3eaa0c6acc354bc12537ac60e749d870f9b6c65b61",
+   "size": 899
+  },
+  {
+   "name": "results/process_snapshots.png",
+   "sha256": "7d08ec53c443e3c5bf50fed568c21be7ea385ea26798d7e61c993ff716ccb41e",
+   "size": 104847
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3996",
+ "source_commit": "54089ceb18afe1474923621846c106dfa5b0b224",
+ "source_archive_sha256": "6822a83c164aa2ba8700275870c7369bd0d2dc50ef58b3e509a45ccef11f41d2",
+ "original_process_sha256": {
+  "results/process_snapshots.npz": "d972098537a80b3142282d9cbd8c60bc793934928739fad33a97b07c2917483d",
+  "results/process_checks.json": "2f66aadf1d6e4c6fa1b54e3eaa0c6acc354bc12537ac60e749d870f9b6c65b61",
+  "results/process_snapshots.png": "7d08ec53c443e3c5bf50fed568c21be7ea385ea26798d7e61c993ff716ccb41e"
+ },
+ "source_scope": "Two stationary civilian water and granular bead processes; exact original arrays, checks and plot only. Code pinned by independently safe source PR; no additional mixed content.",
+ "model_generated": false
+}

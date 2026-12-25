@@ -1,0 +1,277 @@
+{
+  "name": "campaign_machining_tool_wear",
+  "version": "0.1.0",
+  "task": "Cyclic machining insert thermal/wear research",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "peak_temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "wear_depth_m",
+      "unit": "m"
+    },
+    {
+      "name": "holder_temperature_k",
+      "unit": "K"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "thickness_m": [
+        0.005,
+        0.0075
+      ],
+      "width_m": [
+        0.01,
+        0.014
+      ],
+      "height_m": [
+        0.008,
+        0.011
+      ]
+    },
+    "operating": {
+      "cutting_force_n": [
+        170.0,
+        270.0
+      ],
+      "sliding_speed_m_s": [
+        1.3,
+        2.0
+      ],
+      "tool_heat_fraction": [
+        0.13,
+        0.2
+      ],
+      "cut_s": [
+        12.0,
+        18.0
+      ],
+      "idle_s": [
+        8.0,
+        14.0
+      ],
+      "cut_face_film_w_m2_k": [
+        80.0,
+        200.0
+      ],
+      "idle_face_film_w_m2_k": [
+        300.0,
+        700.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 20,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 3,
+    "loss_first": 0.48554348945617676,
+    "loss_last": 0.12358120083808899,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 0.784,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 23500,
+    "wall_time_s": 0.784
+  },
+  "data_lineage": {
+    "dataset": "campaign_machining_tool_wear_data",
+    "source_commit": "95a727f0f0fce88472e8b88647354117d20975f8",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3803",
+    "runtime_commit": "b1af6b0",
+    "checkpoint_sha256": "a8078c94cb7f13d3c716abd60a5e1a480f5a028799d31dc4d8289b1b543ada70",
+    "dataset_manifest_sha256": "d636fbdfa6bd514502e99e64267797768d5125e82e93b542a4b210b64a40c2f9",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "machining_tool_wear",
+        "--profile",
+        "smoke",
+        "--out",
+        "../smoke",
+        "--geometries",
+        "6",
+        "--conditions",
+        "1",
+        "--epochs",
+        "20",
+        "--width",
+        "24",
+        "--code",
+        "12",
+        "--ensemble-heads",
+        "4"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000005"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.4616652468831404,
+    "locked/relative_l2": 0.45504403832352014
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3803",
+  "trust_report": {
+    "modelo": "campaign_machining_tool_wear",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:d636fbdfa6bd514502e99e64267797768d5125e82e93b542a4b210b64a40c2f9",
+    "commit": "95a727f0f0fce88472e8b88647354117d20975f8",
+    "runtime_commit": "b1af6b0"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T17:00:58+00:00"
+  }
+}

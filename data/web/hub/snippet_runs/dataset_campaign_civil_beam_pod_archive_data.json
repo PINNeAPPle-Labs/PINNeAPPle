@@ -1,0 +1,12 @@
+{
+ "code_hash": "b302fc30cba47d86",
+ "figures": [],
+ "id": "dataset:campaign_civil_beam_pod_archive_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.68,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original civil parametric low-load POD-Galerkin archive\n{'train': 12, 'dev': 4, 'locked': 4} Apache-2.0",
+ "timed_out": false
+}

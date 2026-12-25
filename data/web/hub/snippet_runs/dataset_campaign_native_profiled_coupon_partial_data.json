@@ -1,0 +1,12 @@
+{
+ "code_hash": "17d9589271206b5a",
+ "figures": [],
+ "id": "dataset:campaign_native_profiled_coupon_partial_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.94,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Partial civil profiled elastoplastic coupon native data\n{'custom_0000000': 224, 'custom_0000001': 224, 'custom_0000002': 224, 'custom_0000003': 224} apache-2.0",
+ "timed_out": false
+}

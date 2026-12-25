@@ -1,0 +1,12 @@
+{
+ "code_hash": "a1dceceb43b8d059",
+ "figures": [],
+ "id": "dataset:campaign_sunspots_historical_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.81,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Historical public-domain NOAA sunspot numbers reference data\n{'train': 174, 'dev': 44, 'locked': 43} public-domain",
+ "timed_out": false
+}

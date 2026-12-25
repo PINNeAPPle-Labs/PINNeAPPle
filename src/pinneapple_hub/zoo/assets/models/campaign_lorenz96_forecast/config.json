@@ -1,0 +1,15 @@
+{
+ "adapter": "external_lorenz96_forecast",
+ "validation_radius": [
+  2.323287016864684,
+  2.9594510929052698,
+  4.424829270753044,
+  5.920198231031185,
+  7.257319305595047,
+  7.564549258964099,
+  8.188746648470776
+ ],
+ "original_verification": {
+  "research_verdict": "REJECT"
+ }
+}

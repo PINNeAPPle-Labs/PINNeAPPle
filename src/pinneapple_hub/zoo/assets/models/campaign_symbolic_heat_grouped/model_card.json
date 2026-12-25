@@ -1,0 +1,718 @@
+{
+ "name": "campaign_symbolic_heat_grouped",
+ "version": "0.1.0",
+ "task": "Original grouped dimensionless symbolic-heat hybrid MLP",
+ "description": "Exact original archived hybrid MLP; no refitting.",
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1"
+  },
+  {
+   "name": "y",
+   "unit": "1"
+  },
+  {
+   "name": "t",
+   "unit": "1"
+  },
+  {
+   "name": "alpha",
+   "unit": "1"
+  },
+  {
+   "name": "a",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "u",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "x": [
+   0,
+   1
+  ],
+  "y": [
+   0,
+   1
+  ],
+  "t": [
+   0,
+   0.05
+  ],
+  "alpha": [
+   0.05,
+   0.2
+  ],
+  "a": [
+   -0.25,
+   0.25
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: symbolic and independent discrete residual gates fail in two locked configurations.",
+  "Dimensionless manufactured mathematical data only, no physical validation or engineering qualification."
+ ],
+ "architecture": "5–32–32–1 Tanh MLP with hard initial/boundary constraints",
+ "architecture_config": {
+  "layers": [
+   5,
+   32,
+   32,
+   1
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 12517,
+  "symbolic_residual_weight": 0.05
+ },
+ "cost": {
+  "trainable_parameters": 1281
+ },
+ "validation_metrics": {
+  "locked/group16_relative_l2": 0.0026146139278966007,
+  "locked/group16_mean_train_field_l2": 0.1207323481298257,
+  "locked/group16_initial_persistence_l2": 0.053914678473522465,
+  "locked/group16_symbolic_residual_relative": 0.039395153522491455,
+  "locked/group16_independent_discrete_residual_relative": 0.03956761621246155,
+  "locked/group16_boundary_max": 9.2292566478136e-08,
+  "locked/group16_initial_max": 1.7373742766668698e-07,
+  "locked/group16_energy_balance_relative": 0.0009916477847115054,
+  "locked/group16_energy_max_increase": 0.0,
+  "locked/group17_relative_l2": 0.00627054258999102,
+  "locked/group17_mean_train_field_l2": 0.13376112892761508,
+  "locked/group17_initial_persistence_l2": 0.11625195652736336,
+  "locked/group17_symbolic_residual_relative": 0.03518976271152496,
+  "locked/group17_independent_discrete_residual_relative": 0.034358168623605675,
+  "locked/group17_boundary_max": 1.0327224231332366e-07,
+  "locked/group17_initial_max": 2.0331307470922155e-07,
+  "locked/group17_energy_balance_relative": 0.0015116112052010135,
+  "locked/group17_energy_max_increase": 0.0,
+  "locked/group18_relative_l2": 0.010968095939688954,
+  "locked/group18_mean_train_field_l2": 0.06809984636762323,
+  "locked/group18_initial_persistence_l2": 0.11825245127915669,
+  "locked/group18_symbolic_residual_relative": 0.05666263774037361,
+  "locked/group18_independent_discrete_residual_relative": 0.05560287713466743,
+  "locked/group18_boundary_max": 8.990640765205171e-08,
+  "locked/group18_initial_max": 1.8451320582535402e-07,
+  "locked/group18_energy_balance_relative": 0.002008762492179456,
+  "locked/group18_energy_max_increase": 0.0,
+  "locked/group19_relative_l2": 0.011557975898209904,
+  "locked/group19_mean_train_field_l2": 0.22219923057816898,
+  "locked/group19_initial_persistence_l2": 0.08537575816927899,
+  "locked/group19_symbolic_residual_relative": 0.07675385475158691,
+  "locked/group19_independent_discrete_residual_relative": 0.07564146103444318,
+  "locked/group19_boundary_max": 1.213298332913837e-07,
+  "locked/group19_initial_max": 2.2877041916391505e-07,
+  "locked/group19_energy_balance_relative": 0.007891346018282747,
+  "locked/group19_energy_max_increase": 0.0
+ },
+ "reference_source": "Original analytic heat equation and independent CN FDM fields",
+ "data_lineage": {
+  "dataset": "campaign_symbolic_heat_grouped_data",
+  "original_data_sha256": "65ed846c698ede5de9791d747c5af3c13ed35ec2deb3973c82692f6722fcaa94",
+  "original_checkpoint_sha256": "eda298906e7505b3aa9f1c9920ea191875c7c5517cea705c94acf35950e0f9a2",
+  "source_commit": "d4e1c32d5e3a622e37e5b12d41cd5e3a05cdf89b",
+  "final_evidence_commit": "20b7169491a795257570bc1af0d59609f81df6c3",
+  "original_report": {
+   "case": "symbolic_heat_grouped",
+   "groups": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "seed": 12517,
+   "epochs": 80,
+   "parameters": 1281,
+   "equation": "d(u, t) - alpha * lap(u)",
+   "metrics": {
+    "16": {
+     "alpha": 0.08691109487345745,
+     "a": 0.17776958918609687,
+     "relative_l2": 0.0026146139278966007,
+     "mean_train_field_l2": 0.1207323481298257,
+     "initial_persistence_l2": 0.053914678473522465,
+     "symbolic_residual_relative": 0.039395153522491455,
+     "independent_discrete_residual_relative": 0.03956761621246155,
+     "boundary_max": 9.2292566478136e-08,
+     "initial_max": 1.7373742766668698e-07,
+     "energy_balance_relative": 0.0009916477847115054,
+     "energy_max_increase": 0.0
+    },
+    "17": {
+     "alpha": 0.1950875132504481,
+     "a": -0.09064838585503598,
+     "relative_l2": 0.00627054258999102,
+     "mean_train_field_l2": 0.13376112892761508,
+     "initial_persistence_l2": 0.11625195652736336,
+     "symbolic_residual_relative": 0.03518976271152496,
+     "independent_discrete_residual_relative": 0.034358168623605675,
+     "boundary_max": 1.0327224231332366e-07,
+     "initial_max": 2.0331307470922155e-07,
+     "energy_balance_relative": 0.0015116112052010135,
+     "energy_max_increase": 0.0
+    },
+    "18": {
+     "alpha": 0.19555225780536917,
+     "a": 0.1244478322862172,
+     "relative_l2": 0.010968095939688954,
+     "mean_train_field_l2": 0.06809984636762323,
+     "initial_persistence_l2": 0.11825245127915669,
+     "symbolic_residual_relative": 0.05666263774037361,
+     "independent_discrete_residual_relative": 0.05560287713466743,
+     "boundary_max": 8.990640765205171e-08,
+     "initial_max": 1.8451320582535402e-07,
+     "energy_balance_relative": 0.002008762492179456,
+     "energy_max_increase": 0.0
+    },
+    "19": {
+     "alpha": 0.13578043126775713,
+     "a": -0.19392571871564168,
+     "relative_l2": 0.011557975898209904,
+     "mean_train_field_l2": 0.22219923057816898,
+     "initial_persistence_l2": 0.08537575816927899,
+     "symbolic_residual_relative": 0.07675385475158691,
+     "independent_discrete_residual_relative": 0.07564146103444318,
+     "boundary_max": 1.213298332913837e-07,
+     "initial_max": 2.2877041916391505e-07,
+     "energy_balance_relative": 0.007891346018282747,
+     "energy_max_increase": 0.0
+    }
+   },
+   "native": {
+    "study": {
+     "space": [
+      {
+       "n": 16,
+       "relative_l2": 0.00046622761245662404,
+       "energy_relative": 6.569045769175743e-15,
+       "cn_residual_relative": 2.450610076192326e-13
+      },
+      {
+       "n": 32,
+       "relative_l2": 0.00011676739855240754,
+       "energy_relative": 1.1210809515163561e-14,
+       "cn_residual_relative": 2.3797537086828107e-13
+      },
+      {
+       "n": 64,
+       "relative_l2": 2.920028304756206e-05,
+       "energy_relative": 3.341527000766669e-14,
+       "cn_residual_relative": 3.368087124297031e-13
+      },
+      {
+       "n": 128,
+       "relative_l2": 7.2958667713279065e-06,
+       "energy_relative": 9.935003105447612e-15,
+       "cn_residual_relative": 4.581002755410165e-13
+      }
+     ],
+     "time": [
+      {
+       "nt": 2,
+       "relative_l2": 4.479953731489461e-05,
+       "energy_relative": 5.428963445599788e-17,
+       "cn_residual_relative": 1.0412961633424549e-13
+      },
+      {
+       "nt": 4,
+       "relative_l2": 1.1184949656395707e-05,
+       "energy_relative": 3.8002744119198515e-16,
+       "cn_residual_relative": 1.070734301392409e-13
+      },
+      {
+       "nt": 8,
+       "relative_l2": 2.7953063091517964e-06,
+       "energy_relative": 1.0857926891199576e-15,
+       "cn_residual_relative": 1.0541272011151539e-13
+      },
+      {
+       "nt": 16,
+       "relative_l2": 6.987684190262364e-07,
+       "energy_relative": 2.1715853782399151e-16,
+       "cn_residual_relative": 1.0530378873642038e-13
+      }
+     ]
+    },
+    "case_ledgers": [
+     {
+      "energy_relative": 7.77002631148319e-16,
+      "cn_residual_relative": 4.148611957082358e-14
+     },
+     {
+      "energy_relative": 2.655971633851938e-15,
+      "cn_residual_relative": 7.446046127083933e-14
+     },
+     {
+      "energy_relative": 6.661153760622442e-16,
+      "cn_residual_relative": 4.66512899555618e-14
+     },
+     {
+      "energy_relative": 7.859213278968216e-15,
+      "cn_residual_relative": 4.4645705744220505e-14
+     },
+     {
+      "energy_relative": 3.3539315362174555e-15,
+      "cn_residual_relative": 1.0628215540655798e-13
+     },
+     {
+      "energy_relative": 1.9072063821315475e-15,
+      "cn_residual_relative": 5.703344939092824e-14
+     },
+     {
+      "energy_relative": 3.8024475879644586e-15,
+      "cn_residual_relative": 6.435199949129132e-14
+     },
+     {
+      "energy_relative": 2.990775674015792e-15,
+      "cn_residual_relative": 4.5695638000018346e-14
+     },
+     {
+      "energy_relative": 4.6537628829754575e-15,
+      "cn_residual_relative": 5.869978114179857e-14
+     },
+     {
+      "energy_relative": 7.435103593760194e-15,
+      "cn_residual_relative": 5.3185907673762594e-14
+     },
+     {
+      "energy_relative": 4.855976224952479e-15,
+      "cn_residual_relative": 4.563275741689282e-14
+     },
+     {
+      "energy_relative": 5.684770577272372e-15,
+      "cn_residual_relative": 5.467781537317794e-14
+     },
+     {
+      "energy_relative": 5.11877808127631e-15,
+      "cn_residual_relative": 9.810276556825962e-14
+     },
+     {
+      "energy_relative": 1.493556834177305e-15,
+      "cn_residual_relative": 4.4279043961997506e-14
+     },
+     {
+      "energy_relative": 2.3099770155326928e-15,
+      "cn_residual_relative": 7.200551568956755e-14
+     },
+     {
+      "energy_relative": 9.001485213738174e-15,
+      "cn_residual_relative": 1.2735160148081028e-13
+     },
+     {
+      "energy_relative": 1.5066975384270006e-15,
+      "cn_residual_relative": 7.218308383296519e-14
+     },
+     {
+      "energy_relative": 8.148691525784992e-15,
+      "cn_residual_relative": 4.5009005451783037e-14
+     },
+     {
+      "energy_relative": 9.292972992885964e-16,
+      "cn_residual_relative": 3.8437315164990626e-14
+     },
+     {
+      "energy_relative": 3.2099518237893033e-16,
+      "cn_residual_relative": 4.721124654623924e-14
+     }
+    ]
+   },
+   "gates": [
+    {
+     "check_id": "16:accuracy",
+     "passed": true,
+     "value": 0.0026146139278966007,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "16:baseline",
+     "passed": true,
+     "value": 0.0026146139278966007,
+     "tolerance": 0.053914678473522465,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "16:symbolic_residual",
+     "passed": true,
+     "value": 0.039395153522491455,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "16:discrete_residual",
+     "passed": true,
+     "value": 0.03956761621246155,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "16:boundary",
+     "passed": true,
+     "value": 9.2292566478136e-08,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "16:initial",
+     "passed": true,
+     "value": 1.7373742766668698e-07,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "16:energy_balance",
+     "passed": true,
+     "value": 0.0009916477847115054,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "16:energy_monotonic",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:accuracy",
+     "passed": true,
+     "value": 0.00627054258999102,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:baseline",
+     "passed": true,
+     "value": 0.00627054258999102,
+     "tolerance": 0.11625195652736336,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:symbolic_residual",
+     "passed": true,
+     "value": 0.03518976271152496,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:discrete_residual",
+     "passed": true,
+     "value": 0.034358168623605675,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:boundary",
+     "passed": true,
+     "value": 1.0327224231332366e-07,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:initial",
+     "passed": true,
+     "value": 2.0331307470922155e-07,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:energy_balance",
+     "passed": true,
+     "value": 0.0015116112052010135,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "17:energy_monotonic",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "18:accuracy",
+     "passed": true,
+     "value": 0.010968095939688954,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "18:baseline",
+     "passed": true,
+     "value": 0.010968095939688954,
+     "tolerance": 0.06809984636762323,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "18:symbolic_residual",
+     "passed": false,
+     "value": 0.05666263774037361,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "18:discrete_residual",
+     "passed": false,
+     "value": 0.05560287713466743,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "18:boundary",
+     "passed": true,
+     "value": 8.990640765205171e-08,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "18:initial",
+     "passed": true,
+     "value": 1.8451320582535402e-07,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "18:energy_balance",
+     "passed": true,
+     "value": 0.002008762492179456,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "18:energy_monotonic",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "19:accuracy",
+     "passed": true,
+     "value": 0.011557975898209904,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "19:baseline",
+     "passed": true,
+     "value": 0.011557975898209904,
+     "tolerance": 0.08537575816927899,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "19:symbolic_residual",
+     "passed": false,
+     "value": 0.07675385475158691,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "19:discrete_residual",
+     "passed": false,
+     "value": 0.07564146103444318,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "19:boundary",
+     "passed": true,
+     "value": 1.213298332913837e-07,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "19:initial",
+     "passed": true,
+     "value": 2.2877041916391505e-07,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "19:energy_balance",
+     "passed": true,
+     "value": 0.007891346018282747,
+     "tolerance": 0.03,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "19:energy_monotonic",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_energy_balance",
+     "passed": true,
+     "value": 9.001485213738174e-15,
+     "tolerance": 1e-10,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_cn_residual",
+     "passed": true,
+     "value": 1.2735160148081028e-13,
+     "tolerance": 1e-09,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "physical_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Manufactured mathematical heat equation only.",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "status": "REJECT"
+  }
+ },
+ "provenance": {
+  "solver": "Original CN FDM and symbolic compiler residual",
+  "seed": 12517,
+  "library_version": "1.2.0",
+  "commit": "d4e1c32d5e3a622e37e5b12d41cd5e3a05cdf89b",
+  "data_hash": "sha256:65ed846c698ede5de9791d747c5af3c13ed35ec2deb3973c82692f6722fcaa94"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3964",
+ "tags": [
+  "experimental",
+  "research",
+  "symbolic"
+ ],
+ "trust_report": {
+  "modelo": "campaign_symbolic_heat_grouped",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original symbolic/discrete residual gates: falhou (crítica)",
+   "physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original symbolic/discrete residual gates",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

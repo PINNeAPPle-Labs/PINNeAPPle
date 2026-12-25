@@ -33,7 +33,69 @@ BUNDLED_DATASETS = ["airfoil_rans_cst_re4e6", "heatsink_forced_convection", "hea
 HUB_ONLY_DATASETS = ["burgers_1d_li2021", "darcy_2d_li2021", "navier_stokes_2d_li2021_nu1e-3",   # downloaded on first
                      "thermal_channel_cfd", "airfoil_rans_cst_re4e6_fields", "cylinder_wake_lbm"]  # use, never bundled
 BLACKHOLE_DATASETS = ["blackhole_riaf_density_256"]                 # Hub-only too, one file per split
-DATASETS = (BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
+CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "campaign_academic_lane_emden",
+                   "campaign_steel_footbridge_frame", "campaign_iron_reduction_shaft",
+                   "campaign_reservoir_history_match_fv", "campaign_civil_water_distribution_eps",
+                   "campaign_civil_phasefield_tensile_coupon", "campaign_civil_cavity_openfoam",
+                   "campaign_oil_reservoir_smoke", "campaign_oil_reservoir_expanded",
+                   "campaign_furnace_wall_smoke", "campaign_furnace_wall_expanded", "campaign_drill_pipe_smoke",
+                   "campaign_academic_nfw_radial", "campaign_abstract_two_compartment_transfer", "campaign_civil_plane_strain_hole",
+                   "campaign_exchanger_cht_smoke", "campaign_drill_pipe_expanded", "campaign_civil_hull_panel_smoke", "campaign_civil_hull_panel_expanded", "campaign_elastoplastic_coupon_smoke", "campaign_civil_aerospace_ground_storage_smoke", "campaign_civil_aerospace_ground_storage_80epochs", "campaign_drill_tool_joint",
+                   "campaign_metal_rolling_bite", "campaign_steel_continuous_casting", "campaign_binary_phase_heat_treatment", "campaign_refractory_recession_life", "campaign_metal_layerwise_additive", "campaign_machining_tool_wear", "campaign_binary_compositional_displacement", "campaign_transient_gas_liquid_flowline", "campaign_layered_biot_consolidation", "campaign_integrated_pipe_integrity", "campaign_civil_plane_stress_tapered_coupon", "campaign_academic_poisson_mixed", "campaign_fredholm_separable_exp", "campaign_log_fredholm_product_integration", "campaign_academic_harmonic_rectangle",
+                   "campaign_abstract_three_body_equilibrium", "campaign_heterogeneous_darcy3d", "campaign_civil_round_ac_conductor", "campaign_abstract_weak_integral_elliptic", "campaign_classroom_dielectric_differential", "campaign_civil_rack_ventilation", "campaign_abstract_two_body_hamiltonian", "campaign_classroom_static_wire", "campaign_low_voltage_layered_dielectric", "campaign_abstract_rectangular_eigenvalues", "campaign_civil_stationary_building_box", "campaign_civil_stationary_air_utility", "campaign_plate_fin_heatsink_conjugate", "campaign_civil_stationary_duct_coupon", "campaign_civil_porous_screen_bank", "campaign_civil_stationary_flow_distributor", "campaign_civil_agricultural_soil_bin", "campaign_civil_shelf_bracket", "campaign_civil_lining_thermal_bridges", "campaign_academic_annular_harmonic", "campaign_exchanger_cht_expanded", "campaign_automotive_impact_smoke", "campaign_automotive_impact_expanded", "campaign_elastoplastic_coupon_expanded", "campaign_civil_full_ship_smoke", "campaign_civil_full_ship_80epochs", "campaign_automotive_full_car_impact", "campaign_sheet_punch_springback", "campaign_civil_virtual_pulse_echo", "campaign_multipass_welding_section", "campaign_shell_tube_cooler_baffled", "campaign_civil_water_main_transient", "campaign_abstract_bounded_weak_parameter_integral", "campaign_academic_disk_radial", "campaign_abstract_three_state_bilinear_exchange",
+                   "campaign_iron_reduction_axisymmetric", "campaign_metal_rolling_bite_refined", "campaign_steel_casting_graded", "campaign_refractory_recession_rz", "campaign_multipass_welding_deposited", "campaign_binary_phase_heat_treatment_refined", "campaign_sheet_three_tool_bending_frictionless", "campaign_machining_tool_holder_3d", "campaign_civil_virtual_pulse_echo_3d", "campaign_reservoir_layered_history_match", "campaign_thermal_gas_liquid_flowline", "campaign_layered_biot_2d", "campaign_axisymmetric_pipe_integrity", "campaign_metal_hatch_additive", "campaign_layered_compositional_2d"]
+CAMPAIGN_MODELS += ['campaign_abstract_bistable_diffusion', 'campaign_abstract_linear_reaction_diffusion', 'campaign_academic_heston_pde', 'campaign_academic_periodic_taylor_green', 'campaign_academic_riemann_conservation', 'campaign_burgers_fixed_wall_conservative', 'campaign_civil_axisymmetric_compression_coupon', 'campaign_civil_car_scale_tunnel', 'campaign_civil_circular_pipe_openfoam', 'campaign_civil_control_arm_cyclic_lab', 'campaign_civil_curved_particle_bend', 'campaign_civil_electric_furnace_shell', 'campaign_civil_enclosure_exchange', 'campaign_civil_finite_eddy_coupon', 'campaign_civil_formed_head_vessel', 'campaign_civil_furnace_thermal_load', 'campaign_civil_ipm_period_loss', 'campaign_civil_pcb_transient_sheet', 'campaign_civil_pump_meridional_npsh', 'campaign_civil_rack_room_openfoam', 'campaign_civil_resolved_pcb_junction', 'campaign_civil_room_acoustic_pressure', 'campaign_civil_solid_bolted_joint', 'campaign_civil_solid_heat_opening', 'campaign_civil_solid_rotor_pad_thermal', 'campaign_civil_spm_servo_magnetic', 'campaign_civil_static_annular_torsion', 'campaign_civil_static_elasticity_coupon', 'campaign_civil_stationary_s809_low_re', 'campaign_civil_thermoelastic_coupon', 'campaign_civil_water_pipe_elastic_ring', 'campaign_cpu_package_cooldown', 'campaign_european_log_price_call_put', 'campaign_gray_angular_phonon_slab', 'campaign_local_atmospheric_shallow_water', 'campaign_server_multi_thermal', 'campaign_steam_pipe_insulation_multilayer', 'campaign_synthetic_passive_tracer_sheet', 'campaign_transient_beta_plane_gyre', 'campaign_transient_rectangular_duct', 'campaign_visible_glass_microrod']
+CAMPAIGN_MODELS += ['campaign_civil_grooved_annular_coupon', 'campaign_civil_solid_necked_coupon', 'campaign_civil_stepped_transient_solid', 'campaign_civil_biaxial_stress_invariant', 'campaign_academic_wave_calibration_box']
+CAMPAIGN_MODELS += ["campaign_civil_warm_water_storage"]
+CAMPAIGN_MODELS += ["campaign_civil_full_ship_axial_refined"]
+CAMPAIGN_MODELS += ["campaign_civil_drill_joint_static"]
+CAMPAIGN_MODELS += ["campaign_civil_profiled_plasticity"]
+CAMPAIGN_MODELS += ["campaign_countercurrent_axisymmetric_cht"]
+CAMPAIGN_MODELS += ["campaign_civil_profiled_lining_thermal"]
+CAMPAIGN_MODELS += ["campaign_cornerpoint_waterflood_balance"]
+CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
+CAMPAIGN_MODELS += ["campaign_automotive_full_car_impact_repeat80"]
+EXTERNAL_MODELS = ["external_torch_poisson_pinn", "external_jax_poisson_pinn", "external_torch_poisson_deeponet"]
+EXTERNAL_MODELS += ["cad_channel_archived_pinn", "cad_channel_archived_operator"]
+EXTERNAL_MODELS += ["campaign_double_well_forecast"]
+EXTERNAL_MODELS += ["campaign_lorenz63_forecast", "campaign_lorenz96_forecast"]
+EXTERNAL_MODELS += ["campaign_mackey_glass_forecast", "campaign_ou_forecast", "campaign_random_walk_forecast"]
+EXTERNAL_MODELS += ["campaign_stochastic_oscillator_forecast", "campaign_sunspots_historical_forecast", "campaign_fx_historical_forecast"]
+EXTERNAL_MODELS += ["campaign_white_noise_forecast", "campaign_aggregate_count_historical_forecast"]
+EXTERNAL_MODELS += ["campaign_historical_log_views_forecast"]
+EXTERNAL_MODELS += ["campaign_symbolic_heat_grouped"]
+EXTERNAL_MODELS += ["campaign_civil_converter_lining_pointwise"]
+EXTERNAL_MODELS += ["campaign_civil_ladle_lining_coupled", "campaign_civil_rh_lining_pointwise"]
+EXTERNAL_MODELS += ["campaign_civil_stepped_shaft_lining", "campaign_civil_steel_ladle_lining_pointwise"]
+EXTERNAL_MODELS += ["campaign_abstract_unilateral_variation", "campaign_civil_planar_coupon_contact"]
+EXTERNAL_MODELS += ["campaign_civil_double_interface_contact", "campaign_civil_static_inclined_coupon_contact", "campaign_civil_passive_dye_reference"]
+EXTERNAL_MODELS += ["campaign_civil_laminar_elbow"]
+EXTERNAL_MODELS += ["campaign_civil_3d_elastic_plate_coupon"]
+EXTERNAL_MODELS += ["campaign_civil_bonded_thermal_coupon"]
+EXTERNAL_MODELS += ["campaign_civil_conjugate_channel_reference"]
+EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]
+NATIVE_DEMOS = ["campaign_native_particle_methods_data", "campaign_native_pic_flip_tank_data",
+                "campaign_native_geometry_variants_data",  "campaign_native_five_engine_cad_geometry_data",
+                "campaign_native_cad_engineering_geometry_data", "campaign_native_cad_cht_geometry_data", "campaign_native_cad_transfer_geometry_data"]
+NATIVE_DEMOS += ["campaign_native_profiled_coupon_partial_data"]
+NATIVE_DEMOS += ["campaign_native_industrial_visual_derivatives_data"]
+NATIVE_DEMOS += ["campaign_native_car_mesh_time_sensitivity_data"]
+NATIVE_DEMOS += ["campaign_abstract_exponential_inference_data"]
+NATIVE_DEMOS += ["campaign_cooling_ratio_inference_data", "campaign_civil_fin_inverse_data"]
+NATIVE_DEMOS += ["campaign_civil_plate_inverse_data", "campaign_civil_rod_inverse_data"]
+NATIVE_DEMOS += ["campaign_abstract_ellipse_quadrature_data", "campaign_abstract_box_divergence_data"]
+NATIVE_DEMOS += ["campaign_abstract_endpoint_weight_quadrature_data"]
+NATIVE_DEMOS += ["campaign_civil_legacy_laminar_pipe_reference_data"]
+NATIVE_DEMOS += ["campaign_civil_fillet_shelf_native_reference_data", "campaign_civil_column_eigen_reference_data", "campaign_civil_legacy_fin_heat_reference_data"]
+NATIVE_DEMOS += ["campaign_inverse_heat_spectral_data"]
+NATIVE_DEMOS += ["campaign_civil_paired_beam_reference_data", "campaign_civil_simply_supported_reference_data"]
+NATIVE_DEMOS += ["campaign_civil_square_bar_reference_data"]
+NATIVE_DEMOS += ["campaign_civil_beam_pod_archive_data"]
+NATIVE_DEMOS += ["campaign_civil_wake_rom_archive_data"]
+NATIVE_DEMOS += ["campaign_civil_roadcar_lbm_reference_data"]
+NATIVE_DEMOS += ["campaign_analytical_kovasznay_reference_data"]
+NATIVE_DEMOS += ["campaign_abstract_allen_cahn_contract_data"]
+DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 
 
@@ -48,9 +110,9 @@ def isolated_cache(tmp_path, monkeypatch):
 # ------------------------------------------------------------------ catalogue
 def test_lazy_shortcuts_and_listing():
     assert pp.zoo is zoo and pp.datasets is zoo.datasets
-    assert zoo.list() == sorted(MODELS + LPM_MODELS + INDUSTRIAL_MODELS)
+    assert zoo.list() == sorted(MODELS + LPM_MODELS + INDUSTRIAL_MODELS + CAMPAIGN_MODELS + EXTERNAL_MODELS)
     assert zoo.list(tier="verified") == sorted(MODELS + ["zhu_solidification_1d"])
-    assert zoo.list(tier="experimental") == sorted(LPM_MODELS + ["coldplate_pod_nn", "windfarm_fno"])
+    assert zoo.list(tier="experimental") == sorted(LPM_MODELS + CAMPAIGN_MODELS + EXTERNAL_MODELS + ["coldplate_pod_nn", "windfarm_fno"])
     assert "aerodynamics" in zoo.groups() and "heat transfer" in zoo.groups()
     assert pp.datasets.list() == sorted(DATASETS)
     assert zoo.list(task="terramechanics") == ["rover_contact_grc1_viper"]
@@ -67,6 +129,12 @@ def test_manifest_is_small_hashed_and_versioned():
                 assert len(spec["sha256"]) == 64 and spec["size"] > 0, (name, fn)
                 if name in HUB_ONLY_DATASETS + BLACKHOLE_DATASETS:     # downloaded on first use, never bundled
                     assert "bundled" not in spec, (name, fn)
+                    continue
+                if "source_parts" in spec and not spec.get("bundled"):
+                    assert sum(part["size"] for part in spec["source_parts"]) == spec["size"]
+                    for part in spec["source_parts"]:
+                        art._checked_raw_url(part["url"])
+                        assert len(part["sha256"]) == 64
                     continue
                 p = art.ASSETS / spec["bundled"]
                 # the tabular surrogates are a few hundred kB; a design-space model carries the weights of an
@@ -88,7 +156,8 @@ def test_model_card_is_complete(name):
     assert "Validity range" in md and "Inputs" in md and "Training data" in md
 
 
-@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS)
+@pytest.mark.parametrize("name", BUNDLED_DATASETS + SIM_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS + [n for n in CAMPAIGN_DATASETS if zoo.datasets.info(n).storage != "github-raw"]
+                         + EXTERNAL_DATASETS + [n for n in NATIVE_DEMOS if zoo.datasets.info(n).storage != "github-raw"])
 def test_dataset_schema_and_splits(name):
     info = pp.datasets.info(name)
     splits = pp.datasets.load(name)

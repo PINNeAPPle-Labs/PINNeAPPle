@@ -1,0 +1,280 @@
+{
+ "name": "campaign_civil_conjugate_channel_reference",
+ "version": "0.1.0",
+ "task": "Original reduced civil staggered axial conjugate heat reference",
+ "description": "Exact original reduced mathematical checkpoint; no refitting.",
+ "inputs": [
+  {
+   "name": "normalized_x",
+   "unit": "1"
+  },
+  {
+   "name": "length",
+   "unit": "m"
+  },
+  {
+   "name": "capacity_rate",
+   "unit": "W/K"
+  },
+  {
+   "name": "exchange",
+   "unit": "W/(m*K)"
+  },
+  {
+   "name": "axial_conductance",
+   "unit": "W*m/K"
+  },
+  {
+   "name": "heater_per_length",
+   "unit": "W/m"
+  },
+  {
+   "name": "variation",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "wall",
+   "unit": "K"
+  },
+  {
+   "name": "fluid",
+   "unit": "K"
+  }
+ ],
+ "validity_range": {
+  "normalized_x": [
+   0.0078125,
+   0.9921875000000001
+  ],
+  "length": [
+   0.741211068490701,
+   1.0725465695777265
+  ],
+  "capacity_rate": [
+   30.64127783431352,
+   59.39786231916842
+  ],
+  "exchange": [
+   35.827338443914876,
+   60.58759532244207
+  ],
+  "axial_conductance": [
+   1.1525946909462423,
+   2.9540847029059067
+  ],
+  "heater_per_length": [
+   309.5691374723122,
+   859.4461360431272
+  ],
+  "variation": [
+   -0.495137861797445,
+   0.4347222387517654
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: predicted global heat error 20.481%; wall accuracy loses ridge.",
+  "Prescribed reduced axial coupling only, no CFD, 3D geometry, CAD, pressure loss or experimental qualification."
+ ],
+ "architecture": "7–64–64–2 GELU MLP with training-only scalers",
+ "architecture_config": {
+  "layers": [
+   7,
+   64,
+   64,
+   2
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 23817
+ },
+ "cost": {
+  "trainable_parameters": 4802
+ },
+ "validation_metrics": {
+  "locked/model_wall": 2.075974621465421,
+  "locked/model_fluid": 0.6223184535126921,
+  "locked/ridge_wall": 1.5611498818937004,
+  "locked/ridge_fluid": 1.36550487931183,
+  "locked/independent_wall": 0.0001234781085325753,
+  "locked/independent_fluid": 6.35090237408776e-05,
+  "locked/coverage_wall": 1.0,
+  "locked/coverage_fluid": 1.0,
+  "locked/model_max_global_balance": 0.20480577912202821
+ },
+ "reference_source": "Original 20 reduced axial FV configurations, independent BVP and train-only ridge",
+ "data_lineage": {
+  "dataset": "campaign_civil_conjugate_channel_reference_data",
+  "original_dataset_sha256": "92cd108205d422de0043356eaed6b31e12b3bf6bb74a0e778e4e9a316e3e9b04",
+  "original_checkpoint_sha256": "783a7c7e32c55f7a078bfc93c24ff0e6bdcf550011bc9cecd69ab1524490352d",
+  "source_commit": "78941b3547b01914430bf733e6f50a7e80e436a6",
+  "original_report": {
+   "groups": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "epochs": 80,
+   "parameters": 4802,
+   "errors_K": {
+    "model": [
+     2.075974621465421,
+     0.6223184535126921
+    ],
+    "ridge": [
+     1.5611498818937004,
+     1.36550487931183
+    ],
+    "independent": [
+     0.0001234781085325753,
+     6.35090237408776e-05
+    ]
+   },
+   "checks": {
+    "wall_residual": 9.225818697507735e-14,
+    "fluid_residual": 5.813198950840403e-15,
+    "global_residual": 9.681865854966939e-14
+   },
+   "coverage": [
+    1.0,
+    1.0
+   ],
+   "model_max_global_balance": 0.20480577912202821,
+   "gates": [
+    {
+     "check_id": "native_energy",
+     "passed": true,
+     "value": 9.681865854966939e-14,
+     "tolerance": 1e-10,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "all_targets_beat_ridge",
+     "passed": false,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "global_energy",
+     "passed": false,
+     "value": 0.20480577912202821,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "nonnegative_excess",
+     "passed": false,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "coverage",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "physical_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Reduced prescribed coupling, not actual CFD",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "decision": "REJECT",
+   "hashes": {
+    "dataset.npz": "92cd108205d422de0043356eaed6b31e12b3bf6bb74a0e778e4e9a316e3e9b04",
+    "model.pt": "783a7c7e32c55f7a078bfc93c24ff0e6bdcf550011bc9cecd69ab1524490352d"
+   }
+  }
+ },
+ "provenance": {
+  "solver": "Original reduced finite-volume thermal numerical reference",
+  "seed": 23817,
+  "library_version": "1.2.0",
+  "commit": "78941b3547b01914430bf733e6f50a7e80e436a6",
+  "data_hash": "sha256:92cd108205d422de0043356eaed6b31e12b3bf6bb74a0e778e4e9a316e3e9b04"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3985",
+ "tags": [
+  "experimental",
+  "mathematical"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_conjugate_channel_reference",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original surrogate global heat gate: falhou (crítica)",
+   "physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original surrogate global heat gate",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

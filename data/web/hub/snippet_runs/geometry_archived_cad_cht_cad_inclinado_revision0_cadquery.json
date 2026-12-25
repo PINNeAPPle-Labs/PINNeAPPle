@@ -1,0 +1,12 @@
+{
+ "code_hash": "ec6614189fbb65b9",
+ "figures": [],
+ "id": "geometry:archived_cad_cht_cad_inclinado_revision0_cadquery",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.38,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n17523",
+ "timed_out": false
+}

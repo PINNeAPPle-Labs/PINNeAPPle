@@ -1,0 +1,12 @@
+{
+ "code_hash": "0683b372b28bcfcb",
+ "figures": [],
+ "id": "dataset:campaign_academic_wave_calibration_box_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.85,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Abstract 3D bounded scalar wave mathematical calibration box original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

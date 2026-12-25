@@ -1,0 +1,12 @@
+{
+ "code_hash": "9484b25c09a288ec",
+ "figures": [],
+ "id": "dataset:campaign_civil_stationary_building_box_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.53,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil stationary hollow building structural coupon original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

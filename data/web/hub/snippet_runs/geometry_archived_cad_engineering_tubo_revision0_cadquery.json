@@ -1,0 +1,12 @@
+{
+ "code_hash": "5db8762e6267df71",
+ "figures": [],
+ "id": "geometry:archived_cad_engineering_tubo_revision0_cadquery",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.74,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n9325",
+ "timed_out": false
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "dffc62420a936aba",
+ "figures": [],
+ "id": "dataset:campaign_civil_aerospace_ground_storage_80epochs_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.06,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Stationary civilian aerospace ground cargo thermal storage original native data\n{'train': 6, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

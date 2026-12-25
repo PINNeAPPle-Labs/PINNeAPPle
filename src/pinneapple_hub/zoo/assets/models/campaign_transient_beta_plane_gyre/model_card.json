@@ -1,0 +1,297 @@
+{
+  "name": "campaign_transient_beta_plane_gyre",
+  "version": "0.1.0",
+  "task": "Idealized transient linear barotropic beta-plane gyre",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "psi_startup_m2_s",
+      "unit": "m²/s"
+    },
+    {
+      "name": "psi_step_m2_s",
+      "unit": "m²/s"
+    },
+    {
+      "name": "psi_shutdown_m2_s",
+      "unit": "m²/s"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        700000.0,
+        900000.0
+      ],
+      "width_m": [
+        450000.0,
+        580000.0
+      ],
+      "initial_amplitude": [
+        -0.07,
+        -0.02
+      ]
+    },
+    "operating": {
+      "beta_m_inv_s_inv": [
+        1e-11,
+        1.8e-11
+      ],
+      "friction_s_inv": [
+        8e-07,
+        1.4e-06
+      ],
+      "wind_stress_pa": [
+        0.07,
+        0.13
+      ],
+      "density_kg_m3": [
+        1010.0,
+        1040.0
+      ],
+      "depth_m": [
+        400.0,
+        600.0
+      ],
+      "duration_days": [
+        14.0,
+        22.0
+      ],
+      "step_fraction": [
+        0.4,
+        0.7
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 3,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 2,
+    "loss_first": 0.032778527587652206,
+    "loss_last": 0.0011031992034986615,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 5.062,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 30108,
+    "wall_time_s": 5.062
+  },
+  "data_lineage": {
+    "dataset": "campaign_transient_beta_plane_gyre_data",
+    "source_commit": "bcf9709affbfb52f3558e114394196157d79d993",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3875",
+    "runtime_commit": "260f3c2",
+    "checkpoint_sha256": "c24286b1699840cc437216bc1e2302d359d574d63962390bd14581455687a36a",
+    "dataset_manifest_sha256": "c25bbe43ba75158beac155ff3b2cee1f36c9abd55ac1a2d5b5ab4da19b3c02ad",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "transient_beta_plane_gyre",
+        "--profile",
+        "smoke",
+        "--out",
+        "../model",
+        "--geometries",
+        "16",
+        "--conditions",
+        "1",
+        "--epochs",
+        "80",
+        "--width",
+        "32",
+        "--code",
+        "16",
+        "--ensemble-heads",
+        "4",
+        "--seed",
+        "1729",
+        "--batch-designs",
+        "2"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000009",
+          "custom-0000011",
+          "custom-0000013",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000010",
+          "custom-0000014"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000012"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          13,
+          15
+        ],
+        "validation": [
+          7,
+          8,
+          10,
+          14
+        ],
+        "locked": [
+          0,
+          1,
+          2,
+          12
+        ]
+      },
+      "design_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.45535718632932637,
+    "locked/relative_l2": 0.40295171785222833
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3875",
+  "trust_report": {
+    "modelo": "campaign_transient_beta_plane_gyre",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:c25bbe43ba75158beac155ff3b2cee1f36c9abd55ac1a2d5b5ab4da19b3c02ad",
+    "commit": "bcf9709affbfb52f3558e114394196157d79d993",
+    "runtime_commit": "260f3c2"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-25T00:29:21+00:00"
+  }
+}

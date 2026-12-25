@@ -1,0 +1,12 @@
+{
+ "code_hash": "37800c2a78a55be8",
+ "figures": [],
+ "id": "model:campaign_fredholm_unit_exp",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 6.68,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'campaign_fredholm_unit_exp', 'version': '0.1.0', 'inputs': {'label': 'custom-0000000'}, 'outputs': {'scalar': 1.4194201231002808}, 'reference': {}, 'trust_decision': 'REJECT', 'note': 'actual held-out native design; not production approved'}",
+ "timed_out": false
+}

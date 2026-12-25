@@ -1,0 +1,1429 @@
+{
+ "name": "campaign_civil_bonded_thermal_coupon",
+ "version": "0.1.0",
+ "task": "Original low-temperature civil bonded-layer heat and elastic pointwise surrogate",
+ "description": "Exact original numerical research model, inference-only.",
+ "inputs": [
+  {
+   "name": "x_over_L",
+   "unit": "1"
+  },
+  {
+   "name": "y_over_W",
+   "unit": "1"
+  },
+  {
+   "name": "z_over_h",
+   "unit": "1"
+  },
+  {
+   "name": "L_m",
+   "unit": "m"
+  },
+  {
+   "name": "W_m",
+   "unit": "m"
+  },
+  {
+   "name": "t1_m",
+   "unit": "m"
+  },
+  {
+   "name": "t2_m",
+   "unit": "m"
+  },
+  {
+   "name": "bottom_rise_K",
+   "unit": "K"
+  },
+  {
+   "name": "top_rise_K",
+   "unit": "K"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "temperature_rise_over_20K",
+   "unit": "1"
+  },
+  {
+   "name": "vertical_displacement_over_0p01L",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "x_over_L": [
+   0.0,
+   1.0
+  ],
+  "y_over_W": [
+   -0.5,
+   0.5
+  ],
+  "z_over_h": [
+   0.0,
+   1.0
+  ],
+  "L_m": [
+   0.04153566143455404,
+   0.05253613819991027
+  ],
+  "W_m": [
+   0.0035199229534432605,
+   0.00433741856451757
+  ],
+  "t1_m": [
+   0.0004748558835272112,
+   0.00059350545724718
+  ],
+  "t2_m": [
+   0.00041417433734234206,
+   0.0005767340560187904
+  ],
+  "bottom_rise_K": [
+   5.5120761800319045,
+   11.466367661447691
+  ],
+  "top_rise_K": [
+   13.326122653441242,
+   16.685469187858732
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT despite beating original training mean on both locked outputs; original accuracy/boundary checks and coarse numerical convergence failures retained.",
+  "Temperature and vertical displacement only; no full heat/force equilibrium or physical specimen qualification."
+ ],
+ "architecture": "9–64–64–2 GELU MLP, train-only scaling",
+ "architecture_config": {
+  "layers": [
+   9,
+   64,
+   64,
+   2
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 23717
+ },
+ "cost": {
+  "trainable_parameters": 4930
+ },
+ "validation_metrics": {
+  "train/temperature_rise_over_20K_model": 0.04241205140957719,
+  "train/temperature_rise_over_20K_baseline": 0.1339302718238871,
+  "train/vertical_displacement_over_0p01L_model": 0.059545766027542725,
+  "train/vertical_displacement_over_0p01L_baseline": 0.10123259399459207,
+  "dev/temperature_rise_over_20K_model": 0.24721763034134628,
+  "dev/temperature_rise_over_20K_baseline": 0.18067653145516271,
+  "dev/vertical_displacement_over_0p01L_model": 0.22862379279263703,
+  "dev/vertical_displacement_over_0p01L_baseline": 0.31285556542480986,
+  "locked/temperature_rise_over_20K_model": 0.12576978505631298,
+  "locked/temperature_rise_over_20K_baseline": 0.16824205451018115,
+  "locked/vertical_displacement_over_0p01L_model": 0.12121940189478023,
+  "locked/vertical_displacement_over_0p01L_baseline": 0.13526509025658537,
+  "locked/predicted_root": 0.04982730746269226,
+  "locked/predicted_temperature_bounds_K": 3.4649223341094384
+ },
+ "reference_source": "Actual CCX 2.20 coupled sequential heat and elastic numerical data, independent native groups and train-only mean pointwise profiles",
+ "data_lineage": {
+  "dataset": "campaign_civil_bonded_thermal_coupon_data",
+  "original_dataset_sha256": "6efd06cadcbca2617ee9238516516aff47300538b44e992db3991adc7e0322d7",
+  "original_checkpoint_sha256": "49dacf8896521fd369300992e8b1eb968ce7610b59a60b47f8c1b3ab80dfc48a",
+  "source_commit": "c4cf0374cd290c99f04c9f2aced0075216a5cc92",
+  "original_report": {
+   "status": "REJECT",
+   "metrics": {
+    "train": {
+     "temperature_rise_over_20K": {
+      "model": 0.04241205140957719,
+      "baseline": 0.1339302718238871
+     },
+     "vertical_displacement_over_0p01L": {
+      "model": 0.059545766027542725,
+      "baseline": 0.10123259399459207
+     }
+    },
+    "dev": {
+     "temperature_rise_over_20K": {
+      "model": 0.24721763034134628,
+      "baseline": 0.18067653145516271
+     },
+     "vertical_displacement_over_0p01L": {
+      "model": 0.22862379279263703,
+      "baseline": 0.31285556542480986
+     }
+    },
+    "locked": {
+     "temperature_rise_over_20K": {
+      "model": 0.12576978505631298,
+      "baseline": 0.16824205451018115
+     },
+     "vertical_displacement_over_0p01L": {
+      "model": 0.12121940189478023,
+      "baseline": 0.13526509025658537
+     }
+    }
+   },
+   "gates": [
+    {
+     "check_id": "temperature_rise_over_20K.accuracy",
+     "passed": false,
+     "value": 0.12576978505631298,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "temperature_rise_over_20K.baseline",
+     "passed": true,
+     "value": 0.12576978505631298,
+     "tolerance": 0.16824205451018115,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "vertical_displacement_over_0p01L.accuracy",
+     "passed": false,
+     "value": 0.12121940189478023,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "vertical_displacement_over_0p01L.baseline",
+     "passed": true,
+     "value": 0.12121940189478023,
+     "tolerance": 0.13526509025658537,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "predicted_root",
+     "passed": false,
+     "value": 0.04982730746269226,
+     "tolerance": 0.02,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "predicted_temperature_bounds_K",
+     "passed": false,
+     "value": 3.4649223341094384,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "native_curvature_mesh",
+     "passed": true,
+     "value": 0.02502746124191013,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native_curvature_reference_fine",
+     "passed": true,
+     "value": 0.008080121575368918,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.heat_reference_error",
+     "passed": true,
+     "value": 1.3532933890051615e-06,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.temperature_error_K",
+     "passed": true,
+     "value": 0.0004982877607631053,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.force_balance_error",
+     "passed": true,
+     "value": 1.1024083785779256e-06,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.moment_balance_error",
+     "passed": true,
+     "value": 2.6816366247277995e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.curvature_error",
+     "passed": true,
+     "value": 0.03403425798974501,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.heat_reference_error",
+     "passed": true,
+     "value": 3.00448729549697e-08,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.temperature_error_K",
+     "passed": true,
+     "value": 0.0004691878587550491,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.force_balance_error",
+     "passed": true,
+     "value": 3.1657919008625264e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.moment_balance_error",
+     "passed": true,
+     "value": 2.464698105471243e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.curvature_error",
+     "passed": true,
+     "value": 0.026503929069883986,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.heat_reference_error",
+     "passed": true,
+     "value": 5.786819174295096e-08,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.temperature_error_K",
+     "passed": true,
+     "value": 0.0004840169870021782,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.force_balance_error",
+     "passed": true,
+     "value": 1.0562912171204336e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.moment_balance_error",
+     "passed": true,
+     "value": 3.7048722738742704e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.curvature_error",
+     "passed": true,
+     "value": 0.022568855804531534,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.heat_reference_error",
+     "passed": true,
+     "value": 1.8669957807409257e-07,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.temperature_error_K",
+     "passed": true,
+     "value": 0.0004310749615115128,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.force_balance_error",
+     "passed": true,
+     "value": 1.6410013716582855e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.moment_balance_error",
+     "passed": true,
+     "value": 2.006520424667651e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.curvature_error",
+     "passed": true,
+     "value": 0.03233237305597066,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.heat_reference_error",
+     "passed": true,
+     "value": 3.3334949075195816e-07,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.temperature_error_K",
+     "passed": true,
+     "value": 0.0004031944936286891,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.force_balance_error",
+     "passed": true,
+     "value": 1.7303585171771998e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.moment_balance_error",
+     "passed": true,
+     "value": 3.335126396916295e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.curvature_error",
+     "passed": true,
+     "value": 0.03342301240952299,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.heat_reference_error",
+     "passed": true,
+     "value": 1.3135975731172067e-06,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.temperature_error_K",
+     "passed": true,
+     "value": 0.00044428338333091233,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.force_balance_error",
+     "passed": true,
+     "value": 1.2213820926570327e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.moment_balance_error",
+     "passed": true,
+     "value": 3.031317392032231e-09,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.curvature_error",
+     "passed": true,
+     "value": 0.0359383649745444,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.heat_reference_error",
+     "passed": true,
+     "value": 1.147911715319606e-06,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.temperature_error_K",
+     "passed": true,
+     "value": 0.00040652503827232067,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.force_balance_error",
+     "passed": true,
+     "value": 1.198406921273336e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.moment_balance_error",
+     "passed": true,
+     "value": 1.1364499439750957e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.curvature_error",
+     "passed": true,
+     "value": 0.03709562211749188,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.heat_reference_error",
+     "passed": true,
+     "value": 7.181620694171301e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.temperature_error_K",
+     "passed": true,
+     "value": 0.00048545678822620175,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.force_balance_error",
+     "passed": true,
+     "value": 4.314045366913115e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.moment_balance_error",
+     "passed": true,
+     "value": 6.776111961475844e-09,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.curvature_error",
+     "passed": true,
+     "value": 0.026046393302640174,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.heat_reference_error",
+     "passed": true,
+     "value": 1.2665745464494965e-07,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.temperature_error_K",
+     "passed": true,
+     "value": 0.0002478881164051927,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.force_balance_error",
+     "passed": true,
+     "value": 8.258930591588458e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.moment_balance_error",
+     "passed": true,
+     "value": 1.0053976123403564e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.curvature_error",
+     "passed": true,
+     "value": 0.03089815978505546,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.heat_reference_error",
+     "passed": true,
+     "value": 3.4457865764918355e-07,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.temperature_error_K",
+     "passed": true,
+     "value": 0.00048268639903881194,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.force_balance_error",
+     "passed": true,
+     "value": 4.96508643802706e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.moment_balance_error",
+     "passed": true,
+     "value": 1.4447359120099897e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.curvature_error",
+     "passed": true,
+     "value": 0.020356282862174058,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.heat_reference_error",
+     "passed": true,
+     "value": 5.915422444393533e-07,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.temperature_error_K",
+     "passed": true,
+     "value": 0.0004352144970880545,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.force_balance_error",
+     "passed": true,
+     "value": 6.380498902750685e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.moment_balance_error",
+     "passed": true,
+     "value": 1.6647188134819108e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.curvature_error",
+     "passed": true,
+     "value": 0.031066209935265356,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.heat_reference_error",
+     "passed": true,
+     "value": 9.887585431038438e-08,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.temperature_error_K",
+     "passed": true,
+     "value": 0.00047665423949183605,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.force_balance_error",
+     "passed": true,
+     "value": 4.3329947608073807e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.moment_balance_error",
+     "passed": true,
+     "value": 9.256781654797021e-11,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.curvature_error",
+     "passed": true,
+     "value": 0.04531927313755974,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.heat_reference_error",
+     "passed": true,
+     "value": 5.868656852128905e-07,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.temperature_error_K",
+     "passed": true,
+     "value": 0.0004330485322157074,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.force_balance_error",
+     "passed": true,
+     "value": 2.8877279373717243e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.moment_balance_error",
+     "passed": true,
+     "value": 3.6607808238859433e-09,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.curvature_error",
+     "passed": true,
+     "value": 0.034187519516065884,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.heat_reference_error",
+     "passed": true,
+     "value": 1.981051262221187e-08,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.temperature_error_K",
+     "passed": true,
+     "value": 0.00042518971133631567,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.force_balance_error",
+     "passed": true,
+     "value": 2.8142463267593214e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.moment_balance_error",
+     "passed": true,
+     "value": 3.400023704227973e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.curvature_error",
+     "passed": true,
+     "value": 0.030094060685719886,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.heat_reference_error",
+     "passed": true,
+     "value": 1.142161707615665e-06,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.temperature_error_K",
+     "passed": true,
+     "value": 0.0003988268005628015,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.force_balance_error",
+     "passed": true,
+     "value": 3.08608877453853e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.moment_balance_error",
+     "passed": true,
+     "value": 3.42131928541433e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.curvature_error",
+     "passed": true,
+     "value": 0.03560902729159851,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.heat_balance_error",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.heat_reference_error",
+     "passed": true,
+     "value": 1.0124313416123988e-06,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.temperature_error_K",
+     "passed": true,
+     "value": 0.0003651653307201741,
+     "tolerance": 0.01,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.force_balance_error",
+     "passed": true,
+     "value": 7.163309085823081e-07,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.moment_balance_error",
+     "passed": true,
+     "value": 1.5347952599660668e-08,
+     "tolerance": 0.0001,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.root_displacement_m",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.curvature_error",
+     "passed": true,
+     "value": 0.029917952615750296,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "full_surrogate_equilibrium",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Model predicts T and vertical displacement only, not heat/force reactions",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    },
+    {
+     "check_id": "experimental_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "No measured specimens",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "split": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "dev": [
+     10,
+     11,
+     12
+    ],
+    "locked": [
+     13,
+     14,
+     15
+    ]
+   },
+   "loss": [
+    0.22715917229652405,
+    0.18168647587299347,
+    0.14392441511154175,
+    0.11225862056016922,
+    0.085650734603405,
+    0.06355210393667221,
+    0.0458277091383934,
+    0.03256509453058243,
+    0.02379436604678631,
+    0.019156277179718018,
+    0.01769213192164898,
+    0.01796262152493,
+    0.018526339903473854,
+    0.018428266048431396,
+    0.017356665804982185,
+    0.015489798039197922,
+    0.013237611390650272,
+    0.01102475542575121,
+    0.009169585071504116,
+    0.007849391549825668,
+    0.007107955869287252,
+    0.006872630212455988,
+    0.006981787737458944,
+    0.007232475094497204,
+    0.007437318563461304,
+    0.0074660019017755985,
+    0.007259458769112825,
+    0.0068223318085074425,
+    0.006204668432474136,
+    0.00548149086534977,
+    0.0047350358217954636,
+    0.004041139502078295,
+    0.0034595015458762646,
+    0.0030271238647401333,
+    0.002754831686615944,
+    0.0026274232659488916,
+    0.0026081602554768324,
+    0.0026474788319319487,
+    0.002694349968805909,
+    0.0027073619421571493,
+    0.002662420039996505,
+    0.002555063460022211,
+    0.0023974620271474123,
+    0.0022118883207440376,
+    0.0020231998059898615,
+    0.001852518878877163,
+    0.0017133144428953528,
+    0.0016100815264508128,
+    0.001539187622256577,
+    0.0014912235783413053,
+    0.0014541621785610914,
+    0.0014166353503242135,
+    0.0013706331374123693,
+    0.0013130167499184608,
+    0.0012455177493393421,
+    0.0011733680730685592,
+    0.0011031170142814517,
+    0.0010404341155663133,
+    0.0009885794715955853,
+    0.0009478901047259569,
+    0.0009162185597233474,
+    0.0008899860549718142,
+    0.0008654033881612122,
+    0.0008394975448027253,
+    0.0008107217727228999,
+    0.000779080088250339,
+    0.0007458192994818091,
+    0.0007128159049898386,
+    0.0006818769033998251,
+    0.0006541586481034756,
+    0.0006298949010670185,
+    0.0006084816996008158,
+    0.000588848371990025,
+    0.0005699305911548436,
+    0.0005510519840754569,
+    0.0005320816417224705,
+    0.0005133522790856659,
+    0.0004954197793267667,
+    0.00047878926852717996,
+    0.0004637129313778132
+   ],
+   "epochs": 80,
+   "parameters": 4930,
+   "dataset_sha256": "6efd06cadcbca2617ee9238516516aff47300538b44e992db3991adc7e0322d7",
+   "model_sha256": "49dacf8896521fd369300992e8b1eb968ce7610b59a60b47f8c1b3ab80dfc48a"
+  }
+ },
+ "provenance": {
+  "solver": "CalculiX 2.20 native heat→elastic",
+  "seed": 23717,
+  "library_version": "1.2.0",
+  "commit": "c4cf0374cd290c99f04c9f2aced0075216a5cc92",
+  "data_hash": "sha256:6efd06cadcbca2617ee9238516516aff47300538b44e992db3991adc7e0322d7"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3984",
+ "tags": [
+  "experimental",
+  "civil-thermal"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_bonded_thermal_coupon",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original locked accuracy and boundary gates: falhou (crítica)",
+   "experimental qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original locked accuracy and boundary gates",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "experimental qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

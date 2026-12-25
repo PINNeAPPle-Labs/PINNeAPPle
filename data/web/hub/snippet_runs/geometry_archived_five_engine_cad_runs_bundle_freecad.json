@@ -1,0 +1,12 @@
+{
+ "code_hash": "522594eab888b8b6",
+ "figures": [],
+ "id": "geometry:archived_five_engine_cad_runs_bundle_freecad",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.4,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n37215",
+ "timed_out": false
+}

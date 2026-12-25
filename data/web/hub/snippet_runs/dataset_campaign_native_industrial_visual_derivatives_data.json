@@ -1,0 +1,12 @@
+{
+ "code_hash": "10b97386fd9a6055",
+ "figures": [],
+ "id": "dataset:campaign_native_industrial_visual_derivatives_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.76,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original industrial LPM visual comparison derivatives (seven cases)\n{'exchanger': 528, 'furnace': 464, 'reservoir': 36, 'drill_pipe': 360, 'impact': 84, 'ship': 351, 'elastoplastic': 20} apache-2.0",
+ "timed_out": false
+}

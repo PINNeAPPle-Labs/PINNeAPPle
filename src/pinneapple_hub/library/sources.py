@@ -144,7 +144,9 @@ def models() -> list[dict[str, Any]]:
         onnx = web / f"{name}.onnx"
         if onnx.exists():
             flist.append(_file("ONNX graph with query checks (browser)", onnx))
-        hub = f"https://huggingface.co/{m['hf_repo']}" if m.get("hf_repo") else ""
+        hub = f"https://huggingface.co/{m['hf_repo']}" if m.get("hf_repo") and m.get("published", True) else ""
+        raw = (f"https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/{m['artifact_commit']}/assets/models/{name}"
+               if m.get("storage") == "github-raw" else "")
         out.append({
             "id": f"model:{name}", "kind": "model", "name": name, "title": card.get("task") or m.get("task") or name,
             "summary": _first_line(card.get("description") or m.get("task", "")),
@@ -154,13 +156,17 @@ def models() -> list[dict[str, Any]]:
                         "label": f"zoo validation {tr.get('decisao', 'not run')}", "source": "model card trust report",
                         "checks": [{"name": c.get("name"), "status": c.get("status"), "value": c.get("value"),
                                     "limit": c.get("limit")} for c in tr.get("checagens", [])][:8]},
-            "code": S.model(name, x),
+            "code": (f"import pinneapple as pp\nprint(pp.zoo.info({name!r}).to_markdown())\n# pp.zoo.load({name!r}) downloads pinned artifacts"
+                     if raw else f"import pinneapple as pp\nm = pp.zoo.load({name!r})\nprint(m.example())"
+                     if (m.get("adapter") == "lpm_campaign" or m.get("adapter", "").startswith("external_"))
+                     else S.model(name, x)),
             "results": {"metrics": metrics,
                         "reference_row": {"split": split, "inputs": x, "outputs": y} if x else None,
                         "limitations": card.get("known_limitations", [])},
             "examples": used_by_examples(name),
-            "files": flist + ([{"label": "Hugging Face repository", "url": hub, "format": "hub"}] if hub else []),
-            "links": {"guide": "docs/guides/model_zoo.md", "hub": hub, "source": f"{GITHUB}/pinneapple_hub/zoo"},
+            "files": flist + ([{"label": "Hugging Face repository", "url": hub, "format": "hub"}] if hub else [])
+                     + ([{"label": "Verified pinned GitHub raw parts", "url": raw, "format": "github"}] if raw else []),
+            "links": {"guide": "docs/guides/model_zoo.md", "hub": hub, "artifact": raw, "source": f"{GITHUB}/pinneapple_hub/zoo"},
             "extra": {"inputs": inputs, "outputs": card.get("outputs", []), "dataset": m.get("dataset"),
                       "version": m.get("version"), "onnx": f"{name}" if onnx.exists() else "",
                       "license": card.get("license"), "citation": card.get("citation"),
@@ -182,25 +188,31 @@ def datasets() -> list[dict[str, Any]]:
         for f, e in files.items():
             if e.get("bundled") and (_assets() / e["bundled"]).exists():
                 flist.append(_file(f"{f} (bundled)", _assets() / e["bundled"], sha256=e.get("sha256", "")))
-            elif d.get("hf_repo"):
+            elif d.get("hf_repo") and d.get("published", True):
                 flist.append(_file(f, url=f"https://huggingface.co/datasets/{d['hf_repo']}/resolve/"
                                           f"{d.get('revision', 'main')}/{f}", size=e.get("size"),
                                    sha256=e.get("sha256", "")))
-        hub = f"https://huggingface.co/datasets/{d['hf_repo']}" if d.get("hf_repo") else ""
+        hub = f"https://huggingface.co/datasets/{d['hf_repo']}" if d.get("hf_repo") and d.get("published", True) else ""
+        raw = (f"https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/{d['artifact_commit']}/assets/datasets/{name}"
+               if d.get("storage") == "github-raw" else "")
         out.append({
             "id": f"dataset:{name}", "kind": "dataset", "name": name, "title": d.get("title", name),
             "summary": _first_line(d.get("description", "")), "description": d.get("description", ""),
             "domain": domain(name + " " + d.get("title", ""), d.get("tags", [])), "tags": sorted(d.get("tags", [])),
-            "quality": {"label": "source verified", "verification": d.get("verification", ""),
+            "quality": {"label": ("experimental (not independently qualified)" if d.get("experimental") else "source verified"),
+                        "verification": d.get("verification", ""),
                         "source": "zoo manifest"} if d.get("verification") else None,
             "code": S.dataset(name, split if bundled else None),
             "results": {"splits": {k: v.get("n") for k, v in splits.items()}, "split_rule": d.get("split_rule", ""),
-                        "columns": d.get("columns", {})},
+                        "columns": d.get("columns", {}),
+                        "native_evidence_scope": d.get("native_evidence_scope", {})},
             "examples": used_by_examples(name) + ([f"model:{users[name]}"] if name in users else []),
-            "files": flist + ([{"label": "Hugging Face dataset", "url": hub, "format": "hub"}] if hub else []),
-            "links": {"guide": "docs/guides/zoo_catalogue.md", "hub": hub},
+            "files": flist + ([{"label": "Hugging Face dataset", "url": hub, "format": "hub"}] if hub else [])
+                     + ([{"label": "Verified pinned GitHub raw parts", "url": raw, "format": "github"}] if raw else []),
+            "links": {"guide": "docs/guides/zoo_catalogue.md", "hub": hub, "artifact": raw},
             "extra": {"license": d.get("license"), "citation": d.get("citation"), "source": d.get("source"),
-                      "bundled": bundled, "bytes": sum(f.get("size", 0) for f in files.values())},
+                      "bundled": bundled, "bytes": sum(f.get("size", 0) for f in files.values()),
+                      "native_evidence_scope": d.get("native_evidence_scope", {})},
         })
     return out
 
@@ -252,6 +264,21 @@ def geometries() -> list[dict[str, Any]]:
             "extra": {"glb": g["glb_repo"], "category": g["category"], "frame": g["frame"],
                       "parameters": g["parameters"], "regenerate": g["regenerate"]},
         })
+    from pinneapple_design import geometry_library as geometry_lib
+    for n in geometry_lib.archived_list():
+        g = geometry_lib.info(n)
+        fmt = next(iter(g["files"]))
+        out.append({"id": f"geometry:{n}", "kind": "geometry", "name": n, "title": g["title"],
+                    "summary": g["description"], "description": g["description"], "domain": g["category"],
+                    "tags": [g["category"], "archived", "experimental"],
+                    "quality": {"label": "original archived geometry/input", "source": g["source"]},
+                    "code": f"import pinneapple as pp\nprint(pp.geometries.info({n!r})['geometry_status'])\n"
+                            f"print(pp.geometries.load({n!r}, format={fmt!r}).stat().st_size)",
+                    "results": {"dimensions_m": g["dimensions_m"], "native_counts": g["native_counts"]},
+                    "examples": [f"dataset:{g['dataset']}"], "files": [],
+                    "links": {"guide": "docs/guides/native_campaigns.md", "source": g["source"]},
+                    "thumbnail": "", "extra": {"category": g["category"], "glb": "", "frame": "original",
+                                                  "parameters": [], "regenerate": "archived static; see source"}})
     return out
 
 

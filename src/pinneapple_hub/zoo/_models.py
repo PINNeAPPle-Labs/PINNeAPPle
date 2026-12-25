@@ -638,6 +638,35 @@ ADAPTERS = {c.adapter: c for c in (AirfoilMLP, AirfoilGNN, HeatsinkForced, Heats
 #: Adapters that live in their own module (a field model over the design spaces is a page of code on its own) and are
 #: resolved on demand, so importing the tabular adapters never drags the LPM pipeline in.
 _LAZY_ADAPTERS = {
+    "external_civil_coupled_lining_research": ("pinneapple_hub.zoo._pointwise_research", "CoupledLiningResearch"),
+    "external_civil_elbow_section_research": ("pinneapple_hub.zoo._pointwise_research", "CivilElbowSectionResearch"),
+    "external_civil_bonded_thermal_research": ("pinneapple_hub.zoo._pointwise_research", "CivilBondedThermalResearch"),
+    "external_civil_elastic_plate_research": ("pinneapple_hub.zoo._pointwise_research", "CivilElasticPlateResearch"),
+    "external_civil_planar_coupon_research": ("pinneapple_hub.zoo._pointwise_research", "CivilPlanarCouponResearch"),
+    "external_civil_pointwise_research": ("pinneapple_hub.zoo._pointwise_research", "PointwiseResearch"),
+    "external_conjugate_channel_research": ("pinneapple_hub.zoo._unilateral_math_research", "ConjugateChannelResearch"),
+    "external_passive_dye_research": ("pinneapple_hub.zoo._unilateral_math_research", "PassiveDyeResearch"),
+    "external_unilateral_math_research": ("pinneapple_hub.zoo._unilateral_math_research", "UnilateralMathResearch"),
+    "external_symbolic_heat_grouped": ("pinneapple_hub.zoo._symbolic_heat_research", "SymbolicHeatResearch"),
+    "external_mackey_glass_forecast": ("pinneapple_hub.zoo._forecast_research", "MackeyGlassForecast"),
+    "external_ou_forecast": ("pinneapple_hub.zoo._forecast_research", "OUForecast"),
+    "external_random_walk_forecast": ("pinneapple_hub.zoo._forecast_research", "RandomWalkForecast"),
+    "external_stochastic_oscillator_forecast": ("pinneapple_hub.zoo._forecast_research", "StochasticOscillatorForecast"),
+    "external_historical_fx_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalFXForecast"),
+    "external_historical_log_views_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalLogViewsForecast"),
+    "external_historical_sunspots_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalSunspotsForecast"),
+    "external_white_noise_forecast": ("pinneapple_hub.zoo._forecast_research", "WhiteNoiseForecast"),
+    "external_historical_aggregate_count_forecast": ("pinneapple_hub.zoo._forecast_research", "HistoricalAggregateCountForecast"),
+    "external_lorenz63_forecast": ("pinneapple_hub.zoo._forecast_research", "Lorenz63Forecast"),
+    "external_lorenz96_forecast": ("pinneapple_hub.zoo._forecast_research", "Lorenz96Forecast"),
+    "external_double_well_forecast": ("pinneapple_hub.zoo._forecast_research", "DoubleWellForecast"),
+    "external_cad_channel_pinn": ("pinneapple_hub.zoo._cad_channel_research", "CADChannelPINN"),
+    "external_cad_channel_operator": ("pinneapple_hub.zoo._cad_channel_research", "CADChannelOperator"),
+    "external_torch_poisson_pinn": ("pinneapple_hub.zoo._external_research", "TorchPINN"),
+    "external_jax_poisson_pinn": ("pinneapple_hub.zoo._external_research", "JAXPINN"),
+    "external_torch_poisson_deeponet": ("pinneapple_hub.zoo._external_research", "TorchDeepONet"),
+
+    "lpm_campaign": ("pinneapple_hub.zoo._campaign", "CampaignModel"),
     "lpm_family": ("pinneapple_hub.zoo._lpm", "LPMFamilyModel"),
     "solidification_1d": ("pinneapple_hub.zoo._industrial", "Solidification1D"),
     "coldplate_pod_nn": ("pinneapple_hub.zoo._industrial", "ColdPlatePODNN"),
@@ -683,8 +712,13 @@ def load_model(name: str, *, offline: bool | None = None, version: str | None = 
                       SupersededModelWarning, stacklevel=3)
     card = ModelCard.load(str(art.fetch("models", name, "model_card.json", offline=offline, version=version)))
     config = json.loads(art.fetch("models", name, "config.json", offline=offline, version=version).read_text())
-    state = torch.load(art.fetch("models", name, "weights.pt", offline=offline, version=version), map_location="cpu",
-                       weights_only=True)
+    if spec.get("weights_format") == "npz":
+        with np.load(art.fetch("models", name, "weights.npz", offline=offline, version=version),
+                     allow_pickle=False) as checkpoint:
+            state = {key: checkpoint[key] for key in checkpoint.files}
+    else:
+        state = torch.load(art.fetch("models", name, "weights.pt", offline=offline, version=version), map_location="cpu",
+                           weights_only=True)
     return adapter_class(spec["adapter"])(name, card, config, state, spec)
 
 

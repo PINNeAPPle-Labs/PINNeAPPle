@@ -1,0 +1,12 @@
+{
+ "code_hash": "540b5ba6481da92e",
+ "figures": [],
+ "id": "model:campaign_steel_footbridge_frame",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.42,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'campaign_steel_footbridge_frame', 'version': '0.1.0', 'inputs': {'label': 'custom-0000004'}, 'outputs': {'downward_deflection_m': 0.02369561418890953, 'vertical_mode_amplitude': 0.5751185417175293, 'vertical_frequency_hz': 3.533907651901245}, 'reference': {}, 'trust_decision': 'REJECT', 'note': 'actual held-out native design; not production approved'}",
+ "timed_out": false
+}

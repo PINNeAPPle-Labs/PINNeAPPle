@@ -1,0 +1,289 @@
+{
+  "name": "campaign_civil_curved_particle_bend",
+  "version": "0.1.0",
+  "task": "Civil curved viscous process pipe particle impact",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_loss_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "contact_mass_flux_kg_m2_s",
+      "unit": "kg/(m2 s)"
+    },
+    {
+      "name": "impact_power_w_m2",
+      "unit": "W/m2"
+    },
+    {
+      "name": "normal_impact_power_w_m2",
+      "unit": "W/m2"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "diameter_m": [
+        0.035,
+        0.045
+      ],
+      "radius_ratio": [
+        1.7,
+        2.3
+      ],
+      "bend_angle_deg": [
+        75.0,
+        105.0
+      ]
+    },
+    "operating": {
+      "mean_velocity_m_s": [
+        0.02,
+        0.028
+      ],
+      "liquid_viscosity_pa_s": [
+        1.0,
+        1.5
+      ],
+      "particle_diameter_m": [
+        0.00075,
+        0.0012
+      ],
+      "solids_rate_kg_s": [
+        7e-07,
+        1.3e-06
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 7,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 2,
+    "loss_first": 0.07199836522340775,
+    "loss_last": 0.004564635455608368,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 6.904,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 30144,
+    "wall_time_s": 6.904
+  },
+  "data_lineage": {
+    "dataset": "campaign_civil_curved_particle_bend_data",
+    "source_commit": "c1b69f4e7f59f11af80a5ea273415324e3fafe27",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3836",
+    "runtime_commit": "31aa29f",
+    "checkpoint_sha256": "86354df743b0144788e124162c1c145850e02966b49394551a7ce217a25311d1",
+    "dataset_manifest_sha256": "27d777fe9543b8905606abf2d7c3e226492419558afe0a1bd16dc3786f0843b2",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "civil_curved_particle_bend",
+        "--profile",
+        "smoke",
+        "--out",
+        "../model_final",
+        "--geometries",
+        "16",
+        "--conditions",
+        "1",
+        "--epochs",
+        "80",
+        "--width",
+        "32",
+        "--code",
+        "16",
+        "--ensemble-heads",
+        "4",
+        "--seed",
+        "1729",
+        "--batch-designs",
+        "2"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000009",
+          "custom-0000011",
+          "custom-0000013",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000010",
+          "custom-0000014"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000012"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          13,
+          15
+        ],
+        "validation": [
+          7,
+          8,
+          10,
+          14
+        ],
+        "locked": [
+          0,
+          1,
+          2,
+          12
+        ]
+      },
+      "design_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "model_final/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.25276091151640445,
+    "locked/relative_l2": 0.16456740620433474
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3836",
+  "trust_report": {
+    "modelo": "campaign_civil_curved_particle_bend",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:27d777fe9543b8905606abf2d7c3e226492419558afe0a1bd16dc3786f0843b2",
+    "commit": "c1b69f4e7f59f11af80a5ea273415324e3fafe27",
+    "runtime_commit": "31aa29f"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T21:10:00+00:00"
+  }
+}

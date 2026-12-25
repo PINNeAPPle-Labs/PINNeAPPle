@@ -1,0 +1,15 @@
+{
+ "adapter": "external_ou_forecast",
+ "original_verification": {
+  "research_verdict": "REJECT"
+ },
+ "validation_radius": [
+  0.5249134667153975,
+  0.7452176520152118,
+  0.94701746146251,
+  1.08533249122488,
+  1.1985309276754919,
+  1.2242458332341606
+ ],
+ "observation_scale": 0.07192540449029115
+}

@@ -55,7 +55,7 @@ from ._models import (
 
 __all__ = ["list", "groups", "tiers", "info", "load", "versions", "predict", "evaluate", "validate", "benchmark",
            "finetune", "finetune_recipe", "status",
-           "catalogue", "export_onnx", "onnx_parity", "query_checks", "check_spec", "export_web",
+           "catalogue", "research_inventory", "export_onnx", "onnx_parity", "query_checks", "check_spec", "export_web",
            "load_dir", "datasets", "anchors", "ZooModel", "FinetuneResult", "FinetuneRejectedError",
            "Recipe", "RecipeResult", "FinetuneClaimError",
            "OutOfRangeWarning", "SupersededModelWarning",
@@ -174,6 +174,18 @@ def predict(name: ModelRef, inputs=None, **named) -> dict[str, np.ndarray]:
     return _model(name).predict(inputs, **named)
 
 
+def research_inventory(*, status: str | None = None, kind: str | None = None) -> builtins.list[dict[str, Any]]:
+    """Research-source inventory, distinct from downloadable zoo entries.
+
+    Returns actual source/provenance and storage status, including pending, staged and excluded
+    records. Only registered entries appear in the model or dataset listing.
+    """
+    p = Path(__file__).with_name("research_inventory.json")
+    records = json.loads(p.read_text())["records"] if p.is_file() else []
+    return [r for r in records if (status is None or r["status"] == status)
+            and (kind is None or r["kind"] == kind)]
+
+
 def catalogue() -> str:
     """Markdown page of every model and dataset: metrics, trust decision, size, Hugging Face link
     (``docs/guides/zoo_catalogue.md`` is this page)."""
@@ -219,15 +231,17 @@ def evaluate(name: ModelRef, dataset=None, *, split: str | None = None, offline:
         metrics = m.evaluate_splits(splits, offline=offline)
         tol = rtol if rtol is not None else m.spec.get("card_tolerance", 1e-3)
         ok, diff = _compare(metrics, m.card.validation_metrics, tol)
-        bundled = bool(getattr(m, "reference_bundled", True))
+        reproducible = bool(getattr(m, "reference_bundled", True))
+        source_storage = m.spec.get("storage", "bundled" if reproducible else "external")
+        bundled = reproducible and source_storage != "github-raw"
         return {"model": m.name, "version": m.card.version, "reference": m.card.reference_source,
                 "metrics": metrics, "card_metrics": {k: v for k, v in m.card.validation_metrics.items()
                                                      if k.split("/")[0] in splits},
                 "matches_card": ok, "max_rel_diff_vs_card": diff, "tolerance": tol,
-                "reference_bundled": bundled,
+                "reference_bundled": bundled, "reference_recomputed": reproducible, "reference_storage": source_storage,
                 # a model measured against an archive that is not shipped cannot be re-scored here, and saying
                 # "False" for matches_card without saying why reads as a failed check
-                **({} if bundled else {"note": "the reference cases are external to this repository: the metrics "
+                **({} if reproducible else {"note": "the reference cases are external to this repository: the metrics "
                                                "above are what the study published, not a recomputation"})}
     if isinstance(dataset, str):
         dataset = datasets.load(dataset, split=split or "test", offline=offline)
@@ -250,7 +264,7 @@ def validate(name: ModelRef, inputs=None, *, offline: bool | None = None):
     m = _model(name, offline)
     ev = evaluate(m, offline=offline)
     checks = [checagem_erro_relativo("card metrics reproduced on the stored reference (max relative difference)",
-                                     ev["max_rel_diff_vs_card"] if ev.get("reference_bundled", True) else None,
+                                     ev["max_rel_diff_vs_card"] if ev.get("reference_recomputed", ev.get("reference_bundled", True)) else None,
                                      ev["tolerance"], fonte=m.card.reference_source[:120], critica=True,
                                      motivo_nao_executada="the reference cases are external to this repository "
                                                           "(see the card's data_lineage)")]

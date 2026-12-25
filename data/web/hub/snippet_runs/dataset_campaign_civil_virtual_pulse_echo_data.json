@@ -1,0 +1,12 @@
+{
+ "code_hash": "feacfd2a21dc207f",
+ "figures": [],
+ "id": "dataset:campaign_civil_virtual_pulse_echo_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.71,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil virtual pulse-echo coupon original native data\n{'train': 4, 'validation': 1, 'locked': 1} apache-2.0",
+ "timed_out": false
+}

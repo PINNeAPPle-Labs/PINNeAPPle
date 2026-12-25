@@ -1,0 +1,12 @@
+{
+ "code_hash": "4eb8474c77a88a5c",
+ "figures": [],
+ "id": "model:campaign_abstract_two_compartment_transfer",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.79,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'campaign_abstract_two_compartment_transfer', 'version': '0.1.0', 'inputs': {'label': 'custom-0000004'}, 'outputs': {'state_a': 0.4602683484554291, 'state_b': 0.3732655942440033, 'sink': 0.1587347537279129}, 'reference': {}, 'trust_decision': 'REJECT', 'note': 'actual held-out native design; not production approved'}",
+ "timed_out": false
+}

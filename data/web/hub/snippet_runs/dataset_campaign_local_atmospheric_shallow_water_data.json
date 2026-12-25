@@ -1,0 +1,12 @@
+{
+ "code_hash": "c4b1a15f559bc2fb",
+ "figures": [],
+ "id": "dataset:campaign_local_atmospheric_shallow_water_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.68,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Local rotating shallow-water numerical reference original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

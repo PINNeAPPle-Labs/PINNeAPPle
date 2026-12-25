@@ -1,0 +1,251 @@
+{
+  "name": "campaign_reservoir_history_match_fv",
+  "version": "0.1.0",
+  "task": "Heterogeneous 2-D two-phase reference for history matching",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "overpressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "water_saturation",
+      "unit": "fraction"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        260.0,
+        340.0
+      ],
+      "width_m": [
+        150.0,
+        210.0
+      ],
+      "thickness_m": [
+        7.0,
+        9.0
+      ]
+    },
+    "operating": {
+      "rate_m3_s": [
+        0.018,
+        0.026
+      ],
+      "base_permeability_scale": [
+        0.7,
+        2.0
+      ],
+      "channel_contrast": [
+        1.5,
+        7.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 2,
+    "n_params": 6,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 20,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 3,
+    "loss_first": 0.18709200620651245,
+    "loss_last": 0.022742774337530136,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 0.664,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 23204,
+    "wall_time_s": 0.664
+  },
+  "data_lineage": {
+    "dataset": "campaign_reservoir_history_match_fv_data",
+    "source_commit": "c84c6c8b713ced1d0db0a8ad55a8619d33e58751",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805",
+    "runtime_commit": "ee5aba1",
+    "checkpoint_sha256": "fd78fa40d632869edb0343e1226be7330b522355a848d935f7297716f0544a6a",
+    "dataset_manifest_sha256": "986ac608b2c1d711fc9ef9f865d5dd59c6e243abb6218104ead3a7da06ad79e9",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "reservoir_history_match_fv",
+        "--profile",
+        "smoke",
+        "--out",
+        "../smoke",
+        "--geometries",
+        "6",
+        "--conditions",
+        "1",
+        "--epochs",
+        "20",
+        "--width",
+        "24",
+        "--code",
+        "12",
+        "--ensemble-heads",
+        "4"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002",
+          "custom-0000005"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    }
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.658371007989288,
+    "locked/relative_l2": 0.5108996866228018
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3805",
+  "trust_report": {
+    "modelo": "campaign_reservoir_history_match_fv",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:986ac608b2c1d711fc9ef9f865d5dd59c6e243abb6218104ead3a7da06ad79e9",
+    "commit": "c84c6c8b713ced1d0db0a8ad55a8619d33e58751",
+    "runtime_commit": "ee5aba1"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T17:13:54+00:00"
+  }
+}

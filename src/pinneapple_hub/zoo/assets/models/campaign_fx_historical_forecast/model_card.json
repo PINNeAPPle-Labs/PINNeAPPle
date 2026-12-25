@@ -1,0 +1,704 @@
+{
+ "name": "campaign_fx_historical_forecast",
+ "version": "0.1.0",
+ "task": "Historical DEXUSEU log-difference retrospective audit",
+ "description": "Exact archived original checkpoint, no refitting.",
+ "inputs": [
+  {
+   "name": "obs_00",
+   "unit": "%"
+  },
+  {
+   "name": "obs_01",
+   "unit": "%"
+  },
+  {
+   "name": "obs_02",
+   "unit": "%"
+  },
+  {
+   "name": "obs_03",
+   "unit": "%"
+  },
+  {
+   "name": "obs_04",
+   "unit": "%"
+  },
+  {
+   "name": "obs_05",
+   "unit": "%"
+  },
+  {
+   "name": "obs_06",
+   "unit": "%"
+  },
+  {
+   "name": "obs_07",
+   "unit": "%"
+  },
+  {
+   "name": "obs_08",
+   "unit": "%"
+  },
+  {
+   "name": "obs_09",
+   "unit": "%"
+  },
+  {
+   "name": "obs_10",
+   "unit": "%"
+  },
+  {
+   "name": "obs_11",
+   "unit": "%"
+  },
+  {
+   "name": "obs_12",
+   "unit": "%"
+  },
+  {
+   "name": "obs_13",
+   "unit": "%"
+  },
+  {
+   "name": "obs_14",
+   "unit": "%"
+  },
+  {
+   "name": "obs_15",
+   "unit": "%"
+  },
+  {
+   "name": "obs_16",
+   "unit": "%"
+  },
+  {
+   "name": "obs_17",
+   "unit": "%"
+  },
+  {
+   "name": "obs_18",
+   "unit": "%"
+  },
+  {
+   "name": "obs_19",
+   "unit": "%"
+  },
+  {
+   "name": "obs_20",
+   "unit": "%"
+  },
+  {
+   "name": "obs_21",
+   "unit": "%"
+  },
+  {
+   "name": "obs_22",
+   "unit": "%"
+  },
+  {
+   "name": "obs_23",
+   "unit": "%"
+  },
+  {
+   "name": "obs_24",
+   "unit": "%"
+  },
+  {
+   "name": "obs_25",
+   "unit": "%"
+  },
+  {
+   "name": "obs_26",
+   "unit": "%"
+  },
+  {
+   "name": "obs_27",
+   "unit": "%"
+  },
+  {
+   "name": "obs_28",
+   "unit": "%"
+  },
+  {
+   "name": "obs_29",
+   "unit": "%"
+  },
+  {
+   "name": "obs_30",
+   "unit": "%"
+  },
+  {
+   "name": "obs_31",
+   "unit": "%"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "historical_logdiff_h1",
+   "unit": "%"
+  },
+  {
+   "name": "historical_logdiff_h2",
+   "unit": "%"
+  },
+  {
+   "name": "historical_logdiff_h5",
+   "unit": "%"
+  },
+  {
+   "name": "historical_logdiff_h10",
+   "unit": "%"
+  },
+  {
+   "name": "historical_logdiff_h20",
+   "unit": "%"
+  }
+ ],
+ "validity_range": {
+  "obs_00": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_01": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_02": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_03": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_04": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_05": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_06": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_07": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_08": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_09": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_10": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_11": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_12": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_13": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_14": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_15": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_16": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_17": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_18": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_19": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_20": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_21": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_22": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_23": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_24": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_25": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_26": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_27": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_28": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_29": [
+   -2.962992142672316,
+   2.682970312243582
+  ],
+  "obs_30": [
+   -4.628282250239469,
+   3.0000137301119887
+  ],
+  "obs_31": [
+   -2.962992142672316,
+   2.682970312243582
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: zero, mean and ridge beat every locked historical horizon.",
+  "Retrospective software audit of previously exposed historical source, not newly unseen or economic validation.",
+  "No current/feed/prospective prediction, trading or investment advice; no returns/gains claim.",
+  "Exact source subset preserved and full original source SHA recorded; unrelated other-country/current rows not redistributed.",
+  "No physical, industrial or production qualification, no CAD/mesh."
+ ],
+ "architecture": "32→64→64→5 tanh MLP",
+ "architecture_config": {
+  "input_count": 32,
+  "output_count": 5
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 11617,
+  "train_only_scaling": true
+ },
+ "cost": {
+  "trainable_parameters": 6597
+ },
+ "validation_metrics": {
+  "train/rmse_h1": 0.49680888551658453,
+  "train/coverage_h1": 0.9335012594458438,
+  "train/rmse_h2": 0.49063708991362665,
+  "train/coverage_h2": 0.9284634760705289,
+  "train/rmse_h5": 0.4888864219564808,
+  "train/coverage_h5": 0.9511335012594458,
+  "train/rmse_h10": 0.48993470712803233,
+  "train/coverage_h10": 0.9395465994962217,
+  "train/rmse_h20": 0.5056760534133417,
+  "train/coverage_h20": 0.9249370277078086,
+  "dev/rmse_h1": 0.5710732095583941,
+  "dev/coverage_h1": 0.9015025041736227,
+  "dev/rmse_h2": 0.5748614129394416,
+  "dev/coverage_h2": 0.9015025041736227,
+  "dev/rmse_h5": 0.5924765265326839,
+  "dev/coverage_h5": 0.9015025041736227,
+  "dev/rmse_h10": 0.574699350012999,
+  "dev/coverage_h10": 0.9015025041736227,
+  "dev/rmse_h20": 0.5586279669605665,
+  "dev/coverage_h20": 0.9015025041736227,
+  "locked/rmse_h1": 0.5206909405534897,
+  "locked/coverage_h1": 0.9215358931552587,
+  "locked/rmse_h2": 0.5609447757160637,
+  "locked/coverage_h2": 0.8964941569282137,
+  "locked/rmse_h5": 0.5398058699920699,
+  "locked/coverage_h5": 0.9248747913188647,
+  "locked/rmse_h10": 0.5387886209082985,
+  "locked/coverage_h10": 0.9081803005008348,
+  "locked/rmse_h20": 0.5312226438853351,
+  "locked/coverage_h20": 0.9181969949916527
+ },
+ "reference_source": "Exact original mathematical or historical reference, archived causal windows",
+ "data_lineage": {
+  "dataset": "campaign_fx_historical_forecast_data",
+  "original_data_sha256": "1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2",
+  "original_checkpoint_sha256": "a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e",
+  "source_csv_sha256": "68349ef41ecc0cf35fa00ba0d9d63ec93b45a5182c37d2bb9a368fcd654bfeaa",
+  "source_commit": "358b64264bbeb6c8f7e4083c8e75e340945e62ba",
+  "source_url": "https://fred.stlouisfed.org/series/DEXUSEU",
+  "source_attribution": "Board of Governors H.10 via FRED DEXUSEU; pinned datasets/exchange-rates public-domain ODC-PDDL-1.0 snapshot",
+  "historical_cutoff": "2024-12-31",
+  "prior_source_exposure": true,
+  "full_source_csv_redistributed": false,
+  "original_report": {
+   "historical_blocks": {
+    "train": [
+     "1999-01-01",
+     "2014-12-31"
+    ],
+    "dev": [
+     "2015-01-01",
+     "2019-12-31"
+    ],
+    "locked": [
+     "2020-01-01",
+     "2024-12-31"
+    ]
+   },
+   "epochs": 80,
+   "seconds": 0.3851999829998931,
+   "seed": 11617,
+   "horizons": [
+    1,
+    2,
+    5,
+    10,
+    20
+   ],
+   "parameters": 6597,
+   "source_series": "DEXUSEU historical locked snapshot",
+   "metrics": {
+    "train": {
+     "windows": 1985,
+     "rmse": {
+      "model": [
+       0.49680888551658453,
+       0.49063708991362665,
+       0.4888864219564808,
+       0.48993470712803233,
+       0.5056760534133417
+      ],
+      "zero": [
+       0.6297236656363868,
+       0.6304408900540062,
+       0.6302752407636371,
+       0.6302697772302598,
+       0.6302572810871583
+      ],
+      "mean": [
+       0.6297064047748457,
+       0.6303565309705854,
+       0.6302532811138211,
+       0.6301626581299651,
+       0.630159414793231
+      ],
+      "persistence": [
+       0.8882452362125898,
+       0.9136639239024544,
+       0.9036181416268403,
+       0.9102279486074861,
+       0.884475498205767
+      ],
+      "ridge": [
+       0.6228075255586137,
+       0.6226205596273876,
+       0.622818980131257,
+       0.622425837654167,
+       0.6232320974892012
+      ]
+     },
+     "coverage": [
+      0.9335012594458438,
+      0.9284634760705289,
+      0.9511335012594458,
+      0.9395465994962217,
+      0.9249370277078086
+     ],
+     "first_origin": "1999-02-19",
+     "last_origin": "2014-11-28"
+    },
+    "dev": {
+     "windows": 599,
+     "rmse": {
+      "model": [
+       0.5710732095583941,
+       0.5748614129394416,
+       0.5924765265326839,
+       0.574699350012999,
+       0.5586279669605665
+      ],
+      "zero": [
+       0.5317340302417924,
+       0.5104284389279234,
+       0.5316304879255268,
+       0.5103568745294822,
+       0.5072377904118349
+      ],
+      "mean": [
+       0.5315718447726185,
+       0.5102069135273729,
+       0.5314654332657343,
+       0.5101328601024764,
+       0.5069305471696188
+      ],
+      "persistence": [
+       0.7481590565019952,
+       0.7232929966798748,
+       0.7503254155425773,
+       0.7256136178165383,
+       0.7446450366819141
+      ],
+      "ridge": [
+       0.5381428607167617,
+       0.5176228670601689,
+       0.5365488526124729,
+       0.5192150584383428,
+       0.5136652572327318
+      ]
+     },
+     "coverage": [
+      0.9015025041736227,
+      0.9015025041736227,
+      0.9015025041736227,
+      0.9015025041736227,
+      0.9015025041736227
+     ],
+     "first_origin": "2015-02-19",
+     "last_origin": "2019-12-02"
+    },
+    "locked": {
+     "windows": 599,
+     "rmse": {
+      "model": [
+       0.5206909405534897,
+       0.5609447757160637,
+       0.5398058699920699,
+       0.5387886209082985,
+       0.5312226438853351
+      ],
+      "zero": [
+       0.461581062617523,
+       0.48950281009107,
+       0.46189326339320824,
+       0.4846683282722429,
+       0.476791653414051
+      ],
+      "mean": [
+       0.46162205511378634,
+       0.4897358933002506,
+       0.461951309447024,
+       0.4850838386445051,
+       0.47715210039038947
+      ],
+      "persistence": [
+       0.6650394376535342,
+       0.7162326695215302,
+       0.6681258989049015,
+       0.7006523000967714,
+       0.6992286268473648
+      ],
+      "ridge": [
+       0.4670732392420041,
+       0.49661629576147887,
+       0.4673811721459334,
+       0.49291516761596454,
+       0.4834278202991892
+      ]
+     },
+     "coverage": [
+      0.9215358931552587,
+      0.8964941569282137,
+      0.9248747913188647,
+      0.9081803005008348,
+      0.9181969949916527
+     ],
+     "first_origin": "2020-02-19",
+     "last_origin": "2024-12-02"
+    }
+   },
+   "validation_radius": [
+    0.9276873173866986,
+    0.908290246913468,
+    0.9726320533003612,
+    0.9351567833675399,
+    0.9043476285985946
+   ],
+   "gates": {
+    "beats_zero_all_horizons": false,
+    "beats_train_mean_all_horizons": false,
+    "beats_persistence_all_horizons": true,
+    "beats_ridge_all_horizons": false,
+    "coverage_at_least_0.85_all_horizons": true
+   },
+   "veriphysics": {
+    "title": "External model verification",
+    "subject": "Forecast (torch, float32 on cpu)",
+    "status": "pass",
+    "coverage": 0.6,
+    "results": [
+     {
+      "name": "output shape",
+      "status": "pass",
+      "value": 190.0,
+      "threshold": 190.0,
+      "unit": "",
+      "message": "predict(38, 32) -> (38, 5), contract says (38, 5)",
+      "evidence": []
+     },
+     {
+      "name": "finite outputs",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "non-finite values",
+      "message": "every output is finite",
+      "evidence": []
+     },
+     {
+      "name": "deterministic in evaluation mode",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "",
+      "message": "evaluated twice on the same probes",
+      "evidence": []
+     },
+     {
+      "name": "units declared",
+      "status": "pass",
+      "value": 37.0,
+      "threshold": null,
+      "unit": "",
+      "message": "every input and output has a declared unit",
+      "evidence": []
+     },
+     {
+      "name": "analytic gradient against finite differences",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "the model declares 'none': there is no second derivative source to compare against",
+      "evidence": []
+     },
+     {
+      "name": "stateful protocol",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "the model declares no state: the history checks cannot follow it",
+      "evidence": []
+     },
+     {
+      "name": "output dtype and device",
+      "status": "pass",
+      "value": 0.0,
+      "threshold": 0.0,
+      "unit": "",
+      "message": "float32 on cpu in, the same out",
+      "evidence": []
+     },
+     {
+      "name": "sensitivity to every declared input",
+      "status": "pass",
+      "value": 0.510831025220786,
+      "threshold": 1e-06,
+      "unit": "",
+      "message": "every declared input moves the output; the weakest by 5.11e-01 of the strongest",
+      "evidence": []
+     },
+     {
+      "name": "bounds",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "no output declares a range and the model cannot supply one: pass Field(..., bounds=(low, high)) on the outputs whose physical range you know",
+      "evidence": []
+     },
+     {
+      "name": "physics residuum",
+      "status": "not run",
+      "value": null,
+      "threshold": null,
+      "unit": "",
+      "message": "no residuum was supplied, and this module does not invent one: the equation a model should satisfy is the caller's to state, as a function of the declared inputs and outputs. Pass residuum=(inputs, outputs) -> residuals and its residuum_tolerance=",
+      "evidence": []
+     }
+    ],
+    "notes": [
+     "A NOT RUN row is missing evidence, not a pass: it lowers the coverage and stays NOT RUN until the artefact named in its message is supplied.",
+     "Nothing here validates the model. No measurement was compared against it, so `stages.model_validation` remains unvalidated whatever this report says.",
+     "The probes are the caller's batch of 38 row(s), so a raise on one of them is the model's, and the checks that called it record it as a failure."
+    ]
+   },
+   "decision": "REJECT",
+   "note": "One historical series; dependent windows, historical exposure in legacy report, no formal conformal guarantee, economic advice or physical validation.",
+   "sha256": {
+    "dataset": "1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2",
+    "checkpoint": "a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e"
+   }
+  },
+  "final_evidence_commit": "5276cf476bedebe1a730e61d7b9755c7dbba1287"
+ },
+ "provenance": {
+  "solver": "original mathematical numerical or historical statistical study",
+  "seed": 11617,
+  "library_version": "1.2.0",
+  "commit": "358b64264bbeb6c8f7e4083c8e75e340945e62ba",
+  "data_hash": "sha256:1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3955",
+ "tags": [
+  "experimental",
+  "research",
+  "forecast"
+ ],
+ "trust_report": {
+  "modelo": "campaign_fx_historical_forecast",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original numerical/statistical forecast qualification: falhou (crítica)",
+   "independent physical qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original numerical/statistical forecast qualification",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent physical qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

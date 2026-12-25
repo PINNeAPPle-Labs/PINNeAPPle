@@ -1,0 +1,12 @@
+{
+ "code_hash": "3306bc05cba7f174",
+ "figures": [],
+ "id": "dataset:campaign_civil_drill_joint_static_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.14,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Independent ordinary civilian drilling component static axial elastic reference original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

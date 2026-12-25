@@ -1,0 +1,16 @@
+{
+ "adapter": "external_stochastic_oscillator_forecast",
+ "original_verification": {
+  "research_verdict": "REJECT"
+ },
+ "validation_radius": [
+  0.19276548300815516,
+  0.24869486155504983,
+  0.3964626517735432,
+  0.5853695537451084,
+  0.636040745703425,
+  0.7892308618927493,
+  0.9273770078978858
+ ],
+ "observation_scale": 0.0628199169357309
+}

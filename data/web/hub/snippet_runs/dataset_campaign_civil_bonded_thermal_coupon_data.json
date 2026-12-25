@@ -1,0 +1,12 @@
+{
+ "code_hash": "171d0c951202f868",
+ "figures": [],
+ "id": "dataset:campaign_civil_bonded_thermal_coupon_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.34,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original low-temperature civil bonded-layer heat and elastic pointwise surrogate reference data\n{'train': 5000, 'dev': 1500, 'locked': 1500} Apache-2.0",
+ "timed_out": false
+}

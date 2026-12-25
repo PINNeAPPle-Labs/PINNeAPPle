@@ -1,0 +1,12 @@
+{
+ "code_hash": "f4d34afc98fd851a",
+ "figures": [],
+ "id": "dataset:campaign_lorenz96_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.83,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Dimensionless mathematical Lorenz-96 forecast (archived research) reference observations\n{'train': 2652, 'dev': 884, 'locked': 884} apache-2.0",
+ "timed_out": false
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "c479289fa2331c1a",
+ "figures": [],
+ "id": "dataset:campaign_civil_laminar_elbow_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.09,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original civil laminar-water elbow numerical section-average surrogate reference data\n{'train': 576, 'dev': 192, 'locked': 192} Apache-2.0",
+ "timed_out": false
+}

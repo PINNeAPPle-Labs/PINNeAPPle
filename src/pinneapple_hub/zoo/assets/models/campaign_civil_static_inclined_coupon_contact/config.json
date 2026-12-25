@@ -1,0 +1,9 @@
+{
+ "adapter": "external_civil_planar_coupon_research",
+ "seed": 16617,
+ "nodes_per_case": 49,
+ "friction_index": 4,
+ "original_verification": {
+  "research_verdict": "REJECT"
+ }
+}

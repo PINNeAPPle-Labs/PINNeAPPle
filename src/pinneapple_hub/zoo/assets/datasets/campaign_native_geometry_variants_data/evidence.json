@@ -1,0 +1,264 @@
+{
+ "schema": "pinneapple.native_demo_evidence/1",
+ "members": [
+  {
+   "name": "geometry-verified-inputs/drill_tool_joint/geometry.npz",
+   "sha256": "0cff9d336efb3a121dbb572b3795b035576e47d0cc7321c0a9ed7e83d32254c3",
+   "size": 32428
+  },
+  {
+   "name": "geometry-verified-inputs/drill_tool_joint/job.inp",
+   "sha256": "def93ebaa4095efb95bbc6fc82eb2c8ee94976b93bb2105c289753a2711e597c",
+   "size": 97431
+  },
+  {
+   "name": "geometry-verified-inputs/drill_tool_joint/load_constraints.npz",
+   "sha256": "edcbc8a349bd990379654cdba854840e7641cadefedb8e41e06d25187baa0cdc",
+   "size": 776
+  },
+  {
+   "name": "geometry-verified-inputs/drill_tool_joint/surface.obj",
+   "sha256": "9a0264d481cff35dcdfd7b68b31e387786231687abddd41951fac6ac2eafe66b",
+   "size": 81063
+  },
+  {
+   "name": "geometry-verified-inputs/automotive_crash_box/geometry.npz",
+   "sha256": "420294e0be9f2baf14e096ba699a861d602612cf0ca95370cac8db8b02c2a997",
+   "size": 23633
+  },
+  {
+   "name": "geometry-verified-inputs/automotive_crash_box/job.inp",
+   "sha256": "0199c76421e9453e843a8f4073a254e618c4806c86b00b1704dc61c6ba7488c0",
+   "size": 62084
+  },
+  {
+   "name": "geometry-verified-inputs/automotive_crash_box/barrier/geometry.npz",
+   "sha256": "7660cf564a11f59c285d6a24ef9e2e3a72d2402b4371a917b659c5581968984f",
+   "size": 2185
+  },
+  {
+   "name": "geometry-verified-inputs/automotive_crash_box/barrier/surface.obj",
+   "sha256": "56683282f16b1da6838bda806056e572e34a3e1e67defb592df69187872f3abe",
+   "size": 699
+  },
+  {
+   "name": "geometry-verified-inputs/automotive_crash_box/surface.obj",
+   "sha256": "2752d3e44c9725dd9ca30cfb186229c9007c2c86d25df6345fec332646b451ee",
+   "size": 44663
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/cold/p",
+   "sha256": "1db55fcca68601d0b91a1200f50916c626923bc7456305aa89059243dea95e15",
+   "size": 401
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/cold/T",
+   "sha256": "8d8c696667c039e38b4f87f073f2dd7bcde90e674eb35bab728503cda2849201",
+   "size": 431
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/cold/U",
+   "sha256": "032b1fe5d6f6420d5a824d8e48e30a31868af5f40d4225ff313b4d3f8ff96164",
+   "size": 378
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/cold/p_rgh",
+   "sha256": "e02f53d6acf13166771630f7b9d73e069eb489758ddcd90e8a9e6a0734e58a60",
+   "size": 426
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/hot/p",
+   "sha256": "a42059f2c7e7ff95aa0e1077eae9d1c893dade08b7b6d0cfea2585e7915a70c8",
+   "size": 340
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/hot/T",
+   "sha256": "c5d3c52bb2b87f4ea797305ecbe5656130835809ddb17e263489fde3b073a769",
+   "size": 390
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/hot/U",
+   "sha256": "210250b84d24ff94acb27721c32486f1a1d580910c05df388a3a59105d7f2813",
+   "size": 337
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/hot/p_rgh",
+   "sha256": "1d8cdf32d0048580907c73800ed3c05cf8f00dbd2b05a7d3f20725f64069757d",
+   "size": 358
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/wall/p",
+   "sha256": "32002d1e8594f1fc165c821a97d6a05a433d0e3a85e6dca6000bb105e52dc9e3",
+   "size": 345
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/wall/T",
+   "sha256": "a190f217d359dab9cbb5ca9a16a68631f92bd3994a93270c754adb4d8be0054d",
+   "size": 470
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/0/wall/p_rgh",
+   "sha256": "6a314c66ce471121876f8a615e5d7855817d33b5c193e7a06979aa38619fc4e8",
+   "size": 349
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/cold/fvSchemes",
+   "sha256": "ed5c2bc8f30e9780955220d86ae97e8d2d3ac78b6556d98267279410a1eba533",
+   "size": 455
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/cold/fvSolution",
+   "sha256": "7bd6fb95f4381f1e4d36a006e0fd0332143c4f1679f8da8fd3fe0a695a599b6e",
+   "size": 386
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/controlDict",
+   "sha256": "eaad615504fa24eadbd377a773abd1e3f16ede4c76e61db9fb8f3dda60d4f4ca",
+   "size": 373
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/fvSchemes",
+   "sha256": "ed5c2bc8f30e9780955220d86ae97e8d2d3ac78b6556d98267279410a1eba533",
+   "size": 455
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/hot/fvSchemes",
+   "sha256": "ed5c2bc8f30e9780955220d86ae97e8d2d3ac78b6556d98267279410a1eba533",
+   "size": 455
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/hot/fvSolution",
+   "sha256": "7bd6fb95f4381f1e4d36a006e0fd0332143c4f1679f8da8fd3fe0a695a599b6e",
+   "size": 386
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/fvSolution",
+   "sha256": "7bd6fb95f4381f1e4d36a006e0fd0332143c4f1679f8da8fd3fe0a695a599b6e",
+   "size": 386
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/wall/fvSchemes",
+   "sha256": "ed5c2bc8f30e9780955220d86ae97e8d2d3ac78b6556d98267279410a1eba533",
+   "size": 455
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/wall/fvSolution",
+   "sha256": "7bd6fb95f4381f1e4d36a006e0fd0332143c4f1679f8da8fd3fe0a695a599b6e",
+   "size": 386
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/system/blockMeshDict",
+   "sha256": "7c5b1aa9069f82cde38709ce18c6f3cbdc50682573fdaf0c84fbd9faa4c785e7",
+   "size": 4135
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/constant/cold/thermophysicalProperties",
+   "sha256": "9a7eea0bf7b7de2abeacdd65512cc601029c0ccd1cf3540cd066aab7fa25492e",
+   "size": 469
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/constant/cold/turbulenceProperties",
+   "sha256": "83ccd08a7cab4204a51cfd89ff8054145ad0548dbc823e3f1058ecc31ceff53a",
+   "size": 111
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/constant/g",
+   "sha256": "1cb9f5a1411a8099a50c51169d399d8b273ad37c3e4ae61726235b8a858c1953",
+   "size": 131
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/constant/hot/thermophysicalProperties",
+   "sha256": "89890184c897f2fa0479d1e3d02c4d51bdd7ea836a53b3525ead60f5964c639a",
+   "size": 468
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/constant/hot/turbulenceProperties",
+   "sha256": "83ccd08a7cab4204a51cfd89ff8054145ad0548dbc823e3f1058ecc31ceff53a",
+   "size": 111
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/constant/regionProperties",
+   "sha256": "bd0f7c6f49f80d48f9324216cdb856e1877e1b3a188f6c30e0b18a50b9448b3b",
+   "size": 124
+  },
+  {
+   "name": "geometry-verified-inputs/exchanger_double_pipe_refined/constant/wall/thermophysicalProperties",
+   "sha256": "17bb9785938f7708ceec1d84c3ffeec9751037a9f9f31553a9f26d1eafc3b752",
+   "size": 443
+  },
+  {
+   "name": "geometry-verified-inputs/civil_stiffened_hull_panel/geometry.npz",
+   "sha256": "ff004efd240d91615526021034b46f8a8a85d875a387eeeed3cb997e7976e94c",
+   "size": 30555
+  },
+  {
+   "name": "geometry-verified-inputs/civil_stiffened_hull_panel/job.inp",
+   "sha256": "48deb1419abee02272ad3278e6bad594d26c99de3f499f29a257f56b66225e4c",
+   "size": 112004
+  },
+  {
+   "name": "geometry-verified-inputs/civil_stiffened_hull_panel/load_constraints.npz",
+   "sha256": "da817bb0213f64d30375aba9b488b5e7900d26665f60ddade670c12c9b3ef3bf",
+   "size": 4957
+  },
+  {
+   "name": "geometry-verified-inputs/civil_stiffened_hull_panel/surface.obj",
+   "sha256": "c120552fea9f08166a8e17269e713d59a4c4c961ec2cea1b845b11020125c0a1",
+   "size": 86526
+  },
+  {
+   "name": "geometry-verified-inputs/verification.json",
+   "sha256": "be3a0609dc8557bd7d47ffa7ab3ce39d442cb27c2696d0fab88104cfd5d633dc",
+   "size": 7766
+  },
+  {
+   "name": "geometry-verified-inputs/furnace_lining/geometry.npz",
+   "sha256": "3692c1760b9699366a3e63d1da1c16fa73b7fd5dcbadc5b922a2c295f701cf8f",
+   "size": 152422
+  },
+  {
+   "name": "geometry-verified-inputs/furnace_lining/facet_tags.npy",
+   "sha256": "b213a8ea6de3e28a662d6f1a69fc696843f759faa9542fcb1f2caffa6f952c01",
+   "size": 101504
+  },
+  {
+   "name": "geometry-verified-inputs/furnace_lining/surface.obj",
+   "sha256": "e7afb9dbdc5a5935430df8e2929c1f7987c636856b1f334e14996f487ba6f3c1",
+   "size": 403622
+  },
+  {
+   "name": "geometry-verified-inputs/reservoir_corner_point/geometry.npz",
+   "sha256": "725989667d5cba57374883c57f713b254471229dab0215fd8da06a5d409d841e",
+   "size": 27162
+  },
+  {
+   "name": "geometry-verified-inputs/reservoir_corner_point/deck_geometry.npz",
+   "sha256": "c17a938bc33b7cb3454a139e7b4adf673f270ab1a0d859b8b4e11dc4918e5043",
+   "size": 7307
+  },
+  {
+   "name": "geometry-verified-inputs/reservoir_corner_point/surface.obj",
+   "sha256": "ceeafcff9bab1a0b40dab5d15920fd427d944c6806bf2b9bf7dd606d9b77838d",
+   "size": 30816
+  },
+  {
+   "name": "geometry-verified-inputs/elastoplastic_profiled_coupon/geometry.npz",
+   "sha256": "3629ea34e83dc9d544f54940464b8e11f592a7fdaa7e3ba061ba831b437639e3",
+   "size": 11723
+  },
+  {
+   "name": "geometry-verified-inputs/elastoplastic_profiled_coupon/job.inp",
+   "sha256": "f9943f1b15d04a885f92e7202151b406b75c8b4043a60fa39ccf79511bceed71",
+   "size": 23687
+  },
+  {
+   "name": "geometry-verified-inputs/elastoplastic_profiled_coupon/surface.obj",
+   "sha256": "df3440e5a4d59472a5ed95692f3040a0627f5dfc947cf41306a7207554ee8b3e",
+   "size": 22574
+  }
+ ],
+ "source_archive_sha256": "dd7d7f67a321757532af6541def8682f764f657facc591b0771e0902ca91a9f4",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3793",
+ "source_commit": "6891dda5d997ced591b84ed68ea35df1d41b4469",
+ "model_generated": false
+}

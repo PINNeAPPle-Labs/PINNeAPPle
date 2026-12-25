@@ -1,0 +1,12 @@
+{
+ "code_hash": "d07e40daf3ef32a8",
+ "figures": [],
+ "id": "dataset:campaign_abstract_unilateral_variation_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.25,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original abstract unilateral quadratic variational inequality model reference data\n{'train': 3096, 'dev': 1032, 'locked': 1032} Apache-2.0",
+ "timed_out": false
+}

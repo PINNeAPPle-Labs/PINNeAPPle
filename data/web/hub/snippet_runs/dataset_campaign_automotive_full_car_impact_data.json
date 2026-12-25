@@ -1,0 +1,12 @@
+{
+ "code_hash": "10f82732f48256bc",
+ "figures": [],
+ "id": "dataset:campaign_automotive_full_car_impact_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.32,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil full-length passenger-car equivalent body early-contact low-speed impact original native data\n{'train': 3, 'validation': 1, 'locked': 2} apache-2.0",
+ "timed_out": false
+}

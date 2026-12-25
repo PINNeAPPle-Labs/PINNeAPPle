@@ -1,0 +1,12 @@
+{
+ "code_hash": "08635607c605354b",
+ "figures": [],
+ "id": "model:campaign_abstract_three_state_bilinear_exchange",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.03,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "{'model': 'campaign_abstract_three_state_bilinear_exchange', 'version': '0.1.0', 'inputs': {'label': 'custom-0000004'}, 'outputs': {'state_a': 0.4201332926750183, 'state_b': 0.2345147281885147, 'state_c': 0.32891640067100525}, 'reference': {}, 'trust_decision': 'REJECT', 'note': 'actual held-out native design; not production approved'}",
+ "timed_out": false
+}

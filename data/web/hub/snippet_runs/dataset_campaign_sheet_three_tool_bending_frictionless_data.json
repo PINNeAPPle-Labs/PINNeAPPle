@@ -1,0 +1,12 @@
+{
+ "code_hash": "5f88194bbe2cf094",
+ "figures": [],
+ "id": "dataset:campaign_sheet_three_tool_bending_frictionless_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.4,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Three-tool sheet bending and springback original native data\n{'train': 4, 'validation': 1, 'locked': 1} apache-2.0",
+ "timed_out": false
+}

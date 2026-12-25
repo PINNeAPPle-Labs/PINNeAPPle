@@ -1,0 +1,12 @@
+{
+ "code_hash": "3178a0d9c3af0727",
+ "figures": [],
+ "id": "dataset:campaign_civil_square_bar_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.67,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original civil educational square-section numerical reference\n{'reference': 16} Apache-2.0",
+ "timed_out": false
+}

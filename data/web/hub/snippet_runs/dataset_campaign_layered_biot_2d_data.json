@@ -1,0 +1,12 @@
+{
+ "code_hash": "124620bdd12446ac",
+ "figures": [],
+ "id": "dataset:campaign_layered_biot_2d_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.83,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Layered 2D plane-strain coupled Biot reservoir original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

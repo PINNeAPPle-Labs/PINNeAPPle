@@ -1,0 +1,10 @@
+{
+ "adapter": "external_conjugate_channel_research",
+ "validation_radius": [
+  4.7430184176702825,
+  2.057038178252362
+ ],
+ "original_verification": {
+  "research_verdict": "REJECT"
+ }
+}

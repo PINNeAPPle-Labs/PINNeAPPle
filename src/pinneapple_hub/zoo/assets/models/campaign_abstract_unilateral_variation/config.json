@@ -1,0 +1,7 @@
+{
+ "adapter": "external_unilateral_math_research",
+ "validation_radius": 0.010463234288201359,
+ "original_verification": {
+  "research_verdict": "REJECT"
+ }
+}

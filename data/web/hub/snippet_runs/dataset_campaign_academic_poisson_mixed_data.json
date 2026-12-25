@@ -1,0 +1,12 @@
+{
+ "code_hash": "29babdb8282b9967",
+ "figures": [],
+ "id": "dataset:campaign_academic_poisson_mixed_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.44,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Academic mixed-boundary manufactured Poisson rectangle original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

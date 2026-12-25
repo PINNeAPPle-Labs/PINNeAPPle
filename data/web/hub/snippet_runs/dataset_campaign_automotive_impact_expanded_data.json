@@ -1,0 +1,12 @@
+{
+ "code_hash": "360cacd1004b89eb",
+ "figures": [],
+ "id": "dataset:campaign_automotive_impact_expanded_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.57,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Guided elastic automotive coupon impact, fixed normalized snapshot original native data\n{'train': 24, 'validation': 12, 'locked': 12} apache-2.0",
+ "timed_out": false
+}

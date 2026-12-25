@@ -1,0 +1,12 @@
+{
+ "code_hash": "80fb293e9db5b436",
+ "figures": [],
+ "id": "dataset:campaign_native_car_mesh_time_sensitivity_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.98,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Four native civil car early-contact mesh/time sensitivity cases and repeat evidence\n{'mesh2': 4064, 'mesh2_history': 100, 'mesh3': 6016, 'mesh3_history': 100, 'time2': 2112, 'time2_history': 100, 'time3': 2112, 'time3_history': 100} apache-2.0",
+ "timed_out": false
+}

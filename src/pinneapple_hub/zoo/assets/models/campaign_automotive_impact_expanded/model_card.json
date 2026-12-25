@@ -1,0 +1,320 @@
+{
+  "name": "campaign_automotive_impact_expanded",
+  "version": "0.1.0",
+  "task": "Guided elastic automotive coupon impact, fixed normalized snapshot",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ux",
+      "unit": "m"
+    },
+    {
+      "name": "vx",
+      "unit": "m/s"
+    },
+    {
+      "name": "sigma_xx",
+      "unit": "Pa"
+    },
+    {
+      "name": "kinetic_energy_density",
+      "unit": "J/m^3"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length": [
+        0.08,
+        0.12
+      ],
+      "width": [
+        0.018,
+        0.024
+      ],
+      "depth": [
+        0.018,
+        0.024
+      ]
+    },
+    "operating": {
+      "young_modulus": [
+        80000000.0,
+        120000000.0
+      ],
+      "density": [
+        900.0,
+        1100.0
+      ],
+      "speed": [
+        1.5,
+        2.5
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 6,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 64,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 200,
+    "lr": 0.002,
+    "seed": 7302,
+    "batch_designs": 4,
+    "loss_first": 0.49298515915870667,
+    "loss_last": 0.0024224978405982256,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 5.439,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 70880,
+    "wall_time_s": 5.439
+  },
+  "data_lineage": {
+    "dataset": "campaign_automotive_impact_expanded_data",
+    "source_commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+    "runtime_commit": "3285a0e54",
+    "checkpoint_sha256": "7987373de755bf136cba1a30a180b23daeab25d55e0144ed32f09e9218ab0dec",
+    "dataset_manifest_sha256": "d476b390757fd82401dc007ca24cf8a3d545dcaa5813d548f13cbc0d90e37471",
+    "environment": {
+      "python": "3.13.5",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {
+        "openfoam": "v1912",
+        "calculix": "This is Version 2.20"
+      },
+      "argv": [
+        "--case",
+        "automotive_impact",
+        "--out",
+        "../industrial-lpm-results/structural/expanded/automotive_impact",
+        "--geometries",
+        "24",
+        "--conditions",
+        "2",
+        "--epochs",
+        "200",
+        "--seed",
+        "7302",
+        "--width",
+        "64"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000012",
+          "custom-0000013",
+          "custom-0000018",
+          "custom-0000019",
+          "custom-0000020",
+          "custom-0000021",
+          "custom-0000026",
+          "custom-0000027",
+          "custom-0000028",
+          "custom-0000029",
+          "custom-0000030",
+          "custom-0000031",
+          "custom-0000032",
+          "custom-0000033",
+          "custom-0000034",
+          "custom-0000035",
+          "custom-0000042",
+          "custom-0000043",
+          "custom-0000046",
+          "custom-0000047"
+        ],
+        "validation": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000008",
+          "custom-0000009",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000036",
+          "custom-0000037",
+          "custom-0000044",
+          "custom-0000045"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000022",
+          "custom-0000023",
+          "custom-0000024",
+          "custom-0000025",
+          "custom-0000038",
+          "custom-0000039",
+          "custom-0000040",
+          "custom-0000041"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          1,
+          5,
+          6,
+          9,
+          10,
+          13,
+          14,
+          15,
+          16,
+          17,
+          21,
+          23
+        ],
+        "validation": [
+          2,
+          4,
+          7,
+          8,
+          18,
+          22
+        ],
+        "locked": [
+          0,
+          3,
+          11,
+          12,
+          19,
+          20
+        ]
+      },
+      "design_count": {
+        "train": 24,
+        "validation": 12,
+        "locked": 12
+      },
+      "geometry_count": {
+        "train": 12,
+        "validation": 6,
+        "locked": 6
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "structural/expanded/automotive_impact/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.13336441277123795,
+    "locked/relative_l2": 0.16195245864060204
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3790",
+  "trust_report": {
+    "modelo": "campaign_automotive_impact_expanded",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 7302,
+    "data_hash": "sha256:d476b390757fd82401dc007ca24cf8a3d545dcaa5813d548f13cbc0d90e37471",
+    "commit": "ad86be18a66b4764b3b30f5b8217481046a232ed",
+    "runtime_commit": "3285a0e54"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T13:17:04+00:00"
+  }
+}

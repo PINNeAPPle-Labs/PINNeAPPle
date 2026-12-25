@@ -1,0 +1,12 @@
+{
+ "code_hash": "9770d878d0b4c808",
+ "figures": [],
+ "id": "dataset:campaign_elastoplastic_coupon_expanded_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.59,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Controlled implicit dynamic elastoplastic coupon, final free unloaded state original native data\n{'train': 24, 'validation': 12, 'locked': 12} apache-2.0",
+ "timed_out": false
+}

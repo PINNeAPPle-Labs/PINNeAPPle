@@ -1,0 +1,12 @@
+{
+ "code_hash": "544d019eace75178",
+ "figures": [],
+ "id": "dataset:campaign_civil_converter_lining_pointwise_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.91,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Indicative civil converter lining local thermal-column pointwise surrogate reference data\n{'train': 36720, 'dev': 12240, 'locked': 12240} Apache-2.0",
+ "timed_out": false
+}

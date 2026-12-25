@@ -1,0 +1,26 @@
+{
+  "source_archive_sha256": "da6c7283f7894dda25106d43f7848422cdcc1ee478920b3040fd8d3f08b27454",
+  "original_member_sha256": {
+    "evaluate.py": "6c9d537599100a76d7f833244f8351a7ddc1f70ddf6583c58fe059efebc8b7eb",
+    "plot.py": "26484d9450eb5551332c9cbff18f3ec53a3d289a43e1c44fc62d53fa3ac336ad",
+    "train.py": "5ec26cc9a1ba47aeec136109406c55657ba6506f157112ea22d603c3c3a6cf3c",
+    "initial.pt": "f6d8362b0ae3f8e3deb5bd9b2e6cda58bcee76d531a9c3a86dbafe754519c299",
+    "trained.pt": "a77dfd7c04cd02f3ef5df9d0c6c81d2445011413e823d48c968f03abcad131bf",
+    "data.npz": "f77bd80311b2dd9d19900cfcf0180ba00785fa2246009f5dd3e2f5bc151f33dc",
+    "initial_evaluation.npz": "15ddb24df4ae58767cb21e3e14c8b55d109505d94ba101c8f4bea7b7e0c442e6",
+    "trained_evaluation.npz": "fe99f12763153af5db56250eaa7cfaad58c76d53e569502ceb73b3fb18dfb96a",
+    "evaluation.json": "b7ad418f85943cff0773d738507ec3d01ad83081e79af6bf3e62b59a5e74d18f",
+    "history.json": "5703b0f08352be3786f89bee59f62cab78039ea322b4afd6a241a40496007752",
+    "training_metadata.json": "455be26dff752cdbfadfca25e6899fa6c6423e2a6de60bb899640420227101c5",
+    "initial_veriphysics.txt": "63054356bd1bd534a7011259334d43d8f2897fb2c8378ffaab8c18ef0eb51941",
+    "trained_veriphysics.txt": "2c9862a75fa3b7c0329960b7e394312cb068763841d714fdb8b26b3ab9b46371",
+    "README.md": "eda1be1fbbd8af528fba2a2d93d8932a0ee937e9574d73803520fa4a5ef7bb5e",
+    "Standalone_PINN_VeriPhysics.png": "d4eff41ce52485d70eeba99a590b7a0b905aaf431846747c0de2e2d42b2ea3d0"
+  },
+  "exact_trained_checkpoint_file": "trained.pt",
+  "omitted_from_evidence_zip": [
+    "trained.pt",
+    "Standalone_PINN_VeriPhysics.png"
+  ],
+  "derivation": "data.npz copies original numeric arrays under split__column keys; one-dimensional arrays flattened; DeepONet shared coordinates repeated for each original group; no retraining or new labels"
+}

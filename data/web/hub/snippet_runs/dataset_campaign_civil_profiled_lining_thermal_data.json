@@ -1,0 +1,12 @@
+{
+ "code_hash": "2755e4a3a00c8f86",
+ "figures": [],
+ "id": "dataset:campaign_civil_profiled_lining_thermal_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.8,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "civil profiled lining thermal original native data\n{'train': 10, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

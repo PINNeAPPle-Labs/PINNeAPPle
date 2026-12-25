@@ -1,0 +1,12 @@
+{
+ "code_hash": "0fcf31834b996fd7",
+ "figures": [],
+ "id": "dataset:campaign_civil_plane_strain_hole_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.17,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "8 rows; ['label', 'geometry_id', 'conditioning', 'point_offsets', 'query_offsets', 'points', 'normals', 'query']\napache-2.0",
+ "timed_out": false
+}

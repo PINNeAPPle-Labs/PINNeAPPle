@@ -1,0 +1,305 @@
+{
+  "name": "campaign_civil_finite_eddy_coupon",
+  "version": "0.1.0",
+  "task": "Civil finite circular metal coupon eddy-current inspection",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "a_phi_real_wb_m",
+      "unit": "Wb/m"
+    },
+    {
+      "name": "a_phi_imag_wb_m",
+      "unit": "Wb/m"
+    },
+    {
+      "name": "j_phi_real_a_m2",
+      "unit": "A/m2"
+    },
+    {
+      "name": "j_phi_imag_a_m2",
+      "unit": "A/m2"
+    },
+    {
+      "name": "joule_density_w_m3",
+      "unit": "W/m3"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "coupon_radius_m": [
+        0.013,
+        0.017
+      ],
+      "thickness_m": [
+        0.0017,
+        0.0025
+      ],
+      "recess_radius_m": [
+        0.0025,
+        0.0038
+      ],
+      "recess_depth_fraction": [
+        0.15,
+        0.35
+      ],
+      "coil_inner_m": [
+        0.0018,
+        0.0022
+      ],
+      "coil_outer_m": [
+        0.0037,
+        0.0043
+      ],
+      "lift_off_m": [
+        0.0004,
+        0.0008
+      ],
+      "coil_height_m": [
+        0.0015,
+        0.0021
+      ]
+    },
+    "operating": {
+      "frequency_hz": [
+        6500.0,
+        15000.0
+      ],
+      "conductivity_s_m": [
+        14000000.0,
+        23000000.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 5,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 2,
+    "loss_first": 0.04110445827245712,
+    "loss_last": 0.001484365202486515,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 2.136,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 30372,
+    "wall_time_s": 2.136
+  },
+  "data_lineage": {
+    "dataset": "campaign_civil_finite_eddy_coupon_data",
+    "source_commit": "7349075fd42e115f310be39c0a52a9112082dd67",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3843",
+    "runtime_commit": "ab70233",
+    "checkpoint_sha256": "7de7cd2758c57381c71ecced07fb6dcaf632c347be118fabbdd752df179d6e23",
+    "dataset_manifest_sha256": "798455517a52080a7129d701f493a0a7cc395ae978e0391d3417587143a7137a",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "civil_finite_eddy_coupon",
+        "--profile",
+        "smoke",
+        "--out",
+        "../model",
+        "--geometries",
+        "16",
+        "--conditions",
+        "1",
+        "--epochs",
+        "80",
+        "--width",
+        "32",
+        "--code",
+        "16",
+        "--ensemble-heads",
+        "4",
+        "--seed",
+        "1729",
+        "--batch-designs",
+        "2"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000009",
+          "custom-0000011",
+          "custom-0000013",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000010",
+          "custom-0000014"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000012"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          13,
+          15
+        ],
+        "validation": [
+          7,
+          8,
+          10,
+          14
+        ],
+        "locked": [
+          0,
+          1,
+          2,
+          12
+        ]
+      },
+      "design_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "model/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.26389939394907913,
+    "locked/relative_l2": 0.2987059895195156
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3843",
+  "trust_report": {
+    "modelo": "campaign_civil_finite_eddy_coupon",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:798455517a52080a7129d701f493a0a7cc395ae978e0391d3417587143a7137a",
+    "commit": "7349075fd42e115f310be39c0a52a9112082dd67",
+    "runtime_commit": "ab70233"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T22:02:52+00:00"
+  }
+}

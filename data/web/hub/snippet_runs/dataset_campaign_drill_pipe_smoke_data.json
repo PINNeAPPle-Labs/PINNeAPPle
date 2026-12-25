@@ -1,0 +1,12 @@
+{
+ "code_hash": "4fa5b9fa7c8d940a",
+ "figures": [],
+ "id": "dataset:campaign_drill_pipe_smoke_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.12,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Axially loaded hollow drill-pipe segment original native data\n{'train': 6, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

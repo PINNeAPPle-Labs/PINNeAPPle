@@ -1,0 +1,12 @@
+{
+ "code_hash": "1793bda2cab1e9be",
+ "figures": [],
+ "id": "dataset:campaign_fx_historical_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.86,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Historical DEXUSEU log-difference retrospective audit reference data\n{'train': 1985, 'dev': 599, 'locked': 599} ODC-PDDL-1.0",
+ "timed_out": false
+}

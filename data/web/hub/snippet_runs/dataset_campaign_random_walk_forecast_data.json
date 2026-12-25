@@ -1,0 +1,12 @@
+{
+ "code_hash": "7b1f321dd65f637c",
+ "figures": [],
+ "id": "dataset:campaign_random_walk_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.11,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Dimensionless mathematical Gaussian random-walk null forecast (archived research) reference data\n{'train': 6924, 'dev': 2308, 'locked': 2308} apache-2.0",
+ "timed_out": false
+}

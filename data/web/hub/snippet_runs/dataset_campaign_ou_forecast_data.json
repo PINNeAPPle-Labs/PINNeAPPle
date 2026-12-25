@@ -1,0 +1,12 @@
+{
+ "code_hash": "97bd1d79d75e424a",
+ "figures": [],
+ "id": "dataset:campaign_ou_forecast_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 2.96,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research) reference data\n{'train': 2700, 'dev': 900, 'locked': 900} apache-2.0",
+ "timed_out": false
+}

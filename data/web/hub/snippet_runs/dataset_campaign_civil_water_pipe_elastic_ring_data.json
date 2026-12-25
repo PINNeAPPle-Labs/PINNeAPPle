@@ -1,0 +1,12 @@
+{
+ "code_hash": "3dfd1e8cd085ee5a",
+ "figures": [],
+ "id": "dataset:campaign_civil_water_pipe_elastic_ring_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.43,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil low-service-pressure water plumbing elastic ring original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

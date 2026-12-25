@@ -1,0 +1,12 @@
+{
+ "code_hash": "1f7dab3f6588c99e",
+ "figures": [],
+ "id": "geometry:archived_exchanger_double_pipe_refined",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.31,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "generated native blockMesh inputs only; OpenFOAM not run\n4135",
+ "timed_out": false
+}

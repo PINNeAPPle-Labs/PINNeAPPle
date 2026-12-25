@@ -1,0 +1,12 @@
+{
+ "code_hash": "267eaf2b73c23a38",
+ "figures": [],
+ "id": "dataset:campaign_binary_phase_heat_treatment_refined_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.55,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Refined 2D latent-coupled binary heat treatment original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "9f6b496172d7262a",
+ "figures": [],
+ "id": "dataset:campaign_civil_round_ac_conductor_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.14,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil low-frequency AC round conductor internal RMS losses original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

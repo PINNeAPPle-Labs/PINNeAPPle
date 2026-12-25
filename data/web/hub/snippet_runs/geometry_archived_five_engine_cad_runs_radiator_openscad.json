@@ -1,0 +1,12 @@
+{
+ "code_hash": "8297a85245c626f7",
+ "figures": [],
+ "id": "geometry:archived_five_engine_cad_runs_radiator_openscad",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.33,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n4201",
+ "timed_out": false
+}

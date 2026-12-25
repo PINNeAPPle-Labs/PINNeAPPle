@@ -1,0 +1,12 @@
+{
+ "code_hash": "08e8deb772f7c417",
+ "figures": [],
+ "id": "dataset:campaign_reservoir_layered_history_match_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.23,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Layered 3D conservative oil/water history-match forward reference original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "1e2a9f91875f3934",
+ "figures": [],
+ "id": "geometry:archived_cad_cht_cad_vertical_revision0_cadquery",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.36,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n15896",
+ "timed_out": false
+}

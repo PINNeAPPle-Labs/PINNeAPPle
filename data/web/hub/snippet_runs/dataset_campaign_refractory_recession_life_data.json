@@ -1,0 +1,12 @@
+{
+ "code_hash": "f56f829a0a7ea1ea",
+ "figures": [],
+ "id": "dataset:campaign_refractory_recession_life_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.16,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Receding refractory lining thermal and material-loss reference original native data\n{'train': 3, 'validation': 1, 'locked': 2} apache-2.0",
+ "timed_out": false
+}

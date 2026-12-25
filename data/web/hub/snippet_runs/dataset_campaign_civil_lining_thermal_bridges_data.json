@@ -1,0 +1,12 @@
+{
+ "code_hash": "e37f27658dbb181e",
+ "figures": [],
+ "id": "dataset:campaign_civil_lining_thermal_bridges_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.99,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Civil multilayer refractory lining with staggered thermal bridges original native data\n{'train': 8, 'validation': 4, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

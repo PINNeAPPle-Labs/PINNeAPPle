@@ -1,0 +1,12 @@
+{
+ "code_hash": "b4604efa09e797f7",
+ "figures": [],
+ "id": "dataset:campaign_civil_legacy_fin_heat_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 4.3,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original actual civil steady fin 3D native thermal verification\n{'reference': 5466} Apache-2.0",
+ "timed_out": false
+}

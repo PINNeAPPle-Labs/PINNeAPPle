@@ -1,0 +1,12 @@
+{
+ "code_hash": "1e9e9f2df2c0afaa",
+ "figures": [],
+ "id": "dataset:campaign_civil_double_interface_contact_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.24,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original low-load civil double-interface coupon contact surface surrogate reference data\n{'train': 1176, 'dev': 392, 'locked': 392} Apache-2.0",
+ "timed_out": false
+}

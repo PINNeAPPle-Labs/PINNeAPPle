@@ -1,0 +1,17 @@
+{
+  "layers": [
+    1,
+    32,
+    32,
+    1
+  ],
+  "dtype": "float64",
+  "input_transform": "2*x-1",
+  "original_verification": {
+    "research_verdict": "APPROVED (native manufactured-case grade only)",
+    "external_status": "PASS",
+    "external_coverage": 0.8
+  },
+  "inference_backend": "NumPy float64 operations on original JAX parameters",
+  "adapter": "external_jax_poisson_pinn"
+}

@@ -91,6 +91,8 @@ def plan(staging: Path | None = None, *, need_files: bool = True, hub_fallback: 
     items, work = [], (_workdir(work) if need_files else None)
     for kind in ("models", "datasets"):
         for name, e in art.manifest()[kind].items():
+            if e.get("research_only"):
+                continue  # requires reviewed publication/export workflow; bundled files remain available offline
             if only and name not in only:
                 continue
             hub_only = not all(spec.get("bundled") for spec in e["files"].values())

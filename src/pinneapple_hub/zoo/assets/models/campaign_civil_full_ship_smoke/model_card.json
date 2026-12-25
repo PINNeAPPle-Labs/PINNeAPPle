@@ -1,0 +1,266 @@
+{
+  "name": "campaign_civil_full_ship_smoke",
+  "version": "0.1.0",
+  "task": "Civil full cargo ship supported hull",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ux",
+      "unit": "m"
+    },
+    {
+      "name": "uy",
+      "unit": "m"
+    },
+    {
+      "name": "uz",
+      "unit": "m"
+    },
+    {
+      "name": "von_mises",
+      "unit": "Pa"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        90.0,
+        110.0
+      ],
+      "beam_m": [
+        14.0,
+        18.0
+      ],
+      "depth_m": [
+        8.0,
+        10.0
+      ],
+      "effective_plate_thickness_m": [
+        0.045,
+        0.065
+      ],
+      "bow_rise_m": [
+        1.1,
+        2.0
+      ],
+      "deckhouse_height_m": [
+        3.5,
+        5.0
+      ]
+    },
+    "operating": {
+      "young_modulus_pa": [
+        195000000000.0,
+        215000000000.0
+      ],
+      "poisson_ratio": [
+        0.26,
+        0.31
+      ],
+      "draft_m": [
+        4.0,
+        6.0
+      ],
+      "deck_cargo_pressure_pa": [
+        10000.0,
+        25000.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 16,
+    "code": 16,
+    "n_heads": 2,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 4,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 2,
+    "loss_first": 0.09112275391817093,
+    "loss_last": 0.06847619265317917,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 6.732,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 18328,
+    "wall_time_s": 6.732
+  },
+  "data_lineage": {
+    "dataset": "campaign_civil_full_ship_smoke_data",
+    "source_commit": "6d284703940e5a136af1f6e606512293ec71bdd1",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+    "runtime_commit": "6891dda",
+    "checkpoint_sha256": "798e68b862b82f0b82d3c06ad3f8d2c82935de71af29b9d92ceddda9bbfac756",
+    "dataset_manifest_sha256": "6bc08ed5846b261d6e7c2119d5d62033427948e745c1e22375192b4a184ebed9",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {
+        "calculix": "This is Version 2.20"
+      },
+      "argv": []
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000008",
+          "custom-0000009"
+        ],
+        "validation": [
+          "custom-0000006",
+          "custom-0000007"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000010",
+          "custom-0000011"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          5
+        ]
+      },
+      "design_count": {
+        "train": 6,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 3,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "lpm_ship/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 1.3518673015729392,
+    "locked/relative_l2": 1.216650199175007
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3794",
+  "trust_report": {
+    "modelo": "campaign_civil_full_ship_smoke",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:6bc08ed5846b261d6e7c2119d5d62033427948e745c1e22375192b4a184ebed9",
+    "commit": "6d284703940e5a136af1f6e606512293ec71bdd1",
+    "runtime_commit": "6891dda"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T15:21:04+00:00"
+  }
+}

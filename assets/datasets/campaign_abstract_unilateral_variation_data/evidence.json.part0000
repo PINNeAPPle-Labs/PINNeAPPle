@@ -1,0 +1,40 @@
+{
+ "schema": "pinneapple.abstract_unilateral_research/1",
+ "members": [
+  {
+   "name": "dataset.npz",
+   "size": 81021,
+   "sha256": "01ef8ea2f7855bc2cda59cac641e6ac04fed1b68e175a1be87e105efe229875e"
+  },
+  {
+   "name": "predictions.npz",
+   "size": 24530,
+   "sha256": "cafce999b1aa9357d1dce46c24a39bfc6aafa91ad5e553279b30e617cf88b172"
+  },
+  {
+   "name": "report.json",
+   "size": 2683,
+   "sha256": "de1860cb0e1fd75c0aed700e3cd1f374c39bbd2bb9782181c64f99063f26bac2"
+  },
+  {
+   "name": "study.json",
+   "size": 994,
+   "sha256": "4e36534a403ff4d996c79140361f0ccca5f3d20ae6b277cc0d2f87b221c26e2b"
+  },
+  {
+   "name": "abstract.png",
+   "size": 156590,
+   "sha256": "9c272ba3aea8530e329712eda38a405c309e0b0eef77e21e427c77e116687d49"
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972",
+ "original_dataset_sha256": "01ef8ea2f7855bc2cda59cac641e6ac04fed1b68e175a1be87e105efe229875e",
+ "original_checkpoint_sha256": "24d51c55847074f553d657f558603673c6333c19a57fd68102ef3e980a869307",
+ "source_commit": "aac88accb4b5d3175f7659174ab7a5996c267beb",
+ "final_evidence_commit": "0e914040dd53f90967071ae42905a45d7eff65c9",
+ "source_archive_sha256": "57fc219acdc1bbe9d90f96d6aa96d8a3ed403b8072af2119937ff087e59dc609",
+ "geometry": "Dimensionless P1 grid, no physical CAD or device",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -1,0 +1,198 @@
+{
+ "models": {
+  "campaign_abstract_unilateral_variation": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972",
+   "source_commit": "aac88accb4b5d3175f7659174ab7a5996c267beb",
+   "adapter": "external_unilateral_math_research",
+   "dataset": "campaign_abstract_unilateral_variation_data",
+   "task": "Original abstract unilateral quadratic variational inequality model",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "guard_metrics": [
+    "locked/model_rmse",
+    "locked/ridge_rmse",
+    "locked/independent_analytic_rmse",
+    "locked/coverage",
+    "locked/radius",
+    "locked/minimum_slack",
+    "locked/fixed_boundary_max"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-unilateral-variation",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "24d51c55847074f553d657f558603673c6333c19a57fd68102ef3e980a869307",
+     "size": 21821,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_unilateral_variation/weights.pt.part0000",
+       "sha256": "24d51c55847074f553d657f558603673c6333c19a57fd68102ef3e980a869307",
+       "size": 21821
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "fddeeffd10949aa84f4f213297604ef388abad13cf4da2eee718565288b2e9b7",
+     "size": 6385,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_unilateral_variation/model_card.json.part0000",
+       "sha256": "fddeeffd10949aa84f4f213297604ef388abad13cf4da2eee718565288b2e9b7",
+       "size": 6385
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "7f41e0174b7e3c16a71557a22bfc0bd79e209b8cc933fafebcc97b271a059650",
+     "size": 159,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_abstract_unilateral_variation/config.json.part0000",
+       "sha256": "7f41e0174b7e3c16a71557a22bfc0bd79e209b8cc933fafebcc97b271a059650",
+       "size": 159
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_abstract_unilateral_variation_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972",
+   "source_commit": "aac88accb4b5d3175f7659174ab7a5996c267beb",
+   "title": "Original abstract unilateral quadratic variational inequality model reference data",
+   "description": "20 actual synthetic mathematical P1 configurations with 129 dimensionless nodes and native and exact analytical fields; original KKT, multiplier, energy and slack arrays retained.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3972",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-unilateral-variation-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 3096,
+     "description": "Original independent dimensionless mathematical configurations"
+    },
+    "dev": {
+     "n": 1032,
+     "description": "Original independent dimensionless mathematical configurations"
+    },
+    "locked": {
+     "n": 1032,
+     "description": "Original independent dimensionless mathematical configurations"
+    }
+   },
+   "split_rule": "Original disjoint 12/4/4 mathematical configurations",
+   "columns": {
+    "x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "function_index": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "parameter_0": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "parameter_1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "parameter_2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "parameter_3": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "parameter_4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "u": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "analytic_u": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original mathematical coordinate, coefficient, output or group"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "55838e03582a201c8d5dd1a00505b607d8cd029b724296d6bd726f9bb332e954",
+     "size": 251259,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_unilateral_variation_data/evidence.zip.part0000",
+       "sha256": "55838e03582a201c8d5dd1a00505b607d8cd029b724296d6bd726f9bb332e954",
+       "size": 251259
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "f3a5031654505b7ed67a41e7086496d0ec8e9384a9b226fe65934881402ef087",
+     "size": 1381,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_unilateral_variation_data/evidence.json.part0000",
+       "sha256": "f3a5031654505b7ed67a41e7086496d0ec8e9384a9b226fe65934881402ef087",
+       "size": 1381
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "b299bfefaf755c3128d3a00b2daa22b1bd717005c1230c896fe260f6c3c19af8",
+     "size": 49647,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_unilateral_variation_data/data.npz.part0000",
+       "sha256": "b299bfefaf755c3128d3a00b2daa22b1bd717005c1230c896fe260f6c3c19af8",
+       "size": 49647
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

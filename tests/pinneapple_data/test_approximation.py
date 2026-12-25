@@ -46,3 +46,21 @@ def test_corrupted_sample_ranks_first(cls):
     bad = int(np.argmin((x**2).sum(axis=1)))  # most central point
     y[bad] += 5.0
     assert np.argmax(cls(x, y).outlier_scores()) == bad
+
+
+@pytest.mark.parametrize("cls", [RBFSurrogate, OrdinaryKriging])
+def test_bad_designs_and_constant_response(cls):
+    x = _design(10)
+    y = x[:, 0].copy()
+    with pytest.raises(ValueError, match="duplicate"):
+        cls(np.vstack([x, x[:1]]), np.append(y, y[0]))
+    y[0] = np.nan
+    with pytest.raises(ValueError, match="finite"):
+        cls(x, y)
+    assert np.all(cls(x, np.ones(10)).outlier_scores() == 0)
+
+
+def test_rbf_rejects_collinear_design():
+    t = np.linspace(0, 1, 8)
+    with pytest.raises(ValueError, match="rank deficient"):
+        RBFSurrogate(np.column_stack([t, t]), t)

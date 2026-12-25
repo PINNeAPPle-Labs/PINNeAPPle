@@ -1,8 +1,36 @@
 """RBF and ordinary Kriging surrogates with leave-one-out errors and outlier scores."""
+from itertools import combinations_with_replacement
+
 import numpy as np
 from scipy.interpolate import RBFInterpolator
 
 from pinneapple_data.co_kriging import GaussianProcess
+
+
+def _check(x, y):
+    x, y = np.asarray(x, float), np.asarray(y, float).ravel()
+    if x.ndim != 2 or len(x) != len(y):
+        raise ValueError("x must be (n, d) and y must have n values")
+    if not (np.isfinite(x).all() and np.isfinite(y).all()):
+        raise ValueError("x and y must be finite")
+    if len(y) < 3:
+        raise ValueError("need at least 3 samples")
+    if len(np.unique(x, axis=0)) != len(x):
+        raise ValueError("duplicate sites in x")
+    if (np.ptp(x, axis=0) == 0).any():
+        raise ValueError("an input column is constant")
+    return x, y
+
+
+def _check_tail(x, degree):
+    """The polynomial tail must stay full rank with any one sample left out."""
+    cols = [np.prod(x[:, list(c)], axis=1)
+            for k in range(degree + 1)
+            for c in combinations_with_replacement(range(x.shape[1]), k)]
+    P = np.column_stack(cols) if cols else np.empty((len(x), 0))
+    for i in range(len(x)):
+        if np.linalg.matrix_rank(np.delete(P, i, axis=0)) < P.shape[1]:
+            raise ValueError("design is rank deficient for the polynomial tail")
 
 
 def _span(x):
@@ -12,9 +40,10 @@ def _span(x):
 
 class RBFSurrogate:
     def __init__(self, x, y, kernel="thin_plate_spline", degree=1, epsilon=1.0):
-        x, self.y = np.asarray(x, float), np.asarray(y, float).ravel()
+        x, self.y = _check(x, y)
         self.lo, self.span = x.min(axis=0), _span(x)
         self.x = (x - self.lo) / self.span
+        _check_tail(self.x, degree)
         self.kw = dict(kernel=kernel, degree=degree, epsilon=epsilon)
         self.model = RBFInterpolator(self.x, self.y, **self.kw)
 
@@ -30,13 +59,16 @@ class RBFSurrogate:
         return e
 
     def outlier_scores(self):
+        if np.ptp(self.y) == 0:
+            return np.zeros(len(self.y))
         e = np.abs(self.loo_errors())
         return e / max(np.median(e), 1e-12)
 
 
 class OrdinaryKriging:
     def __init__(self, x, y):
-        x, y = np.asarray(x, float), np.asarray(y, float).ravel()
+        x, y = _check(x, y)
+        self.y = y
         self.gp = GaussianProcess().fit(x, y, scale=_span(x))
         self.x = self.gp._scaled(x)
         n = len(y)
@@ -57,5 +89,7 @@ class OrdinaryKriging:
         return self.coef[:-1] / d, np.sqrt(1.0 / d)
 
     def outlier_scores(self):
+        if np.ptp(self.y) == 0:
+            return np.zeros(len(self.y))
         e, std = self.loo_errors()
         return np.abs(e) / std

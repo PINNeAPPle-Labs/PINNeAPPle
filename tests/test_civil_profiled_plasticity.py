@@ -52,3 +52,26 @@ def test_native_refined_audit_and_tamper(tmp_path):
     assert audit_native(folder / "native_fields.npz", G, OPERATING, q, v, opts) == diag
     with pytest.raises(ValueError):
         audit_native(folder / "native_fields.npz", G, OPERATING, q, v + 1, opts)
+
+
+def test_fixed_retry_preserves_rejected_native_branch(tmp_path, monkeypatch):
+    from examples.industrial_lpm import civil_profiled_plasticity as mod
+
+    calls = []
+    folder = tmp_path / "coupon"
+
+    def fake(g, o, where, **options):
+        where.mkdir()
+        calls.append((g, o, options))
+        if not options:
+            (where / "native_rejected.txt").write_text("actual failure marker")
+            raise ValueError(
+                "native profile coupon compression/free unload/plasticity screen failed"
+            )
+        (where / "provenance.json").write_text("{}")
+        return "success"
+
+    monkeypatch.setattr(mod, "execute", fake)
+    assert mod.execute_adaptive(G, OPERATING, folder) == "success"
+    assert calls == [(G, OPERATING, {}), (G, OPERATING, {"increment": 0.0125})]
+    assert (folder / "failed_increment_0.025" / "native_rejected.txt").is_file()

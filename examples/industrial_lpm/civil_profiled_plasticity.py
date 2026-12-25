@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -201,6 +202,43 @@ def execute(g, o, folder, **options):
     return m, q, v, diag
 
 
+def preserve_initial_retry(folder, initial):
+    """Preserve the rejected native branch and explicit chosen retry provenance."""
+    folder, initial = Path(folder), Path(initial)
+    if not initial.is_dir() or not folder.is_dir():
+        raise ValueError("missing actual native initial/retry directories")
+    shutil.move(str(initial), str(folder / "failed_increment_0.025"))
+    provenance = folder / "provenance.json"
+    if provenance.is_file():
+        record = json.loads(provenance.read_text())
+        record["numerical_retry"] = {
+            "initial_increment": 0.025,
+            "retry_increment": 0.0125,
+            "reason": "Native original compression/free unload/plasticity screen failed; fixed smaller increment, identical physical inputs and limits.",
+            "rejected_native_path": "failed_increment_0.025",
+        }
+        provenance.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n")
+
+
+def execute_adaptive(g, o, folder):
+    """One fixed numerical retry only for the native load/unload screen."""
+    folder = Path(folder)
+    try:
+        return execute(g, o, folder)
+    except ValueError as exc:
+        if str(exc) != "native profile coupon compression/free unload/plasticity screen failed":
+            raise
+        initial = folder.with_name(folder.name + "-initial-failure")
+        if initial.exists():
+            raise FileExistsError(initial) from exc
+        folder.rename(initial)
+        try:
+            return execute(g, o, folder, increment=0.0125)
+        finally:
+            if folder.is_dir():
+                preserve_initial_retry(folder, initial)
+
+
 def uniform_limit(g, o):
     """Independent small-strain uniaxial J2 bilinear law (not NLGEOM exact)."""
     e = o["peak_compression"]
@@ -257,7 +295,7 @@ def make(case_name, native_dir):
         problem.validate_parameters(spec)
         if not re.fullmatch(r"custom-\d{7}", spec.label):
             raise ValueError("unsafe native label")
-        m, q, v, _ = execute(spec.geometry, spec.operating, Path(native_dir) / spec.label)
+        m, q, v, _ = execute_adaptive(spec.geometry, spec.operating, Path(native_dir) / spec.label)
         return pp.lpm.case(spec, points=m.points, normals=m.normals, query=q, target=v)
 
     return problem, simulate

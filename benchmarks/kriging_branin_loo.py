@@ -35,7 +35,8 @@ for n in (20, 40):
             krg.set_training_values(x[m], y[m])
             krg.train()
             ref[i] = y[i] - krg.predict_values(x[i:i + 1]).item()
-        rmse = lambda e: float(np.sqrt(np.mean(e**2)))
+        def rmse(e):
+            return float(np.sqrt(np.mean(e**2)))
         rows.append(dict(n=n, seed=seed, rmse=rmse(ours), nrmse=rmse(ours) / float(y.std()),
                          smt_rmse=rmse(ref), smt_nrmse=rmse(ref) / float(y.std()),
                          max_abs_diff=float(np.abs(ours - ref).max()),

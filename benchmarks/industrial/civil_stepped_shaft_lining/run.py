@@ -215,7 +215,7 @@ def arrays(out, group):
                 c["remaining"],
                 c["backing"],
                 c["exposure"],
-                np.broadcast_to(p, (len(center), 6)),
+                np.broadcast_to(p, (len(center), len(p))),
             ]
             y = np.c_[
                 c["temperature"][:, 0],

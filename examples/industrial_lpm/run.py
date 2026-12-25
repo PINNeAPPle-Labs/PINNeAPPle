@@ -23,6 +23,7 @@ CASES = {
     "civil_room_acoustic_pressure": ("civil_room_acoustic_pressure", "attention", "Civil audible low-amplitude room scalar Helmholtz passive pressure."),
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
+    "volterra_unit_exp": ("volterra_unit_exp", "attention", "Academic causal Volterra exponential Nyström integral."),
     "fredholm_unit_exp": ("fredholm_unit_exp", "attention", "Academic constant-kernel Fredholm exponential Nyström integral."),
     "log_fredholm_product_integration": ("log_fredholm_product_integration", "attention", "Academic weakly singular logarithmic Fredholm product integration."),
     "fredholm_separable_exp": ("fredholm_separable_exp", "attention", "Academic rank-one Fredholm exponential Nyström integral."),
@@ -1410,6 +1411,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("local_flux_relative","global_flux_relative","side_flux_relative","quadratic_identity_relative","voltage_range_excess_scaled","flux_archive_relative","analytic_potential_relative_l2","analytic_interface_link_flux_relative_l2"):
                     val=float(diag[key]);limit=.05 if key.startswith("analytic_") else 1e-8
                     results.append(SurrogateGateResult("native_reference.classroom_differential."+key,val<=limit,val,limit,"Native normalized static scalar differential balance, exact material series resistance and independent analytic potential/interface comparison.").to_dict())
+        if case_name == "volterra_unit_exp":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"volterra_unit_exp")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("causal_integral_residual",.05),("initial_value_relative",.01)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("academic_causal_volterra."+key,val<=limit,val,limit,"Unmodified learned scalar, causal prefix trapezoid residual and initial identity.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.academic_causal_volterra",None,detail="Missing hash-verified causal prefix ledger/nodes/solution.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native Volterra evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("native_residual_relative",1e-10),("prefix_ledger_relative",1e-10),("independent_simpson_relative",1e-4),("exact_relative_l2",1e-4),("initial_value_error",1e-10)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.academic_causal_volterra."+key,val<=limit,val,limit,"Native causal march, independent prefix ledger, Simpson and exact delayed ramp solution.").to_dict())
         if case_name == "fredholm_unit_exp":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"fredholm_unit_exp")

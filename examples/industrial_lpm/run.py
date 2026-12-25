@@ -29,6 +29,7 @@ CASES = {
     "civil_static_elasticity_coupon": ("civil_static_elasticity_coupon", "attention", "Native 3D static civil material coupon."),
     "academic_harmonic_rectangle": ("academic_harmonic_rectangle", "attention", "Academic dimensionless harmonic Dirichlet rectangle."),
     "civil_cavity_openfoam": ("civil_cavity_openfoam","attention","Native civilian 3D transient lid cavity with actual OpenFOAM."),
+    "abstract_bistable_diffusion": ("abstract_bistable_diffusion","attention","Pure abstract mathematical bounded bistable reaction diffusion."),
     "academic_nfw_radial": ("academic_nfw_radial","attention","Academic normalized spherical NFW radial Poisson reference."),
     "academic_lane_emden": ("academic_lane_emden","attention","Academic dimensionless regular-centre Lane–Emden polytropic reference."),
     "volterra_unit_exp": ("volterra_unit_exp", "attention", "Academic causal Volterra exponential Nyström integral."),
@@ -1441,6 +1442,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in (("local_mass_relative",1e-7),("global_mass_relative",1e-10),("wall_flux_relative",1e-10),("spanwise_symmetry_relative",1e-6),("volume_mean_velocity_relative",.02),("lid_bc_relative",1e-12),("wall_bc_relative",1e-12),("volume_relative",1e-10)):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_cavity_openfoam."+key,val<=limit,val,limit,"Actual native PISO face flux balance, no leakage, spanwise symmetry and wall velocity.").to_dict())
+        if case_name == "abstract_bistable_diffusion":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"abstract_bistable_diffusion")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            with np.load(path,allow_pickle=False) as saved:
+                query=saved["query_m"]
+            diag=mod.predicted_ledger(cfg,query,predicted)
+            for key,limit in (("bound_violation",.01),("reflection_relative",.05),("energy_increase_relative",.01),("source_change_excess",.01)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("abstract_bistable_diffusion."+key,val<=limit,val,limit,"Unmodified abstract scalar snapshots; boundedness, symmetry, energy dissipation and maximum possible source change. Full time residual not implied.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.abstract_bistable_diffusion",None,detail="Missing hash-verified abstract scalar full history and source ledger.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native abstract scalar evidence hash mismatch: {label}")
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("local_update_max",1e-12),("reaction_archive_relative",1e-10),("global_source_balance_relative",1e-10),("wall_flux_max",1e-12),("bound_violation",1e-12),("energy_increase_relative",1e-10)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.abstract_bistable_diffusion."+key,val<=limit,val,limit,"Native full scalar time history, reaction-source balance, zero flux, bounds and energy.").to_dict())
         if case_name == "academic_nfw_radial":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"academic_nfw_radial")

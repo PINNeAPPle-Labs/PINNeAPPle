@@ -2540,3 +2540,16 @@ Full native dictionaries, mesh, fields, boundary phi and solver logs saved. Grou
 ### Stationary civil furnace thermal-load reference
 
 `civil_furnace_thermal_load` complements the legacy combustion-zone NS+energy preset without changing its API or validating its CFD/combustion. Prescribed low electrical heating power, fixed divergence-free gas recirculation, finite conducting metal load, effective local convection/gray exchange and wall loss, transient full 2D FV per unit depth. No flame, fuel chemistry, burner design, radiative transfer equation, resolved velocity or process calibration. Initial high-power preflight exceeded the declared sensible temperature validity range and was rejected before any training design or split; low-power domain selected separately. Independent insulated heating energy and uniform-medium cosine diffusion control plus spatial/time comparisons. Peak/final deviation targets cannot reconstruct full transient conservation and receive only output-domain gates; actual native energy and load balance independently archived. Use grouped campaign flags with `--case civil_furnace_thermal_load`.
+
+
+### Civil low-amplitude audible room harmonic scalar pressure
+
+`civil_room_acoustic_pressure` studies steady frequency-domain RMS pressure in a generic civilian rectangular room with illustrative smooth mathematical forcing, passive wall admittance and bulk dissipation. Frequency is bounded to the low audible range and pressure to <=0.1 Pa RMS; no generated audio, real loudspeaker, actual material or reverberation-time prediction, detection, shock, sonar, targeting, defense or optimization. Distinct from NDT pulse propagation and from the legacy homogeneous Dirichlet scalar Helmholtz preset, which is unchanged and not validated here.
+
+The orthogonal 3D complex FV method reconstructs Robin wall face pressure and flux, independently balances complex work and nonnegative bulk/wall passive dissipation. Rigid-wall cosine manufactured solution and linear source response provide independent analytical checks. No transient reverberation or experimental claim is made.
+
+```bash
+python -m examples.industrial_lpm.run --case civil_room_acoustic_pressure --profile smoke --out out/room_pressure --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+Native archive preserves complex pressure, wall/face data and source; the model learns real and imaginary pressure only. Reconstructed flux and passive work gates use unmodified predictions and known coefficients. The observed model remains rejected, without locked tuning.

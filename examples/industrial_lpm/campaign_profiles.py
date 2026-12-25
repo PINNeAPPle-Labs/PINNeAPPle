@@ -40,6 +40,7 @@ CASE_BUDGETS = {
     "civil_stepped_transient_solid": (192, 6, "Native true 3D stepped solid transient FV", "Step and integrated energy ledger, analytic uniform and slab controls, no full learned history"),
     "academic_wave_calibration_box": (192, 6, "Native bounded 3D mathematical scalar wave", "Independent separated modes, Dirichlet, discrete invariant; no physical acoustic device"),
     "civil_warm_water_storage": (192, 6, "Native ordinary terrestrial warm-water passive thermal storage", "Water/insulation integrated heat balance, independent two-capacity control; no pressure or aerospace"),
+    "civil_profiled_lining_thermal": (192, 6, "Native sparse Q1 3D refractory thermal FE", "Two material layers, physical profile, prescribed nonuniform film, global/step energy and mesh/time control; no plant calibration"),
     "civil_profiled_plasticity": (192, 5, "Native CalculiX C3D8 civil coupon", "Force/constitutive history, PEEQ and mesh/increment sensitivity; synthetic material only"),
     "civil_drill_joint_static": (192, 6, "Independent native static axisymmetric civil drilling component Q4", "Force/energy/constitutive and smooth pipe limit; no thread/rotation/pressure/rating"),
     "countercurrent_axisymmetric_cht": (192, 6, "Native annular conjugate thermal FV", "Mass-normalized exact laminar profiles, native local/regional/global energy and independent manufactured conduction; distinct from 3D OpenFOAM."),

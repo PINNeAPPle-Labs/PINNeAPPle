@@ -52,6 +52,7 @@ CASES = {
     "civil_stepped_transient_solid": ("civil_stepped_transient_solid","attention","Civil true 3D stepped solid transient localized volumetric heat pulse and cooldown."),
     "academic_wave_calibration_box": ("academic_wave_calibration_box","attention","Pure low-amplitude dimensionless 3D scalar wave mathematical calibration box."),
     "civil_warm_water_storage": ("civil_warm_water_storage","attention","Ordinary terrestrial nonpressurized warm-water passive sensible heat storage."),
+    "civil_profiled_lining_thermal": ("civil_profiled_lining_thermal","attention","Native fixed 3D profiled two-layer civilian refractory conduction."),
     "civil_profiled_plasticity": ("civil_profiled_plasticity","attention","Refined native civil profiled specimen compression and complete release."),
     "civil_drill_joint_static": ("civil_drill_joint_static","attention","Independent unthreaded civilian drilling component static axisymmetric elasticity."),
     "countercurrent_axisymmetric_cht": ("countercurrent_axisymmetric_cht","attention","Independent annular water countercurrent thermal CHT native reference; not 3D OpenFOAM."),
@@ -1721,6 +1722,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in mod.LIMITS.items():
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.civil_warm_water_storage."+key,val<=limit,val,limit,"Native axisymmetric insulation and radially lumped water bins; actual per-step and integrated component heat balance.").to_dict())
+        if case_name == "civil_profiled_lining_thermal":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_profiled_lining_thermal")
+            diag=mod.predicted_ledger(record["geometry"],record["operating"],predicted)
+            for key,limit in (("energy_relative",.05),("negative_rise_k",.5),("upper_excess_k",.5)):
+                val=float(diag[key])
+                results.append(SurrogateGateResult("civil_profiled_lining_thermal."+key,val<=limit,val,limit,"Unmodified final and BE-step mean temperature rise, independent global sensible energy and prescribed film flux integral. No learned full history.").to_dict())
+            results.append(SurrogateGateResult("civil_profiled_lining_thermal.learned_step_residual",None,detail="Only final and step-mean temperatures predicted; no complete learned history.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_profiled_lining_thermal",None,detail="Missing hash-verified native thermal history.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native civil lining evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in mod.LIMITS.items():
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.civil_profiled_lining_thermal."+key,val<=limit,val,limit,"Actual native Q1 heat inventory and boundary film flux, weak residual and physical range.").to_dict())
         if case_name == "civil_profiled_plasticity":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_profiled_plasticity")

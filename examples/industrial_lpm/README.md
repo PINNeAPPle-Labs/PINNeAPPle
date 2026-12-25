@@ -2771,3 +2771,7 @@ Build 16 geometry-disjoint native cases and train 80 epochs:
 ```bash
 python -m examples.industrial_lpm.run --case countercurrent_axisymmetric_cht --profile smoke --out runs/axisymmetric_cht --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 9231 --batch-designs 2
 ```
+
+### Civil profiled multilayer refractory lining thermal reference
+
+`--case civil_profiled_lining_thermal` adds an opt-in fixed actual 3D faceted profiled annular solid with material-aligned refractory/backing halves, nonuniform prescribed hot bulk history, cold film and insulated ends. Sparse Q1 trilinear conduction, row-summed sensible heat capacity and Robin trace, backward Euler. Native mesh, tags, full time history, material IDs and per-step energy inventory are saved. The final and discrete step-mean temperature rise enable an integrated learned global energy gate; the learned full history is not available. Independent straight-cylinder layered series-resistance steady control and separate planar slab limiting check. Original `furnace_lining` and distinct planar `furnace_wall` APIs unchanged; the planar helper is only a mathematical control in this campaign, not validation of that preset or a second trained campaign. No chemistry, radiative transport, fluid flow, recession, calibrated material or plant validation.

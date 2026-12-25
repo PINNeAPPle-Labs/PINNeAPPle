@@ -11,6 +11,7 @@ from __future__ import annotations
 # Preserve every family, including the 10 refined/comprehensive cases.
 CASE_BUDGETS = {
     "classroom_dielectric_differential": (192, 6, "Native unfitted layer differential FV", "Normalized static <=1V scalar classroom; independent exact integrated interface resistance and analytic manufactured field, reconstructed flux and normalized identity; no physical storage or equipment."),
+    "academic_harmonic_rectangle": (192, 6, "Native sparse five-point harmonic FDM", "Independent separated exact harmonic field, discrete Green and flux identities, boundary and mesh order; dimensionless"),
     "academic_lane_emden": (192, 6, "Native regular-centre RK4 Lane–Emden", "Independent DOP853, exact n=0/1/5, integral identities, root events; dimensionless interior"),
     "volterra_unit_exp": (192, 6, "Native causal trapezoid Nyström Volterra", "Independent analytic delayed ramp, causal prefix integral and initial value; dimensionless interval"),
     "fredholm_unit_exp": (192, 6, "Native constant-kernel weighted Nyström Fredholm", "Independent analytic integral/amplification, constant-shift invariant and continuous quadrature; dimensionless interval"),

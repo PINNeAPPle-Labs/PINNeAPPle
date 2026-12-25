@@ -2597,3 +2597,8 @@ Native archive contains actual geometry, material tags/capacities, initial face 
 ### Academic Lane–Emden mathematical benchmark
 
 `academic_lane_emden` complements the unchanged legacy `lane_emden_polytrope`. Dimensionless regular centre with theta(0)=1, phi(0)=0, series through x^6, native RK4 mass-integral system, first zero event via Hermite bracket; independent DOP853 theta/phi formulation and exact n=0,1,5. Interior-only grouped LPM uses prescribed interval endpoints before simulation; first-zero study separated to prevent geometry leakage. No exterior labels, dimensional stellar or engineering calculations. Independent learned integral identities, centre, theta bounds and monotonicity; native consistency does not approve surrogate. Use grouped flags with `--case academic_lane_emden`.
+
+
+### Academic harmonic Dirichlet rectangle
+
+`academic_harmonic_rectangle` complements unchanged legacy `laplace_2d` (homogeneous zero Dirichlet unit square, zero exact). Nonzero supplementary dimensionless rectangle with two separated harmonic sine/sinh modes and affine background, prescribed all boundary values. Actual sparse anisotropic five-point FDM, independent separated exact solution, discrete conservative edge flux and Green identity, maximum principle and mesh convergence. Zero/affine controls; no time variable. Mathematical geometry only, not a physical device or field validation. Use grouped flags with `--case academic_harmonic_rectangle`; native consistency does not approve surrogate.

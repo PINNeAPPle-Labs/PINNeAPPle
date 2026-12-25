@@ -19,6 +19,7 @@ import numpy as np
 # Explicit, discoverable registry with no wildcard imports. Keep native optional
 # dependencies lazy and choose the architecture before seeing held-out scores.
 CASES = {
+    "abstract_three_body_equilibrium": ("abstract_three_body_equilibrium", "attention", "Short abstract dimensionless local equilibrium invariant exercise."),
     "cpu_package_cooldown": ("cpu_package_cooldown", "attention", "Actual finite silicon/TIM/spreader/base/fins with transient heating and cooldown, prescribed films."),
     "transient_beta_plane_gyre": ("transient_beta_plane_gyre", "attention", "Idealized transient linear barotropic beta-plane gyre and manufactured reference."),
     "local_atmospheric_shallow_water": ("atmospheric_channel", "attention", "Local Cartesian rotating hydrostatic wet-layer channel, conservative FV."),
@@ -1126,6 +1127,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 results.append(SurrogateGateResult("native_reference.civil_building_box_ledger",
                     residual <= 1e-6, residual, 1e-6,
                     "Native solid force/moment/energy and material replay, not learned certification.").to_dict())
+        if case_name == "abstract_three_body_equilibrium":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"abstract_three_body_equilibrium")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("initial_relative",.05),("jacobi_drift_scaled",.05),("local_displacement_excess",0.)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("abstract_equilibrium."+key,val<=limit,val,limit,"Dimensionless initial state and Jacobi invariant, local academic exercise only.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.abstract_equilibrium",None,detail="Missing hash-verified academic native time series.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native academic evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("initial_relative",1e-8),("midpoint_residual_scaled",1e-8),("jacobi_archive_error",1e-8),("jacobi_drift_scaled",.001),("reference_relative_l2",.02)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.abstract_equilibrium."+key,val<=limit,val,limit,"Native time-integration and independent DOP853 and Jacobi verification.").to_dict())
         if case_name == "transient_beta_plane_gyre":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"transient_beta_plane_gyre")

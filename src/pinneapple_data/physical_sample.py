@@ -149,82 +149,136 @@ class PhysicalSample:
         y_vars: Iterable[str] | None = None,
         coords: Iterable[str] | None = None,
         time_dim: str | None = None,
+        expected_units: dict[str, str] | None = None,
     ) -> dict[str, Any]:
+        """Build a paired training dictionary without silent axis or data corruption.
+
+        Xarray fields must index the same named dimensions. The dimensions of
+        the first input define the common order (with time_dim first, if
+        present); other fields are transposed by name, never broadcast or
+        interpolated. Dictionary arrays keep their supplied positional order.
+        Explicit requested coordinates must exist. The integrity gate rejects
+        nonfinite selected data, invalid time axes and explicit failed solver
+        provenance. Optional expected_units requires exact declared units
+        without conversions. This is not a physical validation.
         """
-        Convert this PhysicalSample into a canonical training dictionary.
+        import numpy as np
 
-        Output format:
-            {
-                "x": <stacked input array/tensor>,
-                "y": <stacked output array/tensor?>,
-                "coords": {...},
-                "schema": {...},
-                "domain": {...},
-                "provenance": {...},
-                "geometry": ...
-            }
+        from .validators import _all_finite, _array, _numeric, assert_valid_physical_sample
 
-        Parameters
-        ----------
-        x_vars : Iterable[str]
-            Names of variables to be stacked as model inputs.
-        y_vars : Optional[Iterable[str]]
-            Names of variables to be stacked as supervised targets.
-        coords : Optional[Iterable[str]]
-            Coordinate names to include in the output dictionary.
-        time_dim : Optional[str]
-            If provided and present in variables, ensures this dimension
-            is transposed to the first axis before stacking.
-
-        Returns
-        -------
-        Dict[str, Any]
-            Training-ready dictionary with stacked arrays or tensors.
-
-        Notes
-        -----
-        - For xr.Dataset states, variables are stacked along the last dimension.
-        - For dict states, assumes variables are already array/tensor-like
-          and stackable via numpy or torch.
-        """
         x_vars = list(x_vars)
         y_vars = list(y_vars) if y_vars is not None else []
-        coords = list(coords) if coords is not None else []
+        requested = list(coords) if coords is not None else []
+        if not x_vars:
+            raise ValueError("x_vars must contain at least one input")
+        names = list(dict.fromkeys(x_vars + y_vars))
+        state = self.state
+        if isinstance(state, xr.Dataset):
+            for name in names:
+                if name not in state:
+                    raise KeyError(f"Training variable '{name}' not found")
+            for name in requested:
+                if name not in state.coords:
+                    raise KeyError(f"Requested coordinate '{name}' not found")
+            order = tuple(state[x_vars[0]].dims)
+            if time_dim and time_dim in order:
+                if time_dim not in state.coords:
+                    raise ValueError(f"Time dimension '{time_dim}' has no actual coordinate")
+                order = (time_dim, *(d for d in order if d != time_dim))
+            for name in names:
+                dims = state[name].dims
+                if len(dims) != len(order) or set(dims) != set(order):
+                    raise ValueError(
+                        f"Training variable '{name}' has dimensions {dims}, expected {order}; "
+                        "explicitly align the physical domains before stacking"
+                    )
+            assert_valid_physical_sample(
+                self,
+                units_policy="strict",
+                selected_fields=names,
+                expected_units=expected_units,
+                time_dims=("time", "t", time_dim) if time_dim else None,
+            )
 
-        def _stack_from_xr(ds: xr.Dataset, vars_: list[str]):
-            """
-            Stack variables from an xarray.Dataset along the last dimension.
-            """
-            arrs = []
-            for v in vars_:
-                da = ds[v]
-                if time_dim and time_dim in da.dims:
-                    da = da.transpose(time_dim, ...)
-                arrs.append(da.data)
-            import numpy as np
-            return np.stack(arrs, axis=-1)
+            def stack(vars_):
+                values = []
+                for name in vars_:
+                    actual = _array(state[name].transpose(*order))
+                    if not _numeric(actual) or actual.size == 0:
+                        raise ValueError(
+                            f"Training variable '{name}' must be a nonempty numeric array"
+                        )
+                    values.append(actual)
+                return np.stack(values, axis=-1)
 
-        def _stack_from_dict(d: dict[str, Any], vars_: list[str]):
-            """
-            Stack variables from a dictionary-based state.
-            """
-            import numpy as np
-            arrs = [d[v] for v in vars_]
-            if hasattr(arrs[0], "shape") and "torch" in str(type(arrs[0])):
-                import torch
-                return torch.stack(arrs, dim=-1)
-            return np.stack(arrs, axis=-1)
-
-        if isinstance(self.state, xr.Dataset):
-            x = _stack_from_xr(self.state, x_vars)
-            y = _stack_from_xr(self.state, y_vars) if y_vars else None
-            c = {k: self.state.coords[k].data for k in coords if k in self.state.coords}
-        else:
-            assert isinstance(self.state, dict), "state must be xr.Dataset or dict"
-            x = _stack_from_dict(self.state, x_vars)
-            y = _stack_from_dict(self.state, y_vars) if y_vars else None
             c = {}
+            for name in requested:
+                da = state.coords[name]
+                dims = tuple(d for d in order if d in da.dims)
+                c[name] = da.transpose(*dims).data if set(dims) == set(da.dims) else da.data
+        elif isinstance(state, dict):
+            from collections.abc import Mapping
 
+            coord_map = (self.domain or {}).get("coords", {})
+            coord_map = coord_map if isinstance(coord_map, Mapping) else {}
+            for name in names:
+                if name not in state:
+                    raise KeyError(f"Training variable '{name}' not found")
+            c = {}
+            for name in requested:
+                if name in coord_map:
+                    c[name] = coord_map[name]
+                elif name in state:
+                    c[name] = state[name]
+                else:
+                    raise KeyError(f"Requested coordinate '{name}' not found")
+            selected = list(dict.fromkeys(names + [k for k in c if k not in coord_map]))
+            assert_valid_physical_sample(
+                self,
+                units_policy="strict",
+                selected_fields=selected,
+                expected_units=expected_units,
+                time_dims=("time", "t", time_dim) if time_dim else None,
+            )
+            for name, val in c.items():
+                if _all_finite(_array(val)) is False:
+                    raise ValueError(f"Requested coordinate '{name}' contains nonfinite values")
+
+            def stack(vars_):
+                import torch
+
+                values = [_array(state[name]) for name in vars_]
+                for name, val in zip(vars_, values, strict=True):
+                    size = (
+                        val.numel()
+                        if torch.is_tensor(val)
+                        else (val.size if val is not None else 0)
+                    )
+                    if not _numeric(val) or not size:
+                        raise ValueError(
+                            f"Training variable '{name}' must be a nonempty numeric array"
+                        )
+                if any(torch.is_tensor(val) for val in values):
+                    if not all(torch.is_tensor(val) for val in values):
+                        raise TypeError(
+                            "Cannot implicitly mix Torch tensors and NumPy arrays in one training stack"
+                        )
+                    return torch.stack(values, dim=-1)
+                return np.stack(values, axis=-1)
+        else:
+            raise TypeError("state must be xr.Dataset or dict")
+
+        x = stack(x_vars)
+        y = stack(y_vars) if y_vars else None
+        if y is not None and isinstance(state, dict):
+            # Dicts have no named axes; reject a mismatched row count without
+            # guessing how different trailing component shapes should align.
+            if (x.shape[:-1] and y.shape[:-1] and x.shape[0] != y.shape[0]) or (
+                bool(x.shape[:-1]) != bool(y.shape[:-1])
+            ):
+                raise ValueError(
+                    "Input and target row counts differ; explicitly align data before training"
+                )
         out = {
             "x": x,
             "coords": c,
@@ -236,7 +290,7 @@ class PhysicalSample:
         if y is not None:
             out["y"] = y
         return out
-    
+
     @property
     def sample_id(self) -> str:
         return str((self.provenance or {}).get("sample_id", ""))

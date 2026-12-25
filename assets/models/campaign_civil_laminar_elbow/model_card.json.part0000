@@ -1,0 +1,1465 @@
+{
+ "name": "campaign_civil_laminar_elbow",
+ "version": "0.1.0",
+ "task": "Original civil laminar-water elbow numerical section-average surrogate",
+ "description": "Exact original numerical research checkpoint; no refitting.",
+ "inputs": [
+  {
+   "name": "diameter_m",
+   "unit": "m"
+  },
+  {
+   "name": "Re",
+   "unit": "1"
+  },
+  {
+   "name": "radius_over_D",
+   "unit": "1"
+  },
+  {
+   "name": "arc_fraction",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "kinematic_pressure_over_straight_drop",
+   "unit": "1"
+  },
+  {
+   "name": "section_mean_axial_speed_over_U",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "diameter_m": [
+   0.030521660475261548,
+   0.05994522375720903
+  ],
+  "Re": [
+   45.46290946248405,
+   149.8253780178892
+  ],
+  "radius_over_D": [
+   1.8469697087273664,
+   2.5776272211750673
+  ],
+  "arc_fraction": [
+   0.04,
+   0.96
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: pressure and velocity locked errors worse than original training-only mean section profile.",
+  "Surrogate predicts only section-average normalized quantities, not full 3D conservation, turbulence, wall flux, original turbulent preset or experimental validation."
+ ],
+ "architecture": "4–64–64–2 GELU MLP, train-only input scaling",
+ "architecture_config": {
+  "layers": [
+   4,
+   64,
+   64,
+   2
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 22017
+ },
+ "cost": {
+  "trainable_parameters": 4610
+ },
+ "validation_metrics": {
+  "train/kinematic_pressure_over_straight_drop_model": 0.029260012886143882,
+  "train/kinematic_pressure_over_straight_drop_baseline": 0.03453174264775612,
+  "train/section_mean_axial_speed_over_U_model": 0.022484850653768606,
+  "train/section_mean_axial_speed_over_U_baseline": 0.001768738090855689,
+  "dev/kinematic_pressure_over_straight_drop_model": 0.048531547706670494,
+  "dev/kinematic_pressure_over_straight_drop_baseline": 0.0495262687661187,
+  "dev/section_mean_axial_speed_over_U_model": 0.06779424840263563,
+  "dev/section_mean_axial_speed_over_U_baseline": 0.002281322578916995,
+  "locked/kinematic_pressure_over_straight_drop_model": 0.06595868136545822,
+  "locked/kinematic_pressure_over_straight_drop_baseline": 0.04909232607391633,
+  "locked/section_mean_axial_speed_over_U_model": 0.10373476358680754,
+  "locked/section_mean_axial_speed_over_U_baseline": 0.0024125679127114602,
+  "locked/predicted_section_mean_error": 0.2656055688858032,
+  "locked/predicted_positive_drop": 0.0
+ },
+ "reference_source": "Original OpenFOAM v1912 laminar-water curved O-grid native data, 20 independent geometry groups, straight reference and mesh sensitivity",
+ "data_lineage": {
+  "dataset": "campaign_civil_laminar_elbow_data",
+  "original_dataset_sha256": "1dc64b446720f0c0e5dac6224f96b6e462c39bc719b1eeb566d2832cf61fa339",
+  "original_checkpoint_sha256": "1f2457da3a2105d086f8ad729a196e8cfe4ce572845eac1292a1ab5afadce329",
+  "source_commit": "6b48bb5b22f7a387102fb60d292d99e6d1bf9114",
+  "original_report": {
+   "status": "REJECT",
+   "metrics": {
+    "train": {
+     "kinematic_pressure_over_straight_drop": {
+      "model": 0.029260012886143882,
+      "baseline": 0.03453174264775612
+     },
+     "section_mean_axial_speed_over_U": {
+      "model": 0.022484850653768606,
+      "baseline": 0.001768738090855689
+     }
+    },
+    "dev": {
+     "kinematic_pressure_over_straight_drop": {
+      "model": 0.048531547706670494,
+      "baseline": 0.0495262687661187
+     },
+     "section_mean_axial_speed_over_U": {
+      "model": 0.06779424840263563,
+      "baseline": 0.002281322578916995
+     }
+    },
+    "locked": {
+     "kinematic_pressure_over_straight_drop": {
+      "model": 0.06595868136545822,
+      "baseline": 0.04909232607391633
+     },
+     "section_mean_axial_speed_over_U": {
+      "model": 0.10373476358680754,
+      "baseline": 0.0024125679127114602
+     }
+    }
+   },
+   "gates": [
+    {
+     "check_id": "kinematic_pressure_over_straight_drop.accuracy",
+     "passed": true,
+     "value": 0.06595868136545822,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "kinematic_pressure_over_straight_drop.baseline",
+     "passed": false,
+     "value": 0.06595868136545822,
+     "tolerance": 0.04909232607391633,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "section_mean_axial_speed_over_U.accuracy",
+     "passed": false,
+     "value": 0.10373476358680754,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "section_mean_axial_speed_over_U.baseline",
+     "passed": false,
+     "value": 0.10373476358680754,
+     "tolerance": 0.0024125679127114602,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "predicted_section_mean_error",
+     "passed": false,
+     "value": 0.2656055688858032,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "predicted_positive_drop",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "mesh_pressure_sensitivity",
+     "passed": true,
+     "value": 0.039674203259517433,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "straight_hagen_poiseuille",
+     "passed": true,
+     "value": 0.029683334214196222,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.global_flux_error",
+     "passed": true,
+     "value": 3.0496398885652014e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.5520688119273834e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.section_mean_error",
+     "passed": true,
+     "value": 0.05269518128702466,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.global_flux_error",
+     "passed": true,
+     "value": 7.448472271499247e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.0943264127005661e-08,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.section_mean_error",
+     "passed": true,
+     "value": 0.0736487901913292,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.global_flux_error",
+     "passed": true,
+     "value": 8.512221710945006e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.4066949611480096e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.section_mean_error",
+     "passed": true,
+     "value": 0.06439042815350104,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.global_flux_error",
+     "passed": true,
+     "value": 2.1070785423767444e-11,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.4004850679114872e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.section_mean_error",
+     "passed": true,
+     "value": 0.0652954850662526,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.global_flux_error",
+     "passed": true,
+     "value": 1.1007683752565883e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.0387326632665584e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.section_mean_error",
+     "passed": true,
+     "value": 0.0684119199355191,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.global_flux_error",
+     "passed": true,
+     "value": 4.6130559600719797e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.2011923728074345e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.section_mean_error",
+     "passed": true,
+     "value": 0.06956081837797434,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.global_flux_error",
+     "passed": true,
+     "value": 6.747755488656617e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.1859878273814218e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.section_mean_error",
+     "passed": true,
+     "value": 0.06597712597836924,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.global_flux_error",
+     "passed": true,
+     "value": 1.8544532414350766e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.6057068434129884e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.section_mean_error",
+     "passed": true,
+     "value": 0.056331093497560714,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.global_flux_error",
+     "passed": true,
+     "value": 2.0452239458409643e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.5360828485465783e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.section_mean_error",
+     "passed": true,
+     "value": 0.06284068805728782,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.global_flux_error",
+     "passed": true,
+     "value": 3.804317285491599e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.0911520450802032e-08,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.section_mean_error",
+     "passed": true,
+     "value": 0.07290417414796257,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.global_flux_error",
+     "passed": true,
+     "value": 1.2220161294472568e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.2287919918707105e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.section_mean_error",
+     "passed": true,
+     "value": 0.06309432322373709,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.global_flux_error",
+     "passed": true,
+     "value": 6.663486074450696e-11,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 9.806231198291609e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.section_mean_error",
+     "passed": true,
+     "value": 0.07051363066479754,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.global_flux_error",
+     "passed": true,
+     "value": 2.9628908619218756e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.5527216056365161e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.section_mean_error",
+     "passed": true,
+     "value": 0.05674558057161172,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.global_flux_error",
+     "passed": true,
+     "value": 5.433748488073909e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 7.1134682236462764e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.section_mean_error",
+     "passed": true,
+     "value": 0.07370942303877004,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.global_flux_error",
+     "passed": true,
+     "value": 6.923615659456127e-11,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.7133915490999455e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.section_mean_error",
+     "passed": true,
+     "value": 0.060653482389646296,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.global_flux_error",
+     "passed": true,
+     "value": 7.688746020897214e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.980990408505653e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.section_mean_error",
+     "passed": true,
+     "value": 0.055516025334747754,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.global_flux_error",
+     "passed": true,
+     "value": 9.92988130535367e-11,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.5542616663391715e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.section_mean_error",
+     "passed": true,
+     "value": 0.06352546577861617,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.global_flux_error",
+     "passed": true,
+     "value": 5.457337573560762e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 7.17064661077646e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.section_mean_error",
+     "passed": true,
+     "value": 0.07384712688667183,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.global_flux_error",
+     "passed": true,
+     "value": 3.1448631714433224e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.981544013283402e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.section_mean_error",
+     "passed": true,
+     "value": 0.055650358857352034,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.solver_converged",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.mesh_ok",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 0.0,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.global_flux_error",
+     "passed": true,
+     "value": 2.0428984386702714e-10,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.cell_flux_max_over_inlet",
+     "passed": true,
+     "value": 1.8105960938550015e-09,
+     "tolerance": 1e-05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.wall_speed_m_s",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-12,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.section_mean_error",
+     "passed": true,
+     "value": 0.05374793569206071,
+     "tolerance": 0.08,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "full_surrogate_conservation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Section-average surrogate has no face flux or wall velocity field",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    },
+    {
+     "check_id": "experimental_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "No measured data",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "epochs": 80,
+   "split": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "loss": [
+    0.6658042073249817,
+    0.5646570324897766,
+    0.4700576066970825,
+    0.38150542974472046,
+    0.2991947531700134,
+    0.22429221868515015,
+    0.15884004533290863,
+    0.10563270002603531,
+    0.06779778003692627,
+    0.04769294708967209,
+    0.04486874118447304,
+    0.0541243702173233,
+    0.06655628234148026,
+    0.07418829947710037,
+    0.07361156493425369,
+    0.06584655493497849,
+    0.05417730286717415,
+    0.04208925738930702,
+    0.03206910192966461,
+    0.02523895725607872,
+    0.021559547632932663,
+    0.02029021456837654,
+    0.020443174988031387,
+    0.02109719067811966,
+    0.021556857973337173,
+    0.021400664001703262,
+    0.02046537585556507,
+    0.01879950612783432,
+    0.01660342887043953,
+    0.014164247550070286,
+    0.011789830401539803,
+    0.009746590629220009,
+    0.008208554238080978,
+    0.007227374240756035,
+    0.0067320652306079865,
+    0.006560518406331539,
+    0.006514580454677343,
+    0.006420800928026438,
+    0.006176318041980267,
+    0.005765188485383987,
+    0.005242975894361734,
+    0.004700030665844679,
+    0.00422055134549737,
+    0.0038530954625457525,
+    0.003600786905735731,
+    0.0034300070255994797,
+    0.003289998508989811,
+    0.0031340073328465223,
+    0.0029346433002501726,
+    0.002689971122890711,
+    0.00242050108499825,
+    0.002159490017220378,
+    0.0019402772886678576,
+    0.001784640015102923,
+    0.0016956396866589785,
+    0.0016571342712268233,
+    0.0016399940941482782,
+    0.001612676540389657,
+    0.0015521484892815351,
+    0.0014510146575048566,
+    0.00131839734967798,
+    0.0011747818207368255,
+    0.0010433782590553164,
+    0.0009416365646757185,
+    0.0008760255295783281,
+    0.0008414966287091374,
+    0.0008250908576883376,
+    0.0008117177058011293,
+    0.0007896696915850043,
+    0.000753982225432992,
+    0.0007068414124660194,
+    0.0006554083665832877,
+    0.0006082535837776959,
+    0.0005718654720112681,
+    0.0005484592984430492,
+    0.0005356823094189167,
+    0.0005280736368149519,
+    0.0005195178091526031,
+    0.000505652220454067,
+    0.0004853094578720629
+   ],
+   "parameters": 4610,
+   "dataset_sha256": "1dc64b446720f0c0e5dac6224f96b6e462c39bc719b1eeb566d2832cf61fa339",
+   "model_sha256": "1f2457da3a2105d086f8ad729a196e8cfe4ce572845eac1292a1ab5afadce329"
+  }
+ },
+ "provenance": {
+  "solver": "OpenFOAM v1912",
+  "seed": 22017,
+  "library_version": "1.2.0",
+  "commit": "6b48bb5b22f7a387102fb60d292d99e6d1bf9114",
+  "data_hash": "sha256:1dc64b446720f0c0e5dac6224f96b6e462c39bc719b1eeb566d2832cf61fa339"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3978",
+ "tags": [
+  "experimental",
+  "civil-fluid"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_laminar_elbow",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original locked mean field comparator and accuracy: falhou (crítica)",
+   "experimental qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original locked mean field comparator and accuracy",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "experimental qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

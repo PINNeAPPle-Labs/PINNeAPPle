@@ -1,0 +1,310 @@
+{
+ "models": {
+  "campaign_civil_laminar_elbow": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3978",
+   "source_commit": "6b48bb5b22f7a387102fb60d292d99e6d1bf9114",
+   "adapter": "external_civil_elbow_section_research",
+   "dataset": "campaign_civil_laminar_elbow_data",
+   "task": "Original civil laminar-water elbow numerical section-average surrogate",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "civil-fluid"
+   ],
+   "guard_metrics": [
+    "train/kinematic_pressure_over_straight_drop_model",
+    "train/kinematic_pressure_over_straight_drop_baseline",
+    "train/section_mean_axial_speed_over_U_model",
+    "train/section_mean_axial_speed_over_U_baseline",
+    "dev/kinematic_pressure_over_straight_drop_model",
+    "dev/kinematic_pressure_over_straight_drop_baseline",
+    "dev/section_mean_axial_speed_over_U_model",
+    "dev/section_mean_axial_speed_over_U_baseline",
+    "locked/kinematic_pressure_over_straight_drop_model",
+    "locked/kinematic_pressure_over_straight_drop_baseline",
+    "locked/section_mean_axial_speed_over_U_model",
+    "locked/section_mean_axial_speed_over_U_baseline",
+    "locked/predicted_section_mean_error",
+    "locked/predicted_positive_drop"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-laminar-elbow",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "1f2457da3a2105d086f8ad729a196e8cfe4ce572845eac1292a1ab5afadce329",
+     "size": 21437,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_laminar_elbow/weights.pt.part0000",
+       "sha256": "1f2457da3a2105d086f8ad729a196e8cfe4ce572845eac1292a1ab5afadce329",
+       "size": 21437
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "b3ced97e3aaaa0c1a3ac7375070aeab512497e8b7c8efb9a1e8791d0d1ef5bc7",
+     "size": 37858,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_laminar_elbow/model_card.json.part0000",
+       "sha256": "b3ced97e3aaaa0c1a3ac7375070aeab512497e8b7c8efb9a1e8791d0d1ef5bc7",
+       "size": 37858
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "f7862272038c238d1ac888f2b33bb657db2f8222d37bfa853e4976799861af68",
+     "size": 119,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_civil_laminar_elbow/config.json.part0000",
+       "sha256": "f7862272038c238d1ac888f2b33bb657db2f8222d37bfa853e4976799861af68",
+       "size": 119
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_civil_laminar_elbow_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3978",
+   "source_commit": "6b48bb5b22f7a387102fb60d292d99e6d1bf9114",
+   "title": "Original civil laminar-water elbow numerical section-average surrogate reference data",
+   "description": "960 original section-average samples, full native 20 curved O-grid meshes and fields U, p, phi, plus three mesh levels, straight verification and pilot. Private execution paths in logs redacted only with separate hashes. No solver binary.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3978",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3978",
+   "verification": "Original REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-fluid"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-laminar-elbow-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 576,
+     "description": "Original geometry groups and 48 actual section rows/config"
+    },
+    "dev": {
+     "n": 192,
+     "description": "Original geometry groups and 48 actual section rows/config"
+    },
+    "locked": {
+     "n": 192,
+     "description": "Original geometry groups and 48 actual section rows/config"
+    }
+   },
+   "split_rule": "Original disjoint 12/4/4 geometry configurations",
+   "columns": {
+    "diameter_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original section reference or group"
+    },
+    "Re": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original section reference or group"
+    },
+    "radius_over_D": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original section reference or group"
+    },
+    "arc_fraction": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original section reference or group"
+    },
+    "kinematic_pressure_over_straight_drop": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original section reference or group"
+    },
+    "section_mean_axial_speed_over_U": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original section reference or group"
+    },
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original section reference or group"
+    },
+    "section_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original section reference or group"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "11ba71096684b8964a56e4957164575adc8a25c1edfa2408ff9348907ccfd9af",
+     "size": 12905023,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0000",
+       "sha256": "2977ab0aa0e85a30252de43cb437b02396245b552103fd30f4565f0a83e1086c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0001",
+       "sha256": "1c48068ea8d5d0eb2d9aadb773485a2e48dd6cc285dc97e09b78a096d18c64bb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0002",
+       "sha256": "83bdcba1ad2afba99153bad1f2440fbc54a870dac7014e38dbfab527f9cb888a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0003",
+       "sha256": "9da2dc3d79162465e2bfdfd35586010735bfb46c592e6ae8c71967c28cf4c5d4",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0004",
+       "sha256": "31669543bbc62458536c959867d5759adf3639d159419ea4abe57b52a3ea91fd",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0005",
+       "sha256": "77f25ab8eb858511d89444d15504e10ea4a5d15a1dbab852e423a96eb54f9f5e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0006",
+       "sha256": "4e47ff542c58a678ed18c55fb568ec0acde10a56ecc01bab7617f57324cd355c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0007",
+       "sha256": "3cb090fd1afa2183d9e248c6226f3d8ea601af5b82d50bf8a7f69a01cb9a3702",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0008",
+       "sha256": "717cbbc5eee0db88967574623a45fb70b875cb70b4faf1664cd67d85d5956161",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0009",
+       "sha256": "e8726bb9a2419ba34840d65076abeefb05be43c5479ff1a428d9f7aa7bab2a74",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0010",
+       "sha256": "e6ac5243939180a707dadce1d92b1c772997a05d20290d4e199551310db5fe66",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0011",
+       "sha256": "324a89cbe19e9ffe238e1c072bca6122c5924e49c708f14589c77c4b7eea1a6b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0012",
+       "sha256": "690aaa7e989dacdf543ecaaf42389ac83181c88093103cd0fe47a092ac59e104",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0013",
+       "sha256": "f45f9215c0d7190c9d4925edcc8d25b4a4a70c873e4150ac89a3cbba44c705eb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0014",
+       "sha256": "1708e4f6b535dbf8b2ba08dff116926e781bcf1026b76f12bdf9589c522e95a6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0015",
+       "sha256": "e80e9f396e33eb32a2fa9998ea63b2b70600c84157910d127f8af084055661cc",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0016",
+       "sha256": "e9d0ec6cdd74867493b4ee94bcf5ac4ac367d8b8ba1b6264d1f64173a171e6ae",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0017",
+       "sha256": "2f008899a6094dc2a3903432eda6219a426d9ec8e5cded6bbd29b7bf60b14e26",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0018",
+       "sha256": "b9c814c3d61047554a3f139473747ae01b4179dc55466263a20f1e8ad3dfd642",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0019",
+       "sha256": "2c3ce4094e984d1e2cf3cfc5b5aafd4aacdc6978cec7cc469dd93900b2ff56ac",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0020",
+       "sha256": "9f2f824c6741a7fe079b37a06b9a4f8807cfd944c7d560f2a7e72da324638b0f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0021",
+       "sha256": "1cff6d972380aed188fbf55ddc02b6547b2dee1641d4dcdb28f13d284133ddef",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0022",
+       "sha256": "15c22f58eba6e373ba57c21de4a64b8d21e8f19128525d5874f265ff1db38f5f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.zip.part0023",
+       "sha256": "c680fc570451080d352177f489e306d568274c832b1d065c5428d0c10e515888",
+       "size": 255023
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "ad040741a01ff0804f26853c41885092b5ccacef0358245ced8fb700ebd91b97",
+     "size": 107022,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/evidence.json.part0000",
+       "sha256": "ad040741a01ff0804f26853c41885092b5ccacef0358245ced8fb700ebd91b97",
+       "size": 107022
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "9db3f112df7f2ecc3337ea153bb06584a7b690b0a0717a3c73d01c77ca0ceeb3",
+     "size": 21549,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_laminar_elbow_data/data.npz.part0000",
+       "sha256": "9db3f112df7f2ecc3337ea153bb06584a7b690b0a0717a3c73d01c77ca0ceeb3",
+       "size": 21549
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

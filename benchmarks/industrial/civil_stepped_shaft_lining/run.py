@@ -7,15 +7,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import itertools
 import json
 from pathlib import Path
 
 import numpy as np
 import torch
+from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult
 from torch import nn
 
 from benchmarks.industrial.civil_ladle_lining_coupled.run import thermal
-from pinneapple_veriphysics.surrogate_gates import SurrogateGateResult
 
 SEED = 15117
 GROUPS = {
@@ -34,128 +35,261 @@ TARGETS = (
 )
 
 
-def mesh(radial=1.,axial=1.,ntheta=24,resolution=1,nfloor=6):
+def mesh(radial=1.0, axial=1.0, ntheta=24, resolution=1, nfloor=6):
     """Stepped indicative axisymmetric shell with separately resolved roof shoulder.
     No hardware openings or plant-specific geometry.
     """
-    profile=np.array([[1.8,.9],[1.8,2.6],[1.8,4.0],[1.71,7.5],[1.62,11.0],[.72,11.85]])
-    profile*=np.array([radial,axial])
-    row_counts=np.array([5,4,8,8,3])*resolution
-    zone_by_segment=(0,1,2,3,3)
-    rows=[];zone_rows=[]
-    for k,count in enumerate(row_counts):
-        p=np.linspace(profile[k],profile[k+1],count+1)
-        rows.extend(zip(p[:-1],p[1:],strict=True))
-        zone_rows.extend([zone_by_segment[k]]*count)
-    rows=np.asarray(rows)
-    nwall=len(rows)
-    r0,z0=profile[0]
-    rr=np.linspace(0,r0,nfloor*resolution+1)
-    dr=rr[1]-rr[0]
-    theta=np.linspace(0,2*np.pi,ntheta+1)
-    dphi=2*np.pi/ntheta
-    slant=np.linalg.norm(rows[:,1]-rows[:,0],axis=1)
-    vertices,faces,owner,centers,area,zone,edges,distance,length=[],[],[],[],[],[],[],[],[]
+    profile = np.array(
+        [[1.8, 0.9], [1.8, 2.6], [1.8, 4.0], [1.71, 7.5], [1.62, 11.0], [0.72, 11.85]]
+    )
+    profile *= np.array([radial, axial])
+    row_counts = np.array([5, 4, 8, 8, 3]) * resolution
+    zone_by_segment = (0, 1, 2, 3, 3)
+    rows = []
+    zone_rows = []
+    for k, count in enumerate(row_counts):
+        p = np.linspace(profile[k], profile[k + 1], count + 1)
+        rows.extend(itertools.pairwise(p))
+        zone_rows.extend([zone_by_segment[k]] * count)
+    rows = np.asarray(rows)
+    nwall = len(rows)
+    r0, z0 = profile[0]
+    rr = np.linspace(0, r0, nfloor * resolution + 1)
+    dr = rr[1] - rr[0]
+    theta = np.linspace(0, 2 * np.pi, ntheta + 1)
+    dphi = 2 * np.pi / ntheta
+    slant = np.linalg.norm(rows[:, 1] - rows[:, 0], axis=1)
+    vertices, faces, owner, centers, area, zone, edges, distance, length = (
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+    )
 
-    def point(r,ang,z):
-        return [r*np.cos(ang),r*np.sin(ang),z]
+    def point(r, ang, z):
+        return [r * np.cos(ang), r * np.sin(ang), z]
 
-    def cell(poly,center,a,z):
-        off=len(vertices)
-        owner.extend([len(area)]*(len(poly)-2))
-        vertices.extend(poly);faces.extend([[off,off+k,off+k+1] for k in range(1,len(poly)-1)])
-        centers.append(center);area.append(a);zone.append(z)
+    def cell(poly, center, a, z):
+        off = len(vertices)
+        owner.extend([len(area)] * (len(poly) - 2))
+        vertices.extend(poly)
+        faces.extend([[off, off + k, off + k + 1] for k in range(1, len(poly) - 1)])
+        centers.append(center)
+        area.append(a)
+        zone.append(z)
 
-    def edge(i,j,d,l):
-        edges.append([i,j]);distance.append(d);length.append(l)
+    def edge(i, j, d, l):
+        edges.append([i, j])
+        distance.append(d)
+        length.append(l)
 
-    for j,((ra,za),(rb,zb)) in enumerate(rows):
-        rm=(ra+rb)/2;zm=(za+zb)/2
+    for j, ((ra, za), (rb, zb)) in enumerate(rows):
+        rm = (ra + rb) / 2
+        zm = (za + zb) / 2
         for k in range(ntheta):
-            mid=(theta[k]+theta[k+1])/2
-            cell([point(ra,theta[k],za),point(ra,theta[k+1],za),
-                  point(rb,theta[k+1],zb),point(rb,theta[k],zb)],
-                 point(rm,mid,zm),rm*dphi*slant[j],zone_rows[j])
-            i=j*ntheta+k
-            edge(i,j*ntheta+(k+1)%ntheta,rm*dphi,slant[j])
-            if j<nwall-1:
-                edge(i,i+ntheta,(slant[j]+slant[j+1])/2,rb*dphi)
-    offset=nwall*ntheta
-    for j in range(len(rr)-1):
-        rm=(rr[j]+rr[j+1])/2
+            mid = (theta[k] + theta[k + 1]) / 2
+            cell(
+                [
+                    point(ra, theta[k], za),
+                    point(ra, theta[k + 1], za),
+                    point(rb, theta[k + 1], zb),
+                    point(rb, theta[k], zb),
+                ],
+                point(rm, mid, zm),
+                rm * dphi * slant[j],
+                zone_rows[j],
+            )
+            i = j * ntheta + k
+            edge(i, j * ntheta + (k + 1) % ntheta, rm * dphi, slant[j])
+            if j < nwall - 1:
+                edge(i, i + ntheta, (slant[j] + slant[j + 1]) / 2, rb * dphi)
+    offset = nwall * ntheta
+    for j in range(len(rr) - 1):
+        rm = (rr[j] + rr[j + 1]) / 2
         for k in range(ntheta):
-            mid=(theta[k]+theta[k+1])/2
-            poly=([point(0,0,z0),point(rr[j+1],theta[k],z0),point(rr[j+1],theta[k+1],z0)]
-                  if j==0 else [point(rr[j],theta[k],z0),point(rr[j+1],theta[k],z0),
-                                point(rr[j+1],theta[k+1],z0),point(rr[j],theta[k+1],z0)])
-            cell(poly,point(rm,mid,z0),.5*(rr[j+1]**2-rr[j]**2)*dphi,4)
-            i=offset+j*ntheta+k
-            edge(i,offset+j*ntheta+(k+1)%ntheta,rm*dphi,dr)
-            if j<len(rr)-2:
-                edge(i,i+ntheta,dr,rr[j+1]*dphi)
+            mid = (theta[k] + theta[k + 1]) / 2
+            poly = (
+                [
+                    point(0, 0, z0),
+                    point(rr[j + 1], theta[k], z0),
+                    point(rr[j + 1], theta[k + 1], z0),
+                ]
+                if j == 0
+                else [
+                    point(rr[j], theta[k], z0),
+                    point(rr[j + 1], theta[k], z0),
+                    point(rr[j + 1], theta[k + 1], z0),
+                    point(rr[j], theta[k + 1], z0),
+                ]
+            )
+            cell(
+                poly, point(rm, mid, z0), 0.5 * (rr[j + 1] ** 2 - rr[j] ** 2) * dphi, 4
+            )
+            i = offset + j * ntheta + k
+            edge(i, offset + j * ntheta + (k + 1) % ntheta, rm * dphi, dr)
+            if j < len(rr) - 2:
+                edge(i, i + ntheta, dr, rr[j + 1] * dphi)
             else:
-                edge(i,k,(dr+slant[0])/2,r0*dphi)
-    vertices=np.asarray(vertices);faces=np.asarray(faces);tri=vertices[faces]
-    tri_area=.5*np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)
-    if np.any(tri_area<=0):
+                edge(i, k, (dr + slant[0]) / 2, r0 * dphi)
+    vertices = np.asarray(vertices)
+    faces = np.asarray(faces)
+    tri = vertices[faces]
+    tri_area = 0.5 * np.linalg.norm(
+        np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1
+    )
+    if np.any(tri_area <= 0):
         raise ValueError("degenerate triangle")
-    analytic=np.pi*r0*r0+np.sum(np.pi*(profile[:-1,0]+profile[1:,0])*np.linalg.norm(np.diff(profile,axis=0),axis=1))
-    return {"vertices":vertices,"faces":faces,"triangle_owner":np.asarray(owner),"centers":np.asarray(centers),
-            "area":np.asarray(area),"zone":np.asarray(zone),"edges":np.asarray(edges),
-            "edge_distance":np.asarray(distance),"edge_length":np.asarray(length),
-            "analytic_area":float(analytic),"triangulated_area":float(tri_area.sum()),"profile":profile}
+    analytic = np.pi * r0 * r0 + np.sum(
+        np.pi
+        * (profile[:-1, 0] + profile[1:, 0])
+        * np.linalg.norm(np.diff(profile, axis=0), axis=1)
+    )
+    return {
+        "vertices": vertices,
+        "faces": faces,
+        "triangle_owner": np.asarray(owner),
+        "centers": np.asarray(centers),
+        "area": np.asarray(area),
+        "zone": np.asarray(zone),
+        "edges": np.asarray(edges),
+        "edge_distance": np.asarray(distance),
+        "edge_length": np.asarray(length),
+        "analytic_area": float(analytic),
+        "triangulated_area": float(tri_area.sum()),
+        "profile": profile,
+    }
 
 
-def configuration(params,*,ntheta=24,resolution=1,nfloor=6,nwork=8,nback=4,steps=96):
-    radial,axial,work_scale,back_scale,peak,amp,phase=params
-    s=mesh(radial,axial,ntheta,resolution,nfloor)
-    c=s["centers"];angle=np.arctan2(c[:,1],c[:,0]);height=(c[:,2]-.9*axial)/(10.95*axial)
-    base=np.array([.47,.45,.42,.38,.52])[s["zone"]]*work_scale
-    backing=np.array([.18,.16,.14,.12,.22])[s["zone"]]*back_scale
+def configuration(
+    params, *, ntheta=24, resolution=1, nfloor=6, nwork=8, nback=4, steps=96
+):
+    radial, axial, work_scale, back_scale, peak, amp, phase = params
+    s = mesh(radial, axial, ntheta, resolution, nfloor)
+    c = s["centers"]
+    angle = np.arctan2(c[:, 1], c[:, 0])
+    height = (c[:, 2] - 0.9 * axial) / (10.95 * axial)
+    base = np.array([0.47, 0.45, 0.42, 0.38, 0.52])[s["zone"]] * work_scale
+    backing = np.array([0.18, 0.16, 0.14, 0.12, 0.22])[s["zone"]] * back_scale
     # Prescribed generic recession independent of heat solution (not actual reaction wear).
-    wear=amp*(.5+.2*np.cos(angle-phase)+.2*(1-height)+.1*(s["zone"]==4))
-    remaining=base-wear
-    exposure=300+(peak-300)*(.7+.14*np.cos(angle-phase)+.08*(1-height)+.05*(s["zone"]==1))
-    th=thermal(s,remaining,exposure,nwork=nwork,nback=nback,steps=steps,backing=backing)
-    return {**s,**th,"parameters":np.asarray(params),"remaining":remaining,"backing":backing,
-            "wear_prescribed":wear,"exposure":exposure}
+    wear = amp * (
+        0.5 + 0.2 * np.cos(angle - phase) + 0.2 * (1 - height) + 0.1 * (s["zone"] == 4)
+    )
+    remaining = base - wear
+    exposure = 300 + (peak - 300) * (
+        0.7
+        + 0.14 * np.cos(angle - phase)
+        + 0.08 * (1 - height)
+        + 0.05 * (s["zone"] == 1)
+    )
+    th = thermal(
+        s, remaining, exposure, nwork=nwork, nback=nback, steps=steps, backing=backing
+    )
+    return {
+        **s,
+        **th,
+        "parameters": np.asarray(params),
+        "remaining": remaining,
+        "backing": backing,
+        "wear_prescribed": wear,
+        "exposure": exposure,
+    }
 
 
 def study():
-    p=np.array([1.,1.,1.,1.,550.,.02,.5])
-    geom=[];surface_thermal=[];depth=[];time=[]
+    p = np.array([1.0, 1.0, 1.0, 1.0, 550.0, 0.02, 0.5])
+    geom = []
+    surface_thermal = []
+    depth = []
+    time = []
+
     def metric(c):
-        return {"stored_J":float(np.sum(c["stored"]*c["area"])),
-                "outer_area_mean_K":float(np.average(c["temperature"][:,-1],weights=c["area"])),
-                "lateral_absolute_J":float(np.sum(np.abs(c["lateral"])*c["area"])),
-                "global_residual":c["global_residual"]}
-    for n in (1,2,4):
-        s=mesh(ntheta=12*n,resolution=n,nfloor=3)
-        geom.append({"resolution":n,"area_relative":abs(s["triangulated_area"]-s["analytic_area"])/s["analytic_area"]})
-        surface_thermal.append({"resolution":n,**metric(configuration(p,ntheta=12*n,resolution=n,nfloor=3,steps=96))})
-    for n in (4,8,16,32):
-        depth.append({"nwork":n,**metric(configuration(p,ntheta=12,nfloor=3,nwork=n,nback=n//2,steps=192))})
-    for n in (48,96,192,384):
-        time.append({"steps":n,**metric(configuration(p,ntheta=12,nfloor=3,nwork=16,nback=8,steps=n))})
+        return {
+            "stored_J": float(np.sum(c["stored"] * c["area"])),
+            "outer_area_mean_K": float(
+                np.average(c["temperature"][:, -1], weights=c["area"])
+            ),
+            "lateral_absolute_J": float(np.sum(np.abs(c["lateral"]) * c["area"])),
+            "global_residual": c["global_residual"],
+        }
+
+    for n in (1, 2, 4):
+        s = mesh(ntheta=12 * n, resolution=n, nfloor=3)
+        geom.append(
+            {
+                "resolution": n,
+                "area_relative": abs(s["triangulated_area"] - s["analytic_area"])
+                / s["analytic_area"],
+            }
+        )
+        surface_thermal.append(
+            {
+                "resolution": n,
+                **metric(
+                    configuration(p, ntheta=12 * n, resolution=n, nfloor=3, steps=96)
+                ),
+            }
+        )
+    for n in (4, 8, 16, 32):
+        depth.append(
+            {
+                "nwork": n,
+                **metric(
+                    configuration(
+                        p, ntheta=12, nfloor=3, nwork=n, nback=n // 2, steps=192
+                    )
+                ),
+            }
+        )
+    for n in (48, 96, 192, 384):
+        time.append(
+            {
+                "steps": n,
+                **metric(
+                    configuration(p, ntheta=12, nfloor=3, nwork=16, nback=8, steps=n)
+                ),
+            }
+        )
     # Independent analytic steady series resistance with distinct backing thickness per zone.
-    s=mesh(ntheta=12,nfloor=3)
-    work=np.array([.47,.45,.42,.38,.52])[s["zone"]]
-    back=np.array([.18,.16,.14,.12,.22])[s["zone"]]
-    long=thermal(s,work,np.full(len(work),550.),nwork=8,nback=4,steps=400,duration=5e7,
-                 lateral=False,constant=True,backing=back)
-    q=250/(1/16+work/1.7+back/.8+1/8)
-    exact=300+q*(1/8+back/(2*4)/.8)
-    equilibrium=thermal(s,work,np.full(len(work),300.),backing=back,steps=8)
-    return {"geometry":geom,"surface_thermal":surface_thermal,"depth":depth,"time":time,
-            "steady_series_outer_error":float(np.max(abs(long["temperature"][:,-1]-exact))),
-            "equilibrium_error":float(np.max(abs(equilibrium["temperature"]-300)))}
+    s = mesh(ntheta=12, nfloor=3)
+    work = np.array([0.47, 0.45, 0.42, 0.38, 0.52])[s["zone"]]
+    back = np.array([0.18, 0.16, 0.14, 0.12, 0.22])[s["zone"]]
+    long = thermal(
+        s,
+        work,
+        np.full(len(work), 550.0),
+        nwork=8,
+        nback=4,
+        steps=400,
+        duration=5e7,
+        lateral=False,
+        constant=True,
+        backing=back,
+    )
+    q = 250 / (1 / 16 + work / 1.7 + back / 0.8 + 1 / 8)
+    exact = 300 + q * (1 / 8 + back / (2 * 4) / 0.8)
+    equilibrium = thermal(s, work, np.full(len(work), 300.0), backing=back, steps=8)
+    return {
+        "geometry": geom,
+        "surface_thermal": surface_thermal,
+        "depth": depth,
+        "time": time,
+        "steady_series_outer_error": float(
+            np.max(abs(long["temperature"][:, -1] - exact))
+        ),
+        "equilibrium_error": float(np.max(abs(equilibrium["temperature"] - 300))),
+    }
 
 
 def generate(out):
     rng = np.random.default_rng(SEED)
     params = rng.uniform(
-        [0.95,0.95,0.95,0.95,460.,.008,0.],
-        [1.05,1.05,1.05,1.05,620.,.035,2*np.pi],
+        [0.95, 0.95, 0.95, 0.95, 460.0, 0.008, 0.0],
+        [1.05, 1.05, 1.05, 1.05, 620.0, 0.035, 2 * np.pi],
         size=(20, 7),
     )
     cases = []

@@ -2416,3 +2416,14 @@ ocean-state estimate or field-validated model.
 ### Finite CPU package and heatsink transient (preset refinement 31)
 
 `cpu_package_cooldown` adds a distinct transient solid assembly: centered silicon die, lower TIM, copper spreader, upper TIM, full aluminum base and five extruded fins. All footprint and material interfaces are conforming planes; actual cell volumes, exterior faces and contact resistances are saved. Uniform die volumetric power is stepped on and off; backward-Euler conservative FV conducts heat through finite layers with prescribed ambient Robin films. The lower die face is insulated in this benchmark. The existing steady `cpu_heatsink_thermal` API remains unchanged; it specifies aluminum conductivity only and its displayed junction approximation is not a measured product rating. Unlike the existing plate-fin CHT/PCB benchmarks, this adds CPU stack thermal inertia and cooldown. It does not resolve air velocity, fans, motherboard/package substrate, real TIM contact calibration or safe CPU power. Independent planar series resistance including uniform volumetric silicon heating and contact jumps, insulated energy control and spatial/time sensitivity are available via `cpu_package_cooldown.run_convergence(folder)`. Run `python -m examples.industrial_lpm.run --case cpu_package_cooldown --out runs/cpu_cooldown`. Model fields are peak and final temperature rises, not full transient field or measured thermal qualification.
+
+
+### Abstract local equilibrium invariant exercise
+
+`abstract_three_body_equilibrium` is an **academic dimensionless** short equilibrium-perturbation reference, separate from the legacy astrophysics preset. It uses the implicit midpoint method, an independent high-accuracy DOP853 comparator, analytic equilateral equilibrium and Jacobi invariant. Parameters are bounded, and the simulation fails if it leaves the local exercise. No real astronomical system, ephemerides, navigation, mission trajectory design, targeting, transfers, or controls are supported. The existing astrophysics API is untouched.
+
+```bash
+python -m examples.industrial_lpm.run --case abstract_three_body_equilibrium --profile smoke --out out/abstract_equilibrium --geometries 16 --conditions 1 --epochs 80 --width 32 --code 16 --ensemble-heads 4 --seed 1729 --batch-designs 2
+```
+
+The generic LPM coordinate slots contain dimensionless abstract triangle coordinates and a dimensionless time query, not meters; outputs are local perturbation components and velocities, not physical locations. Groups jointly identify mass-fraction and initial perturbation; all samples of a group stay together. The native archive preserves full time histories, provenance, and independent audits. The observed 16-design surrogate is rejected; numerical verification does not imply model approval.

@@ -1,0 +1,439 @@
+{
+ "schema": "pinneapple.legacy_laminar_pdf_reference/1",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3979",
+ "source_commit": "6e4ee97fab7d2e71c8b5c6df9da7d045b9559ffd",
+ "original_report_sha256": "1e4e424b6c8fcfe8158bb4ed55fb26ed799a337b28987f3a85e8c879ce3aa7dc",
+ "native_archive_sha256": "abed7acb8b43760206d022a5e035a86bcb1b1524540b44912f6d47373a9c261f",
+ "members": [
+  {
+   "name": "report.json",
+   "size": 14702,
+   "sha256": "1e4e424b6c8fcfe8158bb4ed55fb26ed799a337b28987f3a85e8c879ce3aa7dc"
+  },
+  {
+   "name": "pipe.png",
+   "size": 107656,
+   "sha256": "25de8544ac0f9adbc0b08b144ef335f749a31b8b40bda017d9ef89788404522a"
+  },
+  {
+   "name": "campaign/tier2/log.checkMesh",
+   "size": 3414,
+   "sha256": "791ee19cd7f16b26267952c31b6459e058f70d7662b6fdfeedf2d4eab96d4a3c"
+  },
+  {
+   "name": "campaign/tier2/0/p",
+   "size": 409,
+   "sha256": "56cebed3aa8fc4103337232044992fc0b05ae65f8a76a726ada62298d67abcc0"
+  },
+  {
+   "name": "campaign/tier2/0/U",
+   "size": 7608,
+   "sha256": "48e04c6362d6d2f3a470e1deac559705eb7ac5f44e1500b766d3f8cccfa97209"
+  },
+  {
+   "name": "campaign/tier2/log.simpleFoam",
+   "size": 120873,
+   "sha256": "312497ecbb864933d3b298e02dd967568f196659034e14595c7add4732c94f32"
+  },
+  {
+   "name": "campaign/tier2/log.blockMesh",
+   "size": 3054,
+   "sha256": "8f37cec24fef202b74ea79dc02e24fd8a91672bfdb17576245ab57efd0f573e6"
+  },
+  {
+   "name": "campaign/tier2/system/decomposeParDict",
+   "size": 187,
+   "sha256": "cf93bf19206a6648e0eee6e4951b02819097eea273e9c86e6cd60118987b6294"
+  },
+  {
+   "name": "campaign/tier2/system/controlDict",
+   "size": 372,
+   "sha256": "e5da40442dbbe269155d4958962f3f7c149f028f0cd4962ad305756f11c363e9"
+  },
+  {
+   "name": "campaign/tier2/system/fvSchemes",
+   "size": 704,
+   "sha256": "510ae1e5fab20cf73a1f58e8dc7bd07151e4a5805b65ce07e11f1dfc28dcf13f"
+  },
+  {
+   "name": "campaign/tier2/system/fvSolution",
+   "size": 566,
+   "sha256": "0d1a9216cb9709a51f244854ab38a8fc4538687bbc77f2dd2bad8d36183745f4"
+  },
+  {
+   "name": "campaign/tier2/system/blockMeshDict",
+   "size": 2342,
+   "sha256": "f09d6b6b8f133012526535deb6da9fb96325f87fe6e981ee97e631cb52450c2a"
+  },
+  {
+   "name": "campaign/tier2/settings.json",
+   "size": 280,
+   "sha256": "d1626e15e7e0ce6d8b7f619bdca7ab761133139674a74f57f7c0ea3af2cdb2fc"
+  },
+  {
+   "name": "campaign/tier2/constant/polyMesh/neighbour",
+   "size": 649558,
+   "sha256": "13da53ca4b5b31c521469e76cfc48c6e3c52b92d026f918244026ec857245a04"
+  },
+  {
+   "name": "campaign/tier2/constant/polyMesh/owner",
+   "size": 668114,
+   "sha256": "87d9bf6bb5f02ac4266626f1c7839467f2f3be15c75619931f97599818cd11d2"
+  },
+  {
+   "name": "campaign/tier2/constant/polyMesh/cellZones",
+   "size": 220306,
+   "sha256": "292cb0a2be433ca96a874ea50a6cb560329f2508770c9dabcbb4acbdbc741662"
+  },
+  {
+   "name": "campaign/tier2/constant/polyMesh/points",
+   "size": 1480132,
+   "sha256": "0459cf8aa1b8e48f4467cac3c2b30b360257dd7bd4ba88d0e8cfd112fc9db1a7"
+  },
+  {
+   "name": "campaign/tier2/constant/polyMesh/faces",
+   "size": 3035301,
+   "sha256": "7cbfd23041562043cc60a6b931ceab01db5772eebd1299215227f470e585cd2c"
+  },
+  {
+   "name": "campaign/tier2/constant/polyMesh/boundary",
+   "size": 1257,
+   "sha256": "98531d97fa3ce30b6c95fa2cdd131f5cf0134a77482f0c83e06d1f021e53c59e"
+  },
+  {
+   "name": "campaign/tier2/constant/transportProperties",
+   "size": 180,
+   "sha256": "81111a33585ea18a248771e2a0e85f28ad0991b8d37b917394f672597ff9df30"
+  },
+  {
+   "name": "campaign/tier2/constant/turbulenceProperties",
+   "size": 127,
+   "sha256": "16a1c24ae44fdc58d64633051843fc36b0b08155e1213ba5949157e1e286d026"
+  },
+  {
+   "name": "campaign/tier2/metrics.json",
+   "size": 708,
+   "sha256": "8007fb9a04cf690a14b4403314e36c93d0d351a5229cf740e04b3e65810d27d2"
+  },
+  {
+   "name": "campaign/tier2/163/uniform/functionObjects/functionObjectProperties",
+   "size": 897,
+   "sha256": "143a580cf5f76973fcc3aeb7a81d021c89cf2233e30e4d8d6bb4d2f790183200"
+  },
+  {
+   "name": "campaign/tier2/163/uniform/time",
+   "size": 968,
+   "sha256": "8ba0a0bbe76eda643891027dbbe4f9ce2a050e4b35ac9118b20a676e09fdc446"
+  },
+  {
+   "name": "campaign/tier2/163/uniform/cumulativeContErr",
+   "size": 960,
+   "sha256": "b57176c237e863b13931273ca6099b01bb3b6941eaf3fca0bf753518680c5525"
+  },
+  {
+   "name": "campaign/tier2/163/p",
+   "size": 611256,
+   "sha256": "c2ed59e9df56ccd4aeb67e88e32548126365d37a17fa4efe691dc1aed30be8e8"
+  },
+  {
+   "name": "campaign/tier2/163/U",
+   "size": 1918454,
+   "sha256": "b2eb2cffb0bf68de6541f3ed4c5d3eb995b696444c034f4775398c291d4019cb"
+  },
+  {
+   "name": "campaign/tier2/163/phi",
+   "size": 1866483,
+   "sha256": "02718628d69c71fe4847cc9d38a7a12570b63f8fa3161733732534cfcc83e2c0"
+  },
+  {
+   "name": "campaign/tier2/fields.npz",
+   "size": 2032042,
+   "sha256": "03ccf4074f33d9df4468b03549fef5028a69dc5d450e2d2f0723b040d739d49d"
+  },
+  {
+   "name": "campaign/tier1/log.checkMesh",
+   "size": 3410,
+   "sha256": "8e85d3585cacaa6e4f5aab9ec5b35cd46f8e70340ef70490848e78fd6092da3c"
+  },
+  {
+   "name": "campaign/tier1/0/p",
+   "size": 409,
+   "sha256": "56cebed3aa8fc4103337232044992fc0b05ae65f8a76a726ada62298d67abcc0"
+  },
+  {
+   "name": "campaign/tier1/0/U",
+   "size": 4720,
+   "sha256": "fad71c68a36d058a0f6f1a2f36a859de57f0f957fc48750ed8f71437c3f2fb26"
+  },
+  {
+   "name": "campaign/tier1/log.simpleFoam",
+   "size": 124929,
+   "sha256": "0205bb639f6880eb9374ad9caa7b54be538440936879e8a83ac1b2d9cf5654a9"
+  },
+  {
+   "name": "campaign/tier1/log.blockMesh",
+   "size": 3139,
+   "sha256": "60da6530b47c00229e31c8a58a0cfaa1a7c8ad62a967a809866770bc6dbbd175"
+  },
+  {
+   "name": "campaign/tier1/system/decomposeParDict",
+   "size": 187,
+   "sha256": "cf93bf19206a6648e0eee6e4951b02819097eea273e9c86e6cd60118987b6294"
+  },
+  {
+   "name": "campaign/tier1/system/controlDict",
+   "size": 372,
+   "sha256": "e5da40442dbbe269155d4958962f3f7c149f028f0cd4962ad305756f11c363e9"
+  },
+  {
+   "name": "campaign/tier1/system/fvSchemes",
+   "size": 704,
+   "sha256": "510ae1e5fab20cf73a1f58e8dc7bd07151e4a5805b65ce07e11f1dfc28dcf13f"
+  },
+  {
+   "name": "campaign/tier1/system/fvSolution",
+   "size": 566,
+   "sha256": "0d1a9216cb9709a51f244854ab38a8fc4538687bbc77f2dd2bad8d36183745f4"
+  },
+  {
+   "name": "campaign/tier1/system/blockMeshDict",
+   "size": 2333,
+   "sha256": "3447f885cf29e6454a104514d8b5955b6ab1452de94d9aa1f94a4f417b4bae9b"
+  },
+  {
+   "name": "campaign/tier1/settings.json",
+   "size": 296,
+   "sha256": "17b9e08ee2c23358b2dcc2782a7fc14542f12dc29379585eb39ffbc662794d8f"
+  },
+  {
+   "name": "campaign/tier1/constant/polyMesh/neighbour",
+   "size": 270808,
+   "sha256": "7eef2a76829a62de05bb2eb6d6a3985fe5bd1dad417b3495ba532b366bbfded8"
+  },
+  {
+   "name": "campaign/tier1/constant/polyMesh/owner",
+   "size": 280058,
+   "sha256": "1eb8857dbc3155e976a2d17a7d8ab5901364961676cebecbc86aa3548e8e7b4f"
+  },
+  {
+   "name": "campaign/tier1/constant/polyMesh/cellZones",
+   "size": 92506,
+   "sha256": "f63dddad691433cdd40622b1e3fe9927878b67a18faac1fc86c231e982a5c71f"
+  },
+  {
+   "name": "campaign/tier1/constant/polyMesh/points",
+   "size": 766217,
+   "sha256": "3596e7d926acc92c2456ac1da8fe2a056c733e7c961232505abf046e64d61275"
+  },
+  {
+   "name": "campaign/tier1/constant/polyMesh/faces",
+   "size": 1288866,
+   "sha256": "6c8aa51089e73dfed1ef17ed63e1a97136bb43e67b6bfc9338ba493e6eee7ad1"
+  },
+  {
+   "name": "campaign/tier1/constant/polyMesh/boundary",
+   "size": 1254,
+   "sha256": "16c9670348b480d493627406fe96690c2f02808e616d1c4422677755e9361979"
+  },
+  {
+   "name": "campaign/tier1/constant/transportProperties",
+   "size": 180,
+   "sha256": "81111a33585ea18a248771e2a0e85f28ad0991b8d37b917394f672597ff9df30"
+  },
+  {
+   "name": "campaign/tier1/constant/turbulenceProperties",
+   "size": 127,
+   "sha256": "16a1c24ae44fdc58d64633051843fc36b0b08155e1213ba5949157e1e286d026"
+  },
+  {
+   "name": "campaign/tier1/metrics.json",
+   "size": 710,
+   "sha256": "491caae2b3b2e867a3e9f51c315bfd482329acf163541bde7223e93f9263a91e"
+  },
+  {
+   "name": "campaign/tier1/fields.npz",
+   "size": 836431,
+   "sha256": "47d9f98dd54a9b9d10fe875e02bffb2526e0b75b4766c317facbf1946d2b4c32"
+  },
+  {
+   "name": "campaign/tier1/169/uniform/functionObjects/functionObjectProperties",
+   "size": 897,
+   "sha256": "2f50f970e00a70d7d1035e475c3c8bd0fd2938fec6c1df6be73e3712e9794c3f"
+  },
+  {
+   "name": "campaign/tier1/169/uniform/time",
+   "size": 968,
+   "sha256": "94e2b887f74a3f3236ac8c9afcba15ab7cc2f138f9389f1b1f56909fb710b27d"
+  },
+  {
+   "name": "campaign/tier1/169/uniform/cumulativeContErr",
+   "size": 960,
+   "sha256": "7eb268ca6f059f5eb61108d6fe410bcc285ec128d35965ec68d943b1c8438185"
+  },
+  {
+   "name": "campaign/tier1/169/p",
+   "size": 272887,
+   "sha256": "dc52c4c3aaf5ad5975222dfa240c0956492b946dd449c0fdb73b3112d66d4789"
+  },
+  {
+   "name": "campaign/tier1/169/U",
+   "size": 859776,
+   "sha256": "f1d7183918c79a65bc24bd112f22a5f5f2c684fbd3090530cbcb669254969bd3"
+  },
+  {
+   "name": "campaign/tier1/169/phi",
+   "size": 829871,
+   "sha256": "b915406c338362d1885ad49b0ab75270eaeb42b535306c99b44f84f9e40282b6"
+  },
+  {
+   "name": "campaign/tier0/log.checkMesh",
+   "size": 3409,
+   "sha256": "cb60e5116b8983352e2da08fc7c2b1bae4c68116be04d773e97285b916efe315"
+  },
+  {
+   "name": "campaign/tier0/182/uniform/functionObjects/functionObjectProperties",
+   "size": 897,
+   "sha256": "e9603a80dffbf6b46de2b52f18158286dd857f90b55113f6c3a5833f53ab95eb"
+  },
+  {
+   "name": "campaign/tier0/182/uniform/time",
+   "size": 968,
+   "sha256": "470fe50bdb6e7bf3a69c5aaaa802bf6d51ba0e095aaa5d5a80c0c75c6b0f0218"
+  },
+  {
+   "name": "campaign/tier0/182/uniform/cumulativeContErr",
+   "size": 960,
+   "sha256": "20a062d41f0c2b80b85ba4ce21c154853d00efd2b8d8ece85fa58062825408ab"
+  },
+  {
+   "name": "campaign/tier0/182/p",
+   "size": 77468,
+   "sha256": "769b810f4ab53a5e05fcd4e0243000dbc584e9c5cd809111758b722d48cea938"
+  },
+  {
+   "name": "campaign/tier0/182/U",
+   "size": 243686,
+   "sha256": "bc0d2deb64f8367873879323268dda7223c4c7fb5954634ec0519be9ad830025"
+  },
+  {
+   "name": "campaign/tier0/182/phi",
+   "size": 231925,
+   "sha256": "d752b1a2aa9f69d61e5d2c40ae402fb0f64da0edc42b2dfb9345c7e11fcfa9e9"
+  },
+  {
+   "name": "campaign/tier0/0/p",
+   "size": 409,
+   "sha256": "56cebed3aa8fc4103337232044992fc0b05ae65f8a76a726ada62298d67abcc0"
+  },
+  {
+   "name": "campaign/tier0/0/U",
+   "size": 2251,
+   "sha256": "7158054f2b3640249e9f6a1196a13ff73efe9077109a90e178912557f7e4ac51"
+  },
+  {
+   "name": "campaign/tier0/log.simpleFoam",
+   "size": 134479,
+   "sha256": "e0817b306c83d2b875d3ba994ea2d799e13a9f3889fec8a3e6c30ff7b904f14d"
+  },
+  {
+   "name": "campaign/tier0/log.blockMesh",
+   "size": 3032,
+   "sha256": "41cb01e41fefe0039dfcf5e99acd9f454af979447047cb33d57d65bcb1b65fe5"
+  },
+  {
+   "name": "campaign/tier0/system/decomposeParDict",
+   "size": 187,
+   "sha256": "cf93bf19206a6648e0eee6e4951b02819097eea273e9c86e6cd60118987b6294"
+  },
+  {
+   "name": "campaign/tier0/system/controlDict",
+   "size": 372,
+   "sha256": "e5da40442dbbe269155d4958962f3f7c149f028f0cd4962ad305756f11c363e9"
+  },
+  {
+   "name": "campaign/tier0/system/fvSchemes",
+   "size": 704,
+   "sha256": "510ae1e5fab20cf73a1f58e8dc7bd07151e4a5805b65ce07e11f1dfc28dcf13f"
+  },
+  {
+   "name": "campaign/tier0/system/fvSolution",
+   "size": 566,
+   "sha256": "0d1a9216cb9709a51f244854ab38a8fc4538687bbc77f2dd2bad8d36183745f4"
+  },
+  {
+   "name": "campaign/tier0/system/blockMeshDict",
+   "size": 2333,
+   "sha256": "9817748ca5a26363f09d031d79f6f443f05e784e0c3eb24081b6c3b31679e744"
+  },
+  {
+   "name": "campaign/tier0/settings.json",
+   "size": 280,
+   "sha256": "25b8aeb4ce8f92f132730a2f05d961e914361bc03918da9debb64b15c4db7ceb"
+  },
+  {
+   "name": "campaign/tier0/constant/polyMesh/neighbour",
+   "size": 67725,
+   "sha256": "833e963d5c7ac7cd799a7f533c7f3d07c08ade31742cece9d5da7bd3784cc313"
+  },
+  {
+   "name": "campaign/tier0/constant/polyMesh/owner",
+   "size": 71537,
+   "sha256": "d554c3757e1d78f428d055412d6d1975902a1586ca62244b6e72938d37e4c61c"
+  },
+  {
+   "name": "campaign/tier0/constant/polyMesh/cellZones",
+   "size": 23904,
+   "sha256": "2632d89069d6ab4159a48b3d0fad9fbeefa0d71a52f98b50ce48efb7d9b9587d"
+  },
+  {
+   "name": "campaign/tier0/constant/polyMesh/points",
+   "size": 192322,
+   "sha256": "d05579e5045e8a4959a4558aac83e96ab95f99948661542a313637b85f7eaea6"
+  },
+  {
+   "name": "campaign/tier0/constant/polyMesh/faces",
+   "size": 330929,
+   "sha256": "5ccc7c9a03b1cece13e262ec32353d7994103230162da72a4db4f5099a04a5f5"
+  },
+  {
+   "name": "campaign/tier0/constant/polyMesh/boundary",
+   "size": 1251,
+   "sha256": "e1c121cb02848f79860f1a2d1b654bc89c54ac74739fb4cfe504b0a45f0d294f"
+  },
+  {
+   "name": "campaign/tier0/constant/transportProperties",
+   "size": 180,
+   "sha256": "81111a33585ea18a248771e2a0e85f28ad0991b8d37b917394f672597ff9df30"
+  },
+  {
+   "name": "campaign/tier0/constant/turbulenceProperties",
+   "size": 127,
+   "sha256": "16a1c24ae44fdc58d64633051843fc36b0b08155e1213ba5949157e1e286d026"
+  },
+  {
+   "name": "campaign/tier0/metrics_first_reporting_error.json",
+   "size": 712,
+   "sha256": "19b736ecea4c271c1b9f2a650061cb55e97ce77d934fbbbeeef8200e40b53e97"
+  },
+  {
+   "name": "campaign/tier0/metrics.json",
+   "size": 705,
+   "sha256": "cca8c3b81a537d607efd9e5d2613f3f7baef936d3cf44e269c5e9073846dd1ed"
+  },
+  {
+   "name": "campaign/tier0/fields.npz",
+   "size": 208195,
+   "sha256": "0defeaac797956a6247db5db9eca423e6f0e36533c308edbc917b3fc87a5b5a7"
+  },
+  {
+   "name": "native_redaction_manifest.json",
+   "size": 12061,
+   "sha256": "8a5b6d4a7eee1b42be5d0eb6fdcf8f1a5691e53c6de0fa0d3e478514a782859a"
+  }
+ ],
+ "geometry": "Original circular pipe native 3 mesh tiers and actual velocity/pressure/face flux, no CAD",
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -1,0 +1,198 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_civil_legacy_laminar_pipe_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3979",
+   "source_commit": "6e4ee97fab7d2e71c8b5c6df9da7d045b9559ffd",
+   "title": "Original fixed Re500 civil laminar pipe three-mesh native reference",
+   "description": "60,300 actual cell fields in three original spatial meshes, exact default preserved. Original coarse/medium numerical gate failures retained, fine screens pass. Native U/p/phi and mesh files external evidence. No learned model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3979",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3979",
+   "verification": "Original REVIEW: numerical comparison only, no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "civil-fluid"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-legacy-laminar-pipe-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 60300,
+     "description": "All actual numerical cells of three independent mesh refinements, no model training"
+    }
+   },
+   "split_rule": "Deterministic reference mesh levels only",
+   "columns": {
+    "tier": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "cell_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "centers_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "volume_m3": {
+     "unit": "m^3",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "velocity_m_s": {
+     "unit": "m/s",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "kinematic_pressure": {
+     "unit": "m^2/s^2",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "axial_coordinate_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "radius_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "axial_velocity_m_s": {
+     "unit": "m/s",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    },
+    "analytic_axial_velocity_m_s": {
+     "unit": "m/s",
+     "dtype": "float64",
+     "description": "Original native CFD field, analytical comparison or numerical grid ID"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "27ae96df2c9ab70bec0a9b34a7eb3bd4c7689a0072f84c6a77bc47127d9f0b8e",
+     "size": 7130051,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0000",
+       "sha256": "82fe7d1c5e44e110f274f303552770ecfd0cd6d5d93e7c4c43d0f367a481693b",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0001",
+       "sha256": "67d3c4b7a0f6315dac09035ce88fffa13e7ddc3f39f4752618cc62ea430170ad",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0002",
+       "sha256": "68dbed483562778c46114593b41f8de91d6917a7c97a9156035ee46d2d49ab0e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0003",
+       "sha256": "d9d6b7e5eb377b57b9cd437399e8903b11eb9b509bdffa951ddf1be707c9fb26",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0004",
+       "sha256": "b138226c54b00a7dd175323ecafea336897c06c6b558faf9a8a40a282590d0f8",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0005",
+       "sha256": "b926d7d70597dbc0848225966b7b032872eea0a7c0901290628e636c6e049bce",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0006",
+       "sha256": "87413e57b0e12fc0bbaf1caf00f63ce873b638035a0a00a5dc859c614df52bab",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0007",
+       "sha256": "8cb9e71a25d2430d8903dafc1e3f96d1bc9953a6b5704007e83014c21b06634c",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0008",
+       "sha256": "e22be2df2231a4e53e5988aaa2273c73adae239f962e07bcd6f70a21f65f8b46",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0009",
+       "sha256": "1bf23d0a68fec010604f9e4091ca9031e7b5a8b7623b466c778acdd435a29481",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0010",
+       "sha256": "610bf70220d194da85dac14fc57d8a79d10b59b8a9c6094da9db5e8302e87b5a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0011",
+       "sha256": "5f1291891c0d23b7fee96c96902354735bf4f6cdb4e416e93b39a12eaac8e864",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.zip.part0012",
+       "sha256": "8b501405cd53a23c69904bc52725fe130b9f3b6f519cfa5dc03d1a3124c6b087",
+       "size": 530051
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "cd8319ab20f3b9812919fd81df11b4ffb4cd4cc23af2773331db0e79ae8cb090",
+     "size": 13737,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/evidence.json.part0000",
+       "sha256": "cd8319ab20f3b9812919fd81df11b4ffb4cd4cc23af2773331db0e79ae8cb090",
+       "size": 13737
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "9cf3ff34901511c42b8016927f422da3e188c5fcf84eaa1547cd3eb56eef9db2",
+     "size": 2052157,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/data.npz.part0000",
+       "sha256": "45baca2c80faea48fc075d56b959161c3767faf145afbe1b59e9b90fa806e95d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/data.npz.part0001",
+       "sha256": "1ee3e0c70418e6f86bca0890bb4d7a28684af0c302d05458f61d975d9b8c82a9",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/data.npz.part0002",
+       "sha256": "7601ecadba8a3dd017aa7ccfcbc26694c4c79bd66f3882427dba3e051ba16ac5",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_civil_legacy_laminar_pipe_reference_data/data.npz.part0003",
+       "sha256": "4c384fc07da32c1bf5b2dc334dd0f734c5df75e4b009dcea4a5d59c03dd5a64e",
+       "size": 402157
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

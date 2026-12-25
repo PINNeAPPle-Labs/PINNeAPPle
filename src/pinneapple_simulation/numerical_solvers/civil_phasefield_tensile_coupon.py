@@ -133,8 +133,9 @@ def field_diagnostics(c,u,phi,H,load,op=None):
     constrained=np.zeros_like(u);constrained[2*ids[:,-1]+1]=load
     top=float(np.sum(reaction[2*ids[:,-1]+1]))
     force_scale=max(c.E*c.strain*c.length,1.)
+    support=np.zeros_like(reaction);support[fixed]=reaction[fixed]
     return {"elastic_residual_relative":float(np.linalg.norm(reaction[free])/force_scale),
-        "force_relative":float(np.linalg.norm(reaction.reshape(-1,2).sum(axis=0))/force_scale),
+        "force_relative":float(np.linalg.norm(support.reshape(-1,2).sum(axis=0))/force_scale),
         "boundary_relative":float(np.max(abs(u[fixed]-constrained[fixed]))/max(c.strain*c.height,1e-12)),
         "phase_residual_relative":float(np.linalg.norm(A@phi-b)/max(np.linalg.norm(b),1e-12)),
         "elastic_energy_relative":abs(elastic_energy-.5*float(u@reaction))/max(elastic_energy,abs(.5*float(u@reaction)),1e-12),

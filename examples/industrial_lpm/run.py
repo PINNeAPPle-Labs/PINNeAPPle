@@ -24,6 +24,7 @@ CASES = {
     "civil_enclosure_exchange": ("civil_enclosure_exchange", "attention", "Actual native OpenFOAM stationary slot enclosure with prescribed heat panel."),
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "civil_shelf_bracket": ("civil_shelf_bracket","attention","Civil static L-shaped support native 3D FEA."),
+    "civil_phasefield_tensile_coupon": ("civil_phasefield_tensile_coupon", "attention", "Civil laboratory unnotched diffuse material coupon."),
     "civil_static_elasticity_coupon": ("civil_static_elasticity_coupon", "attention", "Native 3D static civil material coupon."),
     "academic_harmonic_rectangle": ("academic_harmonic_rectangle", "attention", "Academic dimensionless harmonic Dirichlet rectangle."),
     "civil_cavity_openfoam": ("civil_cavity_openfoam","attention","Native civilian 3D transient lid cavity with actual OpenFOAM."),
@@ -1670,6 +1671,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key in ("free_residual_relative","force_relative","moment_relative","fixed_relative","energy_relative","applied_force_relative","applied_moment_relative","volume_relative"):
                     val=float(diag[key]);limit=1e-7
                     results.append(SurrogateGateResult("native_reference.civil_shelf_bracket."+key,val<=limit,val,limit,"Native Q1 FEA, independent constitutive stress and force/energy ledger.").to_dict())
+        if case_name == "civil_phasefield_tensile_coupon":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"civil_phasefield_tensile_coupon")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("elastic_residual_relative",.05),("force_relative",.05),("boundary_relative",.01),("phase_residual_relative",.05),("damage_bound_violation",.001)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("civil_phasefield_coupon."+key,val<=limit,val,limit,"Unmodified learned final displacement/damage, instantaneous driving approximation only, no predicted history certification.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.civil_phasefield_coupon",None,detail="Missing hash-verified native incremental fields.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native phase coupon evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key in ("elastic_residual_relative","force_relative","boundary_relative","phase_residual_relative","elastic_energy_relative","damage_bound_violation","history_lower_violation","irreversibility_violation"):
+                    val=float(diag[key]);limit=1e-6
+                    results.append(SurrogateGateResult("native_reference.civil_phasefield_coupon."+key,val<=limit,val,limit,"Native incremental AT2 history and weak elasticity/phase equations; unnotched civil coupon.").to_dict())
         if case_name == "civil_static_elasticity_coupon":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"civil_static_elasticity_coupon")

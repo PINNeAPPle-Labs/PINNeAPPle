@@ -1,0 +1,1328 @@
+{
+ "name": "campaign_civil_planar_coupon_contact",
+ "version": "0.1.0",
+ "task": "Original low-load civil planar coupon contact surface surrogate",
+ "description": "Exact original research archive, no refitting.",
+ "inputs": [
+  {
+   "name": "side_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "base_height_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "block_height_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "pressure_MPa",
+   "unit": "MPa"
+  },
+  {
+   "name": "friction",
+   "unit": "1"
+  },
+  {
+   "name": "slip_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "x_over_side",
+   "unit": "1"
+  },
+  {
+   "name": "z_over_side",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "pressure_over_nominal",
+   "unit": "1"
+  },
+  {
+   "name": "shear_magnitude_over_nominal",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "side_mm": [
+   8.090542907747263,
+   12.998028330985296
+  ],
+  "base_height_mm": [
+   3.3659467222091424,
+   4.834745282746271
+  ],
+  "block_height_mm": [
+   3.337588263972001,
+   4.80857214107071
+  ],
+  "pressure_MPa": [
+   0.09537736119965343,
+   0.2475764157625414
+  ],
+  "friction": [
+   0.1996773051044367,
+   0.42953588717505997
+  ],
+  "slip_mm": [
+   0.008192557060479812,
+   0.014991718811677723
+  ],
+  "x_over_side": [
+   0.0,
+   1.0
+  ],
+  "z_over_side": [
+   0.0,
+   1.0
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: locked pressure relative L2 worse than original train-only mean nodal field (not ridge); original traction checks retained.",
+  "Surface-only output not full-body stress/support reaction equilibrium, not physical coupon qualification."
+ ],
+ "architecture": "8–64–64–2 GELU MLP, train-only input scaling",
+ "architecture_config": {
+  "layers": [
+   8,
+   64,
+   64,
+   2
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 16217
+ },
+ "cost": {
+  "trainable_parameters": 4866
+ },
+ "validation_metrics": {
+  "train/pressure_over_nominal_model": 0.07076767165287547,
+  "train/pressure_over_nominal_baseline": 0.16382664379360043,
+  "train/shear_magnitude_over_nominal_model": 0.07342026693291115,
+  "train/shear_magnitude_over_nominal_baseline": 0.34210294862406065,
+  "dev/pressure_over_nominal_model": 0.17152445553257703,
+  "dev/pressure_over_nominal_baseline": 0.15934826242636213,
+  "dev/shear_magnitude_over_nominal_model": 0.3092027555149844,
+  "dev/shear_magnitude_over_nominal_baseline": 0.45187353253068985,
+  "locked/pressure_over_nominal_model": 0.2527722284802793,
+  "locked/pressure_over_nominal_baseline": 0.12987186892202612,
+  "locked/shear_magnitude_over_nominal_model": 0.24515102685024384,
+  "locked/shear_magnitude_over_nominal_baseline": 0.33370025790439134,
+  "locked/nonnegative_traction": 0.04397381469607353,
+  "locked/coulomb_cone_absolute": 0.07493816286311233,
+  "locked/native_nodal_integral": 0.004735430579910549,
+  "locked/prediction_nodal_integral": 0.3782679077315456
+ },
+ "reference_source": "Actual CalculiX 2.20 low-load civilian synthetic planar coupon configurations and original train-only mean field comparator",
+ "data_lineage": {
+  "dataset": "campaign_civil_planar_coupon_contact_data",
+  "original_dataset_sha256": "7f120aacba13aca0daf83f82fac5c6502ed93785c5d7d3dd05b30b9fa6054de0",
+  "original_checkpoint_sha256": "9cb201a2c0453ead660017f4f7628dd1e0159566ba9d2c6abd4607b84e81fb48",
+  "source_commit": "2e6de79facf696c1fd608b78fb3fb794a236b5e8",
+  "original_report": {
+   "status": "REJECT",
+   "metrics": {
+    "train": {
+     "pressure_over_nominal": {
+      "model": 0.07076767165287547,
+      "baseline": 0.16382664379360043
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.07342026693291115,
+      "baseline": 0.34210294862406065
+     }
+    },
+    "dev": {
+     "pressure_over_nominal": {
+      "model": 0.17152445553257703,
+      "baseline": 0.15934826242636213
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.3092027555149844,
+      "baseline": 0.45187353253068985
+     }
+    },
+    "locked": {
+     "pressure_over_nominal": {
+      "model": 0.2527722284802793,
+      "baseline": 0.12987186892202612
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.24515102685024384,
+      "baseline": 0.33370025790439134
+     }
+    }
+   },
+   "split": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "epochs": 80,
+   "loss": [
+    0.7979087829589844,
+    0.7121313810348511,
+    0.6323991417884827,
+    0.5570037364959717,
+    0.48496541380882263,
+    0.4160214960575104,
+    0.35066527128219604,
+    0.29005417227745056,
+    0.23585206270217896,
+    0.18999025225639343,
+    0.15421360731124878,
+    0.12933364510536194,
+    0.11444727331399918,
+    0.1067500114440918,
+    0.10232927650213242,
+    0.09752106666564941,
+    0.090072862803936,
+    0.07957114279270172,
+    0.0670786201953888,
+    0.05434761568903923,
+    0.04304803907871246,
+    0.034284770488739014,
+    0.02846151404082775,
+    0.025382384657859802,
+    0.024448664858937263,
+    0.024878859519958496,
+    0.025915075093507767,
+    0.02696508727967739,
+    0.027652708813548088,
+    0.02779439650475979,
+    0.027341527864336967,
+    0.026322990655899048,
+    0.024808207526803017,
+    0.022895071655511856,
+    0.02071300707757473,
+    0.018424471840262413,
+    0.01621207408607006,
+    0.014249366708099842,
+    0.012664063833653927,
+    0.011508144438266754,
+    0.010748520493507385,
+    0.010284030809998512,
+    0.009982850402593613,
+    0.009724852629005909,
+    0.009432495571672916,
+    0.009080858901143074,
+    0.008687647059559822,
+    0.008291365578770638,
+    0.007928533479571342,
+    0.007618616335093975,
+    0.007360557094216347,
+    0.007139166817069054,
+    0.006935911253094673,
+    0.0067380922846496105,
+    0.006542555522173643,
+    0.00635360274463892,
+    0.006177473813295364,
+    0.0060169510543346405,
+    0.005869029555469751,
+    0.005726626608520746,
+    0.005582990124821663,
+    0.005435932893306017,
+    0.005289167165756226,
+    0.005149914883077145,
+    0.005024255719035864,
+    0.004913165234029293,
+    0.004811696708202362,
+    0.004711764398962259,
+    0.004606836009770632,
+    0.004495732020586729,
+    0.004383384250104427,
+    0.004278283100575209,
+    0.004188140854239464,
+    0.0041161938570439816,
+    0.004059920087456703,
+    0.004012528341263533,
+    0.003966173622757196,
+    0.003915127832442522,
+    0.0038574577774852514,
+    0.0037947609089314938
+   ],
+   "parameters": 4866,
+   "gates": [
+    {
+     "check_id": "pressure_over_nominal.accuracy",
+     "passed": false,
+     "value": 0.2527722284802793,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "pressure_over_nominal.baseline",
+     "passed": false,
+     "value": 0.2527722284802793,
+     "tolerance": 0.12987186892202612,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "shear_magnitude_over_nominal.accuracy",
+     "passed": false,
+     "value": 0.24515102685024384,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "shear_magnitude_over_nominal.baseline",
+     "passed": true,
+     "value": 0.24515102685024384,
+     "tolerance": 0.33370025790439134,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "nonnegative_traction",
+     "passed": false,
+     "value": 0.04397381469607353,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "coulomb_cone_absolute",
+     "passed": false,
+     "value": 0.07493816286311233,
+     "tolerance": 0.02,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "native_nodal_integral",
+     "passed": true,
+     "value": 0.004735430579910549,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "prediction_nodal_integral",
+     "passed": false,
+     "value": 0.3782679077315456,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "native_mesh_peak_pressure",
+     "passed": true,
+     "value": 1.7986366334336574e-05,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.33 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 9.11387 N contra 9.11386 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |2.07624| N contra o limite 2.07624 N (Coulomb na interface: |Ft| = mu*N = 0.2278 x 9.11386 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 2.07624 N contra 2.07624 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.2278 x 9.11386 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.227812|  contra o limite 0.227811  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.37 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 18.9788 N contra 18.9788 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |6.50313| N contra o limite 6.50312 N (Coulomb na interface: |Ft| = mu*N = 0.3427 x 18.9788 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 6.50313 N contra 6.50312 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.3427 x 18.9788 N), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.342654|  contra o limite 0.342653  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.91 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 12.9752 N contra 12.9752 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |5.54797| N contra o limite 5.54797 N (Coulomb na interface: |Ft| = mu*N = 0.4276 x 12.9752 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 5.54797 N contra 5.54797 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.4276 x 12.9752 N), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.427585|  contra o limite 0.427583  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.33 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 19.0368 N contra 19.0368 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |3.80121| N contra o limite 3.80121 N (Coulomb na interface: |Ft| = mu*N = 0.1997 x 19.0368 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 3.80121 N contra 3.80121 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.1997 x 19.0368 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.199678|  contra o limite 0.199677  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.84 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 19.318 N contra 19.318 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |8.29772| N contra o limite 8.29779 N (Coulomb na interface: |Ft| = mu*N = 0.4295 x 19.318 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 8.29772 N contra 8.29779 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.4295 x 19.318 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.429537|  contra o limite 0.429536  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.73 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 13.7013 N contra 13.7013 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |5.74125| N contra o limite 5.7413 N (Coulomb na interface: |Ft| = mu*N = 0.419 x 13.7013 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 5.74125 N contra 5.7413 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.419 x 13.7013 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.419034|  contra o limite 0.419033  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.34 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 21.7558 N contra 21.7559 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |4.5918| N contra o limite 4.59182 N (Coulomb na interface: |Ft| = mu*N = 0.2111 x 21.7559 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 4.5918 N contra 4.59182 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.2111 x 21.7559 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.211062|  contra o limite 0.211061  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.59 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 16.9329 N contra 16.9329 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |5.30556| N contra o limite 5.30558 N (Coulomb na interface: |Ft| = mu*N = 0.3133 x 16.9329 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 5.30556 N contra 5.30558 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.3133 x 16.9329 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.313331|  contra o limite 0.31333  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.58 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 16.1338 N contra 16.1339 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |6.06957| N contra o limite 6.0696 N (Coulomb na interface: |Ft| = mu*N = 0.3762 x 16.1339 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 6.06957 N contra 6.0696 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.3762 x 16.1339 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.376205|  contra o limite 0.376203  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.69 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 13.4256 N contra 13.4256 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |4.53754| N contra o limite 4.53756 N (Coulomb na interface: |Ft| = mu*N = 0.338 x 13.4256 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 4.53754 N contra 4.53756 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.338 x 13.4256 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.337978|  contra o limite 0.337977  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.28 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 36.4813 N contra 36.4812 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |7.53934| N contra o limite 7.53934 N (Coulomb na interface: |Ft| = mu*N = 0.2067 x 36.4812 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 7.53934 N contra 7.53934 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.2067 x 36.4812 N), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.206665|  contra o limite 0.206664  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.58 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 31.2935 N contra 31.2935 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |12.7352| N contra o limite 12.7352 N (Coulomb na interface: |Ft| = mu*N = 0.407 x 31.2935 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 12.7352 N contra 12.7352 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.407 x 31.2935 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.406961|  contra o limite 0.406959  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.33 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 22.4072 N contra 22.4071 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |5.17375| N contra o limite 5.17375 N (Coulomb na interface: |Ft| = mu*N = 0.2309 x 22.4071 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 5.17375 N contra 5.17375 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.2309 x 22.4071 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.230899|  contra o limite 0.230898  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.87 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 12.7785 N contra 12.7785 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |5.70292| N contra o limite 5.70294 N (Coulomb na interface: |Ft| = mu*N = 0.4463 x 12.7785 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 5.70292 N contra 5.70294 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.4463 x 12.7785 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.446292|  contra o limite 0.44629  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.37 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 16.7491 N contra 16.7491 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |4.67327| N contra o limite 4.6733 N (Coulomb na interface: |Ft| = mu*N = 0.279 x 16.7491 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 4.67327 N contra 4.6733 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.279 x 16.7491 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.279019|  contra o limite 0.279018  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.33 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 16.1797 N contra 16.1797 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |2.92326| N contra o limite 2.92328 N (Coulomb na interface: |Ft| = mu*N = 0.1807 x 16.1797 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 2.92326 N contra 2.92328 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.1807 x 16.1797 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.180675|  contra o limite 0.180675  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.33 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 11.8252 N contra 11.8252 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |2.28494| N contra o limite 2.28495 N (Coulomb na interface: |Ft| = mu*N = 0.1932 x 11.8252 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 2.28494 N contra 2.28495 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.1932 x 11.8252 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.193227|  contra o limite 0.193226  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.3 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 28.4194 N contra 28.4193 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |9.04717| N contra o limite 9.04718 N (Coulomb na interface: |Ft| = mu*N = 0.3183 x 28.4193 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 9.04717 N contra 9.04718 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.3183 x 28.4193 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.318347|  contra o limite 0.318346  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.32 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 9.33275 N contra 9.33274 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |2.66745| N contra o limite 2.66746 N (Coulomb na interface: |Ft| = mu*N = 0.2858 x 9.33274 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 2.66745 N contra 2.66746 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.2858 x 9.33274 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.285818|  contra o limite 0.285817  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.32 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 21.0311 N contra 21.0311 N da solução fechada (reação vertical no apoio é a carga aplicada (P x área)), tolerância 2.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.atrito.limite",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial transmitida: |7.45291| N contra o limite 7.45291 N (Coulomb na interface: |Ft| = mu*N = 0.3544 x 21.0311 N), folga 2.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.atrito.saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial com a interface deslizando: 7.45291 N contra 7.45291 N da solução fechada (Coulomb na interface: |Ft| = mu*N = 0.3544 x 21.0311 N), tolerância 2.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.354378|  contra o limite 0.354376  (|tau| <= mu p em cada nó carregado (cone de Coulomb)), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "experimental_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "No measured coupon data; no qualification",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    },
+    {
+     "check_id": "full_surrogate_equilibrium",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Surface-only surrogate does not predict body stress or support reactions",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "dataset_sha256": "7f120aacba13aca0daf83f82fac5c6502ed93785c5d7d3dd05b30b9fa6054de0",
+   "model_sha256": "9cb201a2c0453ead660017f4f7628dd1e0159566ba9d2c6abd4607b84e81fb48"
+  }
+ },
+ "provenance": {
+  "solver": "CalculiX 2.20",
+  "seed": 16217,
+  "library_version": "1.2.0",
+  "commit": "2e6de79facf696c1fd608b78fb3fb794a236b5e8",
+  "data_hash": "sha256:7f120aacba13aca0daf83f82fac5c6502ed93785c5d7d3dd05b30b9fa6054de0"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3973",
+ "tags": [
+  "experimental",
+  "civil-contact"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_planar_coupon_contact",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original surface surrogate accuracy and baseline: falhou (crítica)",
+   "physical coupon qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original surface surrogate accuracy and baseline",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical coupon qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

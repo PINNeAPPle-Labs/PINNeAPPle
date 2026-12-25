@@ -1,6 +1,6 @@
 {
   "schema": "pinneapple.research_inventory/1",
-  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate actual adjunct studies 161–163",
+  "time_scope": "2026-12-24 through 2026-12-25 (Brasilia UTC-03), 152 primary positions complete; separate adjunct 161–166 and 221",
   "description": "Registered entries only appear in pp.zoo.list/pp.datasets.list/pp.geometries archived list. Staged/source-evidence records are discoverable metadata, not false downloadable entries. Deduplicated exact checkpoint archives where reconciled.",
   "records": [
     {
@@ -6963,6 +6963,97 @@
       "evaluations": 300,
       "api_metric_reproduced": true,
       "geometry": null
+    },
+    {
+      "id": "adjunct_164",
+      "kind": "model_dataset",
+      "group": "adjunct",
+      "number": 164,
+      "title": "Original independent numerical research model and data",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975",
+      "source_commit": "36e972dbfa756791761f9125eb17ce43bf5668d5",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_double_interface_contact",
+      "dataset": "campaign_civil_double_interface_contact_data",
+      "original_checkpoint_sha256": "e7f35461c65e5d53caf4eaed42d857e185983aacc643fb0678c8ea24bbade811",
+      "original_dataset_sha256": "e175cda3052f7940c06b7b7ed3ea2a2ebf0a79bf3d1ecb202c351cdfced984dc",
+      "artifact_commit": "e4703bd412bcc27688430af368bc264d964c03d8",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "geometry": "20 actual original double-interface low-load civilian coupons, 98 interface nodes/config and 4 mesh levels; CCX decks, fields, node coordinates, 24 private solver path redactions and original hashes.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_166",
+      "kind": "model_dataset",
+      "group": "adjunct",
+      "number": 166,
+      "title": "Original independent numerical research model and data",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3976",
+      "source_commit": "2c5f6cd0e2771b5c0ad1058201a62922d6a0b49b",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_static_inclined_coupon_contact",
+      "dataset": "campaign_civil_static_inclined_coupon_contact_data",
+      "original_checkpoint_sha256": "fb26eb0770d8d71b1464ba98bcf17d367e811560e39b8a57ad27c3fa95772093",
+      "original_dataset_sha256": "36dd405413e9b7f9e2e4674a03f4c589f705d074e6ec453db3266653acea27c9",
+      "artifact_commit": "48615620d901e075a4458084e5407491917ef562",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "geometry": "20 actual stationary low-load civil inclined coupons, 49 nodes/config, 4 actual CCX mesh levels and genuine numerical mesh nonconvergence 5.85%, 24 private executable path redactions with exact original/distributed hashes.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_221",
+      "kind": "model_dataset",
+      "group": "adjunct",
+      "number": 221,
+      "title": "Original independent numerical research model and data",
+      "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3977",
+      "source_commit": "4c772c108790200932bdfc1f07100b41dc30cf67",
+      "status": "registered_pinned_github_compact",
+      "model": "campaign_civil_passive_dye_reference",
+      "dataset": "campaign_civil_passive_dye_reference_data",
+      "original_checkpoint_sha256": "4166549833e8e956900db14540cdd15a371fe4c8e62cbe8981b92bbab8535bc8",
+      "original_dataset_sha256": "bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e",
+      "artifact_commit": "82fff711901fc808b94aff57e4644e98fb51b23e",
+      "original_report_verdict": "REJECT",
+      "production_approved": false,
+      "trained_neural_model": true,
+      "epochs": 80,
+      "split_groups": [
+        12,
+        4,
+        4
+      ],
+      "geometry": "Reduced distinct passive-dye mathematical grid only; actual 20 paired 32×32 scalar configurations (40 native reduced numerical runs). Original actual 3D mixer pending runtime unchanged, no alias or pressure loss.",
+      "api_metric_reproduced": true
+    },
+    {
+      "id": "adjunct_165",
+      "kind": "excluded",
+      "group": "adjunct",
+      "number": 165,
+      "title": "Original engineering scope excluded; no new generated assets",
+      "source_commit": "36e972dbfa756791761f9125eb17ce43bf5668d5",
+      "status": "excluded_no_generated_artifacts",
+      "model_generated": false,
+      "data_generated": false,
+      "validation_performed": false,
+      "production_approved": false
     }
   ]
 }

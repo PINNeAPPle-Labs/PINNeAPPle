@@ -447,3 +447,27 @@ def test_adjunct_endpoint_weighted_quadrature():
     d=pp.datasets.load(n,"reference",offline=True)
     assert d["estimates"].shape==(20,5,3) and np.max(d["errors"][:,1:,2])<1e-12
     assert hashlib.sha256(pp.datasets.evidence_member(n,"dataset.npz",offline=True)).hexdigest()=="f215bc0ac138f251527a0bf66a32b19302d6f0d20b5e33f944f629f266b84612"
+
+@pytest.mark.parametrize("n,nodes",[
+ ("campaign_civil_double_interface_contact",98),("campaign_civil_static_inclined_coupon_contact",49)])
+def test_adjunct_additional_civil_coupon(n,nodes):
+    d=n+"_data";m=pp.zoo.load(n,offline=True);r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==16
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    assert r["metrics"]["locked/pressure_over_nominal_model"]>r["metrics"]["locked/pressure_over_nominal_baseline"]
+    s=pp.datasets.load(d,"locked",offline=True);assert s.n_rows==4*nodes and s["coords_mm"].shape==(4*nodes,3)
+    red=json.loads(pp.datasets.evidence_member(d,"native_redaction_manifest.json",offline=True))
+    assert len(red["modified_members"])==24
+    for path,meta in red["modified_members"].items():
+        raw=pp.datasets.evidence_member(d,path,offline=True)
+        assert hashlib.sha256(raw).hexdigest()==meta["distributed_sha256"]
+        assert json.loads(raw)["solver"]["binary"]=="ccx"
+
+def test_adjunct_reduced_passive_dye():
+    n="campaign_civil_passive_dye_reference";m=pp.zoo.load(n,offline=True);r=pp.zoo.evaluate(m,offline=True)
+    assert r["matches_card"] and len(r["metrics"])==5 and r["metrics"]["locked/mass"]>.001
+    assert pp.zoo.validate(m,offline=True).decisao=="REJECT"
+    d=n+"_data";raw=pp.datasets.evidence_member(d,"dataset.npz",offline=True)
+    assert hashlib.sha256(raw).hexdigest()=="bb96f18af52c4b167b16898624fcb2c482a64deebe7e7e6bc2f4b083a223dd9e"
+    with np.load(io.BytesIO(raw),allow_pickle=False) as a:
+        assert a["field"].shape==a["no_stir"].shape==(20,32,32)

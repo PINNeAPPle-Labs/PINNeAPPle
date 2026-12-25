@@ -23,7 +23,7 @@ class UnilateralMathResearch(ExternalResearch):
         self.norm = {k: np.asarray(state[k], float) for k in ("xm", "xs", "ym", "ys")}
         if (
             any(
-                self.norm[k].shape != (7 if k.startswith("x") else 1,)
+                self.norm[k].shape != (len(self.input_names) if k.startswith("x") else 1,)
                 or not np.isfinite(self.norm[k]).all()
                 for k in self.norm
             )
@@ -100,3 +100,48 @@ class UnilateralMathResearch(ExternalResearch):
 
     def save(self, directory):
         raise NotImplementedError("exact original checkpoint available")
+
+
+class PassiveDyeResearch(UnilateralMathResearch):
+    """Original dimensionless reduced passive dye surrogate, not mixer CFD."""
+
+    adapter = "external_passive_dye_research"
+
+    def _build(self, config):
+        from torch import nn
+
+        return nn.Sequential(
+            nn.Linear(6, 64), nn.GELU(), nn.Linear(64, 64), nn.GELU(), nn.Linear(64, 1)
+        )
+
+    def evaluate_splits(self, splits=("locked",), *, offline=None):
+        from . import datasets
+
+        name = self.card.data_lineage["dataset"]
+        d = datasets.load(name, "train", offline=offline)
+        x, y = d.xy(self.input_names, self.output_names)
+        groups = d["configuration_id"]
+        rows = np.concatenate([np.flatnonzero(groups == i)[::4] for i in np.unique(groups)])
+        tx, ty = x[rows], y[rows]
+        xm, xs, ym, ys = self.norm["xm"], self.norm["xs"], self.norm["ym"], self.norm["ys"]
+        z = (tx - xm) / xs
+        ridge = np.linalg.solve(z.T @ z + np.eye(6), z.T @ ((ty - ym) / ys))
+        dev = datasets.load(name, "dev", offline=offline)
+        dx, dy = dev.xy(self.input_names, self.output_names)
+        radius = float(np.quantile(abs(self._forward(dx)["u"] - dy.ravel()), 0.9))
+        result = {}
+        for role in splits:
+            d = datasets.load(name, role, offline=offline)
+            x, y = d.xy(self.input_names, self.output_names)
+            y = y.ravel()
+            p = self._forward(x)["u"]
+            r = (((x - xm) / xs @ ridge) * ys + ym).ravel()
+            v = {
+                "model_rmse": np.sqrt(np.mean((p - y) ** 2)),
+                "ridge_rmse": np.sqrt(np.mean((r - y) ** 2)),
+                "no_stir_rmse": np.sqrt(np.mean((d["no_stir_u"] - y) ** 2)),
+                "coverage": np.mean(abs(p - y) <= radius),
+                "mass": np.max(abs(p.reshape(-1, 32, 32).mean((1, 2)) - 0.5)),
+            }
+            result.update({f"{role}/{k}": float(w) for k, w in v.items()})
+        return result

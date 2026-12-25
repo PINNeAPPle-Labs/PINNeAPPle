@@ -33672,3 +33672,87 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_abstract_endpoint_weight_quadrature_data","reference")
 print(d["estimates"].shape)
 ```
+
+### campaign_civil_double_interface_contact
+
+Exact original 80-epoch adjunct checkpoint with original REJECT. No physical or production qualification.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_double_interface_contact")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only original archive.
+
+### campaign_civil_double_interface_contact_data
+
+20 actual original double-interface low-load civilian coupons, 98 interface nodes/config and 4 mesh levels; CCX decks, fields, node coordinates, 24 private solver path redactions and original hashes.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_double_interface_contact_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_civil_static_inclined_coupon_contact
+
+Exact original 80-epoch adjunct checkpoint with original REJECT. No physical or production qualification.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_static_inclined_coupon_contact")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only original archive.
+
+### campaign_civil_static_inclined_coupon_contact_data
+
+20 actual stationary low-load civil inclined coupons, 49 nodes/config, 4 actual CCX mesh levels and genuine numerical mesh nonconvergence 5.85%, 24 private executable path redactions with exact original/distributed hashes.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_static_inclined_coupon_contact_data", "locked")
+print(d.n_rows)
+```
+
+### campaign_civil_passive_dye_reference
+
+Exact original 80-epoch adjunct checkpoint with original REJECT. No physical or production qualification.
+
+**Call it**
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_passive_dye_reference")
+pp.zoo.evaluate(m)
+```
+
+**Fine-tune it**
+
+Inference-only original archive.
+
+### campaign_civil_passive_dye_reference_data
+
+Reduced distinct passive-dye mathematical grid only; actual 20 paired 32×32 scalar configurations (40 native reduced numerical runs). Original actual 3D mixer pending runtime unchanged, no alias or pressure loss.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_passive_dye_reference_data", "locked")
+print(d.n_rows)
+```

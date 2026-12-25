@@ -1,0 +1,2048 @@
+{
+ "name": "campaign_civil_double_interface_contact",
+ "version": "0.1.0",
+ "task": "Original low-load civil double-interface coupon contact surface surrogate",
+ "description": "Exact original research archive, no refitting.",
+ "inputs": [
+  {
+   "name": "side_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "thickness_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "pressure_MPa",
+   "unit": "MPa"
+  },
+  {
+   "name": "friction",
+   "unit": "1"
+  },
+  {
+   "name": "slip_mm",
+   "unit": "mm"
+  },
+  {
+   "name": "interface_index",
+   "unit": "1"
+  },
+  {
+   "name": "x_over_side",
+   "unit": "1"
+  },
+  {
+   "name": "z_over_side",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "pressure_over_nominal",
+   "unit": "1"
+  },
+  {
+   "name": "shear_magnitude_over_nominal",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "side_mm": [
+   8.150597806695666,
+   12.59915439298237
+  ],
+  "thickness_mm": [
+   2.127561076160284,
+   3.859352582825656
+  ],
+  "pressure_MPa": [
+   0.10600844867872629,
+   0.24772031365938263
+  ],
+  "friction": [
+   0.15282754191792502,
+   0.3676169481034711
+  ],
+  "slip_mm": [
+   0.008090097602248892,
+   0.014381836401562959
+  ],
+  "interface_index": [
+   0.0,
+   1.0
+  ],
+  "x_over_side": [
+   0.0,
+   1.0
+  ],
+  "z_over_side": [
+   0.0,
+   1.0
+  ]
+ },
+ "known_limitations": [
+  "Original REJECT: locked pressure relative L2 worse than original train-only mean nodal field (not ridge); original traction checks retained.",
+  "Surface-only output not full-body stress/support reaction equilibrium, not physical coupon qualification."
+ ],
+ "architecture": "8–64–64–2 GELU MLP, train-only input scaling",
+ "architecture_config": {
+  "layers": [
+   8,
+   64,
+   64,
+   2
+  ]
+ },
+ "training_config": {
+  "epochs": 80,
+  "seed": 16417
+ },
+ "cost": {
+  "trainable_parameters": 4866
+ },
+ "validation_metrics": {
+  "train/pressure_over_nominal_model": 0.08668692056288317,
+  "train/pressure_over_nominal_baseline": 0.13130304127633727,
+  "train/shear_magnitude_over_nominal_model": 0.09852829761027262,
+  "train/shear_magnitude_over_nominal_baseline": 0.3612147258360981,
+  "dev/pressure_over_nominal_model": 0.19176880592106244,
+  "dev/pressure_over_nominal_baseline": 0.08794005494450458,
+  "dev/shear_magnitude_over_nominal_model": 0.14490584370015086,
+  "dev/shear_magnitude_over_nominal_baseline": 0.33229410831797795,
+  "locked/pressure_over_nominal_model": 0.14310862641344518,
+  "locked/pressure_over_nominal_baseline": 0.07659205302332214,
+  "locked/shear_magnitude_over_nominal_model": 0.11101546306213057,
+  "locked/shear_magnitude_over_nominal_baseline": 0.23488016857819063,
+  "locked/nonnegative_traction": 0.0,
+  "locked/coulomb_cone_absolute": 0.03764136877386609,
+  "locked/native_nodal_integral": 0.0054882759828973615,
+  "locked/prediction_nodal_integral": 0.2237475232945545
+ },
+ "reference_source": "Actual CalculiX 2.20 low-load civilian synthetic double-interface coupon configurations and original train-only mean field comparator",
+ "data_lineage": {
+  "dataset": "campaign_civil_double_interface_contact_data",
+  "original_dataset_sha256": "e175cda3052f7940c06b7b7ed3ea2a2ebf0a79bf3d1ecb202c351cdfced984dc",
+  "original_checkpoint_sha256": "e7f35461c65e5d53caf4eaed42d857e185983aacc643fb0678c8ea24bbade811",
+  "source_commit": "36e972dbfa756791761f9125eb17ce43bf5668d5",
+  "original_report": {
+   "status": "REJECT",
+   "metrics": {
+    "train": {
+     "pressure_over_nominal": {
+      "model": 0.08668692056288317,
+      "baseline": 0.13130304127633727
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.09852829761027262,
+      "baseline": 0.3612147258360981
+     }
+    },
+    "dev": {
+     "pressure_over_nominal": {
+      "model": 0.19176880592106244,
+      "baseline": 0.08794005494450458
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.14490584370015086,
+      "baseline": 0.33229410831797795
+     }
+    },
+    "locked": {
+     "pressure_over_nominal": {
+      "model": 0.14310862641344518,
+      "baseline": 0.07659205302332214
+     },
+     "shear_magnitude_over_nominal": {
+      "model": 0.11101546306213057,
+      "baseline": 0.23488016857819063
+     }
+    }
+   },
+   "split": {
+    "train": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "dev": [
+     12,
+     13,
+     14,
+     15
+    ],
+    "locked": [
+     16,
+     17,
+     18,
+     19
+    ]
+   },
+   "epochs": 80,
+   "loss": [
+    0.5351055860519409,
+    0.4547676146030426,
+    0.38248229026794434,
+    0.3169780969619751,
+    0.2574509084224701,
+    0.2038036286830902,
+    0.1567411720752716,
+    0.11768589913845062,
+    0.0884285420179367,
+    0.07039535045623779,
+    0.06343184411525726,
+    0.06467133015394211,
+    0.06897497177124023,
+    0.07130203396081924,
+    0.06896372884511948,
+    0.062039539217948914,
+    0.052344560623168945,
+    0.04212905094027519,
+    0.03318759426474571,
+    0.026509152725338936,
+    0.02232818305492401,
+    0.020351743325591087,
+    0.020001091063022614,
+    0.020608896389603615,
+    0.021561691537499428,
+    0.022386619821190834,
+    0.02278641052544117,
+    0.022633936256170273,
+    0.021941931918263435,
+    0.020822158083319664,
+    0.019443612545728683,
+    0.01799413003027439,
+    0.016646336764097214,
+    0.015528254210948944,
+    0.01470062043517828,
+    0.014145715162158012,
+    0.013773764483630657,
+    0.0134511087089777,
+    0.013046691194176674,
+    0.01248079538345337,
+    0.011753587052226067,
+    0.01093907468020916,
+    0.010149607434868813,
+    0.009490014985203743,
+    0.009021896868944168,
+    0.008749492466449738,
+    0.008627687580883503,
+    0.00858444906771183,
+    0.008546971715986729,
+    0.008462313562631607,
+    0.008307424373924732,
+    0.008088146336376667,
+    0.007830040529370308,
+    0.007565539795905352,
+    0.007321925368160009,
+    0.007113662548363209,
+    0.006940749008208513,
+    0.00679249269887805,
+    0.006654275581240654,
+    0.006514077074825764,
+    0.006366310641169548,
+    0.006212233100086451,
+    0.006057849619537592,
+    0.00591086782515049,
+    0.005778012331575155,
+    0.005663242656737566,
+    0.0055669620633125305,
+    0.005486105103045702,
+    0.0054150912910699844,
+    0.005347475875169039,
+    0.005277884658426046,
+    0.0052035534754395485,
+    0.005124890711158514,
+    0.00504481652751565,
+    0.004967160057276487,
+    0.004894841928035021,
+    0.004828673787415028,
+    0.0047673131339251995,
+    0.0047083040699362755,
+    0.004649569746106863
+   ],
+   "parameters": 4866,
+   "gates": [
+    {
+     "check_id": "pressure_over_nominal.accuracy",
+     "passed": false,
+     "value": 0.14310862641344518,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "pressure_over_nominal.baseline",
+     "passed": false,
+     "value": 0.14310862641344518,
+     "tolerance": 0.07659205302332214,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "shear_magnitude_over_nominal.accuracy",
+     "passed": false,
+     "value": 0.11101546306213057,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "shear_magnitude_over_nominal.baseline",
+     "passed": true,
+     "value": 0.11101546306213057,
+     "tolerance": 0.23488016857819063,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "nonnegative_traction",
+     "passed": true,
+     "value": 0.0,
+     "tolerance": 1e-06,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "coulomb_cone_absolute",
+     "passed": false,
+     "value": 0.03764136877386609,
+     "tolerance": 0.02,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "native_nodal_integral",
+     "passed": true,
+     "value": 0.0054882759828973615,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "prediction_nodal_integral",
+     "passed": false,
+     "value": 0.2237475232945545,
+     "tolerance": 0.1,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "failed"
+    },
+    {
+     "check_id": "native_mesh_peak_pressure",
+     "passed": true,
+     "value": 0.008653283725193535,
+     "tolerance": 0.05,
+     "detail": "",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.46 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 9.1527 N contra 9.15274 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 3.32208 N contra 3.32209 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.363 x 9.15274 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 6.64417 N contra 6.64419 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.363 x 9.15274 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.362963|  contra o limite 0.362962  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.0.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.07 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 12.9951 N contra 12.9951 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 3.90132 N contra 3.90132 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3002 x 12.9951 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 7.80265 N contra 7.80264 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3002 x 12.9951 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.300217|  contra o limite 0.300216  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.1.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.06 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 29.4642 N contra 29.4642 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 8.32639 N contra 8.3264 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2826 x 29.4642 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 16.6528 N contra 16.6528 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2826 x 29.4642 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.282594|  contra o limite 0.282593  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.2.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.08 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 15.2418 N contra 15.2418 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 2.68053 N contra 2.68053 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1759 x 15.2418 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 5.36106 N contra 5.36106 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1759 x 15.2418 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.175868|  contra o limite 0.175867  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.3.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.14 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 34.2273 N contra 34.2272 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.23089 N contra 5.23087 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1528 x 34.2272 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 10.4618 N contra 10.4617 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1528 x 34.2272 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.152828|  contra o limite 0.152828  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.4.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.05 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 15.3551 N contra 15.3551 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 2.78177 N contra 2.78177 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1812 x 15.3551 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 5.56355 N contra 5.56353 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1812 x 15.3551 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.181164|  contra o limite 0.181163  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.5.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.11 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 20.8965 N contra 20.8965 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.55292 N contra 5.55292 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2657 x 20.8965 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 11.1058 N contra 11.1058 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2657 x 20.8965 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.265735|  contra o limite 0.265734  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.6.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.12 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 29.9081 N contra 29.9081 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 4.60735 N contra 4.60734 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1541 x 29.9081 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 9.21469 N contra 9.21468 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1541 x 29.9081 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.154051|  contra o limite 0.15405  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.7.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.2 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 34.3234 N contra 34.3234 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.29637 N contra 5.29638 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1543 x 34.3234 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 10.5927 N contra 10.5928 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.1543 x 34.3234 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.154309|  contra o limite 0.154308  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.8.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.43 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 16.9817 N contra 16.9818 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.53192 N contra 5.53192 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3258 x 16.9818 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 11.0638 N contra 11.0638 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3258 x 16.9818 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.325758|  contra o limite 0.325757  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.9.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.06 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 22.7982 N contra 22.7982 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.93112 N contra 5.93114 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2602 x 22.7982 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 11.8622 N contra 11.8623 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2602 x 22.7982 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.260159|  contra o limite 0.260158  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.10.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.52 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 14.7661 N contra 14.7661 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.42826 N contra 5.42826 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3676 x 14.7661 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 10.8565 N contra 10.8565 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3676 x 14.7661 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.367618|  contra o limite 0.367617  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.11.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.18 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 20.0622 N contra 20.0621 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 8.17033 N contra 8.17033 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.4073 x 20.0621 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 16.3407 N contra 16.3407 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.4073 x 20.0621 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.407252|  contra o limite 0.407251  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.12.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.0 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 6.19377 N contra 6.19377 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 2.12805 N contra 2.12805 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3436 x 6.19377 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 4.25611 N contra 4.25611 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3436 x 6.19377 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.343581|  contra o limite 0.34358  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.13.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 1.98 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 15.0555 N contra 15.0555 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 4.61921 N contra 4.61921 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3068 x 15.0555 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 9.23842 N contra 9.23843 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3068 x 15.0555 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.306813|  contra o limite 0.306812  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.14.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.07 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 20.1082 N contra 20.1081 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 4.16362 N contra 4.16362 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2071 x 20.1081 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 8.32723 N contra 8.32724 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2071 x 20.1081 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.207062|  contra o limite 0.207061  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.15.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.07 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 15.6919 N contra 15.6919 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.75115 N contra 5.75114 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3665 x 15.6919 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 11.5023 N contra 11.5023 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.3665 x 15.6919 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.366506|  contra o limite 0.366504  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.16.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.03 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 14.7967 N contra 14.7967 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 4.19852 N contra 4.19851 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2837 x 14.7967 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 8.39703 N contra 8.39701 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2837 x 14.7967 N), tolerância 5.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.283747|  contra o limite 0.283746  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.17.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.19 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 24.2258 N contra 24.2258 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 6.22672 N contra 6.22672 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.257 x 24.2258 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 12.4534 N contra 12.4534 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.257 x 24.2258 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.25703|  contra o limite 0.257029  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.18.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.solver.convergiu",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "ok: job finished; 8 incremento(s) em 2.05 s",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.equilibrio.normal",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga normal no apoio: 20.5505 N contra 20.5505 N da solução fechada (a carga de aperto atravessa as duas interfaces), tolerância 3.0%, desvio +0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.junta.cisalhamento",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "força tangencial em uma interface: 5.9283 N contra 5.9283 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2885 x 20.5505 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.junta.dupla_saturacao",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "carga de puxamento com as duas interfaces deslizando: 11.8566 N contra 11.8566 N da solução fechada (duas interfaces com atrito: F = 2 mu N = 2 x 0.2885 x 20.5505 N), tolerância 5.0%, desvio -0.00%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.atrito.cone",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "maior razão |tau|/p: |0.288475|  contra o limite 0.288474  (|tau| <= mu p em cada nó carregado), folga 5.0%",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.measured.lower",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.measured.upper",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.measured.pull",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "native.19.measured.horizontal_balance",
+     "passed": true,
+     "value": null,
+     "tolerance": null,
+     "detail": "Independent signed CCX force sum",
+     "tool": "CalculiX native contact verification",
+     "status": "passed"
+    },
+    {
+     "check_id": "experimental_validation",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "No measured coupon data; no qualification",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    },
+    {
+     "check_id": "full_surrogate_equilibrium",
+     "passed": null,
+     "value": null,
+     "tolerance": null,
+     "detail": "Surface-only surrogate does not predict body stress or support reactions",
+     "tool": "pinneapple_veriphysics.surrogate_gates",
+     "status": "not run"
+    }
+   ],
+   "dataset_sha256": "e175cda3052f7940c06b7b7ed3ea2a2ebf0a79bf3d1ecb202c351cdfced984dc",
+   "model_sha256": "e7f35461c65e5d53caf4eaed42d857e185983aacc643fb0678c8ea24bbade811"
+  }
+ },
+ "provenance": {
+  "solver": "CalculiX 2.20",
+  "seed": 16417,
+  "library_version": "1.2.0",
+  "commit": "36e972dbfa756791761f9125eb17ce43bf5668d5",
+  "data_hash": "sha256:e175cda3052f7940c06b7b7ed3ea2a2ebf0a79bf3d1ecb202c351cdfced984dc"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3975",
+ "tags": [
+  "experimental",
+  "civil-contact"
+ ],
+ "trust_report": {
+  "modelo": "campaign_civil_double_interface_contact",
+  "decisao": "REJECT",
+  "score": 0.0,
+  "cobertura": 0.5,
+  "motivos": [
+   "original surface surrogate accuracy and baseline: falhou (crítica)",
+   "physical coupon qualification: não executada — não avaliada",
+   "cobertura 50% abaixo do mínimo de 60%",
+   "score 0.00 abaixo do mínimo de 0.80"
+  ],
+  "checagens": [
+   {
+    "name": "original surface surrogate accuracy and baseline",
+    "status": "contradicts",
+    "critical": true,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "physical coupon qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

@@ -1,0 +1,163 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_abstract_allen_cahn_contract_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+   "source_commit": "bbbddd492ded06ca63961a5bb9e25565ebdc38d4",
+   "title": "Original dimensionless Allen-Cahn numerical protocol contract",
+   "description": "Twenty actual distinct mathematical variants each with 3 FD and one spectral field integration (80 total). Original native fields and legacy protocol reference arrays, all actual endpoint counts retained separately. REJECT on fine-error decrease and protocol seam checks; no new learned model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+   "verification": "Original REJECT, exact original field-grid comparison, Lyapunov energy, bounds and legacy reference differences replayed; no physical validation.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-abstract-allen-cahn-contract-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 20,
+     "description": "Twenty original mathematical protocol variants, no training"
+    }
+   },
+   "split_rule": "Deterministic mathematical numerical comparison only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "epsilon": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "periodic": {
+     "unit": "1",
+     "dtype": "bool",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "errors": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "max_energy_growth": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "energy_initial": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "energy_final": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    },
+    "overshoot": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original mathematical protocol identity or dimensionless numerical metric"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "1e8d1d22bce47e6723003ad96741e0a8b394ed622da2dabd1de0c439b156a047",
+     "size": 5913287,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0000",
+       "sha256": "e5984587a7a65cd134e361b73ebd4216ee534511cd4728597df1274876b890c6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0001",
+       "sha256": "ed2b3b57d5abec6315be26ddd4501499d02befb0a2886a283b1f6a41d03803b0",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0002",
+       "sha256": "c47e56845c7866988bab5e7d1de3aaf06172bf118d7e6f7217cf167995967cd1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0003",
+       "sha256": "d88c6832a030de7bd467c53743308d5d5bb4ce390ba13ad7957409944cb4829f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0004",
+       "sha256": "6e624ee1623184e6eee27cb95847030443a53855f3353ce094c8bcd7b35a48e1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0005",
+       "sha256": "de38a56a25e43aab973de8a477ff54bbe12e5bca4f2647d316673c33b51fdedc",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0006",
+       "sha256": "b1e81d9c2e9a37a71106c39a6012371c3b9c0f7dc81fd2cd984ea002887842e8",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0007",
+       "sha256": "00da1e644e17fd0ce3174b6a421ec96cefd167fcebdeec4a1489d1cd1aaa1dae",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0008",
+       "sha256": "2e3d045b236a38588fb57dd15ce4049d682469f72e4cd710639b5a92e3533d79",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0009",
+       "sha256": "a6c7f0f168edc73cd753917a9ed50a3b38ec4125989dc696203bf2b943bc3e9d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.zip.part0010",
+       "sha256": "056d45765142d9453165049173cd4a8269592291f89b5a43e3c5de9055b747ae",
+       "size": 413287
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "ec26554968d94a50862e8a7066b4f3b89caedf701c230c5d7ee88ada952d9af9",
+     "size": 6201,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/evidence.json.part0000",
+       "sha256": "ec26554968d94a50862e8a7066b4f3b89caedf701c230c5d7ee88ada952d9af9",
+       "size": 6201
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "131e4761230cf13560ccff7dac4bd391c90c95141f611f86d5aefa327f525e61",
+     "size": 2597,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_abstract_allen_cahn_contract_data/data.npz.part0000",
+       "sha256": "131e4761230cf13560ccff7dac4bd391c90c95141f611f86d5aefa327f525e61",
+       "size": 2597
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

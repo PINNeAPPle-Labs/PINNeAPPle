@@ -1,0 +1,152 @@
+{
+ "schema": "pinneapple.abstract_allen_cahn_contract/1",
+ "members": [
+  {
+   "name": "campaign/eps00_dirichlet.npz",
+   "sha256": "e3171d20a230f486f4a23fed133f01451cc465e3f3a61627de5a13263de4041b",
+   "size": 249286
+  },
+  {
+   "name": "campaign/eps00_periodic.npz",
+   "sha256": "af876caf3df37c618c4c3f929f2b41598ff5ce69158bfb57862e5eecec115fb0",
+   "size": 255644
+  },
+  {
+   "name": "campaign/eps01_dirichlet.npz",
+   "sha256": "3091211b0ca233df15a6147747ab788aef320b81940ec948ec35637a9f1e2f44",
+   "size": 254261
+  },
+  {
+   "name": "campaign/eps01_periodic.npz",
+   "sha256": "f4bd8f54cdff98ba51e7caba5443cf0cbed8f1a4533553c27b978f3279aee79e",
+   "size": 259518
+  },
+  {
+   "name": "campaign/eps02_dirichlet.npz",
+   "sha256": "9fafe2ec85d52351c969ffe0844cd129670b15479d139d7e97f6855edaf9ecf9",
+   "size": 262579
+  },
+  {
+   "name": "campaign/eps02_periodic.npz",
+   "sha256": "ea0714c502dd3bf552e4c1e6555228137ca70fd8333686e4576f518999cb43d7",
+   "size": 266246
+  },
+  {
+   "name": "campaign/eps03_dirichlet.npz",
+   "sha256": "8be296fbfa3b4bb14cf4d20c555b98777b5ff27d9717210e0a0341062b7817d3",
+   "size": 270274
+  },
+  {
+   "name": "campaign/eps03_periodic.npz",
+   "sha256": "813eb184774b0419555423e28e7d32e8706553ae3c5343de6b01bb667a109d14",
+   "size": 271214
+  },
+  {
+   "name": "campaign/eps04_dirichlet.npz",
+   "sha256": "2c8c7c7c5d52df80a2d079a436feb0190d68dc0b87edac50ff75abfade761327",
+   "size": 275205
+  },
+  {
+   "name": "campaign/eps04_periodic.npz",
+   "sha256": "ab26e99556a03279a89d402d2910b404144a608023d8f1c8629b3aa442a0d93a",
+   "size": 276532
+  },
+  {
+   "name": "campaign/eps05_dirichlet.npz",
+   "sha256": "fe18c5c0167776a8ed5860682b7114bceef14d3d1871ede2a5403a1ecdfccf21",
+   "size": 273194
+  },
+  {
+   "name": "campaign/eps05_periodic.npz",
+   "sha256": "96e64f4613b911273ee836f3c7983cc0db50a27a4122bc63c780c1713e40d472",
+   "size": 282200
+  },
+  {
+   "name": "campaign/eps06_dirichlet.npz",
+   "sha256": "488a81b836ee5bf28a367ff7f5a7cacc3f3bc79b9ae4429a49eb299acb54180a",
+   "size": 275610
+  },
+  {
+   "name": "campaign/eps06_periodic.npz",
+   "sha256": "1dc67bfd67b02209fc8cfd96bff9d6f1a9da8162f247f916735cba699c7819f3",
+   "size": 289187
+  },
+  {
+   "name": "campaign/eps07_dirichlet.npz",
+   "sha256": "036e2b1367fcce1fa328f75c5c0886bbba020b117b750f729be13a611d0e3d8b",
+   "size": 287163
+  },
+  {
+   "name": "campaign/eps07_periodic.npz",
+   "sha256": "f81f6c23fe2d1bee7b68bbff79348148904240c8b44792d2d800a7900d2c062e",
+   "size": 285889
+  },
+  {
+   "name": "campaign/eps08_dirichlet.npz",
+   "sha256": "8703f76b63b9fb248d05079b2383e46e152c87a3b23508a9372960440d27ebb8",
+   "size": 286694
+  },
+  {
+   "name": "campaign/eps08_periodic.npz",
+   "sha256": "9d33f3be44c36cb6d7933428f7d08544559cae53d271139b1569855e823a34b0",
+   "size": 293841
+  },
+  {
+   "name": "campaign/eps09_dirichlet.npz",
+   "sha256": "964659077aa1e0403adedb9c59661f8a0a733e2a100a2f454bc45d575649704b",
+   "size": 291839
+  },
+  {
+   "name": "campaign/eps09_periodic.npz",
+   "sha256": "d67c7f7302d0d7a6e67cf8d790a8c535e1d990432df175a198b70150d99fef91",
+   "size": 288607
+  },
+  {
+   "name": "campaign/legacy.npz",
+   "sha256": "ee217238cd57fbada2c47728120756baafb10db5fc6dbf08d144874c234e8f6e",
+   "size": 453620
+  },
+  {
+   "name": "report.json",
+   "sha256": "798c7ca8ba62d448b28b5354255e3fc3118735d4c98a34217dfdf91e8cdc84ba",
+   "size": 22142
+  },
+  {
+   "name": "fields.png",
+   "sha256": "dc2debacb2bd498240ca76c9b9afdec6e63a2e033c34fb48b2708470f557641a",
+   "size": 72089
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3995",
+ "source_commit": "bbbddd492ded06ca63961a5bb9e25565ebdc38d4",
+ "native_archive_sha256": "3ccb8f1236db44e0b0105e88fd52b589f91ae85dc1b107769c675445824fba29",
+ "original_member_hashes": {
+  "campaign/eps00_dirichlet.npz": "e3171d20a230f486f4a23fed133f01451cc465e3f3a61627de5a13263de4041b",
+  "campaign/eps00_periodic.npz": "af876caf3df37c618c4c3f929f2b41598ff5ce69158bfb57862e5eecec115fb0",
+  "campaign/eps01_dirichlet.npz": "3091211b0ca233df15a6147747ab788aef320b81940ec948ec35637a9f1e2f44",
+  "campaign/eps01_periodic.npz": "f4bd8f54cdff98ba51e7caba5443cf0cbed8f1a4533553c27b978f3279aee79e",
+  "campaign/eps02_dirichlet.npz": "9fafe2ec85d52351c969ffe0844cd129670b15479d139d7e97f6855edaf9ecf9",
+  "campaign/eps02_periodic.npz": "ea0714c502dd3bf552e4c1e6555228137ca70fd8333686e4576f518999cb43d7",
+  "campaign/eps03_dirichlet.npz": "8be296fbfa3b4bb14cf4d20c555b98777b5ff27d9717210e0a0341062b7817d3",
+  "campaign/eps03_periodic.npz": "813eb184774b0419555423e28e7d32e8706553ae3c5343de6b01bb667a109d14",
+  "campaign/eps04_dirichlet.npz": "2c8c7c7c5d52df80a2d079a436feb0190d68dc0b87edac50ff75abfade761327",
+  "campaign/eps04_periodic.npz": "ab26e99556a03279a89d402d2910b404144a608023d8f1c8629b3aa442a0d93a",
+  "campaign/eps05_dirichlet.npz": "fe18c5c0167776a8ed5860682b7114bceef14d3d1871ede2a5403a1ecdfccf21",
+  "campaign/eps05_periodic.npz": "96e64f4613b911273ee836f3c7983cc0db50a27a4122bc63c780c1713e40d472",
+  "campaign/eps06_dirichlet.npz": "488a81b836ee5bf28a367ff7f5a7cacc3f3bc79b9ae4429a49eb299acb54180a",
+  "campaign/eps06_periodic.npz": "1dc67bfd67b02209fc8cfd96bff9d6f1a9da8162f247f916735cba699c7819f3",
+  "campaign/eps07_dirichlet.npz": "036e2b1367fcce1fa328f75c5c0886bbba020b117b750f729be13a611d0e3d8b",
+  "campaign/eps07_periodic.npz": "f81f6c23fe2d1bee7b68bbff79348148904240c8b44792d2d800a7900d2c062e",
+  "campaign/eps08_dirichlet.npz": "8703f76b63b9fb248d05079b2383e46e152c87a3b23508a9372960440d27ebb8",
+  "campaign/eps08_periodic.npz": "9d33f3be44c36cb6d7933428f7d08544559cae53d271139b1569855e823a34b0",
+  "campaign/eps09_dirichlet.npz": "964659077aa1e0403adedb9c59661f8a0a733e2a100a2f454bc45d575649704b",
+  "campaign/eps09_periodic.npz": "d67c7f7302d0d7a6e67cf8d790a8c535e1d990432df175a198b70150d99fef91",
+  "campaign/legacy.npz": "ee217238cd57fbada2c47728120756baafb10db5fc6dbf08d144874c234e8f6e"
+ },
+ "source_archive_sha256": "2859df2f4ea06543c5ee6b7095a773a0093223c75b6b83f0447205895f314e6c",
+ "original_report_verdict": "REJECT",
+ "geometry": "Actual mathematical 1D interval fields (periodic and Dirichlet separate endpoint counts), no CAD",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -1,0 +1,16 @@
+{
+ "adapter": "external_double_well_forecast",
+ "validation_radius": [
+  0.39971043266011264,
+  0.4827290297079381,
+  0.6535466200517939,
+  0.90010535893121,
+  1.288534229297025,
+  1.5552605567104276,
+  1.5691621582284778,
+  1.644098891820281
+ ],
+ "original_verification": {
+  "research_verdict": "REJECT"
+ }
+}

@@ -459,12 +459,13 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
         X = dict(zip(keys, _standardise(*[X[k] for k in keys]), strict=True))
     if train in X:
         dup = {s: near_duplicates(x, tol["near"]) for s, x in X.items() if s in duplicate_splits}
-        # rows with NaN or inf are left out; a split they leave with fewer than two rows has nothing to compare
-        compared = {s: v for s, v in dup.items() if v["n_valid"] >= 2 or v["n_valid"] == v["n"]}
+        # a copy needs a pair: a split with fewer than two rows without NaN or inf has nothing to compare, which is
+        # not the same as zero copies found
+        compared = {s: v for s, v in dup.items() if v["n_valid"] >= 2}
 
         def copies(s: str, v: dict[str, Any]) -> str:
             if s not in compared:
-                return f"{s}: fewer than two rows without NaN or inf, not compared"
+                return f"{s}: not compared ({v['n_valid']} of {v['n']} rows without NaN or inf; a pair needs two)"
             left = v["n"] - v["n_valid"]
             return (f"{s}: {v['exact']} exact, {v['near']} near copies of {v['n_valid']}"
                     + (f" ({left} left out for NaN or inf)" if left else ""))
@@ -473,15 +474,20 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
         ev_dup = {s: {k: v[k] for k in ("exact", "near", "pairs", "median_nn", "n_valid", "excluded")}
                   for s, v in dup.items()}
         if not compared:
-            checks.append(AuditCheck("diversity.duplicates", NA, summ or "no split checked for duplicates",
-                                     evidence=ev_dup))
+            checks.append(AuditCheck("diversity.duplicates", NA, "no split has a pair of rows to compare"
+                                     + (f": {summ}" if summ else ""), evidence=ev_dup))
         else:
             frac = max(v["near"] / max(v["n_valid"], 1) for v in compared.values())
             checks.append(AuditCheck("diversity.duplicates", FAIL if frac > tol["duplicates"] else PASS, summ,
                                      value=frac, threshold=tol["duplicates"], evidence=ev_dup))
-        eff = effective_sample_count(X[train])
-        ev: dict[str, Any] = {"effective": eff, "n": len(X[train])}
-        if not np.isfinite(eff):                             # NaN would compare as "not below" and pass
+        n_train = len(X[train])
+        eff = effective_sample_count(X[train]) if n_train >= 2 else float("nan")
+        ev: dict[str, Any] = {"effective": eff, "n": n_train}
+        if n_train < 2:                                      # no spread to measure, with or without a generator
+            checks.append(AuditCheck("diversity.effective", NA, f"the {train} split has {n_train} sample"
+                                     f"{'' if n_train == 1 else 's'}: an effective sample count needs at least two",
+                                     value=eff, evidence=ev))
+        elif not np.isfinite(eff):                           # NaN would compare as "not below" and pass
             checks.append(AuditCheck("diversity.effective", NA, "effective sample count is not finite: the inputs "
                                      "hold NaN or infinite values (see the finite check)", value=eff, evidence=ev))
         elif generator is not None:
@@ -556,9 +562,9 @@ def audit_dataset(splits: Mapping[str, Mapping[str, np.ndarray]], *, name: str =
         left = {s: n - v for s, n, v in ((train, len(X[train]), lk["n_valid_train"]),
                                           (test, lk["n_test"], lk["n_valid_test"])) if n > v}
         note = "; left out for NaN or inf: " + ", ".join(f"{n} {s}" for s, n in left.items()) if left else ""
-        if not lk["n_valid_train"] or lk["n_valid_test"] == 0 < lk["n_test"]:
-            checks.append(AuditCheck("leakage", NA, f"no {train} or no {test} rows without NaN or inf to compare"
-                                     + note, evidence=lk))
+        if not lk["n_valid_train"] or not lk["n_valid_test"]:   # nothing compared, not zero copies found
+            checks.append(AuditCheck("leakage", NA, f"nothing to compare: {lk['n_valid_train']} {train} and "
+                                     f"{lk['n_valid_test']} {test} rows without NaN or inf" + note, evidence=lk))
         else:
             st = FAIL if lk["fraction"] > tol["leakage"] else PASS
             checks.append(AuditCheck("leakage", st, f"{lk['n_flagged']} of {lk['n_valid_test']} {test} samples are "

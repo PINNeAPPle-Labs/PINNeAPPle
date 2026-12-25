@@ -256,10 +256,33 @@ def test_a_split_without_finite_rows_is_not_compared():                 # #3765
     card = audit_dataset(splits)
     dup = card["diversity.duplicates"]
     assert dup.status == "pass" and dup.evidence["test"]["n_valid"] == 10     # test is still compared on its own
-    assert "train: fewer than two rows without NaN or inf, not compared" in dup.summary
+    assert "train: not compared (0 of 30 rows without NaN or inf; a pair needs two)" in dup.summary
     assert card["leakage"].status == "not-applicable"
     splits["test"] = {k: np.full_like(v, np.nan) for k, v in splits["test"].items()}
     assert audit_dataset(splits)["diversity.duplicates"].status == "not-applicable"
+
+
+_E, _NAN, _X3 = np.array([]), np.full(3, np.nan), np.array([0.0, 1.0, 2.0])
+
+
+@pytest.mark.parametrize(("train", "test", "duplicates"), [
+    (_X3, _E, "pass"),               # train is still compared; the empty test split is not
+    (_E, _X3, "pass"),               # raised in np.ptp on the empty train split
+    (_NAN, _E, "not-applicable"),    # passed, though neither split has a pair to compare
+    (_E, _E, "not-applicable"),
+    (np.array([1.0]), None, "not-applicable"),   # one row: no pair, not zero copies
+], ids=["empty-test", "empty-train", "nan-train-empty-test", "both-empty", "one-row-train"])
+def test_nothing_to_compare_is_not_a_pass(train, test, duplicates):      # #3765
+    """An empty or all-invalid split gives no comparison: not applicable, never a pass and never an exception."""
+    splits = {"train": {"x": train}} if test is None else {"train": {"x": train}, "test": {"x": test}}
+    card = audit_dataset(splits)
+    dup, eff, lk = card["diversity.duplicates"], card["diversity.effective"], card["leakage"]
+    assert dup.status == duplicates and eff.status == "not-applicable" and lk.status == "not-applicable"
+    if duplicates == "pass":
+        assert "not compared" in dup.summary                    # absent comparison told apart from zero copies
+    if test is not None:
+        assert lk.summary.startswith("nothing to compare")
+    assert json.loads(card.to_json())
 
 
 def test_near_duplicates_and_leakage_report_rows_of_the_input():        # #3765

@@ -1,19 +1,21 @@
 """Mathematical reference and disjoint forecast checks."""
+from itertools import pairwise
+
 import numpy as np
 
-from pinneapple_systems.time_series.synthetic import lorenz96_rhs
 from pinneapple_systems.time_series.forecast_lab.lorenz96_reference import (
     DT,
-    F,
     HORIZONS,
-    K,
     LAGS,
+    F,
+    K,
     generate,
     integrate,
     rhs,
     study,
     windows,
 )
+from pinneapple_systems.time_series.synthetic import lorenz96_rhs
 
 
 def test_legacy_cyclic_rhs():
@@ -25,7 +27,7 @@ def test_legacy_cyclic_rhs():
 def test_independent_short_time_convergence():
     result = study()
     e = list(result["short_time_relative_l2"].values())
-    assert all(x > y for x, y in zip(e, e[1:]))
+    assert all(x > y for x, y in pairwise(e))
     assert 3.4 < np.log2(e[-2]/e[-1]) < 4.5
     assert result["quadratic_identity_max_abs"] < 1e-10
     assert result["equilibrium_error"] < 1e-10

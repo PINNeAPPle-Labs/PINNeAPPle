@@ -2612,3 +2612,8 @@ Native archive contains actual geometry, material tags/capacities, initial face 
 ### Civil static material coupon elasticity
 
 `civil_static_elasticity_coupon` supplements unchanged `linear_elasticity_3d` vector traction API with a fixed-base, uniformly compressed rectangular civil laboratory coupon. Native Q1 hexahedra eight-point Gauss integration, strain/stress and reactions, independent Lamé constitutive check, force/moment/energy, zero load and exact ν=0 affine solution. Nonzero Poisson with clamped base is not assumed uniform uniaxial. Mesh sensitivity and grouped heldout LPM. No buckling/plasticity/fracture/structural certification or aircraft/equipment application. Use `--case civil_static_elasticity_coupon`.
+
+
+### Civil L-shaped shelf support (3D static elasticity)
+
+`civil_shelf_bracket` complements unchanged `linear_elasticity_3d_industry` with a nonconvex shelf support, distinct from the axial coupon. Native conforming full-integration 8-node Q1 hexahedra using the verified coupon element operators, actual prescribed fixed mounting face and downward free-arm distributed traction. Independent force/moment and Lamé energy, affine multiaxial patch test on same geometry, zero-load control and four mesh levels. Full native strain/stress/reaction, applied loads and node connectivity; exact OpenSCAD block-union geometry (mm source), actual boundary OBJ (m). Models predict nodal displacements only; weak mechanics reconstructed from their unmodified values. No calibrated material, contact/bolts, failure load or structural certification; sharp re-entrant corner peak stress may be mesh-dependent. Use grouped LPM flags with `--case civil_shelf_bracket`.

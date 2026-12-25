@@ -26,7 +26,7 @@ class FurnaceThermalConfig:
     duration_s: float=480.
     steps: int=120
     nx: int=24
-    stock_ny: int=5
+    stock_ny: int=6
     gas_ny: int=12
     control: str="normal"
 

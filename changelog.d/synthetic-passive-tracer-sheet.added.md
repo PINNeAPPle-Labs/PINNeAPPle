@@ -1,0 +1,1 @@
+Add a dimensionless synthetic passive tracer sheet finite-volume numerical reference with mathematical linear removal, mixed boundaries, inventory/flux checks, independent Fourier analytic comparison and grouped LPM. Existing PDE preset untouched. No clinical or pharmaceutical application.

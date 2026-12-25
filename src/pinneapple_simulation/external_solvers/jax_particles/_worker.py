@@ -15,7 +15,9 @@ SPH_COMMIT = "808f87489e2d4d1f39efa69709fda45118d8f7f3"
 
 def md_reference(out):
     if version("jax-md") != "0.2.29" or version("jax") != "0.6.2":
-        raise RuntimeError("JAX-MD reference requires documented isolated 0.2.29/JAX 0.6.2 environment")
+        raise RuntimeError(
+            "JAX-MD reference requires documented isolated 0.2.29/JAX 0.6.2 environment"
+        )
     import jax
     import jax.numpy as jnp
     from jax_md import energy, simulate, space
@@ -210,8 +212,14 @@ def sph_reference(out, checkout):
             "relative_velocity_l2": rms.tolist(),
             "kinetic_energy": ek.tolist(),
             "incompressible_continuum_kinetic_energy": (
-                0.25 * np.exp(-16 * math.pi**2 * float(cfg["case"]["viscosity"]) * np.asarray(time)
-                              / float(cfg["case"]["rho_ref"]))
+                0.25
+                * np.exp(
+                    -16
+                    * math.pi**2
+                    * float(cfg["case"]["viscosity"])
+                    * np.asarray(time)
+                    / float(cfg["case"]["rho_ref"])
+                )
             ).tolist(),
             "density_min": float(rho.min()),
             "density_max": float(rho.max()),

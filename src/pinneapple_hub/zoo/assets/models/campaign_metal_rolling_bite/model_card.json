@@ -1,0 +1,277 @@
+{
+  "name": "campaign_metal_rolling_bite",
+  "version": "0.1.0",
+  "task": "Localized thermomechanical roll-bite",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "uz",
+      "unit": "m"
+    },
+    {
+      "name": "equivalent_plastic_strain",
+      "unit": "1"
+    },
+    {
+      "name": "sigma_zz",
+      "unit": "Pa"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "half_length_m": [
+        0.025,
+        0.035
+      ],
+      "half_width_m": [
+        0.012,
+        0.018
+      ],
+      "half_thickness_m": [
+        0.004,
+        0.006
+      ],
+      "roll_radius_m": [
+        0.16,
+        0.25
+      ]
+    },
+    "operating": {
+      "initial_temperature_k": [
+        700.0,
+        1300.0
+      ],
+      "roll_temperature_k": [
+        300.0,
+        400.0
+      ],
+      "cooling_duration_s": [
+        0.1,
+        0.4
+      ],
+      "heat_transfer_w_m2k": [
+        3000.0,
+        7000.0
+      ],
+      "reduction_fraction": [
+        0.08,
+        0.15
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 4,
+    "n_params": 9,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 16,
+    "code": 8,
+    "n_heads": 2,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 3,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.483182430267334,
+    "loss_last": 0.44952404499053955,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 0.602,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 17664,
+    "wall_time_s": 0.602
+  },
+  "data_lineage": {
+    "dataset": "campaign_metal_rolling_bite_data",
+    "source_commit": "c8851296661dd932bbe7d7d39edcf7d288ffff0e",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3796",
+    "runtime_commit": "29ea762f",
+    "checkpoint_sha256": "9d769d74b451a1ea38573e6f399fa99fa59005d19bfc4aa8367d1b190ecc4f11",
+    "dataset_manifest_sha256": "32e8964d83214778a973b8abe21ea99e044e7972b17ef4b49ff3628f71e3dafc",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "metal_rolling_bite",
+        "--out",
+        "../smoke-final",
+        "--geometries",
+        "6",
+        "--conditions",
+        "1",
+        "--epochs",
+        "3",
+        "--width",
+        "16",
+        "--code",
+        "8",
+        "--attention-layers",
+        "1",
+        "--ensemble-heads",
+        "2",
+        "--holdout-fraction",
+        ".4",
+        "--locked-fraction",
+        ".5"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004",
+          "custom-0000005"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4,
+          5
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2
+        ]
+      },
+      "design_count": {
+        "train": 4,
+        "validation": 1,
+        "locked": 1
+      },
+      "geometry_count": {
+        "train": 4,
+        "validation": 1,
+        "locked": 1
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.9895395652981129,
+    "locked/relative_l2": 0.9864180846908721
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3796",
+  "trust_report": {
+    "modelo": "campaign_metal_rolling_bite",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:32e8964d83214778a973b8abe21ea99e044e7972b17ef4b49ff3628f71e3dafc",
+    "commit": "c8851296661dd932bbe7d7d39edcf7d288ffff0e",
+    "runtime_commit": "29ea762f"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T16:11:13+00:00"
+  }
+}

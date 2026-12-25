@@ -1,0 +1,285 @@
+{
+  "name": "campaign_binary_compositional_displacement",
+  "version": "0.1.0",
+  "task": "Binary compositional displacement and sensible thermal transport",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "co2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "vapor_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "liquid_co2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "vapor_co2_mole_fraction",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        60.0,
+        90.0
+      ],
+      "cross_section_m2": [
+        15.0,
+        25.0
+      ],
+      "porosity": [
+        0.18,
+        0.28
+      ],
+      "permeability_m2": [
+        6e-13,
+        1.2e-12
+      ]
+    },
+    "operating": {
+      "outlet_pressure_pa": [
+        8000000.0,
+        10000000.0
+      ],
+      "darcy_speed_m_s": [
+        1.8e-06,
+        3e-06
+      ],
+      "injected_pore_volumes": [
+        0.45,
+        0.8
+      ],
+      "injection_co2_mole_fraction": [
+        0.75,
+        0.95
+      ],
+      "injection_temperature_k": [
+        310.0,
+        335.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 6,
+    "n_params": 9,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 24,
+    "code": 12,
+    "n_heads": 3,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 60,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.5978521704673767,
+    "loss_last": 0.012494958937168121,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 1.151,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 22926,
+    "wall_time_s": 1.151
+  },
+  "data_lineage": {
+    "dataset": "campaign_binary_compositional_displacement_data",
+    "source_commit": "5c9025599f58d128997f6d6d018d19793734b7e2",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3806",
+    "runtime_commit": "e7ca3fd",
+    "checkpoint_sha256": "bff3a1540d03ba9dd9c1cf47dcbc83f561e24ff958d7cff7b95cbc516afd879b",
+    "dataset_manifest_sha256": "3841fa495974c85f559aa9e3c1cbc1734d0213a19a5e585aaf93bae7dde66d37",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "binary_compositional_displacement",
+        "--out",
+        "../../industrial15_12/smoke",
+        "--geometries",
+        "6",
+        "--conditions",
+        "1",
+        "--epochs",
+        "60",
+        "--width",
+        "24",
+        "--code",
+        "12",
+        "--attention-layers",
+        "1",
+        "--ensemble-heads",
+        "3",
+        "--holdout-fraction",
+        ".4",
+        "--locked-fraction",
+        ".5"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000004",
+          "custom-0000005"
+        ],
+        "validation": [
+          "custom-0000003"
+        ],
+        "locked": [
+          "custom-0000002"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          4,
+          5
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2
+        ]
+      },
+      "design_count": {
+        "train": 4,
+        "validation": 1,
+        "locked": 1
+      },
+      "geometry_count": {
+        "train": 4,
+        "validation": 1,
+        "locked": 1
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": null,
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.05358569681097145,
+    "locked/relative_l2": 0.01936458040168246
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3806",
+  "trust_report": {
+    "modelo": "campaign_binary_compositional_displacement",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:3841fa495974c85f559aa9e3c1cbc1734d0213a19a5e585aaf93bae7dde66d37",
+    "commit": "5c9025599f58d128997f6d6d018d19793734b7e2",
+    "runtime_commit": "e7ca3fd"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T17:18:46+00:00"
+  }
+}

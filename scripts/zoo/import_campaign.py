@@ -128,18 +128,36 @@ def read_archives(*paths, archive_prefix=None, verified_native_overlay=False):
 
 
 def register(archives, pr, source, expected, library_version, expected_archive=None, stage_dir=None,
-             archive_prefix=None, name_suffix=None, verified_native_overlay=False):
+             archive_prefix=None, name_suffix=None, verified_native_overlay=False, recovery_summary=None):
+    if not re.fullmatch(r"[0-9a-f]{40}", source) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+        raise ValueError("exact source commit and checkpoint SHA-256 required")
     staged = stage_dir is not None
     assets = stage_dir / "assets" if staged else ASSETS
     manifest_path = stage_dir / "manifest.fragment.json" if staged else MANIFEST
 
     def file_spec(path):
         return spec(path, assets, staged=staged)
-    if expected_archive and (len(archives) != 1 or sha_file(archives[0]) != expected_archive):
+    expected_archives = ([expected_archive] if isinstance(expected_archive, str) else expected_archive) or []
+    if expected_archives and (len(archives) != len(expected_archives) or
+                              any(sha_file(p) != h for p, h in zip(archives, expected_archives, strict=True))):
         raise ValueError("public source-archive SHA-256 mismatch")
     a = read_archives(*archives, archive_prefix=archive_prefix, verified_native_overlay=verified_native_overlay)
     card = json.loads(a["model/card.json"])
-    summary = json.loads(a["industrial_summary.json"])
+    if recovery_summary:
+        if Path(recovery_summary).name != recovery_summary:
+            raise ValueError("recovery summary must be an explicit archive-root filename")
+        recovery = json.loads(a[recovery_summary])
+        if recovery["checkpoint_sha256"] != expected or recovery["production_approved"]:
+            raise ValueError("recovery summary checkpoint or research status disagrees")
+        # Normalize only descriptive metadata from exact archived recovery summary and model
+        # card; do not fabricate simulation bytes, labels, an independent report or an
+        # industrial_summary.json. The original recovery summary remains source evidence.
+        summary = {**recovery, "field_names": card["family"]["field_names"],
+                   "field_units": card["family"]["field_units"], "model_parameters": card["model"]["parameters"],
+                   "limits": recovery["limitations"], "uq_note": card["ensemble_spread"]["note"],
+                   "locked_veriphysics": recovery["veriphysics"]}
+    else:
+        summary = json.loads(a["industrial_summary.json"])
     report = json.loads(a["locked_veriphysics.json"])
     linked_report = json.loads(a["model/industrial_veriphysics.json"])
     if linked_report["sha256"] != sha(a["locked_veriphysics.json"]) or linked_report["verdict"] != report["verdict"]:
@@ -243,7 +261,7 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     for n in sorted(a):
         allowed = (n in required_native or (n.endswith((".npz", ".json", ".csv", ".txt", ".log", ".msh", ".vtu",
                    ".vtk", ".stp", ".step", ".obj", ".stl", ".ply")) and
-                   (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "inverse/"))
+                   (n.startswith(("native/", "dataset/", "model/", "locked_predictions/", "study/", "convergence/", "inverse/"))
                     or "/" not in n)))
         if allowed:
             raw = a[n]
@@ -265,8 +283,10 @@ def register(archives, pr, source, expected, library_version, expected_archive=N
     dump(p, {"schema": "pinneapple.campaign_evidence/1", "members": evidence,
              "checkpoint_sha256": expected, "source_commit": source, "source_pr": f"{REPO}/pull/{pr}",
              "source_archives": [{"sha256": sha_file(p), "size": p.stat().st_size} for p in archives],
-             "source_archive_verified_public_sha256": expected_archive, "archive_prefix": archive_prefix,
-             "original_summary_verdict": original_summary_verdict, "omitted": omitted,
+             "source_archive_verified_public_sha256": expected_archives[0] if len(expected_archives) == 1 else None,
+             "source_archives_verified_public_sha256": expected_archives, "archive_prefix": archive_prefix,
+             "original_summary_verdict": original_summary_verdict, "original_recovery_summary": recovery_summary,
+             "omitted": omitted,
              "verified_native_overlay_selections": a.overlay_selections,
              "publication_blockers": blockers,
              "verdict": verdict})
@@ -337,12 +357,13 @@ if __name__ == "__main__":
     p.add_argument("--source",required=True)
     p.add_argument("--checkpoint-sha256",required=True)
     p.add_argument("--library-version",required=True,help="verify from exact source commit pyproject.toml")
-    p.add_argument("--source-archive-sha256", help="optional entire source archive SHA recorded publicly")
+    p.add_argument("--source-archive-sha256", action="append", help="public source archive SHA; repeat in source archive order")
     p.add_argument("--stage-only-dir", type=Path, help="write verified files and unpublished manifest fragment outside the package")
     p.add_argument("--archive-prefix", help="select exactly one run root from a multi-campaign archive (with trailing /)")
     p.add_argument("--name-suffix", help="distinguish an independent smoke/expanded/seed checkpoint")
     p.add_argument("--verified-native-overlay",action="store_true",
                    help="choose conflicting native byte sequence only when exact final native-manifest digest matches")
+    p.add_argument("--recovery-summary",help="explicit original archive-root recovery summary for legacy recovered campaign")
     a=p.parse_args()
     register(a.archives,a.pr,a.source,a.checkpoint_sha256,a.library_version,a.source_archive_sha256,a.stage_only_dir,
-             a.archive_prefix,a.name_suffix,a.verified_native_overlay)
+             a.archive_prefix,a.name_suffix,a.verified_native_overlay,a.recovery_summary)

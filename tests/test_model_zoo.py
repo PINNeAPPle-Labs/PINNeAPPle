@@ -40,7 +40,8 @@ CAMPAIGN_MODELS = ["campaign_fredholm_unit_exp", "campaign_volterra_unit_exp", "
                    "campaign_oil_reservoir_smoke", "campaign_oil_reservoir_expanded",
                    "campaign_furnace_wall_smoke", "campaign_furnace_wall_expanded", "campaign_drill_pipe_smoke",
                    "campaign_academic_nfw_radial", "campaign_abstract_two_compartment_transfer", "campaign_civil_plane_strain_hole",
-                   "campaign_exchanger_cht_smoke", "campaign_drill_pipe_expanded", "campaign_civil_hull_panel_smoke", "campaign_civil_hull_panel_expanded", "campaign_elastoplastic_coupon_smoke", "campaign_civil_aerospace_ground_storage_smoke", "campaign_civil_aerospace_ground_storage_80epochs", "campaign_drill_tool_joint"]
+                   "campaign_exchanger_cht_smoke", "campaign_drill_pipe_expanded", "campaign_civil_hull_panel_smoke", "campaign_civil_hull_panel_expanded", "campaign_elastoplastic_coupon_smoke", "campaign_civil_aerospace_ground_storage_smoke", "campaign_civil_aerospace_ground_storage_80epochs", "campaign_drill_tool_joint",
+                   "campaign_metal_rolling_bite", "campaign_steel_continuous_casting", "campaign_binary_phase_heat_treatment", "campaign_refractory_recession_life", "campaign_metal_layerwise_additive", "campaign_machining_tool_wear", "campaign_binary_compositional_displacement", "campaign_transient_gas_liquid_flowline", "campaign_layered_biot_consolidation", "campaign_integrated_pipe_integrity", "campaign_civil_plane_stress_tapered_coupon", "campaign_academic_poisson_mixed", "campaign_fredholm_separable_exp", "campaign_log_fredholm_product_integration", "campaign_academic_harmonic_rectangle"]
 CAMPAIGN_DATASETS = [n + "_data" for n in CAMPAIGN_MODELS]
 EXTERNAL_MODELS = ["external_torch_poisson_pinn", "external_jax_poisson_pinn", "external_torch_poisson_deeponet"]
 EXTERNAL_DATASETS = [n + "_data" for n in EXTERNAL_MODELS]

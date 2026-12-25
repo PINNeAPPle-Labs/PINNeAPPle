@@ -1,0 +1,12 @@
+{
+ "code_hash": "ec0bb02a83586f5b",
+ "figures": [],
+ "id": "dataset:campaign_layered_biot_consolidation_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.27,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Layered oedometric Biot reservoir consolidation original native data\n{'train': 4, 'validation': 1, 'locked': 1} apache-2.0",
+ "timed_out": false
+}

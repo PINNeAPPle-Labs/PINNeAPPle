@@ -1,0 +1,12 @@
+{
+ "code_hash": "2bc67fadfe8b14e2",
+ "figures": [],
+ "id": "dataset:campaign_academic_harmonic_rectangle_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.48,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Academic dimensionless harmonic Dirichlet rectangle original native data\n{'train': 14, 'validation': 2, 'locked': 4} apache-2.0",
+ "timed_out": false
+}

@@ -1,0 +1,250 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_jax_md_native_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "source_commit": "9d81e2c2ab1c689e3a9541cd0d4d6d5853b35f12",
+   "title": "Native JAX-MD inert mathematical spring pair",
+   "description": "Actual native dimensionless NVE spring-pair trajectories at 100/200/400 increments with exact reference coordinates, energy, force, momentum and convergence checks. REVIEW, no learned model or material/physical qualification.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "verification": "Original REVIEW; archived numeric checks reproduced, no training or physical approval.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-md-native-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Numeric refinement levels, not independent train/test cases"
+    }
+   },
+   "split_rule": "Original numerical refinement levels only; no trained model",
+   "columns": {
+    "steps": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dt": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_position_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_force_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "energy_relative_drift": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_momentum": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_center_of_mass": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "eabf10db6b141b69998fc10de99065b61ff14b92c21128cc0558be562354bffa",
+     "size": 119592,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_md_native_reference_data/evidence.zip.part0000",
+       "sha256": "eabf10db6b141b69998fc10de99065b61ff14b92c21128cc0558be562354bffa",
+       "size": 119592
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "e351f15b51e7b4fed486f663565df451a3c3a0d11034d29423e832db33d05bbc",
+     "size": 3632,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_md_native_reference_data/evidence.json.part0000",
+       "sha256": "e351f15b51e7b4fed486f663565df451a3c3a0d11034d29423e832db33d05bbc",
+       "size": 3632
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "b1f7b2545c5132f9421763d2c1c86a5730ad2e20145dd61614984ca9c316ac12",
+     "size": 1648,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_md_native_reference_data/data.npz.part0000",
+       "sha256": "b1f7b2545c5132f9421763d2c1c86a5730ad2e20145dd61614984ca9c316ac12",
+       "size": 1648
+      }
+     ]
+    }
+   },
+   "backend_license": "Apache-2.0",
+   "redacted_log_derivatives": 0
+  },
+  "campaign_jax_sph_native_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "source_commit": "9d81e2c2ab1c689e3a9541cd0d4d6d5853b35f12",
+   "title": "Native JAX-SPH periodic mathematical reference",
+   "description": "Actual weakly compressible periodic dimensionless Taylor–Green numerical reference, 100/400/1600 particles, five actual snapshots each. Native HDF5 and NPZ exact, nonmonotonic velocity error retained. REVIEW, no experimental or industrial qualification or model training.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+   "verification": "Original REVIEW; archived numeric checks reproduced, no training or physical approval.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-sph-native-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Numeric refinement levels, not independent train/test cases"
+    }
+   },
+   "split_rule": "Original numerical refinement levels only; no trained model",
+   "columns": {
+    "n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "particles": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dt": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "times": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "mass_relative_change": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "maximum_momentum_norm": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_velocity_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "kinetic_energy": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "incompressible_continuum_kinetic_energy": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "density_min": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "density_max": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_periodic_coordinate_violation": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "e3087141db3706cd47a8a78320bcf48bf7b3254bb2e6a822d51183ca72239287",
+     "size": 1105751,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_sph_native_reference_data/evidence.zip.part0000",
+       "sha256": "7d0bf92beb8b9c91320639daedc14bf5ada7b76e31cb1cf4dea0fa7f46098b57",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_sph_native_reference_data/evidence.zip.part0001",
+       "sha256": "d847f36123e77fa2c3863b5ead0618c7fbfb3dab9e17a7c07b211f0396df7bdf",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_sph_native_reference_data/evidence.zip.part0002",
+       "sha256": "88beb83858bf7cab2cf2382c701e9870a46ae90e78de18f36a9ab40821d14100",
+       "size": 5751
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "002d82454aa6a79513126adcee2417dee0791ba7397cc330f5bfd64bf83fce58",
+     "size": 10057,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_sph_native_reference_data/evidence.json.part0000",
+       "sha256": "002d82454aa6a79513126adcee2417dee0791ba7397cc330f5bfd64bf83fce58",
+       "size": 10057
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "d3af3b0cf02460ceb23071e16df85983d97193ddb06902ffa77a91d525a2288c",
+     "size": 3305,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_sph_native_reference_data/data.npz.part0000",
+       "sha256": "d3af3b0cf02460ceb23071e16df85983d97193ddb06902ffa77a91d525a2288c",
+       "size": 3305
+      }
+     ]
+    }
+   },
+   "backend_license": "MIT",
+   "redacted_log_derivatives": 0
+  }
+ }
+}

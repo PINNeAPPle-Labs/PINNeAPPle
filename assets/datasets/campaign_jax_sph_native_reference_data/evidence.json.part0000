@@ -1,0 +1,203 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "sph_final/report.json",
+   "sha256": "890f1dcac5903a8fc7f9be18b6c1c7c0ab812584dc0b20706e28f91097a04ab7",
+   "size": 10435
+  },
+  {
+   "name": "sph_final/sph_20/run.log",
+   "sha256": "80886904e0d31dec9f7aaac4ca00e34ea2b76f1e29ca17b16caf36ebafb3ba62",
+   "size": 2014
+  },
+  {
+   "name": "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_40.h5",
+   "sha256": "cde8a3fc1c8f2acc051d38607aa046a779ac986a3b16703b38ce5247c5f371b3",
+   "size": 78592
+  },
+  {
+   "name": "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_80.h5",
+   "sha256": "3ec9d3918d21578a71a1b554c5131fb7a1ec1f34de546a90318640737282c674",
+   "size": 78592
+  },
+  {
+   "name": "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_60.h5",
+   "sha256": "616f287b1ff6b44bbb38ca9551e008ad7fd803b73989cd671579e977ffedaaa2",
+   "size": 78592
+  },
+  {
+   "name": "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_00.h5",
+   "sha256": "bdd08d9fbfc44d05a34549ccef1a8e4060993a3dc74d256ed656d6393a52bd80",
+   "size": 78592
+  },
+  {
+   "name": "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/config.yaml",
+   "sha256": "e559c7bd7f1821e504e7cef1c21a83f68a827db096656b6cf078b57d11e2e1ce",
+   "size": 1107
+  },
+  {
+   "name": "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_20.h5",
+   "sha256": "3f3f67c25f94913de0dae4b8c04a6e6d16ddba6cdf15da69848f7ce863faaa6e",
+   "size": 78592
+  },
+  {
+   "name": "sph_final/sph_20/fields.npz",
+   "sha256": "1afb7edb6156978075463a4747e89f5db9bb3aa4b14a971b0f0a67573f74b16c",
+   "size": 51516
+  },
+  {
+   "name": "sph_final/sph_40/run.log",
+   "sha256": "e42239062d032c4c9fcafed931db88637d730c05f22e62ec031ce5de88e0b5b5",
+   "size": 2030
+  },
+  {
+   "name": "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_120.h5",
+   "sha256": "aa5b4f2d4c062be579178ebcafbf3073991ff83f4e3b59cb82625208b65d7173",
+   "size": 289792
+  },
+  {
+   "name": "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_000.h5",
+   "sha256": "a03f3a8df588390049009a07c43987cf09bd9d70d9292cc30db35f6774a34565",
+   "size": 289792
+  },
+  {
+   "name": "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_040.h5",
+   "sha256": "71f0b49213393fe8279d54e61196c38a9e3c0801dacd5d0f2e7fd0af61f2424c",
+   "size": 289792
+  },
+  {
+   "name": "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_160.h5",
+   "sha256": "6fabd7994c1848728ce4cc8dbb4393b001fa3543d0b56645d6a9fb3b2a3b4d2d",
+   "size": 289792
+  },
+  {
+   "name": "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_080.h5",
+   "sha256": "c320133e66eadf8a01e05063d84217b2d05b99fdaf64038aa8c6b004002eb525",
+   "size": 289792
+  },
+  {
+   "name": "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/config.yaml",
+   "sha256": "ffb8acd22070fcefdbc227f3d076a792c45b538b006d32ee5635135aa7175582",
+   "size": 1111
+  },
+  {
+   "name": "sph_final/sph_40/fields.npz",
+   "sha256": "6d594e2cbe7bfc7d4d36fb77be3b0e21875ea80a1aaa6b37bec1056d2210f526",
+   "size": 221401
+  },
+  {
+   "name": "sph_final/sph_10/run.log",
+   "sha256": "a4021a3a99ccd89f6a1bf1638745a9dba3b0947f987fa219a09d6bea13a59947",
+   "size": 2155
+  },
+  {
+   "name": "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_40.h5",
+   "sha256": "af835349d4958aee4b803c8614fa59f4abb5d040cee4ca2d1a3a7a471bbe1824",
+   "size": 25792
+  },
+  {
+   "name": "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_30.h5",
+   "sha256": "00e8aaa86544f28e259fd99a7ff64e1e993ea4a155041baed498df31ba58028f",
+   "size": 25792
+  },
+  {
+   "name": "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_00.h5",
+   "sha256": "048b5bf5128ac3c4d61ae50bce032e26cecea92e318ed397f9695e6995b356a6",
+   "size": 25792
+  },
+  {
+   "name": "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_10.h5",
+   "sha256": "e28ce3b409deabbe70765b73dd48fc486e08b18bcc983cd0dd735c7ffcfabf7e",
+   "size": 25792
+  },
+  {
+   "name": "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/config.yaml",
+   "sha256": "d041cdfca775caabe13d022f2ceaed38c92c208f66aa671a1dcea919cbd88eb6",
+   "size": 1105
+  },
+  {
+   "name": "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_20.h5",
+   "sha256": "5adbf540e1911decbc8a4a7ad42e52ea38b7ac2a4f7b79414c962178346077f7",
+   "size": 25792
+  },
+  {
+   "name": "sph_final/sph_10/fields.npz",
+   "sha256": "4f44dcc51dc4a261fac958002d8b55910f269cea8e4d8c6258e3b7bc3ffb6682",
+   "size": 14493
+  },
+  {
+   "name": "sph_final/runtime_freeze.txt",
+   "sha256": "c54f9a418b5c66057bf471a632e10cdf6e4fd161a7b911ae8adca0c7b18fa027",
+   "size": 777
+  },
+  {
+   "name": "sph_final/runtime_check.txt",
+   "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+   "size": 30
+  },
+  {
+   "name": "sph_final/reference.png",
+   "sha256": "0853e40db41e7670ea386398a50993812a45e04d18af4180890eeb1b69a50e34",
+   "size": 365921
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "91a5c0d1bbeaefd522e386db4090bb22f8978ecda6183693d2eb9aa21a14c82a",
+   "size": 286
+  },
+  {
+   "name": "original_archive_manifest.json",
+   "sha256": "0042da71429b9e5a1148a39a2fad28aa120910fec75a9805d95fe28e339e2ede",
+   "size": 7333
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008",
+ "source_commit": "9d81e2c2ab1c689e3a9541cd0d4d6d5853b35f12",
+ "source_archive_sha256": "b02dd4f1855f48cb342a8a86ac872e553a6c15203e25d2a298c96f8031198aa5",
+ "original_member_hashes": {
+  "sph_final/report.json": "890f1dcac5903a8fc7f9be18b6c1c7c0ab812584dc0b20706e28f91097a04ab7",
+  "sph_final/sph_20/run.log": "d7214ff04fe2abeff44a2f16e433b05cd3dd39bbceaa0d4edffe455f2d901c36",
+  "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_40.h5": "cde8a3fc1c8f2acc051d38607aa046a779ac986a3b16703b38ce5247c5f371b3",
+  "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_80.h5": "3ec9d3918d21578a71a1b554c5131fb7a1ec1f34de546a90318640737282c674",
+  "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_60.h5": "616f287b1ff6b44bbb38ca9551e008ad7fd803b73989cd671579e977ffedaaa2",
+  "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_00.h5": "bdd08d9fbfc44d05a34549ccef1a8e4060993a3dc74d256ed656d6393a52bd80",
+  "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/config.yaml": "a61f9bcf29738a05db53d86cd91b7d26c2825b76dff705f7fdd744279b0ff988",
+  "sph_final/sph_20/2D_TGV_SPH_123_20261225-103458/traj_20.h5": "3f3f67c25f94913de0dae4b8c04a6e6d16ddba6cdf15da69848f7ce863faaa6e",
+  "sph_final/sph_20/fields.npz": "1afb7edb6156978075463a4747e89f5db9bb3aa4b14a971b0f0a67573f74b16c",
+  "sph_final/worker.log": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+  "sph_final/sph_40/run.log": "ded83b342ab9472b2fd1302efe613b508ce414ff81ecaaf65d9e89b12eaaa83a",
+  "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_120.h5": "aa5b4f2d4c062be579178ebcafbf3073991ff83f4e3b59cb82625208b65d7173",
+  "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_000.h5": "a03f3a8df588390049009a07c43987cf09bd9d70d9292cc30db35f6774a34565",
+  "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_040.h5": "71f0b49213393fe8279d54e61196c38a9e3c0801dacd5d0f2e7fd0af61f2424c",
+  "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_160.h5": "6fabd7994c1848728ce4cc8dbb4393b001fa3543d0b56645d6a9fb3b2a3b4d2d",
+  "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/traj_080.h5": "c320133e66eadf8a01e05063d84217b2d05b99fdaf64038aa8c6b004002eb525",
+  "sph_final/sph_40/2D_TGV_SPH_123_20261225-103500/config.yaml": "78d3e61609365f7da35bcef87d198e11785ea478b2baabeb63ab2130d2871e34",
+  "sph_final/sph_40/fields.npz": "6d594e2cbe7bfc7d4d36fb77be3b0e21875ea80a1aaa6b37bec1056d2210f526",
+  "sph_final/sph_10/run.log": "57d0a771d7a37c6f5f33a62c4c4667734fee10de4bb7f20ded15ea3cc9da8e23",
+  "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_40.h5": "af835349d4958aee4b803c8614fa59f4abb5d040cee4ca2d1a3a7a471bbe1824",
+  "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_30.h5": "00e8aaa86544f28e259fd99a7ff64e1e993ea4a155041baed498df31ba58028f",
+  "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_00.h5": "048b5bf5128ac3c4d61ae50bce032e26cecea92e318ed397f9695e6995b356a6",
+  "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_10.h5": "e28ce3b409deabbe70765b73dd48fc486e08b18bcc983cd0dd735c7ffcfabf7e",
+  "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/config.yaml": "c53b3c141910ac990e8d1bcd4cebbdaf9f422da98bf8dc41cfaa65f91519c073",
+  "sph_final/sph_10/2D_TGV_SPH_123_20261225-103455/traj_20.h5": "5adbf540e1911decbc8a4a7ad42e52ea38b7ac2a4f7b79414c962178346077f7",
+  "sph_final/sph_10/fields.npz": "4f44dcc51dc4a261fac958002d8b55910f269cea8e4d8c6258e3b7bc3ffb6682",
+  "sph_final/runtime_freeze.txt": "cabc63da4d3a534b69e86eb91a49dffc9fe6c324d64f79f67a9828dbf386a94d",
+  "sph_final/runtime_check.txt": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09",
+  "sph_final/reference.png": "0853e40db41e7670ea386398a50993812a45e04d18af4180890eeb1b69a50e34",
+  "sph_cli.log": "8cdf7fc6781e04cfe001f0db8575f117cacfb902c95c2f8faa1e41210f2c9195",
+  "sph_restore.log": "a1495001a457dc30273b20ebdc431f03bfa658b8e2119db1b2e28c32503d3826",
+  "repo/src/pinneapple_simulation/external_solvers/jax_particles/__main__.py": "82e025c821b0185e67502b2a8b56569b1c85c653bccead308525f43b1e3522c3",
+  "repo/src/pinneapple_simulation/external_solvers/jax_particles/_worker.py": "5453c55abff0331cfb34c4185837fee5196a181b07d5867df2b0dbab62a9a383",
+  "repo/src/pinneapple_simulation/external_solvers/jax_particles/__init__.py": "a18c35e8181853776d71e9086b6449ef1060e76fd789c4c279c93a1227f261d5",
+  "repo/src/pinneapple_simulation/external_solvers/jax_particles/__pycache__/__init__.cpython-312.pyc": "b5ff3b6ded1743ec8bacb1053b7d895eed911b2b79f70a0502ee1925cefd8553",
+  "repo/src/pinneapple_simulation/external_solvers/jax_particles/__pycache__/__main__.cpython-312.pyc": "f99f0eb95d54e14138d0ec8e1c0950bd50f83446849b68be1b2862186cfba224",
+  "repo/tests/test_jax_particle_references.py": "548d42f0d4e8189b001e304891b585609e5a0923160d67129c1be705d7bb5443"
+ },
+ "original_report_verdict": "REVIEW",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

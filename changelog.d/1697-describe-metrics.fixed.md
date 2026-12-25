@@ -1,1 +1,1 @@
-- **Behavior:** Analysis validation now reports static describe templates that refer to metrics absent from both declared outputs and the example result, while preserving the runtime em-dash fallback.
+- **Behavior:** Analysis validation now reports unknown metrics in static describe templates and incomplete bilingual declaration texts. It warns (without failing validation) when a template asks for more decimal places than a numeric example value carries. Runtime em-dash and translation fallbacks are unchanged.

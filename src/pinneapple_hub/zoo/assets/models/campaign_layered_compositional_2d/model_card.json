@@ -1,0 +1,293 @@
+{
+  "name": "campaign_layered_compositional_2d",
+  "version": "0.1.0",
+  "task": "Layered 2D compressible binary compositional forecast",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "co2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "vapor_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "vapor_volume_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "liquid_co2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "vapor_co2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "total_molar_density_mol_m3",
+      "unit": "mol/m3"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        22.0,
+        26.0
+      ],
+      "width_m": [
+        10.0,
+        14.0
+      ],
+      "thickness_m": [
+        2.7,
+        3.3
+      ],
+      "porosity": [
+        0.2,
+        0.24
+      ],
+      "permeability_m2": [
+        2.6e-14,
+        3.4e-14
+      ],
+      "layer_contrast": [
+        2.0,
+        3.0
+      ],
+      "transverse_ratio": [
+        0.28,
+        0.45
+      ]
+    },
+    "operating": {
+      "inlet_pressure_pa": [
+        12000000.0,
+        13000000.0
+      ],
+      "outlet_pressure_pa": [
+        8300000.0,
+        8800000.0
+      ],
+      "injection_temperature_k": [
+        315.0,
+        325.0
+      ],
+      "injection_co2_mole_fraction": [
+        0.8,
+        0.88
+      ],
+      "duration_s": [
+        300000.0,
+        420000.0
+      ],
+      "switch_fraction": [
+        0.48,
+        0.62
+      ],
+      "late_injection_co2_fraction": [
+        0.65,
+        0.75
+      ],
+      "late_inlet_pressure_factor": [
+        1.02,
+        1.06
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 8,
+    "n_params": 15,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 48,
+    "code": 24,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "seed": 0,
+    "device": "cpu",
+    "recovered_checkpoint_sha256": "7d7c5b0d67581cfb9fc03f0d0bba8c02dbffedbae37af50c077e9cf06a398aaf",
+    "retrained": false,
+    "loss_history": null
+  },
+  "cost": {
+    "trainable_parameters": 66536
+  },
+  "data_lineage": {
+    "dataset": "campaign_layered_compositional_2d_data",
+    "source_commit": "729597629bc38fd9f2295ad0579321553bdb7905",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3826",
+    "runtime_commit": "729597629bc38fd9f2295ad0579321553bdb7905",
+    "checkpoint_sha256": "7d7c5b0d67581cfb9fc03f0d0bba8c02dbffedbae37af50c077e9cf06a398aaf",
+    "dataset_manifest_sha256": "74df8f7cbace57929abb96a8b7cb29263c46a0077ee2585ffcb8f5d39b6ebe72",
+    "environment_note": "Training runtime environment was not recorded in recovered source card",
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000012",
+          "custom-0000013",
+          "custom-0000014",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000006",
+          "custom-0000007"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000008",
+          "custom-0000009"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          5,
+          6,
+          7
+        ],
+        "validation": [
+          3
+        ],
+        "locked": [
+          2,
+          4
+        ]
+      },
+      "design_count": {
+        "train": 10,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 5,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "campaign/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.0514945932106334,
+    "locked/relative_l2": 0.04849218755053746
+  },
+  "known_limitations": [
+    "Heterogeneous layered 2D pressure-driven binary CO2/pseudo-oil FV, local pressure-volume inversion with illustrative pressure/temperature K values and unequal compressible phase molar volumes; component-mole and sensible fluid/rock energy conservation. No calibrated EOS, real-phase solubility/miscibility, water, capillarity, gravity, diffusion, latent heat, pressure work, geomechanics, trapping, storage/reserves or field recovery prediction. Not OPM.",
+    "Uncertainty qualification not recorded in recovered source metadata",
+    "Original exact checkpoint preserved, dataset regenerated on fixed original parameters, independent re-evaluation matches pre-reset measured metrics to 1e-6, no retraining or model selection.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3826",
+  "trust_report": {
+    "modelo": "campaign_layered_compositional_2d",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:74df8f7cbace57929abb96a8b7cb29263c46a0077ee2585ffcb8f5d39b6ebe72",
+    "commit": "729597629bc38fd9f2295ad0579321553bdb7905",
+    "runtime_commit": "729597629bc38fd9f2295ad0579321553bdb7905"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": ""
+  }
+}

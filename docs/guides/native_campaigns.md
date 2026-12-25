@@ -56,3 +56,21 @@ The second verified repository batch contains oil reservoir smoke/expanded, furn
 ## Compact publication of oversized native studies
 
 The full source stage remains private and immutable; a compact public subset includes all normalized train/validation/locked arrays, original weights, scientific source manifests and selected exact native geometry, configuration, fields or solver-native meshes within a deterministic byte budget. Every omitted original name, SHA and size is explicitly indexed; `pp.datasets.info(name).native_evidence_scope` reports the scope, and `pp.datasets.native_case(name, label)` returns omitted/missing member metadata without synthesizing missing fields. Use `pp.datasets.design` for original normalized arrays.
+
+### Archived CAD research and native geometry
+
+The archived channel PINN and fixed-feature branch/trunk operator load with
+`pp.zoo.load("cad_channel_archived_pinn")` and
+`pp.zoo.load("cad_channel_archived_operator")`. `pp.zoo.evaluate` reproduces
+original numerical metrics on deterministic analytic reference arrays regenerated
+from the original source; these are not archived measured labels. The original
+checkpoints and original source reports are preserved byte-for-byte. Both remain
+experimental REVIEW, not an independent physical/production qualification.
+
+The 37 additional generic CAD variants and 79 original format files are exposed
+through `pp.geometries.archived_list()` and `pp.geometries.info(name)["files"]`.
+`pp.geometries.load(name, format="step")` (where listed) retrieves the exact
+archived member from a verified immutable repository commit. These records are
+CAD/mesh/visual artifacts, not procedural definitions or proof of completed
+simulations. The associated native-only dataset identifies each format and
+original SHA-256. The four archive inventories can be loaded via `pp.datasets`.

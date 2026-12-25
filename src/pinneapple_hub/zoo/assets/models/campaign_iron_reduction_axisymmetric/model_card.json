@@ -1,0 +1,315 @@
+{
+  "name": "campaign_iron_reduction_axisymmetric",
+  "version": "0.1.0",
+  "task": "Civil iron reduction shaft: axisymmetric transient fields",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "gas_temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "solid_temperature_k",
+      "unit": "K"
+    },
+    {
+      "name": "h2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "h2o_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "co_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "co2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "n2_mole_fraction",
+      "unit": "1"
+    },
+    {
+      "name": "oxygen_removal_fraction",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "radius_m": [
+        1.0,
+        1.5
+      ],
+      "length_m": [
+        5.0,
+        8.0
+      ]
+    },
+    "operating": {
+      "gas_bulk_flow_m3_s": [
+        2.0,
+        4.0
+      ],
+      "solid_speed_m_s": [
+        0.0006,
+        0.0014
+      ],
+      "gas_inlet_k": [
+        1090.0,
+        1250.0
+      ],
+      "solid_inlet_k": [
+        740.0,
+        820.0
+      ],
+      "feed_h2": [
+        0.35,
+        0.6
+      ],
+      "feed_co": [
+        0.15,
+        0.25
+      ],
+      "duration_s": [
+        600.0,
+        1000.0
+      ],
+      "wall_h_w_m2_k": [
+        5.0,
+        30.0
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 8,
+    "n_params": 10,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 32,
+    "code": 16,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 1,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 1729,
+    "batch_designs": 4,
+    "loss_first": 0.23963718116283417,
+    "loss_last": 0.003053403925150633,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 1.812,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 30768,
+    "wall_time_s": 1.812
+  },
+  "data_lineage": {
+    "dataset": "campaign_iron_reduction_axisymmetric_data",
+    "source_commit": "fd4926d34e51bf4fd8f2fbb88a1c0be22e6cd3a7",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3811",
+    "runtime_commit": "1bab2c5",
+    "checkpoint_sha256": "abdf8fea486d09c3b0e9a4e2e6797ac173f836025c9dc2f08901e6638f55316f",
+    "dataset_manifest_sha256": "2eedd9ba0553d9c1520f254246a4365a1000764bed0ddeadf5ebf92b977d1244",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "iron_reduction_axisymmetric",
+        "--profile",
+        "smoke",
+        "--out",
+        "../model",
+        "--geometries",
+        "16",
+        "--conditions",
+        "1",
+        "--epochs",
+        "80",
+        "--width",
+        "32",
+        "--code",
+        "16",
+        "--ensemble-heads",
+        "4",
+        "--seed",
+        "1729"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000003",
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000006",
+          "custom-0000009",
+          "custom-0000011",
+          "custom-0000013",
+          "custom-0000015"
+        ],
+        "validation": [
+          "custom-0000007",
+          "custom-0000008",
+          "custom-0000010",
+          "custom-0000014"
+        ],
+        "locked": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000012"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          3,
+          4,
+          5,
+          6,
+          9,
+          11,
+          13,
+          15
+        ],
+        "validation": [
+          7,
+          8,
+          10,
+          14
+        ],
+        "locked": [
+          0,
+          1,
+          2,
+          12
+        ]
+      },
+      "design_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 8,
+        "validation": 4,
+        "locked": 4
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "model/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.060546584935093274,
+    "locked/relative_l2": 0.06025822908458748
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3811",
+  "trust_report": {
+    "modelo": "campaign_iron_reduction_axisymmetric",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 1729,
+    "data_hash": "sha256:2eedd9ba0553d9c1520f254246a4365a1000764bed0ddeadf5ebf92b977d1244",
+    "commit": "fd4926d34e51bf4fd8f2fbb88a1c0be22e6cd3a7",
+    "runtime_commit": "1bab2c5"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T17:43:05+00:00"
+  }
+}

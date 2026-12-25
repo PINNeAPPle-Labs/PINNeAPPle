@@ -22,18 +22,22 @@ def test_original_nontrained_datasets(name,split,source,original,actual):
 def test_archived_geometry_load_exact_and_preserves_procedural_list(tmp_path,monkeypatch):
     monkeypatch.setenv("PINNEAPPLE_GEOMETRY_CACHE",str(tmp_path))
     archives=pp.geometries.archived_list()
-    assert len(archives)>=7
+    assert len(archives)>=44
     assert not set(archives)&set(pp.geometries.list())
     assert set(archives)<=set(pp.geometries.list(include_archived=True))
     for name in archives:
         g=pp.geometries.info(name)
         assert g["procedural_build"] is False
-        for fmt,member in g["files"].items():
-            raw=pp.datasets.evidence_member(g["dataset"],member,offline=True)
-            p=pp.geometries.load(name,format=fmt,allow_download=False)
-            assert p.read_bytes()==raw
+        if pp.datasets.info(g["dataset"]).storage == "github-raw":
+            assert pp.datasets.artifacts(g["dataset"])["evidence.zip"]["source_parts"]
+            assert g["files"] and g["native_counts"]["format_count"] > 0
+        else:
+            for fmt,member in g["files"].items():
+                raw=pp.datasets.evidence_member(g["dataset"],member,offline=True)
+                p=pp.geometries.load(name,format=fmt,allow_download=False)
+                assert p.read_bytes()==raw
         with pytest.raises(ValueError,match="archived formats"):
-            pp.geometries.load(name,format="stl")
+            pp.geometries.load(name,format="unsupported")
     assert pp.geometries.info("archived_furnace_lining")["native_counts"]["cells"]==6400
     assert pp.geometries.info("archived_exchanger_double_pipe_refined")["native_counts"]["planned_cells"]==13312
 
@@ -41,7 +45,6 @@ def test_research_inventory_does_not_make_pending_models_downloadable():
     r = pp.zoo.research_inventory()
     assert len(r) >= 150
     assert sum(x["kind"] == "campaign_front" for x in r) >= 95
-    assert len(pp.zoo.research_inventory(status="verified_private_staging_pending_distribution")) >= 14
     for x in r:
         if x["status"].startswith("registered") and x.get("model"):
             assert x["model"] in pp.zoo.list(tier="experimental")

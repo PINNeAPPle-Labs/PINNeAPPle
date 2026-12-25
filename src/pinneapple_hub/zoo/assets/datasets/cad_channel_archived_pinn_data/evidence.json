@@ -1,0 +1,53 @@
+{
+ "schema": "pinneapple.cad_channel_research/1",
+ "members": [
+  {
+   "name": "Canal/pinn.npz",
+   "sha256": "ef29364605f0a8a2b9bba5569698046506d097d55dfb0a2bef8e9fb890546435",
+   "size": 456
+  },
+  {
+   "name": "Canal/report.json",
+   "sha256": "a4b7a6734ccd2951e6b2da88018cd35feb3fdc9944cbef27285bd853db5ecda6",
+   "size": 1867
+  },
+  {
+   "name": "Canal/ledger.json",
+   "sha256": "930ec55f7e82591aa233a36a020dcf203171a6243c0c2a3d7a0b97bbd5486d59",
+   "size": 3627
+  },
+  {
+   "name": "Canal/candidates.csv",
+   "sha256": "2ebc12e015ea1e672994e75de8ff1b53ac29b4df5afb6c812226c84e19ba777d",
+   "size": 15178
+  },
+  {
+   "name": "Canal/flow8/profile.csv",
+   "sha256": "68cb07ec51229322bce9abc5d5e9b82186069280bd1e0b5c57a8dee98588dce8",
+   "size": 633
+  },
+  {
+   "name": "Canal/flow16/profile.csv",
+   "sha256": "0c96c10070a7304b22fa8ec030833173276b870b02c51f459e8332925375c546",
+   "size": 1233
+  },
+  {
+   "name": "Canal/flow32/profile.csv",
+   "sha256": "95456011df960f4c5583b9cfc74edcf371b2f1dc24b61ca31bbd3e6333ee81ac",
+   "size": 2433
+  }
+ ],
+ "source_archive_sha256": "d52c51e59eb3dbf7da019a360e2ebf62e2d47c9ed9aeb38dd7e0cc90889042da",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+ "source_commit": "3df2cea01da1a2ee432e5dc0f77ae144748588e9",
+ "original_checkpoint_sha256": "ef29364605f0a8a2b9bba5569698046506d097d55dfb0a2bef8e9fb890546435",
+ "reference_data_provenance": "regenerated from exact original deterministic analytic source; not archived measured labels",
+ "source_scope": "Deterministically regenerated evaluation grid overlaps original training collocation; not independent test.",
+ "original_report_admitted": true,
+ "original_ledger_passed": [
+  "operator",
+  "flow",
+  "conduction",
+  "cad"
+ ]
+}

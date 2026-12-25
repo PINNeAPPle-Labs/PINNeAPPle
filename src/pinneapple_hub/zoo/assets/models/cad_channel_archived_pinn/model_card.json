@@ -1,0 +1,134 @@
+{
+ "name": "cad_channel_archived_pinn",
+ "version": "0.1.0",
+ "task": "Archived CAD channel dimensionless tanh PINN",
+ "description": "Exact original float64 numerical checkpoint from CAD channel study; no retraining.",
+ "inputs": [
+  {
+   "name": "x",
+   "unit": "1"
+  }
+ ],
+ "outputs": [
+  {
+   "name": "u",
+   "unit": "1"
+  }
+ ],
+ "validity_range": {
+  "x": [
+   0,
+   1
+  ]
+ },
+ "known_limitations": [
+  "Deterministically regenerated evaluation grid overlaps original training collocation; not independent test.",
+  "Dimensionless interval/three-mode synthetic forcing only; no experimental or industrial qualification; UQ not recorded."
+ ],
+ "architecture": "Tanh PINN, endpoint factors",
+ "architecture_config": {
+  "method": "nonlinear least squares, hard endpoint factors",
+  "original_collocation_n": 40,
+  "max_nfev": 300
+ },
+ "training_config": {
+  "method": "nonlinear least squares, hard endpoint factors",
+  "original_collocation_n": 40,
+  "max_nfev": 300
+ },
+ "cost": {
+  "trainable_parameters": 24
+ },
+ "validation_metrics": {
+  "locked/relative_l2": 7.008177175188748e-08,
+  "locked/rmse": 6.3911732288545005e-09,
+  "locked/max_abs_error": 1.057920490099562e-08,
+  "locked/max_pde_residual": 1.7147788652360774e-06
+ },
+ "reference_source": "Original deterministic analytic benchmark regenerated from exact source code",
+ "data_lineage": {
+  "dataset": "cad_channel_archived_pinn_data",
+  "source_archive_sha256": "d52c51e59eb3dbf7da019a360e2ebf62e2d47c9ed9aeb38dd7e0cc90889042da",
+  "original_checkpoint_sha256": "ef29364605f0a8a2b9bba5569698046506d097d55dfb0a2bef8e9fb890546435",
+  "original_numeric_report": {
+   "pinn_residual": 1.7147788652360774e-06,
+   "pinn_max_error": 1.057920490099562e-08,
+   "heldout_relative_l2": 7.102963118403863e-09,
+   "max_pde_residual": 3.932712755450041e-08,
+   "no_slip": 0.0,
+   "gap_m": 0.0088,
+   "reference_gap_m": 0.0088,
+   "pump_W": 8.804506117871294e-06,
+   "target_m3_s": 1e-06,
+   "peak": 0.008522761922099413
+  },
+  "original_study_admitted": true,
+  "original_ledger_passed": [
+   "operator",
+   "flow",
+   "conduction",
+   "cad"
+  ],
+  "reference_data_provenance": "Deterministically regenerated evaluation grid overlaps original training collocation; not independent test."
+ },
+ "provenance": {
+  "solver": "original CAD channel numeric study",
+  "seed": 27,
+  "library_version": "1.2.0",
+  "commit": "3df2cea01da1a2ee432e5dc0f77ae144748588e9",
+  "data_hash": "sha256:46a95cf429b25580c67009a8eafd9f459277dfe03ed73d7aea298c2bb5f3bf6d"
+ },
+ "license": "apache-2.0",
+ "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+ "tags": [
+  "experimental",
+  "research",
+  "analytic",
+  "channel"
+ ],
+ "trust_report": {
+  "modelo": "cad_channel_archived_pinn",
+  "decisao": "REVIEW",
+  "score": 1.0,
+  "cobertura": 0.3333333333333333,
+  "motivos": [
+   "independent experimental qualification: não executada — não avaliada",
+   "industrial operating qualification: não executada — não avaliada",
+   "cobertura 33% abaixo do mínimo de 60%"
+  ],
+  "checagens": [
+   {
+    "name": "original source numerical study admitted",
+    "status": "supports",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": ""
+   },
+   {
+    "name": "independent experimental qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   },
+   {
+    "name": "industrial operating qualification",
+    "status": "not_run",
+    "critical": false,
+    "weight": 1.0,
+    "value": null,
+    "limit": null,
+    "source": "",
+    "reason": "não avaliada"
+   }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+ }
+}

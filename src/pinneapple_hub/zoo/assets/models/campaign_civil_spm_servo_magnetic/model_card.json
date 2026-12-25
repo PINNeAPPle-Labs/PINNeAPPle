@@ -1,0 +1,319 @@
+{
+  "name": "campaign_civil_spm_servo_magnetic",
+  "version": "0.1.0",
+  "task": "Civil industrial surface-PM servo nonlinear magnetic cross-section",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "flux_x_t",
+      "unit": "T"
+    },
+    {
+      "name": "flux_y_t",
+      "unit": "T"
+    },
+    {
+      "name": "flux_magnitude_t",
+      "unit": "T"
+    },
+    {
+      "name": "torque_nm",
+      "unit": "N m"
+    },
+    {
+      "name": "active_copper_loss_w",
+      "unit": "W"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "rotor_radius_m": [
+        0.037,
+        0.043
+      ],
+      "shaft_radius_m": [
+        0.01,
+        0.013
+      ],
+      "magnet_thickness_m": [
+        0.003,
+        0.005
+      ],
+      "airgap_m": [
+        0.00085,
+        0.0012
+      ],
+      "slot_depth_m": [
+        0.013,
+        0.016
+      ],
+      "stator_outer_radius_m": [
+        0.078,
+        0.085
+      ],
+      "stack_length_m": [
+        0.04,
+        0.06
+      ]
+    },
+    "operating": {
+      "remanence_293k_t": [
+        1.08,
+        1.25
+      ],
+      "magnet_temperature_k": [
+        303.0,
+        343.0
+      ],
+      "copper_temperature_k": [
+        313.0,
+        363.0
+      ],
+      "fill_factor": [
+        0.4,
+        0.5
+      ],
+      "phase_current_peak_a": [
+        8.0,
+        15.0
+      ],
+      "rotor_angle_rad": [
+        0.015,
+        0.09
+      ],
+      "current_advance_rad": [
+        -0.1,
+        0.1
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 5,
+    "n_params": 14,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 48,
+    "code": 24,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.19497382640838623,
+    "loss_last": 0.04020125791430473,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 32.426,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 65900,
+    "wall_time_s": 32.426
+  },
+  "data_lineage": {
+    "dataset": "campaign_civil_spm_servo_magnetic_data",
+    "source_commit": "529c3f44766afaa41ba0ac68ce964ce3465ecd06",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3844",
+    "runtime_commit": "37475b9",
+    "checkpoint_sha256": "5f9d007bd435bec6660514dac8f15676cb108fa9c97e8ad566fb5294cd8b4a3d",
+    "dataset_manifest_sha256": "1df45e33c1653dc035368d6bf8814cad594f59c56434e7d24f336c2b382d535a",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "civil_spm_servo_magnetic",
+        "--out",
+        "../campaign",
+        "--geometries",
+        "10",
+        "--conditions",
+        "2",
+        "--epochs",
+        "80",
+        "--width",
+        "48",
+        "--code",
+        "24",
+        "--attention-layers",
+        "2",
+        "--ensemble-heads",
+        "4",
+        "--holdout-fraction",
+        ".3",
+        "--locked-fraction",
+        ".5"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000018",
+          "custom-0000019"
+        ],
+        "validation": [
+          "custom-0000008",
+          "custom-0000009"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000012",
+          "custom-0000013"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "validation": [
+          4
+        ],
+        "locked": [
+          2,
+          6
+        ]
+      },
+      "design_count": {
+        "train": 14,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 7,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "campaign/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.5230897077742844,
+    "locked/relative_l2": 0.3082386389781253
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3844",
+  "trust_report": {
+    "modelo": "campaign_civil_spm_servo_magnetic",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:1df45e33c1653dc035368d6bf8814cad594f59c56434e7d24f336c2b382d535a",
+    "commit": "529c3f44766afaa41ba0ac68ce964ce3465ecd06",
+    "runtime_commit": "37475b9"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T22:10:08+00:00"
+  }
+}

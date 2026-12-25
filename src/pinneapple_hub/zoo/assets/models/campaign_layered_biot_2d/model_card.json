@@ -1,0 +1,339 @@
+{
+  "name": "campaign_layered_biot_2d",
+  "version": "0.1.0",
+  "task": "Layered 2D plane-strain coupled Biot reservoir",
+  "description": "Actual original native research checkpoint, unqualified for deployment.",
+  "inputs": [
+    {
+      "name": "points",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "normals",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "query",
+      "unit": "-",
+      "description": "normalized original design array"
+    },
+    {
+      "name": "params",
+      "unit": "-",
+      "description": "normalized original design array"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "pressure_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "horizontal_displacement_m",
+      "unit": "m"
+    },
+    {
+      "name": "vertical_displacement_m",
+      "unit": "m"
+    },
+    {
+      "name": "horizontal_strain",
+      "unit": "1"
+    },
+    {
+      "name": "vertical_strain",
+      "unit": "1"
+    },
+    {
+      "name": "engineering_shear_strain",
+      "unit": "1"
+    },
+    {
+      "name": "effective_compression_increment_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "fluid_content_increment",
+      "unit": "1"
+    },
+    {
+      "name": "peak_compaction_m",
+      "unit": "m"
+    }
+  ],
+  "validity_range": {
+    "scope": "not independently qualified",
+    "geometry": {
+      "length_m": [
+        36.0,
+        44.0
+      ],
+      "height_m": [
+        18.0,
+        22.0
+      ],
+      "thickness_m": [
+        4.0,
+        6.0
+      ],
+      "layer_stiffness_ratio": [
+        1.3,
+        2.0
+      ],
+      "layer_permeability_ratio": [
+        2.0,
+        4.0
+      ],
+      "lateral_heterogeneity": [
+        0.08,
+        0.18
+      ],
+      "drain_fraction": [
+        0.4,
+        0.7
+      ]
+    },
+    "operating": {
+      "young_modulus_pa": [
+        4200000000.0,
+        5800000000.0
+      ],
+      "poisson_ratio": [
+        0.24,
+        0.3
+      ],
+      "biot_alpha": [
+        0.68,
+        0.88
+      ],
+      "storage_pa_inv": [
+        1.8e-10,
+        2.6e-10
+      ],
+      "permeability_m2": [
+        1.5e-15,
+        2.5e-15
+      ],
+      "depletion_pa": [
+        2400000.0,
+        3600000.0
+      ],
+      "load_increment_pa": [
+        350000.0,
+        700000.0
+      ],
+      "recovery_fraction": [
+        0.08,
+        0.2
+      ]
+    }
+  },
+  "architecture": "LargePhysicsModel",
+  "architecture_config": {
+    "dim": 3,
+    "n_fields": 9,
+    "n_params": 15,
+    "radii": [
+      0.1,
+      0.4,
+      1.2
+    ],
+    "n_freq": 6,
+    "width": 48,
+    "code": 24,
+    "n_heads": 4,
+    "backbone": "attention",
+    "attn_heads": 4,
+    "attn_layers": 2,
+    "encoder": "deepsets"
+  },
+  "training_config": {
+    "epochs": 80,
+    "lr": 0.002,
+    "seed": 0,
+    "batch_designs": 4,
+    "loss_first": 0.2068222463130951,
+    "loss_last": 0.004391721449792385,
+    "loss": "mse",
+    "weight_decay": 0.0,
+    "encoder": "deepsets",
+    "seconds": 19.04,
+    "device": "cpu"
+  },
+  "cost": {
+    "trainable_parameters": 66732,
+    "wall_time_s": 19.04
+  },
+  "data_lineage": {
+    "dataset": "campaign_layered_biot_2d_data",
+    "source_commit": "0f0d8c7e2aad85275e3a1ec10cca7f429fc3fbcf",
+    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3828",
+    "runtime_commit": "319cb7b",
+    "checkpoint_sha256": "443f1f8235bef333634fc5e2d23484eae5f520941a8025dddfe1094bc3ae1cad",
+    "dataset_manifest_sha256": "089a2e7a4e1f00d2f072aad62b2836c5b50b617b37ed0c9f5bae1a36fa724f7e",
+    "environment": {
+      "python": "3.12.16",
+      "torch": "2.16.0+cpu",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "device": "cpu",
+      "accelerator": "cpu",
+      "solvers": {},
+      "argv": [
+        "--case",
+        "layered_biot_2d",
+        "--out",
+        "../../industrial_refine_14/campaign",
+        "--geometries",
+        "10",
+        "--conditions",
+        "2",
+        "--epochs",
+        "80",
+        "--width",
+        "48",
+        "--code",
+        "24",
+        "--attention-layers",
+        "2",
+        "--ensemble-heads",
+        "4",
+        "--holdout-fraction",
+        ".3",
+        "--locked-fraction",
+        ".5"
+      ]
+    },
+    "split": {
+      "labels": {
+        "train": [
+          "custom-0000000",
+          "custom-0000001",
+          "custom-0000002",
+          "custom-0000003",
+          "custom-0000006",
+          "custom-0000007",
+          "custom-0000010",
+          "custom-0000011",
+          "custom-0000014",
+          "custom-0000015",
+          "custom-0000016",
+          "custom-0000017",
+          "custom-0000018",
+          "custom-0000019"
+        ],
+        "validation": [
+          "custom-0000008",
+          "custom-0000009"
+        ],
+        "locked": [
+          "custom-0000004",
+          "custom-0000005",
+          "custom-0000012",
+          "custom-0000013"
+        ]
+      },
+      "geometry_ids": {
+        "train": [
+          0,
+          1,
+          3,
+          5,
+          7,
+          8,
+          9
+        ],
+        "validation": [
+          4
+        ],
+        "locked": [
+          2,
+          6
+        ]
+      },
+      "design_count": {
+        "train": 14,
+        "validation": 2,
+        "locked": 4
+      },
+      "geometry_count": {
+        "train": 7,
+        "validation": 1,
+        "locked": 2
+      },
+      "locked_used_for_selection": false
+    },
+    "archive_prefix": "campaign/",
+    "original_summary_verdict": "REJECT"
+  },
+  "reference_source": "Original held-out numerical labels, not independent experimental measurements",
+  "validation_metrics": {
+    "validation/relative_l2": 0.05670710209058842,
+    "locked/relative_l2": 0.05204960630135575
+  },
+  "known_limitations": [
+    "Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.",
+    "Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.",
+    "Original VeriPhysics REJECT; no production approval"
+  ],
+  "license": "apache-2.0",
+  "tags": [
+    "LPM",
+    "native campaign",
+    "experimental",
+    "research-only"
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3828",
+  "trust_report": {
+    "modelo": "campaign_layered_biot_2d",
+    "decisao": "REJECT",
+    "score": 0.0,
+    "cobertura": 0.5,
+    "motivos": [
+      "original campaign verdict REJECT: falhou (crítica)",
+      "independent experimental qualification: não executada — não avaliada",
+      "cobertura 50% abaixo do mínimo de 60%",
+      "score 0.00 abaixo do mínimo de 0.80"
+    ],
+    "checagens": [
+      {
+        "name": "original campaign verdict REJECT",
+        "status": "contradicts",
+        "critical": true,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": ""
+      },
+      {
+        "name": "independent experimental qualification",
+        "status": "not_run",
+        "critical": false,
+        "weight": 1.0,
+        "value": null,
+        "limit": null,
+        "source": "",
+        "reason": "não avaliada"
+      }
+    ],
+    "min_coverage": 0.6,
+    "min_score": 0.8
+  },
+  "pinneapple_version": "1.2.0",
+  "provenance": {
+    "solver": "LargePhysicsModel",
+    "library_version": "1.2.0",
+    "seed": 0,
+    "data_hash": "sha256:089a2e7a4e1f00d2f072aad62b2836c5b50b617b37ed0c9f5bae1a36fa724f7e",
+    "commit": "0f0d8c7e2aad85275e3a1ec10cca7f429fc3fbcf",
+    "runtime_commit": "319cb7b"
+  },
+  "trust_override": {
+    "reason": "Experimental research artifact only; original verdict preserved, no deployment approval.",
+    "by": "scripts/zoo/import_campaign.py",
+    "decision": "REJECT",
+    "at": "2026-12-24T19:59:41+00:00"
+  }
+}

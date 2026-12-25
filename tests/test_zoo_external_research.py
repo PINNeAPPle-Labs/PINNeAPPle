@@ -55,3 +55,17 @@ def test_source_archive_and_split_integrity(name):
     else:
         assert not set(data["collocation"]["x"]) & set(data["locked"]["x"])
         assert not set(data["calibration"]["x"]) & set(data["uq_test"]["x"])
+
+@pytest.mark.parametrize('name,digest,metric,expected',[
+    ('cad_channel_archived_pinn','ef29364605f0a8a2b9bba5569698046506d097d55dfb0a2bef8e9fb890546435','locked/max_abs_error',1.057920490099562e-8),
+    ('cad_channel_archived_operator','34f5e09a255b6257e19339472cb771dbd9cec6209b5639b5c41dfef1842cf75c','locked/relative_l2',7.102963118403863e-9),
+])
+def test_original_cad_channel_numeric_checkpoint(name,digest,metric,expected):
+    model=pp.zoo.load(name,offline=True)
+    assert hashlib.sha256(art.fetch('models',name,'weights.npz',offline=True).read_bytes()).hexdigest()==digest
+    result=pp.zoo.evaluate(model,offline=True)
+    assert result['matches_card'] and result['metrics'][metric]==pytest.approx(expected,rel=1e-6,abs=0)
+    assert pp.zoo.validate(model,offline=True).decisao=='REVIEW'
+    assert model.card.trust_decision=='REVIEW'
+    assert model.card.validate()==[]
+    assert model.card.data_lineage['original_study_admitted'] is True

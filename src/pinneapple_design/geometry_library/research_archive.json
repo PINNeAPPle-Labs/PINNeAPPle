@@ -195,5 +195,713 @@
   },
   "license": "apache-2.0",
   "procedural_build": false
+ },
+ "archived_five_engine_cad_runs_bundle_build123d": {
+  "title": "runs / bundle / build123d (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/bundle/build123d/model.step"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_bundle_cadquery": {
+  "title": "runs / bundle / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/bundle/cadquery/model.step",
+   "stl": "runs/bundle/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_bundle_freecad": {
+  "title": "runs / bundle / freecad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "fcstd": "runs/bundle/freecad/model.FCStd",
+   "step": "runs/bundle/freecad/model.step"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_bundle_openscad": {
+  "title": "runs / bundle / openscad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "scad": "runs/bundle/openscad/model.scad",
+   "stl": "runs/bundle/openscad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_bundle_solidcraft": {
+  "title": "runs / bundle / solidcraft (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/bundle/solidcraft/model.step"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_flange_build123d": {
+  "title": "runs / flange / build123d (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/flange/build123d/model.step",
+   "stl": "runs/flange/build123d/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_flange_cadquery": {
+  "title": "runs / flange / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/flange/cadquery/model.step",
+   "stl": "runs/flange/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_flange_freecad": {
+  "title": "runs / flange / freecad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "fcstd": "runs/flange/freecad/model.FCStd",
+   "step": "runs/flange/freecad/model.step",
+   "stl": "runs/flange/freecad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 3,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_flange_openscad": {
+  "title": "runs / flange / openscad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "scad": "runs/flange/openscad/model.scad",
+   "stl": "runs/flange/openscad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_flange_solidcraft": {
+  "title": "runs / flange / solidcraft (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/flange/solidcraft/model.step",
+   "stl": "runs/flange/solidcraft/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_plates_build123d": {
+  "title": "runs / plates / build123d (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/plates/build123d/model.step",
+   "stl": "runs/plates/build123d/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_plates_cadquery": {
+  "title": "runs / plates / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/plates/cadquery/model.step",
+   "stl": "runs/plates/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_plates_freecad": {
+  "title": "runs / plates / freecad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "fcstd": "runs/plates/freecad/model.FCStd",
+   "step": "runs/plates/freecad/model.step",
+   "stl": "runs/plates/freecad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 3,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_plates_openscad": {
+  "title": "runs / plates / openscad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "scad": "runs/plates/openscad/model.scad",
+   "stl": "runs/plates/openscad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_plates_solidcraft": {
+  "title": "runs / plates / solidcraft (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/plates/solidcraft/model.step",
+   "stl": "runs/plates/solidcraft/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_radiator_build123d": {
+  "title": "runs / radiator / build123d (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/radiator/build123d/model.step",
+   "stl": "runs/radiator/build123d/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_radiator_cadquery": {
+  "title": "runs / radiator / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/radiator/cadquery/model.step",
+   "stl": "runs/radiator/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_radiator_freecad": {
+  "title": "runs / radiator / freecad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "fcstd": "runs/radiator/freecad/model.FCStd",
+   "step": "runs/radiator/freecad/model.step",
+   "stl": "runs/radiator/freecad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 3,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_radiator_openscad": {
+  "title": "runs / radiator / openscad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "scad": "runs/radiator/openscad/model.scad",
+   "stl": "runs/radiator/openscad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_radiator_solidcraft": {
+  "title": "runs / radiator / solidcraft (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/radiator/solidcraft/model.step",
+   "stl": "runs/radiator/solidcraft/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_sink_build123d": {
+  "title": "runs / sink / build123d (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/sink/build123d/model.step",
+   "stl": "runs/sink/build123d/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_sink_cadquery": {
+  "title": "runs / sink / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/sink/cadquery/model.step",
+   "stl": "runs/sink/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_sink_freecad": {
+  "title": "runs / sink / freecad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "fcstd": "runs/sink/freecad/model.FCStd",
+   "step": "runs/sink/freecad/model.step",
+   "stl": "runs/sink/freecad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 3,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_sink_openscad": {
+  "title": "runs / sink / openscad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "scad": "runs/sink/openscad/model.scad",
+   "stl": "runs/sink/openscad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_five_engine_cad_runs_sink_solidcraft": {
+  "title": "runs / sink / solidcraft (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_five_engine_cad_geometry_data",
+  "files": {
+   "step": "runs/sink/solidcraft/model.step",
+   "stl": "runs/sink/solidcraft/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_engineering_canal_cadquery": {
+  "title": "Canal / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_cad_engineering_geometry_data",
+  "files": {
+   "step": "Canal/cadquery/model.step",
+   "stl": "Canal/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_engineering_feixe_revision0_cadquery": {
+  "title": "Feixe / revision0 / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_cad_engineering_geometry_data",
+  "files": {
+   "step": "Feixe/revision0/cadquery/model.step",
+   "stl": "Feixe/revision0/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_engineering_tubo_revision0_build123d": {
+  "title": "Tubo / revision0 / build123d (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_cad_engineering_geometry_data",
+  "files": {
+   "step": "Tubo/revision0/build123d/model.step",
+   "msh": "Tubo/revision0/build123d/volume.msh",
+   "stl": "Tubo/revision0/build123d/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 3,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_engineering_tubo_revision0_cadquery": {
+  "title": "Tubo / revision0 / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_cad_engineering_geometry_data",
+  "files": {
+   "step": "Tubo/revision0/cadquery/model.step",
+   "msh": "Tubo/revision0/cadquery/volume.msh",
+   "stl": "Tubo/revision0/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 3,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_engineering_tubo_revision0_freecad": {
+  "title": "Tubo / revision0 / freecad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_cad_engineering_geometry_data",
+  "files": {
+   "fcstd": "Tubo/revision0/freecad/model.FCStd",
+   "step": "Tubo/revision0/freecad/model.step",
+   "stl": "Tubo/revision0/freecad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 3,
+   "original_format_count": 4
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_engineering_tubo_revision0_openscad": {
+  "title": "Tubo / revision0 / openscad (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_cad_engineering_geometry_data",
+  "files": {
+   "scad": "Tubo/revision0/openscad/model.scad",
+   "stl": "Tubo/revision0/openscad/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_engineering_tubo_revision0_solidcraft": {
+  "title": "Tubo / revision0 / solidcraft (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3813",
+  "dataset": "campaign_native_cad_engineering_geometry_data",
+  "files": {
+   "step": "Tubo/revision0/solidcraft/model.step",
+   "stl": "Tubo/revision0/solidcraft/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_cht_cad_inclinado_revision0_cadquery": {
+  "title": "CAD-inclinado / revision0 / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3816",
+  "dataset": "campaign_native_cad_cht_geometry_data",
+  "files": {
+   "step": "CAD-inclinado/revision0/cadquery/model.step",
+   "stl": "CAD-inclinado/revision0/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_cht_cad_vertical_revision0_cadquery": {
+  "title": "CAD-vertical / revision0 / cadquery (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3816",
+  "dataset": "campaign_native_cad_cht_geometry_data",
+  "files": {
+   "step": "CAD-vertical/revision0/cadquery/model.step",
+   "stl": "CAD-vertical/revision0/cadquery/model.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_cht_inclinado": {
+  "title": "Inclinado (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3816",
+  "dataset": "campaign_native_cad_cht_geometry_data",
+  "files": {
+   "msh": "Inclinado/part.msh",
+   "step": "Inclinado/part.step"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_cht_vertical": {
+  "title": "Vertical (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3816",
+  "dataset": "campaign_native_cad_cht_geometry_data",
+  "files": {
+   "msh": "Vertical/part.msh",
+   "step": "Vertical/part.step"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
+ },
+ "archived_cad_transfer_assembly": {
+  "title": "assembly (archived original CAD)",
+  "category": "civil",
+  "description": "Original generated CAD or numerical mesh; not fabrication validation.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3857",
+  "dataset": "campaign_native_cad_transfer_geometry_data",
+  "files": {
+   "step": "assembly.step",
+   "glb": "GLB/Assembly.glb"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 2,
+   "original_format_count": 2
+  },
+  "dimensions_m": {}
  }
 }

@@ -79,11 +79,12 @@ PRESETS: dict[str, BenchmarkPreset] = {
         data_note="484 complete cases of a 500-case designed set", extra={"cases": 484}),
     "drivaernetplusplus": BenchmarkPreset(
         dataset_id="drivaernetplusplus", name="DrivAerNet++", status="open", domain="automotive external aerodynamics",
-        splits=("default",), outputs=("surface_pressure",),
-        metric_note="surface pressure only: relative L2, equal-entity relative L2, relative L1 and R², then the "
-                    "composite",
-        data_note="8.150 designs; the download needs a Dataverse guestbook, which is why this repository implements "
-                  "only the scoring side of it"),
+        splits=("default", "official_test"), outputs=("surface_pressure",),
+        metric_note="official external pressure-only task, all 1,154 test designs; area-weighted relative L2 primary, equal-point secondary",
+        data_note="Public pressure data CC BY-NC 4.0. No verified commercial licence for this catalog; no native retrieval, training or scoring. External benchmark open does not mean commercial data use is authorized.",
+        extra={"official_split": "official_test", "case_count": 1154, "data_licence": "CC BY-NC 4.0",
+               "source_doi": "10.7910/DVN/K7PWNJ", "source_version": "1.0",
+               "execution_status": "blocked_commercial_data_licence_unverified"}),
     "windsorml": BenchmarkPreset(
         dataset_id="windsorml", name="WindsorML", status="open", domain="automotive external aerodynamics",
         splits=("default",), outputs=("pressure", "wall_shear_stress", "velocity"),

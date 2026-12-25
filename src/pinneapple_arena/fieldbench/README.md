@@ -60,3 +60,15 @@ python -m pinneapple_arena.fieldbench.ahmedml_auxiliary \
 ```
 
 Do not publicly redistribute source or derived artifacts without honoring the original attribution and share-alike requirements. The source table's absent run_500 row is recovered only from the verified pinned original per-case geometry, not fabricated or imputed.
+
+## DrivAerNet++: commercial-data licence preflight (metadata only)
+
+DrivAerNet++ is distinct from DrivAerML. As published by the [official dataset authors](https://github.com/Mohamedelrefaie/DrivAerNet), its data use is CC BY-NC 4.0, restricted to noncommercial research/education; commercial ML training and product R&D require separate commercial rights. The code license is distinct and is not a grant of rights to the data. The [FluidsBench pressure-only benchmark](https://fluidsbench.org/datasets/drivaernetplusplus/) is open externally, but that status does not remove the NC restriction. Immutable pressure source DOI 10.7910/DVN/K7PWNJ version 1.0, official case-list source commit 8b8c053053aa0f27c30f73af00be070a20205858, [audited benchmark contract](https://github.com/FluidsBench/fluidsbench-submission/tree/f82962a3f9c8bd6c48256c23442dbcd1bfc864dc/benchmark-specs/drivaernetplusplus), official_test 1,154 designs. The historical default split alias is retained for compatibility.
+
+The metadata-only local audit verifies the four exact public JSON metadata identities, test-case ordering, archive coverage and aggregate counts. It does **not** download any source dataset or evaluator support, inspect native fields, fit a model or calculate a score. No commercial data licence has been verified for this campaign. The audit returns exit status 3 (blocked) after writing its metadata report. The separate commercial rights must be obtained and verified before undertaking commercial data use; no flag or inferred authorization unblocks this workflow. No official benchmark result exists here and no external contact was made.
+
+```bash
+python -m pinneapple_arena.fieldbench.drivaernetplusplus_preflight \
+  --contract-root /local/audited/benchmark-specs/drivaernetplusplus \
+  --output metadata.json
+```

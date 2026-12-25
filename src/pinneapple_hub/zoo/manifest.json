@@ -58305,6 +58305,127 @@
    "storage": "github-raw",
    "artifact_commit": "7c0691dd0f3b9a8a1e192f5fa511da506152f022",
    "github_available": true
+  },
+  "campaign_analytical_kovasznay_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3993",
+   "source_commit": "eb3f15214e233126ddcde1ec81aa6eab20cb578c",
+   "title": "Original dimensionless Kovasznay mathematical analytical reference",
+   "description": "Sixteen actual analytical parameter groups (65×65 fields u,v,p), actual original boundary target arrays, independent finite-difference sampling on 33/65/129 grids. Pressure gauge and full pressure-label protocols remain distinct. No learned model or CFD run.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3993",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3993",
+   "verification": "Original mathematical REVIEW; exact independent analytical and finite-difference/flux numerical replay. No industrial/physical validation.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "mathematical"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-analytical-kovasznay-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 16,
+     "description": "Sixteen actual original analytical parameter groups; no training"
+    }
+   },
+   "split_rule": "Deterministic analytical reference only",
+   "columns": {
+    "configuration_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "Re": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "y": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "u": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "v": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "p": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "boundary_x": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    },
+    "boundary_target": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original dimensionless mathematical field, coordinate or boundary target"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "1fe96dd2b4a9c0a00afa93e11126587b8ea33f80a288a94b5310931a86d7c626",
+     "size": 649373,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/e3bf73cfa66674f66a7b447837716473af7b1823/assets/datasets/campaign_analytical_kovasznay_reference_data/evidence.zip.part0000",
+       "sha256": "0dfd36445ce5f6c885137ee3fad10fcec75f9f8ceb56103b1ee0a62851d5591a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/e3bf73cfa66674f66a7b447837716473af7b1823/assets/datasets/campaign_analytical_kovasznay_reference_data/evidence.zip.part0001",
+       "sha256": "3ee56cbaf557dbe6b167c52e5fc88c6959256b04aef19a8824efc9b834a245c3",
+       "size": 99373
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d47fa9538c8283c6f35ef69e840817bbdd701e74477e2588a3e2e0425fdd76f8",
+     "size": 6987,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/e3bf73cfa66674f66a7b447837716473af7b1823/assets/datasets/campaign_analytical_kovasznay_reference_data/evidence.json.part0000",
+       "sha256": "d47fa9538c8283c6f35ef69e840817bbdd701e74477e2588a3e2e0425fdd76f8",
+       "size": 6987
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "79dd15b6fc2b701bcb69d83fbc54afdfb94dac1e11ac5d326a7c8b3cb4891b4d",
+     "size": 452657,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/e3bf73cfa66674f66a7b447837716473af7b1823/assets/datasets/campaign_analytical_kovasznay_reference_data/data.npz.part0000",
+       "sha256": "79dd15b6fc2b701bcb69d83fbc54afdfb94dac1e11ac5d326a7c8b3cb4891b4d",
+       "size": 452657
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "e3bf73cfa66674f66a7b447837716473af7b1823",
+   "github_available": true
   }
  }
 }

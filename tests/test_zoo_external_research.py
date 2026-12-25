@@ -680,3 +680,14 @@ def test_adjunct_civil_roadcar_lbm_reference():
         assert hashlib.sha256(b).hexdigest()==r["file_sha256"][path]
         with np.load(io.BytesIO(b),allow_pickle=False) as a:
             assert a["rho"].shape==a["body_mask"].shape==a["q_normalized"].shape
+
+
+def test_adjunct_analytical_kovasznay_reference():
+    n="campaign_analytical_kovasznay_reference_data";assert n not in pp.zoo.list()
+    d=pp.datasets.load(n,"reference",offline=True)
+    assert d.n_rows==16 and d["u"].shape==(16,65,65)
+    assert np.isnan(d["boundary_target"][:,:,2]).all()
+    b=pp.datasets.evidence_member(n,"complete/case_20.npz",offline=True)
+    assert hashlib.sha256(b).hexdigest()=="d5db3125ba2f9e90412ba72cbbf8c16ff0e28f08da921648944dd3737899b9c3"
+    b=pp.datasets.evidence_member(n,"complete/report.json",offline=True)
+    assert hashlib.sha256(b).hexdigest()=="17d405c6dbaa60f0fb180d9f8f8f2db8c84a76edc24fa70cd435a27fdcefa23e"

@@ -1,0 +1,12 @@
+{
+ "code_hash": "ebec16a0d1fecd35",
+ "figures": [],
+ "id": "dataset:campaign_analytical_kovasznay_reference_data",
+ "ok": true,
+ "recorded": "2026-12-25",
+ "seconds": 3.9,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Original dimensionless Kovasznay mathematical analytical reference\n{'reference': 16} Apache-2.0",
+ "timed_out": false
+}

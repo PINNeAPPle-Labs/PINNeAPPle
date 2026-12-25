@@ -34004,3 +34004,15 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_civil_roadcar_lbm_reference_data", "reference")
 print(d.n_rows)
 ```
+
+### campaign_analytical_kovasznay_reference_data
+
+Sixteen actual original analytical mathematical parameter groups on 65×65 dimensionless grids, pressure-gauge semantics preserved (unspecified boundary pressure labels are NaN). REVIEW, no CFD or learned model.
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_analytical_kovasznay_reference_data", "reference")
+print(d.n_rows)
+```

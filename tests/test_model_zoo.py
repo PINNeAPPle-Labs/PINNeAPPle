@@ -93,6 +93,7 @@ NATIVE_DEMOS += ["campaign_civil_square_bar_reference_data"]
 NATIVE_DEMOS += ["campaign_civil_beam_pod_archive_data"]
 NATIVE_DEMOS += ["campaign_civil_wake_rom_archive_data"]
 NATIVE_DEMOS += ["campaign_civil_roadcar_lbm_reference_data"]
+NATIVE_DEMOS += ["campaign_analytical_kovasznay_reference_data"]
 DATASETS = (CAMPAIGN_DATASETS + EXTERNAL_DATASETS + NATIVE_DEMOS + BUNDLED_DATASETS + HUB_ONLY_DATASETS + BLACKHOLE_DATASETS + LPM_DATASETS + INDUSTRIAL_DATASETS
             + SIM_DATASETS)
 

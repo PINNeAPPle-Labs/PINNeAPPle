@@ -1,0 +1,805 @@
+{
+ "schema": "pinneapple.civil_square_bar_reference/1",
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3989",
+ "source_commit": "11d3f36cbe5cbd2d2073bfdeb4c507a3e41b9bd7",
+ "original_dataset_sha256": "14f1b727dd929ecb4d6cacfc6aa95609d7994bed9490c02280cca28eb0ce98b3",
+ "source_archive_sha256": "cc0f628cc257547e699ace15cc58c45cc88a7a165bbd63d5fb7c3ca8696313c2",
+ "native_archive_sha256": "035e891eb27d8eb081ebfc724a93323e765798c925c47bb2d3a2631e813cf2e1",
+ "members": [
+  {
+   "name": "campaign/case_01/job.inp",
+   "sha256": "089fd4047cc06872b8897e67c0832d2d95b969c7d682c0f35f85e5615a1dea60",
+   "size": 105972
+  },
+  {
+   "name": "campaign/case_01/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_01/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_01/ccx.log",
+   "sha256": "16aefc7a722a7cecf9f6939ccb52fd0ae8e6d8592b5972be24058787168e80d9",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_01/config.json",
+   "sha256": "3bc5c088be48211550435125924ff3ff67a3e7e97efe1482c2ce8e4ed015d5d3",
+   "size": 165
+  },
+  {
+   "name": "campaign/case_01/metrics.json",
+   "sha256": "1ba85d0ee321ffdca95391be34ff58e9f0b89cb463adc4366ff652d3b4d44e96",
+   "size": 595
+  },
+  {
+   "name": "campaign/case_01/job.frd",
+   "sha256": "0a383b9c951327c97041e1f84854aac0acadab8b84afd248af6709f7d14c38d9",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_01/fields.npz",
+   "sha256": "46d49ef07d5e3ca39e965e413cf1377ff3cf96f4ed9da4b064c7f5e0630076ff",
+   "size": 149233
+  },
+  {
+   "name": "campaign/case_13/job.inp",
+   "sha256": "f9cb3ea9672e8eb11fb0a660d2d7d710a2ba2414008d7240f6411651a2b7634a",
+   "size": 106826
+  },
+  {
+   "name": "campaign/case_13/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_13/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_13/ccx.log",
+   "sha256": "f9193e3abd89cfa65ebdfe778017f394db0a5a00619046435251ffa5015acba8",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_13/config.json",
+   "sha256": "59b790eab6abcf8dcadd047b80a66ac4f987b827f6052d0f055cccff479f11cb",
+   "size": 165
+  },
+  {
+   "name": "campaign/case_13/metrics.json",
+   "sha256": "389fbe6c960e880a19db0bf5dd08e39c58593268e9d3a61eb4d56db91832477d",
+   "size": 591
+  },
+  {
+   "name": "campaign/case_13/job.frd",
+   "sha256": "9f9d9d936cdfd5ab055180ed8aeee2592ba0bbf92a4ccb8f92131a6d58e899a1",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_13/fields.npz",
+   "sha256": "4d983a1b4d33228e657146026d73f02e6c063b44a77ae2123b953a545842fd3c",
+   "size": 149864
+  },
+  {
+   "name": "campaign/case_04/job.inp",
+   "sha256": "4d645ab5b1110f7f6c8364ccf311e1453fbdfde54e8fc61f9fa398617ca9ddc0",
+   "size": 105209
+  },
+  {
+   "name": "campaign/case_04/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_04/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_04/ccx.log",
+   "sha256": "49f7c54f6aff03bfc8c6de537277e6e7c0ec606f933acba1e8850bfbe16ba6d0",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_04/config.json",
+   "sha256": "52e0fc042a195ea0e11bacb0faf52a397709bbe19e2da79b1978825e684e57b8",
+   "size": 162
+  },
+  {
+   "name": "campaign/case_04/metrics.json",
+   "sha256": "29181703a38054e136a49b882500dde27f827b0f16a2fe2abad1ee08f5ba1349",
+   "size": 594
+  },
+  {
+   "name": "campaign/case_04/job.frd",
+   "sha256": "88f05d6e2e2d08e63490c7e97cc553c2eee87a1612f4905e0eed44d0e325fee6",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_04/fields.npz",
+   "sha256": "67541d546b6ae8e015fbb445853d9be2c80742d9871a19bec3dad7d43c20604c",
+   "size": 150108
+  },
+  {
+   "name": "campaign/case_08/job.inp",
+   "sha256": "fe845648d8d69214d1cc3b711528dc1f446326d38ed4e8e83bbfadeda0e813b7",
+   "size": 104649
+  },
+  {
+   "name": "campaign/case_08/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_08/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_08/ccx.log",
+   "sha256": "46fcaf186458dd7ba61e60516eca8caf5c783ff3ccb0209be67010faf683013f",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_08/config.json",
+   "sha256": "d168275f5387798918a504fd9733f0209da93a37df7adf5105df85122675a3fc",
+   "size": 164
+  },
+  {
+   "name": "campaign/case_08/metrics.json",
+   "sha256": "faf04898aaf04d768c56b2330567010c471f1d76593da5181fcefebc4d771521",
+   "size": 591
+  },
+  {
+   "name": "campaign/case_08/job.frd",
+   "sha256": "0fd28a9d018d4d3112e3bafd5531b0d72547d8a970c683d9ae20b6c5605c8411",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_08/fields.npz",
+   "sha256": "4ca9d6a9cbcb5c4fc60b691fdd4799c72ad5b5a192427ca8635c8f1bad65e1f9",
+   "size": 150868
+  },
+  {
+   "name": "campaign/case_06/job.inp",
+   "sha256": "63805870416e21a5472b2b7d130981c0d545d5bab5349e18b66e5e9855c90a9b",
+   "size": 105972
+  },
+  {
+   "name": "campaign/case_06/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_06/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_06/ccx.log",
+   "sha256": "25ea6565dfd2fcf6d6be1d23f3e52606eee92f45c87f9e2f30cb602f7fbda876",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_06/config.json",
+   "sha256": "ef0bf3ca1fbbf568a8deffeac299b4f303a2fdfdb5c0899f4a6afe63cf72d513",
+   "size": 164
+  },
+  {
+   "name": "campaign/case_06/metrics.json",
+   "sha256": "eb22509aeaef03ade5a3eac5aab75149a497afc79a0aa4df5cb590363566e58a",
+   "size": 592
+  },
+  {
+   "name": "campaign/case_06/job.frd",
+   "sha256": "57ef495c1b2e29784015e3d6394334a3a9e191856441d1dba077c3705623decf",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_06/fields.npz",
+   "sha256": "03bd9f1d385654ee2c776f97b1e56b282d574e9eb811df8c23d28c4ac06b21fe",
+   "size": 149661
+  },
+  {
+   "name": "campaign/case_02/job.inp",
+   "sha256": "821b44388f3775b9ec9cc7b213915e9994da7b9dea1c7b87d679d343fd180fbf",
+   "size": 105398
+  },
+  {
+   "name": "campaign/case_02/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_02/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_02/ccx.log",
+   "sha256": "89a91c1eefcaf3de32966969b3f5efbf940d2688dd36a67162337d7208f516e9",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_02/config.json",
+   "sha256": "2eb1ee01d1372736c926abcba0f5a71ca124c3c270ddf7f2caa77215e54b2d59",
+   "size": 165
+  },
+  {
+   "name": "campaign/case_02/metrics.json",
+   "sha256": "366f867dc8611183a055385a0cea31d26f258179176246d496514812f7d51067",
+   "size": 593
+  },
+  {
+   "name": "campaign/case_02/job.frd",
+   "sha256": "36da26a600400ad391577c76088c59bb0b79325c77878e7f89ece7fbb50c3d47",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_02/fields.npz",
+   "sha256": "a511d6476437347e1c38d3430550f4ce61a9050ba5a251ec73162f1a96fc6b1f",
+   "size": 148715
+  },
+  {
+   "name": "campaign/mesh_0/job.inp",
+   "sha256": "73eacf9347d0c62583f01a27bf4e03544659a32776646f7fd00f750a84bdf4cd",
+   "size": 21957
+  },
+  {
+   "name": "campaign/mesh_0/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/mesh_0/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/mesh_0/ccx.log",
+   "sha256": "ba84d30f6dc27f61a1582d9d8b230c2ba501abe996d17ce50abda25e00692965",
+   "size": 2265
+  },
+  {
+   "name": "campaign/mesh_0/config.json",
+   "sha256": "43b3df789c801063a4a2215cebbca9e6a4a683e1bfa2651e5a68178f715e59a0",
+   "size": 117
+  },
+  {
+   "name": "campaign/mesh_0/metrics.json",
+   "sha256": "93d841d025dde07582edd0f14aa1ee907ae5fabd1f6c2505071917d6e2175ab0",
+   "size": 591
+  },
+  {
+   "name": "campaign/mesh_0/job.frd",
+   "sha256": "c0a9e9d9df0d873dae66e7668bfd4eb2ef96f68c1b446cc7cf5b3c7f0837497b",
+   "size": 179328
+  },
+  {
+   "name": "campaign/mesh_0/fields.npz",
+   "sha256": "0de34c8eeff0e9ecb85cddb86940868469eb87d56a28b62da62e8c21127b1945",
+   "size": 54943
+  },
+  {
+   "name": "campaign/case_05/job.inp",
+   "sha256": "dce540e5ecce556d173c7441f4abd1f148b94c6a93677c332f185013eda0380d",
+   "size": 105930
+  },
+  {
+   "name": "campaign/case_05/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_05/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_05/ccx.log",
+   "sha256": "340c59096f30bb25f36dcd677158000501837048af5edb9e759a51d7255b2e99",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_05/config.json",
+   "sha256": "50e89b88491a76705bb03b89426d84c8457e353597b0ebbfd802da1b7b21c047",
+   "size": 164
+  },
+  {
+   "name": "campaign/case_05/metrics.json",
+   "sha256": "364d4f78c002b7f8bd64c10af7c26ceb6d934e08f0f319fcf6cc45cf7999e969",
+   "size": 595
+  },
+  {
+   "name": "campaign/case_05/job.frd",
+   "sha256": "1b63bc6c3590aecba4f7e5f669d1b686e5dab5983c806b5c87b8adde1505eb1a",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_05/fields.npz",
+   "sha256": "37b4a97afa03b8f7237036915d345ab319813ae1ae7a71a020f0685604b1368f",
+   "size": 149951
+  },
+  {
+   "name": "campaign/case_14/job.inp",
+   "sha256": "d49c01de215d7549621cc03adfef5c167b9b8937fbdce41544656ab8039a64a4",
+   "size": 106574
+  },
+  {
+   "name": "campaign/case_14/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_14/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_14/ccx.log",
+   "sha256": "6bebca03235a845021377577765edc27ebb3f2e7ec88e8ca4462aebc8f0ca584",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_14/config.json",
+   "sha256": "2580b083364cb2364038fee610194b7e2d8510997da4fcded3bc2195ce53e55c",
+   "size": 164
+  },
+  {
+   "name": "campaign/case_14/metrics.json",
+   "sha256": "15eff7ba71ad0594d2724ec8ced4acc0078adc04ea7a6926481589b31151fc38",
+   "size": 595
+  },
+  {
+   "name": "campaign/case_14/job.frd",
+   "sha256": "33d681dbf66af39122bc08292ecbffe38a36d0a8f6b907df3244f25e90162a2f",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_14/fields.npz",
+   "sha256": "f61cd430a7fe68fcb6a20c3c6e4c1c35192f90a2cbc2c98da5ad2187479faa78",
+   "size": 148814
+  },
+  {
+   "name": "campaign/case_07/job.inp",
+   "sha256": "bb0ec0140b73b61212260dc9d55a69e28f2c6bb7d1bb88b4f1258b7fb6b757f5",
+   "size": 106651
+  },
+  {
+   "name": "campaign/case_07/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_07/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_07/ccx.log",
+   "sha256": "9596eff40b27478f8ce2a2b3a4ee1683baa2a70cf777fcf237522a0200201e04",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_07/config.json",
+   "sha256": "56bc55195591f80c0da1ae0c786df9b45948758b1e52d6d610ac757341680be0",
+   "size": 165
+  },
+  {
+   "name": "campaign/case_07/metrics.json",
+   "sha256": "8b9759ce9c12bf35b8b81a0b4711e85ef04c123d75a54e7c0e60a76ebfeca957",
+   "size": 591
+  },
+  {
+   "name": "campaign/case_07/job.frd",
+   "sha256": "f82644eeef7eb41fce7c5f5dc162a2b4aadc52f211964f88b536721abe9f2bbe",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_07/fields.npz",
+   "sha256": "1793bdf23014b9848e218bf1fec694fd17b19e7693422ea6e4fa633113634f59",
+   "size": 150142
+  },
+  {
+   "name": "campaign/case_11/job.inp",
+   "sha256": "43fa5459c15bd7ed76356d88a3cb7b8968998d8869d5b0f97ceda85d201a2151",
+   "size": 106070
+  },
+  {
+   "name": "campaign/case_11/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_11/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_11/ccx.log",
+   "sha256": "941155608b366e2e4503430224397aacb71cedc8725c6612eed816510274bfac",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_11/config.json",
+   "sha256": "ca7e7e7754875e0a9929ca785c9f1d435dcc17eee99e27edd5705b6ad9a09559",
+   "size": 165
+  },
+  {
+   "name": "campaign/case_11/metrics.json",
+   "sha256": "711f231406480821f2e1baca056946bef77e3272edf5858cfaf28bd6202652f8",
+   "size": 589
+  },
+  {
+   "name": "campaign/case_11/job.frd",
+   "sha256": "b87232d14e6e7c32439a4fe6b7f2f511b8edebc46352ea73bc38ce9e38d4962d",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_11/fields.npz",
+   "sha256": "3c77d560231fad1968d934e39e8cb22c1c27534682532cd1d0d3b6986d25c779",
+   "size": 149675
+  },
+  {
+   "name": "campaign/case_03/job.inp",
+   "sha256": "200eb9650d57c517658f42961d5dccd644b9d52b593a5beb9af68bb611122fa3",
+   "size": 105300
+  },
+  {
+   "name": "campaign/case_03/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_03/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_03/ccx.log",
+   "sha256": "d57585d2cfce9f89727d26e280572672ee15b1f45e017ad15a3d5caa9c0216ca",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_03/config.json",
+   "sha256": "3fcdaba78b319236b15443327776a01d35ae77ddc52045bcde95e0ff1080e624",
+   "size": 164
+  },
+  {
+   "name": "campaign/case_03/metrics.json",
+   "sha256": "1757628bbab65c4ac2b7dadfb71be02d79b3767d3e065bd686427d22f03ff3ee",
+   "size": 589
+  },
+  {
+   "name": "campaign/case_03/job.frd",
+   "sha256": "24deb5e3e117f69ea79699ab8469df03ae63ce493adb4c54cac57053eeb921a1",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_03/fields.npz",
+   "sha256": "9c80c163aa131c6bad090eeb0ddb71177fb00c5bbe43c5536a3ea0f78d524421",
+   "size": 150179
+  },
+  {
+   "name": "campaign/case_09/job.inp",
+   "sha256": "effc29924313263b013477429bceca25245bbc11ddbdae60f884c4906e9effe5",
+   "size": 106651
+  },
+  {
+   "name": "campaign/case_09/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_09/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_09/ccx.log",
+   "sha256": "bb588b066992ee49e82e5d018ae7875b50b4607d6d2de5df66d1ea7a6fdea618",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_09/config.json",
+   "sha256": "d25ae61fc89fb7c51758fa8d71f3de5805b49d111944d7cbf36f694616c5b9d5",
+   "size": 163
+  },
+  {
+   "name": "campaign/case_09/metrics.json",
+   "sha256": "abbee1fcc576f24817bf8a01ca716b7897f519f686b74ad193b9f78606a1540f",
+   "size": 591
+  },
+  {
+   "name": "campaign/case_09/job.frd",
+   "sha256": "05ee8363e51688e6ea066b709b1fd9bdf66c52b411ef9bd99ac645fc72b96e2c",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_09/fields.npz",
+   "sha256": "90b06a8eee3e3113ac17dfddb5a55e3ab45d7ccf9c5dbe639aece9ecd1fef869",
+   "size": 149837
+  },
+  {
+   "name": "campaign/mesh_2/job.inp",
+   "sha256": "3576280d3d3de348525babccceeb69e4297262324ea366e91b679bcabbd8cb28",
+   "size": 222645
+  },
+  {
+   "name": "campaign/mesh_2/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/mesh_2/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/mesh_2/ccx.log",
+   "sha256": "f0c64a0f9d3ae560c993f6efbc7cc75070f3c593f8a418b2dfd86b59ed15f1db",
+   "size": 2267
+  },
+  {
+   "name": "campaign/mesh_2/config.json",
+   "sha256": "d47c1f9b1c15df337c5cb6687ec70127a3d045b86192bdb1bfda34e716e26d63",
+   "size": 117
+  },
+  {
+   "name": "campaign/mesh_2/metrics.json",
+   "sha256": "9cdbc05d6c8f1526204105767452b623fe9c87729c4cd4208048fda99a9f5dc7",
+   "size": 593
+  },
+  {
+   "name": "campaign/mesh_2/job.frd",
+   "sha256": "fd9d50a524adfc9f75d82c13d54e481c542205a173dced96654b9904739bdef3",
+   "size": 1305808
+  },
+  {
+   "name": "campaign/mesh_2/fields.npz",
+   "sha256": "5fea5e8862adb30c70bb77c79cb6b1344999b440856d9c3f17ca0bc833230d89",
+   "size": 370391
+  },
+  {
+   "name": "campaign/case_00/job.inp",
+   "sha256": "d083a5084a9bf67e49af90362cecf781f92b981b7b0230cc54c74841c78b0da9",
+   "size": 106077
+  },
+  {
+   "name": "campaign/case_00/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_00/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_00/ccx.log",
+   "sha256": "4d67d31aa159696f272e94003f258e96833b02396306ebd352de5a42020bf2b3",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_00/config.json",
+   "sha256": "7ca314022d25335660151fcd3043b738b3d8cd5475e63880890adbc0aae04e81",
+   "size": 163
+  },
+  {
+   "name": "campaign/case_00/metrics.json",
+   "sha256": "cd947a691512ecac14b87aed9afce9544a9a740b0bf5984a0741077e4c486837",
+   "size": 595
+  },
+  {
+   "name": "campaign/case_00/job.frd",
+   "sha256": "263ce1f4808b92bde0437b6e4b591a57d11dbebd8622e31bffb7f4035cafeb19",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_00/fields.npz",
+   "sha256": "fe1a26b2ca31e36b1aebee5b8f3a389a16cd413dd8f8305dca6fc9da8b2909dd",
+   "size": 150049
+  },
+  {
+   "name": "campaign/case_15/job.inp",
+   "sha256": "4489b25693c761ce0e9d743118dd8ea053a88523046af772084a91a617a8d78e",
+   "size": 105874
+  },
+  {
+   "name": "campaign/case_15/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_15/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_15/ccx.log",
+   "sha256": "170f8e8776d9614ccf8431ee72bdeb28eabb014fcaa0132d17320723717aeaed",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_15/config.json",
+   "sha256": "d97e593d0009c6a744881967ee37b69dadd1c7320e7747cbb68f9b17827a9bb8",
+   "size": 165
+  },
+  {
+   "name": "campaign/case_15/metrics.json",
+   "sha256": "93b652c34f980da6bea54fa301a724f176eb03ec697cfdfca14ac7efb3305342",
+   "size": 590
+  },
+  {
+   "name": "campaign/case_15/job.frd",
+   "sha256": "ac9d1730f8b4dd646a0ef91085713ec8c30ea2a126deb1e069354901d95e64b3",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_15/fields.npz",
+   "sha256": "4858a2d8e7514372a63764bae8e4482b53103845ef47a09962bef45c6fafb575",
+   "size": 150168
+  },
+  {
+   "name": "campaign/case_10/job.inp",
+   "sha256": "849513de6763320bb3f660a367a5a302cbddbc77b328a9c71486538dd1bc8986",
+   "size": 106000
+  },
+  {
+   "name": "campaign/case_10/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_10/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_10/ccx.log",
+   "sha256": "c33776c4f63145b501d7881b3a5e5c086df6ccb3ad4a8f256c594fd268aed5d6",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_10/config.json",
+   "sha256": "c1c4096e594a9ae081b3233e22b2620d7c5a989170fa221f1f18b8de7dd2c5b2",
+   "size": 163
+  },
+  {
+   "name": "campaign/case_10/metrics.json",
+   "sha256": "00018cbc99c403559d84c508a21985eef92802b2ac67bf8751c397c1e79c423f",
+   "size": 592
+  },
+  {
+   "name": "campaign/case_10/job.frd",
+   "sha256": "aac8fda44048704dd5aa2f0a3295ae8b8f3c7f195bc2421558c692306b483b28",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_10/fields.npz",
+   "sha256": "f5802c9f26f96e5406ec501a81f5260b45bc9425bb15ad404a33c828948e8e5f",
+   "size": 150160
+  },
+  {
+   "name": "campaign/mesh_1/job.inp",
+   "sha256": "9cca5b0773855a8618fd73bd8b2b7002605f510d1f6d2ae2cfee0e784395aa52",
+   "size": 94380
+  },
+  {
+   "name": "campaign/mesh_1/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/mesh_1/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/mesh_1/ccx.log",
+   "sha256": "7f144f500b3b0a3384732dfa5c690bcd41324ad35cb1da8dddba5149f8d4dfd0",
+   "size": 2267
+  },
+  {
+   "name": "campaign/mesh_1/config.json",
+   "sha256": "ce1a0750c2d6f9a3b8543071892ba8e90bde515be7484ce12354ccf7159093db",
+   "size": 117
+  },
+  {
+   "name": "campaign/mesh_1/metrics.json",
+   "sha256": "d58508fa50d4667fdd11b0ba3db8c4a1c20b175f781ef88656c2081358be5d5a",
+   "size": 592
+  },
+  {
+   "name": "campaign/mesh_1/job.frd",
+   "sha256": "af612654893d50e67123b1a287f83c0786ca611c46b2745554df81dfa30dc52d",
+   "size": 526432
+  },
+  {
+   "name": "campaign/mesh_1/fields.npz",
+   "sha256": "c68aa71e34818b2e7f9942100df3eeed3851883fed024c31acae91ca8187806f",
+   "size": 150085
+  },
+  {
+   "name": "campaign/case_12/job.inp",
+   "sha256": "463d6084b9ea64cf73b797b3513893a894b4ad168c1d8de2a6578ef614aa0e16",
+   "size": 106672
+  },
+  {
+   "name": "campaign/case_12/job.sta",
+   "sha256": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+   "size": 170
+  },
+  {
+   "name": "campaign/case_12/job.cvg",
+   "sha256": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+   "size": 274
+  },
+  {
+   "name": "campaign/case_12/ccx.log",
+   "sha256": "3e1ca57c96ea12437c819c6d7f8e12531e6fe28149c331c002e1c285e392736a",
+   "size": 2267
+  },
+  {
+   "name": "campaign/case_12/config.json",
+   "sha256": "f763102246bf713ec1071382bb217b91719e58eabe616a4f5112424905046ebe",
+   "size": 165
+  },
+  {
+   "name": "campaign/case_12/metrics.json",
+   "sha256": "4cede4129e79e3de0164bee20750d861ef9c93aff0506b3575ac50396e1cf8fd",
+   "size": 591
+  },
+  {
+   "name": "campaign/case_12/job.frd",
+   "sha256": "c9b4ccb9292c0638dfc1938924e88ddc59aeab7b77b34e65a4f0407529939a5d",
+   "size": 526432
+  },
+  {
+   "name": "campaign/case_12/fields.npz",
+   "sha256": "ad94de1ae86180d0c2f844be7825bbd58682468cb498263307abbe2ee16d288b",
+   "size": 150653
+  },
+  {
+   "name": "plan.json",
+   "sha256": "ae66663f348818190c9846945be837622a43bc858947fd2e6d70fac2c737c1b4",
+   "size": 1869
+  },
+  {
+   "name": "dataset.json",
+   "sha256": "14f1b727dd929ecb4d6cacfc6aa95609d7994bed9490c02280cca28eb0ce98b3",
+   "size": 11511
+  },
+  {
+   "name": "study.json",
+   "sha256": "3bcd67ec131a6650e6986030e7803319a8b8be8c0ee5a209d1a9497e3515c0df",
+   "size": 2094
+  },
+  {
+   "name": "report.json",
+   "sha256": "d23234331a8be34a989353a986cd3cfd51767a83a724a918196c8efa4ab6eb3d",
+   "size": 28726
+  },
+  {
+   "name": "square_bar.png",
+   "sha256": "d2a5646d4f59d0221e4e858785717d18eb4fa03a865610a9e118c116b7d0723c",
+   "size": 228450
+  },
+  {
+   "name": "native_archive_manifest.json",
+   "sha256": "e1ca5a8b2341e5b2f2fa79400305ce21c1cd52b8cba33867e5a8c7f19db4f37f",
+   "size": 15609
+  }
+ ],
+ "geometry": "Original 16 low-load educational square specimen meshes and 3 refinements, native and built-in FEM fields and original CCX decks/logs. No physical qualification.",
+ "original_report_verdict": "REVIEW",
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

@@ -10,3 +10,12 @@ python -m examples.near_random_forecasting.retrospective_fx_reference --source /
 python -m examples.near_random_forecasting.retrospective_fx_reference --out results/fx_historical --fit-existing
 ```
 No benchmark source payload or weights are committed to this PR. Actual historical evidence and private checkpoint saved separately. No fabricated CAD or synthetic substitution. 
+
+
+## Measured retrospective audit
+
+Actual pinned bytes verified against SHA256. 6,520 observed quotes, 1999-01-04 to 2024-12-31; historical train/dev/locked windows 1,985/599/599. No replacement/synthetic series. Algebraic telescoping error (1.066\times10^{-14}). 6,597 parameters, fixed 80 epochs, .3852s measured CPU fit.
+
+**REJECT**: neural historical RMSE exceeds zero, train mean and ridge at every one of five horizons; beats persistence only. At horizon 1, RMSE model .520691, zero .461581 and ridge .467073. At horizon20, model .531223, zero .476792 and ridge .483428. This benchmark does not establish irreducibility or a trading conclusion. Historical interval coverage from validation-only residuals 89.65–92.49%, no independent-window guarantee. VeriPhysics callable contract 6 PASS/4 NOT RUN coverage .6; no physical or economic validation.
+
+11 combined tests passed, Ruff clean. Transformed dataset SHA256 `1f22ccba044a9cf3898aba8d1c34964eef61771a96f433c15bedc9ae818cfac2`; checkpoint SHA256 `a5d169fcb0ac9be69145d3bd00c44bb8d501f2cbc97a11caee2c5f046ef3c37e`. 

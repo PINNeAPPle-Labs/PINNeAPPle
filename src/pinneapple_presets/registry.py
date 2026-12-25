@@ -30,6 +30,7 @@ _BUILTIN: dict[str, str] = {
     "eddy_current_skin_inspection": "pinneapple_presets.cases.eddy_current:EddyCurrentInspection",
     "pipe_bend_erosion": "pinneapple_presets.cases.pipe_bend_erosion:PipeBendErosion",
     "bolted_joint_preload": "pinneapple_presets.cases.contact:BoltedJoint",
+    "nc50_civil_static_research": "pinneapple_presets.cases.nc50_civil:NC50CivilStaticResearch",
 }
 _EXTRA: dict[str, type] = {}
 

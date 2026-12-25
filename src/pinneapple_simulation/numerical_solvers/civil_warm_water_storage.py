@@ -68,7 +68,7 @@ def network(c):
 
 def initial(c,net):
     _,z,_,vol,*_=net
-    T=np.full(vol.shape,c.insulation_initial_rise_k);T[0]=c.bottom_rise_k+c.top_delta_k*(z[:-1]+z[1:])/(2*c.height_m)
+    T=np.full(vol.shape,c.insulation_initial_rise_k,dtype=float);T[0]=c.bottom_rise_k+c.top_delta_k*(z[:-1]+z[1:])/(2*c.height_m)
     return T.ravel()
 
 

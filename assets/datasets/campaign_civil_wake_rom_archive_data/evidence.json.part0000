@@ -1,0 +1,294 @@
+{
+ "schema": "pinneapple.civil_wake_rom_archive/1",
+ "members": [
+  {
+   "name": "plan.json",
+   "size": 1028,
+   "sha256": "55b95113b36371d6dc4f2acf1f37251bcb231f3fc3a564d27deebf8f8c478710"
+  },
+  {
+   "name": "report.json",
+   "size": 11550,
+   "sha256": "d4fbcc7b15e1f0abf2a34f96e23a41e0feb35bfe4e82dba02dd45147e4c67ec1"
+  },
+  {
+   "name": "study.json",
+   "size": 2460,
+   "sha256": "87ed4d8534e48f7fba8a3f981729fd7b098d8b5190c3bea2f6597cbda7e321e0"
+  },
+  {
+   "name": "rom.npz",
+   "size": 3278539,
+   "sha256": "a1e0979bfe88477bd0c45290511f19447ea846ca97149e23a27d427a91e04479"
+  },
+  {
+   "name": "wake_rom.png",
+   "size": 179924,
+   "sha256": "0a13a28860883cf21caad0fedf7cb3c80be30eaf1aa5532977e96e613734cc31"
+  },
+  {
+   "name": "campaign/pilot_10/selected_snapshots.npz",
+   "size": 169864,
+   "sha256": "2e591fab12442564673a5d6fdb5be3751952352feb36bcafb93d625b054af945"
+  },
+  {
+   "name": "campaign/pilot_10/config.json",
+   "size": 208,
+   "sha256": "a684dc25be5b208a3a40daa479f540f33bbfd04dc15035481737128c9b94c448"
+  },
+  {
+   "name": "campaign/pilot_12/selected_snapshots.npz",
+   "size": 741734,
+   "sha256": "1a2673acf8169b42ae15180ab6987c003429d60b8e08258a6955da6e24728580"
+  },
+  {
+   "name": "campaign/pilot_12/config.json",
+   "size": 207,
+   "sha256": "8f891c501dfc2cdfa59694d859302fbbf847b81dd2ca591599099027589aed97"
+  },
+  {
+   "name": "campaign/pilot_12/metrics.json",
+   "size": 415,
+   "sha256": "afaee4610a689c362fa4e2d0ec4aec1ac64f4163a749fafc69000ddff3045b09"
+  },
+  {
+   "name": "campaign/mesh_12/selected_snapshots.npz",
+   "size": 799686,
+   "sha256": "583f2703a076a1df76c59c0b6f43ccc08d55e8819be449f3eb99b28fee2dc0e1"
+  },
+  {
+   "name": "campaign/mesh_12/config.json",
+   "size": 208,
+   "sha256": "ce5b5bca111908245b0ca64372207c298cb10feaf1413433c6a52d43e32699ff"
+  },
+  {
+   "name": "campaign/mesh_12/metrics.json",
+   "size": 415,
+   "sha256": "75055692cde5983b232c3ef65180b925f7ca12f950ac87722271f2a0c28262e3"
+  },
+  {
+   "name": "campaign/mesh_16/selected_snapshots.npz",
+   "size": 1400702,
+   "sha256": "a963dbbc7cdff9dfe54807aa48eb476e3d19ee8d2bc7893e2446aca31e4b734c"
+  },
+  {
+   "name": "campaign/mesh_16/config.json",
+   "size": 208,
+   "sha256": "7e4432cd9947dda92c1eb200814792225f43c9f8e71b9fb775cdae95a84b6a85"
+  },
+  {
+   "name": "campaign/mesh_16/metrics.json",
+   "size": 417,
+   "sha256": "8fdf90e240778974f55d93bebefb199314bc938b76bd3104b41064d20b6402c4"
+  },
+  {
+   "name": "campaign/plan.json",
+   "size": 1028,
+   "sha256": "55b95113b36371d6dc4f2acf1f37251bcb231f3fc3a564d27deebf8f8c478710"
+  },
+  {
+   "name": "campaign/mesh_20/selected_snapshots.npz",
+   "size": 2167254,
+   "sha256": "caae6d1f3134658b7b3bb7deb65dc39c7cd9ad759c53db645539471ace70af46"
+  },
+  {
+   "name": "campaign/mesh_20/config.json",
+   "size": 211,
+   "sha256": "f2c90a764cf20c51a36cd202507551c4bd330a2b2aaeb052c75e472b13c32277"
+  },
+  {
+   "name": "campaign/mesh_20/metrics.json",
+   "size": 419,
+   "sha256": "26b36967a21675266bd070ebb2b0515f806fe84c6aa7f7c7430d1bb8a1b37d7b"
+  },
+  {
+   "name": "campaign/case_00/selected_snapshots.npz",
+   "size": 5414503,
+   "sha256": "31923419ae1245cb22fa58912fb849e221aad25182bc35fc6e61745e54c90160"
+  },
+  {
+   "name": "campaign/case_00/config.json",
+   "size": 220,
+   "sha256": "65fb9a6bab1778226d9683feab9dcf2a52d87c0357726232ccc57330d2e3501f"
+  },
+  {
+   "name": "campaign/case_00/metrics.json",
+   "size": 429,
+   "sha256": "a99deb1a66babec0a1512c1243c843e6b088064613cc5cd4fa6eb9432a1db15c"
+  },
+  {
+   "name": "campaign/case_01/selected_snapshots.npz",
+   "size": 5419534,
+   "sha256": "0a84aaaefadd7a3481ab1d4574714b0df99109f9149cffcf41b1960eafd0b815"
+  },
+  {
+   "name": "campaign/case_01/config.json",
+   "size": 220,
+   "sha256": "c5045fda0b03a4f1f66ab9b89e7f4e815369233e41625af00e8be6e6ee6f695c"
+  },
+  {
+   "name": "campaign/case_01/metrics.json",
+   "size": 429,
+   "sha256": "8255c3f399f4e678dcb4d57b611ede19071587b37c0028456d8a5b3fad6dda62"
+  },
+  {
+   "name": "campaign/case_02/selected_snapshots.npz",
+   "size": 5415037,
+   "sha256": "d39e427dd14969118a19e71f0ac8cfef68a2c36a882413c9c5bc5896b4bdef80"
+  },
+  {
+   "name": "campaign/case_02/config.json",
+   "size": 221,
+   "sha256": "41112d7bf22c7d1a09cdfa85e6bfa0a161ed9746fedf225e215ff21f4fb4177d"
+  },
+  {
+   "name": "campaign/case_02/metrics.json",
+   "size": 430,
+   "sha256": "c8a4cac97ff14d633abba3176014d8591364867bac666905927c947348706e74"
+  },
+  {
+   "name": "campaign/case_03/selected_snapshots.npz",
+   "size": 5424128,
+   "sha256": "55c91f54ec98622bceb04069ff89d4f125575ba923dd9b2609c59910a9d33d56"
+  },
+  {
+   "name": "campaign/case_03/config.json",
+   "size": 221,
+   "sha256": "ce85b9f266e11ba1c39ec26e4992d6cbad6c54fcd5143b53c76a36ff2e6fd5cb"
+  },
+  {
+   "name": "campaign/case_03/metrics.json",
+   "size": 426,
+   "sha256": "99d3df1993b574574c72adca8bacfd35668d11aa66c01f83a6c95e3ae4d53cb1"
+  },
+  {
+   "name": "campaign/case_04/selected_snapshots.npz",
+   "size": 5433601,
+   "sha256": "833e6957848643afb8750a1af09d5a6192f6561fefa3000c6e1480b5e9b87169"
+  },
+  {
+   "name": "campaign/case_04/config.json",
+   "size": 221,
+   "sha256": "4a92cef90fe3d4145befac8c6352a8cf433be4d0109be658a8f8aa41b89ced7a"
+  },
+  {
+   "name": "campaign/case_04/metrics.json",
+   "size": 429,
+   "sha256": "61adece2c84afedc27f8ce506d84e7e9d6c51795ee9f7976cb7c3e99c0991d37"
+  },
+  {
+   "name": "campaign/study.json",
+   "size": 2460,
+   "sha256": "87ed4d8534e48f7fba8a3f981729fd7b098d8b5190c3bea2f6597cbda7e321e0"
+  },
+  {
+   "name": "campaign/case_05/selected_snapshots.npz",
+   "size": 5427316,
+   "sha256": "a8aaed7925091f8dd0322a006481f35c34e269a4a3d66db6b2e0c12044f27172"
+  },
+  {
+   "name": "campaign/case_05/config.json",
+   "size": 219,
+   "sha256": "523d5cf197c5b7eb6ecfd0c0b291e117cab5cf17dc53d8fe878031041fd32a89"
+  },
+  {
+   "name": "campaign/case_05/metrics.json",
+   "size": 427,
+   "sha256": "563ff13e55b33fa307a28181c6150cfda38916daad58d6912eeb72e2abda9db6"
+  },
+  {
+   "name": "campaign/case_06/selected_snapshots.npz",
+   "size": 1408972,
+   "sha256": "2fd7c736979b706dcbeed02cbcf1ebbf89463ecc1f89100e32213ce0f422e1ec"
+  },
+  {
+   "name": "campaign/case_06/config.json",
+   "size": 219,
+   "sha256": "979b44aa0eafb01b8f795fe93dfc09fb94d42a87c9143c8d8a413bc1af4afb7b"
+  },
+  {
+   "name": "campaign/case_06/metrics.json",
+   "size": 427,
+   "sha256": "0f911315d4c6fec8e5a3176e0f8b47fa712cfdb55c7595d1a7dc7fa8216dc48b"
+  },
+  {
+   "name": "campaign/case_07/selected_snapshots.npz",
+   "size": 1405263,
+   "sha256": "497a463b58af1f7870cde5feb75e9092779aeb273861dbb592ebfb181417ef24"
+  },
+  {
+   "name": "campaign/case_07/config.json",
+   "size": 219,
+   "sha256": "17e2004adfb8c185796a3dfae84bcd33479525b8bf8aea831dc5f6c015e65c07"
+  },
+  {
+   "name": "campaign/case_07/metrics.json",
+   "size": 428,
+   "sha256": "a9294f4ec9e2df42e9f171602b69836a73c028697bdef8a257fc3f46ced312c6"
+  },
+  {
+   "name": "campaign/case_08/selected_snapshots.npz",
+   "size": 1407968,
+   "sha256": "34a5918ff246aff15cc088e00f974c5cf828439cb530b91da0c3176df5dbcba2"
+  },
+  {
+   "name": "campaign/case_08/config.json",
+   "size": 221,
+   "sha256": "58abe10b3785e4a9ae8c92bc952164f9edfd0e9c4249db3e20648233dbe7540d"
+  },
+  {
+   "name": "campaign/case_08/metrics.json",
+   "size": 429,
+   "sha256": "453f7c6542d2098ad25d61b4f26c9fa6cf4f8752fbbb323c62d0928a113db4df"
+  },
+  {
+   "name": "campaign/case_09/selected_snapshots.npz",
+   "size": 1405435,
+   "sha256": "f0875c25a11bc7f6928e976290ec9312273721a5b2f6e484d7b07bab58a683b9"
+  },
+  {
+   "name": "campaign/case_09/config.json",
+   "size": 221,
+   "sha256": "25614465fa5d2b40a1c8f41bc4f65f6007fb554a4641958dfb02fe70c6387e05"
+  },
+  {
+   "name": "campaign/case_09/metrics.json",
+   "size": 425,
+   "sha256": "7ad1ff0e16cc3842bfb3afea1419d8db3116d38af402d20ddc472b9f3905490d"
+  },
+  {
+   "name": "locked_predictions.npz",
+   "size": 7330568,
+   "sha256": "98dae8ddb2721bee2ff7a9c8a7eee98335098506a7732fd087e1cfd14e0bca56"
+  },
+  {
+   "name": "native_derivative_manifest.json",
+   "size": 28936,
+   "sha256": "d791e93c3b88652446125a25089635d49443fb903515a0b986afee5d5f9c5741"
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3991",
+ "source_commit": "3b8cc4d7870e2d3087e642c84fdf11b58bf9a2cc",
+ "original_plan_sha256": "55b95113b36371d6dc4f2acf1f37251bcb231f3fc3a564d27deebf8f8c478710",
+ "original_rom_sha256": "a1e0979bfe88477bd0c45290511f19447ea846ca97149e23a27d427a91e04479",
+ "original_snapshot_sha256": [
+  "88aa94cef02004475ae669cf7fb152abc1eb3ab2afc8c749c76382f9f0453259",
+  "17ebdfef582045f16e9bcd1bdc41a7776b81045d3067c812ff4c3e57a4025536",
+  "1d0251bef2da4de5bc99325d8e1a74f4accd69f3a3ce05877d844fc77a599e4d",
+  "7f6d8e6fdc2d3a2ce431858dc5403e862326088760321f201cc3ddfcbcb2cd39",
+  "2bf730ed5e493249dbbf90b74183beaba452d42137cc022991ce2a70040bb7a4",
+  "b677ef5ae2b3e6518514de4a7656ef61c969da2796881fd143f08ac07d590beb",
+  "4096c3c0567dfa75a775e5fd4bf0da2d5f3063cb31fc09b8554706ec3953e438",
+  "932922bea806e2ea304a1904c603b67b5f1a746376ea7a2b37ee9f72a0fe7b5a",
+  "6add8ea0f99ad512aea94bfaeec561047ccbc12789d443bdfb8e9f896999cec8",
+  "54a9c655965837dfdc1b5d9b447a9c35d472bde2cfe4b4d9550b547942e0550e"
+ ],
+ "source_archive_sha256": "ac2c58b376f76bad5e1096395adb2bf45460230ba72473bf762460fcebaafad4",
+ "original_report_verdict": "REJECT",
+ "geometry": "Actual fixed 2D numerical lattice and mask; no CAD",
+ "trained_neural_model": false,
+ "trained_rom": true,
+ "publication_blockers": [],
+ "omitted": [],
+ "redaction_transformations": []
+}

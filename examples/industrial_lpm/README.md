@@ -2377,7 +2377,7 @@ extension of the existing steady Stommel `climate_ocean_gyre` preset;
 the fitted steady solver and aliases remain unchanged. The dimensional
 equation is ∂t Δψ + β ψ_x + r Δψ = curl(τ)/(ρH), velocity convention
 u=-ψ_y, v=ψ_x. Constant depth and properties, rectangular impermeable
-streamfunction boundaries ψ=0, prescribed odd/even basin mode initially,
+streamfunction boundaries ψ=0, prescribed separable sine basin mode initially,
 wind forcing step-down at T/4 and shutdown at T/2. No nonlinear
 advection, realistic coastline, stratification, climatology or forecast.
 

@@ -213,3 +213,30 @@ def test_compact_native_evidence_preserves_alias_digest_and_explicit_omissions(t
     assert "native_fields" not in c
     with pytest.raises(KeyError):
         ds.native_file("fixture",label,"native_fields.npz",offline=True)
+
+
+def test_geometry_first_compaction_prioritizes_all_native_geometry_and_provenance(monkeypatch):
+    from pathlib import Path
+    import importlib
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'scripts/zoo'))
+    compact = importlib.import_module('compact_campaign_stage')
+    names = ['native/custom-0000000/ccx/job.inp', 'native/custom-0000000/geometry.npz',
+             'native/custom-0000001/geometry.npz', 'native/custom-0000001/provenance.json',
+             'native/custom-0000000/native_fields.npz', 'source_archive_provenance.json']
+    ordered = sorted(names, key=lambda n: compact.priority_key(n, True))
+    assert ordered[0] == 'source_archive_provenance.json'
+    assert all(n.endswith('/geometry.npz') for n in ordered[1:3])
+    assert ordered[3].endswith('/provenance.json')
+    assert ordered[4].endswith('/native_fields.npz')
+    assert ordered[5].endswith('/job.inp')
+
+
+def test_axial_refined_hull_original_nonconvergence_visible():
+    name = 'campaign_civil_full_ship_axial_refined'
+    m = pp.zoo.info(name)
+    assert m.data_lineage['mesh_converged'] is False
+    assert m.data_lineage['split']['geometry_count'] == {'train': 5, 'validation': 1, 'locked': 2}
+    assert m.data_lineage['mesh_sensitivity']['final_4_to_6_relative_changes']['max_displacement_m'] > 0.1
+    assert m.trust_decision == 'REJECT'
+    assert m.data_lineage['dataset'] != 'campaign_civil_full_ship_smoke_data'
+    assert 'unconverged' in pp.datasets.info(m.data_lineage['dataset']).verification

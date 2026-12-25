@@ -28,6 +28,7 @@ SOURCE_METADATA = {
     "model/industrial_veriphysics.json",
     "configuration.json",
     "dataset_audit.json",
+    "source_archive_provenance.json",
 }
 GEOMETRY = (".obj", ".stl", ".stp", ".step", ".scad", ".msh", ".vtk", ".vtu", ".ply", ".inp")
 PREFERRED_NATIVE_NAMES = {
@@ -79,7 +80,30 @@ def priority(name):
     return 6
 
 
-def compact(stage: Path, out: Path, budget: int):
+def priority_key(name: str, geometry_first: bool = False):
+    base = priority(name)
+    if not geometry_first or base == 0:
+        return base, name
+    p = Path(name)
+    # High-resolution studies: prioritize distinct genuine numerical mesh
+    # arrays, lightweight per-design provenance and actual native fields
+    # before redundant bulky visualization surfaces or solver text decks.
+    if name.startswith("native/") and p.name == "geometry.npz":
+        return 1, name
+    if name.startswith("native/") and p.name in {
+        "provenance.json",
+        "independent_audit.json",
+        "run.json",
+    }:
+        return 2, name
+    if name.startswith("study/") and p.suffix == ".json":
+        return 2, name
+    if name.startswith("native/") and p.name in {"native_fields.npz", "lpm_fields.npz"}:
+        return 3, name
+    return base + 4, name
+
+
+def compact(stage: Path, out: Path, budget: int, geometry_first: bool = False):
     if out.exists() or budget < 1:
         raise ValueError("new output and positive original-member byte budget required")
     m, _ = plan(stage)
@@ -100,7 +124,7 @@ def compact(stage: Path, out: Path, budget: int):
             canonical = {}
             total = 0
             # Deterministic metadata and geometry prioritization, never accuracy/result selection.
-            for member in sorted(members, key=lambda x: (priority(x["name"]), x["name"])):
+            for member in sorted(members, key=lambda x: priority_key(x["name"], geometry_first)):
                 p = priority(member["name"])
                 h = member["sha256"]
                 if p == 6:
@@ -191,5 +215,10 @@ if __name__ == "__main__":
     p.add_argument("stage", type=Path)
     p.add_argument("out", type=Path)
     p.add_argument("--max-native-bytes", type=int, default=6_000_000)
+    p.add_argument(
+        "--geometry-first",
+        action="store_true",
+        help="Prioritize all original numerical geometries and their provenance before bulky duplicate mesh exports",
+    )
     a = p.parse_args()
-    compact(a.stage, a.out, a.max_native_bytes)
+    compact(a.stage, a.out, a.max_native_bytes, a.geometry_first)

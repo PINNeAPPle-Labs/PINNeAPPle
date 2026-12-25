@@ -27459,3 +27459,177 @@ Native evidence distribution: compact subset of exact originals; full original r
 ## Citation
 
 https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3935
+
+
+---
+
+## Additional full-hull axial refinement research (not converged)
+
+<a id="campaign-civil-full-ship-axial-refined"></a>
+
+### campaign_civil_full_ship_axial_refined
+
+**Call it**
+
+```python
+import pinneapple as pp
+
+model = pp.zoo.load('campaign_civil_full_ship_axial_refined')
+out = model.predict_case('custom-0000000', split='locked')
+print(pp.zoo.evaluate('campaign_civil_full_ship_axial_refined'))
+# Research-only original checkpoint; inspect VeriPhysics REJECT/REVIEW.
+```
+
+**Fine-tune it**
+
+```python
+# Fine-tuning is not offered through pp.zoo for this research campaign.
+# Use its original grouped pipeline, with an independent new locked split.
+```
+
+# campaign_civil_full_ship_axial_refined
+
+Actual original native research checkpoint, unqualified for deployment.
+
+**Task:** Civil whole cargo hull axial-refined static reference
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `points` | - | normalized original design array |
+| `normals` | - | normalized original design array |
+| `query` | - | normalized original design array |
+| `params` | - | normalized original design array |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `ux` | m |  |
+| `uy` | m |  |
+| `uz` | m |  |
+| `von_mises` | Pa |  |
+
+## Validity range
+
+- `scope`: not independently qualified
+- `geometry`: {'length_m': [90.0, 110.0], 'beam_m': [14.0, 18.0], 'depth_m': [8.0, 10.0], 'effective_plate_thickness_m': [0.045, 0.065], 'bow_rise_m': [1.1, 2.0], 'deckhouse_height_m': [3.5, 5.0]}
+- `operating`: {'young_modulus_pa': [195000000000.0, 215000000000.0], 'poisson_ratio': [0.26, 0.31], 'draft_m': [4.0, 6.0], 'deck_cargo_pressure_pa': [10000.0, 25000.0]}
+
+## Known limitations
+
+- Sampled native simulation agreement only; no experimental/industrial validation or OOD guarantee.
+- Ensemble spread is uncalibrated; not a confidence interval, probability of safety, or approval.
+- Original VeriPhysics REJECT; no production approval
+- Axial-only sensitivity is not converged: final 4×→6× relative change 11.69% max displacement, 12.51% elastic energy and 8.89% mass-weighted von Mises. No full-mesh, ship class or industrial qualification.
+
+## Architecture
+- `LargePhysicsModel` — `{"dim": 3, "n_fields": 4, "n_params": 10, "radii": [0.1, 0.4, 1.2], "n_freq": 6, "width": 48, "code": 24, "n_heads": 4, "backbone": "attention", "attn_heads": 4, "attn_layers": 2, "encoder": "deepsets"}`
+
+## Physics
+
+## Validation
+Reference: Original held-out numerical labels, not independent experimental measurements
+
+| Metric | Value |
+|---|---|
+| validation/relative_l2 | 0.7205019349466216 |
+| locked/relative_l2 | 0.6811304982312896 |
+
+## Cost
+- trainable_parameters: 65512
+- wall_time_s: 107.916
+
+## Trust
+Decision: **REJECT** · score 0.00 · coverage 50%
+
+- original campaign verdict REJECT: falhou (crítica)
+- independent experimental qualification: não executada — não avaliada
+- cobertura 50% abaixo do mínimo de 60%
+- score 0.00 abaixo do mínimo de 0.80
+
+Published despite REJECT: Experimental research artifact only; original verdict preserved, no deployment approval.
+
+## Training data
+
+- dataset: campaign_civil_full_ship_axial_refined_data
+- source_commit: 0773616ee9328f04ab560e2d0a1da205f6111f8b
+- source_pr: https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3936
+- runtime_commit: c0bd55d
+- checkpoint_sha256: e54295d60ce3129710987f9cdba909245e4a811c602af9d82cdf321e04826ee1
+- dataset_manifest_sha256: e2a20d1759608f4e8817c1e901cb37c8bb75050a7a2a0b2be00c2de98c43446f
+- environment: {'python': '3.12.16', 'torch': '2.16.0+cpu', 'platform': 'Linux-6.18.64-x86_64-with-glibc2.41', 'device': 'cpu', 'accelerator': 'cpu', 'solvers': {}, 'argv': ['--fit-existing', '../campaign']}
+- split: {'labels': {'train': ['custom-0000002', 'custom-0000003', 'custom-0000004', 'custom-0000005', 'custom-0000006', 'custom-0000007', 'custom-0000012', 'custom-0000013', 'custom-0000014', 'custom-0000015'], 'validation': ['custom-0000008', 'custom-0000009'], 'locked': ['custom-0000000', 'custom-0000001', 'custom-0000010', 'custom-0000011']}, 'geometry_ids': {'train': [1, 2, 3, 6, 7], 'validation': [4], 'locked': [0, 5]}, 'design_count': {'train': 10, 'validation': 2, 'locked': 4}, 'geometry_count': {'train': 5, 'validation': 1, 'locked': 2}, 'locked_used_for_selection': False}
+- archive_prefix: campaign/
+- original_summary_verdict: REJECT
+- mesh_converged: False
+- mesh_sensitivity: {'scope': 'Axial-only fixed-input numerical sensitivity; no full mesh or class qualification. Displacement/work/invariant still materially mesh sensitive.', 'source_sha256': 'a5b634d27cc05149a06f2f957e65e5ecb784a843a013a27690344177ebb1fb3e', 'final_4_to_6_relative_changes': {'max_displacement_m': 0.11687813066291229, 'elastic_energy_j': 0.12513211112244907, 'mass_weighted_mean_vm_pa': 0.08887208144410066, 'mass_kg': 3.0929452159327483e-15, 'water_force_z_n': 0.0, 'cargo_force_z_n': 0.0}}
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3936
+```
+
+<a id="campaign-civil-full-ship-axial-refined-data"></a>
+
+### campaign_civil_full_ship_axial_refined_data
+
+**Load it**
+
+```python
+import pinneapple as pp
+d = pp.datasets.load('campaign_civil_full_ship_axial_refined_data', split='locked')
+a = pp.datasets.design('campaign_civil_full_ship_axial_refined_data', str(d['label'][0]), split='locked')
+raw = pp.datasets.native_case('campaign_civil_full_ship_axial_refined_data', str(d['label'][0]))
+files = pp.datasets.artifacts('campaign_civil_full_ship_axial_refined_data')
+# Original normalized model inputs + native geometry/fields/provenance, research-only.
+```
+
+# Civil whole cargo hull axial-refined static reference original native data
+
+Exact original normalized arrays, native evidence and grouped splits; research only. All 16 exact native numerical geometry references (8 distinct geometry digests) distributed; one full original native field archive included, all train/validation/locked normalized arrays complete. Remaining raw original native field archives staged privately and explicitly indexed as unavailable.
+
+`campaign_civil_full_ship_axial_refined_data` v0.1.0 · licence apache-2.0 · GitHub raw @ 0349ef233b860bf3d1e4d28362415a82c1fe3753 (Hub not published) · 15 file(s), 11.6 MB, downloaded on first use
+
+## Splits
+
+| Split | Rows | Content |
+|---|---|---|
+| `train` | 10 | original grouped train designs |
+| `validation` | 2 | original grouped validation designs |
+| `locked` | 4 | original grouped locked designs |
+
+## Columns
+
+| Column | Unit | Type | Description |
+|---|---|---|---|
+| `label` | - | <U14 | original design label |
+| `geometry_id` | - | int64 | original geometry group |
+| `conditioning` | - | float32 | original normalized vector |
+| `point_offsets` | - | int64 | offsets in geometry/normal arrays |
+| `query_offsets` | - | int64 | offsets in query/target/local arrays |
+| `points` | - | float32 | normalized geometry coordinates |
+| `normals` | - | float32 | original normals |
+| `query` | - | float32 | normalized query coordinates |
+| `target` | - | float32 | original native normalized target |
+| `local` | - | float32 | cached neighborhood features |
+
+## Provenance
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3936
+
+## Verification
+
+Native numerical evidence only; axial-only mesh sensitivity remains unconverged, not independent physical/class qualification.
+
+Split rule: Original geometry-group split: no shared groups between train, validation, locked.
+
+Native evidence distribution: compact subset of exact originals; full original remains staged privately.
+98 distributed members / 311 original; 213 original members are not distributed. Exact omission hashes in evidence.json.
+
+## Citation
+
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3936

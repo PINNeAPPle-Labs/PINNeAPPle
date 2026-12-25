@@ -25,6 +25,7 @@ CASES = {
     "classroom_dielectric_differential": ("classroom_dielectric_differential", "attention", "Normalized static classroom low-voltage differential cell-centred dielectric scalar."),
     "volterra_unit_exp": ("volterra_unit_exp", "attention", "Academic causal Volterra exponential Nyström integral."),
     "fredholm_unit_exp": ("fredholm_unit_exp", "attention", "Academic constant-kernel Fredholm exponential Nyström integral."),
+    "abstract_two_body_hamiltonian": ("abstract_two_body_hamiltonian", "attention", "Isolated pure dimensionless two-mass Hamiltonian reference."),
     "log_fredholm_product_integration": ("log_fredholm_product_integration", "attention", "Academic weakly singular logarithmic Fredholm product integration."),
     "fredholm_separable_exp": ("fredholm_separable_exp", "attention", "Academic rank-one Fredholm exponential Nyström integral."),
     "academic_heston_pde": ("academic_heston_pde", "attention", "Synthetic academic correlated Heston log-coordinate PDE."),
@@ -1453,6 +1454,27 @@ def verify_saved_run(out, *, prediction_reports=None):
                 for key,limit in (("discrete_residual_relative",1e-8),("continuous_residual_relative",1e-8),("exact_relative_l2",1e-8),("condition_formula_relative",1e-8),("continuous_condition",1e4),("discrete_condition",1e4)):
                     val=float(diag[key])
                     results.append(SurrogateGateResult("native_reference.academic_constant_fredholm."+key,val<=limit,val,limit,"Native linear Nyström solve, independent continuous quadrature and exact rank-one solution/condition.").to_dict())
+        if case_name == "abstract_two_body_hamiltonian":
+            prefix=(__package__+".") if __package__ else ""
+            mod=importlib.import_module(prefix+"abstract_two_body_hamiltonian")
+            cfg=mod.config_for(record["geometry"],record["operating"])
+            d=mod.predicted_ledger(cfg,predicted)
+            for key,limit in (("energy_relative",.05),("angular_relative",.05),("linear_momentum_max",.01),("barycenter_max",.01),("initial_relative",.05),("periodic_return_relative",.05),("noncoincident_violation",0.)):
+                val=float(d[key])
+                results.append(SurrogateGateResult("abstract_two_body."+key,val<=limit,val,limit,"Unmodified learned isolated dimensionless mathematical states and invariants; no physical or operational application.").to_dict())
+            native_field_path=out/"native"/label/"native_fields.npz"
+            expected=native_cases.get(label,{}).get("files",{}).get("native_fields.npz",{}).get("sha256")
+            if not expected or not native_field_path.is_file():
+                results.append(SurrogateGateResult("native_reference.abstract_two_body",None,detail="Missing hash-verified dimensionless mathematical histories.").to_dict())
+            else:
+                if _hash(_contained(out,native_field_path))!=expected:
+                    raise ValueError(f"Native abstract two-mass evidence hash mismatch: {label}")
+                with np.load(path,allow_pickle=False) as saved:
+                    query=saved["query_m"]
+                diag=mod.audit_native(native_field_path,record["geometry"],record["operating"],query,target)
+                for key,limit in (("position_recurrence_max",1e-9),("velocity_recurrence_max",1e-9),("initial_max",1e-9),("angular_relative",1e-9),("linear_momentum_max",1e-9),("barycenter_max",1e-9),("energy_relative",.002),("position_relative_l2",.01),("velocity_relative_l2",.01),("cycle_position_return",.01),("cycle_velocity_return",.01)):
+                    val=float(diag[key])
+                    results.append(SurrogateGateResult("native_reference.abstract_two_body."+key,val<=limit,val,limit,"Native isolated dimensionless Hamiltonian invariant, numerical recurrence and independent mathematical ellipse.").to_dict())
         if case_name == "log_fredholm_product_integration":
             prefix=(__package__+".") if __package__ else ""
             mod=importlib.import_module(prefix+"log_fredholm_product_integration")

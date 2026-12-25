@@ -1,0 +1,847 @@
+{
+ "models": {
+  "campaign_mackey_glass_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950",
+   "source_commit": "5e9f450ab6b53f5a27d3c21a088c68c65efdecd0",
+   "adapter": "external_mackey_glass_forecast",
+   "dataset": "campaign_mackey_glass_forecast_data",
+   "task": "Dimensionless mathematical Mackey-Glass forecast (archived research)",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/noise0.01_h1_relative_l2",
+    "locked/noise0.01_h1_coverage"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REVIEW",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-mackey-glass-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "0b5e717ee18324b7e6381c22ada7629eb0194c91f85e4187b5fffddc68eb7e87",
+     "size": 24189,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_mackey_glass_forecast/weights.pt.part0000",
+       "sha256": "0b5e717ee18324b7e6381c22ada7629eb0194c91f85e4187b5fffddc68eb7e87",
+       "size": 24189
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "a1b1fb97d098041634f16e9287cb1552c101b579b246c32791ebb68f317a03ad",
+     "size": 27520,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_mackey_glass_forecast/model_card.json.part0000",
+       "sha256": "a1b1fb97d098041634f16e9287cb1552c101b579b246c32791ebb68f317a03ad",
+       "size": 27520
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "4e1b4e376581c18adbcdfd9031583e4ecb8848914d6af34d6a271ef1bed26c36",
+     "size": 1465,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_mackey_glass_forecast/config.json.part0000",
+       "sha256": "4e1b4e376581c18adbcdfd9031583e4ecb8848914d6af34d6a271ef1bed26c36",
+       "size": 1465
+      }
+     ]
+    }
+   }
+  },
+  "campaign_ou_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951",
+   "source_commit": "01072710fdb8c328dd10eaa745cb8f38ec352a95",
+   "adapter": "external_ou_forecast",
+   "dataset": "campaign_ou_forecast_data",
+   "task": "Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research)",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h1",
+    "locked/coverage_h1"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-ou-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "281b34191d3f9f02d95dc6437b1189530c089b279dd409173e503d3e6753fc61",
+     "size": 29937,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_ou_forecast/weights.pt.part0000",
+       "sha256": "281b34191d3f9f02d95dc6437b1189530c089b279dd409173e503d3e6753fc61",
+       "size": 29937
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "4e823522f8ae5ce4477b46ae4913664dd5af30c852a3dd80df8d62a2cd02b084",
+     "size": 17127,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_ou_forecast/model_card.json.part0000",
+       "sha256": "4e823522f8ae5ce4477b46ae4913664dd5af30c852a3dd80df8d62a2cd02b084",
+       "size": 17127
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "c8e6b9ddd16e09056fa15bad7473fd829d26b253d797d71cfee8bb22d1d020d9",
+     "size": 300,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_ou_forecast/config.json.part0000",
+       "sha256": "c8e6b9ddd16e09056fa15bad7473fd829d26b253d797d71cfee8bb22d1d020d9",
+       "size": 300
+      }
+     ]
+    }
+   }
+  },
+  "campaign_random_walk_forecast": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952",
+   "source_commit": "2adec1968af13a9c03b32232cf45d950ef8f6be6",
+   "adapter": "external_random_walk_forecast",
+   "dataset": "campaign_random_walk_forecast_data",
+   "task": "Dimensionless mathematical Gaussian random-walk null forecast (archived research)",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "guard_metrics": [
+    "locked/rmse_h1",
+    "locked/conditional_mean_rmse_h1"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-random-walk-forecast",
+   "repo_type": "model",
+   "files": {
+    "weights.pt": {
+     "sha256": "41cca87f299e6eaea53510224f9d2a06b82acc5a281c96a07fd52991270a12e5",
+     "size": 22909,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_random_walk_forecast/weights.pt.part0000",
+       "sha256": "41cca87f299e6eaea53510224f9d2a06b82acc5a281c96a07fd52991270a12e5",
+       "size": 22909
+      }
+     ]
+    },
+    "model_card.json": {
+     "sha256": "d3588b8c593ccbbc146373dbef4debe552da4223c58405f34e2196d86c5aec91",
+     "size": 14809,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_random_walk_forecast/model_card.json.part0000",
+       "sha256": "d3588b8c593ccbbc146373dbef4debe552da4223c58405f34e2196d86c5aec91",
+       "size": 14809
+      }
+     ]
+    },
+    "config.json": {
+     "sha256": "6c61fb0701fcc18d17f6d880ebac117d2dea0079cd0d70c2092987bcc3fe03c2",
+     "size": 1095,
+     "pending_parts": [
+      {
+       "path": "assets/models/campaign_random_walk_forecast/config.json.part0000",
+       "sha256": "6c61fb0701fcc18d17f6d880ebac117d2dea0079cd0d70c2092987bcc3fe03c2",
+       "size": 1095
+      }
+     ]
+    }
+   }
+  }
+ },
+ "datasets": {
+  "campaign_mackey_glass_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950",
+   "source_commit": "5e9f450ab6b53f5a27d3c21a088c68c65efdecd0",
+   "title": "Dimensionless mathematical Mackey-Glass forecast (archived research) reference data",
+   "description": "Exact original causal windows, native trajectories and original evidence.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3950",
+   "verification": "Original numerical metrics and REVIEW; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-mackey-glass-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 10332,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    },
+    "dev": {
+     "n": 3444,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    },
+    "locked": {
+     "n": 3444,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    }
+   },
+   "split_rule": "Original disjoint trajectory groups 12/4/4; no shared groups between splits.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "noise_level": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h8": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal input/target or source index"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal input/target or source index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "74fff4215553f7b425bdb260dd9cd0ea38d93f0fc0ccc90de74353713dad670e",
+     "size": 877731,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_mackey_glass_forecast_data/evidence.zip.part0000",
+       "sha256": "f8b10670ee603e216f92f045ca0856fe97920c6db21afeb36d3176878bf725b9",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_mackey_glass_forecast_data/evidence.zip.part0001",
+       "sha256": "56c7d605cf5151f6d838900d84457ff4a8d53982f332664ddaf7d38c67ae52c4",
+       "size": 327731
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "ca3f196d59d092b577dfe12a2c9611b5f706f807c4355bce17ae825e00dc6eb2",
+     "size": 1872,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_mackey_glass_forecast_data/evidence.json.part0000",
+       "sha256": "ca3f196d59d092b577dfe12a2c9611b5f706f807c4355bce17ae825e00dc6eb2",
+       "size": 1872
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "3228d4e071ca4939b7f2a297a1586ef2cc2763093e3e37c2bb76c2bffc0f8611",
+     "size": 1785789,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_mackey_glass_forecast_data/data.npz.part0000",
+       "sha256": "7fbcaf5ea140a9ebe71e0f66d9b89863ba88f34df4af36000d2eb93d9de6eb5a",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_mackey_glass_forecast_data/data.npz.part0001",
+       "sha256": "fa86720e7289447684402a68ce94bd54ab7d72649da91f1d0a3e9c0c146754a6",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_mackey_glass_forecast_data/data.npz.part0002",
+       "sha256": "2c19213cf73c9e2c2c55211f0c80cf5b0b80958b3d00df6008f957b838bb04f2",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_mackey_glass_forecast_data/data.npz.part0003",
+       "sha256": "e4f30396a35e7304cf22f6e226c90e6ba2c31f8606d1efff2097ad018d0c58ef",
+       "size": 135789
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  },
+  "campaign_ou_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951",
+   "source_commit": "01072710fdb8c328dd10eaa745cb8f38ec352a95",
+   "title": "Dimensionless mathematical Ornstein-Uhlenbeck forecast (archived research) reference data",
+   "description": "Exact original causal windows, native trajectories and original evidence.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3951",
+   "verification": "Original numerical metrics and REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-ou-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 2700,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    },
+    "dev": {
+     "n": 900,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    },
+    "locked": {
+     "n": 900,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    }
+   },
+   "split_rule": "Original disjoint trajectory groups 12/4/4; no shared groups between splits.",
+   "columns": {
+    "obs_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_08": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_09": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_11": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_12": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_13": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_14": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_15": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_17": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_18": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_19": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_20": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_21": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_22": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_23": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_24": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_25": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_26": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_27": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_28": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_29": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_30": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "obs_31": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h8": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h16": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "future_h32": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal input/target or source index"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal input/target or source index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "ebb38c997518e4dae97b188beeb97127b4680826eeabcdbbbcb2b88b6b5592e8",
+     "size": 1042828,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_ou_forecast_data/evidence.zip.part0000",
+       "sha256": "1b42d338daf9079ff1f0dbb62dc617cb442f20c1bf44788f564e7a42d418f8d7",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_ou_forecast_data/evidence.zip.part0001",
+       "sha256": "4e191144ffd9bd506a434d80ee9d794a207c589f170ef4f79cf2dcbc75a67e58",
+       "size": 492828
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "1aec90bd4f51da6c11b7ce01f4134b57a40277b076b6a7426ee6c6134a2a23f1",
+     "size": 2978,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_ou_forecast_data/evidence.json.part0000",
+       "sha256": "1aec90bd4f51da6c11b7ce01f4134b57a40277b076b6a7426ee6c6134a2a23f1",
+       "size": 2978
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "43b56d635e4baab81ef55312e7d91b9f8c22d1ba5d01eec59a9e3f5a63c43d86",
+     "size": 1340527,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_ou_forecast_data/data.npz.part0000",
+       "sha256": "85c2c9b3ac2dd957c55d733178cf1186ae2485ac0b66e6937fc57d9f75dda564",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_ou_forecast_data/data.npz.part0001",
+       "sha256": "114b3f9e246477de2c895c8ccb54548a3ca8a700d4236e3aeeddc3972a81c181",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_ou_forecast_data/data.npz.part0002",
+       "sha256": "fafbe9c271d65e7f6c92af91cc9269d4f24ee31dd93f40e9a6b6a09256293f68",
+       "size": 240527
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 1
+  },
+  "campaign_random_walk_forecast_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952",
+   "source_commit": "2adec1968af13a9c03b32232cf45d950ef8f6be6",
+   "title": "Dimensionless mathematical Gaussian random-walk null forecast (archived research) reference data",
+   "description": "Exact original causal windows, native trajectories and original evidence.",
+   "license": "apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/3952",
+   "verification": "Original numerical metrics and REJECT; no physical qualification",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "forecast"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-random-walk-forecast-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 6924,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    },
+    "dev": {
+     "n": 2308,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    },
+    "locked": {
+     "n": 2308,
+     "description": "Original causal windows, disjoint independent trajectory groups"
+    }
+   },
+   "split_rule": "Original disjoint trajectory groups 12/4/4; no shared groups between splits.",
+   "columns": {
+    "increment_00": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_01": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_02": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_03": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_04": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_05": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_06": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_07": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_h1": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_h4": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_h10": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_h20": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "increment_h40": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    },
+    "trajectory_id": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal input/target or source index"
+    },
+    "origin_index": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original causal input/target or source index"
+    },
+    "current_level": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original causal input/target or source index"
+    }
+   },
+   "publication_blockers": [],
+   "files": {
+    "evidence.zip": {
+     "sha256": "9dd2a8df039dc4c21d29d0114a77ac6a6398af05da145341b1ac15b82e8774db",
+     "size": 776114,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_random_walk_forecast_data/evidence.zip.part0000",
+       "sha256": "e2838e71bd3a56298b57ec62a6394b7fa3187188b422f46a70a67cc8ad42b6ca",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_random_walk_forecast_data/evidence.zip.part0001",
+       "sha256": "68dac54d51000070d15457d8291383ffccc0e008a38bf46a8ca01d3ab769d6a8",
+       "size": 226114
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "10bb2d01450739b7891d11c15a4580729a51955f598cd47a567fd4cb795b507f",
+     "size": 1742,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_random_walk_forecast_data/evidence.json.part0000",
+       "sha256": "10bb2d01450739b7891d11c15a4580729a51955f598cd47a567fd4cb795b507f",
+       "size": 1742
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "e67dea360f3b63e56d489244e2eb8097fd39b3683d3dd26b7c92db5d3c794df6",
+     "size": 1242975,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_random_walk_forecast_data/data.npz.part0000",
+       "sha256": "818b24322a9d326c6ff5f22457258be9e903da25ca62fd34b8fd0c9155e623ce",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_random_walk_forecast_data/data.npz.part0001",
+       "sha256": "789721bbf93daa376b645c0485f3a860fe0edccad80fc02733773795d649b01f",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_random_walk_forecast_data/data.npz.part0002",
+       "sha256": "0d81e933836c150870f6b9d6fe31803e928358fede0ad4a02fd482c44f9c73d1",
+       "size": 142975
+      }
+     ]
+    }
+   },
+   "redacted_log_derivatives": 0
+  }
+ }
+}

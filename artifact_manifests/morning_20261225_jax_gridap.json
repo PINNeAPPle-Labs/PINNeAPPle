@@ -1,0 +1,388 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_jax_phiflow_numerical_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "source_commit": "9e4c6b6eb4f58c0e35127ab999a64fabe116d0ec",
+   "title": "Native JAX phiflow numerical reference",
+   "description": "Actual repeated native PhiFlow periodic shear reference at 16²/32²; independent exact field. No general CFD qualification. No trained model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "verification": "Original numerical comparisons replayed from exact arrays; VeriPhysics NOT_RUN (no original report issued).",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-phiflow-numerical-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 2,
+     "description": "Actual numerical reference comparisons; no supervised split."
+    }
+   },
+   "split_rule": "Numerical-reference comparisons only",
+   "columns": {
+    "n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "95e4ec299947f8d84fbb2741440c7c7a0017607eb09556f556b98e79fa177ada",
+     "size": 220936,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_phiflow_numerical_data/evidence.zip.part0000",
+       "sha256": "95e4ec299947f8d84fbb2741440c7c7a0017607eb09556f556b98e79fa177ada",
+       "size": 220936
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "f930394610055ce4c6882286a249b96076f83af2a55cd82bc9f70d21217dd5a7",
+     "size": 1884,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_phiflow_numerical_data/evidence.json.part0000",
+       "sha256": "f930394610055ce4c6882286a249b96076f83af2a55cd82bc9f70d21217dd5a7",
+       "size": 1884
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "56bcc645cd24b543e8c3c7ca48dbf061c1b6dc4aa76bc570ba3c5dc121e87936",
+     "size": 457,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_phiflow_numerical_data/data.npz.part0000",
+       "sha256": "56bcc645cd24b543e8c3c7ca48dbf061c1b6dc4aa76bc570ba3c5dc121e87936",
+       "size": 457
+      }
+     ]
+    }
+   },
+   "backend_license": "MIT",
+   "redacted_log_derivatives": 0
+  },
+  "campaign_jax_exponax_numerical_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "source_commit": "9e4c6b6eb4f58c0e35127ab999a64fabe116d0ec",
+   "title": "Native JAX exponax numerical reference",
+   "description": "Actual repeated native Exponax short forced periodic vorticity flow, three grids 24²/48²/96²; finer-grid same-solver reference only; not fully developed or experimentally validated. No trained model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "verification": "Original numerical comparisons replayed from exact arrays; VeriPhysics NOT_RUN (no original report issued).",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-exponax-numerical-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 2,
+     "description": "Actual numerical reference comparisons; no supervised split."
+    }
+   },
+   "split_rule": "Numerical-reference comparisons only",
+   "columns": {
+    "n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "finer_n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "2e947e691312cdb0a7a5a8b9856db04a86869814a1cf508d30c14235542b535a",
+     "size": 3938302,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0000",
+       "sha256": "b3aa369c8530a69655f75c49c3eccf391a5fc07b6eb22d8ffbb4ff9d7b6fcdac",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0001",
+       "sha256": "2530dd95a54f7b5fdd1f832e7b35e5b95428f78e9306c844f844656c66f6789e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0002",
+       "sha256": "95b7534c4b4c59f77d1a9a9a3013c8cb501ffbff072ed32bac98c3be3a76b045",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0003",
+       "sha256": "862fe2af7493d1ca4b4551dc2c00b4dc6f09f1943d8d073f34716b0ec0565677",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0004",
+       "sha256": "8c2fec2ca08d9ddf31ddefc97266f3b5bf25573b3b1b6e8ce099747ac251d12d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0005",
+       "sha256": "8dc16a6a30a2ac89d48f6edc7bdab7431f094b97523b70f1400b1d0e59fbedfa",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0006",
+       "sha256": "1f77e6d6683168eec0a976b2698cf4dcb55f433356dd4fc9240ec005f9e89cdb",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.zip.part0007",
+       "sha256": "8c7fc10ae2d0bc1dda7642f3f9295400776e794002cc0591a7d16c9eb84c3777",
+       "size": 88302
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "e45f4e4e8a84bcfdacf3f1efbc2c82955b943d9580f8265f6c4d174a60077d51",
+     "size": 1889,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/evidence.json.part0000",
+       "sha256": "e45f4e4e8a84bcfdacf3f1efbc2c82955b943d9580f8265f6c4d174a60077d51",
+       "size": 1889
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "e649e8220633716501f61b71c5d797cef265063122cb8b7a6c8a8809e9acf7f4",
+     "size": 671,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_exponax_numerical_data/data.npz.part0000",
+       "sha256": "e649e8220633716501f61b71c5d797cef265063122cb8b7a6c8a8809e9acf7f4",
+       "size": 671
+      }
+     ]
+    }
+   },
+   "backend_license": "MIT",
+   "redacted_log_derivatives": 0
+  },
+  "campaign_jax_fluxfem_numerical_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "source_commit": "9e4c6b6eb4f58c0e35127ab999a64fabe116d0ec",
+   "title": "Native JAX fluxfem numerical reference",
+   "description": "Actual repeated native FluxFEM small civil affine elasticity patch on two meshes, numerical displacement/stress against exact solution; not structural qualification. No trained model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4006",
+   "verification": "Original numerical comparisons replayed from exact arrays; VeriPhysics NOT_RUN (no original report issued).",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-fluxfem-numerical-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 2,
+     "description": "Actual numerical reference comparisons; no supervised split."
+    }
+   },
+   "split_rule": "Numerical-reference comparisons only",
+   "columns": {
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "displacement_relative_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "stress_max_abs_error_pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "2dd67b9b03b78e1839795960eca5996c0cca3d20921f5819ae62cce5a14848ae",
+     "size": 222561,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_fluxfem_numerical_data/evidence.zip.part0000",
+       "sha256": "2dd67b9b03b78e1839795960eca5996c0cca3d20921f5819ae62cce5a14848ae",
+       "size": 222561
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "050c0aaa45d8056708e722c5e4e2e77e41ad78ee35e72857fc2284aeba7d27f3",
+     "size": 1884,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_fluxfem_numerical_data/evidence.json.part0000",
+       "sha256": "050c0aaa45d8056708e722c5e4e2e77e41ad78ee35e72857fc2284aeba7d27f3",
+       "size": 1884
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "97ee27f7298c30e15f0fceff506ff4ccc6563fe6b5d529f7c8b8d7d12224b0df",
+     "size": 746,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_jax_fluxfem_numerical_data/data.npz.part0000",
+       "sha256": "97ee27f7298c30e15f0fceff506ff4ccc6563fe6b5d529f7c8b8d7d12224b0df",
+       "size": 746
+      }
+     ]
+    }
+   },
+   "backend_license": "Apache-2.0",
+   "redacted_log_derivatives": 0
+  },
+  "campaign_julia_gridap_heat_numerical_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4007",
+   "source_commit": "5271e7cf29f8d4a946d4435270523a4799ed4585",
+   "title": "Native Julia Gridap Q1 heat numerical reference",
+   "description": "Actual Gridap 0.20.12 native manufactured rectangle on 8²/16²/32² grids; raw outward FE heat flux is not conservative reconstruction. No surrogate.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4007",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4007",
+   "verification": "Actual reported quadrature errors and raw flux integrals retained, cell-center maximum errors replayed. VeriPhysics NOT_RUN; no qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-julia-gridap-heat-numerical-data",
+   "repo_type": "dataset",
+   "splits": {
+    "gridap_8": {
+     "n": 64,
+     "description": "Original cell centers, no training split"
+    },
+    "gridap_16": {
+     "n": 256,
+     "description": "Original cell centers, no training split"
+    },
+    "gridap_32": {
+     "n": 1024,
+     "description": "Original cell centers, no training split"
+    }
+   },
+   "split_rule": "All original numerical reference cell centers",
+   "columns": {
+    "points": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "temperature": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "source": {
+     "unit": "W/m^3",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reference": {
+     "unit": "K",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "39d098fa564dc3a76c6644c1729f0094b088ff0b3fa4bc756ccbbec048c3ef89",
+     "size": 141736,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_gridap_heat_numerical_data/evidence.zip.part0000",
+       "sha256": "39d098fa564dc3a76c6644c1729f0094b088ff0b3fa4bc756ccbbec048c3ef89",
+       "size": 141736
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d55de3b225344d213d8eb376924e254f5ca48ee99be170af6e4ff211c6b25b9f",
+     "size": 2399,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_gridap_heat_numerical_data/evidence.json.part0000",
+       "sha256": "d55de3b225344d213d8eb376924e254f5ca48ee99be170af6e4ff211c6b25b9f",
+       "size": 2399
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "e7eb8de8dcfd914986494b594d7afcb4f6a266937a44bb65345ec6d01747e6d9",
+     "size": 15409,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_julia_gridap_heat_numerical_data/data.npz.part0000",
+       "sha256": "e7eb8de8dcfd914986494b594d7afcb4f6a266937a44bb65345ec6d01747e6d9",
+       "size": 15409
+      }
+     ]
+    }
+   },
+   "backend_license": "MIT",
+   "redacted_log_derivatives": 0
+  }
+ }
+}

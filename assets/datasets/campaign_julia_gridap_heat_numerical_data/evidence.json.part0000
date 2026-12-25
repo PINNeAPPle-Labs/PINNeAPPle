@@ -1,0 +1,69 @@
+{
+ "schema": "pinneapple.supplementary_contract/1",
+ "members": [
+  {
+   "name": "gridap_16.npz",
+   "sha256": "54dcc1fb11f19fc40b976f713efd153f3791f31f99dbfadac463408a12781114",
+   "size": 3262
+  },
+  {
+   "name": "gridap_32.npz",
+   "sha256": "116922c2774812a46fed94811c1a7e5b747e2436988e49ea18b14ba01e42ee65",
+   "size": 10531
+  },
+  {
+   "name": "gridap_8.npz",
+   "sha256": "d895222031e1251d6ed00914fd220c500b3955702501de24395aedbfc141f9b5",
+   "size": 1404
+  },
+  {
+   "name": "metrics.json",
+   "sha256": "ca3ea8247658976ea215f73ab7fb1331f4d260decb3dc1b6848d4c0b7518c8c3",
+   "size": 1506
+  },
+  {
+   "name": "Project.toml",
+   "sha256": "cb2147b0465ca944bf56cc00e54703e5f49bc77adef5e42b72b346920e79a848",
+   "size": 182
+  },
+  {
+   "name": "Manifest.toml",
+   "sha256": "eff962d84ff0c847cd68bacaa30e0180b4420486b7da8bcd488754a0b2fd5b9e",
+   "size": 35662
+  },
+  {
+   "name": "README.md",
+   "sha256": "e248d8fb46f6049fea70f8b17a9ac5345f61fc1297fb0e39069293bb6d8b6b12",
+   "size": 2346
+  },
+  {
+   "name": "gridap.png",
+   "sha256": "8b055c2f28651a2a707a4903665390436a9c41ea70c0e16a869882f97711bf56",
+   "size": 128603
+  },
+  {
+   "name": "campaign/report.json",
+   "sha256": "69fab85abcae2c94cbf5b1883fd3eb651fd00af4e2af291052abbfe9eadc2a5d",
+   "size": 1736
+  }
+ ],
+ "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4007",
+ "source_commit": "5271e7cf29f8d4a946d4435270523a4799ed4585",
+ "source_archive_sha256": "a0b57faf2cd30d656e9f758ee8526641898a5380680902bf11b1f3dc2c4bfebf",
+ "original_member_hashes": {
+  "gridap_16.npz": "54dcc1fb11f19fc40b976f713efd153f3791f31f99dbfadac463408a12781114",
+  "gridap_32.npz": "116922c2774812a46fed94811c1a7e5b747e2436988e49ea18b14ba01e42ee65",
+  "gridap_8.npz": "d895222031e1251d6ed00914fd220c500b3955702501de24395aedbfc141f9b5",
+  "metrics.json": "ca3ea8247658976ea215f73ab7fb1331f4d260decb3dc1b6848d4c0b7518c8c3",
+  "Project.toml": "cb2147b0465ca944bf56cc00e54703e5f49bc77adef5e42b72b346920e79a848",
+  "Manifest.toml": "eff962d84ff0c847cd68bacaa30e0180b4420486b7da8bcd488754a0b2fd5b9e",
+  "README.md": "e248d8fb46f6049fea70f8b17a9ac5345f61fc1297fb0e39069293bb6d8b6b12",
+  "gridap.png": "8b055c2f28651a2a707a4903665390436a9c41ea70c0e16a869882f97711bf56"
+ },
+ "original_report_verdict": "NOT_RUN",
+ "license": "Apache-2.0",
+ "publication_blockers": [],
+ "trained_neural_model": false,
+ "omitted": [],
+ "redaction_transformations": []
+}

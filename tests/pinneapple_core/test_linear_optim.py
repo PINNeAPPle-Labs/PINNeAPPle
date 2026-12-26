@@ -327,3 +327,384 @@ def test_callable_optimizer_still_uses_existing_api():
     result = opt.minimize("slsqp")
     assert result.feasible and result.x == pytest.approx([1.5, 0.5], abs=1e-6)
     assert result.fun == pytest.approx(0.5)
+
+
+@pytest.mark.parametrize(
+    "constructor", [sparse.csr_matrix, sparse.csc_matrix, sparse.csr_array, sparse.csc_array]
+)
+@pytest.mark.parametrize("dtype", [np.int64, np.uint64])
+def test_compressed_duplicate_integer_coefficients_are_converted_before_sum(constructor, dtype):
+    largest = np.iinfo(dtype).max
+    raw = constructor((np.array([largest, largest], dtype=dtype), [0, 0], [0, 2]), shape=(1, 1))
+    model = LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+    assert model.matrix[0, 0] == pytest.approx(float(largest) * 2)
+    assert raw.nnz == 2 and raw.data.tolist() == [largest, largest]
+
+
+@pytest.mark.parametrize("constructor", [sparse.csr_matrix, sparse.csc_matrix])
+def test_compressed_duplicate_float_sum_must_remain_finite(constructor):
+    raw = constructor(([1e308, 1e308], [0, 0], [0, 2]), shape=(1, 1))
+    with pytest.raises(ValueError, match="finite"):
+        LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+
+
+@pytest.mark.parametrize("constructor", [sparse.csr_matrix, sparse.csc_matrix, sparse.coo_matrix])
+def test_invalid_sparse_index_is_rejected_before_conversion(constructor):
+    raw = constructor([[1]])
+    if raw.format == "coo":
+        raw.row[0] = 1
+    else:
+        raw.indices[0] = -1
+    with pytest.raises(ValueError, match="storage|index|indices"):
+        LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+
+
+@pytest.mark.parametrize("constructor", [sparse.csr_matrix, sparse.csc_matrix])
+def test_invalid_compressed_pointer_is_rejected_before_conversion(constructor):
+    raw = constructor([[1]])
+    raw.indptr[0] = 1
+    with pytest.raises(ValueError, match="storage|pointer"):
+        LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+
+
+@pytest.mark.parametrize("mixed", [[True, 1.0], (np.bool_(False), 2)])
+def test_mixed_boolean_real_objective_and_candidate_are_rejected(mixed):
+    variables = [LinearVariable("x"), LinearVariable("y")]
+    matrix = sparse.csc_matrix((0, 2))
+    with pytest.raises(ValueError, match="objective"):
+        LinearModel(variables, [], matrix, mixed)
+    model = LinearModel(variables, [], matrix, [1, 2])
+    with pytest.raises(ValueError, match="candidate"):
+        model.check_feasibility(mixed)
+
+
+@pytest.mark.parametrize("coefficient", [1e16, 1e308])
+def test_real_highs_model_error_is_not_infeasibility(coefficient):
+    model = LinearModel(
+        [LinearVariable("x", upper=1)],
+        [LinearRow("r", upper=coefficient)],
+        sparse.csr_matrix([[coefficient]]),
+        [1],
+        sense="maximize",
+    )
+    assert model.check_feasibility([0]).feasible
+    result = model.solve()
+    assert result.status != "infeasible"
+    assert not result.success or result.params == pytest.approx({"x": 1})
+    if not result.success:
+        assert result.status in {"error", "unknown"}
+        assert "model error" in result.message.lower() or "error" in result.message.lower()
+
+
+@pytest.mark.parametrize(
+    "sense,bound,gap",
+    [
+        ("maximize", -1, 0),
+        ("minimize", 3, 0),
+        ("maximize", -3, -0.1),
+        ("maximize", -3, 0),
+        ("maximize", -3, 0.5),
+        ("maximize", -2, np.nan),
+        ("maximize", np.inf, 0),
+    ],
+)
+def test_contradictory_mip_optimality_evidence_is_rejected(monkeypatch, sense, bound, gap):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=0,
+            success=True,
+            message="Optimal",
+            x=np.array([2.0]),
+            mip_dual_bound=bound,
+            mip_gap=gap,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense=sense,
+    )
+    result = model.solve()
+    assert result.status == "error" and not result.success
+    assert result.incumbent == pytest.approx([2])
+    assert result.dual_bound is None and result.relative_gap is None
+    assert "evidence" in result.message.lower()
+
+
+@pytest.mark.parametrize(
+    "code,message", [(4, "Unbounded or infeasible"), (2, "Model error"), (4, "Unknown")]
+)
+def test_ambiguous_error_or_unknown_preserves_only_verified_candidate(monkeypatch, code, message):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=code,
+            success=False,
+            message=message,
+            x=np.array([2.0]),
+            mip_dual_bound=-3,
+            mip_gap=0.5,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense="maximize",
+    )
+    result = model.solve()
+    assert result.status in {"infeasible_or_unbounded", "error", "unknown"}
+    assert not result.success and result.feasible
+    assert result.incumbent == pytest.approx([2])
+    assert result.dual_bound is None and result.relative_gap is None
+
+
+def test_missing_optimal_mip_evidence_is_unknown_not_invalid(monkeypatch):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=0,
+            success=True,
+            message="Optimal",
+            x=np.array([2.0]),
+            mip_dual_bound=None,
+            mip_gap=None,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense="maximize",
+    )
+    result = model.solve()
+    assert result.status == "unknown" and not result.success
+    assert result.incumbent == pytest.approx([2])
+    assert result.dual_bound is None and result.relative_gap is None
+    assert "missing" in result.message.lower()
+
+
+@pytest.mark.parametrize("format_name", ["coo", "csr", "csc", "bsr", "dia", "dok", "lil"])
+def test_standard_sparse_formats_preserve_tiny_matrix_and_input(format_name):
+    raw = sparse.coo_matrix([[1, 2], [3, 4]], dtype=np.int64).asformat(format_name)
+    model = LinearModel(
+        [LinearVariable("x"), LinearVariable("y")], [LinearRow("r"), LinearRow("s")], raw, [1, 1]
+    )
+    np.testing.assert_array_equal(model.matrix.toarray(), [[1, 2], [3, 4]])
+    assert raw.dtype == np.int64
+
+
+@pytest.mark.parametrize(
+    "sense,bound,gap,requested",
+    [
+        ("maximize", -2.0000001, 5e-8, 0.0),
+        ("minimize", 1.9999999, 5e-8, 0.0),
+        ("maximize", -3.0, 0.5, 0.5),
+        ("minimize", 1.0, 0.5, 0.5),
+    ],
+)
+def test_consistent_mip_gap_and_declared_tolerance_can_be_accepted(
+    monkeypatch, sense, bound, gap, requested
+):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=0,
+            success=True,
+            message="Optimal",
+            x=np.array([2.0]),
+            mip_dual_bound=bound,
+            mip_gap=gap,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense=sense,
+    )
+    result = model.solve(mip_rel_gap=requested)
+    # Numeric roundoff at a zero requested gap must not masquerade as a large gap.
+    assert result.success
+    assert result.relative_gap == pytest.approx(gap)
+
+
+@pytest.mark.parametrize("bound,gap", [(None, 0.0), (-2.0, None)])
+def test_missing_partial_mip_optimality_evidence_is_unknown(monkeypatch, bound, gap):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=0,
+            success=True,
+            message="Optimal",
+            x=np.array([2.0]),
+            mip_dual_bound=bound,
+            mip_gap=gap,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense="maximize",
+    )
+    result = model.solve()
+    assert result.status == "unknown" and result.incumbent == pytest.approx([2])
+    assert result.dual_bound is None and result.relative_gap is None
+
+
+def test_limited_mip_without_incumbent_can_retain_available_bound(monkeypatch):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=1,
+            success=False,
+            message="Time limit reached",
+            x=None,
+            mip_dual_bound=-3.0,
+            mip_gap=None,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense="maximize",
+    )
+    result = model.solve()
+    assert result.status == "time_limit" and result.incumbent is None
+    assert result.dual_bound == 3 and result.relative_gap is None
+
+
+def test_definite_infeasibility_with_verified_incumbent_is_contradictory(monkeypatch):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=2,
+            success=False,
+            message="Infeasible",
+            x=np.array([2.0]),
+            mip_dual_bound=-3.0,
+            mip_gap=0.5,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense="maximize",
+    )
+    result = model.solve()
+    assert result.status == "error" and result.incumbent == pytest.approx([2])
+    assert result.dual_bound is None and result.relative_gap is None
+
+
+def test_zero_incumbent_limited_mip_keeps_bound_but_not_infinite_gap(monkeypatch):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "milp",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=1,
+            success=False,
+            message="Time limit reached",
+            x=np.array([0.0]),
+            mip_dual_bound=-3.0,
+            mip_gap=np.inf,
+        ),
+    )
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [1],
+        sense="maximize",
+    )
+    result = model.solve()
+    assert result.status == "time_limit" and result.incumbent == pytest.approx([0])
+    assert result.dual_bound == 3 and result.relative_gap is None
+    assert "unavailable" in result.message
+
+
+@pytest.mark.parametrize(
+    "sense,coefficient,expected",
+    [("maximize", -1.0, 0.0), ("minimize", -1.0, -3.0), ("maximize", 0.0, 0.0)],
+)
+def test_actual_mip_zero_and_negative_optima_have_consistent_evidence(sense, coefficient, expected):
+    model = LinearModel(
+        [LinearVariable("x", upper=3, kind="integer")],
+        [],
+        sparse.csc_matrix((0, 1)),
+        [coefficient],
+        sense=sense,
+    )
+    result = model.solve(mip_rel_gap=0)
+    assert result.success and result.objective_value == pytest.approx(expected)
+    assert result.dual_bound == pytest.approx(expected) and result.relative_gap == pytest.approx(0)
+
+
+@pytest.mark.parametrize("constructor", [sparse.csr_matrix, sparse.csc_matrix])
+def test_compressed_duplicate_finite_cancellation_and_coalescing(constructor):
+    raw = constructor(([1e308, -1e308, 3.0], [0, 0, 0], [0, 3]), shape=(1, 1))
+    model = LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+    assert model.matrix[0, 0] == 3.0
+    assert raw.nnz == 3
+
+
+def test_coo_duplicate_int64_coefficients_are_converted_before_sum():
+    largest = np.iinfo(np.int64).max
+    raw = sparse.coo_matrix(
+        (np.array([largest, largest], dtype=np.int64), ([0, 0], [0, 0])), shape=(1, 1)
+    )
+    model = LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+    assert model.matrix[0, 0] == pytest.approx(2 * float(largest))
+    assert raw.nnz == 2
+
+
+@pytest.mark.parametrize(
+    "code,message", [(2, "HiGHS Status 4: Numerical difficulty"), (3, "Model error")]
+)
+def test_status_error_precedes_misleading_numeric_code(monkeypatch, code, message):
+    from scipy import optimize
+
+    monkeypatch.setattr(
+        optimize,
+        "linprog",
+        lambda *args, **kwargs: SimpleNamespace(
+            status=code, success=False, message=message, x=None
+        ),
+    )
+    result = linear_fixture().solve()
+    assert result.status == "error" and result.solver_status == code
+    assert message in result.message

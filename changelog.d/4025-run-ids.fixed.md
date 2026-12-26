@@ -1,0 +1,1 @@
+- Reject non-integral, invalid and duplicate external Saltelli run IDs before estimating Sobol indices, so conflicting runs cannot silently overwrite a design row.

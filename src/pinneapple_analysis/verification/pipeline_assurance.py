@@ -110,9 +110,12 @@ def assess(artifacts: list[Artifact], checks: list[Check]) -> dict[str, Any]:
             raise ValueError(f"Unknown stage: {a.stage}")
         if any(p not in by_id for p in a.parents):
             raise ValueError(f"Missing parent for {a.artifact_id}")
+    valid_statuses = tuple(s.value for s in Status)
     for c in checks:
         if c.stage not in STAGES:
             raise ValueError(f"Unknown check stage: {c.stage}")
+        if type(c.status) not in (Status, str) or c.status not in valid_statuses:
+            raise ValueError(f"Unknown check status for {c.name!r}: {c.status!r}; expected one of {valid_statuses}")
     visited: set[str] = set()
     active: set[str] = set()
     def visit(node: str) -> None:

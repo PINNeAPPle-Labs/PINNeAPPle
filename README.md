@@ -588,15 +588,38 @@ contribution matters, including work still under review.
 
 **Contributors with merged pull requests**
 
-[Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan) · [Ashutosh-Panda2004](https://github.com/Ashutosh-Panda2004) · [Bhavyashah20](https://github.com/Bhavyashah20) · [blazze-dev](https://github.com/blazze-dev) · [enezmeric](https://github.com/enezmeric)  
-[F123Dash](https://github.com/F123Dash) · [gpartin](https://github.com/gpartin) · [henrivalle](https://github.com/henrivalle) · [jay23606](https://github.com/jay23606) · [jrHoss](https://github.com/jrHoss)  
-[kartikbhai23](https://github.com/kartikbhai23) · [Kintan-mamik07](https://github.com/Kintan-mamik07) · [MarcosBrum](https://github.com/MarcosBrum) · [matteus-dev1](https://github.com/matteus-dev1) · [MaverikVoid](https://github.com/MaverikVoid)  
-[mbhavyaa](https://github.com/mbhavyaa) · [Mr-Neutr0n](https://github.com/Mr-Neutr0n) · [prathmeshdatarv16-del](https://github.com/prathmeshdatarv16-del) · [sanjana658](https://github.com/sanjana658) · [ShravyaHegade](https://github.com/ShravyaHegade)  
-[Subhadip-Paul2006](https://github.com/Subhadip-Paul2006) · [v3ravani](https://github.com/v3ravani)
+<p>
+  <a href="https://github.com/Aaqibhafeezkhan" title="Aaqibhafeezkhan"><img src="https://avatars.githubusercontent.com/u/292322256?v=4&amp;s=112" width="56" height="56" alt="Aaqibhafeezkhan's GitHub profile" title="Aaqibhafeezkhan" /></a>
+  <a href="https://github.com/Ashutosh-Panda2004" title="Ashutosh-Panda2004"><img src="https://avatars.githubusercontent.com/u/133190480?v=4&amp;s=112" width="56" height="56" alt="Ashutosh-Panda2004's GitHub profile" title="Ashutosh-Panda2004" /></a>
+  <a href="https://github.com/Bhavyashah20" title="Bhavyashah20"><img src="https://avatars.githubusercontent.com/u/124488165?v=4&amp;s=112" width="56" height="56" alt="Bhavyashah20's GitHub profile" title="Bhavyashah20" /></a>
+  <a href="https://github.com/blazze-dev" title="blazze-dev"><img src="https://avatars.githubusercontent.com/u/297856007?v=4&amp;s=112" width="56" height="56" alt="blazze-dev's GitHub profile" title="blazze-dev" /></a>
+  <a href="https://github.com/enezmeric" title="enezmeric"><img src="https://avatars.githubusercontent.com/u/109591303?v=4&amp;s=112" width="56" height="56" alt="enezmeric's GitHub profile" title="enezmeric" /></a>
+  <a href="https://github.com/F123Dash" title="F123Dash"><img src="https://avatars.githubusercontent.com/u/185964408?v=4&amp;s=112" width="56" height="56" alt="F123Dash's GitHub profile" title="F123Dash" /></a>
+  <a href="https://github.com/gpartin" title="gpartin"><img src="https://avatars.githubusercontent.com/u/17169260?v=4&amp;s=112" width="56" height="56" alt="gpartin's GitHub profile" title="gpartin" /></a>
+  <a href="https://github.com/henrivalle" title="henrivalle"><img src="https://avatars.githubusercontent.com/u/23500676?v=4&amp;s=112" width="56" height="56" alt="henrivalle's GitHub profile" title="henrivalle" /></a>
+  <a href="https://github.com/jay23606" title="jay23606"><img src="https://avatars.githubusercontent.com/u/4602056?v=4&amp;s=112" width="56" height="56" alt="jay23606's GitHub profile" title="jay23606" /></a>
+  <a href="https://github.com/jrHoss" title="jrHoss"><img src="https://avatars.githubusercontent.com/u/103708924?v=4&amp;s=112" width="56" height="56" alt="jrHoss's GitHub profile" title="jrHoss" /></a>
+  <a href="https://github.com/kartikbhai23" title="kartikbhai23"><img src="https://avatars.githubusercontent.com/u/178131891?v=4&amp;s=112" width="56" height="56" alt="kartikbhai23's GitHub profile" title="kartikbhai23" /></a>
+  <a href="https://github.com/Kintan-mamik07" title="Kintan-mamik07"><img src="https://avatars.githubusercontent.com/u/236899224?v=4&amp;s=112" width="56" height="56" alt="Kintan-mamik07's GitHub profile" title="Kintan-mamik07" /></a>
+  <a href="https://github.com/MarcosBrum" title="MarcosBrum"><img src="https://avatars.githubusercontent.com/u/73130791?v=4&amp;s=112" width="56" height="56" alt="MarcosBrum's GitHub profile" title="MarcosBrum" /></a>
+  <a href="https://github.com/matteus-dev1" title="matteus-dev1"><img src="https://avatars.githubusercontent.com/u/315605436?v=4&amp;s=112" width="56" height="56" alt="matteus-dev1's GitHub profile" title="matteus-dev1" /></a>
+  <a href="https://github.com/MaverikVoid" title="MaverikVoid"><img src="https://avatars.githubusercontent.com/u/179795741?v=4&amp;s=112" width="56" height="56" alt="MaverikVoid's GitHub profile" title="MaverikVoid" /></a>
+  <a href="https://github.com/mbhavyaa" title="mbhavyaa"><img src="https://avatars.githubusercontent.com/u/183535362?v=4&amp;s=112" width="56" height="56" alt="mbhavyaa's GitHub profile" title="mbhavyaa" /></a>
+  <a href="https://github.com/Mr-Neutr0n" title="Mr-Neutr0n"><img src="https://avatars.githubusercontent.com/u/64578610?v=4&amp;s=112" width="56" height="56" alt="Mr-Neutr0n's GitHub profile" title="Mr-Neutr0n" /></a>
+  <a href="https://github.com/prathmeshdatarv16-del" title="prathmeshdatarv16-del"><img src="https://avatars.githubusercontent.com/u/309452577?v=4&amp;s=112" width="56" height="56" alt="prathmeshdatarv16-del's GitHub profile" title="prathmeshdatarv16-del" /></a>
+  <a href="https://github.com/sanjana658" title="sanjana658"><img src="https://avatars.githubusercontent.com/u/196074683?v=4&amp;s=112" width="56" height="56" alt="sanjana658's GitHub profile" title="sanjana658" /></a>
+  <a href="https://github.com/ShravyaHegade" title="ShravyaHegade"><img src="https://avatars.githubusercontent.com/u/250673415?v=4&amp;s=112" width="56" height="56" alt="ShravyaHegade's GitHub profile" title="ShravyaHegade" /></a>
+  <a href="https://github.com/Subhadip-Paul2006" title="Subhadip-Paul2006"><img src="https://avatars.githubusercontent.com/u/189087125?v=4&amp;s=112" width="56" height="56" alt="Subhadip-Paul2006's GitHub profile" title="Subhadip-Paul2006" /></a>
+  <a href="https://github.com/v3ravani" title="v3ravani"><img src="https://avatars.githubusercontent.com/u/150597766?v=4&amp;s=112" width="56" height="56" alt="v3ravani's GitHub profile" title="v3ravani" /></a>
+</p>
 
 **Additional community contributors and issue reporters**
 
-[Dragver9875](https://github.com/Dragver9875) · [michaltakac](https://github.com/michaltakac) · [nishankchandoliya](https://github.com/nishankchandoliya)
+<p>
+  <a href="https://github.com/Dragver9875" title="Dragver9875"><img src="https://avatars.githubusercontent.com/u/173621785?v=4&amp;s=112" width="56" height="56" alt="Dragver9875's GitHub profile" title="Dragver9875" /></a>
+  <a href="https://github.com/michaltakac" title="michaltakac"><img src="https://avatars.githubusercontent.com/u/6513576?v=4&amp;s=112" width="56" height="56" alt="michaltakac's GitHub profile" title="michaltakac" /></a>
+  <a href="https://github.com/nishankchandoliya" title="nishankchandoliya"><img src="https://avatars.githubusercontent.com/u/163041961?v=4&amp;s=112" width="56" height="56" alt="nishankchandoliya's GitHub profile" title="nishankchandoliya" /></a>
+</p>
 
 This community acknowledgement is based on public repository activity, not contribution
 counts or a claim that every submission has been accepted. See the [merged PR history](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pulls?q=is%3Apr+is%3Amerged),

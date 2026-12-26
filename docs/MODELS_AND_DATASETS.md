@@ -2,7 +2,7 @@
 
 # Models and datasets
 
-Catalogue snapshot: 193 pre-trained entries and 257 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
+Catalogue snapshot: 193 pre-trained entries and 258 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
 the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
 drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
@@ -519,6 +519,8 @@ access preserve original evidence and verdicts; some archived models are inferen
 | [`campaign_experimental_cantilever_dic_data`](#campaign-experimental-cantilever-dic-data) | Native FEM vs measured DIC cantilever deflection | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4043 | reference 15 |
 | [`hst_wfc3_stis_real_observations`](#hst-wfc3-stis-real-observations) | Real HST WFC3 image and STIS spectrum | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045 | reference 1024 |
 | [`campaign_experimental_delft_laminar_pipe_data`](#campaign-experimental-delft-laminar-pipe-data) | TU Delft measured circular laminar pipe friction factor | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046 | reference 40 |
+
+| [`campaign_native_3d_experimental_water_cavity_data`](#campaign-native-3d-experimental-water-cavity-data) | Native 3D water cavity measured profile comparison | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4052 | reference 72 |
 
 ---
 
@@ -35364,5 +35366,20 @@ Original status NOT_RUN; research only, no production or experimental qualificat
 ```python
 import pinneapple as pp
 d = pp.datasets.load("campaign_experimental_delft_laminar_pipe_data", "reference")
+print(d.n_rows)
+```
+
+
+<a id="campaign-native-3d-experimental-water-cavity-data"></a>
+
+### campaign_native_3d_experimental_water_cavity_data
+
+Guermond, Migeon, Pineau, Quartapelle (2002), JFM 450, 169–199. 72 manually digitized measured velocity markers (not independent experiments) and six actual native 3D closed water cavity solver runs. Five mesh levels and one time-step refinement; finest relative L2 9.7656%, spatial convergence incomplete. Full coarse native volume and exact central span cell-plane data and Cartesian axes for each run; other full native volumes retained privately.
+
+Research comparison against measured velocity markers; finest relative L2 9.7656%, no measured pressure or spanwise velocity; spatial convergence incomplete. No VeriPhysics assessment or industrial qualification.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_native_3d_experimental_water_cavity_data","reference")
 print(d.n_rows)
 ```

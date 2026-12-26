@@ -465,8 +465,9 @@ Metric names are `<split>/<metric>`; the full set, the validity range and the ph
 | `campaign_experimental_cantilever_dic_data` | 0.1.0 | Native FEM vs measured DIC cantilever deflection | reference 15 | CC-BY-4.0 | 2.87 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data) |
 | `hst_wfc3_stis_real_observations` | 0.1.0 | Real HST WFC3 image and STIS spectrum | reference 1024 | CC0-1.0 | 4.49 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations) |
 | `campaign_experimental_delft_laminar_pipe_data` | 0.1.0 | TU Delft measured circular laminar pipe friction factor | reference 40 | CC-BY-4.0 | 0.20 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/bd01bead73655ebd2e66540dbf550b12a679af45/assets/datasets/campaign_experimental_delft_laminar_pipe_data) |
+| `campaign_native_3d_experimental_water_cavity_data` | 0.1.0 | Native 3D water cavity measured profile comparison | reference 72 | Apache-2.0 (original numerical outputs); attributed factual measurements, source article copyright retained | 3.33 MB (GitHub raw) | [GitHub pinned parts](https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/6b1706a5e55a21c830452d9effcd7d85292aaa57/assets/datasets/campaign_native_3d_experimental_water_cavity_data) |
 
-193 models and 257 datasets, 2456.9 MB in total (45.1 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
+193 models and 258 datasets, 2460.3 MB in total (45.1 MB bundled with the package; the rest is downloaded on first use and checked against its SHA-256).
 
 ## Cite
 

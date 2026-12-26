@@ -139,17 +139,9 @@ print("\narquivos em", SAIDA)
 
 if args.telas:
     from pinneapple_simulation.launch.visuals import flight_scene, mission_control
-    from pinneapple_tools.visualization import studio
 
     for vista in ("globe", "vehicle"):
         pp.viz.web_viewer(flight_scene(voo, view=vista), os.path.join(SAIDA, vista), single_file=True)
-    painel = mission_control(voo, os.path.join(SAIDA, "painel.html"), title="Jinx: controle de missão")
+    mission_control(voo, os.path.join(SAIDA, "painel.html"), title="Jinx: controle de missão")
 
-    # Contorno: o painel importa ./theme.js, que não é embutido na página, e abriria vazio.
-    with open(os.path.join(os.path.dirname(studio.__file__), "web", "theme.js"), encoding="utf-8") as f:
-        tema = f.read().replace("export const", "const").replace("export default THEME;", "")
-    with open(painel, encoding="utf-8") as f:
-        pagina = f.read()
-    with open(painel, "w", encoding="utf-8") as f:
-        f.write(pagina.replace('import { THEME } from "./theme.js";', tema))
     print("telas: globe/index.html, vehicle/index.html e painel.html")

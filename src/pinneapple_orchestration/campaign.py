@@ -598,6 +598,8 @@ class SlurmBackend:
 
 def _scheduler_failure(state: str, text: str) -> str:
     """A scheduler state, classified: the state is evidence even when the job left no log to read."""
+    if state == "CANCELLED":
+        return "cancelled"
     if state == "TIMEOUT":
         return "timeout"
     return classify_failure(text, error=state) if text.strip() else "crashed"

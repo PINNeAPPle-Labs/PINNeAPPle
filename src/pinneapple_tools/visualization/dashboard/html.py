@@ -13,6 +13,7 @@ import base64
 import io
 import json
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import tempfile
@@ -59,13 +60,13 @@ def _media(db: Dashboard, fps: int, max_width: int, quality: int) -> dict:
         try:                                             # VP9 plays in every browser engine, H.264 where licensed
             subprocess.run(common + ["-c:v", "libvpx-vp9", "-b:v", "0", "-crf", str(quality + 8), "-row-mt", "1",
                                      webm], check=True)
-            sources.append(("video/webm", open(webm, "rb").read()))
+            sources.append(("video/webm", Path(webm).read_bytes()))
         except (subprocess.CalledProcessError, FileNotFoundError):
             pass
         try:
             subprocess.run(common + ["-c:v", "libx264", "-crf", str(quality), "-movflags", "+faststart", mp4],
                            check=True)
-            sources.append(("video/mp4", open(mp4, "rb").read()))
+            sources.append(("video/mp4", Path(mp4).read_bytes()))
         except (subprocess.CalledProcessError, FileNotFoundError):
             pass
         shutil.rmtree(d, ignore_errors=True)
@@ -107,14 +108,17 @@ def payload(db: Dashboard) -> dict:
             "theme": THEME}
 
 
-def scene3d_payload(bodies: dict, poses: dict, terrain=None, lighting=None, axes="z_up") -> dict:
+def scene3d_payload(bodies: dict, poses: dict, terrain=None, lighting=None, axes="z_up", *, studio=False) -> dict:
     """Data for the live 3D view.
 
     ``bodies[name] = [(vertices in the body frame (V, 3), faces (F, 3), rgb (3,) in 0..1), ...]``;
     ``poses[name] = (positions (T, 3), quaternions (T, 4) w x y z)`` (world, z up); ``terrain = (X, Y, Z, rgb)``
     with rgb (ny, nx, 3) in 0..1; ``lighting``: a :func:`..studio.lighting.threejs_config` dict.
+    Set studio=True for soft fill, rim lighting and automatic framing of the initial assembly.
     """
     out = {"axes": axes, "bodies": [], "lighting": lighting}
+    if studio:
+        out["studio"] = True
     for name, parts in bodies.items():
         P, Q = poses[name]
         out["bodies"].append({
@@ -133,11 +137,15 @@ def write_html(db: Dashboard, path: str, *, fps: int = 12, max_width: int = 1280
     """Write the self-contained page; returns ``path``."""
     data = payload(db)
     media = _media(db, fps, max_width, quality)
-    core = open(os.path.join(STUDIO_WEB, "studio-core.js"), encoding="utf-8").read()
+    web = Path(STUDIO_WEB)
+    core = (web / "studio-core.js").read_text(encoding="utf-8")
+    # Keep the theme in its own ES module, even when the page is opened via file://.
+    theme = base64.b64encode((web / "theme.js").read_bytes()).decode("ascii")
+    core = core.replace("./theme.js", "data:text/javascript;base64," + theme)
     three = ""
     if db.scene3d is not None:
-        three_src = open(os.path.join(STUDIO_WEB, "vendor", "three", "three.module.min.js"), encoding="utf-8").read()
-        orbit = open(os.path.join(STUDIO_WEB, "vendor", "three", "OrbitControls.js"), encoding="utf-8").read()
+        three_src = (web / "vendor" / "three" / "three.module.min.js").read_text(encoding="utf-8")
+        orbit = (web / "vendor" / "three" / "OrbitControls.js").read_text(encoding="utf-8")
         imap = {"imports": {"three": "data:text/javascript;base64," + base64.b64encode(three_src.encode()).decode(),
                             "three-orbit": "data:text/javascript;base64," + base64.b64encode(orbit.encode()).decode()}}
         three = f'<script type="importmap">{json.dumps(imap)}</script>'
@@ -383,8 +391,19 @@ scene.background = new THREE.Color(L.background[1]);
 const Z = (p) => new THREE.Vector3(p[0], p[2], -p[1]);                     // z up -> three.js y up
 const sun = new THREE.DirectionalLight(new THREE.Color(...L.sun.color), 1.4 * L.sun.intensity); scene.add(sun); scene.add(sun.target);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x222222, 0.6 * L.ambient + 0.15));
+if (SCENE3D.studio) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  if (!SCENE3D.lighting) scene.background.set(0x141920);
+  scene.add(new THREE.HemisphereLight(0xe8f2ff, 0x605650, 1.15));
+}
 const camera = new THREE.PerspectiveCamera(35, 16 / 9, 0.02, 500);
 const controls = new OrbitControls(camera, canvas); controls.enableDamping = true;
+if (SCENE3D.studio) {
+  const rim = new THREE.DirectionalLight(0xc0dcff, 2.2);
+  rim.position.set(2, 3, -4);
+  camera.add(rim, rim.target);
+  scene.add(camera);
+}
 const groups = SCENE3D.bodies.map((b) => {
   const g = new THREE.Group(); g.userData = { pos: dec(b.pos, Float32Array), quat: dec(b.quat, Float32Array) };
   for (const p of b.parts) {
@@ -414,15 +433,40 @@ function place(k) {
   sun.position.copy(c).addScaledVector(d, 20); sun.target.position.copy(c);
 }
 place(0); const c0 = groups[0].position.clone(); camera.position.copy(c0).add(new THREE.Vector3(-4.5, 2.6, 4.5)); controls.target.copy(c0).add(new THREE.Vector3(0, 0.6, 0));
+function fitAssembly() {
+  const bounds = new THREE.Box3();
+  for (const group of groups) bounds.expandByObject(group);
+  if (bounds.isEmpty()) return;
+  const { center, radius } = bounds.getBoundingSphere(new THREE.Sphere());
+  if (!(radius > 0)) return;
+  const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
+  const angle = Math.min(halfFov, Math.atan(Math.tan(halfFov) * camera.aspect));
+  const distance = 1.12 * radius / Math.sin(angle);
+  controls.target.copy(center);
+  camera.position.set(-4.5, 2.6, 4.5).setLength(distance).add(center);
+  camera.near = radius / 1000;
+  camera.far = distance + 100 * radius;
+  camera.updateProjectionMatrix();
+  controls.update();
+}
 let follow = groups[0].position.clone();
 window.view3d = (k) => { place(k); const c = groups[0].position; const d = c.clone().sub(follow); camera.position.add(d); controls.target.add(d); follow = c.clone(); };
 function size3d() { const w = stage.clientWidth, h = Math.round(w * MEDIA.h / MEDIA.w); renderer.setSize(w, h, false); canvas.style.height = h + "px"; camera.aspect = w / h; camera.updateProjectionMatrix(); }
 new ResizeObserver(size3d).observe(stage); size3d();
+if (SCENE3D.studio) fitAssembly();
 (function r3() { if (canvas.style.display !== "none") { controls.update(); renderer.render(scene, camera); } requestAnimationFrame(r3); })();
 tabs.querySelectorAll("button").forEach((b) => b.onclick = () => {
   tabs.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
   const three = b.dataset.v === "3d"; canvas.style.display = three ? "block" : "none"; media.style.display = three ? "none" : "block"; size3d();
 });
+if (SCENE3D.studio) {
+  const fit = document.createElement("button");
+  fit.textContent = "Fit view";
+  fit.hidden = true;
+  fit.onclick = fitAssembly;
+  tabs.addEventListener("click", () => { fit.hidden = canvas.style.display === "none"; });
+  tabs.appendChild(fit);
+}
 """
 
 __all__ = ["write_html", "payload", "scene3d_payload"]

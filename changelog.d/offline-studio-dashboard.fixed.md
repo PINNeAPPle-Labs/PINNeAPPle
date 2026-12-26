@@ -1,0 +1,1 @@
+- Embed the Studio theme in standalone dashboards and add optional studio lighting and assembly framing to Live 3D.

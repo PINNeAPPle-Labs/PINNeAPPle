@@ -66,6 +66,9 @@ class CaseWorkflow:
         prepared = self.prepare(data, architecture)
         from .surrogate_model import SurrogateModel
 
+        from .case_qualification import enforce_admission
+
+        enforce_admission(prepared)
         adapter = self.adapter(architecture, prepared)
         result = fit_prepared(prepared, adapter=adapter, seed=seed, budget_seconds=budget_seconds)
         return SurrogateModel(architecture, result.model, adapter, prepared, result.metrics, seed)
@@ -85,9 +88,18 @@ class CaseWorkflow:
         if not names or len(set(names)) != len(names):
             raise ValueError("Unique architectures required")
         datasets = {name: self.prepare(data, name) for name in names}
+        from .case_qualification import enforce_admission
+
+        def make_adapter(name, prepared):
+            enforce_admission(prepared)
+            return self.adapter(name, prepared)
+
         factories = {
-            name: (lambda prepared, name=name: self.adapter(name, prepared)) for name in names
+            name: (lambda prepared, name=name: make_adapter(name, prepared)) for name in names
         }
+
+        for prepared in datasets.values():
+            enforce_admission(prepared)
         return benchmark_prepared(
             datasets,
             adapter_factories=factories,

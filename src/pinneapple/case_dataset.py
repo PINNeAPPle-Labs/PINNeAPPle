@@ -1,6 +1,6 @@
 """High-level case dataset composition for already discretized simulation fields."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -13,6 +13,7 @@ from .simulation_fields import read_fields
 class CaseDataset:
     cases: tuple
     fields: dict
+    qualification: object = None
 
     def __iter__(self):
         from .simulation_fields import read_case
@@ -41,6 +42,11 @@ class CaseDataset:
     ):
         if not targets or isinstance(targets, str):
             raise ValueError("Provide a sequence of target field names")
+        hashes = None
+        if self.qualification is not None:
+            from .case_qualification import require_qualified
+
+            hashes = require_qualified(self, targets=targets, coordinates=coordinates, edges=edges)
         partitions = split_cases(self.cases, fractions=fractions, seed=seed)
         raw = {}
         for name, cases in partitions.items():
@@ -53,6 +59,10 @@ class CaseDataset:
                     raise ValueError("Targets must include a final channel dimension")
                 values = np.concatenate(channels, axis=-1)
                 raw[name].append((case, arrays, values))
+        if hashes is not None:
+            # Detect changes between admission and loading, before normalization.
+            if hashes != require_qualified(self, targets=targets, coordinates=coordinates, edges=edges):
+                raise ValueError("Case evidence changed during input loading")
         normalizer = Normalizer.fit([values for _, _, values in raw["train"]])
         prepared = {}
         for name, records in raw.items():
@@ -70,7 +80,14 @@ class CaseDataset:
                 )
                 for case, arrays, values in records
             )
-        return PreparedDataset(prepared, normalizer, architecture)
+        result = PreparedDataset(prepared, normalizer, architecture)
+        if hashes is not None:
+            from .case_qualification import bind_prepared
+
+            result = replace(result, admission=bind_prepared(
+                result, self, targets=targets, coordinates=coordinates, edges=edges,
+                hashes=hashes))
+        return result
 
 
 @dataclass(frozen=True)
@@ -78,6 +95,7 @@ class PreparedDataset:
     partitions: dict
     normalizer: Normalizer
     architecture: str
+    admission: object = None
 
 
 def load(
@@ -88,6 +106,7 @@ def load(
     simulations=None,
     geometry_key=None,
     simulation_key=None,
+    qualification=None,
 ):
     """Load a manifest or strictly paired file globs, without reading field arrays."""
     if not fields:
@@ -104,4 +123,4 @@ def load(
         cases = discover(
             geometry, simulations, geometry_key=geometry_key, simulation_key=simulation_key
         )
-    return CaseDataset(cases, dict(fields))
+    return CaseDataset(cases, dict(fields), qualification)

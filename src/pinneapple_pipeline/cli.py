@@ -72,7 +72,11 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=1) if args.json else _dry_run_text(report))
         return 0 if report["ok"] else 2
     if args.command == "plan":
-        plan = pipeline.plan()
+        try:
+            plan = pipeline.plan()
+        except ConfigError as exc:
+            print(f"configuration error: {exc}", file=sys.stderr)
+            return 2
         if args.json:
             print(json.dumps(plan, indent=1))
         else:

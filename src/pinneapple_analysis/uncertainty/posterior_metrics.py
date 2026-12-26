@@ -22,7 +22,6 @@ from __future__ import annotations
 import numpy as np
 from numpy.typing import ArrayLike
 from scipy.fft import idctn
-from scipy.spatial.distance import cdist, pdist
 
 
 def normalize_weights(weights: np.ndarray | None, n: int) -> np.ndarray:
@@ -208,7 +207,9 @@ def energy_score(
         "per_case": a vector of n_cases scores; "mean": their arithmetic mean.
         The empirical score supports a deterministic (one-member) forecast.
         The joint calculation is quadratic in draws, with bounded pairwise
-        workspace; scalar p=1 uses the sorted CRPS identity.
+        workspace; scalar p=1 uses the sorted CRPS identity. Joint scores
+        raise ValueError when distances or powered distances cannot be represented
+        at the given numerical scale.
     """
     if not np.isfinite(p) or not 0 < p < 2:
         raise ValueError("p must be finite and strictly between 0 and 2")
@@ -231,10 +232,13 @@ def energy_score(
         scale = np.asarray(field_scale, dtype=np.float64)
         if scale.shape != (x.shape[2],) or not np.isfinite(scale).all() or np.any(scale <= 0):
             raise ValueError("field_scale must contain one positive finite divisor per field")
-        with np.errstate(over="ignore"):
-            x, target = x / scale, target / scale
-        if not np.isfinite(x).all() or not np.isfinite(target).all():
+        with np.errstate(over="ignore", under="ignore"):
+            scaled_x, scaled_target = x / scale, target / scale
+        if not np.isfinite(scaled_x).all() or not np.isfinite(scaled_target).all():
             raise ValueError("scaled samples and observations must be finite")
+        if np.any((x != 0) & (scaled_x == 0)) or np.any((target != 0) & (scaled_target == 0)):
+            raise ValueError("scaled samples or observations underflow at the given field_scale")
+        x, target = scaled_x, scaled_target
 
     if x.shape[2] == 1 and p == 1:
         # Centre on a member before summing the sorted-member identity, so a
@@ -246,23 +250,49 @@ def energy_score(
             _joint_energy_score(x[:, case], target[case], p)
             for case in range(x.shape[1])
         ])
-    mean = float(per_case.mean())
-    if not np.isfinite(mean) or not np.isfinite(per_case).all():
+    if not np.isfinite(per_case).all():
         raise ValueError("energy score is not finite at the given scale")
+    scale = float(np.max(np.abs(per_case)))
+    mean = float(np.mean(per_case / scale) * scale) if scale else 0.0
+    if mean == 0 and np.any(per_case > 0):
+        raise ValueError("mean energy score is not representable at the given scale")
     return {"per_case": per_case, "mean": mean}
+
+
+def _powered_distance(left: np.ndarray, right: np.ndarray, p: float) -> np.ndarray:
+    """Euclidean distance to the power p without squaring extreme components."""
+    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+        distance = np.abs(left[..., 0] - right[..., 0])
+        for field in range(1, left.shape[-1]):
+            np.hypot(distance, left[..., field] - right[..., field], out=distance)
+        powered = distance ** p
+    if not np.isfinite(powered).all() or np.any((distance > 0) & (powered == 0)):
+        raise ValueError("energy score distance power is not representable at the given scale")
+    return powered
 
 
 def _joint_energy_score(draws: np.ndarray, target: np.ndarray, p: float) -> float:
     """Sum each unordered pair once, in blocks instead of an M-by-M matrix."""
     n = len(draws)
-    skill = np.mean(cdist(draws, target[None, :], metric="euclidean")[:, 0] ** p)
+    distances = _powered_distance(draws, target, p)
+    scale = float(distances.max())
+    if scale == 0:
+        return 0.0  # every draw equals the observation
+    # Normalize powered distances before summing, avoiding overflow in the
+    # reductions even when the final score is representable.
+    skill = np.mean(distances / scale)
     spread = 0.0
     block_size = 256
     for start in range(0, n, block_size):
         block = draws[start:start + block_size]
-        spread += np.sum(pdist(block, metric="euclidean") ** p)
+        within = _powered_distance(block[:, None], block[None, :], p)
+        spread += np.sum(np.triu(within / scale, k=1))
         for previous in range(0, start, block_size):
             other = draws[previous:previous + block_size]
-            spread += np.sum(cdist(block, other, metric="euclidean") ** p)
+            spread += np.sum(_powered_distance(block[:, None], other[None, :], p) / scale)
     # Each unordered pair appears twice in E||X-X'||; the 1/2 cancels.
-    return float(skill - spread / n**2)
+    with np.errstate(over="ignore", under="ignore"):
+        score = float((skill - spread / n**2) * scale)
+    if not np.isfinite(score) or score <= 0:
+        raise ValueError("energy score is not representable at the given scale")
+    return score

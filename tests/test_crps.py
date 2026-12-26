@@ -121,6 +121,60 @@ def test_energy_score_deterministic_and_permutation_limits():
     assert energy_score(y[None, :, :], y)["mean"] == 0.0
 
 
+@pytest.mark.parametrize("magnitude,p", [
+    (1e-200, 1.0),
+    (1e-200, 0.5),
+    (1e-200, 1.5),
+    (1e200, 0.5),
+    (1e200, 1.0),
+    (1e200, 1.5),
+])
+def test_energy_score_extreme_deterministic_joint(magnitude, p):
+    draws = np.array([[[magnitude, 0.0]]])
+    expected = magnitude ** p
+    result = energy_score(draws, [[0.0, 0.0]], p=p)
+    assert result["per_case"][0] == pytest.approx(expected, rel=1e-12, abs=0.0)
+    assert result["mean"] == pytest.approx(expected, rel=1e-12, abs=0.0)
+
+
+@pytest.mark.parametrize("magnitude", [1e-200, 1e200])
+def test_energy_score_extreme_joint_spread(magnitude):
+    # Draws at zero and twice the magnitude: skill is magnitude, and the
+    # empirical half-spread is magnitude / 2.
+    draws = np.array([[[0.0, 0.0]], [[2 * magnitude, 0.0]]])
+    result = energy_score(draws, [[0.0, 0.0]])
+    assert result["mean"] == pytest.approx(magnitude / 2, rel=1e-12, abs=0.0)
+
+
+@pytest.mark.parametrize("magnitude", [1e-200, 1e200])
+def test_energy_score_extreme_joint_across_blocks(magnitude):
+    # 128 zero draws and 129 draws with Euclidean norm 5 * magnitude.
+    # With zero observations, the score is q**2 times that norm.
+    draws = np.zeros((257, 1, 2))
+    draws[128:, 0] = [3 * magnitude, 4 * magnitude]
+    expected = (129 / 257) ** 2 * 5 * magnitude
+    assert energy_score(draws, [[0.0, 0.0]])["mean"] == pytest.approx(
+        expected, rel=1e-12, abs=0.0,
+    )
+
+
+@pytest.mark.parametrize("magnitude,p", [(1e-250, 1.5), (1e250, 1.5)])
+def test_energy_score_rejects_unrepresentable_joint_power(magnitude, p):
+    with pytest.raises(ValueError, match="scale"):
+        energy_score(np.array([[[magnitude, 0.0]]]), [[0.0, 0.0]], p=p)
+
+
+def test_energy_score_rejects_field_scale_underflow():
+    with pytest.raises(ValueError, match="field_scale"):
+        energy_score(np.array([[[1e-200, 0.0]]]), [[0.0, 0.0]], field_scale=[1e200, 1.0])
+
+
+def test_energy_score_mean_does_not_overflow():
+    draws = np.array([[[1e308, 0.0], [1e308, 0.0]]])
+    result = energy_score(draws, np.zeros((2, 2)))
+    assert result["mean"] == pytest.approx(1e308)
+
+
 @pytest.mark.parametrize("draws,y", [
     (np.ones(3), np.ones(3)),
     (np.ones((2, 3, 4, 5)), np.ones((3, 4, 5))),

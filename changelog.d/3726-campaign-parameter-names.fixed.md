@@ -1,0 +1,1 @@
+- Reject non-string model and training parameter names when compiling adaptive campaign spaces and explicit rows, instead of coercing names or deferring invalid keyword arguments to a trial (#3726).

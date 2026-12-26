@@ -53,12 +53,22 @@ def _validated_spec(value):
     return (kind, tuple(args)), None
 
 
+def _check_parameter_names(options):
+    # Constructor and training keyword names must not be coerced: e.g.
+    # 1 and "1" would otherwise collapse into a single parameter.
+    if any(not isinstance(key, str) for key in options):
+        raise ValueError("parameter names must be strings")
+
+
 def _compile(options):
     if isinstance(options, Mapping):
-        return {str(key): _validated_spec(value) for key, value in options.items()}, False
+        _check_parameter_names(options)
+        return {key: _validated_spec(value) for key, value in options.items()}, False
     rows = [dict(row) for row in options]
     if not rows:
         raise ValueError("candidate rows must not be empty")
+    for row in rows:
+        _check_parameter_names(row)
     return {"row": _validated_spec(rows)}, True
 
 

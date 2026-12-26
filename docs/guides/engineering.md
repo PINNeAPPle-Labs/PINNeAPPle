@@ -21,7 +21,16 @@ print(result["viewer"], result["archive"])
 Open assembly.html locally. Check engineering.json before using the model.
 Version 1 supports water_transfer and assembly. Transfer stores parameters,
 provenance, grouping, material assumptions, port connections and the derived route.
-Replay rebuilds from parameters and recomputes the route and hierarchy.
+Replay rebuilds from parameters and recomputes the route and hierarchy. A transfer
+replay also records the earliest reported source checksum and per-field attribution
+in `replay_lineage`,
+without changing the existing `replay` lock semantics. The top-level
+`source_sha256` remains the exact input-manifest checksum. Repeated replays
+retain the lineage. `source_kind` is `original` when the original reported
+metadata is complete, `legacy-replay` when a prior manifest reports replay
+attribution, or `incomplete` when the source metadata is absent or partial.
+These are metadata classifications, not independent authentication; absent
+values remain null, and malformed lineage is rejected before CAD execution.
 An assembly stores a CAD Studio spec with parameters, components and constraints.
 Its transformed primitives, spline lofts and cuts use the same bounded resolver.
 Generic solids have no assigned physics. bom.json lists solid metrics including

@@ -39,6 +39,30 @@ themselves (a hole in the data inside the range). The routing rule sends a case 
 is outside or sparse, when its interval is wider than the tolerance the decision needs, or when its interval
 contains a decision limit.
 
+## Scoring sample-based joint predictions
+
+Use the empirical energy score when a model returns candidate solutions rather than only a mean and
+standard deviation. Each draw contains all fields of one case; the distance is joint, not an average of
+independent marginal scores. Lower is better.
+
+```python
+import numpy as np
+from pinneapple_analysis.uncertainty.posterior_metrics import energy_score
+
+draws = np.array([[[1., 2.]], [[3., 4.]]])  # (draws, cases, fields)
+observed = np.array([[2., 3.]])
+result = energy_score(draws, observed, field_scale=[1., 2.])
+print(result["per_case"], result["mean"])
+```
+
+With scalar forecasts and `p=1`, this is the empirical ensemble CRPS. For joint forecasts the default
+uses Euclidean distance; `p` is the distance exponent, strictly between zero and two. Use fixed, positive
+field scales chosen independently of the evaluation set when fields have different units, and keep them
+the same across competing forecasts. The score treats the draws as an equally weighted empirical
+distribution (including self pairs), not an unbiased estimator for the distribution behind a finite ensemble.
+Joint scoring has quadratic cost in the number of draws, with blockwise pair distances to bound memory.
+It is a standalone score, not an acceptance gate or a replacement for the Gaussian metrics below.
+
 ## One framework for all of it (`pp.uncertainty.UQFramework`)
 
 The pieces above answer one question each. A surrogate in service needs them together, for the same prediction, and

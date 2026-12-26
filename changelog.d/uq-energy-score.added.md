@@ -1,0 +1,1 @@
+- Added a sample-based energy score for scalar and joint predictive ensembles, returning per-case and mean scores with explicit optional field scales (#3610).

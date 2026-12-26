@@ -1,0 +1,1 @@
+- Validate explicit spectral shell cutoffs so the returned axis and energy always have matching lengths, without rejecting available corner shells.

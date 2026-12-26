@@ -97,17 +97,27 @@ def _nyquist(shape: Sequence[int]) -> int:
 def energy_spectrum(u: np.ndarray, ndim: int | None = None, *, periodic: bool = True, window: str | None = "hann",
                     kmax: int | None = None) -> tuple[np.ndarray, np.ndarray]:
     """``(k, E)``: shell-summed spectrum of ``u`` (``(..., *space)``), ``k = 0 .. kmax`` in mode-index units
-    (multiply by ``2 pi / L`` for a physical wavenumber), ``sum(E) == mean(u**2)`` for a periodic field.
+    (multiply by ``2 pi / L`` for a physical wavenumber). For a periodic field, ``sum(E) == mean(u**2)`` when all
+    shells are included.
 
     ``kmax`` defaults to the Nyquist shell of the smallest axis: shells beyond it are only partly filled (the corners
-    of the box) and would bias a radial average."""
+    of the box) and would bias a radial average. An explicit ``kmax`` must be an integer index (not a boolean) between
+    zero and the largest available rounded radial shell, inclusive."""
     u = _check(u, ndim or np.asarray(u).ndim)
     nd = ndim or u.ndim
-    F = _fft(u, nd, periodic, window)
     shape = u.shape[-nd:]
     shell = _shells(shape)
-    kmax = _nyquist(shape) if kmax is None else int(kmax)
-    E = _bin(np.abs(F) ** 2, shell, nd, int(shell.max()) + 1)
+    max_shell = int(shell.max())
+    if kmax is None:
+        kmax = _nyquist(shape)
+    else:
+        if isinstance(kmax, (bool, np.bool_)) or not isinstance(kmax, (int, np.integer)):
+            raise ValueError("kmax must be an integer shell index")
+        kmax = int(kmax)
+        if not 0 <= kmax <= max_shell:
+            raise ValueError(f"kmax must be between 0 and {max_shell}, inclusive")
+    F = _fft(u, nd, periodic, window)
+    E = _bin(np.abs(F) ** 2, shell, nd, max_shell + 1)
     return np.arange(kmax + 1), E[:kmax + 1]
 
 

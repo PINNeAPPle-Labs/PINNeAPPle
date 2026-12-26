@@ -708,3 +708,92 @@ def test_status_error_precedes_misleading_numeric_code(monkeypatch, code, messag
     result = linear_fixture().solve()
     assert result.status == "error" and result.solver_status == code
     assert message in result.message
+
+
+def _duplicate_integer_matrix(format_name, coefficients, dtype=np.int64):
+    data = np.array(coefficients, dtype=dtype)
+    if format_name == "coo":
+        return sparse.coo_matrix((data, ([0] * len(data), [0] * len(data))), shape=(1, 1))
+    if format_name == "bsr":
+        return sparse.bsr_matrix(
+            (data.reshape(-1, 1, 1), [0] * len(data), [0, len(data)]), shape=(1, 1)
+        )
+    constructor = sparse.csr_matrix if format_name == "csr" else sparse.csc_matrix
+    return constructor((data, [0] * len(data), [0, len(data)]), shape=(1, 1))
+
+
+@pytest.mark.parametrize("format_name", ["csr", "csc", "coo", "bsr"])
+@pytest.mark.parametrize(
+    "coefficients,expected",
+    [
+        ([2**53 + 1, -(2**53)], 1),
+        ([np.iinfo(np.int64).max, np.iinfo(np.int64).min], -1),
+        ([-(2**53), 2**53 + 1], 1),
+        ([2**53 + 1, 2**53 + 1], 2**54 + 2),
+        ([2**53 + 1, 1], 2**53 + 2),
+        ([np.iinfo(np.int64).max, np.iinfo(np.int64).max], 2 * int(np.iinfo(np.int64).max)),
+    ],
+)
+def test_integer_duplicate_exact_sum_before_float_rounding(format_name, coefficients, expected):
+    raw = _duplicate_integer_matrix(format_name, coefficients)
+    model = LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+    assert model.matrix[0, 0] == float(expected)
+    assert raw.nnz == 2
+
+
+@pytest.mark.parametrize("format_name", ["csr", "csc", "coo", "bsr"])
+def test_integer_cancellation_preserves_declared_feasible_region_and_optimum(format_name):
+    raw = _duplicate_integer_matrix(format_name, [2**53 + 1, -(2**53)])
+    model = LinearModel(
+        [LinearVariable("x", upper=3)], [LinearRow("r", upper=1)], raw, [1], sense="maximize"
+    )
+    assert model.matrix[0, 0] == 1
+    # Independently hand-computed exact row: (2**53 + 1 - 2**53) * 3 = 3.
+    audit = model.check_feasibility([3])
+    assert not audit.feasible and audit.row_violations == {"r": 2}
+    assert model.check_feasibility([1]).feasible
+    result = model.solve()
+    assert result.success and result.params == pytest.approx({"x": 1})
+    assert result.objective_value == pytest.approx(1)
+    assert result.feasibility.row_violations == {"r": 0}
+
+
+def test_block_sparse_duplicate_integers_preserve_individual_cell_coordinates():
+    large = 2**53
+    blocks = np.array(
+        [[[large + 1, 2], [3, large + 3]], [[-large, 4], [5, -large]], [[7, 8], [9, 10]]],
+        dtype=np.int64,
+    )
+    # Two duplicate 2x2 blocks at (block row 1, block col 0), a distinct block at (0, 1).
+    raw = sparse.bsr_matrix((blocks[[2, 0, 1]], [1, 0, 0], [0, 1, 3]), shape=(4, 4))
+    model = LinearModel(
+        [LinearVariable(f"x{i}") for i in range(4)],
+        [LinearRow(f"r{i}") for i in range(4)],
+        raw,
+        [1] * 4,
+    )
+    assert model.matrix.toarray().tolist() == [
+        [0, 0, 7, 8],
+        [0, 0, 9, 10],
+        [1, 6, 0, 0],
+        [8, 3, 0, 0],
+    ]
+    assert raw.nnz == 12
+
+
+@pytest.mark.parametrize("format_name", ["csr", "csc", "coo", "bsr"])
+def test_unsigned_integer_duplicate_sum_without_fixed_width_wrap(format_name):
+    largest = int(np.iinfo(np.uint64).max)
+    raw = _duplicate_integer_matrix(format_name, [largest, largest], dtype=np.uint64)
+    model = LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+    assert model.matrix[0, 0] == float(2 * largest)
+    assert raw.nnz == 2
+
+
+def test_lil_duplicate_integer_storage_preserves_exact_cancellation():
+    raw = sparse.lil_matrix((1, 1), dtype=np.int64)
+    raw.rows[0] = [0, 0]
+    raw.data[0] = [np.int64(2**53 + 1), np.int64(-(2**53))]
+    model = LinearModel([LinearVariable("x")], [LinearRow("r")], raw, [1])
+    assert model.matrix[0, 0] == 1
+    assert raw.nnz == 2

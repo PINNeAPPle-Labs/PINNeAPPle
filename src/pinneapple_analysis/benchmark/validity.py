@@ -57,15 +57,27 @@ class ValidityDomain:
         return list(self.bounds)
 
     def contains(self, point: Mapping[str, float], *, tol: float = 1e-12) -> bool:
-        return all(lo - tol <= float(point[v]) <= hi + tol for v, (lo, hi) in self.bounds.items() if v in point)
+        """Whether every declared coordinate is finite and within its range."""
+        for var, (lo, hi) in self.bounds.items():
+            if var not in point:
+                return False
+            v = float(point[var])
+            if not math.isfinite(v) or not lo - tol <= v <= hi + tol:
+                return False
+        return True
 
     def distance(self, point: Mapping[str, float]) -> float:
-        """How far outside the envelope a point sits, in units of the variable's own range (0 = inside)."""
+        """Normalized distance outside the envelope (0 = inside).
+
+        Raises ValueError when a declared coordinate is missing or nonfinite.
+        """
         worst = 0.0
         for var, (lo, hi) in self.bounds.items():
             if var not in point:
-                continue
+                raise ValueError(f"validity domain of {self.name}: missing coordinate {var!r}")
             v = float(point[var])
+            if not math.isfinite(v):
+                raise ValueError(f"validity domain of {self.name}: nonfinite coordinate {var!r}")
             width = float(hi) - float(lo)
             if v < lo:
                 worst = max(worst, (lo - v) / width)

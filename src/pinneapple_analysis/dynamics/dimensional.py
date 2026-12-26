@@ -287,7 +287,10 @@ class DimensionalMatrix:
         return basis
 
     def is_dimensionless(self, alpha: Sequence[Fraction]) -> bool:
-        return all(sum(d * a for d, a in zip(row, alpha, strict=False)) == 0 for row in self.D)
+        """Return whether a complete exponent vector forms a dimensionless product."""
+        if len(alpha) != len(self.quantities):
+            return False
+        return all(sum(d * a for d, a in zip(row, alpha, strict=True)) == 0 for row in self.D)
 
     def __repr__(self) -> str:
         return f"DimensionalMatrix(bases={self.bases}, quantities={self.names}, rank={self.rank})"

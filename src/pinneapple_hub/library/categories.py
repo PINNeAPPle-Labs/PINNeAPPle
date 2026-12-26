@@ -44,6 +44,7 @@ CATEGORIES: list[tuple[str, str, str, tuple[str, ...]]] = [
     ("verification", "Verification and convergence", "Convergence studies, reference comparisons, Lab seals",
      ("node:verify.", "node:validate.", "node:forecast.lab", "node:science.", "fn:pp.science", "fn:pinneapple_catalog.", "mcp:describe_method",
       "lib:pinneapple_analysis.validation",   # the arena, the fault matrix and the report schema: generated calls too
+      "node:futures.atlas", "node:futures.run", "node:futures.ask", "fn:pp.futures.ask",
       "mcp:list_methods")),
     ("benchmarks", "Benchmarks", "Equal-budget comparisons of methods",
      ("node:benchmark.", "node:lib.compare.", "fn:pp.benchmark", "fn:pp.compare", "mcp:benchmark")),

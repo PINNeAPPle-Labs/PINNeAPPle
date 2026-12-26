@@ -112,7 +112,12 @@ def index(directory: str | Path) -> dict[str, dict]:
 
 
 def graph(directory: str | Path) -> list[tuple[str, str]]:
-    """Edges ``(from, to)`` between artifacts in the directory, resolved by address or by id."""
+    """Edges ``(from, to)`` between artifacts in the directory.
+
+    A supplied content address is authoritative. If that revision is absent, its dependency remains
+    listed by :func:`index` but has no resolved graph edge. Only dependencies without an address
+    use legacy ID resolution.
+    """
     entries = index(directory)
     del entries["__unlinked__"]  # reported by index(); a graph with no edge for them is the same fact
     by_id = {entry["id"]: address for address, entry in entries.items() if entry["id"]}
@@ -125,7 +130,11 @@ def graph(directory: str | Path) -> list[tuple[str, str]]:
         for dep in entry["dependencies"]:
             if dep["kind"] not in artifact_kinds:
                 continue
-            target = (dep["sha256"] and dep["sha256"] in entries and dep["sha256"]) or by_id.get(dep["id"])
+            # An explicit content address is authoritative; a missing revision is not an ID match.
+            if dep["sha256"]:
+                target = dep["sha256"] if dep["sha256"] in entries else None
+            else:
+                target = by_id.get(dep["id"])
             if target is not None and target != address:  # an artifact cannot be built from itself
                 edges.append((address, target))
     return sorted(set(edges))

@@ -183,3 +183,35 @@ def test_a_problem_is_not_an_artifact_and_never_draws_an_edge(tmp_path, solution
 def test_the_graph_never_contains_a_self_edge(tmp_path, solution):
     _saved(tmp_path, solution)
     assert all(source != target for source, target in graph(tmp_path))
+
+
+def _manifest_placeholder(path, manifest):
+    """Only an opaque manifest: no model, array, solver result or artifact loading."""
+    import json
+
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("manifest.json", json.dumps(manifest))
+    return digest(path)
+
+
+@pytest.mark.parametrize("kind", ["dataset", "model"])
+@pytest.mark.parametrize("mode", ["missing", "exact", "id_only"])
+def test_graph_respects_explicit_dependency_digest(tmp_path, kind, mode):
+    import hashlib
+
+    exact = _manifest_placeholder(tmp_path / "revision.ppx", {"id": "opaque-revision"})
+    alias = _manifest_placeholder(tmp_path / "alias.ppx", {"id": "opaque-alias"})
+    dependency = {"id": "opaque-alias"}
+    if mode == "missing":
+        dependency["sha256"] = hashlib.sha256(b"unavailable opaque revision").hexdigest()
+    elif mode == "exact":
+        dependency["sha256"] = exact
+    parent = {"id": "opaque-parent"}
+    parent["datasets" if kind == "dataset" else "model"] = [dependency] if kind == "dataset" else dependency
+    caller = _manifest_placeholder(tmp_path / "parent.ppx", parent)
+    expected = [] if mode == "missing" else [(caller, exact if mode == "exact" else alias)]
+    assert graph(tmp_path) == expected
+    # Unresolved references remain visible in the index rather than being erased.
+    assert index(tmp_path)[caller]["dependencies"] == [
+        {"kind": kind, "id": dependency["id"], "sha256": dependency.get("sha256", "")}
+    ]

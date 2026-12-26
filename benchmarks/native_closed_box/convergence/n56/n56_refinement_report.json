@@ -1,0 +1,416 @@
+{
+  "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376",
+  "protocol_sha256": "e732754028b096d8a2db85b4b0b19d74c7c13e7faaa71f415c7df4d4de2d3aa6",
+  "published_baseline_numeric_reproduction": {
+    "count": 223,
+    "max_absolute_delta": 3.3306690738754696e-16
+  },
+  "scope": "Canonical closed water cavity, six meshes; n56 new, n48 fresh replay, n16 staged fresh, n24/n32/n40 restored prior runs; n32_dt2 published reference only.",
+  "native_diagnostics": {
+    "n16_dt1": {
+      "shape": [
+        16,
+        16,
+        32
+      ],
+      "dt": 0.00749063670411985,
+      "record_every": 267,
+      "steps": 1602,
+      "runtime_s": 11.97901162800008,
+      "max_divergence": 1.3912482277333993e-15,
+      "max_normal_wall_velocity": 0.0,
+      "max_cfl": 0.18789686521593366,
+      "max_momentum_update_defect": 1.1058862159352145e-16
+    },
+    "n24_dt1": {
+      "shape": [
+        24,
+        24,
+        48
+      ],
+      "dt": 0.005,
+      "record_every": 400,
+      "steps": 2400,
+      "runtime_s": 71.62308712899997,
+      "max_divergence": 4.371503159461554e-15,
+      "max_normal_wall_velocity": 0.0,
+      "max_cfl": 0.20317752947853854,
+      "max_momentum_update_defect": 1.1102230246251565e-16
+    },
+    "n32_dt1": {
+      "shape": [
+        32,
+        32,
+        64
+      ],
+      "dt": 0.00375234521575985,
+      "record_every": 533,
+      "steps": 3198,
+      "runtime_s": 235.86657293899998,
+      "max_divergence": 4.413136522884997e-15,
+      "max_normal_wall_velocity": 0.0,
+      "max_cfl": 0.20915167843663002,
+      "max_momentum_update_defect": 1.1102230246251565e-16
+    },
+    "n40_dt1": {
+      "shape": [
+        40,
+        40,
+        80
+      ],
+      "dt": 0.0029985007496251873,
+      "record_every": 667,
+      "steps": 4002,
+      "runtime_s": 447.568844469,
+      "max_divergence": 8.569479761216803e-15,
+      "max_normal_wall_velocity": 0.0,
+      "max_cfl": 0.2090839678473828,
+      "max_momentum_update_defect": 1.1102230246251565e-16
+    },
+    "n48_dt1": {
+      "shape": [
+        48,
+        48,
+        96
+      ],
+      "dt": 0.0025,
+      "record_every": 800,
+      "steps": 4800,
+      "runtime_s": 839.6566363500001,
+      "max_divergence": 1.1761425167122752e-14,
+      "max_normal_wall_velocity": 0.0,
+      "max_cfl": 0.208335679757597,
+      "max_momentum_update_defect": 1.1102230246251565e-16
+    },
+    "n56_dt1": {
+      "shape": [
+        56,
+        56,
+        112
+      ],
+      "dt": 0.0021436227224008574,
+      "record_every": 933,
+      "steps": 5598,
+      "runtime_s": 1520.2777753280002,
+      "max_divergence": 1.3988810110276972e-14,
+      "max_normal_wall_velocity": 0.0,
+      "max_cfl": 0.21169009897562108,
+      "max_momentum_update_defect": 1.1102230246251565e-16
+    }
+  },
+  "independent_final_faces": {
+    "n16_dt1": {
+      "final_max_divergence_U_over_B": 9.853229343548264e-16,
+      "final_max_normal_wall_velocity_over_U": 0.0,
+      "final_signed_net_boundary_flux_over_UB2": 0.0,
+      "final_face_to_cell_velocity_max_abs_error_over_U": 0.0
+    },
+    "n24_dt1": {
+      "final_max_divergence_U_over_B": 2.645453300864631e-15,
+      "final_max_normal_wall_velocity_over_U": 0.0,
+      "final_signed_net_boundary_flux_over_UB2": 0.0,
+      "final_face_to_cell_velocity_max_abs_error_over_U": 0.0
+    },
+    "n32_dt1": {
+      "final_max_divergence_U_over_B": 3.913536161803677e-15,
+      "final_max_normal_wall_velocity_over_U": 0.0,
+      "final_signed_net_boundary_flux_over_UB2": 0.0,
+      "final_face_to_cell_velocity_max_abs_error_over_U": 0.0
+    },
+    "n40_dt1": {
+      "final_max_divergence_U_over_B": 4.933553565678039e-15,
+      "final_max_normal_wall_velocity_over_U": 0.0,
+      "final_signed_net_boundary_flux_over_UB2": 0.0,
+      "final_face_to_cell_velocity_max_abs_error_over_U": 0.0
+    },
+    "n48_dt1": {
+      "final_max_divergence_U_over_B": 8.701372955499664e-15,
+      "final_max_normal_wall_velocity_over_U": 0.0,
+      "final_signed_net_boundary_flux_over_UB2": 0.0,
+      "final_face_to_cell_velocity_max_abs_error_over_U": 0.0
+    },
+    "n56_dt1": {
+      "final_max_divergence_U_over_B": 9.742207041085749e-15,
+      "final_max_normal_wall_velocity_over_U": 0.0,
+      "final_signed_net_boundary_flux_over_UB2": 0.0,
+      "final_face_to_cell_velocity_max_abs_error_over_U": 0.0
+    }
+  },
+  "illustrative_marker_overlap_count": {
+    "n16_dt1": 27,
+    "n24_dt1": 42,
+    "n32_dt1": 56,
+    "n40_dt1": 64,
+    "n48_dt1": 67,
+    "n56_dt1": 67
+  },
+  "n56_marker_metrics": {
+    "n": 72,
+    "relative_l2": 0.09763625465072531,
+    "rmse_over_lid": 0.02112957520315984,
+    "bias_over_lid": 0.001346759477843194,
+    "mae_over_lid": 0.015534590189223969,
+    "max_abs_over_lid": 0.05901060967684946,
+    "max_abs_spanwise_velocity_over_lid": 0.14754312264349573,
+    "per_plane": {
+      "0": {
+        "n": 24,
+        "relative_l2": 0.07973972895349243,
+        "rmse_over_lid": 0.01625463122580794,
+        "bias_over_lid": 6.961468452207295e-05,
+        "mae_over_lid": 0.012473505691852594,
+        "max_abs_over_lid": 0.04370017599615367
+      },
+      "0.5": {
+        "n": 24,
+        "relative_l2": 0.10347902428945151,
+        "rmse_over_lid": 0.024070082691122326,
+        "bias_over_lid": 0.003448584005172211,
+        "mae_over_lid": 0.017915409026908854,
+        "max_abs_over_lid": 0.05901060967684946
+      },
+      "0.75": {
+        "n": 24,
+        "relative_l2": 0.10515039529410275,
+        "rmse_over_lid": 0.0222664529674909,
+        "bias_over_lid": 0.0005220797438352948,
+        "mae_over_lid": 0.016214855848910456,
+        "max_abs_over_lid": 0.05643278886357439
+      }
+    },
+    "per_time": {
+      "4": {
+        "n": 24,
+        "relative_l2": 0.13664053819871755,
+        "rmse_over_lid": 0.021379735957949456,
+        "bias_over_lid": -0.001883933887907481,
+        "mae_over_lid": 0.014987270536724176,
+        "max_abs_over_lid": 0.05901060967684946
+      },
+      "8": {
+        "n": 24,
+        "relative_l2": 0.08322066049154626,
+        "rmse_over_lid": 0.01965637880132222,
+        "bias_over_lid": 0.0008211609909322138,
+        "mae_over_lid": 0.01469235398749616,
+        "max_abs_over_lid": 0.048489448035235916
+      },
+      "12": {
+        "n": 24,
+        "relative_l2": 0.09073854670682269,
+        "rmse_over_lid": 0.022269048196662,
+        "bias_over_lid": 0.0051030513305048465,
+        "mae_over_lid": 0.016924146043451573,
+        "max_abs_over_lid": 0.05643278886357439
+      }
+    }
+  },
+  "n56_rmse_mm_s": 0.3803323536568771,
+  "adjacent_pairs": {
+    "n16_dt1_to_n24_dt1": {
+      "profile_relative_l2": 0.1629047167323316,
+      "common_volume_relative_l2": 0.2337866623210357
+    },
+    "n24_dt1_to_n32_dt1": {
+      "profile_relative_l2": 0.1029474809638965,
+      "common_volume_relative_l2": 0.14030542731678952
+    },
+    "n32_dt1_to_n40_dt1": {
+      "profile_relative_l2": 0.05727992346760994,
+      "common_volume_relative_l2": 0.07642996523845726
+    },
+    "n40_dt1_to_n48_dt1": {
+      "profile_relative_l2": 0.035686855859087235,
+      "common_volume_relative_l2": 0.04570208191396723
+    },
+    "n48_dt1_to_n56_dt1": {
+      "profile_relative_l2": 0.024238643849230305,
+      "common_volume_relative_l2": 0.030751555593943106
+    }
+  },
+  "fixed_support_profile_order": [
+    {
+      "meshes": [
+        16,
+        24,
+        32
+      ],
+      "difference_norms": [
+        0.26733907932935647,
+        0.17543663574215862
+      ],
+      "direction_cosine": 0.5581239374008586,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    },
+    {
+      "meshes": [
+        24,
+        32,
+        40
+      ],
+      "difference_norms": [
+        0.17543663574215862,
+        0.09912561599251792
+      ],
+      "direction_cosine": 0.8368807209773255,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    },
+    {
+      "meshes": [
+        32,
+        40,
+        48
+      ],
+      "difference_norms": [
+        0.09912561599251792,
+        0.0633186667156678
+      ],
+      "direction_cosine": 0.6568139053629575,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    },
+    {
+      "meshes": [
+        40,
+        48,
+        56
+      ],
+      "difference_norms": [
+        0.0633186667156678,
+        0.04374036929227242
+      ],
+      "direction_cosine": 0.6871734885503944,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    }
+  ],
+  "fixed_support_volume_order": [
+    {
+      "meshes": [
+        16,
+        24,
+        32
+      ],
+      "difference_norms": [
+        5.938554998383964,
+        3.4397620531990705
+      ],
+      "direction_cosine": 0.7924216350855838,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    },
+    {
+      "meshes": [
+        24,
+        32,
+        40
+      ],
+      "difference_norms": [
+        3.4397620531990705,
+        2.1070989477224273
+      ],
+      "direction_cosine": 0.830542679841878,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    },
+    {
+      "meshes": [
+        32,
+        40,
+        48
+      ],
+      "difference_norms": [
+        2.1070989477224273,
+        1.8819857088971685
+      ],
+      "direction_cosine": 0.8661496101694418,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    },
+    {
+      "meshes": [
+        40,
+        48,
+        56
+      ],
+      "difference_norms": [
+        1.8819857088971685,
+        0.8897269607391529
+      ],
+      "direction_cosine": 0.0344865231595163,
+      "effective_order": null,
+      "interpretation": "Difference directions are not sufficiently aligned for a scalar leading-error diagnostic"
+    }
+  ],
+  "baseline_reproduction": "PASS",
+  "spatial": "REVIEW",
+  "limits": "No finest-grid half-step execution, no mesh independence or qualification claim.",
+  "outputs": {
+    "comparison_metrics.json": {
+      "sha256": "b4c229cb68fdb2921389ad383c955cf8753db7711b5e12bc9ed6f4981edd3d14",
+      "bytes": 13349
+    },
+    "measured_predicted.csv": {
+      "sha256": "287b20c61956f1425d142249d78f3fce92f5f31ed27c93efb7dd7797698af520",
+      "bytes": 18323
+    },
+    "n16_dt1.npz": {
+      "sha256": "47003a533be9ce97ba253a14090b0f369c63cdc1b0388c3751d3b38dfc1892da",
+      "bytes": 1189678
+    },
+    "n16_dt1_diagnostics.json": {
+      "sha256": "3596d0fe8e4412a0829bba16e9e17573c2b668cf9dc977bb49114058b0e32b83",
+      "bytes": 315
+    },
+    "n24_dt1.npz": {
+      "sha256": "f9d94c1e36009f86b20d50ddb5fa8349e7ec131082eb10a13f51294f3bdc89df",
+      "bytes": 4061660
+    },
+    "n24_dt1_diagnostics.json": {
+      "sha256": "f35d1826c18dfce15621588fb41dbcd4bc0f871878533c709e9acddb68e408dd",
+      "bytes": 300
+    },
+    "n32_dt1.npz": {
+      "sha256": "2a2b48b3368600dafbabc626e0730e48d1c4c95cc067c16c157f49b6b56ccd75",
+      "bytes": 9568190
+    },
+    "n32_dt1_diagnostics.json": {
+      "sha256": "437cd3cfbf049002b400f6a80a1fb97fa8ef25062c96a63dfb8e7336320b199a",
+      "bytes": 315
+    },
+    "n40_dt1.npz": {
+      "sha256": "9fecae0d7173fd9e36c7566a3ddde9f2c47b0f58dea9440e7f2308b891d4e635",
+      "bytes": 18873441
+    },
+    "n40_dt1_diagnostics.json": {
+      "sha256": "886d2c5199b61b875ef492ba788276df7e2bbd229c102c248a69fffb8b2479c1",
+      "bytes": 311
+    },
+    "n48_dt1.npz": {
+      "sha256": "d131edd2207d7fa50741c7928ef5421ef9f3867e863b201569dcdc3c60b2b45b",
+      "bytes": 32603691
+    },
+    "n48_dt1_diagnostics.json": {
+      "sha256": "35d7073838f23cd2876bac9ef06c6f130722d9a8e335d3d959a0780f823a9e41",
+      "bytes": 300
+    },
+    "n56_dt1.npz": {
+      "sha256": "2db288a221960334975aca120fd2c7d28ea17b3d31229074cb2559584f08f8cc",
+      "bytes": 51746450
+    },
+    "n56_dt1_diagnostics.json": {
+      "sha256": "e292cea3cc7e69b930c3bd185ec1cca4fa7583d80eb5e1ed48f9163fe92e7934",
+      "bytes": 319
+    },
+    "native_3d_slices.png": {
+      "sha256": "8958a8006a2a288045e147849b0d7c6c4e04d238308bb8ced212c891a693563d",
+      "bytes": 677354
+    },
+    "profile_comparison.png": {
+      "sha256": "7c78733b501d799027e787e87c76980fe9033ef3f544475927868c6a139ac964",
+      "bytes": 360584
+    }
+  }
+}

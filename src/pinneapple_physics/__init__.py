@@ -231,6 +231,9 @@ def solve_pde(
     ctx=None,
     cache_derivatives: bool = False,
     x_col=None,
+    scaling=None,
+    callback=None,
+    plateau=None,
     **cond_masks,
 ):
     """One-shot: compile physics losses and train *model* on a ProblemSpec.
@@ -304,6 +307,12 @@ def solve_pde(
     callable/all-based (works standalone from ``domain_bounds``) before
     calling ``solve_pde`` on it directly.
 
+    Optional ``scaling=PhysicalScaling(...)`` maps internal coordinates/fields
+    and weights complete residuals in physical units. ``callback(event)`` receives
+    detached loss/LR metrics after each optimizer step; ``plateau=PlateauPolicy(...)``
+    reduces LR on training-loss stagnation. Neither establishes physical validation.
+    The returned model always accepts and produces physical-unit values.
+
     Returns ``{"model": model, "history": {"loss": [...]}}``.
     """
     import numpy as np
@@ -328,8 +337,22 @@ def solve_pde(
     ctx = dict(ctx or {})
     kind_to_suffix = {"dirichlet": "bc", "neumann": "bc", "robin": "bc", "initial": "ic"}
 
-    loss_fn = compile_problem(spec, weights=weights, cache_derivatives=cache_derivatives)
+    from .pinn_conditioning import PhysicalModel, PhysicalScaling, PlateauPolicy, training_event
+
+    if scaling is not None and not isinstance(scaling, PhysicalScaling):
+        raise TypeError("scaling must be a PhysicalScaling instance")
+    if callback is not None and not callable(callback):
+        raise TypeError("callback must be callable")
+    if plateau is not None and not isinstance(plateau, PlateauPolicy):
+        raise TypeError("plateau must be a PlateauPolicy instance")
+    residual_scales, condition_scales = None, None
+    if scaling is not None:
+        report, residual_scales, condition_scales = scaling.resolve(spec)
+        model = PhysicalModel(model, report, coords, spec.fields)
+    loss_fn = compile_problem(spec, weights=weights, cache_derivatives=cache_derivatives,
+                              residual_scales=residual_scales, condition_scales=condition_scales)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
+    scheduler = plateau.scheduler(opt) if plateau is not None else None
 
     def _sample_domain_np(n: int) -> np.ndarray:
         return np.stack([np.random.uniform(*bounds[c], size=n) for c in coords], axis=1).astype(np.float64)
@@ -424,6 +447,9 @@ def solve_pde(
     cond_rng = np.random.default_rng(seed)
     n_condition_points = max(64, n_collocation // 4)
     history = {"loss": []}
+    track = scaling is not None or callback is not None or plateau is not None
+    if track:
+        history["steps"] = []
     x_col_fixed = None
     if x_col is not None:
         x_col_fixed = torch.as_tensor(np.asarray(x_col, dtype=np.float64) if not torch.is_tensor(x_col) else x_col,
@@ -533,9 +559,23 @@ def solve_pde(
         # y_hat; computing model(x_col) here was a wasted forward pass every step.
         out = loss_fn(model, None, batch)
         loss = out["total"] if isinstance(out, dict) else out
+        if track and not all(torch.isfinite(v).all() for v in out.values()):
+            raise FloatingPointError(f"non-finite training loss at epoch {_epoch + 1}")
+        current_lr = float(opt.param_groups[0]["lr"])
         loss.backward()
         opt.step()
         history["loss"].append(float(loss.item()))
+        if scheduler is not None:
+            scheduler.step(history["loss"][-1])
+        if track:
+            event = training_event(_epoch+1, out, current_lr, float(opt.param_groups[0]["lr"]))
+            history["steps"].append(event)
+            if callback is not None:
+                # Detached copy: a UI observer cannot mutate the training history.
+                callback({**event, "physical_mse": dict(event["physical_mse"])})
+    if track:
+        history["stop_reason"] = "epoch_budget"
+        history["validation_status"] = "not_evaluated"
 
     return {"model": model, "history": history}
 

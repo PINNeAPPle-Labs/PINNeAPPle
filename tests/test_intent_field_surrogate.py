@@ -21,7 +21,7 @@ from pinneapple_veriphysics.surrogate_gates import (
     run_surrogate_gates,
 )
 
-WALL_TEXT = "a 12 mm steel wall with k = 200 W/mK, 300 degC inside and air at 25 degC outside with h = 12 W/m2K"
+WALL_TEXT = "a 12 mm homogeneous wall with k = 200 W/mK, 300 degC inside and air at 25 degC outside with h = 12 W/m2K, emissivity = 0.01"
 
 # The rung's budget, shrunk so the suite stays fast. The same code path, the same protocol: fewer walls, fewer points
 # and a smaller optimiser budget. The decisions below are the ones this budget produces, measured, not asserted from

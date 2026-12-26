@@ -129,6 +129,16 @@ def compile_study(text: str, *, answers: dict[str, Any] | None = None, family: s
     if refusal is not None and refusal[0] == "refused":
         return OutOfScope(request, "refused", refusal[1], "nothing: this request will not be simulated")
 
+    from .request_integrity import requested_ranges
+
+    ranges = requested_ranges(request)
+    if ranges:
+        return OutOfScope(request, "needs",
+                          "This request contains an explicit design-space range: " + "; ".join(ranges)
+                          + ". A scalar study cannot answer the range.",
+                          "a structured study with both endpoints, sample design, constraints and objective; "
+                          "do not substitute the last endpoint", [])
+
     chosen, ranked = _choose_family(request, family, llm_out)
     if chosen is None:
         known = ", ".join(sorted(f.title for f in _all_families()))
@@ -152,6 +162,13 @@ def compile_study(text: str, *, answers: dict[str, Any] | None = None, family: s
     )
     if answers:
         contract = contract.answer(chosen.slot_map(), **answers)
+    if chosen.name == "laminar_pipe":
+        from .request_integrity import laminar_scope
+
+        reason = laminar_scope(contract, request)
+        if reason:
+            return OutOfScope(request, "needs", reason,
+                              "a model appropriate for the requested pipe flow", ranked[:3])
     scope = chosen.check_scope(contract)
     if scope:
         return OutOfScope(request, "needs", "; ".join(scope), "; ".join(scope), ranked[:3])
@@ -205,3 +222,4 @@ def _choose_family(request: str, family: str | StudyFamily | None,
 
 
 __all__ = ["IntentLLM", "compile_study", "schema"]
+

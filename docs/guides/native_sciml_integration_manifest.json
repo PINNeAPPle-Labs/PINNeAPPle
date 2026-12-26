@@ -1,0 +1,425 @@
+{
+  "schema": "pinneapple.core.integration_manifest/1",
+  "base": "6b80f273570f49d0e61700dac6cec3451b408902",
+  "base_tree": "7036cfa6fee3b74668f9ca27175ba77dd5f7f59d",
+  "candidate_commit": "2e8d8825d487e9cc688ad95942126f497256ab50",
+  "candidate_tree": "719c89ab6004d3197e95fe6dea67d4ff15763d19",
+  "pr_heads": [
+    {
+      "pr": 4066,
+      "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+      "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376"
+    },
+    {
+      "pr": 4067,
+      "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+      "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376"
+    },
+    {
+      "pr": 4068,
+      "head": "718653f2fdb50c4354b344439e6a9c209c7f049c",
+      "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376"
+    },
+    {
+      "pr": 4070,
+      "head": "0740e093ee09a1e575b41867fe93255bc85c5fff",
+      "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376"
+    },
+    {
+      "pr": 4071,
+      "head": "6e3cf69ce8febfecf04ab9e8e69f8c5e5f6e9aac",
+      "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376"
+    },
+    {
+      "pr": 4072,
+      "head": "5e6538d67d0c2f067b5b293f1916df41f05c33ce",
+      "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376"
+    },
+    {
+      "pr": 4073,
+      "head": "b95bb78e1d8d0eca8d0f26ccf617737122ffb5e6",
+      "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376"
+    }
+  ],
+  "entries": [
+    {
+      "path": "docs/guides/native_pinn_conditioning.md",
+      "sha": "6d3bbca7e41cdc0d904247a1ebe38f466361b3fe",
+      "source": [
+        {
+          "pr": 4066,
+          "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+          "blob": "6d3bbca7e41cdc0d904247a1ebe38f466361b3fe"
+        }
+      ]
+    },
+    {
+      "path": "examples/pinn_conditioning_poisson.py",
+      "sha": "f0abe5f7c0ec7409458cfa73c927072cf3188253",
+      "source": [
+        {
+          "pr": 4066,
+          "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+          "blob": "f0abe5f7c0ec7409458cfa73c927072cf3188253"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_physics/__init__.py",
+      "sha": "4f8ad6c16110ee110e2edf8594afaf6eee8a466f",
+      "source": [
+        {
+          "pr": 4066,
+          "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+          "blob": "4f8ad6c16110ee110e2edf8594afaf6eee8a466f"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_physics/pinn_conditioning.py",
+      "sha": "1110768750084a9ebab135453234107529c71cd4",
+      "source": [
+        {
+          "pr": 4066,
+          "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+          "blob": "1110768750084a9ebab135453234107529c71cd4"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_physics/pinn_solver/compiler/compile.py",
+      "sha": "2e3df3bd962766a88bf73ea615b90f942e81919d",
+      "source": [
+        {
+          "pr": 4066,
+          "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+          "blob": "2e3df3bd962766a88bf73ea615b90f942e81919d"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_physics/solving.py",
+      "sha": "3b54d93e67e04ea71251b37834d61dbe976840b9",
+      "source": [
+        {
+          "pr": 4066,
+          "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+          "blob": "3b54d93e67e04ea71251b37834d61dbe976840b9"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_native_pinn_conditioning.py",
+      "sha": "e58ac015bf389ca3dc2f71a20a3f1953bf7b8c61",
+      "source": [
+        {
+          "pr": 4066,
+          "head": "7910a7bad685ab386e2fc2a42f82fdff945b6d96",
+          "blob": "e58ac015bf389ca3dc2f71a20a3f1953bf7b8c61"
+        }
+      ]
+    },
+    {
+      "path": "docs/frontier_native_sciml.md",
+      "sha": "ebbdd408e532c16ca104bebc4acfdbbbd50fe700",
+      "source": [
+        {
+          "pr": 4067,
+          "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+          "blob": "ebbdd408e532c16ca104bebc4acfdbbbd50fe700"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/external_solvers/jax_sciml.py",
+      "sha": "4ffd341847d54d456d9bbc55cff4bd5315ab652c",
+      "source": [
+        {
+          "pr": 4067,
+          "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+          "blob": "4ffd341847d54d456d9bbc55cff4bd5315ab652c"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/LuxProject.toml",
+      "sha": "044f2f09978e6d4fdf5318e0ef12340589bada58",
+      "source": [
+        {
+          "pr": 4067,
+          "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+          "blob": "044f2f09978e6d4fdf5318e0ef12340589bada58"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/lux_linear.jl",
+      "sha": "fb9db9b3733ba970316c90fee4ab722faec8eb3f",
+      "source": [
+        {
+          "pr": 4067,
+          "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+          "blob": "fb9db9b3733ba970316c90fee4ab722faec8eb3f"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/lux_linear.py",
+      "sha": "b652042afc8c2fa03111cd49ea2a2c39eec29cb7",
+      "source": [
+        {
+          "pr": 4067,
+          "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+          "blob": "b652042afc8c2fa03111cd49ea2a2c39eec29cb7"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_frontier_lux_affine.py",
+      "sha": "7ea656557396894f19bf594f167ac8aca1281557",
+      "source": [
+        {
+          "pr": 4067,
+          "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+          "blob": "7ea656557396894f19bf594f167ac8aca1281557"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_frontier_native_sciml.py",
+      "sha": "68df660f717836619282664cf5bcca7d89d79848",
+      "source": [
+        {
+          "pr": 4067,
+          "head": "01863134b33b0d0329d2ddbff2adfebb55987ba7",
+          "blob": "68df660f717836619282664cf5bcca7d89d79848"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/LuxNonlinearProject.toml",
+      "sha": "698170702207578437585054af9d385d506e797d",
+      "source": [
+        {
+          "pr": 4068,
+          "head": "718653f2fdb50c4354b344439e6a9c209c7f049c",
+          "blob": "698170702207578437585054af9d385d506e797d"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/lux_nonlinear.jl",
+      "sha": "981ce324491c2327182b3000a94f54229792f6dc",
+      "source": [
+        {
+          "pr": 4068,
+          "head": "718653f2fdb50c4354b344439e6a9c209c7f049c",
+          "blob": "981ce324491c2327182b3000a94f54229792f6dc"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/lux_nonlinear.py",
+      "sha": "e1c83e88f3c9bb92832e7436de2cc751971418a9",
+      "source": [
+        {
+          "pr": 4068,
+          "head": "718653f2fdb50c4354b344439e6a9c209c7f049c",
+          "blob": "e1c83e88f3c9bb92832e7436de2cc751971418a9"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_frontier_lux_nonlinear.py",
+      "sha": "49f56572117addb17c56d21c24f06482421a3af0",
+      "source": [
+        {
+          "pr": 4068,
+          "head": "718653f2fdb50c4354b344439e6a9c209c7f049c",
+          "blob": "49f56572117addb17c56d21c24f06482421a3af0"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/external_solvers/xlb_channel.py",
+      "sha": "00e6e49b47f920e9d1e0113282cd48b337ac3a76",
+      "source": [
+        {
+          "pr": 4070,
+          "head": "0740e093ee09a1e575b41867fe93255bc85c5fff",
+          "blob": "00e6e49b47f920e9d1e0113282cd48b337ac3a76"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_frontier_xlb_channel.py",
+      "sha": "c2fdd87684801c0f2261cb8cc4a0a5f16cded3d5",
+      "source": [
+        {
+          "pr": 4070,
+          "head": "0740e093ee09a1e575b41867fe93255bc85c5fff",
+          "blob": "c2fdd87684801c0f2261cb8cc4a0a5f16cded3d5"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/NeuralOperatorsProject.toml",
+      "sha": "fa60231ff26b0e3108c7081c67a31dd81cca73cd",
+      "source": [
+        {
+          "pr": 4071,
+          "head": "6e3cf69ce8febfecf04ab9e8e69f8c5e5f6e9aac",
+          "blob": "fa60231ff26b0e3108c7081c67a31dd81cca73cd"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/neuraloperators_darcy.jl",
+      "sha": "78405247d79e1d47d587b731c9524a3822f18ab4",
+      "source": [
+        {
+          "pr": 4071,
+          "head": "6e3cf69ce8febfecf04ab9e8e69f8c5e5f6e9aac",
+          "blob": "78405247d79e1d47d587b731c9524a3822f18ab4"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_simulation/julia/neuraloperators_darcy.py",
+      "sha": "661f6ef96bc1eeea564469127a094bf65926ce8d",
+      "source": [
+        {
+          "pr": 4071,
+          "head": "6e3cf69ce8febfecf04ab9e8e69f8c5e5f6e9aac",
+          "blob": "661f6ef96bc1eeea564469127a094bf65926ce8d"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_neuraloperators_darcy_native.py",
+      "sha": "fba353437fae5ee57c07b33db53f948ce28dc278",
+      "source": [
+        {
+          "pr": 4071,
+          "head": "6e3cf69ce8febfecf04ab9e8e69f8c5e5f6e9aac",
+          "blob": "fba353437fae5ee57c07b33db53f948ce28dc278"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_intent/compile.py",
+      "sha": "bd3ad177c39b43294b7a9324b2492657e140875d",
+      "source": [
+        {
+          "pr": 4072,
+          "head": "5e6538d67d0c2f067b5b293f1916df41f05c33ce",
+          "blob": "bd3ad177c39b43294b7a9324b2492657e140875d"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_intent/request_integrity.py",
+      "sha": "f53c22217120744fde4a2c82fe2ac17acccfb578",
+      "source": [
+        {
+          "pr": 4072,
+          "head": "5e6538d67d0c2f067b5b293f1916df41f05c33ce",
+          "blob": "f53c22217120744fde4a2c82fe2ac17acccfb578"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_physics/closed_form/pipe_flow_sweep.py",
+      "sha": "ac6a07ba5b062e899ac9fca92a91a23ad1f6c603",
+      "source": [
+        {
+          "pr": 4072,
+          "head": "5e6538d67d0c2f067b5b293f1916df41f05c33ce",
+          "blob": "ac6a07ba5b062e899ac9fca92a91a23ad1f6c603"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_intent_request_integrity.py",
+      "sha": "164ef6d00e3365bb3b7bfc3c9fbf8774826618a3",
+      "source": [
+        {
+          "pr": 4072,
+          "head": "5e6538d67d0c2f067b5b293f1916df41f05c33ce",
+          "blob": "164ef6d00e3365bb3b7bfc3c9fbf8774826618a3"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_intent_study.py",
+      "sha": "c73777270971ff77a37fa8ffc5aec55b60c00bd0",
+      "source": [
+        {
+          "pr": 4072,
+          "head": "5e6538d67d0c2f067b5b293f1916df41f05c33ce",
+          "blob": "8e82f728d0cfefee7e935fac384248c3732380f2"
+        },
+        {
+          "pr": 4073,
+          "head": "b95bb78e1d8d0eca8d0f26ccf617737122ffb5e6",
+          "blob": "2f85260e0be042f6d7d7c45354e8d601f8b98fc3"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_straight_water_pipe_sweep.py",
+      "sha": "847dab520270bd4f7ef05b4c53274055c52022cf",
+      "source": [
+        {
+          "pr": 4072,
+          "head": "5e6538d67d0c2f067b5b293f1916df41f05c33ce",
+          "blob": "847dab520270bd4f7ef05b4c53274055c52022cf"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_intent/families/beam_cantilever.py",
+      "sha": "e339e0e97973976df2c8eea99254cf79ec74472b",
+      "source": [
+        {
+          "pr": 4073,
+          "head": "b95bb78e1d8d0eca8d0f26ccf617737122ffb5e6",
+          "blob": "e339e0e97973976df2c8eea99254cf79ec74472b"
+        }
+      ]
+    },
+    {
+      "path": "src/pinneapple_intent/families/heat_wall.py",
+      "sha": "f46bee975f595e0197d8a75959a2c61c34eca050",
+      "source": [
+        {
+          "pr": 4073,
+          "head": "b95bb78e1d8d0eca8d0f26ccf617737122ffb5e6",
+          "blob": "f46bee975f595e0197d8a75959a2c61c34eca050"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_intent_civil_adequacy.py",
+      "sha": "2368993711d36328166552a2e5e65f09c45bd23a",
+      "source": [
+        {
+          "pr": 4073,
+          "head": "b95bb78e1d8d0eca8d0f26ccf617737122ffb5e6",
+          "blob": "2368993711d36328166552a2e5e65f09c45bd23a"
+        }
+      ]
+    },
+    {
+      "path": "tests/test_intent_field_surrogate.py",
+      "sha": "80ebd0c9453d59f27610396381b7aa7d59f9638d",
+      "source": [
+        {
+          "pr": 4073,
+          "head": "b95bb78e1d8d0eca8d0f26ccf617737122ffb5e6",
+          "blob": "80ebd0c9453d59f27610396381b7aa7d59f9638d"
+        }
+      ]
+    }
+  ]
+}

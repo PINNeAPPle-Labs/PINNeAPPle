@@ -343,7 +343,7 @@ def _calculix(problem: PhysicalProblem, *, n=8, ctx=None, workdir=None, threads=
 def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidden_dim: int | None = None,
           n_layers: int | None = None, epochs: int = 2000, lr: float = 1e-3, n_collocation: int = 2048,
           seed: int = 0, device: str = "cpu", weights=None, ctx: Mapping[str, Any] | None = None,
-          cache_derivatives: bool = False, **unknown: Any) -> Solution:
+          cache_derivatives: bool = False, scaling=None, callback=None, plateau=None, **unknown: Any) -> Solution:
     """A registry architecture of ``hidden_dim`` x ``n_layers`` (default 64 x 4) trained with ``solve_pde``.
 
     An unknown option raises ``TypeError``, and an explicit size the architecture cannot take (``n_layers`` for the
@@ -408,7 +408,8 @@ def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidde
         call_ctx = dict(geometry.pop("ctx", {}) or {})
         call_ctx.update(dict(ctx or {}))
     out = solve_pde(spec, model, epochs=epochs, device=device, lr=lr, n_collocation=n_collocation, seed=seed,
-                    weights=weights, ctx=call_ctx, cache_derivatives=cache_derivatives, **geometry)
+                    weights=weights, ctx=call_ctx, cache_derivatives=cache_derivatives,
+                    scaling=scaling, callback=callback, plateau=plateau, **geometry)
     elapsed = time.perf_counter() - t0
     trained = out["model"]
     trained.eval()
@@ -423,6 +424,12 @@ def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidde
     n_par = int(sum(p.numel() for p in trained.parameters()))
     info = {"backend": "pinneapple.pinn", "architecture": architecture, "epochs": epochs,
             "n_collocation": n_collocation, "seed": seed, "n_parameters": n_par}
+    if scaling is not None:
+        info["physical_scaling"] = {"coordinates": dict(spec.domain_bounds), "fields": dict(scaling.fields),
+                                    "pde": list(scaling.pde), "conditions": dict(scaling.conditions)}
+    if plateau is not None:
+        info["plateau"] = {"patience": plateau.patience, "factor": plateau.factor,
+                           "threshold": plateau.threshold, "min_lr": plateau.min_lr}
     if geometry_note:
         info["geometry"] = geometry_note
     return Solution(problem, "pinn", predict, elapsed, history=out.get("history", {}), model=trained,
@@ -430,7 +437,7 @@ def _pinn(problem: PhysicalProblem, *, architecture: str = "modified_mlp", hidde
 
 
 _PINN_OPTIONS = ("architecture", "hidden_dim", "n_layers", "epochs", "lr", "n_collocation", "seed", "device", "weights",
-                 "ctx", "cache_derivatives")
+                 "ctx", "cache_derivatives", "scaling", "callback", "plateau")
 
 
 @register_method("fem", kind="classical")

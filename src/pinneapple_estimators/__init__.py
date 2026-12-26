@@ -93,6 +93,9 @@ def _register_defaults() -> None:
     registry.register("gaussian_process", lambda **kw: SklearnEstimator(_gp(), **kw), requires=["sklearn"],
                       capabilities=EstimatorCapabilities(multi_output=True, uncertainty=True),
                       summary="Gaussian process with a predictive standard deviation")
+    registry.register("svr", lambda **kw: SklearnEstimator(_svr(), **kw), requires=["sklearn"],
+                      capabilities=EstimatorCapabilities(multi_output=True),
+                      summary="support-vector regression, one estimator per target; no predictive uncertainty")
     for family in ("hist", "xgboost", "lightgbm", "catboost"):
         registry.register(family, lambda family=family, **kw: TabularEstimator(family, **kw),
                           requires=[pkg] if (pkg := FAMILIES[family]) else [],
@@ -116,5 +119,9 @@ def _gp():
     from sklearn.gaussian_process import GaussianProcessRegressor
     return GaussianProcessRegressor(normalize_y=True)
 
+
+def _svr():
+    from sklearn.svm import SVR
+    return SVR()
 
 _register_defaults()

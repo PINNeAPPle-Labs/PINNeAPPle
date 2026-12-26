@@ -1,0 +1,37 @@
+{
+  "schema": "pinneapple.experiment/1",
+  "id": "examples/astronomy",
+  "title": "Real Hubble observational science: measured images and spectra",
+  "description": "Parent manifest for the existing public HST observational example. The tracked catalog and results retain the original measurement evidence; the scientific example was not rerun for this metadata audit.",
+  "domain": "astronomy",
+  "methods": [
+    "aperture photometry",
+    "spectral band integration",
+    "weighted continuum fitting"
+  ],
+  "modules": ["pinneapple_data.astro.observations"],
+  "scripts": ["hst_observations/run.py"],
+  "metrics": [],
+  "checks": [],
+  "files": {
+    "figures": [],
+    "videos": [],
+    "viewers": [],
+    "data": ["hst_observations/catalog.json", "hst_observations/results.json"]
+  },
+  "links": {
+    "guide": "examples/astronomy/hst_observations/README.md",
+    "script": "examples/astronomy/hst_observations/run.py"
+  },
+  "references": [
+    "NASA/ESA Hubble Space Telescope, STScI MAST public archival science exposures",
+    "STScI WFC3 time-dependent photometry tutorial and CALSPEC reference database; detailed source references and hashes in the nested README and results.json"
+  ],
+  "status": "not curated",
+  "provenance": {
+    "source": "Metadata audit of the existing tracked example",
+    "git": "0f8917d84cfa10b37b31e41a14b2bd3c8ccf0fd3",
+    "scientific_run": "NOT_RUN",
+    "note": "No source data downloaded, measurements recomputed, or scientific check outcomes inferred; the existing nested catalog.json and results.json are unchanged."
+  }
+}

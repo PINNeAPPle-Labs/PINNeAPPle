@@ -1,0 +1,50 @@
+{
+  "schema": "civil_plate_experimental_provenance_v1",
+  "existing_evidence": {
+    "source_path": "benchmarks/industrial/civil_3d_elastic_plate/README.md",
+    "source_kind": "PROJECT_NATIVE_SYNTHETIC_SIMULATION",
+    "analytical_reference": "HEYWOOD_CORRELATION_NOT_EXPERIMENT",
+    "numerical_reference": "PROJECT_NATIVE_SOLVER_OUTPUT_NOT_EXPERIMENT",
+    "veriphysics_decision": "REJECT",
+    "measured_experiment": "NOT_RUN"
+  },
+  "candidate": {
+    "record_url": "https://zenodo.org/records/11257192",
+    "metadata_url": "https://zenodo.org/api/records/11257192",
+    "doi": "10.5281/zenodo.11257192",
+    "title": "Digital image correlation measurement of linear elastic steel specimen",
+    "source_kind": "EXTERNAL_EXPERIMENT_LISTING_CANDIDATE",
+    "listing_license": "CC-BY-4.0",
+    "listing_metadata_observed": true,
+    "data_files_downloaded": false,
+    "data_file_contents_verified": false,
+    "rights": "NOT_ASSESSED",
+    "specimen_boundary_contract": "NOT_ASSESSED",
+    "independent_validation": "NOT_ASSESSED",
+    "comparison": "NOT_RUN",
+    "qualification": "NOT_ASSESSED",
+    "measured_stress": "NOT_ASSESSED",
+    "listed_files": {
+      "raw_measured_dic_displacement": ["20231116_displacements_raw.csv"],
+      "interpolated_displacement": ["20231116_displacements_interpolated.csv"],
+      "numerical_artifacts": [
+        "20231116_fem_element_incidences.csv",
+        "20231116_fem_node_coordinate.csv",
+        "20231116_mcmc_samples_fem.csv"
+      ],
+      "metadata_or_processing_documentation": [
+        "README.txt",
+        "CITATION.cff",
+        "20231116_specimen.png",
+        "20231116_geometry.png",
+        "interpolationDIC2FE.m"
+      ]
+    },
+    "pending_verifications": {
+      "file_rights_and_attribution": "NOT_ASSESSED",
+      "specimen_and_boundary_contract": "NOT_ASSESSED",
+      "measurement_units_coordinate_frame_and_uncertainty": "NOT_ASSESSED",
+      "independent_source_specimen_and_split_identity": "NOT_ASSESSED"
+    }
+  }
+}

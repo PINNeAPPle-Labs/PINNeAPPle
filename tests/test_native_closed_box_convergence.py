@@ -83,6 +83,66 @@ class TestStagedEvidenceChecker(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown"):
             check({"unknown": 0.5}, {"value": 0.5}, 1e-8, 1e-13)
 
+    def test_adjacent_pair_rejects_tampered_records_and_altered_interior_fields(self):
+        check = CHECKER["verify_adjacent_pair"]
+        coarse, fine = fixture_fields(4), fixture_fields(6)
+        # Constant field with known independent profile and volume L2 = 1/2.
+        coarse["velocity"][:] = 1.0
+        fine["velocity"][:] = 2.0
+        coarse_prediction, fine_prediction = np.ones(4), np.full(4, 2.0)
+        expected = {"profile_relative_l2": 0.5, "common_volume_relative_l2": 0.5}
+        pair = check(coarse, fine, coarse_prediction, fine_prediction, expected, 1e-8, 1e-13)
+        for value in pair.values():
+            self.assertAlmostEqual(value, 0.5)
+        for key in expected:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "mismatch"):
+                check(
+                    coarse,
+                    fine,
+                    coarse_prediction,
+                    fine_prediction,
+                    {**expected, key: 0.4},
+                    1e-8,
+                    1e-13,
+                )
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            check(coarse, fine, 0.5 * coarse_prediction, fine_prediction, expected, 1e-8, 1e-13)
+        for invalid in (float("nan"), float("inf"), True, "0.5"):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                check(
+                    coarse,
+                    fine,
+                    coarse_prediction,
+                    fine_prediction,
+                    {**expected, "common_volume_relative_l2": invalid},
+                    1e-8,
+                    1e-13,
+                )
+        # Change an earlier interior field while leaving final face data and
+        # supplied marker vectors/records unchanged.
+        fine["velocity"][2, 1, 1, 1, 2] = 4.0
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            check(coarse, fine, coarse_prediction, fine_prediction, expected, 1e-8, 1e-13)
+
+    def test_adjacent_pair_refuses_missing_records_and_undefined_denominator(self):
+        check = CHECKER["verify_adjacent_pair"]
+        coarse, fine = fixture_fields(4), fixture_fields(6)
+        coarse["velocity"][:] = 1.0
+        fine["velocity"][:] = 2.0
+        a, b = np.ones(4), np.full(4, 2.0)
+        with self.assertRaises(ValueError):
+            check(coarse, fine, a, b, {"profile_relative_l2": 0.5}, 1e-8, 1e-13)
+        with self.assertRaises(ValueError):
+            check(
+                coarse,
+                fine,
+                a,
+                np.zeros(4),
+                {"profile_relative_l2": 0.5, "common_volume_relative_l2": 0.5},
+                1e-8,
+                1e-13,
+            )
+
     def test_effective_order_is_only_reported_for_aligned_differences(self):
         meshes = (16, 24, 32)
         vectors = [np.array([1.0, 2.0]) + np.array([0.7, -0.2]) / n**2 for n in meshes]

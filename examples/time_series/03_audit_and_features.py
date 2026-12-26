@@ -6,15 +6,16 @@ Shows:
   - keeping things safe if optional deps aren't installed (statsmodels/ruptures)
 
 Run:
-  python examples/pinneapple_timeseries/03_audit_and_features.py
+  python examples/time_series/03_audit_and_features.py
 """
 
 from __future__ import annotations
 
 import math
+
 import numpy as np
 
-from pinneapple_timeseries import TSAuditor, TSFeatureEngineer, ForecastProblemSpec
+from pinneapple_systems.time_series import ForecastProblemSpec, TSAuditor, TSFeatureEngineer
 
 
 def make_series(T: int = 2000, seed: int = 0) -> np.ndarray:
@@ -32,29 +33,36 @@ def main() -> None:
     t = np.arange(len(y), dtype=float)
 
     problem = ForecastProblemSpec(
-        name="audit_demo",
-        target_name="y",
+        target_cols=("y",),
         freq="H",  # hourly (used only as metadata)
         horizon=24,
         input_len=96,
     )
 
     auditor = TSAuditor()
-    report = auditor.run(y, meta={"name": problem.name, "T": len(y), "freq": problem.freq})
+    report = auditor.run(
+        y,
+        meta={
+            "name": "audit_demo",
+            "target_cols": list(problem.target_cols),
+            "T": len(y),
+            "freq": problem.freq,
+        },
+    )
 
     print("=== Audit summary ===")
-    for section in report.sections:
+    for section in report.sections.values():
         print(f"\n[{section.name}]")
 
-        # Each section contains a list of entries. Keep printing lightweight.
-        for entry in section.items[:5]:
-            status = entry.get("status", "")
-            key = entry.get("key", "")
-            msg = entry.get("message", "")
-            print(f"- {key:18s} {status:10s} {msg}")
+        # Results are diagnostic dictionaries, keyed by test name.
+        entries = list(section.results.items())
+        for key, result in entries[:5]:
+            status = "ok" if result.get("ok") else "not ok"
+            message = result.get("error", "")
+            print(f"- {key:18s} {status:11s} {message}")
 
-        if len(section.items) > 5:
-            print(f"  ... (+{len(section.items) - 5} more)")
+        if len(entries) > 5:
+            print(f"  ... (+{len(entries) - 5} more)")
 
     print("\n=== Feature engineering ===")
     fe = TSFeatureEngineer()
@@ -66,7 +74,9 @@ def main() -> None:
         nan_pct = float(np.mean(np.isnan(arr))) * 100.0
         print(f"- {k:16s} shape={arr.shape}  NaNs={nan_pct:5.1f}%")
 
-    print("\nTip: feed these features to your model (exogenous regressors) or to a downstream scaler.")
+    print(
+        "\nTip: feed these features to your model (exogenous regressors) or to a downstream scaler."
+    )
 
 
 if __name__ == "__main__":

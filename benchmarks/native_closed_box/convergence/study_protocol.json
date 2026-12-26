@@ -1,0 +1,64 @@
+{
+  "schema": "native-closed-box-convergence-protocol/v1",
+  "issue": 4054,
+  "frozen_scope": "Unperturbed, closed, rectangular water cavity only; reproduction and staged numerical verification, not qualification.",
+  "timing_of_declaration": "Frozen before the fresh n16 execution and staged re-scoring. Previously published #4052/#4053 and earlier n24/n32/n40 reproduction evidence are already known; this is a prospective acceptance rule for subsequent refinements, not a blind preregistration of the historical runs.",
+  "source_main": "b0ec0a401955824f86c70a0f0ae68a35db3b9376",
+  "source_inputs": {
+    "src/pinneapple_simulation/numerical_solvers/native_closed_box.py": "f325add11d65a14aec1684ff56790f53cd25ebc771f700b91f691f95aff9cccd",
+    "benchmarks/native_closed_box/run_native.py": "bf8e2abcaf92f3cf216b38bb64e28e69bcd59a82f2cfb6f56361103dfdd28d73",
+    "benchmarks/native_closed_box/compare.py": "d2577386baab87f5655ec6a354d6992a7a2ed74da866aaabc6d47eccd5a08e61",
+    "benchmarks/native_closed_box/measured_profiles.csv": "0ff9ee448bf39b959bae2b982bb4e08863030d25d6973f3f348b7244b9920326",
+    "benchmarks/native_closed_box/outputs/comparison_metrics.json": "81fffa7be7143ddce2664fdd7c09f6eabc2efaa68cd5523419c875ea8a646b7b",
+    "tests/test_native_closed_box.py": "a0333d21176138638917617e57030037a12991e38fbb7f6f86652c78902c7fcf"
+  },
+  "experiment": {
+    "reference": "Guermond, Migeon, Pineau and Quartapelle, J. Fluid Mech. 450 (2002), 169–199, DOI 10.1017/S0022112001006383",
+    "author_publication": "https://people.tamu.edu/~guermond/PUBLICATIONS/guermond_migeon_quartapelle_JFM_2002.pdf",
+    "width_mm": 62,
+    "span_mm": 124,
+    "lid_speed_mm_s": 18,
+    "reynolds_number": 1000,
+    "nondimensional_lengths": [1, 1, 2],
+    "nondimensional_viscosity": 0.001,
+    "lid_axis": 1,
+    "lid_side": 0,
+    "lid_velocity": [-1, 0, 0],
+    "ramp_time": 0.0146,
+    "duration": 12,
+    "upwind_fraction": 0.05,
+    "record_times": [0, 2, 4, 6, 8, 10, 12],
+    "observation_times": [4, 8, 12],
+    "locked_observation_count": 72,
+    "measurement_relative_precision_reported": 0.03,
+    "canonical_crlf_observation_sha256": "8767ce2981fd9c32995ac32889ad168b01b7cdac9a60a3e67b3a77af3ba74925",
+    "observation_note": "Existing selected digitized marker coordinates only; no re-digitization, fitting or new experiments. The paper reports relative accuracy better than 3 percent and repeats per plane, but the extracted points are not independent replicates or a formal uncertainty distribution. Positional and velocity extraction bounds come from locked CSV columns. Boundary/geometry sensitivity is described in the primary paper."
+  },
+  "numerical_gates": {
+    "reproduction_metric_relative_tolerance": 1e-8,
+    "reproduction_metric_absolute_tolerance": 1e-13,
+    "profile_relative_l2_max": 0.01,
+    "common_volume_relative_l2_max": 0.02,
+    "required_consecutive_spatial_pairs": 2,
+    "fixed_mesh_half_step_profile_relative_l2_max": 0.002,
+    "fixed_mesh_half_step_volume_relative_l2_max": 0.004,
+    "max_divergence_U_over_B": 1e-10,
+    "max_normal_wall_velocity_over_U": 1e-12,
+    "max_signed_net_boundary_flux_over_UB2": 1e-10,
+    "max_CFL": 0.4,
+    "rationale": "A practical numerical budget, not an experimentally established acceptance threshold: 1 percent relative profile change is below the reported 3 percent measurement precision and is intended to keep marker numerical uncertainty small relative to digitization uncertainty; the unmeasured full-volume diagnostic gets 2 percent. Two consecutive spatial pairs reduce the chance of an accidental plateau. A same-mesh half-step check at the finest grid used for any independence claim must consume at most one fifth of each spatial budget. Conservation and CFL limits follow existing focused closed-box test expectations (wall flux is an additional explicitly normalized final-face check). No threshold is adjusted to make an observed result pass."
+  },
+  "scoring": {
+    "spatial": "Unchanged benchmark comparison: adjacent spatial-grid profile predictions at identical locked marker coordinates and common inside-domain coarse cell centres; all 3 velocity components for volume. No extrapolation. Report global, plane and time scores separately. For a later higher-resolution study use a fixed common evaluation support for unequal-ratio order diagnostics as a separate analysis; no asymptotic order or GCI claimed unless a consistent positive order and regime are established.",
+    "measurement": "Descriptive only: reproduce existing RMSE and relative L2; report per-marker horizontal digitization position allowance and vertical digitization allowance plus 3 percent magnitude as illustrative ranges, not confidence intervals or an industrial pass criterion.",
+    "verdict": "PASS for exact baseline reproduction iff all recorded comparison metrics match locked published summaries and field integrity/conservation checks pass. Spatial REVIEW whenever the convergence budget is not satisfied or finest-grid time-step evidence is missing; REJECT corrupted data or violated conservation/CFL gates. Numerical agreement is separate from physical agreement and qualification."
+  },
+  "resource_plan": {
+    "historical_reproductions": [24, 32, 40],
+    "fresh_staged_mesh": 16,
+    "single_cpu_threads": 1,
+    "fresh_n16_timeout_seconds": 180,
+    "published_but_not_yet_independently_reproduced": [48, "32_dt2"],
+    "prospective_refinements": "Reuse unchanged runner. Consider n48 baseline replay and n56 refinement only after staged review and resource assessment; existing 500000-cell and 3000000-history limits remain in force. Never loosen solver guards or report incomplete runs."
+  }
+}

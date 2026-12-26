@@ -419,3 +419,41 @@ start at all (a wrong keyword is a run that stops, and its log says which line);
 `conduction_profile` (`erro_pct` is in `results()` already); and, for Elmer's elasticity case, does the deflection match
 the beam -- which also says which 2-D hypothesis the solver took, and is why that case ships without a reference number
 instead of with a guessed one.
+
+## Splash-CFD: local file utilities, not an execution backend
+
+Status inventory for [#4039](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/4039),
+reviewed against `c18ec90ab2f276797af0bbbfd0b9e38fee3a56fe` on 2026-12-26.
+Splash describes its desktop software as an OpenFOAM workflow interface, not a separate numerical solver.
+The existing [OpenFOAM case guide](openfoam_native_cases.md) covers PINNeAPPle's supported native case
+entry points. Ordinary OpenFOAM file interchange is distinct from compatibility with a partner container,
+service or API; one does not establish the other.
+
+| Existing local source | Evidence and limit |
+| --- | --- |
+| [Archive reader](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/c18ec90ab2f276797af0bbbfd0b9e38fee3a56fe/src/pinneapple_data/adapters/splash_archive_adapter.py) | Describes loading local `.splash` archives using existing OpenFOAM readers, and records that it was promoted from the downstream `splash-pinneapple` project. |
+| [Archive packer and integrity helpers](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/c18ec90ab2f276797af0bbbfd0b9e38fee3a56fe/src/pinneapple_simulation/external_solvers/openfoam/splash_packer.py) | Documents local archive creation and integrity inspection. Its docstring says the container was inferred from an externally produced archive, not an official specification. |
+| [Existing fixture tests](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/c18ec90ab2f276797af0bbbfd0b9e38fee3a56fe/tests/pinneapple_simulation/test_splash_packer.py) | Describes file packaging and integrity checks using a fake case directory, without OpenFOAM installed. These tests were not rerun for this documentation inventory. |
+
+**Provenance review required.** The reader's introduction is visible in
+[8e46894](https://github.com/PINNeAPPle-Labs/PINNeAPPle/commit/8e4689437108999a62f828658ef2be56771580f7),
+and the packer's in [8d94ec9](https://github.com/PINNeAPPle-Labs/PINNeAPPle/commit/8d94ec949a5caafe1833b859524cc63f6173defc).
+Their presence in the tree is not evidence of partner endorsement, an official container contract, or permission
+for an expanded integration. The reviewed [repository licensing policy](../licensing.md) calls for source
+attribution and compatible terms; maintainers should confirm the downstream source provenance, the applicable
+rights for the container format, and any required notices before further integration. This note records questions,
+not a determination of licence compatibility or a change to the dependency licence record.
+
+The upstream [desktop source licence](https://github.com/cfddose/Splash/blob/657ce930b10d8b3a3c0b08a26608539cfdf2bea1/LICENSE)
+contains LGPL v3.0. The [Splash public terms](https://www.splash-cfd.com/terms) reviewed here (version 2026-09-29,
+sections 5 and 6) distinguish the desktop-source licence from hosted service rights, assert rights in container
+formats and documentation, and restrict reverse engineering of the hosted service and certain commercial uses.
+The terms also distinguish educational and commercial service plans. A public desktop-source licence or existing
+local file utility does not by itself establish permission for cloud access, partner APIs, redistribution, or
+commercial service use. Confirm the applicable terms, authorized interfaces and any partner agreements before
+such work; this note neither grants nor asserts those permissions.
+
+**NOT_RUN / NOT_CONFIRMED:** no partner-verified archive round trip, official format/version contract,
+authorized API/cloud execution, reverse exchange of models, or independent physical validation was established
+in this documentation inventory. Existing local file-utility code is not a claim of bidirectional product
+interoperability. Do not list Splash as a verified solver backend based on this inventory.

@@ -66,17 +66,23 @@ The [module map](docs/architecture/module_map.md) explains the architecture and 
 
 ---
 
-## PINNeAPPle 1.0 (Beta)
+## PINNeAPPle 1.2.0 (Beta)
 
-The 1.0 series is published on [PyPI](https://pypi.org/project/pinneapple/) as **Beta**. The [API policy](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/api_stability.md) distinguishes a compatibility-managed core from experimental APIs. The version number is not a claim of complete cross-platform or production validation.
+The latest published release is [PINNeAPPle 1.2.0 on PyPI](https://pypi.org/project/pinneapple/1.2.0/) (24 December 2026). PINNeAPPle remains **Beta**. The [API policy](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/api_stability.md) distinguishes a compatibility-managed core from experimental APIs. The version number is not a claim of complete cross-platform or production validation.
 
-What shipped with 1.0.0:
+Highlights of 1.2.0 (see the [versioned changelog](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/v1.2.0/CHANGELOG.md#120---2026-12-21) for the release scope):
+
+- PhysicsDataBundle for exchanging nodal fields among solvers and surrogate pipelines, with stage-specific evidence checks.
+- Additional optional solver, geometry, model and agent integrations; availability depends on external packages and configuration.
+- Guarded surrogate workflows, independent reference-grid evaluation, conditional search and frozen-test verification gates.
+
+The 1.0.0 foundational release introduced:
 
 - Install profiles for first studies, CFD, research, and deployment. The [Quickstart](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/GETTING_STARTED.md) has 13 recipes with smoke tests.
 - Reproducible numerical preflight protocols: [1D heat conduction](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-heat1d.md) with a closed-form reference and an independent solver, and a [small CPU Poisson comparison with a reference PINN library](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/benchmarks/1.0.0-preflight-poisson.md). The published measurements were taken on development code, not the released wheel; they are not evidence of a general speed or accuracy advantage.
 - An [experimental `PhysicalProblem` study workflow](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/guides/agent_physics_study.md) with seven operations discoverable through MCP and machine-readable evidence.
 
-See the [1.0 changelog](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CHANGELOG.md#100---2026-12-03) and the [migration notes](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/migration/1.0.md). The gallery and roadmap below include research demos and proposed work, not a list of validated release features.
+See the [1.0.0 changelog](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CHANGELOG.md#100---2026-12-03) and the [migration notes](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/docs/migration/1.0.md). The GitHub `main` branch, gallery and roadmap may include work newer than 1.2.0. Development implementations, research demonstrations and proposed work are not evidence that a capability is available or industrially qualified in the published wheel.
 
 ## Statement of need
 
@@ -474,7 +480,20 @@ The Engineering Apps in [`apps/`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/
 
 ## Releases
 
-| release | theme | tracking issue |
+Published 1.x versions on PyPI:
+
+| Version | Scope |
+|---|---|
+| [1.2.0](https://pypi.org/project/pinneapple/1.2.0/) | Latest release; Beta, expanded data exchange and optional workflows |
+| [1.1.1](https://pypi.org/project/pinneapple/1.1.1/) | Beta; packaging and model-card integrity fix |
+| [1.1.0](https://pypi.org/project/pinneapple/1.1.0/) | Beta; consolidated library improvements |
+| [1.0.2](https://pypi.org/project/pinneapple/1.0.2/) | Beta patch |
+| [1.0.1](https://pypi.org/project/pinneapple/1.0.1/) | Beta patch |
+| [1.0.0](https://pypi.org/project/pinneapple/1.0.0/) | Initial 1.x Beta release |
+
+Full [PyPI release history](https://pypi.org/project/pinneapple/#history) and [changelog](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/main/CHANGELOG.md). The historical roadmap milestones below are tracking milestones, not necessarily separately published PyPI versions.
+
+| milestone | theme | tracking issue |
 |---|---|---|
 | **v0.7.0** | Foundations you can trust: one front door, the Experiment record with provenance (PINNeAPPle Lab), benchmark protocol, units, plugins, CI tiers | [#420](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/420) |
 | **v0.8.0** | Surrogates with evidence: validation cards, V&V reports, FMU export, measured cost, active learning, multi-fidelity, law discovery, vision | [#421](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/421) |
@@ -526,8 +545,8 @@ Correct formulations, reliable validation, understanding failure modes, and deci
 
 ## Citation
 
-If you use PINNeAPPle in your research, please cite it. [`CITATION.cff`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/1bbe731e7a736aa8165fe264a0d16860cf171c14/CITATION.cff) holds the citation metadata
-(GitHub shows it under "Cite this repository"):
+If you use PINNeAPPle in your research, please cite it. [`CITATION.cff`](https://github.com/PINNeAPPle-Labs/PINNeAPPle/blob/v1.2.0/CITATION.cff) holds the citation metadata
+(GitHub shows it under "Cite this repository"). The DOI below identifies the release collection (concept DOI); cite the exact version or version-specific DOI used in your work where available:
 
 ```bibtex
 @software{pinneapple2026,
@@ -535,8 +554,8 @@ If you use PINNeAPPle in your research, please cite it. [`CITATION.cff`](https:/
   author       = {Barros, Yan and Schiassi, Enrico},
   year         = {2026},
   url          = {https://github.com/PINNeAPPle-Labs/PINNeAPPle},
-  version      = {0.7.0},
-  doi          = {10.5281/zenodo.23343062}
+  version      = {1.2.0},
+  doi          = {10.5281/zenodo.23343061}
 }
 ```
 

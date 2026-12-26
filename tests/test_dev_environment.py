@@ -65,3 +65,22 @@ def test_the_dev_container_runs_the_same_setup():
     config = json.loads(uncommented)
     assert config["postCreateCommand"].startswith("make setup")
     assert config["remoteUser"] and config["image"]
+
+
+def test_sbom_owns_its_requirements_input():
+    """A previous failure can skip pip-audit, but the always-run SBOM still needs the same input."""
+    import yaml
+
+    workflow = yaml.safe_load((ROOT / ".github/workflows/security.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["scan"]["steps"]
+    pip_audit = next(step for step in steps if step.get("name", "").startswith("pip-audit ("))
+    sbom = next(step for step in steps if step.get("name", "").startswith("SBOM ("))
+    writer = next(line.strip() for line in pip_audit["run"].splitlines()
+                  if line.strip().endswith("> app-requirements.txt"))
+    sbom_lines = [line.strip() for line in sbom["run"].splitlines()]
+    assert sbom["if"] == "always()"
+    assert writer in sbom_lines, "SBOM must rebuild its input even when pip-audit is skipped"
+    consumer = next(
+        line for line in sbom_lines if line.startswith("pip install -r app-requirements.txt")
+    )
+    assert sbom_lines.index(writer) < sbom_lines.index(consumer)

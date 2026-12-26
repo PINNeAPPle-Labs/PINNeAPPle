@@ -1,0 +1,1 @@
+- **Behavior:** Multi-fidelity workflows reuse the measured low-fidelity training prefix and score both holdout comparisons from one low-fidelity evaluation, avoiding duplicate evaluations and inconsistent measurements.

@@ -212,13 +212,19 @@ def run_experiment(source: Any, *, architectures: Sequence[str] | None = None,
     Returns ``{"rows", "trials", "table", "dataset", "settings", "paths", "models"}`` — the aggregate, the raw trials,
     the markdown table, the dataset's manifest, the settings, where the artifacts were written (empty when ``out_dir``
     is None) and, with ``keep_models``, the trained module of every trial under ``"{architecture}__{seed}"`` (empty
-    otherwise: a model is not JSON, so the filed artifacts never carry one)."""
+    otherwise: a model is not JSON, so the filed artifacts never carry one).
+
+    In the dataset's manifest, ``n_cases`` is every case the dataset holds and ``n_scored_cases`` is the number of
+    distinct cases in the ``train``, ``val`` and ``test`` splits, the three this run uses. A case in no split, or only
+    in another one (such as ``physics_corpus.build_family``'s ``test_extrapolation``), is not counted."""
     from .library import resolve
     from .protocol import run_benchmark
 
     settings = settings or ExperimentSettings()
     settings.validate()
     dataset, manifest = _dataset_of(source)
+    used = {i for k in ("train", "val", "test") for i in dataset.splits.get(k, ())}
+    manifest = {**manifest, "n_scored_cases": len(used)}
     if settings.max_nodes:
         from .protocol import subsample_nodes
         dataset = subsample_nodes(dataset, int(settings.max_nodes))
@@ -308,7 +314,8 @@ def _report_text(name: str, manifest: dict[str, Any], settings: ExperimentSettin
     lines = [f"# Surrogate experiment — {name}", ""]
     if manifest.get("description"):
         lines += [str(manifest["description"]), ""]
-    lines += [f"- cases: {manifest.get('n_cases')} — train {split.get('train', '?')}, "
+    lines += [f"- cases: {manifest.get('n_cases')} ({manifest.get('n_scored_cases', '?')} in train/val/test) — "
+              f"train {split.get('train', '?')}, "
               f"validation {split.get('val', '?')}, test {split.get('test', '?')}",
               f"- design parameters: {', '.join(manifest.get('design') or []) or 'none (geometry-only study)'}",
               f"- outputs: {', '.join((manifest.get('fields') or {}).keys())}",

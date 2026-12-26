@@ -203,6 +203,43 @@ def predictions_and_overlap(fields, rows, profile):
     return np.asarray(values), sum(overlaps)
 
 
+def verify_adjacent_pair(coarse, fine, coarse_prediction, fine_prediction, recorded, rtol, atol):
+    """Independently check the published pair convention on common interior support."""
+    q, qb = coarse["coordinates"], fine["coordinates"]
+    axes = (qb[:, 0, 0, 0], qb[0, :, 0, 1], qb[0, 0, :, 2])
+    values, references = [], []
+    for t in TIMES:
+        ai = np.flatnonzero(np.isclose(coarse["time"], t))
+        bi = np.flatnonzero(np.isclose(fine["time"], t))
+        require(len(ai) == len(bi) == 1, "Missing or ambiguous observation time")
+        interp = RegularGridInterpolator(axes, fine["velocity"][bi[0]], bounds_error=False)
+        sampled = interp(q)
+        valid = np.isfinite(sampled).all(axis=-1)
+        require(valid.any(), "Empty common interior support")
+        values.append(coarse["velocity"][ai[0]][valid].ravel())
+        references.append(sampled[valid].ravel())
+    a, b = np.concatenate(values), np.concatenate(references)
+    profile_norm, volume_norm = np.linalg.norm(fine_prediction), np.linalg.norm(b)
+    require(
+        np.isfinite(profile_norm)
+        and profile_norm > 0
+        and np.isfinite(volume_norm)
+        and volume_norm > 0,
+        "Undefined relative L2 denominator",
+    )
+    pair = {
+        "profile_relative_l2": float(
+            np.linalg.norm(coarse_prediction - fine_prediction) / profile_norm
+        ),
+        "common_volume_relative_l2": float(np.linalg.norm(a - b) / volume_norm),
+    }
+    require(
+        isinstance(recorded, dict) and set(recorded) == set(pair), "Unexpected pair metric coverage"
+    )
+    compare_numeric_records(pair, recorded, rtol, atol)
+    return pair
+
+
 def fixed_volume_vector(fields, points):
     xyz = fields["coordinates"]
     axes = (xyz[:, 0, 0, 0], xyz[0, :, 0, 1], xyz[0, 0, :, 2])
@@ -314,6 +351,9 @@ def main():
     diagnostics, predictions, volumes, files = {}, [], [], {}
     conservative = True
     fixed_points = None
+    previous_fields = None
+    previous_key = None
+    recomputed_pairs = {}
     for n, key in zip(MESHES, keys, strict=True):
         field = args.outputs / f"{key}.npz"
         diag = args.outputs / f"{key}_diagnostics.json"
@@ -347,6 +387,18 @@ def main():
             "illustrative_marker_band_overlap_count": overlaps,
             "illustrative_marker_band_total": len(rows),
         }
+        if previous_fields is not None:
+            pair_key = f"{previous_key}_to_{key}"
+            recomputed_pairs[pair_key] = verify_adjacent_pair(
+                previous_fields,
+                fields,
+                predictions[-1],
+                prediction,
+                actual["comparisons"][pair_key],
+                gates["reproduction_metric_relative_tolerance"],
+                gates["reproduction_metric_absolute_tolerance"],
+            )
+        previous_fields, previous_key = fields, key
         predictions.append(prediction)
         if fixed_points is None:
             fixed_points = fields["coordinates"].copy()
@@ -366,9 +418,10 @@ def main():
         "protocol_sha256": digest(PROTOCOL),
         "baseline_reproduction": "PASS" if conservative else "REJECT",
         "spatial_convergence": spatial_verdict(
-            [actual["comparisons"][k] for k in pair_keys], None, conservative, gates
+            [recomputed_pairs[k] for k in pair_keys], None, conservative, gates
         ),
         "numeric_matches": matches,
+        "independent_adjacent_pair_checks": recomputed_pairs,
         "comparison": actual,
         "mesh_diagnostics": diagnostics,
         "fixed_support_order_diagnostics": {

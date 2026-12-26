@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
-from numbers import Real
+from numbers import Integral, Real
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -283,8 +283,38 @@ def _finite_data(data):
     return data
 
 
+def _integer_coo(data, rows, cols, shape):
+    """Sum validated integer coordinates exactly before their one float64 conversion."""
+    from scipy import sparse
+
+    totals = {}
+    for value, row, col in zip(data, rows, cols, strict=True):
+        if not isinstance(value, Integral) or isinstance(value, (bool, np.bool_)):
+            raise ValueError("integer sparse storage must contain integer coefficients")
+        key = (int(row), int(col))
+        totals[key] = totals.get(key, 0) + int(value)
+    values, out_rows, out_cols = [], [], []
+    for (row, col), exact in totals.items():
+        if exact == 0:
+            continue
+        try:
+            rounded = float(exact)
+        except OverflowError as exc:
+            raise ValueError("integer sparse sum must remain finite after conversion") from exc
+        if not np.isfinite(rounded):
+            raise ValueError("integer sparse sum must remain finite after conversion")
+        values.append(rounded)
+        out_rows.append(row)
+        out_cols.append(col)
+    return sparse.coo_matrix((values, (out_rows, out_cols)), shape=shape, dtype=np.float64)
+
+
+def _compressed_major_indices(pointer):
+    return np.repeat(np.arange(len(pointer) - 1, dtype=np.int64), np.diff(pointer))
+
+
 def _canonical_sparse(raw):
-    """Validate storage and convert to float before any duplicate coalescing."""
+    """Validate storage; coalesce integers exactly, then convert to float64."""
     from scipy import sparse
 
     nrow, ncol = raw.shape
@@ -295,14 +325,28 @@ def _canonical_sparse(raw):
         if data.ndim != 1:
             raise ValueError("invalid sparse storage data shape")
         constructor = sparse.csr_matrix if fmt == "csr" else sparse.csc_matrix
-        converted = constructor((_finite_data(data), indices, pointer), shape=raw.shape)
+        if data.dtype.kind in "iu":
+            # The validated compressed constructor does not coalesce. Avoid a
+            # Python coordinate map for already canonical integer storage.
+            checked = constructor((data.copy(), indices, pointer), shape=raw.shape)
+            if checked.has_canonical_format:
+                converted = constructor((_finite_data(data), indices, pointer), shape=raw.shape)
+            else:
+                major_indices = _compressed_major_indices(pointer)
+                row, col = (major_indices, indices) if fmt == "csr" else (indices, major_indices)
+                converted = _integer_coo(data, row, col, raw.shape)
+        else:
+            converted = constructor((_finite_data(data), indices, pointer), shape=raw.shape)
     elif fmt == "coo":
-        data = _finite_data(raw.data)
+        data = np.asarray(raw.data)
         if data.ndim != 1:
             raise ValueError("invalid sparse storage data shape")
         row = _index_vector(raw.row, len(data), nrow)
         col = _index_vector(raw.col, len(data), ncol)
-        converted = sparse.coo_matrix((data, (row, col)), shape=raw.shape)
+        if data.dtype.kind in "iu":
+            converted = _integer_coo(data, row, col, raw.shape)
+        else:
+            converted = sparse.coo_matrix((_finite_data(data), (row, col)), shape=raw.shape)
     elif fmt == "bsr":
         data = np.asarray(raw.data)
         if data.ndim != 3 or not data.shape[1] or not data.shape[2]:
@@ -311,7 +355,27 @@ def _canonical_sparse(raw):
         if nrow % br or ncol % bc:
             raise ValueError("invalid sparse storage block shape")
         data, indices, pointer = _compressed_storage(raw, nrow // br, ncol // bc)
-        converted = sparse.bsr_matrix((_finite_data(data), indices, pointer), shape=raw.shape)
+        if data.dtype.kind in "iu":
+            checked = sparse.bsr_matrix((data.copy(), indices, pointer), shape=raw.shape)
+            if checked.has_canonical_format:
+                converted = sparse.bsr_matrix(
+                    (_finite_data(data), indices, pointer), shape=raw.shape
+                )
+            else:
+                # Coordinate expansion is proportional to stored block cells,
+                # not the size of the dense matrix. Distinct block cells are
+                # accumulated independently, including duplicate blocks.
+                block_rows = _compressed_major_indices(pointer)
+                row = block_rows[:, None, None] * br + np.arange(br)[None, :, None]
+                col = indices[:, None, None] * bc + np.arange(bc)[None, None, :]
+                converted = _integer_coo(
+                    data.ravel(),
+                    np.broadcast_to(row, data.shape).ravel(),
+                    np.broadcast_to(col, data.shape).ravel(),
+                    raw.shape,
+                )
+        else:
+            converted = sparse.bsr_matrix((_finite_data(data), indices, pointer), shape=raw.shape)
     elif fmt == "lil":
         if len(raw.rows) != nrow or len(raw.data) != nrow:
             raise ValueError("invalid sparse storage row count")
@@ -324,9 +388,15 @@ def _canonical_sparse(raw):
                     ncol,
                 )
             )
-            values.extend(_vector(data, len(data), "matrix coefficients"))
+            if raw.dtype.kind in "iu":
+                values.extend(data)
+            else:
+                values.extend(_vector(data, len(data), "matrix coefficients"))
             row.extend([i] * len(data))
-        converted = sparse.coo_matrix((values, (row, col)), shape=raw.shape, dtype=float)
+        if raw.dtype.kind in "iu":
+            converted = _integer_coo(values, row, col, raw.shape)
+        else:
+            converted = sparse.coo_matrix((values, (row, col)), shape=raw.shape, dtype=float)
     elif fmt == "dok":
         row, col, values = [], [], []
         for key, value in raw.items():

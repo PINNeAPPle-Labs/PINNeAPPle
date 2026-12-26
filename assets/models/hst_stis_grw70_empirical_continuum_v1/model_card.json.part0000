@@ -39,11 +39,13 @@
     "dataset": "hst_wfc3_stis_real_observations",
     "original_checkpoint_sha256": "32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c",
     "source_commit": "56e684b1329f135e21955f1aa27271995536209b",
-    "original_decision": "REVIEW"
+    "original_decision": "NOT_RUN",
+    "catalogue_research_decision": "REVIEW"
   },
   "known_limitations": [
     "Research archive only: not production approved; no extra certification inferred.",
-    "Inference only; extrapolation refused unless explicitly requested for research diagnosis."
+    "Inference only; extrapolation refused unless explicitly requested for research diagnosis.",
+    "REVIEW is catalogue research admission, not a VeriPhysics report; original VeriPhysics NOT_RUN."
   ],
   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045",
   "license": "apache-2.0",

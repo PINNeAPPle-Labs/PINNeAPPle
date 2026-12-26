@@ -20,7 +20,7 @@
     "test/dp_total_pa_rmse",
     "test/Nu_m_rmse"
    ],
-   "card_tolerance": 1e-05,
+   "card_tolerance": 0.00001,
    "trust_decision": "REJECT",
    "production_approved": false,
    "hf_repo": "PINNeAPPle-Labs/campaign-civil-heated-pipe-scalar-mlp",
@@ -81,7 +81,7 @@
     "test/grid_relative_l2",
     "test/native_relative_l2"
    ],
-   "card_tolerance": 1e-05,
+   "card_tolerance": 0.00001,
    "trust_decision": "REJECT",
    "production_approved": false,
    "hf_repo": "PINNeAPPle-Labs/campaign-civil-structural-pod-ridge-smoke",
@@ -157,20 +157,20 @@
     "heldout/relative_l2",
     "train/reduced_chi_squared"
    ],
-   "card_tolerance": 1e-05,
+   "card_tolerance": 0.00001,
    "trust_decision": "REVIEW",
    "production_approved": false,
    "hf_repo": "PINNeAPPle-Labs/hst-stis-grw70-empirical-continuum-v1",
    "repo_type": "model",
    "files": {
     "model_card.json": {
-     "sha256": "8d097d979e6b5e27c3f91a2448e6daed12ece06f934aa2ff73e2426a0c6bd1f0",
-     "size": 1648,
+     "sha256": "fcc6567d6b52f9b0d8ce576dcc38475313da55d41c13114a7e5b9e81580552c6",
+     "size": 1797,
      "pending_parts": [
       {
        "path": "assets/models/hst_stis_grw70_empirical_continuum_v1/model_card.json.part0000",
-       "sha256": "8d097d979e6b5e27c3f91a2448e6daed12ece06f934aa2ff73e2426a0c6bd1f0",
-       "size": 1648
+       "sha256": "fcc6567d6b52f9b0d8ce576dcc38475313da55d41c13114a7e5b9e81580552c6",
+       "size": 1797
       }
      ]
     },
@@ -868,7 +868,7 @@
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042",
    "source_commit": "b544b83e7d9592623c415995fdb69113000da875",
    "title": "Laboratory water flume measured and native shallow-water comparison",
-   "description": "Vosoughi et al. (2021), Data in Brief 36, 107082, Tables 3\u20135, DOI 10.1016/j.dib.2021.107082, CC BY 4.0. Depth arrays are numerical predictions, not measurements. Experimental front comparison not validated: interior relative L2 13.29%.",
+   "description": "Vosoughi et al. (2021), Data in Brief 36, 107082, Tables 3–5, DOI 10.1016/j.dib.2021.107082, CC BY 4.0. Depth arrays are numerical predictions, not measurements. Experimental front comparison not validated: interior relative L2 13.29%.",
    "license": "CC-BY-4.0",
    "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042",
    "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042",

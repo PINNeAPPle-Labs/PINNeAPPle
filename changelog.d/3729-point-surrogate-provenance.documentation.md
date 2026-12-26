@@ -1,0 +1,1 @@
+- Clarify historical PTv3 vendored code provenance and separate newer upstream code, weight and independent civilian data license metadata from unassessed qualification (#3729).

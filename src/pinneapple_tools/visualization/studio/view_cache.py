@@ -14,8 +14,8 @@ evaluating a model, decimating) and serves it again from disk. Two shapes are us
 """
 from __future__ import annotations
 
+import hashlib
 import json
-import re
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -25,17 +25,21 @@ from pinneapple_core.jsonable import to_jsonable
 
 __all__ = ["cached_view", "view_paths", "save_view", "prune_views"]
 
-_UNSAFE = re.compile(r"[^A-Za-z0-9_.-]")
-
-
 def view_paths(directory: str | Path, key: str) -> tuple[Path, Path]:
-    """The ``(json, glb)`` paths of ``key`` in ``directory`` (characters outside ``[A-Za-z0-9_.-]`` become ``_``,
-    so a key cannot leave the directory)."""
-    safe = _UNSAFE.sub("_", str(key))
-    if not safe.strip("."):
+    """The ``(json, glb)`` paths of the exact key, using versioned SHA-256 filenames.
+
+    The digest contains no path separators or case-dependent filename characters. The version
+    separator ``~`` was excluded by the previous sanitiser, so legacy cache files cannot be
+    mistaken for a current entry. Existing legacy files are left untouched; a miss rebuilds
+    the view. Empty and dot-only keys remain invalid.
+    """
+    raw = str(key)
+    if not raw.strip("."):
         raise ValueError(f"view key {key!r} is empty after sanitising")
+    digest = hashlib.sha256(raw.encode("utf-8", errors="surrogatepass")).hexdigest()
+    name = f"sha256-v1~{digest}"
     d = Path(directory)
-    return d / f"{safe}.json", d / f"{safe}.glb"
+    return d / f"{name}.json", d / f"{name}.glb"
 
 
 def cached_view(directory: str | Path, key: str, build: Callable[[], tuple[Any, dict]]) -> tuple[dict, Path]:

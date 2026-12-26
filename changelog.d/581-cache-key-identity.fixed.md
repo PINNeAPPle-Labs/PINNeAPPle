@@ -1,0 +1,1 @@
+- Use versioned SHA-256 identities for disk view cache keys, preventing distinct keys from sharing a cached payload; legacy cache entries are left untouched and rebuilt on demand (#581).

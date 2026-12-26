@@ -105,8 +105,12 @@ solve with zero incumbent objective and nonzero bound has no finite relative
 gap to report. These are consistency
 checks, not independent dual certificates. Successful LPs report their optimal
 value as the bound and a zero gap, never a fabricated bound for interrupted LPs.
-Sparse storage is validated and copied to float64 before duplicate coefficients
-are summed; nonfinite sums are refused. Python coefficient sequences containing
-booleans are refused before NumPy promotion; already-coerced numeric arrays
+Sparse storage is validated before duplicate coefficients are combined.
+Integer duplicates are accumulated using arbitrary-precision integers and the
+final sum is converted once to float64 (not each integer separately).
+Floating-point storage is copied to float64 before coalescing. Nonfinite
+sums are refused. The canonical matrix and solver still use float64, so
+integer sums outside its exact representable range may round once. Python
+coefficient sequences containing booleans are refused before NumPy promotion; already-coerced numeric arrays
 cannot reveal their original Python element types.
 LP/MPS file exchange is a separate increment.

@@ -1,0 +1,12 @@
+{
+ "code_hash": "d92cd746b500b069",
+ "figures": [],
+ "id": "model:campaign_civil_structural_pod_ridge_smoke",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 5.28,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "# campaign_civil_structural_pod_ridge_smoke\n\nCivil structural displacement-only POD/ridge research smoke\n\n**Task:** Civil structural displacement-only POD/ridge research smoke\n\n## Inputs\n\n| Name | Unit | Description |\n|---|---|---|\n| `t` | m |  |\n| `dc` | m |  |\n| `r` | m |  |\n| `h` | m |  |\n\n## Outputs\n\n| Name | Unit | Description |\n|---|---|---|\n| `displacement` | m |  |\n\n## Validity range\n\n- `t`: [0.006740909069776535, 0.013130384497344494]\n- `dc`: [0.05763502046465874, 0.10696012526750565]\n- `r`: [0.006939465180039406, 0.03456420451402664]\n- `h`: [0.3091292381286621, 0.47759854793548584]\n\n## Known limitations\n\n- Research archive only: not production approved; no extra certification inferred.\n- Inference only; extrapolation refused unless explicitly requested for research diagnosis.\n\n## Architecture\n- `Rank-3 POD plus ridge, 24×24×169×3 field` — `{\"adapter\": \"civil_structural_pod_ridge_npz\"}`\n\n## Physics\n\n## Validation\nReference: Original source PR #4018, locked numerical/observed reference\n\n| Metric | Value |\n|---|---|\n| test/grid_relative_l2 | 1.279837196628105 |\n| test/native_relative_l2 | 1.271483120968499 |\n\n## Trust\nDecision: **REJECT** · score — · coverage 0%\n\n\n## Training data\n\n- dataset: campaign_civil_structural_six_native_cases_data\n- original_checkpoint_sha256: f091719a491b9b23db68eeb06f858b5db7099d196a11035ca15da66fbf72f6be\n- source_commit: 7d7c1b5fbf2645b797b440610e311ebf831ddf86\n- original_decision: REJECT\n\nLicense: apache-2.0\n\n## Citation\n```\nhttps://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018\n```",
+ "timed_out": false
+}

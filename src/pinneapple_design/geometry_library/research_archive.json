@@ -943,5 +943,143 @@
    "mesh_count": 2
   },
   "dimensions_m": {}
+ },
+ "archived_jaxsso_civil_beams": {
+  "title": "JaxSSO civil beam line meshes (archived)",
+  "category": "civil",
+  "description": "Actual three original numerical line meshes, nodes/connectivity and fields. No solid CAD or structural qualification.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+  "dataset": "campaign_jaxsso_civil_beam_reference_data",
+  "files": {
+   "npz": "fields.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_civil_heated_pipe_cad": {
+  "title": "archived civil heated pipe cad",
+  "category": "civil",
+  "description": "Twelve original distinct CAD surfaces; STL, not native volume mesh.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014",
+  "dataset": "campaign_civil_heated_pipe_corrected_cfd_data",
+  "files": {
+   "stl": "verified_campaign/cases/c000/cad/geometry.stl",
+   "stl_01": "verified_campaign/cases/c001/cad/geometry.stl",
+   "stl_02": "verified_campaign/cases/c002/cad/geometry.stl",
+   "stl_03": "verified_campaign/cases/c003/cad/geometry.stl",
+   "stl_04": "verified_campaign/cases/c004/cad/geometry.stl",
+   "stl_05": "verified_campaign/cases/c005/cad/geometry.stl",
+   "stl_06": "verified_campaign/cases/c006/cad/geometry.stl",
+   "stl_07": "verified_campaign/cases/c007/cad/geometry.stl",
+   "stl_08": "verified_campaign/cases/c008/cad/geometry.stl",
+   "stl_09": "verified_campaign/cases/c009/cad/geometry.stl",
+   "stl_10": "verified_campaign/cases/c010/cad/geometry.stl",
+   "stl_11": "verified_campaign/cases/c011/cad/geometry.stl"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 12
+  },
+  "dimensions_m": {}
+ },
+ "archived_civil_structural_six_meshes": {
+  "title": "archived civil structural six meshes",
+  "category": "civil",
+  "description": "Six original native C3D4 node/connectivity sample arrays; not a new generated geometry.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018",
+  "dataset": "campaign_civil_structural_six_native_cases_data",
+  "files": {
+   "npz": "struct-campaign-native/samples/sample_0000.npz",
+   "npz_01": "struct-campaign-native/samples/sample_0001.npz",
+   "npz_02": "struct-campaign-native/samples/sample_0002.npz",
+   "npz_03": "struct-campaign-native/samples/sample_0003.npz",
+   "npz_04": "struct-campaign-native/samples/sample_0004.npz",
+   "npz_05": "struct-campaign-native/samples/sample_0005.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 6
+  },
+  "dimensions_m": {}
+ },
+ "archived_native_wall_channel_meshes": {
+  "title": "archived native wall channel meshes",
+  "category": "civil",
+  "description": "Three distinct original channel grid levels, actual hex connectivity in MMS arrays.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4020",
+  "dataset": "campaign_native_civil_wall_channel_fv_data",
+  "files": {
+   "npz": "mms_16.npz",
+   "npz_01": "mms_32.npz",
+   "npz_02": "mms_8.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 3
+  },
+  "dimensions_m": {}
+ },
+ "archived_native_regional_tet_meshes": {
+  "title": "archived native regional tet meshes",
+  "category": "civil",
+  "description": "Original tetrahedral numerical mesh levels and material regions, no structural approval.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4044",
+  "dataset": "campaign_native_regional_tet_elasticity_data",
+  "files": {
+   "npz": "final/laminate_P1.npz",
+   "npz_01": "final/laminate_P2.npz",
+   "npz_02": "final/manufactured_2.npz",
+   "npz_03": "final/manufactured_4.npz",
+   "npz_04": "final/manufactured_6.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 5
+  },
+  "dimensions_m": {}
+ },
+ "archived_experimental_cantilever_fem_meshes": {
+  "title": "archived experimental cantilever fem meshes",
+  "category": "civil",
+  "description": "Three native finest simulated metallic beam nodal field archives; measurement comparison, not experimental CAD acquisition.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4043",
+  "dataset": "campaign_experimental_cantilever_dic_data",
+  "files": {
+   "npz": "aluminum_nodal_finest.npz",
+   "npz_01": "brass_nodal_finest.npz",
+   "npz_02": "steel_nodal_finest.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 3
+  },
+  "dimensions_m": {}
  }
 }

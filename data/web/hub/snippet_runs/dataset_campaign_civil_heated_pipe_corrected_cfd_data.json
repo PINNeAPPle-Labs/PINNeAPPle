@@ -1,0 +1,12 @@
+{
+ "code_hash": "163b47c484831570",
+ "figures": [],
+ "id": "dataset:campaign_civil_heated_pipe_corrected_cfd_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.33,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Corrected native OpenFOAM heated water pipe QoI\n{'train': 5, 'val': 2, 'test': 3, 'shift': 2} Apache-2.0",
+ "timed_out": false
+}

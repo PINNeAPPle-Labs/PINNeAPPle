@@ -1,0 +1,58 @@
+{
+  "name": "hst_stis_grw70_empirical_continuum_v1",
+  "version": "0.1.0",
+  "task": "Weighted empirical astronomical continuum, not a neural model",
+  "description": "Weighted empirical astronomical continuum, not a neural model",
+  "inputs": [
+    {
+      "name": "wavelength",
+      "unit": "angstrom"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "flux",
+      "unit": "erg / (s cm2 angstrom)"
+    }
+  ],
+  "validity_range": {
+    "wavelength": [
+      1300.1969655240507,
+      1679.5966272162825
+    ]
+  },
+  "architecture": "Weighted polynomial degree 2",
+  "architecture_config": {
+    "adapter": "hst_empirical_continuum_npz"
+  },
+  "training_config": {
+    "train_pixels": 476,
+    "heldout_pixels": 117,
+    "no_veriphysics_report": true
+  },
+  "validation_metrics": {
+    "heldout/relative_l2": 0.021968477397054046,
+    "train/reduced_chi_squared": 2.289170252604411
+  },
+  "reference_source": "Original source PR #4045, locked numerical/observed reference",
+  "data_lineage": {
+    "dataset": "hst_wfc3_stis_real_observations",
+    "original_checkpoint_sha256": "32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c",
+    "source_commit": "56e684b1329f135e21955f1aa27271995536209b",
+    "original_decision": "NOT_RUN",
+    "catalogue_research_decision": "REVIEW"
+  },
+  "known_limitations": [
+    "Research archive only: not production approved; no extra certification inferred.",
+    "Inference only; extrapolation refused unless explicitly requested for research diagnosis.",
+    "REVIEW is catalogue research admission, not a VeriPhysics report; original VeriPhysics NOT_RUN."
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental"
+  ],
+  "trust_report": {
+    "decisao": "REVIEW"
+  }
+}

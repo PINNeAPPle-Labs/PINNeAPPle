@@ -1,0 +1,12 @@
+{
+ "code_hash": "47a0b155b46342e1",
+ "figures": [],
+ "id": "model:campaign_civil_heated_pipe_scalar_mlp",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 5.24,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "# campaign_civil_heated_pipe_scalar_mlp\n\nCorrected native civil heated pipe Nu and pressure-drop MLP\n\n**Task:** Corrected native civil heated pipe Nu and pressure-drop MLP\n\n## Inputs\n\n| Name | Unit | Description |\n|---|---|---|\n| `D` | mm |  |\n| `L_entry` | mm |  |\n| `L_heated` | mm |  |\n| `Re` | 1 |  |\n| `Pr` | 1 |  |\n\n## Outputs\n\n| Name | Unit | Description |\n|---|---|---|\n| `dp_total_pa` | Pa |  |\n| `Nu_m` | 1 |  |\n\n## Validity range\n\n- `D`: [9.6, 12.0]\n- `L_entry`: [57.599999999999994, 72.0]\n- `L_heated`: [100.8, 127.6]\n- `Re`: [80.0, 95.0]\n- `Pr`: [1.8, 2.2]\n\n## Known limitations\n\n- Research archive only: not production approved; no extra certification inferred.\n- Inference only; extrapolation refused unless explicitly requested for research diagnosis.\n\n## Architecture\n- `5-64-64-64-2 SiLU MLP` — `{\"adapter\": \"civil_heated_pipe_npz\"}`\n\n## Physics\n\n## Validation\nReference: Original source PR #4014, locked numerical/observed reference\n\n| Metric | Value |\n|---|---|\n| test/dp_total_pa_rmse | 0.08235115829993965 |\n| test/Nu_m_rmse | 0.19752708094320162 |\n\n## Trust\nDecision: **REJECT** · score — · coverage 0%\n\n\n## Training data\n\n- dataset: campaign_civil_heated_pipe_corrected_cfd_data\n- original_checkpoint_sha256: 9ce0d5db29d606afe079292bc61428116243de087d9148f4a823bf19cf8e3fda\n- source_commit: e82654d3a1f1ea728b3d939b83b026836943e350\n- original_decision: REJECT\n\nLicense: apache-2.0\n\n## Citation\n```\nhttps://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014\n```",
+ "timed_out": false
+}

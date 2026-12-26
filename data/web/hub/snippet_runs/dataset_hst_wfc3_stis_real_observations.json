@@ -1,0 +1,12 @@
+{
+ "code_hash": "c03a356ef751e3c6",
+ "figures": [],
+ "id": "dataset:hst_wfc3_stis_real_observations",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.41,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Real HST WFC3 image and STIS spectrum\n{'reference': 1024} CC0-1.0",
+ "timed_out": false
+}

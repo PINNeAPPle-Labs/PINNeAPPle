@@ -89,9 +89,24 @@ checks. `feasibility` contains violations keyed by IDs, while `max_violation`
 is the maximum raw bound/row component (not a dimensionless comparison between
 units), and `max_integrality_violation` is kept separate. `optimal`,
 `time_limit`, `limit`, `infeasible`, `unbounded`,
-`infeasible_or_unbounded`, and `error` distinguish outcomes; the solver's raw
-status and message are retained. A feasible time-limited incumbent is not a
-proof of optimality. MIP dual bounds and relative gaps are reported when available
-and use the original objective sense; successful LPs report their optimal value
-as the bound and a zero gap, never a fabricated bound for interrupted LPs.
+`infeasible_or_unbounded`, `unknown`, and `error` distinguish outcomes; the
+solver's raw status and message are retained. A model or numerical error is
+not evidence of infeasibility. Independently feasible finite points may be
+retained for ambiguous, unknown, or error outcomes, but their solver bound and
+gap are withheld. A feasible time-limited incumbent is not proof of optimality.
+MIP dual bounds and relative gaps use the original objective sense, and are
+checked for direction, gap consistency and the requested/default optimality
+gap. Bound direction uses an absolute 1e-8 and relative 1e-7 tolerance
+(with scale at least 1); gap consistency uses absolute 1e-7 and relative 1e-6.
+The optimality threshold uses 1e-4 by default (or the supplied MIP gap), with
+the same absolute and relative gap tolerances. Contradictory evidence becomes
+an error; missing required MIP optimality evidence becomes unknown. A limited
+solve with zero incumbent objective and nonzero bound has no finite relative
+gap to report. These are consistency
+checks, not independent dual certificates. Successful LPs report their optimal
+value as the bound and a zero gap, never a fabricated bound for interrupted LPs.
+Sparse storage is validated and copied to float64 before duplicate coefficients
+are summed; nonfinite sums are refused. Python coefficient sequences containing
+booleans are refused before NumPy promotion; already-coerced numeric arrays
+cannot reveal their original Python element types.
 LP/MPS file exchange is a separate increment.

@@ -1,0 +1,1 @@
+- Expose scikit-learn support-vector regression as the named `svr` estimator, with declared dependency and capabilities, including unavailable predictive uncertainty (#4026).

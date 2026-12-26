@@ -46,3 +46,52 @@ maximised at fixed area. The square `a = b = 1` is the known optimum. All six me
 The gradient methods are the cheapest in evaluations when gradients exist; Bayesian optimisation reaches the same answer in
 61 evaluations without gradients, which is the one to use when each evaluation is an expensive simulation. Optimal control
 and MPC are not part of this interface (roadmap X32); the existing `pinneapple_design.design_optimizer` pipeline is unchanged.
+
+## Explicit sparse linear and mixed-integer models
+
+Use a matrix model when the linear objective and constraints are known explicitly.
+The callable API above does not infer linearity. For example, maximize
+3x + 5y subject to x + 2y <= 6, x + y <= 4, and x, y >= 0:
+
+```python
+from scipy.sparse import csr_matrix
+from pinneapple_core.optim import LinearModel, LinearVariable, LinearRow
+
+model = LinearModel(
+    variables=[
+        LinearVariable("x", unit="u", id="v1"),
+        LinearVariable("y", unit="u", id="v2"),
+    ],
+    rows=[
+        LinearRow("r1", upper=6, unit="u1", id="row1"),
+        LinearRow("r2", upper=4, unit="u2", id="row2"),
+    ],
+    matrix=csr_matrix([[1, 2], [1, 1]]),
+    objective=[3, 5],
+    sense="maximize",
+    objective_unit="u_obj",
+)
+result = model.solve()
+assert result.status == "optimal"
+assert result.params == {"x": 2.0, "y": 2.0}
+assert result.objective_value == 16.0
+```
+
+Column and row order follow their descriptor sequences; names and IDs must each
+be unique in their own namespace. IDs default to names. Units are metadata and
+are not automatically converted. Rows support lower, upper, ranged, and equality
+bounds. Variables may declare `kind="integer"` or `kind="binary"`; binary
+variables default to [0, 1]. The matrix stays sparse. SciPy's HiGHS `linprog`
+and `milp` backends use the existing SciPy >= 1.10 dependency.
+
+The reported incumbent must pass the original-unit bound/row and integrality
+checks. `feasibility` contains violations keyed by IDs, while `max_violation`
+is the maximum raw bound/row component (not a dimensionless comparison between
+units), and `max_integrality_violation` is kept separate. `optimal`,
+`time_limit`, `limit`, `infeasible`, `unbounded`,
+`infeasible_or_unbounded`, and `error` distinguish outcomes; the solver's raw
+status and message are retained. A feasible time-limited incumbent is not a
+proof of optimality. MIP dual bounds and relative gaps are reported when available
+and use the original objective sense; successful LPs report their optimal value
+as the bound and a zero gap, never a fabricated bound for interrupted LPs.
+LP/MPS file exchange is a separate increment.

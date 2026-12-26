@@ -1,0 +1,82 @@
+{
+  "name": "campaign_civil_structural_pod_ridge_smoke",
+  "version": "0.1.0",
+  "task": "Civil structural displacement-only POD/ridge research smoke",
+  "description": "Civil structural displacement-only POD/ridge research smoke",
+  "inputs": [
+    {
+      "name": "t",
+      "unit": "m"
+    },
+    {
+      "name": "dc",
+      "unit": "m"
+    },
+    {
+      "name": "r",
+      "unit": "m"
+    },
+    {
+      "name": "h",
+      "unit": "m"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "displacement",
+      "unit": "m"
+    }
+  ],
+  "validity_range": {
+    "t": [
+      0.006740909069776535,
+      0.013130384497344494
+    ],
+    "dc": [
+      0.05763502046465874,
+      0.10696012526750565
+    ],
+    "r": [
+      0.006939465180039406,
+      0.03456420451402664
+    ],
+    "h": [
+      0.3091292381286621,
+      0.47759854793548584
+    ]
+  },
+  "architecture": "Rank-3 POD plus ridge, 24×24×169×3 field",
+  "architecture_config": {
+    "adapter": "civil_structural_pod_ridge_npz"
+  },
+  "training_config": {
+    "train_geometries": 4,
+    "validation_geometries": 1,
+    "test_geometries": 1,
+    "alpha": 10.0,
+    "reference_load_n": 600
+  },
+  "validation_metrics": {
+    "test/grid_relative_l2": 1.279837196628105,
+    "test/native_relative_l2": 1.271483120968499
+  },
+  "reference_source": "Original source PR #4018, locked numerical/observed reference",
+  "data_lineage": {
+    "dataset": "campaign_civil_structural_six_native_cases_data",
+    "original_checkpoint_sha256": "f091719a491b9b23db68eeb06f858b5db7099d196a11035ca15da66fbf72f6be",
+    "source_commit": "7d7c1b5fbf2645b797b440610e311ebf831ddf86",
+    "original_decision": "REJECT"
+  },
+  "known_limitations": [
+    "Research archive only: not production approved; no extra certification inferred.",
+    "Inference only; extrapolation refused unless explicitly requested for research diagnosis."
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental"
+  ],
+  "trust_report": {
+    "decisao": "REJECT"
+  }
+}

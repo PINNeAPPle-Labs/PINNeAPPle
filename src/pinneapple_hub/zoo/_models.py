@@ -638,6 +638,9 @@ ADAPTERS = {c.adapter: c for c in (AirfoilMLP, AirfoilGNN, HeatsinkForced, Heats
 #: Adapters that live in their own module (a field model over the design spaces is a page of code on its own) and are
 #: resolved on demand, so importing the tabular adapters never drags the LPM pipeline in.
 _LAZY_ADAPTERS = {
+    "civil_heated_pipe_npz": ("pinneapple_hub.zoo._dec25_research", "HeatedPipeMLP"),
+    "civil_structural_pod_ridge_npz": ("pinneapple_hub.zoo._dec25_research", "StructuralPOD"),
+    "hst_empirical_continuum_npz": ("pinneapple_hub.zoo._dec25_research", "HSTContinuum"),
     "external_civil_coupled_lining_research": ("pinneapple_hub.zoo._pointwise_research", "CoupledLiningResearch"),
     "external_civil_elbow_section_research": ("pinneapple_hub.zoo._pointwise_research", "CivilElbowSectionResearch"),
     "external_civil_bonded_thermal_research": ("pinneapple_hub.zoo._pointwise_research", "CivilBondedThermalResearch"),
@@ -705,7 +708,6 @@ class SupersededModelWarning(UserWarning):
 
 
 def load_model(name: str, *, offline: bool | None = None, version: str | None = None) -> ZooModel:
-    import torch
     spec = art.entry("models", name, version)
     if version is not None and spec.get("superseded_by"):
         warnings.warn(f"{name} v{version} is superseded by v{spec['superseded_by']}: {spec.get('superseded_reason', '')}",
@@ -717,6 +719,7 @@ def load_model(name: str, *, offline: bool | None = None, version: str | None = 
                      allow_pickle=False) as checkpoint:
             state = {key: checkpoint[key] for key in checkpoint.files}
     else:
+        import torch
         state = torch.load(art.fetch("models", name, "weights.pt", offline=offline, version=version), map_location="cpu",
                            weights_only=True)
     return adapter_class(spec["adapter"])(name, card, config, state, spec)

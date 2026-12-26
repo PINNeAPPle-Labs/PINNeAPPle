@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "dataset_id": "hst_wfc3_stis_real_observations",
+  "model_id": "hst_stis_grw70_empirical_continuum_v1",
+  "kind": "astronomical_observations",
+  "evidence_status": "research_measurement_comparison",
+  "source_report": "examples/astronomy/hst_observations/results.json",
+  "model_training": "weighted polynomial degree 2; 476 train, 117 heldout",
+  "artifact_files_sha256": {
+    "results.json": "31ba2df36454dacaf694807b682156a53efb34c0570aae0a518be5c48a16cdb8",
+    "observation_measurements.npz": "4d4751b6cb687d38d63d85760754d48ca84f11846d7e208ae25177e210829a69",
+    "continuum_model.npz": "32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c",
+    "hst_observations.png": "9655c09170b4ae1a60980786a7b967e8b93fa684326f5853938aeab4ebeeb8d0",
+    "hst_psf_surface.png": "a1da9a99545d1407e3d77d44c0e4ebe8004f219884a0440c1b0e9788d66b03f9"
+  },
+  "redistribution": "Derived HST public CC0 measurements; reference STScI CALSPEC comparison; source downloads pinned in run.py. Not production or independent telescope validation."
+}

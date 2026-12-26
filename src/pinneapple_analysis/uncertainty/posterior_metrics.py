@@ -20,7 +20,9 @@ reference posteriors). Its datasets are on the Hugging Face Hub (``pinneapple_ca
 from __future__ import annotations
 
 import numpy as np
+from numpy.typing import ArrayLike
 from scipy.fft import idctn
+from scipy.spatial.distance import cdist, pdist
 
 
 def normalize_weights(weights: np.ndarray | None, n: int) -> np.ndarray:
@@ -169,3 +171,98 @@ def crps_ensemble(samples, y, *, fair: bool = False) -> np.ndarray:
     pair_sum = 2 * ((2 * i - m - 1) * x).sum(axis=0)
     spread = pair_sum / (m * (m - 1) if fair else m * m)
     return skill - 0.5 * spread
+
+
+def energy_score(
+    samples: ArrayLike,
+    y: ArrayLike,
+    *,
+    p: float = 1.0,
+    field_scale: ArrayLike | None = None,
+) -> dict[str, np.ndarray | float]:
+    """Score a predictive ensemble against observations (lower is better).
+
+    For each case compute E||X - y||**p - 0.5 E||X - X'||**p, where
+    X and X' are independent draws from the empirical ensemble. The norm is
+    Euclidean over the fields, and 0 < p < 2 (Gneiting & Raftery, JASA 102
+    (2007), 359–378). All members, including zero-distance self pairs,
+    have equal weight: the spread denominator is n_draws**2.
+
+    Parameters
+    ----------
+    samples : array of shape (n_draws, n_cases) or (n_draws, n_cases, n_fields)
+        Scalar or joint forecasts, with at least one draw, case and field.
+    y : array of shape (n_cases,) or (n_cases, n_fields)
+        Observations. Shapes must match exactly; no broadcasting across cases.
+    p : float
+        Distance exponent, not the order of the norm. Defaults to 1 (CRPS
+        for scalar forecasts).
+    field_scale : array of shape (n_fields,), optional
+        Positive finite divisors for both forecasts and observations, suitable
+        for fields in different units. For scalar forecasts use a length-one
+        array. No scale is estimated from evaluation data.
+
+    Returns
+    -------
+    dict
+        "per_case": a vector of n_cases scores; "mean": their arithmetic mean.
+        The empirical score supports a deterministic (one-member) forecast.
+        The joint calculation is quadratic in draws, with bounded pairwise
+        workspace; scalar p=1 uses the sorted CRPS identity.
+    """
+    if not np.isfinite(p) or not 0 < p < 2:
+        raise ValueError("p must be finite and strictly between 0 and 2")
+    if np.iscomplexobj(samples) or np.iscomplexobj(y):
+        raise ValueError("samples and observations must be real")
+    x = np.asarray(samples, dtype=np.float64)
+    target = np.asarray(y, dtype=np.float64)
+    if x.ndim not in (2, 3) or any(size == 0 for size in x.shape):
+        raise ValueError("samples must have non-empty (draws, cases[, fields]) axes")
+    if target.shape != x.shape[1:]:
+        raise ValueError("observations must match samples.shape[1:] exactly")
+    if not np.isfinite(x).all() or not np.isfinite(target).all():
+        raise ValueError("samples and observations must be finite")
+
+    if x.ndim == 2:
+        x, target = x[..., None], target[..., None]
+    if field_scale is not None:
+        if np.iscomplexobj(field_scale):
+            raise ValueError("field_scale must be real")
+        scale = np.asarray(field_scale, dtype=np.float64)
+        if scale.shape != (x.shape[2],) or not np.isfinite(scale).all() or np.any(scale <= 0):
+            raise ValueError("field_scale must contain one positive finite divisor per field")
+        with np.errstate(over="ignore"):
+            x, target = x / scale, target / scale
+        if not np.isfinite(x).all() or not np.isfinite(target).all():
+            raise ValueError("scaled samples and observations must be finite")
+
+    if x.shape[2] == 1 and p == 1:
+        # Centre on a member before summing the sorted-member identity, so a
+        # common large offset does not dominate the cancellation in the spread.
+        anchor = x[0, :, 0]
+        per_case = crps_ensemble(x[..., 0] - anchor, target[:, 0] - anchor)
+    else:
+        per_case = np.array([
+            _joint_energy_score(x[:, case], target[case], p)
+            for case in range(x.shape[1])
+        ])
+    mean = float(per_case.mean())
+    if not np.isfinite(mean) or not np.isfinite(per_case).all():
+        raise ValueError("energy score is not finite at the given scale")
+    return {"per_case": per_case, "mean": mean}
+
+
+def _joint_energy_score(draws: np.ndarray, target: np.ndarray, p: float) -> float:
+    """Sum each unordered pair once, in blocks instead of an M-by-M matrix."""
+    n = len(draws)
+    skill = np.mean(cdist(draws, target[None, :], metric="euclidean")[:, 0] ** p)
+    spread = 0.0
+    block_size = 256
+    for start in range(0, n, block_size):
+        block = draws[start:start + block_size]
+        spread += np.sum(pdist(block, metric="euclidean") ** p)
+        for previous in range(0, start, block_size):
+            other = draws[previous:previous + block_size]
+            spread += np.sum(cdist(block, other, metric="euclidean") ** p)
+    # Each unordered pair appears twice in E||X-X'||; the 1/2 cancels.
+    return float(skill - spread / n**2)

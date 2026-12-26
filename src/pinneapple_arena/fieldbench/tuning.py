@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+from numbers import Rational, Real
 
 import numpy as np
 
@@ -126,13 +127,24 @@ def _required_checks(required):
     return required
 
 
+def _finite_real(value):
+    # bool is an int in Python, but neither boolean type is a measurement.
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+        return False
+    if isinstance(value, Rational):
+        return True
+    if isinstance(value, np.floating):
+        return bool(np.isfinite(value))
+    return math.isfinite(value)
+
+
 def _gate_evidence(value, required=()):
     """Convert the existing CheckReport into a strict gate decision.
 
     Legacy boolean hooks remain supported but cannot attest named checks.
     CheckReport.status alone is insufficient: a report containing PASS and
     NOT_RUN can have aggregate PASS. Require all supplied checks to pass,
-    finite measured values, unique names and all explicitly required checks.
+    finite real measured values and supplied thresholds, unique names and all explicitly required checks.
     """
     from pinneapple_veriphysics.check_record import CheckReport
     from pinneapple_veriphysics.findings import PASS
@@ -147,8 +159,8 @@ def _gate_evidence(value, required=()):
     names = [record.name for record in value.results]
     missing = sorted(set(required) - set(names))
     invalid = [record.name for record in value.results
-               if record.status != PASS or record.value is None or not math.isfinite(record.value)
-               or (record.threshold is not None and not math.isfinite(record.threshold))]
+               if record.status != PASS or not _finite_real(record.value)
+               or (record.threshold is not None and not _finite_real(record.threshold))]
     passed = bool(names and len(set(names)) == len(names) and not missing and not invalid)
     return {"passed": passed, "kind": "CheckReport", "required": list(required),
             "missing": missing, "invalid": invalid, "duplicate_names": len(set(names)) != len(names),

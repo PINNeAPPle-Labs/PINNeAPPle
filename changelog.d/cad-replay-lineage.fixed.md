@@ -1,0 +1,1 @@
+- **Behavior:** Preserve reported source checksums and per-field attribution across water-transfer manifest replays, without changing replay locks or the input-manifest checksum. Reject malformed replay metadata before CAD execution.

@@ -114,18 +114,30 @@ class FileWatchStream(BaseStream):
             self._poll_parquet()
 
     def _poll_jsonl(self) -> None:
-        with open(self.path, encoding="utf-8") as fh:
+        # Preserve raw newline bytes and undecoded tail bytes so a split UTF-8 codepoint
+        # does not prevent the earlier complete lines from being delivered.
+        with open(self.path, encoding="utf-8", errors="surrogateescape", newline="") as fh:
             fh.seek(self._last_pos)
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
+            while raw := fh.readline():
+                complete = raw.endswith(("\n", "\r"))
+                data = raw.encode("utf-8", errors="surrogateescape")
                 try:
-                    row = json.loads(line)
-                    self._emit_row(row)
-                except json.JSONDecodeError:
-                    pass
-            self._last_pos = fh.tell()
+                    line = data.decode("utf-8").strip()
+                except UnicodeDecodeError:
+                    if not complete:
+                        return  # retry the unterminated tail from the same byte offset
+                    raise  # invalid UTF-8 in a completed record remains an error
+                if line:
+                    try:
+                        row = json.loads(line)
+                    except json.JSONDecodeError:
+                        if not complete:
+                            return  # the writer may still be appending this record
+                    else:
+                        self._emit_row(row)
+                # Advance only past a consumed line, including skipped complete malformed
+                # records and valid unterminated records, without replaying earlier emissions.
+                self._last_pos += len(data)
 
     def _poll_csv(self) -> None:
         try:

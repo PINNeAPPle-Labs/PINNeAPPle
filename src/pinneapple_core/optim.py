@@ -26,17 +26,28 @@ method                    what it is                                            
 The objective and constraint functions receive the parameter vector (a float64 torch tensor, or a numpy array
 with ``backend="numpy"``; with ``argument="dict"`` a dict of scalars) and return a scalar (constraints may return
 a vector). Every method returns the same :class:`OptimizeResult`; ``compare`` runs several on the same problem.
-Optimal control and MPC are a separate roadmap item.
+For explicitly linear coefficient matrices, the separate `LinearModel` API uses SciPy/HiGHS without
+inferring linearity from callables. Optimal control and MPC are a separate roadmap item.
 """
 from __future__ import annotations
 
 import time
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any
 
 import numpy as np
 
-__all__ = ["PhysicsOptimizer", "OptimizeResult", "Constraint", "ineq", "eq", "list_methods"]
+from .linear_optim import (
+    LinearFeasibility,
+    LinearModel,
+    LinearOptimizeResult,
+    LinearRow,
+    LinearVariable,
+)
+
+__all__ = ["PhysicsOptimizer", "OptimizeResult", "Constraint", "ineq", "eq", "list_methods",
+           "LinearVariable", "LinearRow", "LinearModel", "LinearFeasibility", "LinearOptimizeResult"]
 
 
 @dataclass(frozen=True)
@@ -64,7 +75,7 @@ def eq(fn: Callable, name: str = "") -> Constraint:
 @dataclass
 class OptimizeResult:
     x: np.ndarray
-    params: Dict[str, float]
+    params: dict[str, float]
     fun: float
     violation: float
     feasible: bool
@@ -74,7 +85,7 @@ class OptimizeResult:
     success: bool
     message: str
     wall_time_s: float
-    history: List[float] = field(default_factory=list)
+    history: list[float] = field(default_factory=list)
 
     def __str__(self) -> str:
         xs = ", ".join(f"{k}={v:.4g}" for k, v in self.params.items())
@@ -87,7 +98,7 @@ _FAMILY = {"slsqp": "gradient (SQP)", "adjoint": "adjoint (supplied gradient)", 
            "bayesian": "bayesian"}
 
 
-def list_methods() -> List[str]:
+def list_methods() -> list[str]:
     return list(_FAMILY)
 
 
@@ -112,7 +123,7 @@ class PhysicsOptimizer:
             raise ValueError("argument must be 'vector' or 'dict'")
         if not parameters:
             raise ValueError("parameters must name at least one variable")
-        self.names: List[str] = list(parameters)
+        self.names: list[str] = list(parameters)
         lo, hi, x0 = [], [], []
         for n, spec in parameters.items():
             if isinstance(spec, Mapping):
@@ -121,33 +132,34 @@ class PhysicsOptimizer:
                 b, start = tuple(spec[:2]), (spec[2] if len(spec) > 2 else None)
             if not b[0] < b[1]:
                 raise ValueError(f"parameter {n!r}: lower bound must be below the upper bound, got {b}")
-            lo.append(float(b[0])); hi.append(float(b[1]))
+            lo.append(float(b[0]))
+            hi.append(float(b[1]))
             x0.append(float(start) if start is not None else 0.5 * (b[0] + b[1]))
         self.lo, self.hi, self.x0 = np.array(lo), np.array(hi), np.array(x0)
         if np.any(self.x0 < self.lo) or np.any(self.x0 > self.hi):
             raise ValueError("x0 must lie inside the bounds")
         self.objective = objective
-        self.constraints: List[Constraint] = [c if isinstance(c, Constraint) else Constraint(*c) for c in constraints]
+        self.constraints: list[Constraint] = [c if isinstance(c, Constraint) else Constraint(*c) for c in constraints]
         self.backend, self.argument, self.tol = backend, argument, tol
         self._n_evals = 0
 
     # -- evaluation ----------------------------------------------------------
-    def unpack(self, x: np.ndarray) -> Dict[str, float]:
-        return {n: float(v) for n, v in zip(self.names, np.asarray(x, dtype=float))}
+    def unpack(self, x: np.ndarray) -> dict[str, float]:
+        return {n: float(v) for n, v in zip(self.names, np.asarray(x, dtype=float), strict=False)}
 
     def _call(self, fn: Callable, x, grad: bool):
         """Call a user function with the representation they asked for."""
         if self.backend == "numpy":
             arg = np.asarray(x, dtype=float)
             if self.argument == "dict":
-                arg = dict(zip(self.names, arg))
+                arg = dict(zip(self.names, arg, strict=False))
             return fn(arg)
         import torch
 
         t = torch.as_tensor(np.asarray(x, dtype=float), dtype=torch.float64)
         if grad:
             t = t.clone().requires_grad_(True)
-        arg = dict(zip(self.names, t.unbind())) if self.argument == "dict" else t
+        arg = dict(zip(self.names, t.unbind(), strict=False)) if self.argument == "dict" else t
         return fn(arg), t
 
     def _value(self, fn: Callable, x) -> np.ndarray:
@@ -159,12 +171,13 @@ class PhysicsOptimizer:
             out, _ = self._call(fn, x, False)
         return np.atleast_1d(np.asarray(torch.as_tensor(out).detach().numpy(), dtype=float))
 
-    def _value_and_grad(self, fn: Callable, x) -> Tuple[np.ndarray, np.ndarray]:
+    def _value_and_grad(self, fn: Callable, x) -> tuple[np.ndarray, np.ndarray]:
         """Value (vector) and Jacobian (m, n) of ``fn`` at ``x``."""
         if self.backend == "numpy":
             from scipy.optimize._numdiff import approx_derivative
 
-            f = lambda z: np.atleast_1d(np.asarray(self._call(fn, z, False), dtype=float))
+            def f(z):
+                return np.atleast_1d(np.asarray(self._call(fn, z, False), dtype=float))
             val = f(x)
             return val, np.atleast_2d(approx_derivative(f, np.asarray(x, dtype=float), method="2-point",
                                                        bounds=(self.lo, self.hi)))
@@ -199,7 +212,7 @@ class PhysicsOptimizer:
         return total
 
     # -- driver --------------------------------------------------------------
-    def minimize(self, method: str = "slsqp", *, grad: Optional[Callable] = None, x0: Optional[Sequence[float]] = None,
+    def minimize(self, method: str = "slsqp", *, grad: Callable | None = None, x0: Sequence[float] | None = None,
                  seed: int = 0, **options: Any) -> OptimizeResult:
         """Run ``method`` (see the module table). Options per method: ``max_iter`` (all), ``lr`` / ``rounds`` /
         ``mu`` (penalty and augmented Lagrangian), ``popsize`` (evolutionary), ``n_initial`` / ``n_candidates``
@@ -223,9 +236,9 @@ class PhysicsOptimizer:
         return OptimizeResult(x, self.unpack(x), self.f(x), viol, viol <= self.tol, self._n_evals, method,
                               _FAMILY[method], bool(ok), msg, time.perf_counter() - t0, hist)
 
-    def compare(self, methods: Optional[Sequence[str]] = None, **options: Any) -> Dict[str, OptimizeResult]:
+    def compare(self, methods: Sequence[str] | None = None, **options: Any) -> dict[str, OptimizeResult]:
         """Run several methods on this problem. ``adjoint`` is skipped unless ``grad=`` is given."""
-        out: Dict[str, OptimizeResult] = {}
+        out: dict[str, OptimizeResult] = {}
         for m in methods or [m for m in list_methods() if m != "adjoint" or options.get("grad")]:
             out[m] = self.minimize(m, **options)
         return out
@@ -234,7 +247,7 @@ class PhysicsOptimizer:
     def _sqp(self, start, max_iter, obj_grad=None):
         from scipy.optimize import minimize
 
-        hist: List[float] = []
+        hist: list[float] = []
 
         def fun(z):
             self._n_evals += 1
@@ -248,7 +261,7 @@ class PhysicsOptimizer:
             cons.append({"type": c.kind,
                          "fun": (lambda z, c=c, s=sign: s * self._value(c.fn, z)),
                          "jac": (lambda z, c=c, s=sign: s * self._value_and_grad(c.fn, z)[1])})
-        res = minimize(fun, start, jac=True, method="SLSQP", bounds=list(zip(self.lo, self.hi)), constraints=cons,
+        res = minimize(fun, start, jac=True, method="SLSQP", bounds=list(zip(self.lo, self.hi, strict=False)), constraints=cons,
                        options={"maxiter": max_iter, "ftol": 1e-10})
         return res.x, res.success, str(res.message), hist
 
@@ -264,27 +277,27 @@ class PhysicsOptimizer:
 
         x = torch.as_tensor(start, dtype=torch.float64).clone()
         lo, hi = torch.as_tensor(self.lo), torch.as_tensor(self.hi)
-        span = hi - lo
+        _span = hi - lo
         mu = mu0
         lam = [torch.zeros(max(int(np.size(self._value(c.fn, start))), 1), dtype=torch.float64) for c in self.constraints]
-        hist: List[float] = []
+        hist: list[float] = []
         inner = max(max_iter // rounds, 1)
         for _ in range(rounds):
             p = x.clone().requires_grad_(True)
             opt = torch.optim.Adam([p], lr=lr)
             lr *= lr_decay
-            for it in range(inner):
+            for _it in range(inner):
                 opt.zero_grad()
-                arg = dict(zip(self.names, p.unbind())) if self.argument == "dict" else p
+                arg = dict(zip(self.names, p.unbind(), strict=False)) if self.argument == "dict" else p
                 self._n_evals += 1
                 loss = torch.as_tensor(self.objective(arg), dtype=torch.float64).reshape(())
-                for c, l in zip(self.constraints, lam):
+                for c, multiplier in zip(self.constraints, lam, strict=False):
                     v = torch.as_tensor(c.fn(arg), dtype=torch.float64).reshape(-1)
                     if c.kind == "ineq":
-                        loss = loss + (torch.relu(l / mu + v) ** 2 - (l / mu) ** 2).sum() * (mu / 2.0) if multipliers \
+                        loss = loss + (torch.relu(multiplier / mu + v) ** 2 - (multiplier / mu) ** 2).sum() * (mu / 2.0) if multipliers \
                             else loss + mu * (torch.relu(v) ** 2).sum()
                     else:
-                        loss = loss + ((l * v).sum() + mu / 2.0 * (v ** 2).sum() if multipliers else mu * (v ** 2).sum())
+                        loss = loss + ((multiplier * v).sum() + mu / 2.0 * (v ** 2).sum() if multipliers else mu * (v ** 2).sum())
                 loss.backward()
                 opt.step()
                 with torch.no_grad():
@@ -298,12 +311,12 @@ class PhysicsOptimizer:
             mu *= mu_growth
         return x.numpy(), True, f"{rounds} rounds of {inner} Adam steps", hist
 
-    def _run_penalty(self, start, max_iter: int = 3000, rounds: int = 6, lr: Optional[float] = None, mu: float = 10.0):
+    def _run_penalty(self, start, max_iter: int = 3000, rounds: int = 6, lr: float | None = None, mu: float = 10.0):
         if self.backend != "torch":
             raise ValueError("method 'penalty' needs backend='torch'")
         return self._adam_rounds(start, rounds, max_iter, lr or 0.05 * float(np.mean(self.hi - self.lo)), mu, 4.0, False)
 
-    def _run_augmented_lagrangian(self, start, max_iter: int = 2000, rounds: int = 8, lr: Optional[float] = None,
+    def _run_augmented_lagrangian(self, start, max_iter: int = 2000, rounds: int = 8, lr: float | None = None,
                                   mu: float = 10.0):
         if self.backend != "torch":
             raise ValueError("method 'augmented_lagrangian' needs backend='torch'")
@@ -317,8 +330,8 @@ class PhysicsOptimizer:
         for c in self.constraints:
             lo_b, hi_b = (-np.inf, 0.0) if c.kind == "ineq" else (-0.5 * self.tol, 0.5 * self.tol)    # equality as a thin band
             cons.append(NonlinearConstraint(lambda z, c=c: self._value(c.fn, z), lo_b, hi_b))
-        hist: List[float] = []
-        res = differential_evolution(lambda z: (hist.append(self.f(z)) or hist[-1]), list(zip(self.lo, self.hi)),
+        hist: list[float] = []
+        res = differential_evolution(lambda z: (hist.append(self.f(z)) or hist[-1]), list(zip(self.lo, self.hi, strict=False)),
                                      seed=seed, maxiter=max_iter, popsize=popsize, constraints=cons, polish=False,
                                      tol=1e-8, x0=start, updating="immediate")
         return res.x, res.success, str(res.message), hist
@@ -328,18 +341,21 @@ class PhysicsOptimizer:
         """Constrained expected improvement: a Gaussian process for the objective and one per constraint component;
         the acquisition is EI over the best feasible value times the probability that every constraint holds."""
         from math import pi, sqrt
+
         from scipy.special import ndtr
+
         from pinneapple_design.design_optimizer.optimizer import _NumpyGP
 
         rng = np.random.default_rng(seed)
         d = len(self.names)
         span = self.hi - self.lo
-        to_x = lambda z: self.lo + z * span
-        Z: List[np.ndarray] = [(start - self.lo) / span]
+        def to_x(z):
+            return self.lo + z * span
+        Z: list[np.ndarray] = [(start - self.lo) / span]
         Z += [rng.random(d) for _ in range(max(n_initial - 1, 0))]
-        F: List[float] = []
-        G: List[np.ndarray] = []            # constraint components, signed so that <= 0 means satisfied
-        hist: List[float] = []
+        F: list[float] = []
+        G: list[np.ndarray] = []            # constraint components, signed so that <= 0 means satisfied
+        hist: list[float] = []
 
         def evaluate(z):
             x = to_x(z)
@@ -349,7 +365,7 @@ class PhysicsOptimizer:
                 v = self._value(c.fn, x)
                 parts.append(v if c.kind == "ineq" else np.concatenate([v, -v]))
             G.append(np.concatenate(parts) if parts else np.zeros(0))
-            feas = [f for f, g in zip(F, G) if g.size == 0 or np.all(g <= self.tol)]
+            feas = [f for f, g in zip(F, G, strict=False) if g.size == 0 or np.all(g <= self.tol)]
             hist.append(min(feas) if feas else float("nan"))
 
         for z in Z:

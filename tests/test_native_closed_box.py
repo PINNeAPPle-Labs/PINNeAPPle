@@ -1,4 +1,7 @@
 """Independent operator and end-to-end checks for the closed 3D solver."""
+import hashlib
+from pathlib import Path
+import runpy
 import unittest
 
 import numpy as np
@@ -8,6 +11,23 @@ from pinneapple_simulation.numerical_solvers.native_closed_box import (
 
 
 class TestClosedBoxFV(unittest.TestCase):
+    def test_measured_csv_sha256_lock_accepts_only_exact_newline_equivalence(self):
+        root=Path(__file__).resolve().parents[1]/"benchmarks"/"native_closed_box"
+        module=runpy.run_path(str(root/"compare.py"))
+        lf=(root/"measured_profiles.csv").read_bytes().replace(b"\r\n",b"\n")
+        crlf=lf.replace(b"\n",b"\r\n")
+        self.assertEqual(hashlib.sha256(lf).hexdigest(),module["CHECKOUT_LOCK"])
+        self.assertEqual(hashlib.sha256(crlf).hexdigest(),module["LOCK"])
+        read=module["read_locked_csv"]
+        self.assertEqual(len(read(lf)),72)
+        self.assertEqual(read(lf),read(crlf))
+        body_start=lf.index(b"\n")+1
+        change_at=next(i for i in range(body_start,len(lf)) if lf[i:i+1].isdigit())
+        changed=lf[:change_at]+(b"9" if lf[change_at:change_at+1]!=b"9" else b"8")+lf[change_at+1:]
+        for corrupt in (changed,lf+b" ",lf.replace(b"\n",b"\r\n",1)):
+            with self.assertRaisesRegex(ValueError,"SHA-256 lock"):
+                read(corrupt)
+
     def test_neumann_projection_recovers_known_discrete_scalar(self):
         c=ClosedBoxConfig(shape=(8,6,10), lengths=(1.,.6,1.5),
                           viscosity=.01,duration=.1,steps=20,ramp_time=0)

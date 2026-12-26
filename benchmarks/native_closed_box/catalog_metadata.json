@@ -4,6 +4,8 @@
   "source": "https://people.tamu.edu/~guermond/PUBLICATIONS/guermond_migeon_quartapelle_JFM_2002.pdf",
   "source_sha256": "f881f04e0bc1a22774069a30f4c709fe9750bf1bc065f5823ac368fafd463fb5",
   "measured_csv_sha256": "8767ce2981fd9c32995ac32889ad168b01b7cdac9a60a3e67b3a77af3ba74925",
+  "measured_csv_checkout_lf_sha256": "0ff9ee448bf39b959bae2b982bb4e08863030d25d6973f3f348b7244b9920326",
+  "measurement_csv_lock_scope": "Original CRLF bytes or exact LF-normalized checkout bytes only; identical factual contents",
   "license": "Source paper copyright remains with its owners; numeric factual marker transcriptions attributed, not raw openly licensed PIV; original PDF/figures excluded.",
   "observation_type": "published measured velocity markers; manual numeric extraction",
   "observation_count": 72,

@@ -1,0 +1,92 @@
+{
+  "name": "campaign_civil_heated_pipe_scalar_mlp",
+  "version": "0.1.0",
+  "task": "Corrected native civil heated pipe Nu and pressure-drop MLP",
+  "description": "Corrected native civil heated pipe Nu and pressure-drop MLP",
+  "inputs": [
+    {
+      "name": "D",
+      "unit": "mm"
+    },
+    {
+      "name": "L_entry",
+      "unit": "mm"
+    },
+    {
+      "name": "L_heated",
+      "unit": "mm"
+    },
+    {
+      "name": "Re",
+      "unit": "1"
+    },
+    {
+      "name": "Pr",
+      "unit": "1"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "dp_total_pa",
+      "unit": "Pa"
+    },
+    {
+      "name": "Nu_m",
+      "unit": "1"
+    }
+  ],
+  "validity_range": {
+    "D": [
+      9.6,
+      12.0
+    ],
+    "L_entry": [
+      57.599999999999994,
+      72.0
+    ],
+    "L_heated": [
+      100.8,
+      127.6
+    ],
+    "Re": [
+      80.0,
+      95.0
+    ],
+    "Pr": [
+      1.8,
+      2.2
+    ]
+  },
+  "architecture": "5-64-64-64-2 SiLU MLP",
+  "architecture_config": {
+    "adapter": "civil_heated_pipe_npz"
+  },
+  "training_config": {
+    "optimizer_steps": 80,
+    "seed": 1729,
+    "best_validation_step": 48
+  },
+  "validation_metrics": {
+    "test/dp_total_pa_rmse": 0.08235115829993965,
+    "test/Nu_m_rmse": 0.19752708094320162
+  },
+  "reference_source": "Original source PR #4014, locked numerical/observed reference",
+  "data_lineage": {
+    "dataset": "campaign_civil_heated_pipe_corrected_cfd_data",
+    "original_checkpoint_sha256": "9ce0d5db29d606afe079292bc61428116243de087d9148f4a823bf19cf8e3fda",
+    "source_commit": "e82654d3a1f1ea728b3d939b83b026836943e350",
+    "original_decision": "REJECT"
+  },
+  "known_limitations": [
+    "Research archive only: not production approved; no extra certification inferred.",
+    "Inference only; extrapolation refused unless explicitly requested for research diagnosis."
+  ],
+  "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014",
+  "license": "apache-2.0",
+  "tags": [
+    "experimental"
+  ],
+  "trust_report": {
+    "decisao": "REJECT"
+  }
+}

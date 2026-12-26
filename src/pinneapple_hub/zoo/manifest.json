@@ -12324,6 +12324,217 @@
    "storage": "github-raw",
    "artifact_commit": "b8b5edc7fac37561268665217384eda0a8e592ab",
    "github_available": true
+  },
+  "campaign_civil_heated_pipe_scalar_mlp": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014",
+   "source_commit": "e82654d3a1f1ea728b3d939b83b026836943e350",
+   "adapter": "civil_heated_pipe_npz",
+   "weights_format": "npz",
+   "dataset": "campaign_civil_heated_pipe_corrected_cfd_data",
+   "task": "Corrected native civil heated pipe Nu and pressure-drop MLP",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental"
+   ],
+   "guard_metrics": [
+    "test/dp_total_pa_rmse",
+    "test/Nu_m_rmse"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-heated-pipe-scalar-mlp",
+   "repo_type": "model",
+   "files": {
+    "model_card.json": {
+     "sha256": "77f62f4340338ab813f2331f22fff163411a5901e2837654adbd8d9ea1a33f97",
+     "size": 2024,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_heated_pipe_scalar_mlp/model_card.json.part0000",
+       "sha256": "77f62f4340338ab813f2331f22fff163411a5901e2837654adbd8d9ea1a33f97",
+       "size": 2024
+      }
+     ],
+     "bundled": "models/campaign_civil_heated_pipe_scalar_mlp/model_card.json"
+    },
+    "config.json": {
+     "sha256": "8d81ca1f305fa5d5336bd8dd9a2859c471cfeadf77851371d2ddff50bc1bc7eb",
+     "size": 41,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_heated_pipe_scalar_mlp/config.json.part0000",
+       "sha256": "8d81ca1f305fa5d5336bd8dd9a2859c471cfeadf77851371d2ddff50bc1bc7eb",
+       "size": 41
+      }
+     ],
+     "bundled": "models/campaign_civil_heated_pipe_scalar_mlp/config.json"
+    },
+    "weights.npz": {
+     "sha256": "9ce0d5db29d606afe079292bc61428116243de087d9148f4a823bf19cf8e3fda",
+     "size": 37288,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_heated_pipe_scalar_mlp/weights.npz.part0000",
+       "sha256": "9ce0d5db29d606afe079292bc61428116243de087d9148f4a823bf19cf8e3fda",
+       "size": 37288
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_civil_structural_pod_ridge_smoke": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018",
+   "source_commit": "7d7c1b5fbf2645b797b440610e311ebf831ddf86",
+   "adapter": "civil_structural_pod_ridge_npz",
+   "weights_format": "npz",
+   "dataset": "campaign_civil_structural_six_native_cases_data",
+   "task": "Civil structural displacement-only POD/ridge research smoke",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental"
+   ],
+   "guard_metrics": [
+    "test/grid_relative_l2"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REJECT",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-structural-pod-ridge-smoke",
+   "repo_type": "model",
+   "files": {
+    "model_card.json": {
+     "sha256": "09e9806d684dd2d01d9537282fd6c8bf0df0eb596131b148927190a9e20e8498",
+     "size": 2056,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_structural_pod_ridge_smoke/model_card.json.part0000",
+       "sha256": "09e9806d684dd2d01d9537282fd6c8bf0df0eb596131b148927190a9e20e8498",
+       "size": 2056
+      }
+     ],
+     "bundled": "models/campaign_civil_structural_pod_ridge_smoke/model_card.json"
+    },
+    "config.json": {
+     "sha256": "e4e3316832242fb7faa4c7d22008aa8ce08efd3209ef8eb7dfe4512cb0519b9f",
+     "size": 50,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_structural_pod_ridge_smoke/config.json.part0000",
+       "sha256": "e4e3316832242fb7faa4c7d22008aa8ce08efd3209ef8eb7dfe4512cb0519b9f",
+       "size": 50
+      }
+     ],
+     "bundled": "models/campaign_civil_structural_pod_ridge_smoke/config.json"
+    },
+    "weights.npz": {
+     "sha256": "f091719a491b9b23db68eeb06f858b5db7099d196a11035ca15da66fbf72f6be",
+     "size": 1908944,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_structural_pod_ridge_smoke/weights.npz.part0000",
+       "sha256": "e3cca6a679df9c7a846d794b42f80e86bf26a6fe677fd127f8576aa1c0155423",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_structural_pod_ridge_smoke/weights.npz.part0001",
+       "sha256": "f9982a302c3a14310a12af95f19801e4c61b707e71ec6d2126fca823c9e8aa1f",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_structural_pod_ridge_smoke/weights.npz.part0002",
+       "sha256": "9668133dc093420f85900c79d2644eaa049c1e6c05cd58bcff0deec44ddaad20",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/campaign_civil_structural_pod_ridge_smoke/weights.npz.part0003",
+       "sha256": "d17593edf3e51e6f168515539786f33d779b812aea4c4a6f03c96c7b3f1df201",
+       "size": 258944
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "hst_stis_grw70_empirical_continuum_v1": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045",
+   "source_commit": "56e684b1329f135e21955f1aa27271995536209b",
+   "adapter": "hst_empirical_continuum_npz",
+   "weights_format": "npz",
+   "dataset": "hst_wfc3_stis_real_observations",
+   "task": "Weighted empirical astronomical continuum, not a neural model",
+   "tier": "experimental",
+   "group": "native research campaigns",
+   "tags": [
+    "experimental"
+   ],
+   "guard_metrics": [
+    "heldout/relative_l2"
+   ],
+   "card_tolerance": 1e-05,
+   "trust_decision": "REVIEW",
+   "production_approved": false,
+   "hf_repo": "PINNeAPPle-Labs/hst-stis-grw70-empirical-continuum-v1",
+   "repo_type": "model",
+   "files": {
+    "model_card.json": {
+     "sha256": "fcc6567d6b52f9b0d8ce576dcc38475313da55d41c13114a7e5b9e81580552c6",
+     "size": 1797,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/hst_stis_grw70_empirical_continuum_v1/model_card.json.part0000",
+       "sha256": "fcc6567d6b52f9b0d8ce576dcc38475313da55d41c13114a7e5b9e81580552c6",
+       "size": 1797
+      }
+     ],
+     "bundled": "models/hst_stis_grw70_empirical_continuum_v1/model_card.json"
+    },
+    "config.json": {
+     "sha256": "ddb81b061071e4ca327769f5f8ec65b8a54be0d0f2e5fe705561594708bdffc6",
+     "size": 47,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/hst_stis_grw70_empirical_continuum_v1/config.json.part0000",
+       "sha256": "ddb81b061071e4ca327769f5f8ec65b8a54be0d0f2e5fe705561594708bdffc6",
+       "size": 47
+      }
+     ],
+     "bundled": "models/hst_stis_grw70_empirical_continuum_v1/config.json"
+    },
+    "weights.npz": {
+     "sha256": "32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c",
+     "size": 1540,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/models/hst_stis_grw70_empirical_continuum_v1/weights.npz.part0000",
+       "sha256": "32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c",
+       "size": 1540
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
   }
  },
  "datasets": {
@@ -60029,6 +60240,1456 @@
    "redacted_log_derivatives": 0,
    "storage": "github-raw",
    "artifact_commit": "a2ff632cded32897889304f88bf9f32f12fb0aaf",
+   "github_available": true
+  },
+  "campaign_jax_dips_interface_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+   "source_commit": "a45a9d87e7967679af83b28314fa793a1c6574c3",
+   "title": "Native JAX-DIPS passive mathematical interface reference",
+   "description": "Actual dimensionless passive 3D interface advection and native geometric quadrature on 17³/25³/33³ grids, 3 frames per grid; not elliptic or Navier-Stokes solver and no learned model.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011",
+   "verification": "Original REVIEW18/0/3 retained. Archived narrow-band and geometric sums replayed within numerical precision; no physical experiment or qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jax-dips-interface-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Three actual numerical grid refinements; not training groups"
+    }
+   },
+   "split_rule": "Original numerical reference grids only",
+   "columns": {
+    "n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "steps": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dt": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dx": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "time": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "band_rms": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "area": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "volume": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "analytic_area": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "analytic_volume": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_relative_area_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "max_relative_volume_error": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_volume_drift": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "analytic_flux_identity_relative": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "23b4f587a4e68708cfe4cb9ff297d82a1cf3480d4c66e36d22db80961fc6d3cb",
+     "size": 972003,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jax_dips_interface_reference_data/evidence.zip.part0000",
+       "sha256": "2870e180364f5712500d2edbef2a998f963891ccd147e28fbfaee6732e7cda46",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jax_dips_interface_reference_data/evidence.zip.part0001",
+       "sha256": "5614dd68a307b649671c001eb21bbf530ced28c9d4f00f23b59a8157131d5fad",
+       "size": 422003
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "7bed07d5b55ed23ffaa3e674190e5e6dfe20aa07b03b9341bc08f8e2d00cf8f0",
+     "size": 3638,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jax_dips_interface_reference_data/evidence.json.part0000",
+       "sha256": "7bed07d5b55ed23ffaa3e674190e5e6dfe20aa07b03b9341bc08f8e2d00cf8f0",
+       "size": 3638
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "4b78ac68e051de51e9aa8f5f5a2e3d0c79ea45735c65d6367b8fea8f83ce4372",
+     "size": 3391,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jax_dips_interface_reference_data/data.npz.part0000",
+       "sha256": "4b78ac68e051de51e9aa8f5f5a2e3d0c79ea45735c65d6367b8fea8f83ce4372",
+       "size": 3391
+      }
+     ]
+    }
+   },
+   "backend_license": "LGPL-2.1",
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "6de093eeecb5ad2891d8a93b43cc7dcb25948790",
+   "github_available": true
+  },
+  "campaign_jaxsso_civil_beam_reference_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+   "source_commit": "e963bcfa73605645d11fc960edfcbb5fb8be65a7",
+   "title": "Native JaxSSO civil beam numerical reference",
+   "description": "Three independently reexecuted actual JaxSSO civil Euler–Bernoulli beam configurations on 2/4/8 element line meshes, native displacement, rotation and reactions vs analytical references. No neural model or experimental qualification.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013",
+   "verification": "Original numerical comparisons reproduced; VeriPhysics NOT_RUN (no original report). No structural qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "numerical-reference"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-jaxsso-civil-beam-reference-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Three original civil numerical configurations; no supervised split"
+    }
+   },
+   "split_rule": "Original distinct beam reference configurations only",
+   "columns": {
+    "case": {
+     "unit": "1",
+     "dtype": "<U5",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "tip_displacement_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "exact_tip_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "displacement_relative_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "rotation_relative_l2": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "0e594eb6eeedde4c27d612e887c4503b798395da434cc3fad1c17b0cfded2d62",
+     "size": 175514,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jaxsso_civil_beam_reference_data/evidence.zip.part0000",
+       "sha256": "0e594eb6eeedde4c27d612e887c4503b798395da434cc3fad1c17b0cfded2d62",
+       "size": 175514
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "15e023deb5802a72c533cd58df4db41006f7850bf012cbf7c7b549ceb17a6d59",
+     "size": 1973,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jaxsso_civil_beam_reference_data/evidence.json.part0000",
+       "sha256": "15e023deb5802a72c533cd58df4db41006f7850bf012cbf7c7b549ceb17a6d59",
+       "size": 1973
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "8c14c7e611d9e3499db06ed314dd3400e64f0ef30ae9f7b71a1fbae0016160b4",
+     "size": 1488,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/6de093eeecb5ad2891d8a93b43cc7dcb25948790/assets/datasets/campaign_jaxsso_civil_beam_reference_data/data.npz.part0000",
+       "sha256": "8c14c7e611d9e3499db06ed314dd3400e64f0ef30ae9f7b71a1fbae0016160b4",
+       "size": 1488
+      }
+     ]
+    }
+   },
+   "backend_license": "MIT",
+   "redacted_log_derivatives": 0,
+   "storage": "github-raw",
+   "artifact_commit": "6de093eeecb5ad2891d8a93b43cc7dcb25948790",
+   "github_available": true
+  },
+  "campaign_civil_heated_pipe_corrected_cfd_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014",
+   "source_commit": "e82654d3a1f1ea728b3d939b83b026836943e350",
+   "title": "Corrected native OpenFOAM heated water pipe QoI",
+   "description": "12 actual corrected CIVIL steady laminar water-pipe simulations, scalar pressure drop and Nu native labels, original group split and CAD surfaces; compact evidence, complete field directories privately retained.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014",
+   "verification": "Original status REJECT; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-heated-pipe-corrected-cfd-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 5,
+     "description": "Original geometry-disjoint partition"
+    },
+    "val": {
+     "n": 2,
+     "description": "Original geometry-disjoint partition"
+    },
+    "test": {
+     "n": 3,
+     "description": "Original geometry-disjoint partition"
+    },
+    "shift": {
+     "n": 2,
+     "description": "Original geometry-disjoint partition"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "D": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "L_entry": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "L_heated": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "Re": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "Pr": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dp_total_pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "Nu_m": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "group": {
+     "unit": "1",
+     "dtype": "<U64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "91191b1a8db789bd29e412cb482f5739bbd7b6fcc5f23bc38640b636836648d4",
+     "size": 1619830,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0000",
+       "sha256": "9a9a2ab725fb28d52993c3f236bec01a45be46b4557c8e41ecafc80f36e8c8a9",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0001",
+       "sha256": "665d5422124a1b1d2cc221b6d57b946916220f7638309d3597641be3cdedd4f6",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0002",
+       "sha256": "78aa0c5560026ef3cf36156e3ab6122d06456dfd2deb2049a2d5778ef0ccaeb3",
+       "size": 519830
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "94ecf3a7be5b38567110883e757629a3d54b51a7685b5728078a26e23f96c857",
+     "size": 186093,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.json.part0000",
+       "sha256": "94ecf3a7be5b38567110883e757629a3d54b51a7685b5728078a26e23f96c857",
+       "size": 186093
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "32c1ad935214072bf6e76dd750c65b4a5c7cf432a3818d4c96b18ac166f7aabf",
+     "size": 7613,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/data.npz.part0000",
+       "sha256": "32c1ad935214072bf6e76dd750c65b4a5c7cf432a3818d4c96b18ac166f7aabf",
+       "size": 7613
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "77d2921a57c11b209d510d62cfda0baf1b982450",
+   "github_available": true
+  },
+  "campaign_civil_structural_six_native_cases_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018",
+   "source_commit": "7d7c1b5fbf2645b797b440610e311ebf831ddf86",
+   "title": "CalculiX six civil structural research cases",
+   "description": "Actual C3D4 native field and geometry arrays, occupancy, displacements, stresses; stress surrogate not trained; native refinement and projection evidence retained.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018",
+   "verification": "Original status REJECT; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-civil-structural-six-native-cases-data",
+   "repo_type": "dataset",
+   "splits": {
+    "train": {
+     "n": 4,
+     "description": "Original independent geometry groups"
+    },
+    "val": {
+     "n": 1,
+     "description": "Original independent geometry groups"
+    },
+    "test": {
+     "n": 1,
+     "description": "Original independent geometry groups"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "t": {
+     "unit": "m",
+     "dtype": "float32",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dc": {
+     "unit": "m",
+     "dtype": "float32",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "r": {
+     "unit": "m",
+     "dtype": "float32",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "h": {
+     "unit": "m",
+     "dtype": "float32",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "tag": {
+     "unit": "1",
+     "dtype": "<U11",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "group": {
+     "unit": "1",
+     "dtype": "<U64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "b8c49c78490aa431f2ac5c24a18977ac4c6b5993be214dfead1f97a9bf1adb9a",
+     "size": 3990805,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0000",
+       "sha256": "d60941a5b5599265ae33097507665cef7c746260c711189bbc15125ef7263785",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0001",
+       "sha256": "2594f9bd3916fead2eb79d07a0bca99ff2f3e35caf7091ae7fc3e5846980e6da",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0002",
+       "sha256": "0e98626eeb3059d8d57f51d399ae9099f203a4186512c23c20e494d061740c1b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0003",
+       "sha256": "f1e7a560cff87acbf162511a2290bdff2ff5d99a065c82807e70ed81721b9a52",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0004",
+       "sha256": "c078cd69782fa255c1499d4fbcf56d03e854769943d932f05e620289bf7404ea",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0005",
+       "sha256": "544bda3e9d81ee59d6ab362115da1554ffd29f83b383497bb61eef76dadd7938",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0006",
+       "sha256": "685ee08e284175de1e753dc780b1af49c15a786717142e635c4232d9d95b6afa",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.zip.part0007",
+       "sha256": "72d6b6f8e99d74358e6a9e11f9d324f6216f83b0508a1f0196b6cc59cd82edeb",
+       "size": 140805
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "1ccf3f4a8cdfd66050bdd3fc7aa75a3ee0e019d4d5de1962e4a0a9fac8b01245",
+     "size": 23910,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/evidence.json.part0000",
+       "sha256": "1ccf3f4a8cdfd66050bdd3fc7aa75a3ee0e019d4d5de1962e4a0a9fac8b01245",
+       "size": 23910
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "02d90b36c9b107a6627b26afd71ca187105e69f612e89b810ec885b10ae4fc0b",
+     "size": 4068,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_structural_six_native_cases_data/data.npz.part0000",
+       "sha256": "02d90b36c9b107a6627b26afd71ca187105e69f612e89b810ec885b10ae4fc0b",
+       "size": 4068
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_native_civil_wall_channel_fv_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4020",
+   "source_commit": "03d92ed4916f355da8545d47e37f0ae3a42a114d",
+   "title": "Native low-speed rectangular wall channel finite-volume reference",
+   "description": "Ten actual numerical tests, six archived native velocity/pressure/mesh arrays; no neural or experimental claim.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4020",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4020",
+   "verification": "Original status NOT_RUN; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-civil-wall-channel-fv-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 10,
+     "description": "Original numerical refinement configurations"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "case": {
+     "unit": "1",
+     "dtype": "<U13",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "grid_n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "steps": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "53a0d96795bc271b0570303372a6a5dc91d0099b2aa24255c8d5bd2840f73630",
+     "size": 3642457,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.zip.part0000",
+       "sha256": "420790cbb41f0eee74381778cc6bbc62e7b3b17e6719858631bfc510b1c6c4d7",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.zip.part0001",
+       "sha256": "1d4c6bf57ecef2e32f778c55fbf2953dcc11df8f61d669faece431f1e0d6822e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.zip.part0002",
+       "sha256": "8f487dc3b9a98730c1a78719e24139f2834b83b85348d78974d2935cfcb5c3db",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.zip.part0003",
+       "sha256": "5df9f6e1dc3e41aa96e5d57ba571220fba392f8b82cc2fccc3526d734ad4d39d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.zip.part0004",
+       "sha256": "15e7e3ceb385ccfd0d8c14b8e1cb0e25d639b20a5da91d59fd663987f0d7e2c9",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.zip.part0005",
+       "sha256": "949dbbda5553c7547689e31ce3aa06ba8f950c1937b3c1b462014d3821d81c17",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.zip.part0006",
+       "sha256": "ccc2abeddec366b9c03ef82ef9c40d6ebb80c185815ad90a1ecf56848d8dcff2",
+       "size": 342457
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d6a68e1a4a2c2bfa55daa7d06775d2f7062b4905d932100bcf4e66a929e5e691",
+     "size": 4907,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/evidence.json.part0000",
+       "sha256": "d6a68e1a4a2c2bfa55daa7d06775d2f7062b4905d932100bcf4e66a929e5e691",
+       "size": 4907
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "03a52e7fdc43885620549133d8214585a19f18247f619bda81efa32396650a9a",
+     "size": 757,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_civil_wall_channel_fv_data/data.npz.part0000",
+       "sha256": "03a52e7fdc43885620549133d8214585a19f18247f619bda81efa32396650a9a",
+       "size": 757
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_native_regional_tet_elasticity_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4044",
+   "source_commit": "c382220a087c75d129806b0f028e91842b9e9b6b",
+   "title": "Native regional P1/P2 tetrahedral FEM",
+   "description": "Actual regional elasticity displacement, stress, quadrature, reactions and connectivity; no physical specimen validation.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4044",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4044",
+   "verification": "Original status REVIEW; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-regional-tet-elasticity-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 3,
+     "description": "Original regional tetrahedral static numerical verification"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "n": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "order": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "L2_rel": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "stress_L2_rel": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "ef778e976a93aeed2906fe73a0bd2ac9850af374033b1cfd6280d5ca6348609e",
+     "size": 6050385,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0000",
+       "sha256": "f9cfd4b2035379063e0ea7b971d353754e7173000d249be51c6b940f39481881",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0001",
+       "sha256": "888520d5b319faa1915aa6ece4f4f487616f7d34b1f6f6d420e3f13126047d84",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0002",
+       "sha256": "0d57217643279cf5aeb1fe1b3b212093e2e8f8544685d625bda961f2da5b61a9",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0003",
+       "sha256": "4e75582e0a243042d4dd0e04285b858265079b8bed8a3e07927cabf21d1975cf",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0004",
+       "sha256": "ac413db6e0df7bfa23641297c56145a07b68d5580af2fa8d77bbe438abbc7586",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0005",
+       "sha256": "51bd7e51f05fc55c376ec5463b97b3bda910446d42bf329f230ccabd22ea8c1a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0006",
+       "sha256": "f69e1d6de98ba8d695ac4c07a06e2aa5759d658a5216f8de210b484481977f12",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0007",
+       "sha256": "1d96f1fe187ba64e0446bc7d70591edda8a649730f2f64d60cde2ac7e8c7d340",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0008",
+       "sha256": "e22ac4fb4f497ec20c6a0a336960af8bb80d3ec1da3969ccc3a5e86d3a7a4679",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0009",
+       "sha256": "afd3c622b5cf46478a02ad5afe47d37ffa2437256d19684bb45c118b0bb6c821",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0010",
+       "sha256": "e516856483bcfcee6c8fe01d29a18ad43ddda89a3580f8c2403846f1a906235a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.zip.part0011",
+       "sha256": "c510257c667626fcd1a38fc4a4fe1c1fd65b0d63dea35a710383ad346b8fa539",
+       "size": 385
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "ab51d9b55ac14a761804c2df8936a78634a3b4b7e5c1e4dcaeb2d3e8b527a66f",
+     "size": 4620,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/evidence.json.part0000",
+       "sha256": "ab51d9b55ac14a761804c2df8936a78634a3b4b7e5c1e4dcaeb2d3e8b527a66f",
+       "size": 4620
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "d49a415c0c81891ff338c3ab0a70c5f15e676cd369a9aaf68d3ac9d3707eae87",
+     "size": 1349,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_native_regional_tet_elasticity_data/data.npz.part0000",
+       "sha256": "d49a415c0c81891ff338c3ab0a70c5f15e676cd369a9aaf68d3ac9d3707eae87",
+       "size": 1349
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_astro_plummer_equilibrium_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4041",
+   "source_commit": "58b3ec9e2bfde5679f38edd141dc4b069789c744",
+   "title": "Collisionless Plummer cluster numerical equilibrium",
+   "description": "12,000 synthetic tracers in static dimensionless Plummer potential; actual positions/velocities and Blender CSV; no observation, no NN.",
+   "license": "Apache-2.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4041",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4041",
+   "verification": "Original status NOT_RUN; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-astro-plummer-equilibrium-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 5,
+     "description": "Five actual archived dimensionless tracer snapshots"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "time": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "ks_3d": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "ks_projected": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "half_mass_radius": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "virial_ratio": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "5b76bb694e229563028ec9e23b3c4403ac49503ecdb8d1a9e4eaf4a64ce181bc",
+     "size": 3471364,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.zip.part0000",
+       "sha256": "e1df2ba7050395e01fea1f8693ac4d01057eb925de88cfedb8389b2a0d5a572c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.zip.part0001",
+       "sha256": "d4cfd4081c5c9309407a5901156d4adbc8e3c0786d97a2e71213dde8bbebb594",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.zip.part0002",
+       "sha256": "3213aa546fb5f24247435c825d144091f4f56c609818d07f755d6ad03499f275",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.zip.part0003",
+       "sha256": "b79db19567859eab6ddff4ef2ebde0606a78a64794ab775689b4308b7aa18dbd",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.zip.part0004",
+       "sha256": "b9de4b738befdf7bf478b527717e0579156eeeee0f01e2aaecdc56c10ed18b79",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.zip.part0005",
+       "sha256": "13d9d199e4c8e7b66233f043bdb723e1f9d4bd59703606e88289aace53212f08",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.zip.part0006",
+       "sha256": "a86cef2706b97ef8778b0579fd999fca187b32431d9d60d2795775cc45b4d203",
+       "size": 171364
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "dbef95de83b88c470dfa83a3d230b4c3b3f1167015aab39954e053c99b6d1848",
+     "size": 2663,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/evidence.json.part0000",
+       "sha256": "dbef95de83b88c470dfa83a3d230b4c3b3f1167015aab39954e053c99b6d1848",
+       "size": 2663
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "e6b1bc57b678ad176710dae6c038720db1127bfaff9fe8569855fb0964050086",
+     "size": 1273,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_astro_plummer_equilibrium_data/data.npz.part0000",
+       "sha256": "e6b1bc57b678ad176710dae6c038720db1127bfaff9fe8569855fb0964050086",
+       "size": 1273
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_experimental_lab_flume_celerity_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042",
+   "source_commit": "b544b83e7d9592623c415995fdb69113000da875",
+   "title": "Laboratory water flume measured and native shallow-water comparison",
+   "description": "Vosoughi et al. (2021), Data in Brief 36, 107082, Tables 3–5, DOI 10.1016/j.dib.2021.107082, CC BY 4.0. Depth arrays are numerical predictions, not measurements. Experimental front comparison not validated: interior relative L2 13.29%.",
+   "license": "CC-BY-4.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042",
+   "verification": "Numerical research comparison against published measured celerity; discrepancy remains; no VeriPhysics PASS or industrial qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-experimental-lab-flume-celerity-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 12,
+     "description": "12 CC BY 4.0 actual measured front celerities; 6 headline interiors"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "downstream_depth_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "interval_start_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "interval_end_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "experimental_celerity_m_s": {
+     "unit": "m/s",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "native_finest_celerity_m_s": {
+     "unit": "m/s",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "headline_interior": {
+     "unit": "1",
+     "dtype": "bool",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reference_table": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "80e27f5ad7b16a9fb4907b70f4589609d15873a13dc475daddf5b92ee38742d6",
+     "size": 475980,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_lab_flume_celerity_data/evidence.zip.part0000",
+       "sha256": "80e27f5ad7b16a9fb4907b70f4589609d15873a13dc475daddf5b92ee38742d6",
+       "size": 475980
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "cac7d36dff5a36770dcca321274a184d40464c2d41cba2bce6d4062af9f1b1c6",
+     "size": 4264,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_lab_flume_celerity_data/evidence.json.part0000",
+       "sha256": "cac7d36dff5a36770dcca321274a184d40464c2d41cba2bce6d4062af9f1b1c6",
+       "size": 4264
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "dd9adfa3450380326bf6977760a19b9340eace5335a2cba14d1c0da2ab2674d5",
+     "size": 1916,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_lab_flume_celerity_data/data.npz.part0000",
+       "sha256": "dd9adfa3450380326bf6977760a19b9340eace5335a2cba14d1c0da2ab2674d5",
+       "size": 1916
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_experimental_cantilever_dic_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4043",
+   "source_commit": "98beaa60c631b617a46a6862b0c46ec9262ba414",
+   "title": "Native FEM vs measured DIC cantilever deflection",
+   "description": "Loh et al. Electronics 2022, 11(18) 2826, Table 4 DOI 10.3390/electronics11182826 (CC BY 4.0): measured deflection vs native FEM; finest MAPE 5.25036%; no certified validation.",
+   "license": "CC-BY-4.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4043",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4043",
+   "verification": "Original status NOT_RUN; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-experimental-cantilever-dic-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 15,
+     "description": "15 native solves, three repeated measured material observations across five meshes"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "material": {
+     "unit": "1",
+     "dtype": "<U8",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "mesh": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dynamic_E_Pa": {
+     "unit": "Pa",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dynamic_freq_Hz": {
+     "unit": "Hz",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "DIC_static_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "FE_static_mm": {
+     "unit": "mm",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_error_pct": {
+     "unit": "%",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "elements": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "nodes": {
+     "unit": "1",
+     "dtype": "int64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "2f6b3311989db48de1b2de83043c038c9076d7312761eeef62e05f66f97804f0",
+     "size": 2864996,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/evidence.zip.part0000",
+       "sha256": "41557f49ab916e246ad98f39c688d09616cf61d1908d7265541bb8ee93c9f09a",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/evidence.zip.part0001",
+       "sha256": "4758fa35b597e0a1ff33216c488fbbf53a57b6c7dc467c0bab79a09b87c49421",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/evidence.zip.part0002",
+       "sha256": "67dfb0c918f492578b7ffa0d0d090f3e2a290c49761dca4aab0b9d0a1e9cb78b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/evidence.zip.part0003",
+       "sha256": "3075ed3ba5603a37801c32efbe18d8b77e59f1ba75d0dcd3e4f0e3929312f20c",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/evidence.zip.part0004",
+       "sha256": "549c9604c86b3bb13daeab4fca5ab4d1401acf797f4431d5dfb571c7c9f5faed",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/evidence.zip.part0005",
+       "sha256": "d0d0bb494baf70afeaf631999ad3b2a97c7e60dda581ed9333819e659960a642",
+       "size": 114996
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "9779df460324cd4d990475ce23e2fdbc9b0abef31614bb76d376a4bd4ebf000c",
+     "size": 2990,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/evidence.json.part0000",
+       "sha256": "9779df460324cd4d990475ce23e2fdbc9b0abef31614bb76d376a4bd4ebf000c",
+       "size": 2990
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "5705a66f0936e3882be8337627aa955cfe6d5ff163c3d2dc9fe71a93a5659c02",
+     "size": 2397,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_experimental_cantilever_dic_data/data.npz.part0000",
+       "sha256": "5705a66f0936e3882be8337627aa955cfe6d5ff163c3d2dc9fe71a93a5659c02",
+       "size": 2397
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "hst_wfc3_stis_real_observations": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045",
+   "source_commit": "56e684b1329f135e21955f1aa27271995536209b",
+   "title": "Real HST WFC3 image and STIS spectrum",
+   "description": "Derived calibrated MAST NASA/ESA Hubble public observations (CC0); WFC3 detector image arrays and STIS spectral errors/masks, CALSPEC reference shares calibration, not independent telescope verification.",
+   "license": "CC0-1.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045",
+   "verification": "Original status NOT_RUN; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/hst-wfc3-stis-real-observations",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 1024,
+     "description": "1024 measured STIS spectral pixels; original quality/masks retained"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "wavelength": {
+     "unit": "angstrom",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "flux": {
+     "unit": "erg / (s cm2 angstrom)",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "sigma": {
+     "unit": "erg / (s cm2 angstrom)",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "dq": {
+     "unit": "1",
+     "dtype": ">i2",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reference_flux": {
+     "unit": "erg / (s cm2 angstrom)",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reference_comparison_mask": {
+     "unit": "1",
+     "dtype": "bool",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "holdout_mask": {
+     "unit": "1",
+     "dtype": "bool",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "d6748b491b6af99b3a70e76d9d1ed70af39fa1b6e17cc5f9a2feaa4b4818eeee",
+     "size": 4467984,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0000",
+       "sha256": "38ac814db91c4ac56463e790119c3f964e73bb90f39e23d5d9abcfc5e3d6f89b",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0001",
+       "sha256": "0d79004786e487f54137f98eb9acec966c033b8c5305ebe0643ded3c2d1ba3a5",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0002",
+       "sha256": "9c780493cce4d4eac4b8a39ce5091dced31ae2f42d10fc71300582efc9c8d633",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0003",
+       "sha256": "3e75cd322059c793d1caa05109e75a6c3ed8d83589956af6470e705e7cd334ca",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0004",
+       "sha256": "057fb800d24a89d28451088b6d8c43e8a000fa41b746ddfd4ab69ea9b621ea4e",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0005",
+       "sha256": "29b92391c231bf660ef0933a96337305877bac7bfc01caab55ab7fb968aaedaa",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0006",
+       "sha256": "97bbb82c23c1cb4dd3d7b844c9eb1f4157a2333ac1cfd13a86a93c946588ca29",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0007",
+       "sha256": "8a80382e7f565f29c659658acf0ce8a397bd7277232dc165aca38ccd1423b50d",
+       "size": 550000
+      },
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.zip.part0008",
+       "sha256": "8b8fe1dfdeac01a9bae1d80917687b1f97f16adc3b625b36345b7d3391056372",
+       "size": 67984
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "908b29619a40d6eda02d27c6c16e59a4bcb8445f9f1fe2e88ceb714c205cf452",
+     "size": 2444,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/evidence.json.part0000",
+       "sha256": "908b29619a40d6eda02d27c6c16e59a4bcb8445f9f1fe2e88ceb714c205cf452",
+       "size": 2444
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "c8f9e1ebaac166fb7856002649ed2c3f1278b71f941523a21722dcf4f1c54ceb",
+     "size": 24280,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/hst_wfc3_stis_real_observations/data.npz.part0000",
+       "sha256": "c8f9e1ebaac166fb7856002649ed2c3f1278b71f941523a21722dcf4f1c54ceb",
+       "size": 24280
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_experimental_delft_laminar_pipe_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "source_commit": "3ce0e42742926617e7341a1dac6a8a6db8196fed",
+   "title": "TU Delft measured circular laminar pipe friction factor",
+   "description": "Hogendoorn, Chandra, Krishnan, Poelma (2021), 4TU.ResearchData DOI 10.4121/16586954.v1, CC BY 4.0. Ten measured observations from two original single-phase groups; forty actual radial steady laminar FV solves. Relative L2 1.969862%, MARE 1.426542%; not a 3D validation or uncertainty-bounded production approval.",
+   "license": "CC-BY-4.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "verification": "Original status NOT_RUN; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-experimental-delft-laminar-pipe-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 40,
+     "description": "40 actual native radial FV results at four mesh levels and ten independently measured observations"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "source_file": {
+     "unit": "1",
+     "dtype": "<U26",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "fluid": {
+     "unit": "1",
+     "dtype": "<U12",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "diameter_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "diameter_reported_tolerance_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reynolds": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "cells": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "measured_f": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "native_f": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_momentum_residual": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_wall_force_balance": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_work_balance": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "bulk_velocity_dimensionless": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "338a6d3f594579bd8b603152a4342c938edd55da5753804c10a79bf44d73585c",
+     "size": 187075,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/bd01bead73655ebd2e66540dbf550b12a679af45/assets/datasets/campaign_experimental_delft_laminar_pipe_data/evidence.zip.part0000",
+       "sha256": "338a6d3f594579bd8b603152a4342c938edd55da5753804c10a79bf44d73585c",
+       "size": 187075
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d2fc05d3e037068215986536e3f4d979049ba8bfdab01eb0eefaf840d2b53f81",
+     "size": 13495,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/bd01bead73655ebd2e66540dbf550b12a679af45/assets/datasets/campaign_experimental_delft_laminar_pipe_data/evidence.json.part0000",
+       "sha256": "d2fc05d3e037068215986536e3f4d979049ba8bfdab01eb0eefaf840d2b53f81",
+       "size": 13495
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "a7424bac82c89e06d10b97c1c8c7d4c3307b56a94b136096f3e7016c5447f88a",
+     "size": 4421,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/bd01bead73655ebd2e66540dbf550b12a679af45/assets/datasets/campaign_experimental_delft_laminar_pipe_data/data.npz.part0000",
+       "sha256": "a7424bac82c89e06d10b97c1c8c7d4c3307b56a94b136096f3e7016c5447f88a",
+       "size": 4421
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "bd01bead73655ebd2e66540dbf550b12a679af45",
    "github_available": true
   }
  }

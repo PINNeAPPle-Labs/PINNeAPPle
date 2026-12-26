@@ -1,0 +1,12 @@
+{
+ "code_hash": "1279f9dde936f3f7",
+ "figures": [],
+ "id": "geometry:archived_civil_heated_pipe_cad",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.02,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n722364",
+ "timed_out": false
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "67ac149b77869a15",
+ "figures": [],
+ "id": "geometry:archived_civil_structural_six_meshes",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.08,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n364149",
+ "timed_out": false
+}

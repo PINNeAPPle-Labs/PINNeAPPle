@@ -1,0 +1,12 @@
+{
+ "code_hash": "f6871e964c7bca8c",
+ "figures": [],
+ "id": "geometry:archived_experimental_cantilever_fem_meshes",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.21,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n1066616",
+ "timed_out": false
+}

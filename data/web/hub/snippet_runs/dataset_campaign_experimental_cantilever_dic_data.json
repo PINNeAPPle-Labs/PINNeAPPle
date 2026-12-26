@@ -1,0 +1,12 @@
+{
+ "code_hash": "dfecaaab41829c07",
+ "figures": [],
+ "id": "dataset:campaign_experimental_cantilever_dic_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.45,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native FEM vs measured DIC cantilever deflection\n{'reference': 15} CC-BY-4.0",
+ "timed_out": false
+}

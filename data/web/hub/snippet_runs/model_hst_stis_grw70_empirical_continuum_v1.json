@@ -1,0 +1,12 @@
+{
+ "code_hash": "8757d6fc15d7f717",
+ "figures": [],
+ "id": "model:hst_stis_grw70_empirical_continuum_v1",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.45,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "# hst_stis_grw70_empirical_continuum_v1\n\nWeighted empirical astronomical continuum, not a neural model\n\n**Task:** Weighted empirical astronomical continuum, not a neural model\n\n## Inputs\n\n| Name | Unit | Description |\n|---|---|---|\n| `wavelength` | angstrom |  |\n\n## Outputs\n\n| Name | Unit | Description |\n|---|---|---|\n| `flux` | erg / (s cm2 angstrom) |  |\n\n## Validity range\n\n- `wavelength`: [1300.1969655240507, 1679.5966272162825]\n\n## Known limitations\n\n- Research archive only: not production approved; no extra certification inferred.\n- Inference only; extrapolation refused unless explicitly requested for research diagnosis.\n- REVIEW is catalogue research admission, not a VeriPhysics report; original VeriPhysics NOT_RUN.\n\n## Architecture\n- `Weighted polynomial degree 2` — `{\"adapter\": \"hst_empirical_continuum_npz\"}`\n\n## Physics\n\n## Validation\nReference: Original source PR #4045, locked numerical/observed reference\n\n| Metric | Value |\n|---|---|\n| heldout/relative_l2 | 0.021968477397054046 |\n| train/reduced_chi_squared | 2.289170252604411 |\n\n## Trust\nDecision: **REVIEW** · score — · coverage 0%\n\n\n## Training data\n\n- dataset: hst_wfc3_stis_real_observations\n- original_checkpoint_sha256: 32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c\n- source_commit: 56e684b1329f135e21955f1aa27271995536209b\n- original_decision: NOT_RUN\n- catalogue_research_decision: REVIEW\n\nLicense: apache-2.0\n\n## Citation\n```\nhttps://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045\n```",
+ "timed_out": false
+}

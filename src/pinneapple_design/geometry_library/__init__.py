@@ -102,7 +102,7 @@ def load(name: str, format: str | None = None, lod: str = "light", *,
         raise ValueError(f"{name}: archived formats: {sorted(e['files'])}; no geometry reconstruction")
     member = e["files"][fmt]
     raw = datasets.evidence_member(e["dataset"], member, offline=None if allow_download else True)
-    dest = cache_dir() / "archive" / name / Path(member).name
+    dest = cache_dir() / "archive" / name / fmt / Path(member).name
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.is_file() and hashlib.sha256(dest.read_bytes()).hexdigest() == hashlib.sha256(raw).hexdigest():
         return dest

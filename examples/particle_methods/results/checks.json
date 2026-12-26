@@ -1,0 +1,130 @@
+[
+  {
+    "case": "Free-falling fluid packet",
+    "method": "WCSPH",
+    "reference": "Discrete constant-g center of mass",
+    "limit": 2e-05,
+    "error": 5.8324996943248664e-08,
+    "error_units": "m",
+    "passes": true,
+    "finite_positive_density": true,
+    "n_particles": 27,
+    "duration_s": 0.001,
+    "min_density_kg_m3": 595.2843627929688,
+    "max_density_kg_m3": 1311.1986083984375
+  },
+  {
+    "case": "Free-falling fluid packet",
+    "method": "DFSPH",
+    "reference": "Discrete constant-g center of mass",
+    "limit": 2e-05,
+    "error": 1.2796478321419613e-09,
+    "error_units": "m",
+    "passes": true,
+    "finite_positive_density": true,
+    "n_particles": 27,
+    "duration_s": 0.001,
+    "min_density_kg_m3": 460.71173095703125,
+    "max_density_kg_m3": 1022.3665771484375
+  },
+  {
+    "case": "Free-falling fluid packet",
+    "method": "ISPH",
+    "reference": "Discrete constant-g center of mass",
+    "limit": 2e-05,
+    "error": 1.2796478321419613e-09,
+    "error_units": "m",
+    "passes": true,
+    "finite_positive_density": true,
+    "n_particles": 27,
+    "duration_s": 0.001,
+    "min_density_kg_m3": 455.22906494140625,
+    "max_density_kg_m3": 1003.7818603515625
+  },
+  {
+    "case": "Free-falling fluid packet",
+    "method": "Differentiable SPHParticles",
+    "reference": "Discrete constant-g center of mass",
+    "limit": 2e-05,
+    "error": 1.2796478321419613e-09,
+    "error_units": "m",
+    "passes": true,
+    "n_particles": 27,
+    "duration_s": 0.001,
+    "spacing_m": 0.1,
+    "particle_mass_kg": 1.0
+  },
+  {
+    "case": "Soft material transfer before impact",
+    "method": "MLS-MPM/APIC",
+    "reference": "Discrete free-flight center of mass",
+    "limit": 1e-05,
+    "error": 3.264938353009228e-08,
+    "error_units": "m",
+    "passes": true
+  },
+  {
+    "case": "Sand pile / stockpile collapse proxy",
+    "method": "Geomechanics MLS-MPM/APIC",
+    "reference": "Maximum final particle speed below 0.05 m/s",
+    "limit": 0.05,
+    "error": 0.01605120823863244,
+    "error_units": "m/s",
+    "passes": true,
+    "normalized_runout": 0.3156127090887459,
+    "qualitative_runout_range": [
+      0.2,
+      1.0
+    ]
+  },
+  {
+    "case": "Granular material contacts",
+    "method": "DEM Hertz",
+    "reference": "Conservation of net momentum in isolated pair",
+    "limit": 1e-12,
+    "error": 0.0,
+    "error_units": "kg m/s",
+    "passes": true
+  },
+  {
+    "case": "Settling tank, dilute sphere",
+    "method": "Lagrangian DEM / prescribed-liquid drag",
+    "reference": "Schiller\u2013Naumann terminal-velocity force balance",
+    "limit": 0.02,
+    "error": 2.0190926417908893e-07,
+    "error_units": "relative",
+    "passes": true,
+    "ref_m_s": 0.1461754468176265,
+    "measured_m_s": 0.1461754173034496
+  },
+  {
+    "case": "Settling tank, granular-fluid coupling",
+    "method": "DEM granular FluidCoupling",
+    "reference": "Schiller\u2013Naumann terminal-velocity force balance",
+    "limit": 0.02,
+    "error": 2.0190926398921043e-07,
+    "error_units": "relative",
+    "passes": true,
+    "ref_m_s": 0.1461754468176265,
+    "measured_m_s": 0.14617541730344963
+  },
+  {
+    "case": "Lennard-Jones equilibrium lattice perturbation",
+    "method": "NVE molecular dynamics",
+    "reference": "Relative max energy drift in short velocity-Verlet trajectory",
+    "limit": 0.05,
+    "error": 3.5888687467879254e-05,
+    "error_units": "relative",
+    "passes": true,
+    "system_units": "Lennard-Jones reduced units"
+  },
+  {
+    "case": "Low-energy laboratory ion motion",
+    "method": "Boris particle pusher",
+    "reference": "Kinetic energy invariant in uniform magnetic field",
+    "limit": 1e-10,
+    "error": 0.0,
+    "error_units": "relative",
+    "passes": true
+  }
+]

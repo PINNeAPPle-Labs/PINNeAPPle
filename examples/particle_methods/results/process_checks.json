@@ -1,0 +1,28 @@
+{
+  "water": {
+    "method": "WCSPH with hard reflecting box",
+    "n_particles": 30,
+    "duration_s": 0.25,
+    "spacing_m": 0.04,
+    "density_kg_m3_range": [
+      745.53515625,
+      1079.0601806640625
+    ],
+    "initial_front_m": 0.17999999225139618,
+    "final_front_m": 0.40653789043426514,
+    "finite": true,
+    "contained": true,
+    "limit": "Coarse qualitative simulation; no experimental free-surface reference, pressure/density convergence or mesh study."
+  },
+  "beads": {
+    "method": "Native granular World DEM",
+    "n_particles": 12,
+    "duration_s": 0.25,
+    "initial_com_height_m": 0.07300000000000001,
+    "final_com_height_m": 0.028752636429091403,
+    "final_max_speed_m_s": 0.6687432915106857,
+    "peak_contacts": 12,
+    "finite": true,
+    "limit": "Uncalibrated laboratory-scale receiving bin; fixed ideal spheres not a measured hopper discharge-rate case."
+  }
+}

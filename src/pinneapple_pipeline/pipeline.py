@@ -198,11 +198,20 @@ class SurrogatePipeline:
         return "\n".join(lines)
 
     def plan(self) -> dict[str, Any]:
-        """What will run, in order, with what it will cost in the dominant operation."""
+        """What will run, in order, with what it will cost in the dominant operation.
+
+        Raise ``ConfigError`` when a stage's applicability cannot be determined safely.
+        """
         c = self.config
         steps = []
         for stage in self.stages:
-            skip = _skip_reason(stage, self._empty_state())
+            state = self._empty_state()
+            try:
+                skip = stage.skip_reason(state)
+            except Exception:
+                # A preview must not present unknown applicability as runnable or leak exception details.
+                raise ConfigError(f"stage {stage.name!r}: applicability check failed; "
+                                  "preview cannot determine whether it runs") from None
             steps.append({"stage": stage.name, "runs": not skip, "skipped_because": skip, "does": _DOES.get(
                 stage.name, "custom stage")})
         cases = int(c.sampling.design_sampling.get("n_samples", 16)) if c.data.source == "simulation" else 0

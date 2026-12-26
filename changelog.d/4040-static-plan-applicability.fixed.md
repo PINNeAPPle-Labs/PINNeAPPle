@@ -1,0 +1,1 @@
+- Static pipeline previews report failed stage applicability checks as sanitized configuration errors instead of presenting the stage as runnable; the CLI returns its configuration-error status.

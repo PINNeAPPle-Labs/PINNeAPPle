@@ -57,7 +57,6 @@ from typing import Any
 import numpy as np
 import torch
 import torch.nn as nn
-
 from pinneapple_neural.architectures import ModelRegistry
 from pinneapple_neural.trainer.adaptive_sweep import (
     ParamSpec,
@@ -297,8 +296,12 @@ def _fit_candidate(problem, prepared, candidate, params, training, *, epochs, se
     return score, accuracy, result, evaluated["metrics"]
 
 
-def _grid_fingerprint(points):
-    """Reuse the mesh identity digest for an order-independent reference grid."""
+def _grid_fingerprint(points, *, reject_duplicate_rows=False):
+    """Reuse the mesh identity digest for an order-independent grid.
+
+    Only independent, single-problem reference requests require unique
+    canonical coordinate rows; historical training grid digests stay unchanged.
+    """
     from pinneapple_data.geometry_identity import GeometryIdentity
 
     points = np.asarray(points, dtype=np.float64)
@@ -307,15 +310,18 @@ def _grid_fingerprint(points):
     points = np.round(points, 9)
     points[points == 0] = 0.0
     points = points[np.lexsort(points.T[::-1])]
+    if reject_duplicate_rows and np.any(np.all(points[1:] == points[:-1], axis=1)):
+        raise ValueError("reference grid contains duplicate canonical coordinate rows")
     return GeometryIdentity.from_points(points, name="reference_grid").digest
 
 
 def evaluate_campaign_winner(result, data, *, device="cpu"):
     """Score the frozen first-seed Arena model on a caller-provided reference.
 
-    Refuse exact reuse (including reordered rows) of the selection grid or
-    complete collocation/boundary grids. The caller remains responsible for
-    genuinely independent reference provenance, including partial overlap.
+    Refuse duplicate canonical coordinate rows within this request, and exact
+    reuse (including reordered rows) of the selection grid or complete
+    collocation/boundary grids. The caller remains responsible for genuinely
+    independent reference provenance, including partial overlap.
     """
     if not isinstance(data, dict) or not {"points", "reference", "field_names"} <= data.keys():
         raise ValueError("Arena evaluation expects points, reference and field_names")
@@ -327,7 +333,7 @@ def evaluate_campaign_winner(result, data, *, device="cpu"):
         raise ValueError("reference field names must match the campaign")
     if points.ndim != 2 or points.shape[1] != metadata["input_dim"]:
         raise ValueError("reference input dimensions differ from campaign")
-    digest = _grid_fingerprint(points)
+    digest = _grid_fingerprint(points, reject_duplicate_rows=True)
     if digest in metadata["used_grid_fingerprints"]:
         raise ValueError("reference grid repeats a training or validation grid")
     if ref.ndim == 1 and len(fields) == 1:

@@ -88,6 +88,19 @@ def test_category_rules_pick_the_most_specific_prefix():
     assert category_of({"id": "recipe:pinneapple_new__9", "kind": "tool", "subkind": "recipe"}) is None
 
 
+@pytest.mark.parametrize(("subkind", "name"), [
+    ("flow node", "futures.atlas"),
+    ("flow node", "futures.run"),
+    ("flow node", "futures.ask"),
+    ("function", "pp.futures.ask"),
+])
+def test_futures_keys_have_a_verification_category(subkind, name):
+    from pinneapple_hub.library.categories import category_of
+
+    item = {"id": f"tool:{name}", "kind": "tool", "subkind": subkind, "name": name}
+    assert category_of(item) == "verification"
+
+
 def test_search_by_category():
     uq = hub.search(INDEX, "", category="uq")
     assert uq and all(i["category"] == "uq" for i in uq)

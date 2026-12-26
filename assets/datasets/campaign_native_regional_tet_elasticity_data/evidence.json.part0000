@@ -1,0 +1,106 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "final/manufactured_6.json",
+      "sha256": "25bf49d07f2ef0ef47ff26ff63e400bfaf89976bc462ede64052463abd379df7",
+      "size": 1423
+    },
+    {
+      "name": "final/laminate_P2.json",
+      "sha256": "0115066f8fbd276a04bc1bb33bc2c1eb9359785cb336bf92b859799ffd873dec",
+      "size": 1458
+    },
+    {
+      "name": "final/native_stress.png",
+      "sha256": "42a8e0de110d693242edbc2bec5185bfc5d44f220136a98b925979eeee9d5a95",
+      "size": 235661
+    },
+    {
+      "name": "final/report.json",
+      "sha256": "ad8baec7984ecec630564f5c0094abbc37854f632483839905a645434e4c8450",
+      "size": 14238
+    },
+    {
+      "name": "final/manufactured_2.npz",
+      "sha256": "ad6f6994342834ad4a47b4859de0c549cd71f076b1021d4a7bb8d5939ea399d2",
+      "size": 129062
+    },
+    {
+      "name": "final/manufactured_4.json",
+      "sha256": "f66ad3ca471d4855eb09c8ea1f6d223afdeee7dea925f853ccc3713db03ce340",
+      "size": 1410
+    },
+    {
+      "name": "final/manufactured_4.npz",
+      "sha256": "ade20a39702d3f7dc7d69807573e44e6aa053a49ddbcba8e5e8c472d5dc34fda",
+      "size": 1223313
+    },
+    {
+      "name": "final/manufactured_2.json",
+      "sha256": "38f182b2abf900eb525a44fe37c90825e34dc3579a60863706b21819c671b0e4",
+      "size": 1399
+    },
+    {
+      "name": "final/laminate_P2.npz",
+      "sha256": "48f4d7942093d976f25f165b305c9214a8849a94a3761d53ef5a975a02e5f9e7",
+      "size": 87126
+    },
+    {
+      "name": "final/convergence.png",
+      "sha256": "d666e463d87a7a69bf3450fae0b7ead498d90330a0279c0fdd5dc6bed6b766b4",
+      "size": 57522
+    },
+    {
+      "name": "final/laminate_P1.npz",
+      "sha256": "daa042640b1b57560daf28772b5beac6a50192118ab13e33a08b0345a2d31e68",
+      "size": 7490
+    },
+    {
+      "name": "final/manufactured_6.npz",
+      "sha256": "0b4b0d3c4a1026623dd4c8de006c081caf97cc5182307185689ab423995daa5f",
+      "size": 4326286
+    },
+    {
+      "name": "final/laminate_P1.json",
+      "sha256": "e07a05cbca50af95684ea3bd66bc5fab3f2a906c1d00bfab191209ffbd685f6e",
+      "size": 1476
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "25344e9672e4f1e8b396365fe1c1427eef0d219dc0398bec1199cbfbddf85df1",
+      "size": 302
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "e1bbf61ab4d2f9eb285a6e20997d398d5d11015c1bb4c3fd7f400feab1b00f19",
+      "size": 3412
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4044",
+  "source_commit": "c382220a087c75d129806b0f028e91842b9e9b6b",
+  "source_archive_sha256": "832a86e360c1d918059da59d4c8f68b48dc29998ee64fbbb34189d293f5d1fb4",
+  "original_member_hashes": {
+    "0/final/manufactured_6.json": "25bf49d07f2ef0ef47ff26ff63e400bfaf89976bc462ede64052463abd379df7",
+    "0/final/laminate_P2.json": "0115066f8fbd276a04bc1bb33bc2c1eb9359785cb336bf92b859799ffd873dec",
+    "0/final/native_stress.png": "42a8e0de110d693242edbc2bec5185bfc5d44f220136a98b925979eeee9d5a95",
+    "0/final/report.json": "ad8baec7984ecec630564f5c0094abbc37854f632483839905a645434e4c8450",
+    "0/final/manufactured_2.npz": "ad6f6994342834ad4a47b4859de0c549cd71f076b1021d4a7bb8d5939ea399d2",
+    "0/final/manufactured_4.json": "f66ad3ca471d4855eb09c8ea1f6d223afdeee7dea925f853ccc3713db03ce340",
+    "0/final/manufactured_4.npz": "ade20a39702d3f7dc7d69807573e44e6aa053a49ddbcba8e5e8c472d5dc34fda",
+    "0/final/manufactured_2.json": "38f182b2abf900eb525a44fe37c90825e34dc3579a60863706b21819c671b0e4",
+    "0/final/laminate_P2.npz": "48f4d7942093d976f25f165b305c9214a8849a94a3761d53ef5a975a02e5f9e7",
+    "0/final/convergence.png": "d666e463d87a7a69bf3450fae0b7ead498d90330a0279c0fdd5dc6bed6b766b4",
+    "0/final/laminate_P1.npz": "daa042640b1b57560daf28772b5beac6a50192118ab13e33a08b0345a2d31e68",
+    "0/final/manufactured_6.npz": "0b4b0d3c4a1026623dd4c8de006c081caf97cc5182307185689ab423995daa5f",
+    "0/final/laminate_P1.json": "e07a05cbca50af95684ea3bd66bc5fab3f2a906c1d00bfab191209ffbd685f6e",
+    "0/final.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "0/repo/src/pinneapple_simulation/numerical_solvers/tet_elasticity.py": "4158bbfa9e4ad2e34363db811d1871b397a8121eb6b053e6e7c5003f53762ebe",
+    "0/repo/examples/native_tet_elasticity/run.py": "accf5a62f02307f8720f9cf513a27b80e26d958c1f715e57766ece54c33c5537",
+    "0/repo/tests/test_native_regional_tet_elasticity.py": "7fdd4ae40b8d0a1af3fa7e12a744f20cdee0920f159a1bbcbd4247e22d27596f"
+  },
+  "original_report_verdict": "REVIEW",
+  "license": "Apache-2.0",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

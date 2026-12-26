@@ -1,0 +1,62 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "results.json",
+      "sha256": "31ba2df36454dacaf694807b682156a53efb34c0570aae0a518be5c48a16cdb8",
+      "size": 4371
+    },
+    {
+      "name": "observation_measurements.npz",
+      "sha256": "4d4751b6cb687d38d63d85760754d48ca84f11846d7e208ae25177e210829a69",
+      "size": 2424445
+    },
+    {
+      "name": "hst_observations.png",
+      "sha256": "9655c09170b4ae1a60980786a7b967e8b93fa684326f5853938aeab4ebeeb8d0",
+      "size": 1828708
+    },
+    {
+      "name": "hst_psf_surface.png",
+      "sha256": "a1da9a99545d1407e3d77d44c0e4ebe8004f219884a0440c1b0e9788d66b03f9",
+      "size": 286389
+    },
+    {
+      "name": "README.md",
+      "sha256": "a68a24d2dbf69ae729decfb15355d3c69963025bb3d59588953012ce9459a687",
+      "size": 8843
+    },
+    {
+      "name": "catalog.json",
+      "sha256": "13e7629f385166e318749fef91dce32f0e78ae20e61a649b17d43f50494873c5",
+      "size": 1068
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "c90646aa7740cbefacdf07a8feb6ac0b9b8035297035774377e1193ea486efbd",
+      "size": 385
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "81726e80a7fd98386c4afd0f7732d5e98986f033c123ea2ca8c5374b3a31d19b",
+      "size": 1649
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045",
+  "source_commit": "56e684b1329f135e21955f1aa27271995536209b",
+  "source_archive_sha256": "82f5c651f968df966176b03e90fdc95821267a936401b069d81e878ab426025c",
+  "original_member_hashes": {
+    "0/results.json": "31ba2df36454dacaf694807b682156a53efb34c0570aae0a518be5c48a16cdb8",
+    "0/observation_measurements.npz": "4d4751b6cb687d38d63d85760754d48ca84f11846d7e208ae25177e210829a69",
+    "0/continuum_model.npz": "32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c",
+    "0/hst_observations.png": "9655c09170b4ae1a60980786a7b967e8b93fa684326f5853938aeab4ebeeb8d0",
+    "0/hst_psf_surface.png": "a1da9a99545d1407e3d77d44c0e4ebe8004f219884a0440c1b0e9788d66b03f9",
+    "0/README.md": "a68a24d2dbf69ae729decfb15355d3c69963025bb3d59588953012ce9459a687",
+    "0/catalog.json": "13e7629f385166e318749fef91dce32f0e78ae20e61a649b17d43f50494873c5",
+    "0/run.py": "86f889abfb58d50f9893dd47f4c821ccb4505bbbeced038c40eee8f50f0f82a7"
+  },
+  "original_report_verdict": "NOT_RUN",
+  "license": "CC0-1.0",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

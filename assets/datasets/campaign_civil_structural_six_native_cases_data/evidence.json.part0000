@@ -1,0 +1,312 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "struct-campaign-native/manifest.json",
+      "sha256": "0864ba7fbef186dca4d8d06681a1d64d1061d629971f00fc9d5dc6165eaa9f19",
+      "size": 18923
+    },
+    {
+      "name": "struct-campaign-native/samples/sample_0001.npz",
+      "sha256": "b16ec7c01a4f56680fc5c3b222fbdd7f92764d69e3dca15658b234f0eb9d64b5",
+      "size": 349843
+    },
+    {
+      "name": "struct-campaign-native/samples/sample_0003.npz",
+      "sha256": "9319f36f1a5f40dd5ed9a0cdf2990c4c953389b6274c9a31a58e676061e17971",
+      "size": 307368
+    },
+    {
+      "name": "struct-campaign-native/samples/sample_0004.npz",
+      "sha256": "a4c71e1c9172513a484344c855be2c1dc2ba1c30fc71b72fb874d9b99349b158",
+      "size": 371366
+    },
+    {
+      "name": "struct-campaign-native/samples/sample_0005.npz",
+      "sha256": "b8f3f00fbb31f29b5b6dc78426601c132817ac9ba75addaa5e55701a9db484e5",
+      "size": 316990
+    },
+    {
+      "name": "struct-campaign-native/samples/sample_0002.npz",
+      "sha256": "fff39ff9337ef0b0b33698018f892dcc747d77b9afa08f0f19c9400fba7cd9af",
+      "size": 394910
+    },
+    {
+      "name": "struct-campaign-native/samples/sample_0000.npz",
+      "sha256": "cb06f2f8f5347a139dca7630e2b91f88869e6385d035d3ad5c0540194fdfc654",
+      "size": 364149
+    },
+    {
+      "name": "locked_2.npz",
+      "sha256": "d62905ae79fc2b252101c89207ae6603cad7e431290fafd020c7c549b89de012",
+      "size": 1322907
+    },
+    {
+      "name": "dataset_card.json",
+      "sha256": "52d3f4fb49d0efc401d79fdc604e5b87d760d4340d613d3b5c7bc09e60380309",
+      "size": 18892
+    },
+    {
+      "name": "metrics.json",
+      "sha256": "293a62bf7e9994100570bd767448f008ab5c4be3f80556a2819116e4b137abcd",
+      "size": 2502
+    },
+    {
+      "name": "SHA256SUMS.json",
+      "sha256": "742f4ed9500abe1eea28025a78775ac3fd28b4c7eba03b968b83814d3383b96a",
+      "size": 521
+    },
+    {
+      "name": "refinement_0/struct-campaign-native/work/0001/attempt-tao4dnpb/part.geo",
+      "sha256": "b2b84bef14a2a5c3826cacdf4d6b88f0f9f743677a2984f92fff4ff056f8e4d8",
+      "size": 568
+    },
+    {
+      "name": "refinement_0/struct-campaign-native/work/0002/attempt-kroy8zbb/part.geo",
+      "sha256": "97a426fa436172ae343b875f46409079ce8c36e68aef32413dfd3b23d1931ad0",
+      "size": 566
+    },
+    {
+      "name": "refinement_0/struct-campaign-native/work/0003/attempt-i8fxe5jz/part.geo",
+      "sha256": "e7fb510714a12eccd4fda05f4a05237711ee0c73b887d3a8f5fc3f13265c0d96",
+      "size": 564
+    },
+    {
+      "name": "refinement_0/struct-campaign-native/work/0005/attempt-vjrvro4i/part.geo",
+      "sha256": "9e8c1c67436734e9081a6edd3d33f648c0c2840b8b94d49a10ddf87ed0de93d3",
+      "size": 565
+    },
+    {
+      "name": "refinement_0/struct-campaign-native/work/0000/attempt-0a7m3h8r/part.geo",
+      "sha256": "8d6e3af43c2ae4ef3787b761c374511df47fdd905fb7c1287d713d25210f74b9",
+      "size": 566
+    },
+    {
+      "name": "refinement_0/struct-campaign-native/work/0004/attempt-cwa9n1ox/part.geo",
+      "sha256": "ca67fa6f86d7b8bf9ae747b13e540aabb1b1cd67f63e208527fe7f702c35ac36",
+      "size": 565
+    },
+    {
+      "name": "refinement_1/struct-refinement-native/h_0.015/attempt-3egax_fu/part.geo",
+      "sha256": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+      "size": 533
+    },
+    {
+      "name": "refinement_1/struct-refinement-native/h_0.04/attempt-thmc7_6v/part.geo",
+      "sha256": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+      "size": 533
+    },
+    {
+      "name": "refinement_1/struct-refinement-native/SHA256SUMS.json",
+      "sha256": "b3a93d01b170467020e7ac6eb043c9804b05ae1a493283548234a5b218961b8f",
+      "size": 3276
+    },
+    {
+      "name": "refinement_1/struct-refinement-native/h_0.025/attempt-mra9ah6n/part.geo",
+      "sha256": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+      "size": 533
+    },
+    {
+      "name": "refinement_1/struct-refinement-native/metrics.json",
+      "sha256": "a435fc4830b1ef889b82c6fbb2fa40238f1fe4dc086b20d7f18da02accc3733c",
+      "size": 825
+    },
+    {
+      "name": "refinement_2/struct-linearity-native/SHA256SUMS.json",
+      "sha256": "69cbb49563fd269872f72bfdf58f9f7f754951984caeee621e25ae097a404956",
+      "size": 2180
+    },
+    {
+      "name": "refinement_2/struct-linearity-native/lin_1/attempt-wxr9c2am/part.geo",
+      "sha256": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+      "size": 533
+    },
+    {
+      "name": "refinement_2/struct-linearity-native/lin_0/attempt-eq7m042t/part.geo",
+      "sha256": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+      "size": 533
+    },
+    {
+      "name": "refinement_2/struct-linearity-native/metrics.json",
+      "sha256": "17ad6695c855be6f45c65b6dd3b9017871961e8a65844dfc120ab31b684b82ac",
+      "size": 294
+    },
+    {
+      "name": "refinement_3/struct-projection-refine/0004_2.npz",
+      "sha256": "926c4a519c1fc58df0c5e6760544bd1a511a5e88958f05dfcb2c92f18f4305c2",
+      "size": 189684
+    },
+    {
+      "name": "refinement_3/struct-projection-refine/0002_1.npz",
+      "sha256": "500675ff1bf9b159b457289e69a2bd8b3bc0a3adff627a3a872e891de48b52a9",
+      "size": 124820
+    },
+    {
+      "name": "refinement_3/struct-projection-refine/0004_1.npz",
+      "sha256": "da610cf98990847c270fd9986710a959b8d51d94ae2e9b3a6c44c43e44e0ca2e",
+      "size": 189639
+    },
+    {
+      "name": "refinement_3/struct-projection-refine/0002_2.npz",
+      "sha256": "8013cb53e984d3edcbae018115995f9e5f67ae228ffd10eab934c205e18a97cc",
+      "size": 124842
+    },
+    {
+      "name": "refinement_3/struct-projection-refine/metrics.json",
+      "sha256": "bd52a7d1df9471d89b6283bb7d9699f2e9c8032f77c3faca3dfb2ac53633a9b0",
+      "size": 1824
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "6801d036e20703fc6d659cd1206e4842b0bd6fb7e88981cb87f7f07da2c72431",
+      "size": 704
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "58b53d1868440d18af5b2fcb0c9d68d86fda9665eada3977a15e4e938c87f252",
+      "size": 22019
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018",
+  "source_commit": "7d7c1b5fbf2645b797b440610e311ebf831ddf86",
+  "source_archive_sha256": "a05ea38d65e2ce951541333f7a44f74f30b02e1104cd2ab75dc76bf0845aa0d6",
+  "original_member_hashes": {
+    "0/struct-campaign-native/manifest.json": "0864ba7fbef186dca4d8d06681a1d64d1061d629971f00fc9d5dc6165eaa9f19",
+    "0/struct-campaign-native/samples/sample_0001.npz": "b16ec7c01a4f56680fc5c3b222fbdd7f92764d69e3dca15658b234f0eb9d64b5",
+    "0/struct-campaign-native/samples/sample_0003.npz": "9319f36f1a5f40dd5ed9a0cdf2990c4c953389b6274c9a31a58e676061e17971",
+    "0/struct-campaign-native/samples/sample_0004.npz": "a4c71e1c9172513a484344c855be2c1dc2ba1c30fc71b72fb874d9b99349b158",
+    "0/struct-campaign-native/samples/sample_0005.npz": "b8f3f00fbb31f29b5b6dc78426601c132817ac9ba75addaa5e55701a9db484e5",
+    "0/struct-campaign-native/samples/sample_0002.npz": "fff39ff9337ef0b0b33698018f892dcc747d77b9afa08f0f19c9400fba7cd9af",
+    "0/struct-campaign-native/samples/sample_0000.npz": "cb06f2f8f5347a139dca7630e2b91f88869e6385d035d3ad5c0540194fdfc654",
+    "1/run.py": "082f55ed79e8898cab1d51a56ddb14642533c9446ee25dd5cb80e1ebf7f8978c",
+    "1/pod_ridge_model.npz": "f091719a491b9b23db68eeb06f858b5db7099d196a11035ca15da66fbf72f6be",
+    "1/locked_2.npz": "d62905ae79fc2b252101c89207ae6603cad7e431290fafd020c7c549b89de012",
+    "1/dataset_card.json": "52d3f4fb49d0efc401d79fdc604e5b87d760d4340d613d3b5c7bc09e60380309",
+    "1/metrics.json": "293a62bf7e9994100570bd767448f008ab5c4be3f80556a2819116e4b137abcd",
+    "1/README.md": "349b334564767000302804c5f17ea5e912ffffc666d5c23396f10cd0cfdff96e",
+    "1/SHA256SUMS.json": "742f4ed9500abe1eea28025a78775ac3fd28b4c7eba03b968b83814d3383b96a",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/job.inp": "b451203e8bef60868e1d3da53fc87856d35c2365de73c0271e48c00e395a67c7",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/part.inp": "65c944c2daf29a54bef40113f6019383bee4a2b7a501386f14d921765d2ed3c8",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/job.log": "4bb465d6b45c647c7d0dcc78c8bd5b9703bfb0155dfcfae88414ec7f751dd243",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/job.frd": "c664b050d5bc1460560834698c9661cf503710f63a3c741650fce33b38536bb2",
+    "2/struct-campaign-native/work/0001/attempt-tao4dnpb/part.geo": "b2b84bef14a2a5c3826cacdf4d6b88f0f9f743677a2984f92fff4ff056f8e4d8",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/job.inp": "500aed04aef1fb9c2cc6e90e121e4545e6d034ee434a721d8b2ff2288b53a46e",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/part.inp": "a072e9cd5e9495ba636a706b4431d1cfb214afe57dfe6d6c67dafac3ef7773c9",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/job.log": "bd8a6d212bcb4147ace7ea3bddf4891c6eeaa8b7b6cc8c5e2c653909fa1d6380",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/job.frd": "dedfcc2208b1a49554791ad2c90e02b7efdb93b7d996aa8049d6bff9314968d8",
+    "2/struct-campaign-native/work/0002/attempt-kroy8zbb/part.geo": "97a426fa436172ae343b875f46409079ce8c36e68aef32413dfd3b23d1931ad0",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/job.inp": "bc922d7615fc1abe5930f48b3c3dd80f7d07688d0e4e51f64699aedc7e69f0d9",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/part.inp": "424dac7290f20e173ef57dfc05c8de134761130eb25052a38c6ee20c985323f5",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/job.log": "eb75436f2860e501b02de4848070bf461e948d60b0955518c3860aa2ca21be9e",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/job.frd": "5e6d1eb2bc0bd8576840e7fcd5a2b0731f82bcf2e628f7c5ae9104a6640883ef",
+    "2/struct-campaign-native/work/0003/attempt-i8fxe5jz/part.geo": "e7fb510714a12eccd4fda05f4a05237711ee0c73b887d3a8f5fc3f13265c0d96",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/job.inp": "83fa64f77cc7ce0147452ec4de8f94afc1b3f67ff22f2829de6edbe58e314fcc",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/part.inp": "129e6d60ad4a93f40632284f75be07e24dfad3863340c58ae470aebce0ebb188",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/job.log": "27ee7c3043f252fa3b8cbf8a98830f3c322e4def3487d02717cf2bf647ac6dda",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/job.frd": "ea6cdff45b14675e387174c467b2b26143111d1a6fc43dac83ba516182a9dd0a",
+    "2/struct-campaign-native/work/0005/attempt-vjrvro4i/part.geo": "9e8c1c67436734e9081a6edd3d33f648c0c2840b8b94d49a10ddf87ed0de93d3",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/job.inp": "3ccbdda0c130a8c12bc894844625b5d6cfa5cfc976a74361501e5b7f67c55ddd",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/part.inp": "5232a6e8fe934e5b6c26059a14a2165c1cbef3caba9b1450b6712f42754d34b1",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/job.log": "42998a5331a60ce610e684c347d2a44ebd6919682c1ea8af22536c6ac68b9241",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/job.frd": "de9ccf7ed8d79b132683e4c459a65cd65751f9a9d1d73c1f45df21eafbd8df24",
+    "2/struct-campaign-native/work/0000/attempt-0a7m3h8r/part.geo": "8d6e3af43c2ae4ef3787b761c374511df47fdd905fb7c1287d713d25210f74b9",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/job.inp": "de16c4d642abd33685896b1c054fdad94f1ac2cc9f0e4cf5a4af2897c1bf8b8b",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/part.inp": "3c1a55bad9b746f2bda19620198f4a77a97fa18bb47f0a3545c49be27d693592",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/job.log": "c007c2d85fb9c8a9961818207ea395696dbf94529777c357f001d8cb6f8ce935",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/job.frd": "e06c9830bd3603b0b1affb7a906caa97050aae015119205a2a92cf5b90216fd6",
+    "2/struct-campaign-native/work/0004/attempt-cwa9n1ox/part.geo": "ca67fa6f86d7b8bf9ae747b13e540aabb1b1cd67f63e208527fe7f702c35ac36",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/job.inp": "e7ef96a8f7b73f96ba3e1dddd9b279f77130a51eef227a6b77e31c185186b83f",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/part.inp": "9f2e80fa88ad87a930e8aa15adc93b6e213949dbe9ddda0f34f14b5c42752a27",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/job.log": "49afb1fed502d0bb3c60153bf51fa69d41868dba385e27aa07e1771f25f552d1",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/job.frd": "79ad28108f0f911efe77c985355551e330125da13ff1ef663cb5ef88d99a9cb9",
+    "3/struct-refinement-native/h_0.015/attempt-3egax_fu/part.geo": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/job.inp": "8c9b0fc88a8a25bb10a9c3dc399e8151ca1064419464daa97b000452d333ec67",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/part.inp": "2afef1149fc2a8a157b8cc2beca3e3c86b2946e635e215b8d85028e7dc647983",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/job.log": "c7dad5ab82c07b17ff628d7716d99b6ca01a5c6249b92033a120837fe0974a69",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/job.frd": "91f1fd0654425c83b7e4fe50876de6881b27920b382fd2202d3a971589d981b1",
+    "3/struct-refinement-native/h_0.04/attempt-thmc7_6v/part.geo": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+    "3/struct-refinement-native/SHA256SUMS.json": "b3a93d01b170467020e7ac6eb043c9804b05ae1a493283548234a5b218961b8f",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/job.inp": "fb6f1f03242b59204601620ce3475b9d939386607542b743f159d6627dd83d51",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/part.inp": "c3b4f17e790aa2461f3cdbe78f0212d5dc2942fab1021b5b0498d9318080f0c0",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/job.log": "10c04324859e9d3b8db9ffdd6fd46ea50bd73125f417010980039f8fe0769d43",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/job.frd": "ea5e86618408ba5ffde5486574c75e075a6d9c6a3539e6b22539c81391f25879",
+    "3/struct-refinement-native/h_0.025/attempt-mra9ah6n/part.geo": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+    "3/struct-refinement-native/metrics.json": "a435fc4830b1ef889b82c6fbb2fa40238f1fe4dc086b20d7f18da02accc3733c",
+    "4/struct-linearity-native/SHA256SUMS.json": "69cbb49563fd269872f72bfdf58f9f7f754951984caeee621e25ae097a404956",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/job.inp": "b3ac22ed858c6486c8a1e8e053ce6ed04f47004fa592c1082a9fb40ae674ea12",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/part.inp": "b4882c2475fcc4b556bff15cd04091a9f2ce225ff9b70ce33ac6de5ba1597702",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/job.log": "98e5b9ae16a306ac94070f6e84d177ad87c48f230438c1f4b1700e4aaf799c80",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/job.frd": "d5aeadaad0f984eff835d03d34a868043d52ee1683ef1dbef0cb75957457318c",
+    "4/struct-linearity-native/lin_1/attempt-wxr9c2am/part.geo": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/spooles.out": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/job.inp": "8c9b0fc88a8a25bb10a9c3dc399e8151ca1064419464daa97b000452d333ec67",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/part.inp": "f89ac28147c11760878fac4b174f94dd8fe6aff68dfd8d197d9f6a0cf7958569",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/job.log": "e3b9bd21a84619669ba8f8a0d91e6dc375bf39a0ea5a1fbd8cd5346d4869933e",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/job.sta": "01e324ec0ea28f4d1fd7f5e2da1277af53812b873e218be1604c17a4c8e4990d",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/job.cvg": "65086dedb4572132b815ace04b294909c7f6f337111f9704fc310b02320f67f7",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/job.dat": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/job.12d": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/job.frd": "323424b00db799c45bdd38417cee8c1c95336d1e639448bb7b803fa7a2ab16f3",
+    "4/struct-linearity-native/lin_0/attempt-eq7m042t/part.geo": "81b757b3c658b9f1160a2699c3b2938af4c0f0c4d3817d36453df62441b7ae0a",
+    "4/struct-linearity-native/metrics.json": "17ad6695c855be6f45c65b6dd3b9017871961e8a65844dfc120ab31b684b82ac",
+    "5/struct-projection-refine/0004_2.npz": "926c4a519c1fc58df0c5e6760544bd1a511a5e88958f05dfcb2c92f18f4305c2",
+    "5/struct-projection-refine/0002_1.npz": "500675ff1bf9b159b457289e69a2bd8b3bc0a3adff627a3a872e891de48b52a9",
+    "5/struct-projection-refine/0004_1.npz": "da610cf98990847c270fd9986710a959b8d51d94ae2e9b3a6c44c43e44e0ca2e",
+    "5/struct-projection-refine/0002_2.npz": "8013cb53e984d3edcbae018115995f9e5f67ae228ffd10eab934c205e18a97cc",
+    "5/struct-projection-refine/metrics.json": "bd52a7d1df9471d89b6283bb7d9699f2e9c8032f77c3faca3dfb2ac53633a9b0"
+  },
+  "original_report_verdict": "REJECT",
+  "license": "Apache-2.0",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

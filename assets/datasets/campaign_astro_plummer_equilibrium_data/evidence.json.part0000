@@ -1,0 +1,59 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "outputs/cluster.npz",
+      "sha256": "f85867c38982df213eca58649d75cd7f187caabbec99df01b3f7316c4cf350af",
+      "size": 2767386
+    },
+    {
+      "name": "outputs/blender_particles.csv",
+      "sha256": "02f7affd1e324f2e6b466cb23dc3d36b320a5d6d09e7a9948516b08044b4427d",
+      "size": 1217877
+    },
+    {
+      "name": "outputs/validation.png",
+      "sha256": "d236a49c69ac286193afc1566faad7432195517bd9b168a0eb744b3dc463bd9b",
+      "size": 178274
+    },
+    {
+      "name": "outputs/metrics.json",
+      "sha256": "c8050c0326fcfe0160cf6429ab30b025924d350f105fdcf969bcbbdc95886887",
+      "size": 2033
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "sha256": "4993b600b25fd713a9cf387b2d9457fdee7ff06d7db7e469254b72c7d05c9ebc",
+      "size": 905
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "cfb0f396dafdb79ff3d66e50e3704cd5d551c6ab283e52c11b0177fac06430b0",
+      "size": 317
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "c06c35edaa3328c0ee01cc55f816225339d289ea7750b2d9d9dd0fb6c71904e3",
+      "size": 1924
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4041",
+  "source_commit": "58b3ec9e2bfde5679f38edd141dc4b069789c744",
+  "source_archive_sha256": "5774e52cc780404fa6982642da62ce2fc6601469e8049189d91520d93d4eb9ea",
+  "original_member_hashes": {
+    "0/src/pinneapple_physics/astro/plummer_cluster.py": "97557115f07c952a323ef7045bb9e33db969df7df5c767112ec5eb149519550d",
+    "0/tests/test_astro_plummer_cluster.py": "625869d4728700567fbe1b7b67f8537fb207466cdca79d1d6c66d0edace22aa7",
+    "0/examples/science/plummer_cluster/run.py": "66fb19b98931c33968ef2c085fb17356a4334ae052fc54fdc7137a73c21c8dbb",
+    "0/examples/science/plummer_cluster/blender_scene.py": "1dd3b946bd5df3e7ecf478500a9c0b333d69cb7d55fda5f5a7f3834c7592c906",
+    "0/examples/science/plummer_cluster/README.md": "d4226ed7902369309dd00006b7f551ec6afdd24a832a3ede9f0e868bd4674b32",
+    "0/outputs/cluster.npz": "f85867c38982df213eca58649d75cd7f187caabbec99df01b3f7316c4cf350af",
+    "0/outputs/blender_particles.csv": "02f7affd1e324f2e6b466cb23dc3d36b320a5d6d09e7a9948516b08044b4427d",
+    "0/outputs/validation.png": "d236a49c69ac286193afc1566faad7432195517bd9b168a0eb744b3dc463bd9b",
+    "0/outputs/metrics.json": "c8050c0326fcfe0160cf6429ab30b025924d350f105fdcf969bcbbdc95886887",
+    "0/SHA256SUMS.txt": "4993b600b25fd713a9cf387b2d9457fdee7ff06d7db7e469254b72c7d05c9ebc"
+  },
+  "original_report_verdict": "NOT_RUN",
+  "license": "Apache-2.0",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

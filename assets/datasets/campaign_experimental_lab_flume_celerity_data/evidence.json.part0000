@@ -1,0 +1,105 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "README.md",
+      "sha256": "a20e649d19a3b628f6f3b2370aea3f0e43245d26be48c2c6d93669ac23349731",
+      "size": 4999
+    },
+    {
+      "name": "measured_and_predicted.csv",
+      "sha256": "11f2c68b83ef95ccd293e89f534a66c9395be9739a5ae63d127051fafe6e2214",
+      "size": 707
+    },
+    {
+      "name": "metrics.json",
+      "sha256": "d291666405a1d9063b2cc9edf38565d5b35fe8b4d29a7f44d694061f4c0b2c9e",
+      "size": 9580
+    },
+    {
+      "name": "case_h02_dx10.npz",
+      "sha256": "36795f33d480aef86acf8931e4dbcd7724912f113289ea614887d3e984ef5d07",
+      "size": 59586
+    },
+    {
+      "name": "case_h02_dx20.npz",
+      "sha256": "c3c66a38edf52bf40e19d565594fd7d9fb48f6c01068275249aaaca987372b7b",
+      "size": 32134
+    },
+    {
+      "name": "case_h02_dx40.npz",
+      "sha256": "82a5868bbbdabef36a1f49104c5122d7e19384a56e9dfec132306aaf2efe1ad0",
+      "size": 18296
+    },
+    {
+      "name": "case_h04_dx10.npz",
+      "sha256": "1dcc934d8685c07fc96ed78646c21ef00ffdeb8c35873ad320b7d980bf6ec33d",
+      "size": 55593
+    },
+    {
+      "name": "case_h04_dx20.npz",
+      "sha256": "24926d2358d66be5568952ad5822795d9dcbe17712f00be837bef660b64db3eb",
+      "size": 29893
+    },
+    {
+      "name": "case_h04_dx40.npz",
+      "sha256": "cea14d2b90e0224ebd3d41a03e2d8ee8dfcf3c754d655c89e967ef07c5235153",
+      "size": 17216
+    },
+    {
+      "name": "case_h05_dx10.npz",
+      "sha256": "35d03d766450da4c1b4d737e36f3e5581ab4418074846a32af6aa2e01bec3aa7",
+      "size": 54667
+    },
+    {
+      "name": "case_h05_dx20.npz",
+      "sha256": "b7b213a380eb11c27b8eefadd9236ca449438308f0a6bef90a7ec33c7f6d6a05",
+      "size": 29360
+    },
+    {
+      "name": "case_h05_dx40.npz",
+      "sha256": "d3c06e7dde88c18910fe0f13eda49ed6c86c1100f63e50e32071c5848b91da77",
+      "size": 16962
+    },
+    {
+      "name": "flume_comparison.png",
+      "sha256": "7c46334761a0a6565abb246382dfcf4be486e45e4dec139d0f0ada4cf7cb90b5",
+      "size": 180689
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "c3bbc1acb090d5ae197ae6a1cc0acdff040a202c798d07661f2bb5e14e260317",
+      "size": 422
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "1ec2dfa466aa0785610ccf0db8d381e947308ca830ae63c8a660c0dbae0ee71f",
+      "size": 3059
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042",
+  "source_commit": "b544b83e7d9592623c415995fdb69113000da875",
+  "source_archive_sha256": "6fc9638179fb46612bd72683691ffb47f52b8eee6a709e6e7a29205f13c654f9",
+  "original_member_hashes": {
+    "0/README.md": "a20e649d19a3b628f6f3b2370aea3f0e43245d26be48c2c6d93669ac23349731",
+    "0/run.py": "399954897efbcc92ed9f0477f46cd63c5b7fca832d3ab7db9327dd9f7614e35b",
+    "0/shallow_water_fv.py": "8d46becf13d87cdca3a5515f7ddb537275e82aad17a092020d3972c3b8169e2a",
+    "0/measured_and_predicted.csv": "11f2c68b83ef95ccd293e89f534a66c9395be9739a5ae63d127051fafe6e2214",
+    "0/metrics.json": "d291666405a1d9063b2cc9edf38565d5b35fe8b4d29a7f44d694061f4c0b2c9e",
+    "0/case_h02_dx10.npz": "36795f33d480aef86acf8931e4dbcd7724912f113289ea614887d3e984ef5d07",
+    "0/case_h02_dx20.npz": "c3c66a38edf52bf40e19d565594fd7d9fb48f6c01068275249aaaca987372b7b",
+    "0/case_h02_dx40.npz": "82a5868bbbdabef36a1f49104c5122d7e19384a56e9dfec132306aaf2efe1ad0",
+    "0/case_h04_dx10.npz": "1dcc934d8685c07fc96ed78646c21ef00ffdeb8c35873ad320b7d980bf6ec33d",
+    "0/case_h04_dx20.npz": "24926d2358d66be5568952ad5822795d9dcbe17712f00be837bef660b64db3eb",
+    "0/case_h04_dx40.npz": "cea14d2b90e0224ebd3d41a03e2d8ee8dfcf3c754d655c89e967ef07c5235153",
+    "0/case_h05_dx10.npz": "35d03d766450da4c1b4d737e36f3e5581ab4418074846a32af6aa2e01bec3aa7",
+    "0/case_h05_dx20.npz": "b7b213a380eb11c27b8eefadd9236ca449438308f0a6bef90a7ec33c7f6d6a05",
+    "0/case_h05_dx40.npz": "d3c06e7dde88c18910fe0f13eda49ed6c86c1100f63e50e32071c5848b91da77",
+    "0/flume_comparison.png": "7c46334761a0a6565abb246382dfcf4be486e45e4dec139d0f0ada4cf7cb90b5",
+    "0/SHA256SUMS.txt": "8b86cd021de5973178ae08a5e9656fa8ffe9fd81a50f43a7967faa25329f5d4e"
+  },
+  "original_report_verdict": "NOT_RUN",
+  "license": "CC-BY-4.0",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

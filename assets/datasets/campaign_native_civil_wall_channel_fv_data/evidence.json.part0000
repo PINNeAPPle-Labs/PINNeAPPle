@@ -1,0 +1,114 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "SHA256SUMS.txt",
+      "sha256": "01b1c58abc3963ca7d17e635218d91255d25dd9b24640bfa85eb2abf3efd4ddb",
+      "size": 1737
+    },
+    {
+      "name": "metrics.json",
+      "sha256": "cf620a9a463b0c4dd846e7842c8f4b4a2d20c405d1eb81ebbcd399eec7f7adb8",
+      "size": 10555
+    },
+    {
+      "name": "mms_16.npz",
+      "sha256": "9b585f3fc19dfc7b11e2315c835aa0bbd7543d01288b98fd3b05c435cc4e3c2f",
+      "size": 296863
+    },
+    {
+      "name": "mms_32.npz",
+      "sha256": "e5adf2438614ef23b2f4a689ffe25e00980658a92d11b8313c3ecfcf77befdd3",
+      "size": 2803102
+    },
+    {
+      "name": "mms_8.npz",
+      "sha256": "1943c02529e66f4bd233ee9f2407f0ea2c2d82380c1056c710afa65144dada6c",
+      "size": 44653
+    },
+    {
+      "name": "native_wall_channel.png",
+      "sha256": "c326bfaccf3deaa2ddde1cbe124ea76f525e806067ce63806eb2f856cd55cdee",
+      "size": 204704
+    },
+    {
+      "name": "poiseuille_16.npz",
+      "sha256": "a28d8496ced7349653ffdbb44509571ae706b8cd7243c46cfd4d3bf94ef41622",
+      "size": 19211
+    },
+    {
+      "name": "poiseuille_32.npz",
+      "sha256": "96155a878e0d1fc51b17c05b9967cc511cac125396fb3b693a9d4241829b6c5e",
+      "size": 44446
+    },
+    {
+      "name": "poiseuille_8.npz",
+      "sha256": "441773132f7eece23fdd01f9ba7df6424746f698f4d93eda429dc814224d0e63",
+      "size": 13906
+    },
+    {
+      "name": "provenance.json",
+      "sha256": "1d688ffb6cf13d2fd517837ec9a97e540a0264d2e2f286ed031551a84de297db",
+      "size": 857
+    },
+    {
+      "name": "time_128.npz",
+      "sha256": "ebd7a363e70613f479513c4dbbd123c9cfc76674d8b61d074073e993271554fc",
+      "size": 283191
+    },
+    {
+      "name": "time_16.npz",
+      "sha256": "6d7871ea29a5d435a3a677c04c4d856c01c9ad9d7f501386d82599db98007a56",
+      "size": 274813
+    },
+    {
+      "name": "time_32.npz",
+      "sha256": "3e12843b22dfb143f30807f2a11d73201d2f930bdc1a132b21e032f98d4caa17",
+      "size": 276232
+    },
+    {
+      "name": "time_64.npz",
+      "sha256": "fbbfa84fb37fc30da164d7f00dc7b47b15604f3417607be5f228895dc868e1f8",
+      "size": 278497
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "6310bc0255642cccc2d2585815788d8becf2b4901e3ffcb7e913c4d534bc5e8c",
+      "size": 293
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "a225229ff51a6d0c008fb15c480800d4e91444a3fa5b3039ec8c6a56ab02945c",
+      "size": 3634
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4020",
+  "source_commit": "03d92ed4916f355da8545d47e37f0ae3a42a114d",
+  "source_archive_sha256": "f0065a261d2204e19f9810f7f16a9483f16f32397a9f3bbbf0a76ef4e698cf7a",
+  "original_member_hashes": {
+    "0/SHA256SUMS.txt": "01b1c58abc3963ca7d17e635218d91255d25dd9b24640bfa85eb2abf3efd4ddb",
+    "0/metrics.json": "cf620a9a463b0c4dd846e7842c8f4b4a2d20c405d1eb81ebbcd399eec7f7adb8",
+    "0/mms_16.npz": "9b585f3fc19dfc7b11e2315c835aa0bbd7543d01288b98fd3b05c435cc4e3c2f",
+    "0/mms_32.npz": "e5adf2438614ef23b2f4a689ffe25e00980658a92d11b8313c3ecfcf77befdd3",
+    "0/mms_8.npz": "1943c02529e66f4bd233ee9f2407f0ea2c2d82380c1056c710afa65144dada6c",
+    "0/native_wall_channel.png": "c326bfaccf3deaa2ddde1cbe124ea76f525e806067ce63806eb2f856cd55cdee",
+    "0/poiseuille_16.npz": "a28d8496ced7349653ffdbb44509571ae706b8cd7243c46cfd4d3bf94ef41622",
+    "0/poiseuille_32.npz": "96155a878e0d1fc51b17c05b9967cc511cac125396fb3b693a9d4241829b6c5e",
+    "0/poiseuille_8.npz": "441773132f7eece23fdd01f9ba7df6424746f698f4d93eda429dc814224d0e63",
+    "0/provenance.json": "1d688ffb6cf13d2fd517837ec9a97e540a0264d2e2f286ed031551a84de297db",
+    "0/source/benchmarks/native_wall_channel/plot.py": "fa1667b7bbf1ed9d817c492e0163f37aee12207a82b8d04832895e6aa345466b",
+    "0/source/benchmarks/native_wall_channel/run.py": "a7567435d64b19faddc7b0093f52c1eea0168d7a1a0bfd23353cddacbf1df2c6",
+    "0/source/changelog.d/native-wall-channel.added.md": "fbf668ce38a7f750ea9a2acc1b700dd740ac2a66d16132ff23b77c6ccda106d6",
+    "0/source/docs/guides/native_wall_channel.md": "97898ec7326568b6677395f4f98640bfdc0203ffdc0d5716ddc8d6b3785477e5",
+    "0/source/src/pinneapple_simulation/numerical_solvers/native_wall_channel.py": "f91f346ceca84f31e65d7b86e39b2799f14cfa11c47338918e48cd73fd05d78c",
+    "0/source/tests/test_native_wall_channel.py": "3ebea72b18e956ab8c59177f68b55274c30cd10003c964e0622dc2d06a0a315f",
+    "0/time_128.npz": "ebd7a363e70613f479513c4dbbd123c9cfc76674d8b61d074073e993271554fc",
+    "0/time_16.npz": "6d7871ea29a5d435a3a677c04c4d856c01c9ad9d7f501386d82599db98007a56",
+    "0/time_32.npz": "3e12843b22dfb143f30807f2a11d73201d2f930bdc1a132b21e032f98d4caa17",
+    "0/time_64.npz": "fbbfa84fb37fc30da164d7f00dc7b47b15604f3417607be5f228895dc868e1f8"
+  },
+  "original_report_verdict": "NOT_RUN",
+  "license": "Apache-2.0",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

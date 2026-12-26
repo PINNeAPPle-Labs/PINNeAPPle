@@ -1,0 +1,74 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "README.md",
+      "sha256": "daeec0a3b271e62766d477d0cd0efab2ed225eb957380e4e686f9c7389485550",
+      "size": 6063
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "sha256": "f26bd09d2749732be03ed5d21ae7f1d3ba243234d290024fd8abadd3422ff8e9",
+      "size": 700
+    },
+    {
+      "name": "results.json",
+      "sha256": "7a4d710217ec74ecdab3bec76729dbf69098700b3ceb95e4860c40e29e90942d",
+      "size": 22986
+    },
+    {
+      "name": "public_entrypoint_repeat.json",
+      "sha256": "e8a7d19ea9d1558abb9af0b37be5e8114dc9684347e5184ebe1d37ed516ccd9d",
+      "size": 4614
+    },
+    {
+      "name": "PINNeAPPle_FEM_DIC.png",
+      "sha256": "e9cf477a08f85f019d5fe86067f3ce1613aa4786f880dc79fd61c5dce789c947",
+      "size": 150401
+    },
+    {
+      "name": "aluminum_nodal_finest.npz",
+      "sha256": "56e9dc5cb1945d8742682f79fb6de2462b5f124171d404e4b1f19aab36cab8d1",
+      "size": 1066616
+    },
+    {
+      "name": "brass_nodal_finest.npz",
+      "sha256": "905f4a8e8fd0d2527a8092eba3d29bf7942b339405325ef40dbff8e1f858a13b",
+      "size": 1066813
+    },
+    {
+      "name": "steel_nodal_finest.npz",
+      "sha256": "ef13816d44839a1efa12cbbec203a00b9956525b3303f7f76f4beb79141a6e60",
+      "size": 1066281
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "94aa6891243c190532b374a2ff19b89d35aa19a954a790dfe06b633ba7e5feef",
+      "size": 358
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "eabe833556bb4cde078b2f9b78a49eeea21460c5eca715cdef3ffa56200c98d1",
+      "size": 2074
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4043",
+  "source_commit": "98beaa60c631b617a46a6862b0c46ec9262ba414",
+  "source_archive_sha256": "7a2b61e8e09f0af360573471ebac1f7cf1cd4c60dd1c323074af2db281b10c94",
+  "original_member_hashes": {
+    "0/README.md": "daeec0a3b271e62766d477d0cd0efab2ed225eb957380e4e686f9c7389485550",
+    "0/SHA256SUMS.txt": "f26bd09d2749732be03ed5d21ae7f1d3ba243234d290024fd8abadd3422ff8e9",
+    "0/cantilever_dic.py": "7ace3f3686219cdd9e1c3a0699c072da694e24a075242ac6c9b16e1c3cd41d08",
+    "0/plot_results.py": "f408d45603f0723dc866a6c514ad5d31f8b6aa92df80d19d0b31573fd3fa20f3",
+    "0/results.json": "7a4d710217ec74ecdab3bec76729dbf69098700b3ceb95e4860c40e29e90942d",
+    "0/public_entrypoint_repeat.json": "e8a7d19ea9d1558abb9af0b37be5e8114dc9684347e5184ebe1d37ed516ccd9d",
+    "0/PINNeAPPle_FEM_DIC.png": "e9cf477a08f85f019d5fe86067f3ce1613aa4786f880dc79fd61c5dce789c947",
+    "0/aluminum_nodal_finest.npz": "56e9dc5cb1945d8742682f79fb6de2462b5f124171d404e4b1f19aab36cab8d1",
+    "0/brass_nodal_finest.npz": "905f4a8e8fd0d2527a8092eba3d29bf7942b339405325ef40dbff8e1f858a13b",
+    "0/steel_nodal_finest.npz": "ef13816d44839a1efa12cbbec203a00b9956525b3303f7f76f4beb79141a6e60"
+  },
+  "original_report_verdict": "NOT_RUN",
+  "license": "CC-BY-4.0",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

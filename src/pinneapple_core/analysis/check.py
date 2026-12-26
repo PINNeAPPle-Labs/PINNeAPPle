@@ -78,8 +78,9 @@ def check_analysis(spec: Analysis | str, *, cases: Sequence[tuple[str, Mapping[s
     why). The example must come back ``ok``: a declaration whose own example fails is a declaration that lies.
 
     Bilingual declaration texts must have both translations; static describe placeholders must name declared
-    outputs or example metrics. Excess decimal places in the example raise a non-failing warning: they are a
-    wording heuristic, not a measurement of physical uncertainty.
+    outputs or example metrics, and their field accesses and conversions must be valid. Excess decimal places
+    in the example raise a non-failing warning: they are a wording heuristic, not a measurement of physical
+    uncertainty.
     """
     analysis = get_analysis(spec) if isinstance(spec, str) else spec
     problems = _check_translations(analysis)
@@ -151,7 +152,7 @@ def _decimal_places(value: Any) -> int | None:
 
 
 def _check_describe(spec: Analysis, example_metrics: Mapping[str, Any]) -> list[str]:
-    """Report unknown metric names in the static wording, independently of runtime fallback."""
+    """Check static fields against example metrics, independently of runtime fallback."""
     if not spec.describe or callable(spec.describe):
         return []
 
@@ -165,13 +166,22 @@ def _check_describe(spec: Analysis, example_metrics: Mapping[str, Any]) -> list[
         if not isinstance(template, str) or not template.strip():
             continue  # the declaration check already reports missing translations
         fields = set()
+        invalid_fields: dict[str, str] = {}
         requested: set[tuple[str, int]] = set()
         pending = [template]
         try:
             while pending:
-                for _, field, format_spec, _ in formatter.parse(pending.pop()):
+                for _, field, format_spec, conversion in formatter.parse(pending.pop()):
                     if field is not None:
-                        fields.add(field.split(".", 1)[0].split("[", 1)[0])
+                        name = field.split(".", 1)[0].split("[", 1)[0]
+                        fields.add(name)
+                        if name in example_metrics:
+                            try:
+                                value, _ = formatter.get_field(field, (), example_metrics)
+                                formatter.convert_field(value, conversion)
+                            except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+                                access = field if conversion is None else f"{field}!{conversion}"
+                                invalid_fields[access] = str(exc)
                         if field in example_metrics and format_spec.startswith(".") and format_spec[1:].isdecimal():
                             try:
                                 requested.add((field, int(format_spec[1:])))
@@ -184,6 +194,8 @@ def _check_describe(spec: Analysis, example_metrics: Mapping[str, Any]) -> list[
             continue
         for name in sorted(fields - known):
             problems.append(f"{spec.id}: {label} names unknown metric {name!r}")
+        for access, reason in sorted(invalid_fields.items()):
+            problems.append(f"{spec.id}: {label} has invalid field {access!r}: {reason}")
         precision_requests.update(requested)
     for name, digits in sorted(precision_requests):
         available = _decimal_places(example_metrics[name])

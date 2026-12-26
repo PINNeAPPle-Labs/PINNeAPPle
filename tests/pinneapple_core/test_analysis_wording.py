@@ -14,6 +14,7 @@ from pinneapple_core.analysis import (
     register_analysis,
     tr,
     unregister_analysis,
+    use_language,
 )
 
 
@@ -53,6 +54,61 @@ def test_check_analysis_reports_unknown_describe_metric(describe):
 )
 def test_check_analysis_accepts_valid_describe_metrics(describe):
     assert check_analysis(_analysis(describe), cases=[]) == []
+
+
+@pytest.mark.parametrize("field, value", [
+    ("dP[3]", 1.2),
+    ("dP[3]", [1.2]),
+    ("dP[missing]", {"present": 1.2}),
+    ("dP.nonexistent", 1.2),
+    ("dP!q", 1.2),
+    ("dP[0].nonexistent", [1.2]),
+])
+@pytest.mark.parametrize("invalid_lang", ["pt", "en"])
+def test_check_analysis_reports_invalid_static_field_in_either_language(field, value, invalid_lang):
+    describe = tr("pressão = {dP}", "pressure = {dP}")
+    describe[invalid_lang] = f"{{{field}}}"
+    calls = []
+
+    def calculate(x):
+        calls.append(x)
+        return {"dP": value}
+
+    spec = replace(_analysis(describe), function=calculate)
+    # The runtime example uses the valid translation; the declaration check
+    # must still inspect the complete field in the other translation.
+    with use_language("en" if invalid_lang == "pt" else "pt"):
+        problems = check_analysis(spec, cases=[])
+    assert any(f"describe ({invalid_lang})" in p and field in p for p in problems)
+    assert calls == [1.2345]
+
+
+def test_check_analysis_reports_invalid_nested_format_field():
+    spec = _analysis(tr("{dP:{extra[missing]}}", "{dP:.2}"))
+    with use_language("en"):
+        problems = check_analysis(spec, cases=[])
+    assert any("describe (pt)" in p and "extra[missing]" in p for p in problems)
+
+
+@pytest.mark.parametrize("template, value", [
+    ("{dP[0]:.2}", [1.2345]),
+    ("{dP.real:.2}", 1.2345),
+    ("{dP[pressure][0]:.2}", {"pressure": [1.2345]}),
+    ("{dP[0]!s}", [1.2345]),
+    ("{dP[0]!r}", [1.2345]),
+    ("{dP[0]!a}", [1.2345]),
+])
+def test_check_analysis_accepts_valid_indexed_fields_and_conversions(template, value):
+    calls = []
+
+    def calculate(x):
+        calls.append(x)
+        return {"dP": value}
+
+    spec = replace(_analysis(tr(template, "{dP}")), function=calculate)
+    with use_language("en"):
+        assert check_analysis(spec, cases=[]) == []
+    assert calls == [1.2345]
 
 
 def test_runtime_still_uses_dash():

@@ -107,12 +107,22 @@ def benchmark_prepared(
             start = time.monotonic()
             try:
                 adapter = adapter_factories[name](dataset)
-                model = adapter.fit(
-                    train=dataset.partitions["train"],
-                    validation=dataset.partitions["validation"],
-                    seed=seed,
-                    budget_seconds=budget_seconds,
-                )
+                fit_started = time.monotonic()
+                try:
+                    model = adapter.fit(
+                        train=dataset.partitions["train"],
+                        validation=dataset.partitions["validation"],
+                        seed=seed,
+                        budget_seconds=budget_seconds,
+                    )
+                finally:
+                    row["fit_elapsed_seconds"] = time.monotonic() - fit_started
+                # The adapter's budget is cooperative. Refuse an overrun after fit
+                # returns, without scoring validation or accessing the locked test.
+                if row["fit_elapsed_seconds"] > budget_seconds:
+                    raise ValueError(
+                        f"Fit exceeded budget: {row['fit_elapsed_seconds']:.6g}s > {budget_seconds:.6g}s"
+                    )
                 val = adapter.evaluate(model, test=dataset.partitions["validation"],
                                        normalizer=dataset.normalizer)
                 score = float(val["rmse"])

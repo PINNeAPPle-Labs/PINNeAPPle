@@ -57,8 +57,12 @@ class Entry:
     def __post_init__(self) -> None:
         if self.kind not in KINDS:
             raise ManifestError(f"entry kind {self.kind!r} is not one of {KINDS}")
+        if not isinstance(self.sha256, str):
+            raise ManifestError(f"{self.path}: a SHA-256 must be a string of 64 ASCII hex characters")
         if len(self.sha256) != 64:
             raise ManifestError(f"{self.path}: a SHA-256 is 64 hex characters, got {len(self.sha256)}")
+        if any(c not in "0123456789abcdefABCDEF" for c in self.sha256):
+            raise ManifestError(f"{self.path}: a SHA-256 must contain only ASCII hex characters")
 
     def verify(self, root: Path) -> list[str]:
         """Every way this entry no longer matches the file it names (empty when it does)."""

@@ -144,17 +144,46 @@ class _ROM:
 
 
 def _basis(train: np.ndarray, energy: float, max_rank: int, constant_mode: bool) -> dict[str, Any]:
+    """Build an orthonormal POD basis, without selecting arbitrary nullspace modes.
+
+    If the invariant mode accounts for all snapshot energy (up to roundoff), no POD modes remain and
+    ``energy_captured=1.0`` denotes complete representation of the snapshots, not a 0/0 energy ratio.
+    Without an invariant, zero-energy snapshots cannot determine a POD mode.
+    """
     n = train.shape[-1]
     X = train.reshape(-1, n).T                      # (n, m)
     e = np.ones((n, 1)) / np.sqrt(n)
+    scale = np.max(np.abs(X))
     if constant_mode:
         X = X - e @ (e.T @ X)
     U, s, _ = np.linalg.svd(X, full_matrices=False)
-    cum = np.cumsum(s**2) / np.sum(s**2)
-    r = int(min(np.searchsorted(cum, energy) + 1, max_rank, U.shape[1]))
-    V = np.hstack([e, U[:, :r]]) if constant_mode else U[:, :r]
-    return {"V": V, "rank": V.shape[1], "pod_rank": r, "energy_captured": float(cum[r - 1]),
-            "singular_values": s[: min(len(s), 40)].tolist()}
+    tol = np.finfo(s.dtype).eps * max(X.shape)
+    singular_values = s[: min(len(s), 40)].tolist()
+    if s[0] == 0 or (constant_mode and scale > 0 and s[0] / scale <= tol):
+        if not constant_mode:
+            raise ValueError("zero-energy snapshots cannot determine a POD basis without an invariant mode")
+        return {"V": e, "rank": 1, "pod_rank": 0, "energy_captured": 1.0,
+                "singular_values": singular_values}
+
+    # Relative singular values avoid underflow in squared energies and keep numerical nullspace modes out.
+    relative = s / s[0]
+    cum = np.cumsum(relative**2) / np.sum(relative**2)
+    rank = int(np.count_nonzero(relative > tol))
+    if constant_mode:
+        rank = min(rank, n - 1)
+    r = max(0, int(min(np.searchsorted(cum, energy) + 1, max_rank, rank)))
+    if constant_mode:
+        modes = U[:, :r]
+        if r:
+            # Enforce orthogonality to the invariant even when subtraction has accumulated roundoff.
+            modes, _ = np.linalg.qr(modes - e @ (e.T @ modes), mode="reduced")
+        V = np.hstack([e, modes])
+    else:
+        if not r:
+            raise ValueError("no nonzero POD modes selected")
+        V = U[:, :r]
+    return {"V": V, "rank": V.shape[1], "pod_rank": r, "energy_captured": float(cum[r - 1]) if r else 0.0,
+            "singular_values": singular_values}
 
 
 def _galerkin(fom: PeriodicTransportFOM, V: np.ndarray) -> _ROM:
@@ -226,7 +255,12 @@ def reduced_order_workflow(*, fom: str = "burgers", mu_range: Sequence[float] = 
                            invariant_tolerance: float = 1e-6, opinf_regularization: float = 1e-10,
                            repeats: int = 3) -> dict[str, Any]:
     """Run the protocol; see the module docstring. Returns the basis, the per-ROM results, the checks and the
-    recommendation. ``invariant``: ``"mass"`` (``sum(u) dx``) or ``""`` (none stated)."""
+    recommendation. ``invariant``: ``"mass"`` (``sum(u) dx``) or ``""`` (none stated).
+    When removing the mass mode leaves no residual snapshot energy, captured energy is 1.0 by convention
+    (complete representation). For any mass-only basis, the fluctuation spectrum is not applicable:
+    eigenvalue and growth fields are ``None``.
+    Zero-energy snapshots without an invariant mode raise ``ValueError``.
+    """
     if not 0.1 <= train_fraction < 1.0:
         raise ValueError("train_fraction must be in [0.1, 1)")
     model: PeriodicTransportFOM | None = None
@@ -325,9 +359,10 @@ def reduced_order_workflow(*, fom: str = "burgers", mu_range: Sequence[float] = 
             a_eq = np.zeros_like(a0)
             if conserve:
                 a_eq[0] = a0[0]                     # the uniform state of the same mass: the flow's equilibrium
-            e, g = rom.growth(mu, a_eq, float(times[-1]), T - 1, 1 if conserve else 0)
-            eig.append(e)
-            growth.append(g)
+            if not conserve or V.shape[1] > 1:
+                e, g = rom.growth(mu, a_eq, float(times[-1]), T - 1, 1 if conserve else 0)
+                eig.append(e)
+                growth.append(g)
             rom_s.append(sec)
             if model is not None:
                 fom_sec = _time_best(lambda mu=mu: model.solve(mu), int(repeats))[1]
@@ -339,7 +374,8 @@ def reduced_order_workflow(*, fom: str = "burgers", mu_range: Sequence[float] = 
                                  for i, ei, ee in zip(test_idx, err_i, err_e, strict=True)],
                "finite": finite}
         if finite:
-            res.update(max_eigenvalue=float(max(eig)), growth_factor=float(max(growth)),
+            res.update(max_eigenvalue=float(max(eig)) if eig else None,
+                       growth_factor=float(max(growth)) if growth else None,
                        invariant_drift=float(max(drift)) if conserve else None,
                        online_seconds=float(np.median(rom_s)),
                        speedup=float(min(speed)) if speed else None)
@@ -357,10 +393,14 @@ def reduced_order_workflow(*, fom: str = "burgers", mu_range: Sequence[float] = 
         if finite:
             kind = ("max |lambda| (discrete)" if rom.discrete else "max Re(lambda)") + \
                 " linearized about the uniform state" + (", fluctuation modes" if conserve else "")
-            stable = res["growth_factor"] <= 1.01
-            checks.append({"code": f"{name}.stability", "status": "pass" if stable else "fail",
-                           "detail": f"{kind} = {res['max_eigenvalue']:.4g}; growth of the linearized model over the "
-                                     f"horizon {res['growth_factor']:.4g} (<= 1.01)"})
+            if eig:
+                stable = res["growth_factor"] <= 1.01
+                checks.append({"code": f"{name}.stability", "status": "pass" if stable else "fail",
+                               "detail": f"{kind} = {res['max_eigenvalue']:.4g}; growth of the linearized model over the "
+                                         f"horizon {res['growth_factor']:.4g} (<= 1.01)"})
+            else:
+                checks.append({"code": f"{name}.stability", "status": "skip",
+                               "detail": "not applicable: the basis has no fluctuation modes"})
             if conserve:
                 okc = res["invariant_drift"] <= invariant_tolerance
                 checks.append({"code": f"{name}.invariant", "status": "pass" if okc else "fail",

@@ -1,0 +1,1 @@
+- Avoid arbitrary POD nullspace modes for constant-only snapshots, report finite captured energy, keep reconstruction orthonormal, and mark fluctuation-spectrum checks not applicable when no such modes exist.

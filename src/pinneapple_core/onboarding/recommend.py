@@ -33,15 +33,31 @@ _SWEEP_WORDS = {"varios", "varias", "sweep", "familia", "family", "range", "faix
                 "parametric", "parametros", "parameters", "lote", "serie"}
 _GEOMETRY_WORDS = {"geometria", "geometry", "cad", "stl", "step", "shape", "forma", "malha", "mesh"}
 
-_NEGATION_OR_UNCERTAIN = frozenset({
-    "not", "no", "without", "non", "avoid", "instead", "rather",
-    "maybe", "perhaps", "possibly", "either", "sem", "nao", "talvez",
+_NEGATION_TRIGGERS = frozenset({
+    "not", "no", "without", "non", "avoid", "instead", "rather", "neither", "nor",
+    "sem", "nao",
 })
+_UNCERTAINTY_TRIGGERS = frozenset({"maybe", "perhaps", "possibly", "either", "talvez"})
+_DIM_NEGATIONS = _NEGATION_TRIGGERS | _UNCERTAINTY_TRIGGERS
+_PHYSICS_NEGATIONS = _NEGATION_TRIGGERS | frozenset({"zero", "negligible"})
+# Prepositions/conjunctions that start a new phrase inside a clause so e.g.
+# "no boundary layer in 3-D flow" does not negate "3-D".
+_PHRASE_BOUNDARIES = frozenset({
+    "in", "on", "for", "at", "with", "from", "and", "or",
+    "em", "para", "com", "e", "ou", "sobre",
+})
+_PHYSICS_PHRASE_BOUNDARIES = frozenset({
+    "in", "on", "for", "at", "with", "from", "and",
+    "em", "para", "com", "e", "sobre",
+})
+_CLAUSE_SPLIT_RE = re.compile(r"[,;:.()!?]|\b(?:but|mas|however|porem|whereas|while)\b")
 _VISCOUS_WORDS = frozenset({
     "turbulent", "turbulence", "turbulento", "turbulenta", "turbulencia",
     "viscous", "viscoso", "viscosity", "viscosidade", "rans", "les", "dns",
 })
-_NUMERIC_DIM_RE = re.compile(r"(?<![a-z0-9])([0-9]+)-?d(?![a-z0-9])")
+_VISCOUS_WORD_RE = re.compile(r"\b(?:" + "|".join(sorted(_VISCOUS_WORDS)) + r")\b")
+_BOUNDARY_LAYER_RE = re.compile(r"\b(?:boundary layer|camada limite)\b")
+_NUMERIC_DIM_RE = re.compile(r"(?<![a-z0-9.])([0-9]+)(?:-|[ \t]+)?d(?![a-z0-9])")
 _WORD_DIMS: tuple[tuple[re.Pattern[str], int], ...] = (
     (re.compile(r"\bzero[- ]dimensional\b"), 0),
     (re.compile(r"\b(?:one[- ]dimensional|unidimensional)\b"), 1),
@@ -129,6 +145,24 @@ def _plain(text: str) -> str:
     return "".join(c for c in plain if not unicodedata.combining(c)).lower()
 
 
+def _is_negated(
+    plain: str,
+    start: int,
+    triggers: frozenset[str],
+    *,
+    boundaries: frozenset[str] = _PHRASE_BOUNDARIES,
+    max_words: int = 4,
+) -> bool:
+    clause = _CLAUSE_SPLIT_RE.split(plain[:start])[-1]
+    prev_words = [w for w in re.split(r"[^a-z]+", clause) if w]
+    for word in reversed(prev_words[-max_words:]):
+        if word in triggers:
+            return True
+        if word in boundaries:
+            return False
+    return False
+
+
 def _requested_spatial_dim(text: str) -> int | None:
     """Return one explicitly requested spatial dimension, or ``None`` if absent or ambiguous."""
     plain = _plain(text)
@@ -143,11 +177,11 @@ def _requested_spatial_dim(text: str) -> int | None:
     mentions.sort()
     dims: set[int] = set()
     for start, dim in mentions:
-        clause = re.split(r"[,;:.()]", plain[:start])[-1]
-        prev_words = [w for w in re.split(r"[^a-z]+", clause) if w][-2:]
+        clause = _CLAUSE_SPLIT_RE.split(plain[:start])[-1]
+        prev_words = [w for w in re.split(r"[^a-z]+", clause) if w]
         if prev_words and prev_words[-1] in ("or", "ou") and len(mentions) > 1:
             return None
-        if any(w in _NEGATION_OR_UNCERTAIN for w in prev_words):
+        if _is_negated(plain, start, _DIM_NEGATIONS):
             continue
         dims.add(dim)
     return next(iter(dims)) if len(dims) == 1 else None
@@ -171,13 +205,11 @@ def _pde_kind_of(name: str) -> str:
 
 def _requests_viscous_flow(text: str) -> bool:
     plain = _plain(text)
-    words = set(re.split(r"[^a-z0-9]+", plain))
-    return bool(
-        (words & _VISCOUS_WORDS)
-        or "boundary layer" in plain
-        or "camada limite" in plain
-        or _REYNOLDS_RE.search(plain)
-    )
+    for pattern in (_VISCOUS_WORD_RE, _BOUNDARY_LAYER_RE, _REYNOLDS_RE):
+        for match in pattern.finditer(plain):
+            if not _is_negated(plain, match.start(), _PHYSICS_NEGATIONS, boundaries=_PHYSICS_PHRASE_BOUNDARIES):
+                return True
+    return False
 
 
 def _model_for(text: str, *, has_solver: bool, method: str) -> tuple[str, str, list[str]]:

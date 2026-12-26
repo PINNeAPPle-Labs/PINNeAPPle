@@ -263,8 +263,21 @@ def test_recommend_ignores_negated_ambiguous_or_numeric_dimensions():
     assert _requested_spatial_dim("not a 2-D problem, steady heat conduction") is None
     assert _requested_spatial_dim("heat conduction, maybe 2-D or 3-D") is None
     assert _requested_spatial_dim("2-D or 3-D flow") is None
+    assert _requested_spatial_dim("2-D and 3-D models") is None
+    assert _requested_spatial_dim("neither 2-D nor 3-D") is None
     assert _requested_spatial_dim("turbulent blade at Re 2e6, 2.5 m chord") is None
+    assert _requested_spatial_dim("3 days of simulation") is None
+    assert _requested_spatial_dim("2.3 D value") is None
     assert _requested_spatial_dim("instead of 2-D, model 3-D stress in a bracket") == 3
+    assert _requested_spatial_dim("not a fully 2-D problem; model 3-D stress in a civil shelf bracket") == 3
+    assert _requested_spatial_dim("not 2-D, but 3-D") == 3
+    assert _requested_spatial_dim("not 3-D, but 2-D") == 2
+    assert _requested_spatial_dim("not 2-D; use 3-D") == 3
+    assert _requested_spatial_dim("3-D rather than 2-D") == 3
+    assert _requested_spatial_dim("3-D model, not 2-D") == 3
+    assert _requested_spatial_dim("no boundary layer in 3-D flow") == 3
+    assert _requested_spatial_dim("without viscosity in 2-D flow") == 2
+    assert _requested_spatial_dim("3 D turbulent flow") == 3
     assert _requested_spatial_dim("3D+t transient heat") == 3
     assert _requested_spatial_dim("two-dimensional elasticity") == 2
 
@@ -275,6 +288,47 @@ def test_recommend_ignores_negated_ambiguous_or_numeric_dimensions():
     ):
         r = pp.recommend(query)
         assert not any("dimension mismatch" in n for n in r.notes)
+
+    bracket = pp.recommend("not a fully 2-D problem; model 3-D stress in a civil shelf bracket")
+    assert bracket.preset is not None
+    assert catalog.card(bracket.preset, with_related=False, check=False).spatial_dim == 3
+    assert not any("dimension mismatch" in n for n in bracket.notes)
+
+    spaced = pp.recommend("3 D turbulent compressor blade at Re 2e6, surface pressure distribution")
+    assert spaced.preset is not None
+    assert catalog.card(spaced.preset, with_related=False, check=False).spatial_dim == 3
+    assert spaced.confidence <= 0.45
+    assert any("physics mismatch" in n for n in spaced.notes)
+
+
+def test_recommend_handles_negated_viscosity_and_turbulence():
+    from pinneapple_core.onboarding.recommend import _requests_viscous_flow
+
+    assert _requests_viscous_flow("viscous 2-D flow") is True
+    assert _requests_viscous_flow("turbulent flow") is True
+    assert _requests_viscous_flow("flow with viscosity") is True
+    assert _requests_viscous_flow("viscous flow with no heat transfer") is True
+    assert _requests_viscous_flow("turbulent flow with no pressure data") is True
+    assert _requests_viscous_flow("viscous laminar flow with no turbulence") is True
+    assert _requests_viscous_flow("not inviscid; include viscosity") is True
+    assert _requests_viscous_flow("free stream turbulence") is True
+    assert _requests_viscous_flow("viscous or turbulent flow") is True
+    assert _requests_viscous_flow("inviscid 2-D flow with no viscosity") is False
+    assert _requests_viscous_flow("2-D flow without viscosity") is False
+    assert _requests_viscous_flow("non-viscous flow") is False
+    assert _requests_viscous_flow("zero viscosity flow") is False
+    assert _requests_viscous_flow("flow with no turbulence") is False
+    assert _requests_viscous_flow("inviscid flow, no boundary layer") is False
+    assert _requests_viscous_flow("2-D flow with no viscosity or turbulence") is False
+    assert _requests_viscous_flow("sem viscosidade") is False
+    assert _requests_viscous_flow("nao viscoso") is False
+
+    inviscid = pp.recommend("inviscid 2-D compressor cascade flow with no viscosity")
+    assert inviscid.preset is not None
+    assert catalog.card(inviscid.preset, with_related=False, check=False).spatial_dim == 2
+    assert "euler" in str(getattr(pp.get_preset(inviscid.preset).pde, "kind", ""))
+    assert not any("physics mismatch" in n for n in inviscid.notes)
+    assert not any("dimension mismatch" in n for n in inviscid.notes)
 
 
 # ------------------------------------------------------------------------ doctor

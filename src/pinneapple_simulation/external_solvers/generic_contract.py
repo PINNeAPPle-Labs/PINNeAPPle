@@ -541,8 +541,11 @@ class BaseAdapter:
             "checksums": checksums,
             "claims": claims,
             "request": _declaration(spec),
-            **{k: v for k, v in run.extra.items() if k != "claims"},
         }
+        # The contract owns its canonical provenance keys; adapter extensions
+        # may add other keys but cannot replace those records. Claims were
+        # collected above and retain their existing special handling.
+        provenance.update({k: v for k, v in run.extra.items() if k not in provenance})
         return SimulationResult(self.backend, status, run.workspace, artifacts,
                                 {**dict(run.diagnostics), "log": run.log}, provenance)
 

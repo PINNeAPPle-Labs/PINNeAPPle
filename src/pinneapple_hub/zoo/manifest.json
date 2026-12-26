@@ -60583,30 +60583,30 @@
      "size": 1619830,
      "source_parts": [
       {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0000",
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0000",
        "sha256": "9a9a2ab725fb28d52993c3f236bec01a45be46b4557c8e41ecafc80f36e8c8a9",
        "size": 550000
       },
       {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0001",
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0001",
        "sha256": "665d5422124a1b1d2cc221b6d57b946916220f7638309d3597641be3cdedd4f6",
        "size": 550000
       },
       {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0002",
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.zip.part0002",
        "sha256": "78aa0c5560026ef3cf36156e3ab6122d06456dfd2deb2049a2d5778ef0ccaeb3",
        "size": 519830
       }
      ]
     },
     "evidence.json": {
-     "sha256": "fa16d63ae109633503963f9770c07ef70758650cbf9df7343d71fb0d98388b20",
-     "size": 185984,
+     "sha256": "94ecf3a7be5b38567110883e757629a3d54b51a7685b5728078a26e23f96c857",
+     "size": 186093,
      "source_parts": [
       {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.json.part0000",
-       "sha256": "fa16d63ae109633503963f9770c07ef70758650cbf9df7343d71fb0d98388b20",
-       "size": 185984
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/evidence.json.part0000",
+       "sha256": "94ecf3a7be5b38567110883e757629a3d54b51a7685b5728078a26e23f96c857",
+       "size": 186093
       }
      ]
     },
@@ -60615,7 +60615,7 @@
      "size": 7613,
      "source_parts": [
       {
-       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/03ce9c555485ff9ad86d5966a7187c29ca4c9367/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/data.npz.part0000",
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/77d2921a57c11b209d510d62cfda0baf1b982450/assets/datasets/campaign_civil_heated_pipe_corrected_cfd_data/data.npz.part0000",
        "sha256": "32c1ad935214072bf6e76dd750c65b4a5c7cf432a3818d4c96b18ac166f7aabf",
        "size": 7613
       }
@@ -60623,7 +60623,7 @@
     }
    },
    "storage": "github-raw",
-   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "artifact_commit": "77d2921a57c11b209d510d62cfda0baf1b982450",
    "github_available": true
   },
   "campaign_civil_structural_six_native_cases_data": {
@@ -61559,6 +61559,137 @@
    },
    "storage": "github-raw",
    "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "github_available": true
+  },
+  "campaign_experimental_delft_laminar_pipe_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "source_commit": "3ce0e42742926617e7341a1dac6a8a6db8196fed",
+   "title": "TU Delft measured circular laminar pipe friction factor",
+   "description": "Hogendoorn, Chandra, Krishnan, Poelma (2021), 4TU.ResearchData DOI 10.4121/16586954.v1, CC BY 4.0. Ten measured observations from two original single-phase groups; forty actual radial steady laminar FV solves. Relative L2 1.969862%, MARE 1.426542%; not a 3D validation or uncertainty-bounded production approval.",
+   "license": "CC-BY-4.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "verification": "Original status NOT_RUN; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-experimental-delft-laminar-pipe-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 40,
+     "description": "40 actual native radial FV results at four mesh levels and ten independently measured observations"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "source_file": {
+     "unit": "1",
+     "dtype": "<U26",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "fluid": {
+     "unit": "1",
+     "dtype": "<U12",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "diameter_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "diameter_reported_tolerance_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reynolds": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "cells": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "measured_f": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "native_f": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_momentum_residual": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_wall_force_balance": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_work_balance": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "bulk_velocity_dimensionless": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "338a6d3f594579bd8b603152a4342c938edd55da5753804c10a79bf44d73585c",
+     "size": 187075,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/bd01bead73655ebd2e66540dbf550b12a679af45/assets/datasets/campaign_experimental_delft_laminar_pipe_data/evidence.zip.part0000",
+       "sha256": "338a6d3f594579bd8b603152a4342c938edd55da5753804c10a79bf44d73585c",
+       "size": 187075
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d2fc05d3e037068215986536e3f4d979049ba8bfdab01eb0eefaf840d2b53f81",
+     "size": 13495,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/bd01bead73655ebd2e66540dbf550b12a679af45/assets/datasets/campaign_experimental_delft_laminar_pipe_data/evidence.json.part0000",
+       "sha256": "d2fc05d3e037068215986536e3f4d979049ba8bfdab01eb0eefaf840d2b53f81",
+       "size": 13495
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "a7424bac82c89e06d10b97c1c8c7d4c3307b56a94b136096f3e7016c5447f88a",
+     "size": 4421,
+     "source_parts": [
+      {
+       "url": "https://raw.githubusercontent.com/PINNeAPPle-Labs/PINNeAPPle/bd01bead73655ebd2e66540dbf550b12a679af45/assets/datasets/campaign_experimental_delft_laminar_pipe_data/data.npz.part0000",
+       "sha256": "a7424bac82c89e06d10b97c1c8c7d4c3307b56a94b136096f3e7016c5447f88a",
+       "size": 4421
+      }
+     ]
+    }
+   },
+   "storage": "github-raw",
+   "artifact_commit": "bd01bead73655ebd2e66540dbf550b12a679af45",
    "github_available": true
   }
  }

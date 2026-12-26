@@ -1,0 +1,12 @@
+{
+ "code_hash": "fccaaffb9c524645",
+ "figures": [],
+ "id": "dataset:campaign_astro_plummer_equilibrium_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.35,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Collisionless Plummer cluster numerical equilibrium\n{'reference': 5} Apache-2.0",
+ "timed_out": false
+}

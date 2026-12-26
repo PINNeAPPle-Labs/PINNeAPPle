@@ -1,0 +1,12 @@
+{
+ "code_hash": "68a183d4552b553c",
+ "figures": [],
+ "id": "dataset:campaign_experimental_delft_laminar_pipe_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.33,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "TU Delft measured circular laminar pipe friction factor\n{'reference': 40} CC-BY-4.0",
+ "timed_out": false
+}

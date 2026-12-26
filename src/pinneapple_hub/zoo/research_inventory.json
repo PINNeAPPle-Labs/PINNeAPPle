@@ -7705,7 +7705,7 @@
    "dataset": "campaign_civil_heated_pipe_corrected_cfd_data",
    "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014",
    "source_commit": "e82654d3a1f1ea728b3d939b83b026836943e350",
-   "artifact_commit": "03ce9c555485ff9ad86d5966a7187c29ca4c9367",
+   "artifact_commit": "77d2921a57c11b209d510d62cfda0baf1b982450",
    "original_report_verdict": "REJECT",
    "production_approved": false,
    "trained_neural_model": true,
@@ -7827,6 +7827,22 @@
    "api_metric_reproduced": true,
    "metric_replay_scope": "Exact checksummed original archive; public loader tested; selected reference metrics reproduced as documented.",
    "model": "hst_stis_grw70_empirical_continuum_v1"
+  },
+  {
+   "id": "dec25_actual_campaign_experimental_delft_laminar_pipe_data",
+   "kind": "native_dataset",
+   "group": "dec25_actual_research",
+   "status": "registered_pinned_github",
+   "dataset": "campaign_experimental_delft_laminar_pipe_data",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "source_commit": "3ce0e42742926617e7341a1dac6a8a6db8196fed",
+   "artifact_commit": "bd01bead73655ebd2e66540dbf550b12a679af45",
+   "original_report_verdict": "NOT_RUN",
+   "production_approved": false,
+   "trained_neural_model": false,
+   "description": "Hogendoorn, Chandra, Krishnan, Poelma (2021), 4TU.ResearchData DOI 10.4121/16586954.v1, CC BY 4.0. Ten measured observations from two original single-phase groups; forty actual radial steady laminar FV solves. Relative L2 1.969862%, MARE 1.426542%; not a 3D validation or uncertainty-bounded production approval.",
+   "api_metric_reproduced": true,
+   "metric_replay_scope": "Exact measured reference data and finest-grid relative L2/MARE."
   }
  ]
 }

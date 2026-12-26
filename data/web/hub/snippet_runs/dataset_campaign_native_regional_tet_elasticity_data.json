@@ -1,0 +1,12 @@
+{
+ "code_hash": "3b9217a43a2d9ade",
+ "figures": [],
+ "id": "dataset:campaign_native_regional_tet_elasticity_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.32,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native regional P1/P2 tetrahedral FEM\n{'reference': 3} Apache-2.0",
+ "timed_out": false
+}

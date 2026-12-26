@@ -1,0 +1,12 @@
+{
+ "code_hash": "f18ace9fa23162c2",
+ "figures": [],
+ "id": "dataset:campaign_native_civil_wall_channel_fv_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.43,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native low-speed rectangular wall channel finite-volume reference\n{'reference': 10} Apache-2.0",
+ "timed_out": false
+}

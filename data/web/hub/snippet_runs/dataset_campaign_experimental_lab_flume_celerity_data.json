@@ -1,0 +1,12 @@
+{
+ "code_hash": "397df601baf55364",
+ "figures": [],
+ "id": "dataset:campaign_experimental_lab_flume_celerity_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.52,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Laboratory water flume measured and native shallow-water comparison\n{'reference': 12} CC-BY-4.0",
+ "timed_out": false
+}

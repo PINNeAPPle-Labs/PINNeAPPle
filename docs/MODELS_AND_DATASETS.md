@@ -2,7 +2,7 @@
 
 # Models and datasets
 
-Catalogue snapshot: 190 pre-trained entries and 248 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
+Catalogue snapshot: 193 pre-trained entries and 257 dataset entries. Each entry documents its purpose, measured results, generation or training provenance, and the command that calls it. This page is generated from
 the zoo by `scripts/zoo/build_report.py` -- the manifest, the model cards and the dataset cards -- so it cannot
 drift from what `pp.zoo.load` and `pp.datasets.load` actually return. The usage guide is
 [the model library](guides/model_library.md); the one-line catalogue is [the zoo catalogue]
@@ -251,6 +251,10 @@ access preserve original evidence and verdicts; some archived models are inferen
 | [`rover_contact_grc1_viper`](#rover-contact-grc1-viper) | verified | terramechanics | Wheel-soil contact forces of a rigid grousered wheel on lunar regolith simulant (terramechanics) | test/Fx_rmse_N = 0.2201; test/Fz_rmse_N = 0.4697 | APPROVED |
 | [`windfarm_fno`](#windfarm-fno) | experimental | wind energy | Wind farm: steady velocity plane from the turbine layout and the upstream speed | published/wake_u_rmse_m_s = 0.6825 | REVIEW |
 | [`zhu_solidification_1d`](#zhu-solidification-1d) | verified | manufacturing | 1-D sharp-interface solidification: temperature against the similarity coordinate | heldout/rmse_k = 0.003234 | APPROVED |
+
+| [`campaign_civil_heated_pipe_scalar_mlp`](#campaign-civil-heated-pipe-scalar-mlp) | experimental | native research campaigns | Corrected native civil heated pipe Nu and pressure-drop MLP | test/dp_total_pa_rmse = 0.08235; test/Nu_m_rmse = 0.1975 | REJECT |
+| [`campaign_civil_structural_pod_ridge_smoke`](#campaign-civil-structural-pod-ridge-smoke) | experimental | native research campaigns | Civil structural displacement-only POD/ridge research smoke | test/grid_relative_l2 = 1.28 | REJECT |
+| [`hst_stis_grw70_empirical_continuum_v1`](#hst-stis-grw70-empirical-continuum-v1) | experimental | native research campaigns | Weighted empirical astronomical continuum, not a neural model | heldout/relative_l2 = 0.02197 | REVIEW |
 
 ## Datasets at a glance
 
@@ -505,6 +509,16 @@ access preserve original evidence and verdicts; some archived models are inferen
 | [`campaign_jax_sph_native_reference_data`](#campaign-jax-sph-native-reference-data) | Native JAX-SPH periodic mathematical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4008 | reference 3 |
 | [`campaign_jax_dips_interface_reference_data`](#campaign-jax-dips-interface-reference-data) | Native JAX-DIPS passive mathematical interface reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4011 | reference 3 |
 | [`campaign_jaxsso_civil_beam_reference_data`](#campaign-jaxsso-civil-beam-reference-data) | Native JaxSSO civil beam numerical reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4013 | reference 3 |
+
+| [`campaign_civil_heated_pipe_corrected_cfd_data`](#campaign-civil-heated-pipe-corrected-cfd-data) | Corrected native OpenFOAM heated water pipe QoI | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014 | train 5, val 2, test 3, shift 2 |
+| [`campaign_civil_structural_six_native_cases_data`](#campaign-civil-structural-six-native-cases-data) | CalculiX six civil structural research cases | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018 | train 4, val 1, test 1 |
+| [`campaign_native_civil_wall_channel_fv_data`](#campaign-native-civil-wall-channel-fv-data) | Native low-speed rectangular wall channel finite-volume reference | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4020 | reference 10 |
+| [`campaign_native_regional_tet_elasticity_data`](#campaign-native-regional-tet-elasticity-data) | Native regional P1/P2 tetrahedral FEM | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4044 | reference 3 |
+| [`campaign_astro_plummer_equilibrium_data`](#campaign-astro-plummer-equilibrium-data) | Collisionless Plummer cluster numerical equilibrium | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4041 | reference 5 |
+| [`campaign_experimental_lab_flume_celerity_data`](#campaign-experimental-lab-flume-celerity-data) | Laboratory water flume measured and native shallow-water comparison | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4042 | reference 12 |
+| [`campaign_experimental_cantilever_dic_data`](#campaign-experimental-cantilever-dic-data) | Native FEM vs measured DIC cantilever deflection | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4043 | reference 15 |
+| [`hst_wfc3_stis_real_observations`](#hst-wfc3-stis-real-observations) | Real HST WFC3 image and STIS spectrum | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045 | reference 1024 |
+| [`campaign_experimental_delft_laminar_pipe_data`](#campaign-experimental-delft-laminar-pipe-data) | TU Delft measured circular laminar pipe friction factor | https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046 | reference 40 |
 
 ---
 
@@ -2283,6 +2297,233 @@ License: apache-2.0
 ## Citation
 ```
 Zhu et al., Comput Mech (2020) doi:10.1007/s00466-020-01952-9, §4.1
+```
+
+<a id="campaign-civil-heated-pipe-scalar-mlp"></a>
+
+### campaign_civil_heated_pipe_scalar_mlp
+
+Corrected native civil heated pipe Nu and pressure-drop MLP. Research checkpoint, inference only.
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_heated_pipe_scalar_mlp")
+print(m.evaluate_splits())
+```
+
+# campaign_civil_heated_pipe_scalar_mlp
+
+Corrected native civil heated pipe Nu and pressure-drop MLP
+
+**Task:** Corrected native civil heated pipe Nu and pressure-drop MLP
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `D` | mm |  |
+| `L_entry` | mm |  |
+| `L_heated` | mm |  |
+| `Re` | 1 |  |
+| `Pr` | 1 |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `dp_total_pa` | Pa |  |
+| `Nu_m` | 1 |  |
+
+## Validity range
+
+- `D`: [9.6, 12.0]
+- `L_entry`: [57.599999999999994, 72.0]
+- `L_heated`: [100.8, 127.6]
+- `Re`: [80.0, 95.0]
+- `Pr`: [1.8, 2.2]
+
+## Known limitations
+
+- Research archive only: not production approved; no extra certification inferred.
+- Inference only; extrapolation refused unless explicitly requested for research diagnosis.
+
+## Architecture
+- `5-64-64-64-2 SiLU MLP` — `{"adapter": "civil_heated_pipe_npz"}`
+
+## Physics
+
+## Validation
+Reference: Original source PR #4014, locked numerical/observed reference
+
+| Metric | Value |
+|---|---|
+| test/dp_total_pa_rmse | 0.08235115829993965 |
+| test/Nu_m_rmse | 0.19752708094320162 |
+
+## Trust
+Decision: **REJECT** · score — · coverage 0%
+
+
+## Training data
+
+- dataset: campaign_civil_heated_pipe_corrected_cfd_data
+- original_checkpoint_sha256: 9ce0d5db29d606afe079292bc61428116243de087d9148f4a823bf19cf8e3fda
+- source_commit: e82654d3a1f1ea728b3d939b83b026836943e350
+- original_decision: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014
+```
+
+<a id="campaign-civil-structural-pod-ridge-smoke"></a>
+
+### campaign_civil_structural_pod_ridge_smoke
+
+Civil structural displacement-only POD/ridge research smoke. Research checkpoint, inference only.
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("campaign_civil_structural_pod_ridge_smoke")
+print(m.evaluate_splits())
+```
+
+# campaign_civil_structural_pod_ridge_smoke
+
+Civil structural displacement-only POD/ridge research smoke
+
+**Task:** Civil structural displacement-only POD/ridge research smoke
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `t` | m |  |
+| `dc` | m |  |
+| `r` | m |  |
+| `h` | m |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `displacement` | m |  |
+
+## Validity range
+
+- `t`: [0.006740909069776535, 0.013130384497344494]
+- `dc`: [0.05763502046465874, 0.10696012526750565]
+- `r`: [0.006939465180039406, 0.03456420451402664]
+- `h`: [0.3091292381286621, 0.47759854793548584]
+
+## Known limitations
+
+- Research archive only: not production approved; no extra certification inferred.
+- Inference only; extrapolation refused unless explicitly requested for research diagnosis.
+
+## Architecture
+- `Rank-3 POD plus ridge, 24×24×169×3 field` — `{"adapter": "civil_structural_pod_ridge_npz"}`
+
+## Physics
+
+## Validation
+Reference: Original source PR #4018, locked numerical/observed reference
+
+| Metric | Value |
+|---|---|
+| test/grid_relative_l2 | 1.279837196628105 |
+| test/native_relative_l2 | 1.271483120968499 |
+
+## Trust
+Decision: **REJECT** · score — · coverage 0%
+
+
+## Training data
+
+- dataset: campaign_civil_structural_six_native_cases_data
+- original_checkpoint_sha256: f091719a491b9b23db68eeb06f858b5db7099d196a11035ca15da66fbf72f6be
+- source_commit: 7d7c1b5fbf2645b797b440610e311ebf831ddf86
+- original_decision: REJECT
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018
+```
+
+<a id="hst-stis-grw70-empirical-continuum-v1"></a>
+
+### hst_stis_grw70_empirical_continuum_v1
+
+Weighted empirical astronomical continuum, not a neural model. Research checkpoint, inference only.
+
+```python
+import pinneapple as pp
+m = pp.zoo.load("hst_stis_grw70_empirical_continuum_v1")
+print(m.evaluate_splits())
+```
+
+# hst_stis_grw70_empirical_continuum_v1
+
+Weighted empirical astronomical continuum, not a neural model
+
+**Task:** Weighted empirical astronomical continuum, not a neural model
+
+## Inputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `wavelength` | angstrom |  |
+
+## Outputs
+
+| Name | Unit | Description |
+|---|---|---|
+| `flux` | erg / (s cm2 angstrom) |  |
+
+## Validity range
+
+- `wavelength`: [1300.1969655240507, 1679.5966272162825]
+
+## Known limitations
+
+- Research archive only: not production approved; no extra certification inferred.
+- Inference only; extrapolation refused unless explicitly requested for research diagnosis.
+- REVIEW is catalogue research admission, not a VeriPhysics report; original VeriPhysics NOT_RUN.
+
+## Architecture
+- `Weighted polynomial degree 2` — `{"adapter": "hst_empirical_continuum_npz"}`
+
+## Physics
+
+## Validation
+Reference: Original source PR #4045, locked numerical/observed reference
+
+| Metric | Value |
+|---|---|
+| heldout/relative_l2 | 0.021968477397054046 |
+| train/reduced_chi_squared | 2.289170252604411 |
+
+## Trust
+Decision: **REVIEW** · score — · coverage 0%
+
+
+## Training data
+
+- dataset: hst_wfc3_stis_real_observations
+- original_checkpoint_sha256: 32a8e92ef445502aae7d844536642f3159befcc9ae9ae0ef88395ec9415d044c
+- source_commit: 56e684b1329f135e21955f1aa27271995536209b
+- original_decision: NOT_RUN
+- catalogue_research_decision: REVIEW
+
+License: apache-2.0
+
+## Citation
+```
+https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045
 ```
 
 ---
@@ -34997,4 +35238,131 @@ import pinneapple as pp
 d = pp.datasets.load("campaign_jaxsso_civil_beam_reference_data", "reference")
 raw = pp.datasets.evidence_member("campaign_jaxsso_civil_beam_reference_data", "campaign/report.json")
 print(d.n_rows, len(raw))
+```
+
+
+<a id="campaign-civil-heated-pipe-corrected-cfd-data"></a>
+
+### campaign_civil_heated_pipe_corrected_cfd_data
+
+12 actual corrected CIVIL steady laminar water-pipe simulations, scalar pressure drop and Nu native labels, original group split and CAD surfaces; compact evidence, complete field directories privately retained.
+
+Original status REJECT; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_heated_pipe_corrected_cfd_data", "train")
+print(d.n_rows)
+```
+
+<a id="campaign-civil-structural-six-native-cases-data"></a>
+
+### campaign_civil_structural_six_native_cases_data
+
+Actual C3D4 native field and geometry arrays, occupancy, displacements, stresses; stress surrogate not trained; native refinement and projection evidence retained.
+
+Original status REJECT; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_civil_structural_six_native_cases_data", "train")
+print(d.n_rows)
+```
+
+<a id="campaign-native-civil-wall-channel-fv-data"></a>
+
+### campaign_native_civil_wall_channel_fv_data
+
+Ten actual numerical tests, six archived native velocity/pressure/mesh arrays; no neural or experimental claim.
+
+Original status NOT_RUN; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_native_civil_wall_channel_fv_data", "reference")
+print(d.n_rows)
+```
+
+<a id="campaign-native-regional-tet-elasticity-data"></a>
+
+### campaign_native_regional_tet_elasticity_data
+
+Actual regional elasticity displacement, stress, quadrature, reactions and connectivity; no physical specimen validation.
+
+Original status REVIEW; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_native_regional_tet_elasticity_data", "reference")
+print(d.n_rows)
+```
+
+<a id="campaign-astro-plummer-equilibrium-data"></a>
+
+### campaign_astro_plummer_equilibrium_data
+
+12,000 synthetic tracers in static dimensionless Plummer potential; actual positions/velocities and Blender CSV; no observation, no NN.
+
+Original status NOT_RUN; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_astro_plummer_equilibrium_data", "reference")
+print(d.n_rows)
+```
+
+<a id="campaign-experimental-lab-flume-celerity-data"></a>
+
+### campaign_experimental_lab_flume_celerity_data
+
+Vosoughi et al. (2021), Data in Brief 36, 107082, Tables 3–5, DOI 10.1016/j.dib.2021.107082, CC BY 4.0. Depth arrays are numerical predictions, not measurements. Experimental front comparison not validated: interior relative L2 13.29%.
+
+Numerical research comparison against published measured celerity; discrepancy remains; no VeriPhysics PASS or industrial qualification.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_experimental_lab_flume_celerity_data", "reference")
+print(d.n_rows)
+```
+
+<a id="campaign-experimental-cantilever-dic-data"></a>
+
+### campaign_experimental_cantilever_dic_data
+
+Loh et al. Electronics 2022, 11(18) 2826, Table 4 DOI 10.3390/electronics11182826 (CC BY 4.0): measured deflection vs native FEM; finest MAPE 5.25036%; no certified validation.
+
+Original status NOT_RUN; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_experimental_cantilever_dic_data", "reference")
+print(d.n_rows)
+```
+
+<a id="hst-wfc3-stis-real-observations"></a>
+
+### hst_wfc3_stis_real_observations
+
+Derived calibrated MAST NASA/ESA Hubble public observations (CC0); WFC3 detector image arrays and STIS spectral errors/masks, CALSPEC reference shares calibration, not independent telescope verification.
+
+Original status NOT_RUN; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("hst_wfc3_stis_real_observations", "reference")
+print(d.n_rows)
+```
+
+<a id="campaign-experimental-delft-laminar-pipe-data"></a>
+
+### campaign_experimental_delft_laminar_pipe_data
+
+Hogendoorn, Chandra, Krishnan, Poelma (2021), 4TU.ResearchData DOI 10.4121/16586954.v1, CC BY 4.0. Ten measured observations from two original single-phase groups; forty actual radial steady laminar FV solves. Relative L2 1.969862%, MARE 1.426542%; not a 3D validation or uncertainty-bounded production approval.
+
+Original status NOT_RUN; research only, no production or experimental qualification inferred.
+
+```python
+import pinneapple as pp
+d = pp.datasets.load("campaign_experimental_delft_laminar_pipe_data", "reference")
+print(d.n_rows)
 ```

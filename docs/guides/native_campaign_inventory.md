@@ -301,7 +301,7 @@ Two new original datasets, one archived line-mesh family, no additional trained 
 
 ## December 25 actual civil, numerical and astronomy evidence
 
-- [Corrected native OpenFOAM heated water pipe QoI](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014): `campaign_civil_heated_pipe_corrected_cfd_data` — Original status REJECT; research only, no production or experimental qualification inferred. Pin `03ce9c555485ff9ad86d5966a7187c29ca4c9367`.
+- [Corrected native OpenFOAM heated water pipe QoI](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4014): `campaign_civil_heated_pipe_corrected_cfd_data` — Original status REJECT; research only, no production or experimental qualification inferred. Pin `77d2921a57c11b209d510d62cfda0baf1b982450`.
 - [CalculiX six civil structural research cases](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4018): `campaign_civil_structural_six_native_cases_data` — Original status REJECT; research only, no production or experimental qualification inferred. Pin `03ce9c555485ff9ad86d5966a7187c29ca4c9367`.
 - [Native low-speed rectangular wall channel finite-volume reference](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4020): `campaign_native_civil_wall_channel_fv_data` — Original status NOT_RUN; research only, no production or experimental qualification inferred. Pin `03ce9c555485ff9ad86d5966a7187c29ca4c9367`.
 - [Native regional P1/P2 tetrahedral FEM](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4044): `campaign_native_regional_tet_elasticity_data` — Original status REVIEW; research only, no production or experimental qualification inferred. Pin `03ce9c555485ff9ad86d5966a7187c29ca4c9367`.
@@ -311,3 +311,5 @@ Two new original datasets, one archived line-mesh family, no additional trained 
 - [Real HST WFC3 image and STIS spectrum](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4045): `hst_wfc3_stis_real_observations` — Original status NOT_RUN; research only, no production or experimental qualification inferred. Pin `03ce9c555485ff9ad86d5966a7187c29ca4c9367`.
 
 Full raw CFD volume fields and runtime-containing files remain private; exact twelve CAD surfaces and selected native measured quantities are accessible. Original numerical archives retained where rights confirmed. The HST weighted polynomial is non-neural, its catalogue REVIEW is not a VeriPhysics assessment. No production qualification.
+
+- [TU Delft measured circular laminar pipe friction factor](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046): `campaign_experimental_delft_laminar_pipe_data` — ten actual measurements, forty radial FV solves; L2 1.969862%, MARE 1.426542%, no industrial qualification. Pin `bd01bead73655ebd2e66540dbf550b12a679af45`.

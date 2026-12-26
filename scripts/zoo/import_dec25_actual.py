@@ -68,6 +68,11 @@ def main(inp,out):
     selected.update(select(ref[0],lambda k:k.endswith("civil_cfd_refinement.json")))
     name="campaign_civil_heated_pipe_corrected_cfd_data"
     ds[name]=stage(out,name,4014,"e82654d3a1f1ea728b3d939b83b026836943e350",[c,raw,ref],selected,data,{s:{"n":len(arr[s]),"description":"Original geometry-disjoint partition"} for s in ("train","val","test","shift")},"Corrected native OpenFOAM heated water pipe QoI","12 actual corrected CIVIL steady laminar water-pipe simulations, scalar pressure drop and Nu native labels, original group split and CAD surfaces; compact evidence, complete field directories privately retained.","REJECT",units=dict(zip(names,["mm","mm","mm","1","1","Pa","1"])),geometry=geom)
+    idx=out/"assets/datasets"/name/"evidence.json"
+    record=json.loads(idx.read_text()); record["trained_neural_model"]=True
+    record["trained_model_scope"]="Original actual scalar QoI MLP, REJECT; included numeric weights, no field model."
+    dump(idx,record)
+    ds[name]["files"]["evidence.json"]={"sha256":sha(idx.read_bytes()),"size":idx.stat().st_size}
     # Separate numerical refinement is part of the same evidence, not counted as a second geometry campaign.
     s=a("Structural-Campaign-Data.zip"); p=a("Structural-POD-Ridge-Research-Smoke.zip")
     met=json.loads(p[0]["metrics.json"]); inds=met["split"]["indices"]; assert met["qualification"]=="REJECT"

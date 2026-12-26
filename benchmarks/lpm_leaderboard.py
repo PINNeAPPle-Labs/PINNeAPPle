@@ -31,6 +31,7 @@ Example
 from __future__ import annotations
 
 import json
+import math
 import time
 import tracemalloc
 from collections.abc import Callable, Sequence
@@ -287,7 +288,11 @@ class Row:
     note: str = ""
 
     def as_row(self) -> dict[str, Any]:
-        return asdict(self)
+        """Return JSON-compatible metrics; unavailable or nonfinite numbers are null."""
+        return {
+            key: None if isinstance(value, float) and not math.isfinite(value) else value
+            for key, value in asdict(self).items()
+        }
 
 
 def _relative_l2(prediction: np.ndarray, truth: np.ndarray) -> float:
@@ -342,6 +347,12 @@ def leaderboard(rows: Sequence[Row]) -> tuple[list[dict[str, Any]], str]:
     return [row.as_row() for row in ordered], "\n".join(lines)
 
 
+def _report_json(case_name: str, tolerance: float, records: list[dict[str, Any]]) -> str:
+    """Serialize a strict JSON artifact; nonfinite row metrics belong in null fields."""
+    return json.dumps({"case": case_name, "tolerance": tolerance, "rows": records},
+                      indent=1, allow_nan=False) + "\n"
+
+
 # ── command line ───────────────────────────────────────────────────────────────────────────────────────────
 def main(argv: Sequence[str] | None = None) -> int:
     import argparse
@@ -363,8 +374,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     records, table = leaderboard(rows)
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "leaderboard.json").write_text(json.dumps({"case": case.name, "tolerance": case.tolerance,
-                                                      "rows": records}, indent=1) + "\n", encoding="utf-8")
+    (out / "leaderboard.json").write_text(_report_json(case.name, case.tolerance, records), encoding="utf-8")
     (out / "leaderboard.md").write_text(table + "\n", encoding="utf-8")
     print(table)
     best = min(row.relative_l2 for row in rows)

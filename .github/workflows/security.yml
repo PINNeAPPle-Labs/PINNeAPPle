@@ -97,6 +97,8 @@ jobs:
       - name: SBOM (CycloneDX) of the Python environment the app images install, and of the base images
         if: always()
         run: |
+          # pip-audit may have been skipped after an earlier failure; rebuild the same input here.
+          cat apps/*/requirements.txt | sed 's/#.*//' | grep -v '^\s*$' | sort -u > app-requirements.txt
           pip install -r app-requirements.txt >/dev/null
           cyclonedx-py environment --of JSON -o sbom-python.cdx.json
           trivy image --quiet --format cyclonedx -o sbom-python-3.11-slim.cdx.json python:3.11-slim

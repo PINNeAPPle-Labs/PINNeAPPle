@@ -1,0 +1,15 @@
+{
+  "shape": [
+    16,
+    16,
+    32
+  ],
+  "dt": 0.00749063670411985,
+  "record_every": 267,
+  "steps": 1602,
+  "runtime_s": 2.7030750989999888,
+  "max_divergence": 1.3912482277333993e-15,
+  "max_normal_wall_velocity": 0.0,
+  "max_cfl": 0.18789686521593366,
+  "max_momentum_update_defect": 1.1058862159352145e-16
+}

@@ -1,0 +1,12 @@
+{
+ "code_hash": "ab16318f31423cb1",
+ "figures": [],
+ "id": "geometry:archived_native_3d_water_cavity_cartesian_grids",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.57,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "original_generated_formats_only\n1132",
+ "timed_out": false
+}

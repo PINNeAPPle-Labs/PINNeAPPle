@@ -1,0 +1,12 @@
+{
+ "code_hash": "9c5ff0599766ad11",
+ "figures": [],
+ "id": "dataset:campaign_native_3d_experimental_water_cavity_data",
+ "ok": true,
+ "recorded": "2026-12-26",
+ "seconds": 4.39,
+ "source": "python -m pinneapple_hub.library run",
+ "stderr": "",
+ "stdout": "Native 3D water cavity measured profile comparison\n{'reference': 72} Apache-2.0 (original numerical outputs); attributed factual measurements, source article copyright retained",
+ "timed_out": false
+}

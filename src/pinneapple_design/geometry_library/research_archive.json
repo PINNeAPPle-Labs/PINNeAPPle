@@ -1081,5 +1081,32 @@
    "mesh_count": 3
   },
   "dimensions_m": {}
+ },
+ "archived_native_3d_water_cavity_cartesian_grids": {
+  "title": "Native 3D water cavity Cartesian axes (archived)",
+  "category": "civil",
+  "description": "Five distinct actual solver Cartesian cell-center axis vectors and documented 0.062×0.062×0.124 m apparatus dimensions; no reconstructed CAD or invented mesh. Same 32-grid reused for half-dt run.",
+  "geometry_status": "original_generated_formats_only",
+  "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4052",
+  "dataset": "campaign_native_3d_experimental_water_cavity_data",
+  "files": {
+   "npz": "compact/n16_dt1_cartesian_axes.npz",
+   "npz_n24_dt1": "compact/n24_dt1_cartesian_axes.npz",
+   "npz_n32_dt1": "compact/n32_dt1_cartesian_axes.npz",
+   "npz_n40_dt1": "compact/n40_dt1_cartesian_axes.npz",
+   "npz_n48_dt1": "compact/n48_dt1_cartesian_axes.npz"
+  },
+  "license": "apache-2.0",
+  "procedural_build": false,
+  "native_counts": {
+   "format_count": 1,
+   "original_format_count": 1,
+   "mesh_count": 5
+  },
+  "dimensions_m": {
+   "x": 0.062,
+   "y": 0.062,
+   "z": 0.124
+  }
  }
 }

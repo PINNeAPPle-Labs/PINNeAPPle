@@ -7843,6 +7843,22 @@
    "description": "Hogendoorn, Chandra, Krishnan, Poelma (2021), 4TU.ResearchData DOI 10.4121/16586954.v1, CC BY 4.0. Ten measured observations from two original single-phase groups; forty actual radial steady laminar FV solves. Relative L2 1.969862%, MARE 1.426542%; not a 3D validation or uncertainty-bounded production approval.",
    "api_metric_reproduced": true,
    "metric_replay_scope": "Exact measured reference data and finest-grid relative L2/MARE."
+  },
+  {
+   "id": "dec25_actual_campaign_native_3d_experimental_water_cavity_data",
+   "kind": "native_dataset",
+   "group": "dec25_actual_research",
+   "status": "registered_pinned_github",
+   "dataset": "campaign_native_3d_experimental_water_cavity_data",
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4052",
+   "source_commit": "bab1ebac871a953fca3a01fe81240edc23d73d03",
+   "artifact_commit": "6b1706a5e55a21c830452d9effcd7d85292aaa57",
+   "original_report_verdict": "NOT_RUN",
+   "production_approved": false,
+   "trained_neural_model": false,
+   "description": "Guermond, Migeon, Pineau, Quartapelle (2002), JFM 450, 169–199. 72 manually digitized measured velocity markers (not independent experiments) and six actual native 3D closed water cavity solver runs. Five mesh levels and one time-step refinement; finest relative L2 9.7656%, spatial convergence incomplete. Full coarse native volume and exact central span cell-plane data and Cartesian axes for each run; other full native volumes retained privately.",
+   "api_metric_reproduced": true,
+   "metric_replay_scope": "72 original factual measured profile samples and six native predictions relative L2; exact generated Cartesian axes and selected full-time span-plane fields."
   }
  ]
 }

@@ -147,28 +147,29 @@ def resolve(names: list[str] | tuple[str, ...] | None, *, in_dim: int = 3, out_d
             model_options: dict | None = None) -> list[dict[str, Any]]:
     """The specs for the requested names (``None`` = every row), in the order the caller asked for.
 
-    An unknown name raises with the list of the ones that exist — a typo must not silently train nothing."""
+    An unknown name raises with the list of the ones that exist — a typo must not silently train nothing.
+    Nonempty model_options must target a selected native row supported by the requested configuration;
+    empty settings are harmless for external or unused rows."""
     if scale not in SCALES:
         raise ValueError(f"scale must be one of {list(SCALES)}")
     from .external import build_external_specs
     from .models import build_model_specs
     from .ptv3 import build_ptv3_specs
 
-    available = {s["name"]: dict(s, source=s.get("source", "pinneapple"),
-                                 paper=s.get("paper") or NATIVE_META.get(s["name"], {}).get("paper", ""))
-                 for s in build_model_specs(in_dim=in_dim, out_dim=out_dim, transient=transient,
-                                            scale=scale, extra_dim=extra_dim, n_frames=n_frames, n_parts=n_parts,
-                                            model_options=model_options)}
+    native = {s["name"]: dict(s, source=s.get("source", "pinneapple"),
+                              paper=s.get("paper") or NATIVE_META.get(s["name"], {}).get("paper", ""))
+              for s in build_model_specs(in_dim=in_dim, out_dim=out_dim, transient=transient,
+                                         scale=scale, extra_dim=extra_dim, n_frames=n_frames, n_parts=n_parts,
+                                         model_options=model_options)}
+    available = dict(native)
     available.update({s["name"]: dict(s, source=s.get("source", "physicsnemo"),
                                       paper=s.get("paper") or NATIVE_META.get(s["name"], {}).get("paper", ""))
                       for s in build_external_specs(in_dim=in_dim, out_dim=out_dim,
                                                     extra_dim=extra_dim, transient=transient, scale=scale)})
     available.update({s["name"]: s for s in build_ptv3_specs(in_dim=in_dim, out_dim=out_dim, extra_dim=extra_dim,
                                                              transient=transient, scale=scale)})
-    if names is None:
-        return list(available.values())
-    chosen = list(names)
-    if not chosen:
+    chosen = list(available) if names is None else list(names)
+    if names is not None and not chosen:
         raise ValueError("Choose at least one architecture (or None for every row)")
     unknown = [n for n in chosen if n not in available]
     if unknown:
@@ -183,4 +184,10 @@ def resolve(names: list[str] | tuple[str, ...] | None, *, in_dim: int = 3, out_d
         raise KeyError(message.strip())
     if len(set(chosen)) != len(chosen):
         raise ValueError("architecture names must be distinct")
+    selected_native = {n for n in chosen if n in native and available[n] is native[n]}
+    invalid = [name for name, options in (model_options or {}).items()
+               if options and name not in selected_native]
+    if invalid:
+        raise ValueError("Nonempty model_options require a selected supported native row: "
+                         + ", ".join(repr(name) for name in invalid))
     return [available[n] for n in chosen]

@@ -219,7 +219,7 @@ class StudyResult:
         lines += [
             "## What was asked", "",
             f"- **data**: `{self.manifest.get('name', '?')}` — {self.manifest.get('n_cases', '?')} cases "
-            f"({self.manifest.get('n_scored_cases', '?')} in a split), "
+            f"({self.manifest.get('n_scored_cases', '?')} in train/val/test), "
             f"{len(self.manifest.get('geometry_ids') or [])} geometries, split {split}",
             f"- **outputs**: {', '.join(self.manifest.get('fields') or {})} "
             f"({', '.join(f'{k}={v}' for k, v in (self.manifest.get('units') or {}).items())})",

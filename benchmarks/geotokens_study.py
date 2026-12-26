@@ -536,8 +536,7 @@ def _report(record: dict[str, Any]) -> str:
         dataset_record = block["experiment"]["dataset"]
         splits = dataset_record.get("splits", {})
         sizes = {k: (len(v) if isinstance(v, (list, tuple)) else int(v)) for k, v in splits.items()}
-        # records written before n_scored_cases existed only carry the split sizes
-        used = dataset_record.get("n_scored_cases", sum(sizes.values()) if sizes else None)
+        used = sum(sizes.values()) if sizes else None
         # the total includes the held-out condition of every training and validation geometry, which is generated and
         # then left out of every split: saying "160 cases" without that reads as 160 usable cases
         lines += [f"## {family_name}", "", FAMILIES[family_name].description, "",

@@ -24,3 +24,16 @@ python compare.py
 Dependencies: NumPy, SciPy, Matplotlib. Independent refinement doubles span cells; record times 0,2,4,6,8,10,12. Time sensitivity compares fixed mesh 32×32×64 with half time step. Comparisons are at the locked experimental marker locations and on common physical volume points; no extrapolation. Results in outputs/comparison_metrics.json and measured_predicted.csv; NPZ contains coordinates, seven transient velocity fields, final faces and pressure correction. Diagnostics include wall-normal velocity, divergence, CFL, runtime and arithmetic momentum update consistency (not a physical force balance). Run focused unittest discover in repository tests using pattern test_native_closed_box.py.
 
 A decreasing discrepancy is evidence for this particular flow rather than a universal validation. The current study still has spatial discretization sensitivity, digitization uncertainty, idealized acceleration, and no measurement comparison for w or pressure. No claim of formal uncertainty, asymptotic convergence, certification, industrial fidelity, or a trained model.
+
+## Executed results
+Python 3.12.16, NumPy 2.3.5, SciPy 1.17.0, Matplotlib 3.10.8. Seven focused unit tests passed.
+
+| Native grid | Cells | Relative L2 (72 observations) | RMSE/U |
+|---|---:|---:|---:|
+| 16×16×32 | 8,192 | 31.6532% | .068501 |
+| 24×24×48 | 27,648 | 20.3201% | .043975 |
+| 32×32×64 | 65,536 | 13.5650% | .029356 |
+| 40×40×80 | 128,000 | 10.9800% | .023762 |
+| 48×48×96 | 221,184 | 9.7656% | .021134 |
+
+Finest grid: 4,800 time steps, dt=.0025, 172 seconds CPU, max divergence 1.18e−14 (U/B), wall-normal velocity 0, maximum CFL .20834, arithmetic momentum update defect 1.11e−16, maximum |w|/U .14261. RMSE .3804 mm/s, MAE .2863 mm/s. Last spatial change is 3.57% on the observation-location predictions and 4.57% on the common 3D volume. Halving dt at 32×32×64 gives profile relative change 1.60e−7 and common-volume 6.05e−7. This supports spatial-error dominance, not extrapolated convergence order or mesh independence. Actual field files and original plots are preserved separately in the evidence bundle.

@@ -113,16 +113,26 @@ def allrun_script(solver: str, procs: int, scalar: bool = False) -> str:
     else:
         s += f"{solver} > log.{solver} 2>&1 || exit 1\n"
     if scalar:
-        s += ("L=$(foamListTimes -latestTime -noZero 2>/dev/null | tail -1)\n"
-              "for f in 0/*; do [ -e \"$L/${f#0/}\" ] || cp \"$f\" \"$L\"/; done\n"
-              "cp system/controlDict system/controlDict.flow\n"
-              "sed -e \"s/^startFrom .*/startFrom latestTime;/\" -e \"s/^endTime .*/endTime $((L + 20));/\" "
-              "-e \"s/^writeInterval .*/writeInterval 20;/\" -e \"s/^application .*/application scalarTransportFoam;/\" "
-              "system/controlDict.flow > system/controlDict\n"
-              "scalarTransportFoam > log.scalarTransport 2>&1 || exit 1\n"
-              "N=$(foamListTimes -latestTime -noZero 2>/dev/null | tail -1)\n"
-              "for f in \"$L\"/*; do [ -e \"$N/${f##*/}\" ] || cp -r \"$f\" \"$N\"/; done\n"
-              "cp system/controlDict.flow system/controlDict\n")
+        # Scalar iterations start at an arbitrary SIMPLE iteration, not at a
+        # multiple of the write interval. Always write the actual final time.
+        # Keep a frozen-flow snapshot so purgeWrite cannot discard the source.
+        s += (r"""L=$(foamListTimes -latestTime -noZero 2>/dev/null | tail -1)
+[[ "$L" =~ ^[0-9]+$ ]] && [ -d "$L" ] || exit 1
+for f in 0/*; do [ -e "$L/${f#0/}" ] || cp "$f" "$L"/ || exit 1; done
+mkdir -p flow_snapshot || exit 1
+cp -r "$L"/. flow_snapshot/ || exit 1
+printf '%s\n' "$L" > flow_snapshot/flow_time || exit 1
+cp system/controlDict system/controlDict.flow || exit 1
+N=$((L + 20))
+sed -e "s/^startFrom .*/startFrom latestTime;/" -e "s/^endTime .*/endTime $N;/" -e "s/^writeInterval .*/writeInterval 1;/" -e "s/^purgeWrite .*/purgeWrite 2;/" -e "s/^application .*/application scalarTransportFoam;/" system/controlDict.flow > system/controlDict || exit 1
+scalarTransportFoam > log.scalarTransport 2>&1 || exit 1
+[ "$(foamListTimes -latestTime -noZero 2>/dev/null | tail -1)" = "$N" ] && [ -f "$N/T" ] || exit 1
+for f in flow_snapshot/*; do
+    case "${f##*/}" in T|flow_time) continue ;; esac
+    cp -r "$f" "$N"/ || exit 1
+done
+cp system/controlDict.flow system/controlDict || exit 1
+""")
     return s
 
 

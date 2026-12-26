@@ -184,7 +184,7 @@ class PipelineSpec:
             {"id": "post", "title": "Post-process: pressures, fluxes, sections, forces, y+, figures, references",
              "action": "openfoam.post", "after": ["solve"],
              "params": {"case": "{steps.case.case}", "flow": self.flow, "kinds": "{steps.cad.kinds}",
-                        "physics": "{steps.case.physics}", "inputs": inp, "sections": self.sections,
+                        "physics": "{steps.case.physics}", "inputs": inp, "sections": self.sections, "mass_tol": self.mass_tol,
                         "derived": self.derived, "references": self.references, "plane": self.plane,
                         "stl": "{steps.cad.stl}", "title": self.title},
              "expects": ["post/fields.png", "post/mesh.png", "post/measured.json"]},
@@ -224,7 +224,21 @@ def run_pipeline(spec: PipelineSpec, folder: str | Path, inputs: dict[str, Any] 
     from pinneapple_tools.automation import Runner
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    spec.save(folder / "pipeline.json")
+    from .sweep import _atomic_json, _file_sha
+
     wf = spec.to_workflow(folder)
-    run = Runner(wf, folder, inputs=inputs or None)
+    document = Path(spec.document).resolve() if spec.document else None
+    identity = {"schema": 1, "spec": spec.to_dict(), "inputs": wf.resolve_inputs(inputs),
+                "document_sha256": _file_sha(document) if document else None,
+                "source_sha256": {p.name: _file_sha(p) for p in sorted(Path(__file__).parent.glob("*.py"))}}
+    identity_path = folder / "pipeline_identity.json"
+    if identity_path.is_file():
+        if json.loads(identity_path.read_text()) != identity:
+            raise ValueError("pipeline inputs, source or geometry changed; use a new run folder")
+    elif (folder / "run.json").exists():
+        raise ValueError("legacy run lacks an identity; use a new run folder")
+    else:
+        _atomic_json(identity_path, identity)
+    _atomic_json(folder / "pipeline.json", spec.to_dict())
+    run = Runner(wf, folder, inputs=identity["inputs"])
     return run.run(approve=[s.id for s in wf.steps] if approve else [], approver=approver)

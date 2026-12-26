@@ -1,0 +1,499 @@
+{
+  "status": "REVIEW",
+  "rows": [
+    {
+      "n": 2,
+      "order": 2,
+      "nodes": 125,
+      "elements": 48,
+      "stress_L2_rel": 0.2902584070913812,
+      "L2": 4.374999263180669e-08,
+      "L2_norm": 3.535533909894386e-07,
+      "L2_rel": 0.12374366572859032,
+      "H1": 5.804160745244673e-07,
+      "H1_norm": 1.92382474358291e-06,
+      "H1_rel": 0.30169903805453024,
+      "solver": "direct",
+      "iterations": 0,
+      "free_dofs": 81,
+      "components": 1,
+      "quadrature_order": 3,
+      "min_sampled_determinant": 0.12460488375099928,
+      "min_sampled_scaled_jacobian": 0.40695599308049474,
+      "volume_m3": 1.0,
+      "boundary_conditions": [
+        {
+          "condition": "Displacement",
+          "faces": 48
+        }
+      ],
+      "free_residual_relative": 4.88812264632111e-16,
+      "applied_force_N": [
+        356410.773243729,
+        25.913529044839834,
+        25.913500586204236
+      ],
+      "reaction_force_N": [
+        -356410.7732437291,
+        -25.91352904485575,
+        -25.91350058621549
+      ],
+      "force_balance_relative": 3.699102714093156e-17,
+      "moment_balance_relative": 2.969622034073058e-18,
+      "strain_energy_J": 0.07888276817400713,
+      "elastic_work_J": 0.07888276817400716,
+      "external_work_J": 0.07888276817400713,
+      "quadrature_energy_relative": 3.5185853968008587e-16,
+      "work_balance_relative": 0.0,
+      "units": {
+        "coordinates": "m",
+        "displacement": "m",
+        "stress": "Pa",
+        "strain": "1",
+        "reaction": "N"
+      },
+      "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+    },
+    {
+      "n": 4,
+      "order": 2,
+      "nodes": 729,
+      "elements": 384,
+      "stress_L2_rel": 0.0870808454262766,
+      "L2": 6.0020012516752295e-09,
+      "L2_norm": 3.5355337621467886e-07,
+      "L2_rel": 0.01697622383340159,
+      "H1": 1.7324967365442594e-07,
+      "H1_norm": 1.9238247919692924e-06,
+      "H1_rel": 0.09005480872147494,
+      "solver": "direct",
+      "iterations": 0,
+      "free_dofs": 1029,
+      "components": 1,
+      "quadrature_order": 3,
+      "min_sampled_determinant": 0.0120001849512,
+      "min_sampled_scaled_jacobian": 0.32348370411661365,
+      "volume_m3": 1.0,
+      "boundary_conditions": [
+        {
+          "condition": "Displacement",
+          "faces": 192
+        }
+      ],
+      "free_residual_relative": 2.445352473310807e-15,
+      "applied_force_N": [
+        356499.1260837307,
+        0.33973241467748494,
+        0.334932135279729
+      ],
+      "reaction_force_N": [
+        -356499.12608373066,
+        -0.3397324146615688,
+        -0.33493213521263954
+      ],
+      "force_balance_relative": 1.6755823114502128e-16,
+      "moment_balance_relative": 6.611319260683374e-17,
+      "strain_energy_J": 0.08567659915091366,
+      "elastic_work_J": 0.08567659915091369,
+      "external_work_J": 0.08567659915091366,
+      "quadrature_energy_relative": 3.239574853658616e-16,
+      "work_balance_relative": 0.0,
+      "units": {
+        "coordinates": "m",
+        "displacement": "m",
+        "stress": "Pa",
+        "strain": "1",
+        "reaction": "N"
+      },
+      "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+    },
+    {
+      "n": 6,
+      "order": 2,
+      "nodes": 2197,
+      "elements": 1296,
+      "stress_L2_rel": 0.040697481095738536,
+      "L2": 1.7724435261647532e-09,
+      "L2_norm": 3.535533898134646e-07,
+      "L2_rel": 0.005013227357542513,
+      "H1": 8.049191066970943e-08,
+      "H1_norm": 1.923824746908088e-06,
+      "H1_rel": 0.041839523480022574,
+      "solver": "direct",
+      "iterations": 0,
+      "free_dofs": 3993,
+      "components": 1,
+      "quadrature_order": 3,
+      "min_sampled_determinant": 0.0034477133069788853,
+      "min_sampled_scaled_jacobian": 0.3037711762036977,
+      "volume_m3": 1.0,
+      "boundary_conditions": [
+        {
+          "condition": "Displacement",
+          "faces": 432
+        }
+      ],
+      "free_residual_relative": 5.9445776763674735e-15,
+      "applied_force_N": [
+        356505.40278504055,
+        0.027761511432423447,
+        0.0287222058750487
+      ],
+      "reaction_force_N": [
+        -356505.402785041,
+        -0.027761511431808827,
+        -0.028722205843967785
+      ],
+      "force_balance_relative": 1.810578722216966e-16,
+      "moment_balance_relative": 5.621429029673022e-17,
+      "strain_energy_J": 0.08620995625902739,
+      "elastic_work_J": 0.08620995625902739,
+      "external_work_J": 0.08620995625902737,
+      "quadrature_energy_relative": 0.0,
+      "work_balance_relative": 1.6097662509092455e-16,
+      "units": {
+        "coordinates": "m",
+        "displacement": "m",
+        "stress": "Pa",
+        "strain": "1",
+        "reaction": "N"
+      },
+      "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+    }
+  ],
+  "gates": [
+    {
+      "check_id": "laminate.P1.displacement",
+      "passed": true,
+      "value": 5.082197683525802e-21,
+      "tolerance": 1e-11,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P1.stress",
+      "passed": true,
+      "value": 2.764863893389702e-15,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P1.force_balance_relative",
+      "passed": true,
+      "value": 5.923742232866545e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P1.moment_balance_relative",
+      "passed": true,
+      "value": 2.0644106505407492e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P1.free_residual_relative",
+      "passed": true,
+      "value": 8.072223136239957e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P1.quadrature_energy_relative",
+      "passed": true,
+      "value": 7.771561172376106e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P1.work_balance_relative",
+      "passed": true,
+      "value": 7.771561172376106e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P2.displacement",
+      "passed": true,
+      "value": 3.7269449679189215e-20,
+      "tolerance": 1e-11,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P2.stress",
+      "passed": true,
+      "value": 2.3719621822237968e-14,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P2.force_balance_relative",
+      "passed": true,
+      "value": 7.74022155831918e-15,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P2.moment_balance_relative",
+      "passed": true,
+      "value": 4.387695364683968e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P2.free_residual_relative",
+      "passed": true,
+      "value": 4.4970172259391606e-15,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P2.quadrature_energy_relative",
+      "passed": true,
+      "value": 1.0491607582707497e-14,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "laminate.P2.work_balance_relative",
+      "passed": true,
+      "value": 1.1527815739024288e-14,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.2.force_balance_relative",
+      "passed": true,
+      "value": 3.699102714093156e-17,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.2.moment_balance_relative",
+      "passed": true,
+      "value": 2.969622034073058e-18,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.2.free_residual_relative",
+      "passed": true,
+      "value": 4.88812264632111e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.2.quadrature_energy_relative",
+      "passed": true,
+      "value": 3.5185853968008587e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.2.work_balance_relative",
+      "passed": true,
+      "value": 0.0,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.4.force_balance_relative",
+      "passed": true,
+      "value": 1.6755823114502128e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.4.moment_balance_relative",
+      "passed": true,
+      "value": 6.611319260683374e-17,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.4.free_residual_relative",
+      "passed": true,
+      "value": 2.445352473310807e-15,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.4.quadrature_energy_relative",
+      "passed": true,
+      "value": 3.239574853658616e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.4.work_balance_relative",
+      "passed": true,
+      "value": 0.0,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.6.force_balance_relative",
+      "passed": true,
+      "value": 1.810578722216966e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.6.moment_balance_relative",
+      "passed": true,
+      "value": 5.621429029673022e-17,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.6.free_residual_relative",
+      "passed": true,
+      "value": 5.9445776763674735e-15,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.6.quadrature_energy_relative",
+      "passed": true,
+      "value": 0.0,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "manufactured.6.work_balance_relative",
+      "passed": true,
+      "value": 1.6097662509092455e-16,
+      "tolerance": 1e-08,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "refinement.L2_rel",
+      "passed": true,
+      "value": 0.040513001841549885,
+      "tolerance": 0.4,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "refinement.H1_rel",
+      "passed": true,
+      "value": 0.13867967146935462,
+      "tolerance": 0.4,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "refinement.stress_L2_rel",
+      "passed": true,
+      "value": 0.14021120526209555,
+      "tolerance": 0.4,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "monotonic.L2_rel",
+      "passed": true,
+      "value": 0.2953087451450028,
+      "tolerance": 1.0,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "monotonic.H1_rel",
+      "passed": true,
+      "value": 0.46460065902116904,
+      "tolerance": 1.0,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "monotonic.stress_L2_rel",
+      "passed": true,
+      "value": 0.4673528477648208,
+      "tolerance": 1.0,
+      "detail": "",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "passed"
+    },
+    {
+      "check_id": "experimental_validation",
+      "passed": null,
+      "value": null,
+      "tolerance": null,
+      "detail": "Analytical teaching references only",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "not run"
+    },
+    {
+      "check_id": "learned_surrogate",
+      "passed": null,
+      "value": null,
+      "tolerance": null,
+      "detail": "No training",
+      "tool": "pinneapple_veriphysics.surrogate_gates",
+      "status": "not run"
+    }
+  ]
+}

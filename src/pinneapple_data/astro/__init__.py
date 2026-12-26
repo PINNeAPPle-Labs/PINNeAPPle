@@ -12,6 +12,6 @@
 "pinneapple[astro]"``). None of them imports its dependency at package import, so a machine without the extra can still
 ``import pinneapple_data``: calling one of them raises an ImportError that says how to install it.
 """
-from . import fits, public_data, units, yt_reader
+from . import fits, observations, public_data, units, yt_reader
 
-__all__ = ["fits", "public_data", "units", "yt_reader"]
+__all__ = ["fits", "observations", "public_data", "units", "yt_reader"]

@@ -234,6 +234,65 @@ def _names(inputs: dict[str, float], physics: dict[str, Any]) -> dict[str, Any]:
     return names
 
 
+def validate_native_completion(case: Path, physics: dict, written_time: float) -> dict[str, float]:
+    """Bind admitted labels to the actual final native solve, not just a successful exit."""
+    from pinneapple_data.simulation_metadata.openfoam import parse_log
+
+    solver = physics.get("solver", "simpleFoam")
+    tol = float(physics["residual_tol"])
+    if not np.isfinite(tol) or tol <= 0:
+        raise ValueError("invalid declared residual tolerance")
+
+    def log(stage, filename, required, *, steady=True):
+        parsed = parse_log((case / filename).read_text(errors="replace"))
+        if (Path(parsed.get("exec") or "").name != stage or not parsed.get("version")
+                or not parsed.get("ended") or parsed.get("fatal") or parsed.get("floating_point_exception")):
+            raise ValueError(f"{stage}: missing successful native solve log")
+        times = parsed.get("time_steps") or []
+        if not times or not np.isfinite(times).all() or np.any(np.diff(times) <= 0):
+            raise ValueError(f"{stage}: invalid native time history")
+        values = parsed.get("residuals") or {}
+        errors = [values.get(k, [float("nan")])[-1] for k in required]
+        if not np.isfinite(errors).all() or any(v < 0 for v in errors):
+            raise ValueError(f"{stage}: missing/nonfinite final-iteration residual")
+        worst = max(errors)
+        if steady and worst > tol:
+            raise ValueError(f"{stage}: final initial residual {worst:g} exceeds declared {tol:g}")
+        return float(times[-1]), float(worst), parsed
+
+    required = ["Ux", "Uy", "Uz", "p"]
+    if physics.get("turbulence") == "kOmegaSST":
+        required += ["k", "omega"]
+    flow_time, flow_residual, _ = log(solver, f"log.{solver}", required, steady=solver == "simpleFoam")
+    out = {"native_flow_final_time": flow_time, "native_flow_last_initial_residual": flow_residual}
+    if physics.get("scalar"):
+        if physics["scalar"]["name"] != "T":
+            raise ValueError("only native T scalar is supported")
+        thermal_time, thermal_residual, scalar_log = log("scalarTransportFoam", "log.scalarTransport", ["T"])
+        final = scalar_log["final_residuals"]["T"][-1]
+        if not np.isfinite(final) or not 0 <= final <= 1e-12:
+            raise ValueError("scalarTransportFoam: native final linear residual exceeds configured tolerance 1e-12")
+        if thermal_time != flow_time + 20 or written_time != thermal_time:
+            raise ValueError("written scalar field is not the final native thermal solve")
+        snapshot = case / "flow_snapshot"
+        if float((snapshot / "flow_time").read_text()) != flow_time:
+            raise ValueError("frozen flow snapshot time does not match final flow solve")
+        # The latest numeric directory must have the identical frozen native flow
+        # fields, plus the actual final T; copying an intermediate scalar is not allowed.
+        latest = max((p for p in case.iterdir() if p.is_dir() and re.fullmatch(r"\d+(?:\.\d+)?", p.name)),
+                     key=lambda p: float(p.name))
+        for field in ("U", "p", "phi"):
+            if (snapshot / field).read_bytes() != (latest / field).read_bytes():
+                raise ValueError(f"frozen flow field {field} does not match final native output")
+        out.update(native_scalar_final_time=thermal_time, native_scalar_last_initial_residual=thermal_residual,
+                   native_scalar_last_linear_residual=float(final))
+    elif written_time != flow_time:
+        raise ValueError("written flow field is not the final native solve")
+    if solver == "pimpleFoam" and not math.isclose(flow_time, float(physics["end_time"]), rel_tol=1e-8, abs_tol=1e-12):
+        raise ValueError("transient native solve did not reach its declared end time")
+    return out
+
+
 def post_step(params: dict[str, Any], step_dir: Path) -> dict[str, Any]:
     """Measured quantities, figures, derived quantities and reference errors of a finished case."""
     from pinneapple_data.simulation_metadata.openfoam import parse_log
@@ -252,8 +311,18 @@ def post_step(params: dict[str, Any], step_dir: Path) -> dict[str, Any]:
         secs = [Section(s["name"], tuple(np.asarray(evaluate(s["origin"], names), float) * 1e-3),
                         tuple(np.asarray(evaluate(s["normal"], names), float)), float(evaluate(s["radius"], names)) * 1e-3)
                 for s in params.get("sections") or []]
-        r = read_case(case, dict(params["kinds"]), rho, secs, scalar, float(phys.get("nu", 1e-6)))
+        r = read_case(case, dict(params["kinds"]), rho, secs, scalar, float(phys.get("nu", 1e-6)), strict_native=True)
         res: CaseResult = r.pop("_result")
+        measured.update(validate_native_completion(case, phys, float(res.time)))
+        tol = float(params.get("mass_tol", 0.01))
+        for key in ("native_global_flux_relative_error", "native_cell_flux_l1_relative_error"):
+            value = r[key]
+            measured[key] = value
+            checks.append(_check(key, np.isfinite(value) and 0 <= value <= tol,
+                                 f"native phi residual {value:g}; tolerance {tol:g}", value, tol,
+                                 "native discrete FV face flux"))
+        for key in ("native_min_cell_volume_m3", "native_field_time"):
+            measured[key] = r[key]
         for k in ("cells", "dp_static_pa", "dp_total_pa", "inflow_m3_s", "mass_imbalance", "inlet_velocity_mean",
                   "scalar_in", "scalar_out"):
             if k in r:
@@ -335,5 +404,11 @@ def post_step(params: dict[str, Any], step_dir: Path) -> dict[str, Any]:
                                                         "inputs": inputs, "physics": phys}, indent=1, default=float))
     outputs = {k: v for k, v in measured.items() if isinstance(v, (int, float))}
     outputs["references"] = refs
-    return {"outputs": outputs, "artifacts": [step_dir / "measured.json"] + [f[0] for f in figures], "checks": checks,
+    arts = [step_dir / "measured.json"] + [f[0] for f in figures]
+    if params["flow"] == "internal":
+        # Independent native log/field evidence must travel with the derived labels.
+        arts += [case / f"log.{phys.get('solver', 'simpleFoam')}"]
+        if scalar:
+            arts += [case / "log.scalarTransport", case / "flow_snapshot", case / "system/controlDict.flow"]
+    return {"outputs": outputs, "artifacts": arts, "checks": checks,
             "actions": actions, "figures": figures}

@@ -1,0 +1,55 @@
+{
+  "id": "plummer_collisionless_stellar_cluster",
+  "domain": "astrophysics",
+  "artifact_type": "generated_numerical_dataset",
+  "solver": "pinneapple_physics.astro.plummer_cluster.evolve",
+  "model": "analytic Plummer mean gravitational field; not a trained neural model",
+  "validation_scope": "numerical verification only; not measured observational validation",
+  "seed": 20261226,
+  "license_note": "Original generated numerical output, reproducible from repository code; no external data copied.",
+  "units": {
+    "position": "a",
+    "velocity": "sqrt(GM/a)",
+    "time": "sqrt(a^3/GM)"
+  },
+  "source": "https://doi.org/10.1093/mnras/71.5.460",
+  "reproduce": "python examples/science/plummer_cluster/run.py --out cluster_out",
+  "artifacts": [
+    {
+      "filename": "cluster.npz",
+      "sha256": "f85867c38982df213eca58649d75cd7f187caabbec99df01b3f7316c4cf350af",
+      "shape": {
+        "position": [
+          5,
+          12000,
+          3
+        ],
+        "velocity": [
+          5,
+          12000,
+          3
+        ],
+        "time": [
+          5
+        ]
+      }
+    },
+    {
+      "filename": "blender_particles.csv",
+      "sha256": "02f7affd1e324f2e6b466cb23dc3d36b320a5d6d09e7a9948516b08044b4427d",
+      "rows": 12000
+    },
+    {
+      "filename": "cluster_render.png",
+      "sha256": "c9f551b07f1cd7ca99f7e4fd26745880bbd5b7e58eedd54fb60e1fea253b7810",
+      "note": "generated with Blender from model positions; not observed photometry"
+    }
+  ],
+  "availability": "generated locally by the reproducibility command; binary outputs not checked into this PR",
+  "environment": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "python": "3.12",
+    "blender": "4.3.2"
+  }
+}

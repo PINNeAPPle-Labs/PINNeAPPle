@@ -25,6 +25,7 @@ Fields:
 from __future__ import annotations
 
 import json
+import math
 import os
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
@@ -61,8 +62,15 @@ class GradePolicy:
         if self.fail_noncritical not in ("review", "reject"):
             raise ValueError("fail_noncritical is 'review' or 'reject'")
         for k in ("residual_tol", "condition_tol", "reference_tol", "min_coverage", "min_score"):
-            if float(getattr(self, k)) < 0:
-                raise ValueError(f"{k} cannot be negative")
+            value = float(getattr(self, k))
+            if not math.isfinite(value) or value < 0:
+                raise ValueError(f"{k} must be finite and nonnegative")
+            if k in ("min_coverage", "min_score") and value > 1:
+                raise ValueError(f"{k} must lie in [0, 1]")
+        if len(self.robustness_band) != 2 or not all(
+                math.isfinite(v) and v > 0 for v in self.robustness_band
+        ) or self.robustness_band[0] > self.robustness_band[1]:
+            raise ValueError("robustness_band must be finite, positive and ordered")
 
     def to_dict(self) -> dict[str, Any]:
         d = asdict(self)
@@ -119,8 +127,19 @@ def decide(checks: list[dict[str, Any]], policy: GradePolicy) -> tuple[str, list
     """APPROVED / REVIEW / REJECT and the reasons, from ``checks`` (``{code, status}``) under ``policy``."""
     reasons: list[str] = []
     level = 0                                       # 0 approved, 1 review, 2 reject
+    codes = [c["code"] for c in checks]
+    for code in sorted(set(policy.required) - set(codes)):
+        level = max(level, 2 if policy.inconclusive == "reject" else 1)
+        reasons.append(f"{code} is absent and the policy requires it")
+    if len(set(codes)) != len(codes):
+        level = max(level, 1)
+        reasons.append("duplicate check codes")
     for c in checks:
         st, code = c["status"], c["code"]
+        if st not in ("pass", "fail", "inconclusive"):
+            level = max(level, 1)
+            reasons.append(f"{code} has an unknown status")
+            continue
         if st == "fail":
             crit = code in policy.critical or policy.fail_noncritical == "reject"
             level = max(level, 2 if crit else 1)

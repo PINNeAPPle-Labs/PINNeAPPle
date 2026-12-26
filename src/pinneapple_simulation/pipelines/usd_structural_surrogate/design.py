@@ -21,9 +21,14 @@ horizontally at the top of the column, and any other load scales it exactly (che
 """
 from __future__ import annotations
 
+import hashlib
 import os
+import re
+import shutil
+import tempfile
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -96,16 +101,21 @@ class DesignSpace:
         return designs
 
     def validate(self, design: dict[str, float]) -> None:
+        if set(design) != set(self.bounds):
+            raise ValueError("design keys must exactly match the declared design variables")
         for k, (a, b) in self.bounds.items():
-            if k not in design:
-                raise ValueError(f"design is missing {k!r}")
             if not (a - 1e-12 <= float(design[k]) <= b + 1e-12):
                 raise ValueError(f"{k}={design[k]:g} outside [{a:g}, {b:g}]")
 
     def contains(self, design: dict[str, float], tol: float = 1e-9) -> bool:
         """Is every variable of ``design`` inside its bounds? (the family's validity envelope)"""
-        return all(a - tol <= float(design[k]) <= b + tol
-                   for k, (a, b) in self.bounds.items() if k in design)
+        if set(design) != set(self.bounds):
+            return False
+        try:
+            return all(np.isfinite(float(design[k])) and a - tol <= float(design[k]) <= b + tol
+                       for k, (a, b) in self.bounds.items())
+        except (TypeError, ValueError):
+            return False
 
     def normalized(self, design: dict[str, float]) -> np.ndarray:
         """The design mapped to [0, 1] per variable (what a dashboard slider carries)."""
@@ -154,25 +164,42 @@ Mesh.MinimumElementsPerTwoPi = 24;
 
 
 def run_design(design: dict[str, float], workdir: str, *, element_size: float = 0.020, order: int = 1,
-               material: Any = None, threads: int = 2, keep: bool = True) -> dict[str, Any]:
+               material: Any = None, threads: int = 2, keep: bool = True,
+               plate_diameter: float = PLATE_DIAMETER_M,
+               load_n: float = REFERENCE_LOAD_N) -> dict[str, Any]:
     """Mesh one design with gmsh, solve it with ``ccx``, and return the nodal fields.
 
     Returns ``{"design", "nodes", "elements", "u", "von_mises", "load", "info"}`` with ``u`` (n, 3) in metres and
-    ``von_mises`` (n,) in Pa, both for ``REFERENCE_LOAD_N`` applied horizontally at the top of the column.
+    ``von_mises`` (n,) in Pa, both for the requested positive ``load_n`` applied horizontally at the top of the column.
     """
     from pinneapple_simulation.external_solvers.calculix.study import (
         FEModel,
         Material,
         Static,
-        solve,
     )
 
+    if not np.isfinite(plate_diameter) or plate_diameter <= 0 or not np.isfinite(load_n) or load_n <= 0:
+        raise ValueError("plate diameter and positive reference load must be finite")
+    if not np.isfinite(element_size) or element_size <= 0 or order not in (1, 2):
+        raise ValueError("invalid mesh size or tetrahedral order")
     os.makedirs(workdir, exist_ok=True)
-    model = FEModel.from_gmsh(bracket_geo(design), size=element_size, order=order, workdir=workdir)
+    # Never let a failed solver consume previous output from a different run.
+    attempt = Path(tempfile.mkdtemp(prefix="attempt-", dir=workdir))
+    model = FEModel.from_gmsh(bracket_geo(design, plate_diameter=plate_diameter),
+                              size=element_size, order=order, workdir=str(attempt))
     model.material = material or Material("steel", E=210e9, nu=0.3, density=7850.0)
     model.title = "UR10 pedestal " + ", ".join(f"{k}={v:g}" for k, v in sorted(design.items()))
 
-    X = model.nodes
+    X = np.asarray(model.nodes, float)
+    E = np.asarray(model.elements)
+    if (X.ndim != 2 or X.shape[1] != 3 or not np.isfinite(X).all()
+            or E.ndim != 2 or not len(E) or not np.issubdtype(E.dtype, np.integer)
+            or E.shape[1] not in (4, 10) or np.any(E < 0) or np.any(E >= len(X))):
+        raise RuntimeError("invalid native mesh coordinates/connectivity")
+    corners = X[E[:, :4]]
+    volume = np.abs(np.linalg.det(corners[:, 1:] - corners[:, :1])) / 6
+    if not np.isfinite(volume).all() or np.any(volume <= 0):
+        raise RuntimeError("degenerate tetrahedra in native mesh")
     zmin, zmax = float(X[:, 2].min()), float(X[:, 2].max())
     tol = 1e-6 * max(1.0, zmax)
     base = model.nodes_where(lambda P: P[:, 2] <= zmin + tol)                  # the bolted bottom face
@@ -180,16 +207,80 @@ def run_design(design: dict[str, float], workdir: str, *, element_size: float = 
     if len(base) < 3 or len(top) < 3:
         raise RuntimeError(f"could not select the clamped/top node sets ({len(base)}, {len(top)})")
 
-    step = Static(fix=[(base, (1, 2, 3))], loads=[(top, (REFERENCE_LOAD_N, 0.0, 0.0))])
-    res = solve(model, step, workdir, threads=threads, keep=keep)
-    return {"design": dict(design), "nodes": np.asarray(model.nodes, float),
-            "elements": np.asarray(model.elements, int), "element_type": model.element,
-            "u": np.asarray(res.u, float), "von_mises": np.asarray(res.von_mises, float),
-            "load": {"total_n": REFERENCE_LOAD_N, "direction": [1.0, 0.0, 0.0],
-                     "applied_at": [0.0, 0.0, zmax]},
-            "info": {"n_nodes": int(len(X)), "n_elements": int(len(model.elements)),
-                     "element": model.element, "base_nodes": int(len(base)), "top_nodes": int(len(top)),
-                     "nodal": asdict(model.material) if hasattr(model.material, "__dataclass_fields__") else {}}}
+    step = Static(fix=[(base, (1, 2, 3))], loads=[(top, (load_n, 0.0, 0.0))])
+    from pinneapple_simulation.external_solvers.calculix.frd import read_frd
+    from pinneapple_simulation.external_solvers.calculix.runner import (
+        ccx_backend,
+        ccx_executable,
+        run_ccx,
+    )
+    from pinneapple_simulation.numerical_solvers.solid_fem import von_mises
+    backend = ccx_backend()
+    if backend is None:
+        raise RuntimeError("CalculiX backend is unavailable")
+    (attempt / "job.inp").write_text(model.deck(step))
+    run = run_ccx(str(attempt), "job", threads=threads, backend=backend)
+    (attempt / "job.log").write_text(run.stdout)
+    stdout = run.stdout.upper()
+    if run.returncode != 0 or "JOB FINISHED" not in stdout or "ERROR" in stdout.split("JOB FINISHED")[0]:
+        raise RuntimeError(f"CalculiX did not finish successfully; see {attempt / 'job.log'}")
+    frd = read_frd(run.frd)
+    ix = np.argsort(frd.node_ids)
+    if not np.array_equal(frd.node_ids[ix], np.arange(1, len(X)+1)) or not np.allclose(
+            frd.coords[ix], X, rtol=5e-5, atol=1e-8):
+        raise RuntimeError("FRD node identity/coordinates do not match the solved mesh")
+    required = ("DISP", "STRESS", "FORC")
+    if not frd.steps or not all(k in frd.steps[-1] for k in required):
+        raise RuntimeError("missing final-increment displacement, stress or reaction fields")
+    u, stress, reactions = (np.asarray(frd.steps[-1][k], float)[ix, :n]
+                            for k, n in zip(required, (3, 6, 3), strict=True))
+    if (u.shape != (len(X), 3) or stress.shape != (len(X), 6)
+            or reactions.shape != (len(X), 3) or not all(np.isfinite(a).all() for a in (u, stress, reactions))):
+        raise RuntimeError("missing, misaligned or nonfinite native result components")
+    # FEModel.nodes_where uses zero-based node indices.
+    fixed = np.asarray(base, int)
+    loaded = np.asarray(top, int)
+    force = np.array([load_n, 0.0, 0.0])
+    net_force = reactions[fixed].sum(axis=0) + force
+    net_moment = (np.cross(X[fixed], reactions[fixed]).sum(axis=0)
+                  + np.cross(X[loaded], np.broadcast_to(force/len(loaded),(len(loaded),3))).sum(axis=0))
+    force_error = float(np.linalg.norm(net_force)/load_n)
+    moment_error = float(np.linalg.norm(net_moment)/(load_n*max(zmax-zmin,1e-30)))
+    clamp_error = float(np.abs(u[fixed]).max()/max(np.abs(u).max(), 1e-30))
+    if force_error > 1e-3 or moment_error > 5e-3 or clamp_error > 1e-6:
+        raise RuntimeError(f"native balance failed: force={force_error:g}, moment={moment_error:g}, clamp={clamp_error:g}")
+    vm = np.asarray(von_mises(stress), float)
+    if not np.isfinite(vm).all() or np.any(vm < 0):
+        raise RuntimeError("invalid native von Mises stress")
+    match = re.search(r"Version\s+([0-9.]+)", run.stdout, re.IGNORECASE)
+    executable = ccx_executable() if backend == "native" else None
+    executable_sha = hashlib.sha256(Path(executable).read_bytes()).hexdigest() if executable else None
+    if match is None:
+        raise RuntimeError("native CalculiX log did not identify version")
+    files = {}
+    for name in ("part.geo", "part.inp", "job.inp", "job.frd", "job.dat", "job.log"):
+        path = attempt/name
+        if path.is_file():
+            files[name] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+    result = {"design": dict(design), "nodes": X, "elements": E, "element_type": model.element,
+              "u": u, "von_mises": vm, "reactions": reactions,
+              "load": {"total_n": float(load_n), "direction": [1.0, 0.0, 0.0],
+                       "applied_at": [0.0, 0.0, zmax]},
+              "info": {"n_nodes": int(len(X)), "n_elements": int(len(E)), "element": model.element,
+                       "base_nodes": int(len(base)), "top_nodes": int(len(top)),
+                       "nodal": asdict(model.material), "solver_backend": backend,
+                       "returncode": run.returncode, "solver_version":match.group(1),
+                       "native_executable_sha256":executable_sha, "native_artifacts": files,
+                       "force_balance_relative": force_error, "moment_balance_relative": moment_error,
+                       "clamped_displacement_fraction": clamp_error, "min_corner_tetra_volume_m3": float(volume.min()),
+                       "plate_diameter_m": float(plate_diameter), "mesh_convergence": "NOT_ASSESSED",
+                       "units": {"coordinates": "m", "displacement": "m", "stress": "Pa", "reaction": "N"}}}
+    if not keep:
+        shutil.rmtree(attempt)
+        result["info"]["native_artifacts_retained"] = False
+    else:
+        result["info"]["native_artifacts_retained"] = True
+    return result
 
 
 def profile(design: dict[str, float], plate_diameter: float = PLATE_DIAMETER_M) -> np.ndarray:

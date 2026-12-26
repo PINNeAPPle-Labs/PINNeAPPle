@@ -56,6 +56,8 @@ class UPDDataset:
         non_negative: Sequence[str] | None = None,
         monotonic_dims: Sequence[str] | None = None,
         raise_on_error: bool = False,
+        expected_units: dict[str, str] | None = None,
+        time_dims: Sequence[str] | None = None,
     ) -> dict[str, Any]:
         """
         Validate all samples and aggregate issues into a report.
@@ -74,6 +76,10 @@ class UPDDataset:
             Coordinate specs that must be monotonic increasing.
         raise_on_error : bool, optional
             If True, raise on any validation error. Default is False.
+        expected_units : Optional mapping
+            Expected field units, including scale, offset and pressure reference.
+        time_dims : Optional sequence
+            Explicit coordinate names for strictly increasing time axes.
 
         Returns
         -------
@@ -92,6 +98,8 @@ class UPDDataset:
                 ranges=ranges,
                 non_negative=non_negative,
                 monotonic_dims=monotonic_dims,
+                expected_units=expected_units,
+                time_dims=time_dims,
             )
             e = sum(1 for i in issues if i.level == "error")
             w = sum(1 for i in issues if i.level == "warning")
@@ -100,7 +108,7 @@ class UPDDataset:
             if issues:
                 by_sample.append(
                     {
-                        "sample_id": s.sample_id,
+                        "sample_id": getattr(s, "sample_id", ""),
                         "errors": [i.message for i in issues if i.level == "error"],
                         "warnings": [i.message for i in issues if i.level == "warning"],
                     }
@@ -114,7 +122,9 @@ class UPDDataset:
         }
 
         if raise_on_error and total_errors > 0:
-            raise ValueError(f"UPDDataset validation failed: {total_errors} errors. (See report['samples'].)")
+            raise ValueError(
+                f"UPDDataset validation failed: {total_errors} errors. (See report['samples'].)"
+            )
 
         return report
 

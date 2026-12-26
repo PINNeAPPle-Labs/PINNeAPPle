@@ -124,21 +124,38 @@ def convergence_section(loss_history: Sequence[float]) -> dict[str, Any]:
         first_bad = int(np.argmax(~np.isfinite(h)))
         return {"status": "diverged", "epochs": int(len(h)),
                 "message": f"Loss became non-finite at epoch {first_bad}."}
+    if len(h) == 1:
+        value = float(h[0])
+        return {"status": "stalled", "epochs": 1,
+                "message": "Only one training epoch recorded; convergence cannot be assessed.",
+                "initial_loss": value, "final_loss": value, "reduction_factor": None,
+                "orders_of_magnitude": None, "tail_relative_change_pct": None}
     k = max(1, len(h) // 20)
     initial, final = float(np.mean(h[:k])), float(np.mean(h[-k:]))
     reduction = initial / final if final > 0 else float("inf")
+    if initial == final == 0:
+        reduction = None
     win = max(4, len(h) // 10)
     tail = h[-win:] if len(h) >= win else h
     half = max(1, len(tail) // 2)
     a, b = float(np.mean(tail[:half])), float(np.mean(tail[half:]))
+    # A zero denominator cannot yield a relative change. Equal zero means
+    # the tail is flat; a change from zero must never be presented as flat.
     tail_change = abs(b - a) / a if a > 0 else 0.0
+    if a == 0:
+        tail_change = None
+    tail_flat = a == b == 0 or (tail_change is not None and tail_change < 0.05)
     if final > initial:
         status, msg = "diverged", "Final loss is higher than the initial loss."
-    elif reduction >= 10 and tail_change < 0.05:
+    elif a == 0 and b != 0:
+        status, msg = "oscillating", "Tail loss changed from zero; relative change is undefined."
+    elif reduction is None:
+        status, msg = "stalled", "Initial and final loss are zero; the reduction factor is undefined."
+    elif reduction >= 10 and tail_flat:
         status, msg = "converged", "Loss dropped by at least 10x and has flattened out."
-    elif tail_change >= 0.05 and b < a:
+    elif tail_change is not None and tail_change >= 0.05 and b < a:
         status, msg = "still_improving", "Loss is still falling at the end -- more epochs should help."
-    elif tail_change >= 0.05:
+    elif tail_change is not None and tail_change >= 0.05:
         status, msg = "oscillating", ("Loss is noisy or rising at the end of training -- lower the "
                                       "learning rate or add a decay schedule.")
     else:
@@ -150,8 +167,9 @@ def convergence_section(loss_history: Sequence[float]) -> dict[str, Any]:
         "initial_loss": _f(initial),
         "final_loss": _f(final),
         "reduction_factor": _f(reduction),
-        "orders_of_magnitude": _f(math.log10(reduction)) if reduction > 0 and math.isfinite(reduction) else None,
-        "tail_relative_change_pct": _f(100 * tail_change),
+        "orders_of_magnitude": (_f(math.log10(reduction))
+                                if reduction is not None and reduction > 0 and math.isfinite(reduction) else None),
+        "tail_relative_change_pct": _f(100 * tail_change) if tail_change is not None else None,
     }
 
 

@@ -139,10 +139,12 @@ def test_every_family_runs_its_ladder_and_is_checked(text, family, qoi):
 
 
 def test_a_turbulent_pipe_is_rejected_because_the_law_no_longer_applies():
-    run = I.study("a 20 mm pipe, 3 m long, carrying 5 L/min of water, viscosity 1 mPa*s")
-    assert run.decision == "REJECT"
-    failed = [c["name"] for c in run.checks if not c["passed"]]
-    assert any("laminar" in name for name in failed)
+    request = "a 20 mm pipe, 3 m long, carrying 5 L/min of water, viscosity 1 mPa*s"
+    out = I.compile_study(request)
+    assert not isinstance(out, I.StudyContract)
+    assert "Reynolds" in out.reason
+    run = I.study(request)
+    assert not isinstance(run, I.StudyRun), "an inapplicable scalar law must not produce a run"
 
 
 def test_physics_ai_mode_adds_a_surrogate_scored_on_held_out_designs():
@@ -211,9 +213,9 @@ def test_pp_study_is_the_same_entry_point():
 
 def test_o_tubo_em_portugues_da_o_mesmo_caso_que_o_ingles():
     pt = ("Perda de carga de água a 20 °C em tubo de aço de 50 mm de diâmetro e 40 m de comprimento, "
-          "vazão de 3 m³/h, viscosidade 1,002 mPa·s.")
+          "vazão de 0,3 m³/h, viscosidade 1,002 mPa·s.")
     en = ("Pressure drop of water at 20 C in a steel pipe of 50 mm diameter and 40 m length, "
-          "flow rate 3 m3/h, viscosity 1.002 mPa*s.")
+          "flow rate 0.3 m3/h, viscosity 1.002 mPa*s.")
     a, b = I.compile_study(pt), I.compile_study(en)
     assert a.status == "ready" and a.family == "laminar_pipe"
     assert b.status == "ready" and b.family == a.family
@@ -245,10 +247,10 @@ def test_a_viga_em_portugues_da_o_mesmo_caso_que_o_ingles():
 
 def test_o_portugues_sem_acento_e_a_unidade_colada_tambem_sao_lidos():
     solto = I.compile_study("perda de carga em tubo de aco de 50 mm de diametro e 40 m de comprimento, "
-                          "vazao de 3 m3/h, viscosidade 1 mPa s")
+                          "vazao de 0,3 m3/h, viscosidade 1 mPa s")
     assert solto.status == "ready" and solto.family == "laminar_pipe"
     assert solto.get("diameter") == pytest.approx(0.05)
-    assert solto.get("flow_rate") == pytest.approx(3 / 3600)
+    assert solto.get("flow_rate") == pytest.approx(0.3 / 3600)
 
 
 def test_um_pedido_em_portugues_que_nao_e_de_nenhuma_familia_continua_recusado():

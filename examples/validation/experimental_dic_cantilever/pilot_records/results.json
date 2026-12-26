@@ -1,0 +1,506 @@
+[
+  {
+    "material": "steel",
+    "mesh": [
+      96,
+      4,
+      2
+    ],
+    "dynamic_E_Pa": 186500000000,
+    "dynamic_freq_Hz": 7,
+    "DIC_static_mm": 14.162,
+    "FE_static_mm": 13.258039260832826,
+    "relative_error_pct": -6.383001971241174,
+    "elapsed_s": 4.123273611000002,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 4608,
+    "nodes": 8685,
+    "free_dofs": 25920,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 4.898437499999376e-8,
+    "min_sampled_scaled_jacobian": 0.12446098921130025,
+    "volume_m3": 0.00003762000000000001,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 16
+      }
+    ],
+    "free_residual_relative": 3.011736704848134e-9,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      6.804306806884597e-8,
+      -0.0000028205975421968787,
+      1.961963403849463
+    ],
+    "force_balance_relative": 1.9969754893920288e-8,
+    "moment_balance_relative": 9.474657871701029e-9,
+    "strain_energy_J": 0.01300598290919337,
+    "elastic_work_J": 0.0130061373959037,
+    "external_work_J": 0.013006136514877002,
+    "quadrature_energy_relative": 0.000011877985417803898,
+    "work_balance_relative": 0.000011810246113584752,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "aluminum",
+    "mesh": [
+      96,
+      4,
+      2
+    ],
+    "dynamic_E_Pa": 63800000000,
+    "dynamic_freq_Hz": 7.2,
+    "DIC_static_mm": 37.214,
+    "FE_static_mm": 38.756139660611105,
+    "relative_error_pct": 4.143977160775799,
+    "elapsed_s": 3.5446872460000236,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 4608,
+    "nodes": 8685,
+    "free_dofs": 25920,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 4.898437499999376e-8,
+    "min_sampled_scaled_jacobian": 0.12446098921130025,
+    "volume_m3": 0.00003762000000000001,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 16
+      }
+    ],
+    "free_residual_relative": 3.0397057333887748e-9,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      2.976998061399172e-7,
+      -0.0000034462811520086234,
+      1.961985657956074
+    ],
+    "force_balance_relative": 8.026679283375647e-9,
+    "moment_balance_relative": 4.033759697436776e-9,
+    "strain_energy_J": 0.038019591346788076,
+    "elastic_work_J": 0.038019751478901236,
+    "external_work_J": 0.03801977300705949,
+    "quadrature_energy_relative": 0.00000421181139429753,
+    "work_balance_relative": 0.000004778047238264049,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "brass",
+    "mesh": [
+      96,
+      4,
+      2
+    ],
+    "dynamic_E_Pa": 86300000000,
+    "dynamic_freq_Hz": 4.8,
+    "DIC_static_mm": 30.251,
+    "FE_static_mm": 28.652397490269202,
+    "relative_error_pct": -5.28446170285544,
+    "elapsed_s": 3.7294982870000126,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 4608,
+    "nodes": 8685,
+    "free_dofs": 25920,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 4.898437499999376e-8,
+    "min_sampled_scaled_jacobian": 0.12446098921130025,
+    "volume_m3": 0.00003762000000000001,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 16
+      }
+    ],
+    "free_residual_relative": 3.0183476674431576e-9,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      -0.0000018450196641595085,
+      9.552346451613403e-7,
+      1.962061104403265
+    ],
+    "force_balance_relative": 3.3262739790034477e-8,
+    "moment_balance_relative": 1.5520950005835247e-8,
+    "strain_energy_J": 0.028108551884285765,
+    "elastic_work_J": 0.028108009305173532,
+    "external_work_J": 0.028108001937954086,
+    "quadrature_energy_relative": 0.000019302990579760287,
+    "work_balance_relative": 0.00001956508944120065,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "steel",
+    "mesh": [
+      144,
+      4,
+      2
+    ],
+    "dynamic_E_Pa": 186500000000,
+    "dynamic_freq_Hz": 7,
+    "DIC_static_mm": 14.162,
+    "FE_static_mm": 13.264853921524809,
+    "relative_error_pct": -6.334882632927495,
+    "elapsed_s": 4.469183681000004,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 6912,
+    "nodes": 13005,
+    "free_dofs": 38880,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 3.2656249999992845e-8,
+    "min_sampled_scaled_jacobian": 0.16661652680889816,
+    "volume_m3": 0.00003762000000000001,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 16
+      }
+    ],
+    "free_residual_relative": 2.988660532967398e-9,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      -5.151125002100798e-7,
+      -0.0000014310818094998012,
+      1.9619975521890467
+    ],
+    "force_balance_relative": 1.939663493960029e-9,
+    "moment_balance_relative": 7.528528955572822e-10,
+    "strain_energy_J": 0.01301281276825967,
+    "elastic_work_J": 0.013012824137004261,
+    "external_work_J": 0.013012821697015838,
+    "quadrature_energy_relative": 8.736569765234619e-7,
+    "work_balance_relative": 6.861505292353928e-7,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "aluminum",
+    "mesh": [
+      144,
+      4,
+      2
+    ],
+    "dynamic_E_Pa": 63800000000,
+    "dynamic_freq_Hz": 7.2,
+    "DIC_static_mm": 37.214,
+    "FE_static_mm": 38.77603453042448,
+    "relative_error_pct": 4.197437873984209,
+    "elapsed_s": 3.8584082379999813,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 6912,
+    "nodes": 13005,
+    "free_dofs": 38880,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 3.2656249999992845e-8,
+    "min_sampled_scaled_jacobian": 0.16661652680889816,
+    "volume_m3": 0.00003762000000000001,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 16
+      }
+    ],
+    "free_residual_relative": 2.967770233455018e-9,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      1.2607159760591458e-9,
+      -0.0000011189112054665884,
+      1.9620184691131204
+    ],
+    "force_balance_relative": 1.245351295789442e-8,
+    "moment_balance_relative": 5.3596355251501926e-9,
+    "strain_energy_J": 0.03803950589874629,
+    "elastic_work_J": 0.03803927848306247,
+    "external_work_J": 0.03803928987434642,
+    "quadrature_energy_relative": 0.000005978407932650664,
+    "work_balance_relative": 0.000005678948628916385,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "brass",
+    "mesh": [
+      144,
+      4,
+      2
+    ],
+    "dynamic_E_Pa": 86300000000,
+    "dynamic_freq_Hz": 4.8,
+    "DIC_static_mm": 30.251,
+    "FE_static_mm": 28.666264456937245,
+    "relative_error_pct": -5.238622006091553,
+    "elapsed_s": 3.9421918080000182,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 6912,
+    "nodes": 13005,
+    "free_dofs": 38880,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 3.2656249999992845e-8,
+    "min_sampled_scaled_jacobian": 0.16661652680889816,
+    "volume_m3": 0.00003762000000000001,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 16
+      }
+    ],
+    "free_residual_relative": 2.938541732583751e-9,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      -0.0000031739123294016736,
+      7.209614754088989e-7,
+      1.9620028383319017
+    ],
+    "force_balance_relative": 2.906618221273589e-9,
+    "moment_balance_relative": 4.4545054927819927e-10,
+    "strain_energy_J": 0.02812162440209489,
+    "elastic_work_J": 0.02812160436125496,
+    "external_work_J": 0.028121605432255437,
+    "quadrature_energy_relative": 7.12648730457029e-7,
+    "work_balance_relative": 6.745641425793304e-7,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "steel",
+    "mesh": [
+      144,
+      6,
+      4
+    ],
+    "dynamic_E_Pa": 186500000000,
+    "dynamic_freq_Hz": 7,
+    "DIC_static_mm": 14.162,
+    "FE_static_mm": 13.26754855435097,
+    "relative_error_pct": -6.3158554275457615,
+    "elapsed_s": 22.653753400000028,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 20736,
+    "nodes": 33813,
+    "free_dofs": 101088,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 1.0885416666664269e-8,
+    "min_sampled_scaled_jacobian": 0.09422185414762944,
+    "volume_m3": 0.00003761999999999998,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 48
+      }
+    ],
+    "free_residual_relative": 1.1969068551753064e-8,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      -0.000006879591817110509,
+      -0.0000035127807969104197,
+      1.9621239810321613
+    ],
+    "force_balance_relative": 7.863937475131293e-8,
+    "moment_balance_relative": 3.430230382214445e-8,
+    "strain_energy_J": 0.013015966004237661,
+    "elastic_work_J": 0.013015497188493515,
+    "external_work_J": 0.013015465131818301,
+    "quadrature_energy_relative": 0.000036018513262342987,
+    "work_balance_relative": 0.00003848138656757447,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "aluminum",
+    "mesh": [
+      144,
+      6,
+      4
+    ],
+    "dynamic_E_Pa": 63800000000,
+    "dynamic_freq_Hz": 7.2,
+    "DIC_static_mm": 37.214,
+    "FE_static_mm": 38.783407793857364,
+    "relative_error_pct": 4.217251018050641,
+    "elapsed_s": 22.407114442999955,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 20736,
+    "nodes": 33813,
+    "free_dofs": 101088,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 1.0885416666664269e-8,
+    "min_sampled_scaled_jacobian": 0.09422185414762944,
+    "volume_m3": 0.00003761999999999998,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 48
+      }
+    ],
+    "free_residual_relative": 1.3423490831025849e-8,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      0.0000018062559377085563,
+      -0.00000307458409309902,
+      1.962099259728726
+    ],
+    "force_balance_relative": 6.287821802152495e-8,
+    "moment_balance_relative": 2.9532263919143136e-8,
+    "strain_energy_J": 0.038047735189453966,
+    "elastic_work_J": 0.038046531041840005,
+    "external_work_J": 0.03804652304577407,
+    "quadrature_energy_relative": 0.000031648338802941186,
+    "work_balance_relative": 0.00003185849759148836,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  },
+  {
+    "material": "brass",
+    "mesh": [
+      144,
+      6,
+      4
+    ],
+    "dynamic_E_Pa": 86300000000,
+    "dynamic_freq_Hz": 4.8,
+    "DIC_static_mm": 30.251,
+    "FE_static_mm": 28.672508133963827,
+    "relative_error_pct": -5.217982433758136,
+    "elapsed_s": 21.587651524000023,
+    "solver": "direct",
+    "iterations": 0,
+    "elements": 20736,
+    "nodes": 33813,
+    "free_dofs": 101088,
+    "components": 1,
+    "quadrature_order": 3,
+    "min_sampled_determinant": 1.0885416666664269e-8,
+    "min_sampled_scaled_jacobian": 0.09422185414762944,
+    "volume_m3": 0.00003761999999999998,
+    "boundary_conditions": [
+      {
+        "condition": "Displacement",
+        "faces": 48
+      }
+    ],
+    "free_residual_relative": 1.235736727793768e-8,
+    "applied_force_N": [
+      0,
+      0,
+      -1.962
+    ],
+    "reaction_force_N": [
+      -0.000007899751475193284,
+      0.0000023535881839009676,
+      1.9621708822985626
+    ],
+    "force_balance_relative": 1.0830221345451713e-7,
+    "moment_balance_relative": 5.007010198379728e-8,
+    "strain_energy_J": 0.02812926361623656,
+    "elastic_work_J": 0.028127733135063986,
+    "external_work_J": 0.028127730479418515,
+    "quadrature_energy_relative": 0.00005440886023373118,
+    "work_balance_relative": 0.000054503268871906696,
+    "units": {
+      "coordinates": "m",
+      "displacement": "m",
+      "stress": "Pa",
+      "strain": "1",
+      "reaction": "N"
+    },
+    "scope": "small-strain isotropic static elasticity, sampled Jacobian validity only"
+  }
+]

@@ -50,7 +50,7 @@ __all__ = [
 # --------------------------------------------------------------------------- budget
 @dataclass(frozen=True)
 class ComputeBudget:
-    """A training budget: any combination of wall-clock seconds, FLOPs and optimiser steps (``None`` = no limit)."""
+    """A training budget: finite wall-clock seconds, FLOPs and/or optimiser steps (``None`` = no limit)."""
     wall_s: float | None = None
     flops: float | None = None
     steps: int | None = None
@@ -59,6 +59,9 @@ class ComputeBudget:
         if self.wall_s is None and self.flops is None and self.steps is None:
             raise BadValue("a ComputeBudget with no limit does not bound anything",
                            fix="set at least one of wall_s=..., flops=..., steps=...")
+        if self.wall_s is not None and not math.isfinite(self.wall_s):
+            raise BadValue(f"wall_s must be finite and positive, got {self.wall_s}",
+                           fix="pass a finite positive number of seconds, or None to omit the wall-clock limit")
         for name in ("wall_s", "flops", "steps"):
             v = getattr(self, name)
             if v is not None and v <= 0:

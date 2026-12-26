@@ -1,0 +1,182 @@
+{
+  "schema": "pinneapple.supplementary_contract/1",
+  "members": [
+    {
+      "name": "README.md",
+      "sha256": "e3cfe87fc7ddc13964079c3916c9631482e00826ac581024da9154e93d33b38f",
+      "size": 5481
+    },
+    {
+      "name": "catalog_metadata.json",
+      "sha256": "b4b588516586fc976e5f0471406e686715151f92d6be88c4d3f8389f9f08993e",
+      "size": 1416
+    },
+    {
+      "name": "outputs/comparison_metrics.json",
+      "sha256": "81fffa7be7143ddce2664fdd7c09f6eabc2efaa68cd5523419c875ea8a646b7b",
+      "size": 13496
+    },
+    {
+      "name": "outputs/n16_dt1.npz",
+      "sha256": "47003a533be9ce97ba253a14090b0f369c63cdc1b0388c3751d3b38dfc1892da",
+      "size": 1189678
+    },
+    {
+      "name": "outputs/n16_dt1_diagnostics.json",
+      "sha256": "72b48c2133a72e3fe97c259953c5ece9773492489689b861d09be579e2528b61",
+      "size": 316
+    },
+    {
+      "name": "outputs/n24_dt1_diagnostics.json",
+      "sha256": "a0739d3f74822e0f5b89a0e2a53c8466cf140552d309da639ddebc7170f57c1b",
+      "size": 301
+    },
+    {
+      "name": "outputs/n32_dt1_diagnostics.json",
+      "sha256": "6a80b94a561c811564aba7be229f872c2c7007cd3c0b0d2ddcb9468a32689a01",
+      "size": 309
+    },
+    {
+      "name": "outputs/n32_dt2_diagnostics.json",
+      "sha256": "bc0129d2615307bcae4f269887df43daf73e03b8e37b5c576f80fe41ec1e5b84",
+      "size": 317
+    },
+    {
+      "name": "outputs/n40_dt1_diagnostics.json",
+      "sha256": "fb7fd3611bf2c4699f26c0309e61a3b1a5fb4aabfb1937cefb57520a6d66a8b5",
+      "size": 315
+    },
+    {
+      "name": "outputs/n48_dt1_diagnostics.json",
+      "sha256": "db08fc5175af0d172684da5c43cb32545767b883d77311bb6d6d6637e6f379d3",
+      "size": 296
+    },
+    {
+      "name": "outputs/native_3d_slices.png",
+      "sha256": "9d1cfa0704db32892b064fb6332451d6009c291dc9cc5f1dda5aff33a69bafe0",
+      "size": 529515
+    },
+    {
+      "name": "outputs/profile_comparison.png",
+      "sha256": "9a985464f4e8795dbb6a7298f3abbe7b9bde9ea8e5841a1d9613701ed1e5e4e7",
+      "size": 357960
+    },
+    {
+      "name": "compact/n16_dt1_cartesian_axes.npz",
+      "sha256": "8508caca516391c225c7b45b2ab559ec37a89d76aee29bf43c5da8473344a8e0",
+      "size": 1132
+    },
+    {
+      "name": "compact/n16_dt1_central_span_cell_plane.npz",
+      "sha256": "affd4b087983a859afaa637f24399a9f0d5d2b47a52bcaa490506bf149436ffb",
+      "size": 49087
+    },
+    {
+      "name": "compact/n24_dt1_cartesian_axes.npz",
+      "sha256": "3162abdf1829bc3564c241c24ececfc33d1d0b65bb42b5503d304f97ee33a11f",
+      "size": 1232
+    },
+    {
+      "name": "compact/n24_dt1_central_span_cell_plane.npz",
+      "sha256": "104530fece2ca2ff2593f8b8a378ef991f104bf0be4692a25d8dc209ae9647f9",
+      "size": 109204
+    },
+    {
+      "name": "compact/n32_dt1_cartesian_axes.npz",
+      "sha256": "5f4b5aaba78f7d0f24a1c0792afb1f60a591bf09b4499cc982916e637b19b426",
+      "size": 1283
+    },
+    {
+      "name": "compact/n32_dt1_central_span_cell_plane.npz",
+      "sha256": "d99133d5ff5a66cbe4e9cceb5f98f2fcd1014ed3a04ecab5e8e82a21e7894648",
+      "size": 192524
+    },
+    {
+      "name": "compact/n32_dt2_cartesian_axes.npz",
+      "sha256": "5f4b5aaba78f7d0f24a1c0792afb1f60a591bf09b4499cc982916e637b19b426",
+      "size": 1283
+    },
+    {
+      "name": "compact/n32_dt2_central_span_cell_plane.npz",
+      "sha256": "e1c224542c10da41c011b7d3f821d55bfcbf4c4af54ad982e7158795136874c9",
+      "size": 192552
+    },
+    {
+      "name": "compact/n40_dt1_cartesian_axes.npz",
+      "sha256": "d8869b9ca1425583f08e0e68404b65b7b147537e0b443d75a92acfecf10d0cde",
+      "size": 1448
+    },
+    {
+      "name": "compact/n40_dt1_central_span_cell_plane.npz",
+      "sha256": "c33aa9a25be98b8aa7e5b752c93b0254221742f322a6835154ce256515588f3a",
+      "size": 301244
+    },
+    {
+      "name": "compact/n48_dt1_cartesian_axes.npz",
+      "sha256": "8aa18293b6a38153c62b23fa9b5a711c94f5ea14b36ac14cb3043577d7c5c6d5",
+      "size": 1430
+    },
+    {
+      "name": "compact/n48_dt1_central_span_cell_plane.npz",
+      "sha256": "156002dec82e89e954dcdd1d8d9fb4dd21c680d51c16c90896996250f39ac202",
+      "size": 432841
+    },
+    {
+      "name": "compact/measured_and_native_profiles.csv",
+      "sha256": "6a90de64656e0883975f317ea24ff0ad1907d262f830778c980937d488e6b3fe",
+      "size": 16096
+    },
+    {
+      "name": "compact/selection_manifest.json",
+      "sha256": "cfad75f6bed154d6f14655519f002cb016dcddab94c797bc5405b3dbc9f7227e",
+      "size": 5493
+    },
+    {
+      "name": "campaign/report.json",
+      "sha256": "a2aa6bbc72776003d0cb5f4bf55ca1eb472ee100202480ad8103502836b601db",
+      "size": 637
+    },
+    {
+      "name": "original_archive_manifest.json",
+      "sha256": "688d97b35c73266cdb9d438d374246127e05aa6004cb25b217bfd50fa9eb782a",
+      "size": 6033
+    }
+  ],
+  "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4052",
+  "source_commit": "bab1ebac871a953fca3a01fe81240edc23d73d03",
+  "source_archive_sha256": "6292e403460169500e0fba80f6d2da91356d4d1dfade3d07aa196f1b61feab38",
+  "original_member_hashes": {
+    "0/README.md": "e3cfe87fc7ddc13964079c3916c9631482e00826ac581024da9154e93d33b38f",
+    "0/catalog_metadata.json": "b4b588516586fc976e5f0471406e686715151f92d6be88c4d3f8389f9f08993e",
+    "0/compare.py": "eb5a405b3fd862807a7a9e9afe1a3396009efd859c81ffd00fcd406e1509f546",
+    "0/digitize.py": "57c1f0a6cac063c7bec4489f06e859e9b6b68e2607af89c1004744fcfa670ddf",
+    "0/measured_profiles.csv": "8767ce2981fd9c32995ac32889ad168b01b7cdac9a60a3e67b3a77af3ba74925",
+    "0/outputs/compare.log": "c2882fc70f52a2951271ca42fbfcc35683ef25326714942861bacafab2ffc86d",
+    "0/outputs/comparison_metrics.json": "81fffa7be7143ddce2664fdd7c09f6eabc2efaa68cd5523419c875ea8a646b7b",
+    "0/outputs/measured_predicted.csv": "3e82fbe67d08ee606224cbd43438a336c6d5b46bc533f2460cac6db5c90139b7",
+    "0/outputs/n16_dt1.npz": "47003a533be9ce97ba253a14090b0f369c63cdc1b0388c3751d3b38dfc1892da",
+    "0/outputs/n16_dt1_diagnostics.json": "72b48c2133a72e3fe97c259953c5ece9773492489689b861d09be579e2528b61",
+    "0/outputs/n24_dt1.npz": "f9d94c1e36009f86b20d50ddb5fa8349e7ec131082eb10a13f51294f3bdc89df",
+    "0/outputs/n24_dt1_diagnostics.json": "a0739d3f74822e0f5b89a0e2a53c8466cf140552d309da639ddebc7170f57c1b",
+    "0/outputs/n32_dt1.npz": "2a2b48b3368600dafbabc626e0730e48d1c4c95cc067c16c157f49b6b56ccd75",
+    "0/outputs/n32_dt1_diagnostics.json": "6a80b94a561c811564aba7be229f872c2c7007cd3c0b0d2ddcb9468a32689a01",
+    "0/outputs/n32_dt2.npz": "781ef4598d67de0b17e88526894178eb4ae2cb513e09b28b7f71820f0e4edd73",
+    "0/outputs/n32_dt2_diagnostics.json": "bc0129d2615307bcae4f269887df43daf73e03b8e37b5c576f80fe41ec1e5b84",
+    "0/outputs/n40_dt1.npz": "9fecae0d7173fd9e36c7566a3ddde9f2c47b0f58dea9440e7f2308b891d4e635",
+    "0/outputs/n40_dt1_diagnostics.json": "fb7fd3611bf2c4699f26c0309e61a3b1a5fb4aabfb1937cefb57520a6d66a8b5",
+    "0/outputs/n48_dt1.npz": "d131edd2207d7fa50741c7928ef5421ef9f3867e863b201569dcdc3c60b2b45b",
+    "0/outputs/n48_dt1_diagnostics.json": "db08fc5175af0d172684da5c43cb32545767b883d77311bb6d6d6637e6f379d3",
+    "0/outputs/n48_run.log": "daef3aa08e742cf9be3dc5b05d2bc2c52dd5aef69c53c96f6e4b932f81f5efd4",
+    "0/outputs/native_3d_slices.png": "9d1cfa0704db32892b064fb6332451d6009c291dc9cc5f1dda5aff33a69bafe0",
+    "0/outputs/profile_comparison.png": "9a985464f4e8795dbb6a7298f3abbe7b9bde9ea8e5841a1d9613701ed1e5e4e7",
+    "0/run_native.py": "bf8e2abcaf92f3cf216b38bb64e28e69bcd59a82f2cfb6f56361103dfdd28d73",
+    "0/src/pinneapple_simulation/numerical_solvers/native_closed_box.py": "f325add11d65a14aec1684ff56790f53cd25ebc771f700b91f691f95aff9cccd",
+    "0/tests/test_native_closed_box.py": "b984e211ffba0f82caee0cf70dae15e7a514023e0909b9d0504d7d16b040cc55",
+    "0/tests.log": "2c2dd0173075165fba56cd37ac6d3787c3e08ee31fcb7f635413df1290400333",
+    "0/SHA256SUMS.txt": "760ce69bfa06bbc613cf0b12a71b5058986c7fa683712918c3cc589c2ecc5976"
+  },
+  "original_report_verdict": "NOT_RUN",
+  "license": "Apache-2.0 (original numerical outputs); attributed factual measurements, source article copyright retained",
+  "publication_blockers": [],
+  "trained_neural_model": false
+}

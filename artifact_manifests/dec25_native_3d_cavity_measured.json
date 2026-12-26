@@ -1,0 +1,184 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_native_3d_experimental_water_cavity_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4052",
+   "source_commit": "bab1ebac871a953fca3a01fe81240edc23d73d03",
+   "title": "Native 3D water cavity measured profile comparison",
+   "description": "Guermond, Migeon, Pineau, Quartapelle (2002), JFM 450, 169–199. 72 manually digitized measured velocity markers (not independent experiments) and six actual native 3D closed water cavity solver runs. Five mesh levels and one time-step refinement; finest relative L2 9.7656%, spatial convergence incomplete. Full coarse native volume and exact central span cell-plane data and Cartesian axes for each run; other full native volumes retained privately.",
+   "license": "Apache-2.0 (original numerical outputs); attributed factual measurements, source article copyright retained",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4052",
+   "citation": "https://people.tamu.edu/~guermond/PUBLICATIONS/guermond_migeon_quartapelle_JFM_2002.pdf",
+   "verification": "Research comparison against measured velocity markers; finest relative L2 9.7656%, no measured pressure or spanwise velocity; spatial convergence incomplete. No VeriPhysics assessment or industrial qualification.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-native-3d-experimental-water-cavity-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 72,
+     "description": "72 attributed published factual velocity marker observations with six original numerical predictions"
+    }
+   },
+   "split_rule": "One apparatus across three times and three planes; no training split",
+   "columns": {
+    "figure": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "pdf_page": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "time": {
+     "unit": "B/U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "x": {
+     "unit": "B",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "y": {
+     "unit": "B",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "z_solver": {
+     "unit": "B",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "component": {
+     "unit": "1",
+     "dtype": "<U2",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "velocity_over_lid_speed": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "digitization_position_bound": {
+     "unit": "B",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "digitization_velocity_bound": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "n16_dt1": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "n24_dt1": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "n32_dt1": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "n32_dt2": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "n40_dt1": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "n48_dt1": {
+     "unit": "U",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "d7ecfecb3e42919cd544246135ea075587bac26f67aa492fff65ec6bc4797edf",
+     "size": 3316679,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.zip.part0000",
+       "sha256": "f6df9107d9a76bb0bb4d0720a97de6ea85747d66f1868cc4f933f6fc18fb3d5e",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.zip.part0001",
+       "sha256": "0a84ac617ef0c4246a80c87cb2adb962f9f7dc160cf318630a35a32f45f06a38",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.zip.part0002",
+       "sha256": "4399b1ec13c4bd0b8c1aa4369ee9b41e2012a7155792b07c2ee16dcc23a2f7e1",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.zip.part0003",
+       "sha256": "c18f5ebbf46d942f3a22a222cf5ff6d615c3c5ff7e31a8ebfa9b578357826cba",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.zip.part0004",
+       "sha256": "0219f4bae0dcae09bee4c737966b9aa0f7767eacaac4aa93a7238561d23e717d",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.zip.part0005",
+       "sha256": "d3d304ce46c4d47f22f288eff8c555addbd211d7c2979e3c64cde4a3bc7e9772",
+       "size": 550000
+      },
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.zip.part0006",
+       "sha256": "394e0c69f7de9ca7b556fe8a2a13281b41a42e21c1aa0c0dee94d0c6ff9d6f4a",
+       "size": 16679
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "4372881de701c3570bba8d79071230b5951619f935f49f45080ade3a9f28b36c",
+     "size": 8094,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/evidence.json.part0000",
+       "sha256": "4372881de701c3570bba8d79071230b5951619f935f49f45080ade3a9f28b36c",
+       "size": 8094
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "adaeb807e410214cf9940278c8fc6c2b41cdf80918a4f66879f6bd6443e6a8fd",
+     "size": 8188,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_native_3d_experimental_water_cavity_data/data.npz.part0000",
+       "sha256": "adaeb807e410214cf9940278c8fc6c2b41cdf80918a4f66879f6bd6443e6a8fd",
+       "size": 8188
+      }
+     ]
+    }
+   },
+   "license_note": "Source paper copyright remains with its owners; numeric factual marker transcriptions attributed, not raw openly licensed PIV; original PDF/figures excluded."
+  }
+ }
+}

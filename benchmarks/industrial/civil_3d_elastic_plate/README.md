@@ -22,3 +22,23 @@ Native Gmsh .geo parametric geometry, C3D10 mesh .inp with connectivity, CCX dec
 - Pointwise MLP 8-64-64-2 GELU 4,866 parameters, 80 epochs; fixed initial-geometry node queries (512 per group, including support and hole), train-only normalization and train-only mean baseline. Predicts normalized axial stress/displacement, not full stress tensor.
 - Locked normalized axial stress L2 .518359 vs .477638 baseline, displacement .090226 vs .483979. VeriPhysics **REJECT**, 68 passed, 3 failed, 2 not run: stress accuracy and baseline, axial BC violation .110329 normalized. No full surrogate equilibrium or measured experiment. No locked tuning or industrial use claim.
 - Three focused tests passed including native Gmsh/CCX. Ruff clean. Dataset SHA256 `5c9c88c5a4b874a85c804669d41dbbd6f7db55b9fa4a05641ead9048eb9fb6f1` and checkpoint SHA256 `95ec9abf3d64c1e53a585070e0b7e6ae9f7fefc68d130fcd48770422a8e89600`. Native and compact artifacts separately archived. Project-native synthetic simulation data only.
+
+## Independent experimental evidence: candidate only (#4032)
+
+The [experimental provenance inventory](experimental_provenance.json) is a metadata-only follow-up. It retains
+the current **REJECT** decision and the distinction between an analytical correlation, project-native numerical
+solver data and an actual independent measurement. Neither the existing correlation nor the numerical outputs
+constitute experimental validation.
+
+The public [Zenodo record 11257192](https://zenodo.org/records/11257192),
+*Digital image correlation measurement of linear elastic steel specimen* (DOI: 10.5281/zenodo.11257192),
+lists an experiment and a CC BY 4.0 record-level license. Only listing metadata was consulted; no dataset files
+were downloaded or inspected. The proposed candidate is **NOT_ASSESSED**, and the comparison is **NOT_RUN**.
+The listing distinguishes original measured DIC displacement outputs from interpolated displacement; the separately
+named FEM and sampling files are classified as numerical artifacts, not measured observations. Neither category
+is a verified measured stress field. Raw DIC displacement outputs should not be confused with raw camera images.
+
+Before using any file, verify its specific rights and attribution, exact specimen and boundary contract, measurement
+units and coordinate frame, uncertainty, and independent source/specimen/split identity. Do not use the candidate
+for calibration, locked comparison or qualification until those checks are established. No new comparison,
+physical claim, fatigue analysis or qualification is made here.

@@ -7,6 +7,20 @@
     "count": 178,
     "max_absolute_delta": 3.3306690738754696e-16
   },
+  "independent_adjacent_pair_checks": {
+    "n16_dt1_to_n24_dt1": {
+      "profile_relative_l2": 0.1629047167323316,
+      "common_volume_relative_l2": 0.2337866623210357
+    },
+    "n24_dt1_to_n32_dt1": {
+      "profile_relative_l2": 0.1029474809638965,
+      "common_volume_relative_l2": 0.14030542731678952
+    },
+    "n32_dt1_to_n40_dt1": {
+      "profile_relative_l2": 0.05727992346760994,
+      "common_volume_relative_l2": 0.07642996523845726
+    }
+  },
   "comparison": {
     "experimental_csv_sha256": "8767ce2981fd9c32995ac32889ad168b01b7cdac9a60a3e67b3a77af3ba74925",
     "metrics": {

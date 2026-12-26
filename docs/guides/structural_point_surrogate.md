@@ -128,9 +128,23 @@ orders, local patch attention, voxel pooling and skip decoding. It is not
 the official PTv3 or its checkpoint format. Exact coincident nodes need
 topology-aware treatment; full PTv3 parity and LPM independent-query
 integration are future work (query-set dependent attention cannot be
-silently used as a query-independent operator). No upstream code or weights
-are included. Utonia weights require a separate license-approved research
-protocol (https://huggingface.co/Pointcept/Utonia).
+silently used as a query-independent operator).
+
+Historical code, newer code, weights and data are separate provenance records
+(license metadata checked 2026-12-26):
+
+| Record | Source and license metadata | Assessment |
+| --- | --- | --- |
+| Independent `serialized_point_regressor` | The implementation described above is independent; it does not incorporate the upstream PTv3 model code or weights. | Not official checkpoint-compatible; experimental/physical qualification **NOT_ASSESSED**. |
+| Separate historical vendored PTv3 adapter | Pointcept [commit `3229e9b7de1770c8ad17c316f8e349982de509f8`](https://github.com/Pointcept/PointTransformerV3/tree/3229e9b7de1770c8ad17c316f8e349982de509f8), [source file](https://github.com/Pointcept/PointTransformerV3/blob/3229e9b7de1770c8ad17c316f8e349982de509f8/model.py) and [MIT license](https://github.com/Pointcept/PointTransformerV3/blob/3229e9b7de1770c8ad17c316f8e349982de509f8/LICENSE). The upstream license Git blob `cfab869a7238443a78ff1b2eabd09e8d5ded7618` matches the local vendored license. | Keep the historical pin and the repository's `NOTICE` (including the serialization authors' notices) and `src/pinneapple_neural/architectures/_vendor/point_transformer_v3/LICENSE`. This does not authorize a newer upstream update or imply that checkpoints are included. |
+| Newer PointTransformerV3 upstream code | The upstream [license-change commit `6d2243ed609b13740c5e95ccf631ab3fae784318`](https://github.com/Pointcept/PointTransformerV3/commit/6d2243ed609b13740c5e95ccf631ab3fae784318) changed the terms. At inspected commit `4e277e6802eb3a6299fd71f707394d918b96f5fc`, [LICENSE](https://github.com/Pointcept/PointTransformerV3/blob/4e277e6802eb3a6299fd71f707394d918b96f5fc/LICENSE) is CC BY-NC 4.0; [NOTICE](https://github.com/Pointcept/PointTransformerV3/blob/4e277e6802eb3a6299fd71f707394d918b96f5fc/NOTICE) grants conditional research, evaluation and education permission, including organizations, while excluding commercially offered products/services. | No import of this newer code or commercial-use permission asserted. Check the actual terms separately before any future change. |
+| Utonia code and model weights | The standalone [Utonia code license at commit `5fce241d3fd943bdef2db14fdd41fff8b090d98e`](https://github.com/Pointcept/Utonia/blob/5fce241d3fd943bdef2db14fdd41fff8b090d98e/LICENSE) is Apache-2.0. Its [model-card revision `9457f025e36c7001ee962a542f0d27a5b600e1e7`](https://huggingface.co/Pointcept/Utonia/blob/9457f025e36c7001ee962a542f0d27a5b600e1e7/README.md) labels the weights CC BY-NC 4.0. The newer PTv3 NOTICE above also records separate weight terms, including a conditional research permission for Utonia weights and MIT for the referenced PTv3 ScanNet weights. | Weight artifact provenance, permitted use and redistribution for this project **NOT_ASSESSED**; code terms do not automatically extend to weights. No weight files acquired, loaded, bundled or checked. Retain the separate license-approved research requirement. |
+| Independent civilian data candidate | [Zenodo record 11257192 (version 1.0)](https://doi.org/10.5281/zenodo.11257192), university research data from Tröger et al., states CC BY 4.0 and explicitly distinguishes experimental measurements from interpolated and finite-element material. | Source metadata only; file-level rights, suitability, independent reference coverage, uncertainty and downstream use for this workflow **NOT_ASSESSED**. No data acquired or benchmark conducted. |
+
+These records establish source and declared license metadata, not a new
+license authorization, weight compatibility, reference benchmark or
+qualification. The historical vendored code's license does not cover newer
+code or separate model artifacts.
 
 Before promotion run dependency-enabled tests, independently converged solver
 references, multi-seed held-out geometry/load benchmarks, local stress hot

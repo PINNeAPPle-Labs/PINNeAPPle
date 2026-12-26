@@ -8,9 +8,11 @@ from pinneapple_data.co_kriging import GaussianProcess
 
 
 def _check(x, y):
-    x, y = np.asarray(x, float), np.asarray(y, float).ravel()
-    if x.ndim != 2 or len(x) != len(y):
-        raise ValueError("x must be (n, d) and y must have n values")
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    if y.ndim == 2 and y.shape[1] == 1:
+        y = y[:, 0]
+    if x.ndim != 2 or y.ndim != 1 or len(x) != len(y):
+        raise ValueError("x must be (n, d) and y must be (n,) or (n, 1)")
     if not (np.isfinite(x).all() and np.isfinite(y).all()):
         raise ValueError("x and y must be finite")
     if len(y) < 3:
@@ -22,8 +24,19 @@ def _check(x, y):
     return x, y
 
 
+def _check_query(x, d):
+    x = np.asarray(x, float)
+    if x.ndim != 2 or x.shape[1] != d:
+        raise ValueError(f"query must have shape (m, {d}), got {x.shape}")
+    if not np.isfinite(x).all():
+        raise ValueError("query must be finite")
+    return x
+
+
 def _check_tail(x, degree):
     """The polynomial tail must stay full rank with any one sample left out."""
+    if degree == -1:
+        return
     cols = [np.prod(x[:, list(c)], axis=1)
             for k in range(degree + 1)
             for c in combinations_with_replacement(range(x.shape[1]), k)]
@@ -48,7 +61,8 @@ class RBFSurrogate:
         self.model = RBFInterpolator(self.x, self.y, **self.kw)
 
     def predict(self, x):
-        return self.model((np.asarray(x, float) - self.lo) / self.span)
+        x = _check_query(x, len(self.lo))
+        return self.model((x - self.lo) / self.span)
 
     def loo_errors(self):
         e = np.empty(len(self.y))
@@ -80,6 +94,7 @@ class OrdinaryKriging:
         self.coef = self.B @ np.append(y, 0.0)
 
     def predict(self, x):
+        x = _check_query(x, self.x.shape[1])
         k = self.gp._kernel(self.gp._scaled(x), self.x)
         return k @ self.coef[:-1] + self.coef[-1]
 

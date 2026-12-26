@@ -68,3 +68,29 @@ def test_rbf_rejects_collinear_design():
     t = np.linspace(0, 1, 8)
     with pytest.raises(ValueError, match="rank deficient"):
         RBFSurrogate(np.column_stack([t, t]), t)
+
+
+@pytest.mark.parametrize("cls", [RBFSurrogate, OrdinaryKriging])
+def test_query_validation(cls):
+    x = _design(10)
+    model = cls(x, x[:, 0])
+    for bad in (np.zeros((3, 1)), np.zeros((3, 3)), np.zeros(2)):
+        with pytest.raises(ValueError, match="shape"):
+            model.predict(bad)
+    with pytest.raises(ValueError, match="finite"):
+        model.predict([[np.nan, 0.0]])
+
+
+@pytest.mark.parametrize("cls", [RBFSurrogate, OrdinaryKriging])
+def test_one_target_per_row(cls):
+    x = _design(30)
+    cls(x, x[:, :1])
+    with pytest.raises(ValueError, match="y must be"):
+        cls(x, x[:, 0].reshape(2, 15))
+
+
+def test_rbf_without_tail():
+    x = _design(10)
+    model = RBFSurrogate(x, x[:, 0], kernel="gaussian", degree=-1)
+    assert np.isfinite(model.predict(x)).all()
+    assert np.isfinite(model.outlier_scores()).all()

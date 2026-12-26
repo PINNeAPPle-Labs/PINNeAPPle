@@ -1,0 +1,133 @@
+{
+ "models": {},
+ "datasets": {
+  "campaign_experimental_delft_laminar_pipe_data": {
+   "version": "0.1.0",
+   "revision": "v0.1.0",
+   "published": false,
+   "research_only": true,
+   "source_pr": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "source_commit": "3ce0e42742926617e7341a1dac6a8a6db8196fed",
+   "title": "TU Delft measured circular laminar pipe friction factor",
+   "description": "Hogendoorn, Chandra, Krishnan, Poelma (2021), 4TU.ResearchData DOI 10.4121/16586954.v1, CC BY 4.0. Ten measured observations from two original single-phase groups; forty actual radial steady laminar FV solves. Relative L2 1.969862%, MARE 1.426542%; not a 3D validation or uncertainty-bounded production approval.",
+   "license": "CC-BY-4.0",
+   "source": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "citation": "https://github.com/PINNeAPPle-Labs/PINNeAPPle/pull/4046",
+   "verification": "Original status NOT_RUN; research only, no production or experimental qualification inferred.",
+   "experimental": true,
+   "tabular": true,
+   "tags": [
+    "experimental",
+    "actual-research"
+   ],
+   "hf_repo": "PINNeAPPle-Labs/campaign-experimental-delft-laminar-pipe-data",
+   "repo_type": "dataset",
+   "splits": {
+    "reference": {
+     "n": 40,
+     "description": "40 actual native radial FV results at four mesh levels and ten independently measured observations"
+    }
+   },
+   "split_rule": "Original independent case groups; no artificial samples",
+   "columns": {
+    "source_file": {
+     "unit": "1",
+     "dtype": "<U26",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "fluid": {
+     "unit": "1",
+     "dtype": "<U12",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "diameter_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "diameter_reported_tolerance_m": {
+     "unit": "m",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "reynolds": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "cells": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "measured_f": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "native_f": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_momentum_residual": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_wall_force_balance": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "relative_work_balance": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    },
+    "bulk_velocity_dimensionless": {
+     "unit": "1",
+     "dtype": "float64",
+     "description": "Original independently archived numerical/statistical field, identity or metric"
+    }
+   },
+   "publication_blockers": [],
+   "production_approved": false,
+   "files": {
+    "evidence.zip": {
+     "sha256": "338a6d3f594579bd8b603152a4342c938edd55da5753804c10a79bf44d73585c",
+     "size": 187075,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_experimental_delft_laminar_pipe_data/evidence.zip.part0000",
+       "sha256": "338a6d3f594579bd8b603152a4342c938edd55da5753804c10a79bf44d73585c",
+       "size": 187075
+      }
+     ]
+    },
+    "evidence.json": {
+     "sha256": "d2fc05d3e037068215986536e3f4d979049ba8bfdab01eb0eefaf840d2b53f81",
+     "size": 13495,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_experimental_delft_laminar_pipe_data/evidence.json.part0000",
+       "sha256": "d2fc05d3e037068215986536e3f4d979049ba8bfdab01eb0eefaf840d2b53f81",
+       "size": 13495
+      }
+     ]
+    },
+    "data.npz": {
+     "sha256": "a7424bac82c89e06d10b97c1c8c7d4c3307b56a94b136096f3e7016c5447f88a",
+     "size": 4421,
+     "pending_parts": [
+      {
+       "path": "assets/datasets/campaign_experimental_delft_laminar_pipe_data/data.npz.part0000",
+       "sha256": "a7424bac82c89e06d10b97c1c8c7d4c3307b56a94b136096f3e7016c5447f88a",
+       "size": 4421
+      }
+     ]
+    }
+   }
+  }
+ }
+}

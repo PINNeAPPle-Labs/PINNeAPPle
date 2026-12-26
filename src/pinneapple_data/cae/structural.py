@@ -655,7 +655,11 @@ class StructuralRun:
                   for k, t in enumerate(meta.get("blocks") or [])]
         point_series = _arrays_of(group, "point")
         cell_series = _arrays_of(group, "cell")
+        node_sets = _read_named_sets(meta, "node_sets", frame_points.shape[1])
+        cell_sets = _read_named_sets(meta, "cell_sets", sum(len(b.conn) for b in blocks))
         frames = [Mesh(points=frame_points[i], blocks=[CellBlock(b.type, b.conn, b.ids) for b in blocks],
+                       node_sets={n: a.copy() for n, a in node_sets.items()},
+                       cell_sets={n: a.copy() for n, a in cell_sets.items()},
                        point_data={n: a[i] for n, a in point_series.items()},
                        cell_data={n: a[i] for n, a in cell_series.items()},
                        units=dict(meta["units"]), source={"format": "Zarr (StructuralRun)", "frame": i,
@@ -701,6 +705,21 @@ def _subgroup(group: Any, name: str) -> Any:
     if hasattr(group, "require_group"):
         return group.require_group(name)
     return group.create_group(name)
+
+
+def _read_named_sets(meta: Mapping[str, Any], kind: str, count: int) -> dict[str, np.ndarray]:
+    """Read the existing JSON positional-index metadata; older stores may omit it."""
+    raw = meta.get(kind, {})
+    if not isinstance(raw, dict):
+        raise ValueError(f"{kind}: expected a mapping of names to positional indices")
+    out = {}
+    for name, indices in raw.items():
+        if not isinstance(indices, list) or any(
+            type(index) is not int or not 0 <= index < count for index in indices
+        ):
+            raise ValueError(f"{kind} {name!r}: expected integer positional indices in 0..{count - 1}")
+        out[name] = np.asarray(indices, dtype=np.int64)
+    return out
 
 
 def _arrays_of(group: Any, name: str) -> dict[str, np.ndarray]:

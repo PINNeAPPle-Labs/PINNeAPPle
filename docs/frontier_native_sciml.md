@@ -13,12 +13,12 @@ The upstream projects are Apache-2.0. PINNeAPPle uses independent native package
 | PDEquinox (MIT, [official source/API](https://github.com/Ceyron/pdequinox)) | New native ClassicFNO for uniform periodic Cartesian fields. |
 | Jinns (Apache-2.0, [official source/API](https://gitlab.com/mia_jinns/jinns)) | New native PINN_MLP steady scalar Poisson reference. |
 | XLB ([Apache-2.0](https://github.com/Autodesk/XLB/blob/main/LICENSE)) | Candidate. Needs native lattice-Boltzmann mass/momentum, no-slip wall and convergence qualification before exposure. |
-| Tatva | Candidate; exact version/license and native solid-mechanics regression remain pending. Existing FluxFEM and JaxSSO cover bounded solid examples; no redundant mock. |
+| Tatva ([LGPL-3.0-or-later](https://github.com/smec-ethz/tatva)) | Candidate; commercial distribution compliance and native solid-mechanics regression remain pending. Existing FluxFEM and JaxSSO cover bounded solid examples; no redundant mock. |
 | WaterLily | Existing direct native flow adapter. |
 | NeuralPDE.jl ([MIT](https://github.com/SciML/NeuralPDE.jl/blob/master/LICENSE.md)) | Candidate for PINNs, fixed civil benchmark and audited project required. |
 | NeuralOperators.jl ([MIT](https://github.com/SciML/NeuralOperators.jl/blob/main/LICENSE)) | Candidate for FNO/DeepONet; requires native split/shape regression. |
-| Lux.jl ([MIT](https://github.com/LuxDL/Lux.jl)) | Candidate for native Julia model training/inference. |
-| DiffEqFlux.jl | Candidate for differentiable ODE inference; verify project and provenance before exposing. |
+| Lux.jl ([MIT](https://github.com/LuxDL/Lux.jl)) | New native Julia affine baseline with QR fitting and Lux.Dense inference. |
+| DiffEqFlux.jl ([MIT](https://github.com/SciML/DiffEqFlux.jl)) | Candidate for differentiable ODE inference; verify project and provenance before exposing. |
 
 Gridap and NetworkDynamics are also already available as direct Julia packages; PhiFlow, FluxFEM, JAX-MD, JAX-SPH and Diffrax/Optimistix are complementary existing native integrations.
 
@@ -66,3 +66,44 @@ The FNO accepts channel-first batches (1–3 spatial dimensions, uniform Cartesi
 * Public Python import/regression suite: 3 passes using the native libraries, no mocks.
 
 No physical experiment or industrial qualification is claimed; these are numerical research demonstrations. Do not confuse neural surrogates with a verified high-fidelity solver. No Frontier runtime dependency, no vendored third-party code.
+
+## Native Julia Lux baseline
+
+An explicit separate Julia 1.10.10 project is required; the Python adapter never
+installs it automatically. Create a directory, copy the shipped
+`src/pinneapple_simulation/julia/LuxProject.toml` into its `Project.toml`, and run:
+
+```sh
+julia --project=/path/to/lux-env -e 'using Pkg; Pkg.instantiate()'
+PINNEAPPLE_TEST_LUX_PROJECT=/path/to/lux-env python -m pytest -q -s tests/test_frontier_lux_affine.py
+```
+
+```python
+from pinneapple_simulation.julia.lux_linear import fit_lux_affine
+import numpy as np
+x = np.array([[.01],[.02],[.03],[.04]])
+h = np.array([[.015],[.025],[.035]])
+result = fit_lux_affine(
+    '/path/to/lux-env', x, 200*x, h, 200*h,
+    train_ids=list('abcd'), holdout_ids=list('efg'),
+)
+```
+
+The script receives only numerical arrays in a private temporary directory and
+calls native Julia QR fitting and Lux.Dense evaluation. It rejects rank-deficient
+designs, group leakage, nonfinite data, wrong runtime/package versions, and
+missing executables/projects. There is no fallback to Python. The coefficients
+are portable numerical weights and bias, not a deep model or a full FEM solver.
+This is an engineering-first affine baseline, suitable for comparison to
+more complex surrogates when a relationship is expected to be linear.
+
+Measured on Julia 1.10.10 and Lux 1.4.2: four independent training strains,
+three held-out strains for dimensionless Hooke law, training RMSE
+1.17495e-15, held-out RMSE 8.88178e-16, training-mean baseline RMSE
+1.63299. Two public entrypoint tests passed, including the missing-runtime
+failure. Julia package precompilation was included in the 85.53-second
+first-run suite; it is not an inference performance benchmark.
+
+This does not yet provide NeuralPDE, NeuralOperators or DiffEqFlux. Treat these
+as future native projects requiring their own pinned dependency, analytical
+reference, shape/split contract, and experimental qualification where relevant.

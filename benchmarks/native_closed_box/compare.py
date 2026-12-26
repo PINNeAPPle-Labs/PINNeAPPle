@@ -1,6 +1,7 @@
 """Compare held-out measured markers to native simulation; no fitting."""
 import csv
 import hashlib
+import io
 import json
 from pathlib import Path
 import numpy as np
@@ -11,9 +12,20 @@ import matplotlib.pyplot as plt
 
 ROOT=Path(__file__).parent
 LOCK="8767ce2981fd9c32995ac32889ad168b01b7cdac9a60a3e67b3a77af3ba74925"
+CHECKOUT_LOCK="0ff9ee448bf39b959bae2b982bb4e08863030d25d6973f3f348b7244b9920326"
+
+
+def read_locked_csv(raw):
+    """Accept only exact original bytes or the identical LF-normalized checkout."""
+    digest=hashlib.sha256(raw).hexdigest()
+    if digest!=LOCK:
+        if digest!=CHECKOUT_LOCK or hashlib.sha256(raw.replace(b"\n",b"\r\n")).hexdigest()!=LOCK:
+            raise ValueError("Measured profile CSV failed its original or checkout SHA-256 lock")
+    return list(csv.DictReader(io.StringIO(raw.decode("utf-8"), newline="")))
+
+
 p=ROOT/'measured_profiles.csv'
-assert hashlib.sha256(p.read_bytes()).hexdigest()==LOCK
-rows=list(csv.DictReader(p.open()))
+rows=read_locked_csv(p.read_bytes())
 meas=np.array([float(r["velocity_over_lid_speed"]) for r in rows])
 out=ROOT/'outputs'
 

@@ -203,6 +203,55 @@ def export(parts, dest, reference):
     )
 
 
+def _reported_attribution(source_sha256, provenance, parameter_keys):
+    """Validate reported metadata without pretending that a checksum authenticates its source."""
+    if source_sha256 is not None and (
+        not isinstance(source_sha256, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", source_sha256)
+    ):
+        raise ValueError("Invalid replay_lineage source_sha256")
+    if provenance is not None and (
+        not isinstance(provenance, dict)
+        or not set(provenance) <= parameter_keys
+        or any(
+            not isinstance(value, str)
+            or value not in {"explicit", "llm", "default", "optimized", "replay"}
+            for value in provenance.values()
+        )
+    ):
+        raise ValueError("Invalid replay_lineage provenance")
+    if provenance and "replay" in provenance.values():
+        source_kind = "legacy-replay"
+    elif source_sha256 is not None and provenance is not None and set(provenance) == parameter_keys:
+        source_kind = "original"
+    else:
+        source_kind = "incomplete"
+    return dict(
+        source_sha256=source_sha256,
+        provenance=None if provenance is None else dict(provenance),
+        source_kind=source_kind,
+    )
+
+
+def _replay_lineage(saved):
+    """Keep the earliest reported source metadata, independently of current replay locking."""
+    parameter_keys = set(DEFAULTS)
+    reported = _reported_attribution(saved.get("source_sha256"), saved.get("provenance"), parameter_keys)
+    if "replay_lineage" not in saved:
+        return reported
+    lineage = saved["replay_lineage"]
+    if (
+        not isinstance(lineage, dict)
+        or set(lineage) != {"source_sha256", "provenance", "source_kind"}
+        or reported["source_sha256"] is None
+        or reported["provenance"] != dict.fromkeys(parameter_keys, "replay")
+    ):
+        raise ValueError("Invalid replay_lineage on a non-replay or incomplete manifest")
+    original = _reported_attribution(lineage["source_sha256"], lineage["provenance"], parameter_keys)
+    if lineage["source_kind"] != original["source_kind"]:
+        raise ValueError("Invalid replay_lineage source_kind")
+    return original
+
+
 def design(
     prompt=None,
     *,
@@ -218,18 +267,21 @@ def design(
     if replay:
         if prompt or source or provider != "local" or optimize:
             raise ValueError("Replay accepts only output and reference options")
-        saved = json.loads(Path(replay).read_text())
+        saved_bytes = Path(replay).read_bytes()
+        saved = json.loads(saved_bytes)
         if saved["version"] != 1 or saved["units"] != "mm":
             raise ValueError("Unsupported IR")
         if saved["kind"] == "assembly":
             ir = dict(kind="assembly", version=1, units="mm", spec=saved["spec"])
         elif saved["kind"] == "water_transfer":
+            lineage = _replay_lineage(saved)
             ir = plan("2 vasos")
             ir["parameters"] = validate(saved["parameters"])
             ir["provenance"] = {k: "replay" for k in DEFAULTS}
+            ir["replay_lineage"] = lineage
         else:
             raise ValueError("Unsupported IR kind")
-        ir["source_sha256"] = hashlib.sha256(Path(replay).read_bytes()).hexdigest()
+        ir["source_sha256"] = hashlib.sha256(saved_bytes).hexdigest()
     else:
         text = ((prompt or "") + ("\n" + document(source) if source else "")).strip()
         if provider == "local" and re.match(r"^(loft|tubo|cilindro|caixa) ", text.lower()):

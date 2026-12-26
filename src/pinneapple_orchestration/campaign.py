@@ -19,7 +19,8 @@ and each of them rewrote skipping, retrying and bookkeeping (issue #295). This i
 * **Backends.** :class:`LocalBackend` (the default), :class:`SlurmBackend` and :class:`CloudBatchBackend` (a cloud
   batch service behind the same ``submit``/``poll`` contract, with the AWS Batch CLI as the provided adapter). All
   three take concurrency, cores per run and cleanup from the same configuration.
-* **Accounting with lineage.** ``campaign_report.json`` records wall time, CPU-hours (wall time x cores per run),
+* **Accounting with lineage.** ``campaign_report.json`` records wall time and CPU-hours (sum of completed attempt
+  wall times multiplied by configured cores per run, including retries but excluding cache/shared rows),
   the cache and failure counts with their kinds, and the machine the campaign ran on; ``lineage.json`` writes the
   chain (geometry -> run -> dataset) with :class:`pinneapple_data.lineage.Lineage`.
 
@@ -394,16 +395,16 @@ class Backend(Protocol):
 def _call_solver(solver: Any, job: Job) -> dict[str, Any]:
     """Call a callable or a ``Simulator``-shaped object and normalise its answer to a mapping of outputs."""
     job.workdir.mkdir(parents=True, exist_ok=True)
-    if hasattr(solver, "run") and callable(getattr(solver, "run")):
+    if hasattr(solver, "run") and callable(solver.run):
         out = solver.run(dict(job.case.params), str(job.workdir))
     else:
         out = solver(dict(job.case.params), str(job.workdir))
     if out is None:
         return {}
     if hasattr(out, "ok") and hasattr(out, "outputs"):          # a laboratory SimOutcome
-        if not getattr(out, "ok"):
+        if not out.ok:
             raise RuntimeError(getattr(out, "error", "") or "the simulator reported a failure")
-        return dict(getattr(out, "outputs") or {})
+        return dict(out.outputs or {})
     if isinstance(out, Mapping):
         return {k: v for k, v in out.items() if not str(k).startswith("__")}
     raise TypeError(f"a solver must return a mapping of outputs (or a SimOutcome), got {type(out).__name__}")
@@ -501,8 +502,7 @@ class LocalBackend:
         if not jobs:
             return iter(())
         with ThreadPoolExecutor(max_workers=self.workers) as pool:
-            for out in pool.map(lambda j: self._finish(j, solver, on_outcome), jobs):
-                yield out
+            yield from pool.map(lambda j: self._finish(j, solver, on_outcome), jobs)
 
 
 class SlurmBackend:
@@ -843,6 +843,7 @@ class Campaign:
                    for key, members in groups.items() if records[key] is None]
         attempt = 1
         total_attempts = 0
+        total_attempt_wall_s = 0.0
         while pending and attempt <= self.max_attempts:
             for job in pending:
                 job.attempt = attempt
@@ -855,6 +856,9 @@ class Campaign:
 
             for outcome in self.backend.run(pending, self.solver, on_outcome=record):
                 total_attempts += 1
+                # Count the backend's actual attempts before fanning out shared case rows.
+                # This local total excludes cached answers and earlier invocations.
+                total_attempt_wall_s += float(outcome.wall_s)
                 for case in groups[outcome.key]:                  # the representative and every identical case
                     source = "executed" if case.id == outcome.case_id else "shared"
                     done[case.id] = Outcome(case.id, outcome.key, outcome.attempt, outcome.ok,
@@ -868,7 +872,7 @@ class Campaign:
 
         wall = time.perf_counter() - t0
         rows = self._rows(done)
-        report = self._report(rows, wall, started, total_attempts)
+        report = self._report(rows, wall, started, total_attempts, total_attempt_wall_s)
         return CampaignResult(self.name, rows, report, self._lineage(rows), self.cache)
 
     def _rows(self, done: Mapping[str, Outcome]) -> list[dict[str, Any]]:
@@ -893,7 +897,8 @@ class Campaign:
                          "conditions": to_jsonable(dict(case.conditions))})
         return rows
 
-    def _report(self, rows: Sequence[Mapping[str, Any]], wall: float, started: str, attempts: int) -> CampaignReport:
+    def _report(self, rows: Sequence[Mapping[str, Any]], wall: float, started: str, attempts: int,
+                attempt_wall_s: float) -> CampaignReport:
         failures = Counter(r["failure"] for r in rows if not r["ok"])
         executed = sum(1 for r in rows if r.get("source") == "executed")
         return CampaignReport(
@@ -904,8 +909,7 @@ class Campaign:
             n_shared=sum(1 for r in rows if r.get("source") == "shared"),
             n_failed=sum(1 for r in rows if not r["ok"]),
             n_retried=max(0, attempts - executed), wall_s=round(wall, 3),
-            cpu_hours=round(sum(float(r["wall_s"]) for r in rows if r.get("source") == "executed")
-                            * self.cores_per_run / 3600.0, 6),
+            cpu_hours=round(attempt_wall_s * self.cores_per_run / 3600.0, 6),
             failures=dict(failures), machine=_machine(), started=started, ended=_now())
 
     def _lineage(self, rows: Sequence[Mapping[str, Any]]) -> Lineage:

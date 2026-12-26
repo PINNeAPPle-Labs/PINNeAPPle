@@ -1,0 +1,1 @@
+- Campaign CPU-hour reports now include failed and successful retry attempts in the current invocation, without charging cached or shared results again.

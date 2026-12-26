@@ -15,6 +15,8 @@ of inventing a preset.
 """
 from __future__ import annotations
 
+import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -30,6 +32,26 @@ _INVERSE_WORDS = {"inverse", "inverso", "inversa", "estimar", "estimate", "recov
 _SWEEP_WORDS = {"varios", "varias", "sweep", "familia", "family", "range", "faixa", "parametrico",
                 "parametric", "parametros", "parameters", "lote", "serie"}
 _GEOMETRY_WORDS = {"geometria", "geometry", "cad", "stl", "step", "shape", "forma", "malha", "mesh"}
+
+_NEGATION_OR_UNCERTAIN = frozenset({
+    "not", "no", "without", "non", "avoid", "instead", "rather",
+    "maybe", "perhaps", "possibly", "either", "sem", "nao", "talvez",
+})
+_VISCOUS_WORDS = frozenset({
+    "turbulent", "turbulence", "turbulento", "turbulenta", "turbulencia",
+    "viscous", "viscoso", "viscosity", "viscosidade", "rans", "les", "dns",
+})
+_NUMERIC_DIM_RE = re.compile(r"(?<![a-z0-9])([0-9]+)-?d(?![a-z0-9])")
+_WORD_DIMS: tuple[tuple[re.Pattern[str], int], ...] = (
+    (re.compile(r"\bzero[- ]dimensional\b"), 0),
+    (re.compile(r"\b(?:one[- ]dimensional|unidimensional)\b"), 1),
+    (re.compile(r"\b(?:two[- ]dimensional|bidimensional)\b"), 2),
+    (re.compile(r"\b(?:three[- ]dimensional|tridimensional)\b"), 3),
+    (re.compile(r"\bfour[- ]dimensional\b"), 4),
+)
+_REYNOLDS_RE = re.compile(r"(?<![a-z0-9])re\s*(?:=|\s)?\s*\d+(?:\.\d+)?(?:e[+-]?\d+)?(?![a-z0-9])")
+_DIM_MISMATCH_CONF_CAP = 0.35
+_PHYSICS_MISMATCH_CONF_CAP = 0.45
 
 
 @dataclass
@@ -75,7 +97,10 @@ class Recommendation:
         out.append(f"  method   : {self.method}")
         out.append(f"  model    : {self.model}   (only used when you train)")
         out.append(f"  sure     : {self.confidence:.2f}   how much of your description the catalogue "
-                   f"recognised, not a probability")
+                   f"recognised, not a probability"
+                   + (" (capped due to constraint mismatch)"
+                      if any(n.startswith(("dimension mismatch:", "physics mismatch:")) for n in self.notes)
+                      else ""))
         out.append(f"  why      : {self.reason}")
         if self.notes:
             out += ["", *["  note: " + n for n in self.notes]]
@@ -97,6 +122,62 @@ def _has(text: str, words: Sequence[str]) -> bool:
     from .catalog import _tokens
 
     return bool(set(_tokens(text)) & set(words))
+
+
+def _plain(text: str) -> str:
+    plain = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in plain if not unicodedata.combining(c)).lower()
+
+
+def _requested_spatial_dim(text: str) -> int | None:
+    """Return one explicitly requested spatial dimension, or ``None`` if absent or ambiguous."""
+    plain = _plain(text)
+    mentions: list[tuple[int, int]] = []
+    for match in _NUMERIC_DIM_RE.finditer(plain):
+        mentions.append((match.start(), int(match.group(1))))
+    for pattern, dim in _WORD_DIMS:
+        for match in pattern.finditer(plain):
+            mentions.append((match.start(), dim))
+    if not mentions:
+        return None
+    mentions.sort()
+    dims: set[int] = set()
+    for start, dim in mentions:
+        clause = re.split(r"[,;:.()]", plain[:start])[-1]
+        prev_words = [w for w in re.split(r"[^a-z]+", clause) if w][-2:]
+        if prev_words and prev_words[-1] in ("or", "ou") and len(mentions) > 1:
+            return None
+        if any(w in _NEGATION_OR_UNCERTAIN for w in prev_words):
+            continue
+        dims.add(dim)
+    return next(iter(dims)) if len(dims) == 1 else None
+
+
+def _spatial_dim_of(name: str) -> int | None:
+    try:
+        return card(name, with_related=False, check=False).spatial_dim
+    except Exception:
+        return None
+
+
+def _pde_kind_of(name: str) -> str:
+    try:
+        from pinneapple_physics.pde_environment import get_preset
+
+        return str(getattr(getattr(get_preset(name), "pde", None), "kind", "") or "")
+    except Exception:
+        return ""
+
+
+def _requests_viscous_flow(text: str) -> bool:
+    plain = _plain(text)
+    words = set(re.split(r"[^a-z0-9]+", plain))
+    return bool(
+        (words & _VISCOUS_WORDS)
+        or "boundary layer" in plain
+        or "camada limite" in plain
+        or _REYNOLDS_RE.search(plain)
+    )
 
 
 def _model_for(text: str, *, has_solver: bool, method: str) -> tuple[str, str, list[str]]:
@@ -156,20 +237,38 @@ def recommend(text: str, *, top: int = 3) -> Recommendation:
     if not text:
         raise ValueError("describe the problem in a few words, e.g. pp.recommend('heat sink cooled by a fan')")
 
-    hits = search(text, top=max(top + 1, 4))
+    requested_dim = _requested_spatial_dim(text)
+    hits = search(text, top=20 if requested_dim is not None else max(top + 1, 4))
     if not hits:
         return _no_match(text)
 
+    top_hit = hits[0]
+    top_domain = top_hit["domain"]
+    top_dim = _spatial_dim_of(top_hit["name"])
+    dim_swapped_from: dict[str, Any] | None = None
+    pool = hits
+    if requested_dim is not None:
+        compatible = [
+            h for h in hits
+            if h["domain"] == top_domain and _spatial_dim_of(h["name"]) == requested_dim
+        ]
+        if compatible:
+            pool = compatible
+            if compatible[0]["name"] != top_hit["name"]:
+                dim_swapped_from = top_hit
+
     # Prefer a preset that produces a field on this machine. A closer match the user cannot run is
     # worth less than the next one down, and the swap is stated rather than hidden.
+    # When a dimension constraint matched presets in the same domain, stay inside that pool so a
+    # runnable fallback cannot silently reintroduce a dimension-incompatible preset.
     swapped_from = None
-    chosen = hits[0]
+    chosen = pool[0]
     if not runnable(chosen["name"]):
-        for hit in hits[1:]:
+        for hit in pool[1:]:
             if runnable(hit["name"]):
                 swapped_from, chosen = chosen, hit
-                hits = [chosen] + [h for h in hits if h is not chosen]
                 break
+    hits = [chosen] + [h for h in pool if h is not chosen]
 
     best = chosen
     name = best["name"]
@@ -184,6 +283,21 @@ def recommend(text: str, *, top: int = 3) -> Recommendation:
     # Absolute, not relative: a single weak word is a weak recommendation however clearly it leads.
     raw = float(best.get("raw_score", 0.0))
     confidence = round(min(0.95, raw / (raw + 6.0)), 2)
+
+    constraint_notes: list[str] = []
+    if requested_dim is not None and whites.spatial_dim != requested_dim:
+        confidence = min(confidence, _DIM_MISMATCH_CONF_CAP)
+        constraint_notes.append(
+            f"dimension mismatch: you requested {requested_dim}-D, but {name} is "
+            f"{whites.spatial_dim}-D; no matching {requested_dim}-D {top_domain} preset was found."
+        )
+    pde_kind = _pde_kind_of(name)
+    if "euler" in pde_kind and _requests_viscous_flow(text):
+        confidence = min(confidence, _PHYSICS_MISMATCH_CONF_CAP)
+        constraint_notes.append(
+            f"physics mismatch: {name} uses inviscid Euler equations ({pde_kind}), "
+            f"not a viscous or turbulent model."
+        )
 
     reason = whites.description
     if not whites.available:
@@ -208,7 +322,13 @@ def recommend(text: str, *, top: int = 3) -> Recommendation:
 
     model, model_reason, notes = _model_for(text, has_solver=method in ("analytic", "reference"), method=method)
     short = model_reason.split(". ")[0].strip()
-    notes = [f"model {model}: {short}"] + notes
+    notes = constraint_notes + [f"model {model}: {short}"] + notes
+    if dim_swapped_from is not None:
+        notes.insert(
+            0,
+            f"selected {name} ({whites.spatial_dim}-D) to match your {requested_dim}-D request; "
+            f"the higher-scoring {dim_swapped_from['name']} is {top_dim}-D.",
+        )
     if swapped_from is not None:
         notes.insert(0, f"the closest match was {swapped_from['name']}, which cannot produce a field on "
                         f"this machine yet ({swapped_from['description']}); the recommendation below "

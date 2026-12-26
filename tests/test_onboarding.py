@@ -190,6 +190,93 @@ def test_recommend_model_is_always_in_the_registry():
         assert pp.recommend(text).model in pp.list_models()
 
 
+def test_recommend_discloses_dimension_and_physics_mismatch_for_issue_3644():
+    query = "3-D turbulent turbine blade at Re 2e6, surface pressure distribution"
+    r = pp.recommend(query)
+    assert r.preset is not None
+    card = catalog.card(r.preset, with_related=False, check=False)
+    spec = pp.get_preset(r.preset)
+    if card.spatial_dim != 3:
+        assert r.confidence <= 0.35
+        assert any("dimension mismatch" in n and "3-D" in n for n in r.notes)
+        assert "dimension mismatch" in r.explain()
+        assert "capped due to constraint mismatch" in r.explain()
+    if "euler" in str(getattr(spec.pde, "kind", "")):
+        assert r.confidence <= 0.45
+        assert any("physics mismatch" in n and "inviscid" in n.lower() for n in r.notes)
+        assert "physics mismatch" in r.explain()
+
+
+@pytest.mark.parametrize(("query", "expected_dim"), [
+    ("2-D stress in a bracket", 2),
+    ("2-D flow past a cylinder", 2),
+    ("3-D airflow in a data centre", 3),
+    ("3-D turbulent compressor blade at Re 2e6, surface pressure distribution", 3),
+    ("escoamento tridimensional em tubulacao", 3),
+    ("tensao bidimensional em uma placa", 2),
+])
+def test_recommend_respects_explicit_spatial_dimension(query, expected_dim):
+    r = pp.recommend(query)
+    assert r.preset is not None
+    card = catalog.card(r.preset, with_related=False, check=False)
+    assert card.spatial_dim == expected_dim, (query, r.preset, card.spatial_dim, r.notes)
+    assert not any("dimension mismatch" in n for n in r.notes)
+    if "turbulent" in query and "euler" in str(getattr(pp.get_preset(r.preset).pde, "kind", "")):
+        assert r.confidence <= 0.45
+        assert any("physics mismatch" in n for n in r.notes)
+
+
+@pytest.mark.parametrize(("query", "requested_dim"), [
+    ("4-D Navier-Stokes flow", 4),
+    ("2-D heat conduction in a plate", 2),
+])
+def test_recommend_caps_confidence_when_no_matching_dimension_exists(query, requested_dim):
+    r = pp.recommend(query)
+    assert r.preset is not None
+    card = catalog.card(r.preset, with_related=False, check=False)
+    assert card.spatial_dim != requested_dim
+    assert r.confidence <= 0.35
+    assert any(f"requested {requested_dim}-D" in n and f"is {card.spatial_dim}-D" in n for n in r.notes)
+    assert "dimension mismatch" in r.explain()
+
+
+def test_recommend_runnable_fallback_does_not_bypass_dimension_constraint(monkeypatch):
+    import importlib
+
+    recommend_mod = importlib.import_module("pinneapple_core.onboarding.recommend")
+
+    monkeypatch.setattr(
+        recommend_mod,
+        "runnable",
+        lambda name: catalog.card(name, with_related=False, check=False).spatial_dim != 3,
+    )
+    r = pp.recommend("3-D airflow in a data centre")
+    assert r.preset is not None
+    assert catalog.card(r.preset, with_related=False, check=False).spatial_dim == 3
+    assert r.swapped_from is None
+
+
+def test_recommend_ignores_negated_ambiguous_or_numeric_dimensions():
+    from pinneapple_core.onboarding.recommend import _requested_spatial_dim
+
+    assert _requested_spatial_dim("steady heat conduction without 3-D effects") is None
+    assert _requested_spatial_dim("not a 2-D problem, steady heat conduction") is None
+    assert _requested_spatial_dim("heat conduction, maybe 2-D or 3-D") is None
+    assert _requested_spatial_dim("2-D or 3-D flow") is None
+    assert _requested_spatial_dim("turbulent blade at Re 2e6, 2.5 m chord") is None
+    assert _requested_spatial_dim("instead of 2-D, model 3-D stress in a bracket") == 3
+    assert _requested_spatial_dim("3D+t transient heat") == 3
+    assert _requested_spatial_dim("two-dimensional elasticity") == 2
+
+    for query in (
+        "steady heat conduction without 3-D effects",
+        "not a 2-D problem, steady heat conduction",
+        "heat conduction, maybe 2-D or 3-D",
+    ):
+        r = pp.recommend(query)
+        assert not any("dimension mismatch" in n for n in r.notes)
+
+
 # ------------------------------------------------------------------------ doctor
 
 

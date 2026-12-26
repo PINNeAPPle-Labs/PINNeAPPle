@@ -353,7 +353,7 @@ def render(scene, out: str, *, field: str | None = None, field_range: tuple[floa
            slice: str | None = None, slice_range: tuple[float, float] | None = None,
            view: str | Sequence[float] | None = None, distance: float | None = None,
            lens: float | None = None,
-           background: str = "studio", samples: int | None = None, size: tuple[int, int] | None = None,
+           background: str = "studio", denoise: bool = True, samples: int | None = None, size: tuple[int, int] | None = None,
            title: str | None = None, colorbar_on: bool = True, lo_txt: str = "", hi_txt: str = "",
            sun_elevation: float = 40.0, ghost: bool | None = None,
            surface_fields: dict | None = None, cmap: str = "jet", floor: bool = False,
@@ -445,7 +445,7 @@ def render(scene, out: str, *, field: str | None = None, field_range: tuple[floa
         bs.cycles.transmission_bounces = int(q["bounces"])
         bs.cycles.transparent_max_bounces = int(q["bounces"])
     bs.cycles.samples = samples
-    bs.cycles.use_denoising = True
+    bs.cycles.use_denoising = denoise
     bs.render.resolution_x, bs.render.resolution_y = size
     names = [i.identifier for i in bs.view_settings.bl_rna.properties["view_transform"].enum_items]
     bs.view_settings.view_transform = "Standard" if studio else ("AgX" if "AgX" in names else "Filmic")

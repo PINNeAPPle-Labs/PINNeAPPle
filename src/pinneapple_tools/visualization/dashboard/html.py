@@ -214,7 +214,7 @@ footer{color:var(--muted);font-size:11px;padding:4px 16px 12px}
  <div class="col side" id="left"></div>
  <div class="col">
   <div class="stage" id="stage"><div id="cbar"></div></div>
-  <div class="ctrl"><button id="play">Play</button><input type="range" id="slider" min="0" value="0">
+  <div class="ctrl"><button id="play">Play</button><input type="range" id="slider" aria-label="Time" min="0" value="0">
    <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
    <span id="tlab"></span></div>
  </div>
@@ -370,7 +370,16 @@ document.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") { paus
 })(performance.now());
 new ResizeObserver(() => charts.forEach((c) => { c.base = null; draw(c); })).observe(document.body);
 setFrame(0);
+try {
 /*VIEW3D*/
+} catch (error) {
+  stage.querySelectorAll(".tabs,canvas.v3").forEach(el => el.remove());
+  const notice = document.createElement("div");
+  notice.setAttribute("role", "status");
+  notice.textContent = "Live 3D unavailable. Showing rendered frames.";
+  stage.appendChild(notice);
+  console.warn("Live 3D unavailable", error);
+}
 </script>
 </body></html>
 """

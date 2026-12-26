@@ -1,0 +1,1 @@
+- Add a procedural pipe flange gallery example with portable Live 3D, GLB and two Cycles views. Headless still renders now support denoise=False for Blender builds without OpenImageDenoise.

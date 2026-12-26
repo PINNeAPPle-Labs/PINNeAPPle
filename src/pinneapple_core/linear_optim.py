@@ -68,6 +68,13 @@ def _nonnegative(value, label):
 
 def _vector(value, size, label):
     try:
+        # A homogeneous numerical ndarray has already lost the original Python
+        # types. For a caller's sequence, look for booleans before NumPy promotes
+        # mixed boolean/real values to a numerical dtype.
+        if not isinstance(value, np.ndarray):
+            original = np.asarray(value, dtype=object)
+            if any(isinstance(item, (bool, np.bool_)) for item in original.flat):
+                raise ValueError("boolean coefficient")
         array = np.asarray(value)
     except (TypeError, ValueError) as exc:
         raise ValueError(f"{label} must be a finite real vector of length {size}") from exc
@@ -173,9 +180,12 @@ class LinearOptimizeResult:
     """Normalized HiGHS outcome, including absent evidence as None.
 
     The incumbent is present only when the original model's feasibility check
-    passes. Solver termination and feasibility are distinct: a time-limited
-    incumbent does not establish an optimum. MIP optimality is relative to
-    solver tolerances and the requested relative MIP gap.
+    passes and its objective is finite (except a definite unbounded outcome).
+    A feasible point can survive an ambiguous/error/unknown termination, but
+    raw bound/gap evidence is withheld for such outcomes. Contradictory
+    optimality evidence becomes an error, while missing required MIP evidence
+    becomes unknown. Neither establishes optimality. MIP optimality is
+    relative to solver tolerances and the requested relative MIP gap.
     """
 
     status: str
@@ -215,20 +225,218 @@ def _violation(values, lower, upper):
 
 
 def _status(code, message):
+    normalized = message.casefold().replace("-", " ").replace("_", " ")
+    if any(
+        term in normalized for term in ("model error", "numerical", "solver error", "solve error")
+    ):
+        return "error"
+    if "unbounded or infeasible" in normalized or "infeasible or unbounded" in normalized:
+        return "infeasible_or_unbounded"
+    if "unknown" in normalized or "unrecognized" in normalized:
+        return "unknown"
     if code == 1:
-        normalized = message.casefold().replace("-", " ").replace("_", " ")
         return "time_limit" if "time limit" in normalized else "limit"
-    if code == 4:
-        lower = message.casefold()
-        if "unbounded or infeasible" in lower or "infeasible or unbounded" in lower:
-            return "infeasible_or_unbounded"
-    return {0: "optimal", 2: "infeasible", 3: "unbounded"}.get(code, "error")
+    # SciPy can map model/numerical failures to status 2. Only the actual
+    # infeasibility/unboundedness messages substantiate those outcomes.
+    if code in (2, 3):
+        expected = "infeasible" if code == 2 else "unbounded"
+        return expected if expected in normalized else "error"
+    return {0: "optimal"}.get(code, "error")
 
 
-def _finite_or_none(value):
-    if isinstance(value, Real) and not isinstance(value, (bool, np.bool_)) and np.isfinite(value):
-        return float(value)
-    return None
+def _index_vector(values, size, limit):
+    array = np.asarray(values)
+    if (
+        array.shape != (size,)
+        or array.dtype.kind not in "iu"
+        or np.any(array < 0)
+        or np.any(array >= limit)
+    ):
+        raise ValueError("invalid sparse storage indices")
+    return array.astype(np.int64, copy=True)
+
+
+def _compressed_storage(raw, major, minor):
+    data = np.asarray(raw.data)
+    pointer = np.asarray(raw.indptr)
+    if (
+        data.ndim < 1
+        or pointer.shape != (major + 1,)
+        or pointer.dtype.kind not in "iu"
+        or pointer[0] != 0
+        or pointer[-1] != len(data)
+        or np.any(pointer[1:] < pointer[:-1])
+    ):
+        raise ValueError("invalid sparse storage pointer")
+    indices = _index_vector(raw.indices, len(data), minor)
+    return data, indices, pointer.astype(np.int64, copy=True)
+
+
+def _finite_data(data):
+    data = np.asarray(data)
+    if data.dtype.kind not in "iuf":
+        raise ValueError("matrix coefficients must be finite real numbers")
+    with np.errstate(over="ignore", invalid="ignore"):
+        data = data.astype(np.float64, copy=True)
+    if not np.isfinite(data).all():
+        raise ValueError("matrix coefficients must be finite real numbers")
+    return data
+
+
+def _canonical_sparse(raw):
+    """Validate storage and convert to float before any duplicate coalescing."""
+    from scipy import sparse
+
+    nrow, ncol = raw.shape
+    fmt = raw.format
+    if fmt in ("csr", "csc"):
+        major, minor = (nrow, ncol) if fmt == "csr" else (ncol, nrow)
+        data, indices, pointer = _compressed_storage(raw, major, minor)
+        if data.ndim != 1:
+            raise ValueError("invalid sparse storage data shape")
+        constructor = sparse.csr_matrix if fmt == "csr" else sparse.csc_matrix
+        converted = constructor((_finite_data(data), indices, pointer), shape=raw.shape)
+    elif fmt == "coo":
+        data = _finite_data(raw.data)
+        if data.ndim != 1:
+            raise ValueError("invalid sparse storage data shape")
+        row = _index_vector(raw.row, len(data), nrow)
+        col = _index_vector(raw.col, len(data), ncol)
+        converted = sparse.coo_matrix((data, (row, col)), shape=raw.shape)
+    elif fmt == "bsr":
+        data = np.asarray(raw.data)
+        if data.ndim != 3 or not data.shape[1] or not data.shape[2]:
+            raise ValueError("invalid sparse storage block shape")
+        br, bc = data.shape[1:]
+        if nrow % br or ncol % bc:
+            raise ValueError("invalid sparse storage block shape")
+        data, indices, pointer = _compressed_storage(raw, nrow // br, ncol // bc)
+        converted = sparse.bsr_matrix((_finite_data(data), indices, pointer), shape=raw.shape)
+    elif fmt == "lil":
+        if len(raw.rows) != nrow or len(raw.data) != nrow:
+            raise ValueError("invalid sparse storage row count")
+        row, col, values = [], [], []
+        for i, (indices, data) in enumerate(zip(raw.rows, raw.data, strict=True)):
+            col.extend(
+                _index_vector(
+                    np.asarray(indices, dtype=np.int64) if len(indices) == 0 else indices,
+                    len(data),
+                    ncol,
+                )
+            )
+            values.extend(_vector(data, len(data), "matrix coefficients"))
+            row.extend([i] * len(data))
+        converted = sparse.coo_matrix((values, (row, col)), shape=raw.shape, dtype=float)
+    elif fmt == "dok":
+        row, col, values = [], [], []
+        for key, value in raw.items():
+            if not isinstance(key, tuple) or len(key) != 2:
+                raise ValueError("invalid sparse storage index")
+            i, j = key
+            row.extend(_index_vector([i], 1, nrow))
+            col.extend(_index_vector([j], 1, ncol))
+            values.append(_real(value, "matrix coefficient"))
+        converted = sparse.coo_matrix((values, (row, col)), shape=raw.shape, dtype=float)
+    elif fmt == "dia":
+        data = _finite_data(raw.data)
+        offsets = np.asarray(raw.offsets)
+        if (
+            data.ndim != 2
+            or offsets.shape != (data.shape[0],)
+            or offsets.dtype.kind not in "iu"
+            or len(np.unique(offsets)) != len(offsets)
+            or np.any(offsets < -nrow)
+            or np.any(offsets > ncol)
+        ):
+            raise ValueError("invalid sparse storage diagonal offsets")
+        converted = sparse.dia_matrix((data, offsets.astype(np.int64, copy=True)), shape=raw.shape)
+    else:
+        raise TypeError(f"unsupported sparse storage format {fmt!r}")
+    with np.errstate(over="ignore", invalid="ignore"):
+        matrix = sparse.csc_matrix(converted, copy=True)
+        matrix.sum_duplicates()
+    if not np.isfinite(matrix.data).all():
+        raise ValueError("matrix coefficients must stay finite after canonicalization")
+    matrix.eliminate_zeros()
+    matrix.sort_indices()
+    return matrix
+
+
+def _reported_number(raw, field):
+    """None is absent, while non-numeric/nonfinite values are invalid evidence."""
+    value = getattr(raw, field, None)
+    if value is None:
+        return None, None
+    try:
+        return _real(value, field), None
+    except ValueError:
+        return None, f"{field}={value!r} is invalid"
+
+
+def _mip_evidence(raw, status, sign, objective, requested_gap):
+    """Check solver evidence without claiming an independent dual certificate."""
+    bound, bound_error = _reported_number(raw, "mip_dual_bound")
+    gap, gap_error = _reported_number(raw, "mip_gap")
+    gap_diagnostic = None
+    raw_gap = getattr(raw, "mip_gap", None)
+    if (
+        status in ("limit", "time_limit")
+        and objective == 0
+        and bound is not None
+        and bound != 0
+        and isinstance(raw_gap, Real)
+        and raw_gap == np.inf
+    ):
+        gap_error = None
+        gap_diagnostic = "relative gap unavailable for zero incumbent objective"
+    errors = [error for error in (bound_error, gap_error) if error]
+    if gap is not None and gap < 0:
+        errors.append(f"negative reported gap {gap}")
+    if status not in ("optimal", "limit", "time_limit"):
+        # An independently feasible point may survive, but the termination
+        # does not substantiate a solver bound or gap.
+        if bound is not None or gap is not None or errors:
+            return status, None, None, f"raw bound/gap withheld: {bound!r}, {gap!r}; {errors}"
+        return status, None, None, None
+    if bound is not None:
+        bound *= sign
+    if bound is not None and objective is not None:
+        # Use scaled difference to avoid overflow when values have large
+        # opposite signs. Mixed absolute/relative tolerances are in objective
+        # units (not the constraint feasibility tolerance).
+        scale = max(abs(objective), abs(bound), 1.0)
+        difference = sign * (objective / scale - bound / scale)
+        tolerance = 1e-8 / scale + 1e-7
+        if difference < -tolerance:
+            errors.append(f"bound {bound} contradicts incumbent objective {objective}")
+        if gap is not None and gap >= 0:
+            if objective == 0:
+                expected_gap = 0.0 if abs(difference) <= tolerance else np.inf
+            else:
+                with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+                    expected_gap = float(np.divide(abs(difference), abs(objective) / scale))
+            if not np.isfinite(expected_gap) or not np.isclose(
+                gap, expected_gap, rtol=1e-6, atol=1e-7
+            ):
+                errors.append(
+                    f"reported gap {gap} inconsistent with bound/incumbent gap {expected_gap}"
+                )
+    if status == "optimal" and gap is not None:
+        gap_limit = 1e-4 if requested_gap is None else requested_gap
+        if gap > gap_limit + 1e-7 + 1e-6 * gap_limit:
+            errors.append(
+                f"reported gap {gap} exceeds requested/default optimality gap {gap_limit}"
+            )
+    if errors:
+        return "error", None, None, "invalid MIP evidence: " + "; ".join(errors)
+    if status == "optimal" and (bound is None or gap is None):
+        return "unknown", None, None, "missing MIP optimality evidence (bound or gap)"
+    return (
+        status,
+        bound,
+        gap if objective is not None and bound is not None else None,
+        gap_diagnostic,
+    )
 
 
 @dataclass(frozen=True, eq=False)
@@ -267,16 +475,7 @@ class LinearModel:
             raise ValueError("matrix shape must match ordered row and variable counts")
         if self.matrix.dtype.kind not in "iuf":
             raise ValueError("matrix coefficients must be finite real numbers")
-        coo = self.matrix.tocoo(copy=True)
-        if not np.isfinite(coo.data).all():
-            raise ValueError("matrix coefficients must be finite real numbers")
-        with np.errstate(over="ignore", invalid="ignore"):
-            matrix = sparse.csc_matrix(coo, dtype=np.float64, copy=True)
-            matrix.sum_duplicates()
-        if not np.isfinite(matrix.data).all():
-            raise ValueError("matrix coefficients must stay finite after canonicalization")
-        matrix.eliminate_zeros()
-        matrix.sort_indices()
+        matrix = _canonical_sparse(self.matrix)
         for array in (objective, matrix.data, matrix.indices, matrix.indptr):
             array.setflags(write=False)
         object.__setattr__(self, "variables", variables)
@@ -405,11 +604,10 @@ class LinearModel:
                 )
                 with np.errstate(over="ignore", invalid="ignore"):
                     value = float(self.objective @ candidate)
-                if (
-                    feasibility.feasible
-                    and np.isfinite(value)
-                    and status not in ("infeasible", "unbounded")
-                ):
+                if feasibility.feasible and np.isfinite(value) and status == "infeasible":
+                    status = "error"
+                    message += "; infeasibility contradicts independently feasible candidate"
+                if feasibility.feasible and np.isfinite(value) and status != "unbounded":
                     incumbent = candidate
                     incumbent.setflags(write=False)
                     objective_value = value
@@ -428,12 +626,11 @@ class LinearModel:
             message += "; optimality not accepted without a verified incumbent and successful solver status"
         dual_bound = relative_gap = None
         if mixed_integer:
-            bound = _finite_or_none(getattr(raw, "mip_dual_bound", None))
-            if bound is not None and status not in ("infeasible", "unbounded"):
-                dual_bound = sign * bound
-            gap = _finite_or_none(getattr(raw, "mip_gap", None))
-            if gap is not None and gap >= 0 and dual_bound is not None and incumbent is not None:
-                relative_gap = gap
+            status, dual_bound, relative_gap, diagnostic = _mip_evidence(
+                raw, status, sign, objective_value, mip_rel_gap
+            )
+            if diagnostic:
+                message += "; " + diagnostic
         elif status == "optimal":
             dual_bound, relative_gap = objective_value, 0.0
         return LinearOptimizeResult(

@@ -1,0 +1,1 @@
+- **Behavior:** Analysis validation now reports unknown metrics and invalid field accesses or conversions in static describe templates and incomplete bilingual declaration texts. It warns (without failing validation) when a template asks for more decimal places than a numeric example value carries. Runtime em-dash and translation fallbacks are unchanged.

@@ -15,13 +15,18 @@ registry-wide run (``python -m pinneapple_core.analysis.check``) says which ones
 from __future__ import annotations
 
 import math
+import numbers
+import string
+import warnings
 from collections.abc import Mapping, Sequence
+from decimal import Decimal, InvalidOperation
 from typing import Any
 
 import numpy as np
 
 from .contracts import Result
 from .registry import Analysis, analyses, get_analysis
+from .text import SUPPORTED_LANGUAGES, text_of
 
 __all__ = ["junk_calls", "check_analysis", "check_all"]
 
@@ -71,9 +76,14 @@ def check_analysis(spec: Analysis | str, *, cases: Sequence[tuple[str, Mapping[s
     Each hostile call must come back as a :class:`~pinneapple_core.analysis.contracts.Result` whose status is not
     ``ok`` (it has to say what it could not do) and whose sentence is not empty (a person has to be able to read
     why). The example must come back ``ok``: a declaration whose own example fails is a declaration that lies.
+
+    Bilingual declaration texts must have both translations; static describe placeholders must name declared
+    outputs or example metrics, and their field accesses and conversions must be valid. Excess decimal places
+    in the example raise a non-failing warning: they are a wording heuristic, not a measurement of physical
+    uncertainty.
     """
     analysis = get_analysis(spec) if isinstance(spec, str) else spec
-    problems: list[str] = []
+    problems = _check_translations(analysis)
     base = dict(analysis.example)
 
     missing = [name for name, input_spec in analysis.inputs.items()
@@ -97,6 +107,101 @@ def check_analysis(spec: Analysis | str, *, cases: Sequence[tuple[str, Mapping[s
         else:
             if not example.ok or not example.sentence:
                 problems.append(f"{analysis.id}: its own example came back {example.status.value}: {example.sentence}")
+            else:
+                problems.extend(_check_describe(analysis, example.metrics))
+    return problems
+
+
+def _check_translations(spec: Analysis) -> list[str]:
+    """Check the raw bilingual texts before text_of() can hide a missing translation."""
+    texts = [("label", spec.label), ("description", spec.description), ("describe", spec.describe)]
+    texts.extend((f"inputs.{name}.label", item.label) for name, item in spec.inputs.items())
+    texts.extend((f"outputs.{name}.label", item.label) for name, item in spec.outputs.items())
+    texts.extend((f"limitations[{index}]", item) for index, item in enumerate(spec.limitations))
+    problems = []
+    for path, value in texts:
+        if isinstance(value, Mapping):
+            for lang in SUPPORTED_LANGUAGES:
+                translation = value.get(lang)
+                if not isinstance(translation, str) or not translation.strip():
+                    problems.append(f"{spec.id}: {path} has no non-empty {lang} translation")
+    return problems
+
+
+def _decimal_places(value: Any) -> int | None:
+    """Non-redundant fractional digits of a finite real example value, not its physical precision."""
+    if not isinstance(value, numbers.Real) or isinstance(value, bool):
+        return None
+    if isinstance(value, numbers.Integral):
+        return 0
+    try:
+        decimal = Decimal(str(value))
+    except InvalidOperation:
+        return None
+    if not decimal.is_finite():
+        return None
+    if decimal.is_zero():
+        return 0
+    parts = decimal.as_tuple()
+    places = max(0, -parts.exponent)
+    for digit in reversed(parts.digits):
+        if digit or not places:
+            break
+        places -= 1
+    return places
+
+
+def _check_describe(spec: Analysis, example_metrics: Mapping[str, Any]) -> list[str]:
+    """Check static fields against example metrics, independently of runtime fallback."""
+    if not spec.describe or callable(spec.describe):
+        return []
+
+    known = set(spec.outputs) | set(example_metrics)
+    templates = ([(f"describe ({lang})", spec.describe.get(lang)) for lang in SUPPORTED_LANGUAGES]
+                 if isinstance(spec.describe, Mapping) else [("describe", text_of(spec.describe))])
+    problems: list[str] = []
+    precision_requests: set[tuple[str, int]] = set()
+    formatter = string.Formatter()
+    for label, template in templates:
+        if not isinstance(template, str) or not template.strip():
+            continue  # the declaration check already reports missing translations
+        fields = set()
+        invalid_fields: dict[str, str] = {}
+        requested: set[tuple[str, int]] = set()
+        pending = [template]
+        try:
+            while pending:
+                for _, field, format_spec, conversion in formatter.parse(pending.pop()):
+                    if field is not None:
+                        name = field.split(".", 1)[0].split("[", 1)[0]
+                        fields.add(name)
+                        if name in example_metrics:
+                            try:
+                                value, _ = formatter.get_field(field, (), example_metrics)
+                                formatter.convert_field(value, conversion)
+                            except (AttributeError, IndexError, KeyError, TypeError, ValueError) as exc:
+                                access = field if conversion is None else f"{field}!{conversion}"
+                                invalid_fields[access] = str(exc)
+                        if field in example_metrics and format_spec.startswith(".") and format_spec[1:].isdecimal():
+                            try:
+                                requested.add((field, int(format_spec[1:])))
+                            except ValueError:
+                                pass  # an unrepresentable format is not a precision request
+                        if format_spec:
+                            pending.append(format_spec)
+        except ValueError:
+            problems.append(f"{spec.id}: invalid {label} template")
+            continue
+        for name in sorted(fields - known):
+            problems.append(f"{spec.id}: {label} names unknown metric {name!r}")
+        for access, reason in sorted(invalid_fields.items()):
+            problems.append(f"{spec.id}: {label} has invalid field {access!r}: {reason}")
+        precision_requests.update(requested)
+    for name, digits in sorted(precision_requests):
+        available = _decimal_places(example_metrics[name])
+        if available is not None and digits > available:
+            warnings.warn(f"{spec.id}: describe asks for {digits} decimal places for {name!r}, but the example "
+                          f"has {available} decimal places without trailing zeros", UserWarning, stacklevel=3)
     return problems
 
 

@@ -17,7 +17,7 @@ from pinneapple_intent.families.laminar_pipe import hagen_poiseuille, radial_pro
 
 WALL = "a 12 mm steel wall with k = 200 W/mK, 300 degC inside and air at 25 degC outside with h = 12 W/m2K"
 PIPE = "a 20 mm pipe, 3 m long, carrying 0.5 L/min of water, viscosity 1 mPa*s"
-BEAM = "a cantilever beam 0.5 m long with E = 210 GPa, 20 mm deep, carrying 500 N at the tip"
+BEAM = "a cantilever beam 0.5 m long with E = 210 GPa, 20 mm deep, 40 mm wide, carrying 500 N at the tip, yield strength = 250 MPa"
 
 
 # ============================================================================================ the compiler
@@ -38,7 +38,7 @@ def test_a_critical_value_nobody_gave_becomes_a_question_and_never_a_default():
     contract = I.compile_study("a cantilever beam 0.5 m long with E = 210 GPa carrying 500 N at the tip")
     assert isinstance(contract, I.StudyContract)
     assert contract.status == I.NEEDS_CLARIFICATION
-    assert [q.slot for q in contract.questions] == ["height"]
+    assert {q.slot for q in contract.questions} == {"height", "depth"}
     assert contract.quantity("height").provenance == "missing"
     with pytest.raises(ValueError):
         I.run_study(contract)                                     # the runner refuses to guess it
@@ -46,7 +46,7 @@ def test_a_critical_value_nobody_gave_becomes_a_question_and_never_a_default():
 
 def test_answers_fill_the_questions_and_are_recorded_as_answers():
     contract = I.compile_study("a cantilever beam 0.5 m long with E = 210 GPa carrying 500 N at the tip",
-                               answers={"height": "20 mm"})
+                               answers={"height": "20 mm", "depth": "40 mm"})
     assert contract.status == I.READY and not contract.questions
     answered = contract.quantity("height")
     assert answered.provenance == "answered" and answered.value == pytest.approx(0.02)
@@ -131,18 +131,20 @@ def test_every_family_runs_its_ladder_and_is_checked(text, family, qoi):
     assert isinstance(run, I.StudyRun) and run.family == family
     assert set(run.measurements) == {"analytic", "numerical", "convergence"}
     assert all(m.ran for m in run.measurements.values())
-    assert run.decision == "APPROVED", [c for c in run.checks if not c["passed"]]
+    assert run.decision == ("REVIEW" if family == "heat_wall" else "APPROVED"), [c for c in run.checks if not c["passed"]]
     assert run.qoi is not None and run.qoi > 0
-    assert any(qoi in c["name"] for c in run.checks)
+    assert any(("wall_temperature_drop" if family == "heat_wall" else qoi) in c["name"] for c in run.checks)
     names = [c["name"] for c in run.checks]
     assert len(names) == len(set(names)), "the same check is reported once, however many rungs ran it"
 
 
 def test_a_turbulent_pipe_is_rejected_because_the_law_no_longer_applies():
-    run = I.study("a 20 mm pipe, 3 m long, carrying 5 L/min of water, viscosity 1 mPa*s")
-    assert run.decision == "REJECT"
-    failed = [c["name"] for c in run.checks if not c["passed"]]
-    assert any("laminar" in name for name in failed)
+    request = "a 20 mm pipe, 3 m long, carrying 5 L/min of water, viscosity 1 mPa*s"
+    out = I.compile_study(request)
+    assert not isinstance(out, I.StudyContract)
+    assert "Reynolds" in out.reason
+    run = I.study(request)
+    assert not isinstance(run, I.StudyRun), "an inapplicable scalar law must not produce a run"
 
 
 def test_physics_ai_mode_adds_a_surrogate_scored_on_held_out_designs():
@@ -150,7 +152,7 @@ def test_physics_ai_mode_adds_a_surrogate_scored_on_held_out_designs():
     surrogate = run.measurements[I.SURROGATE]
     assert surrogate.ran
     assert 0.0 <= surrogate.outputs["held_out_relative_error"] < 0.05
-    assert run.decision == "APPROVED"
+    assert run.decision == "REVIEW"  # material/radiation adequacy is separate from the numerical fit
 
 
 def test_a_run_writes_the_files_a_replay_needs(tmp_path):
@@ -194,7 +196,7 @@ def test_the_cli_compiles_and_replays(tmp_path, capsys):
     assert "heat_wall" in capsys.readouterr().out
     assert main(["compile", WALL, "--out", str(tmp_path / "c.json")]) == 0
     assert os.path.exists(tmp_path / "c.json")
-    assert main(["run", WALL, "--out", str(tmp_path / "run")]) == 0
+    assert main(["run", WALL, "--out", str(tmp_path / "run")]) == 1
     assert main(["replay", str(tmp_path / "run"), "--strict"]) == 0
 
 
@@ -211,9 +213,9 @@ def test_pp_study_is_the_same_entry_point():
 
 def test_o_tubo_em_portugues_da_o_mesmo_caso_que_o_ingles():
     pt = ("Perda de carga de água a 20 °C em tubo de aço de 50 mm de diâmetro e 40 m de comprimento, "
-          "vazão de 3 m³/h, viscosidade 1,002 mPa·s.")
+          "vazão de 0,3 m³/h, viscosidade 1,002 mPa·s.")
     en = ("Pressure drop of water at 20 C in a steel pipe of 50 mm diameter and 40 m length, "
-          "flow rate 3 m3/h, viscosity 1.002 mPa*s.")
+          "flow rate 0.3 m3/h, viscosity 1.002 mPa*s.")
     a, b = I.compile_study(pt), I.compile_study(en)
     assert a.status == "ready" and a.family == "laminar_pipe"
     assert b.status == "ready" and b.family == a.family
@@ -234,21 +236,21 @@ def test_a_parede_em_portugues_da_o_mesmo_caso_que_o_ingles():
 
 
 def test_a_viga_em_portugues_da_o_mesmo_caso_que_o_ingles():
-    pt = ("Viga engastada de 2 m, seção 100 mm de altura, aço com módulo de Young de 200 GPa e "
+    pt = ("Viga engastada de 2 m, seção 100 mm de altura e 50 mm de largura, aço com módulo de Young de 200 GPa e "
           "força de 5 kN no extremo.")
-    en = "cantilever beam 2 m long, 100 mm deep, E = 200 GPa, 5 kN load at the tip"
+    en = "cantilever beam 2 m long, 100 mm deep, 50 mm wide, E = 200 GPa, 5 kN load at the tip"
     a, b = I.compile_study(pt), I.compile_study(en)
     assert a.family == b.family == "cantilever_beam"
-    for slot in ("length", "height", "youngs_modulus", "load"):
+    for slot in ("length", "height", "depth", "youngs_modulus", "load"):
         assert a.get(slot) == pytest.approx(b.get(slot), rel=1e-9), slot
 
 
 def test_o_portugues_sem_acento_e_a_unidade_colada_tambem_sao_lidos():
     solto = I.compile_study("perda de carga em tubo de aco de 50 mm de diametro e 40 m de comprimento, "
-                          "vazao de 3 m3/h, viscosidade 1 mPa s")
+                          "vazao de 0,3 m3/h, viscosidade 1 mPa s")
     assert solto.status == "ready" and solto.family == "laminar_pipe"
     assert solto.get("diameter") == pytest.approx(0.05)
-    assert solto.get("flow_rate") == pytest.approx(3 / 3600)
+    assert solto.get("flow_rate") == pytest.approx(0.3 / 3600)
 
 
 def test_um_pedido_em_portugues_que_nao_e_de_nenhuma_familia_continua_recusado():

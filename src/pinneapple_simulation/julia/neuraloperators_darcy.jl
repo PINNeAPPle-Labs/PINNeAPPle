@@ -1,0 +1,32 @@
+using NeuralOperators, Lux, Optimisers, Zygote, Random, DelimitedFiles
+VERSION == v"1.10.10" || error("Untested Julia runtime")
+pkgversion(NeuralOperators) == v"0.7.6" || error("Untested NeuralOperators runtime")
+pkgversion(Lux) == v"1.33.0" || error("Untested Lux runtime")
+pkgversion(Optimisers) == v"0.4.14" || error("Untested Optimisers runtime")
+pkgversion(Zygote) == v"0.7.25" || error("Untested Zygote runtime")
+length(ARGS)==1 || error("Expected one numerical data directory")
+dir=ARGS[1]
+x0=permutedims(readdlm(joinpath(dir,"source.txt"),Float32))
+y0=permutedims(readdlm(joinpath(dir,"pressure.txt"),Float32))
+h0=permutedims(readdlm(joinpath(dir,"held_source.txt"),Float32))
+n=size(x0,1)
+x=reshape(x0,n,1,size(x0,2)); y=reshape(y0,n,1,size(y0,2)); h=reshape(h0,n,1,size(h0,2))
+cfg=vec(readdlm(joinpath(dir,"config.txt"),Float64))
+modes,steps,seed=Int.(cfg[1:3]);lr=Float32(cfg[4])
+model=SpectralConv(1=>1,(modes,))
+params,state=Lux.setup(MersenneTwister(seed),model)
+predict(features,p)=first(Lux.apply(model,features,p,state))
+loss(p)=sum(abs2,predict(x,p)-y)/length(y)
+initial=loss(params)
+opt=Optimisers.setup(Adam(lr),params)
+for i in 1:steps
+    global params,opt
+    g=first(Zygote.gradient(loss,params))
+    opt,params=Optimisers.update(opt,params,g)
+    all(isfinite,params.weight) || error("Nonfinite spectral parameters")
+end
+writedlm(joinpath(dir,"train.txt"),permutedims(reshape(predict(x,params),n,:)))
+writedlm(joinpath(dir,"holdout.txt"),permutedims(reshape(predict(h,params),n,:)))
+writedlm(joinpath(dir,"weight_real.txt"),real.(vec(params.weight)))
+writedlm(joinpath(dir,"weight_imag.txt"),imag.(vec(params.weight)))
+writedlm(joinpath(dir,"losses.txt"),[initial,loss(params)])

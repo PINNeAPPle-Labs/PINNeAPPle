@@ -1,0 +1,95 @@
+{
+  "source_base_current": "b0ec0a401955824f86c70a0f0ae68a35db3b9376",
+  "protocol_commit": "ed32c4f1e44eea927913dacbdba5ea2e0c55ea79",
+  "protocol_sha256": "e732754028b096d8a2db85b4b0b19d74c7c13e7faaa71f415c7df4d4de2d3aa6",
+  "current_run": {
+    "mesh": "n16_dt1",
+    "origin": "fresh native run in current cloud checkout",
+    "source_commit": "b0ec0a401955824f86c70a0f0ae68a35db3b9376",
+    "runtime_s": 11.97901162800008,
+    "cpu_affinity": [
+      0
+    ],
+    "threads": {
+      "OPENBLAS_NUM_THREADS": 1,
+      "OMP_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1
+    },
+    "command": "timeout -k 5s 180s taskset -c 0 python -B run_native.py 16",
+    "field_sha256": "47003a533be9ce97ba253a14090b0f369c63cdc1b0388c3751d3b38dfc1892da",
+    "diagnostics_sha256": "3596d0fe8e4412a0829bba16e9e17573c2b668cf9dc977bb49114058b0e32b83"
+  },
+  "prior_reproductions": {
+    "source_commit": "0d690d30bdb1505d81018c7a8fe13a4161925da1",
+    "note": "Actual earlier independent native runs, recovered and re-scored at unchanged source/input hashes; not rerun in this stage. See archived reports, per-member SHA-256 and logs.",
+    "receipts": [
+      {
+        "mesh": "n24",
+        "archive": "PINNeAPPle_4054_n24_n32_reproduction_evidence.zip",
+        "archive_sha256": "f74c8dd8492ade38008dd3d45e73f77df83abd4adb2d78ddc3fe793add692279",
+        "member": "n24/outputs/n24_dt1.npz",
+        "sha256": "f9d94c1e36009f86b20d50ddb5fa8349e7ec131082eb10a13f51294f3bdc89df",
+        "bytes": 4061660
+      },
+      {
+        "mesh": "n24",
+        "archive": "PINNeAPPle_4054_n24_n32_reproduction_evidence.zip",
+        "archive_sha256": "f74c8dd8492ade38008dd3d45e73f77df83abd4adb2d78ddc3fe793add692279",
+        "member": "n24/outputs/n24_dt1_diagnostics.json",
+        "sha256": "f35d1826c18dfce15621588fb41dbcd4bc0f871878533c709e9acddb68e408dd",
+        "bytes": 300
+      },
+      {
+        "mesh": "n32",
+        "archive": "PINNeAPPle_4054_n24_n32_reproduction_evidence.zip",
+        "archive_sha256": "f74c8dd8492ade38008dd3d45e73f77df83abd4adb2d78ddc3fe793add692279",
+        "member": "n32/outputs/n32_dt1.npz",
+        "sha256": "2a2b48b3368600dafbabc626e0730e48d1c4c95cc067c16c157f49b6b56ccd75",
+        "bytes": 9568190
+      },
+      {
+        "mesh": "n32",
+        "archive": "PINNeAPPle_4054_n24_n32_reproduction_evidence.zip",
+        "archive_sha256": "f74c8dd8492ade38008dd3d45e73f77df83abd4adb2d78ddc3fe793add692279",
+        "member": "n32/outputs/n32_dt1_diagnostics.json",
+        "sha256": "437cd3cfbf049002b400f6a80a1fb97fa8ef25062c96a63dfb8e7336320b199a",
+        "bytes": 315
+      },
+      {
+        "mesh": "n40",
+        "archive": "PINNeAPPle_4054_n40_reproduction_evidence.zip",
+        "archive_sha256": "5dd31cc313f098021bf93d92a488a0ca9f7f23643d1bb7728fb25d72f1f6daae",
+        "member": "outputs/n40_dt1.npz",
+        "sha256": "9fecae0d7173fd9e36c7566a3ddde9f2c47b0f58dea9440e7f2308b891d4e635",
+        "bytes": 18873441
+      },
+      {
+        "mesh": "n40",
+        "archive": "PINNeAPPle_4054_n40_reproduction_evidence.zip",
+        "archive_sha256": "5dd31cc313f098021bf93d92a488a0ca9f7f23643d1bb7728fb25d72f1f6daae",
+        "member": "outputs/n40_dt1_diagnostics.json",
+        "sha256": "886d2c5199b61b875ef492ba788276df7e2bbd229c102c248a69fffb8b2479c1",
+        "bytes": 311
+      }
+    ]
+  },
+  "fresh_environment": {
+    "python": "3.12.16",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8",
+    "os": "Linux 6.18.64 x86_64 glibc2.41"
+  },
+  "prior_published_reference_only": [
+    "n48_dt1",
+    "n32_dt2"
+  ],
+  "current_stage_verdict": "Baseline PASS; spatial REVIEW. No fresh n48, n32_dt2, or new finer grid completed in this stage.",
+  "current_log_sha256": {
+    "focused-tests.log": "a25156a88b2979e03f95c5afb2991c762d3e7839ad4b234c58e110fd8164baae",
+    "n16-run.log": "c3b12b0cbc67e5f6217e3af19f20c8808bd9b8118552bf7130b6734216545768",
+    "compare.log": "6828193610ced1795cc449aa530d12df2dede6f54a44a1f00723c34faa37af40",
+    "staged-checker-tests.log": "b12b2e873ecd4d16d0b581926b584478ac6e46e48ae14df3f03f0aab04eb3464",
+    "environment.log": "0a616f6ebd1b93be0d73d800111cb0d78f1e764c8c035a10cbfc93df801c15f5"
+  }
+}

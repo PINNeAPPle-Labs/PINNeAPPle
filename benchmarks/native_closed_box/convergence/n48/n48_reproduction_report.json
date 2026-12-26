@@ -1,0 +1,163 @@
+{
+  "base": "b0ec0a401955824f86c70a0f0ae68a35db3b9376",
+  "protocol_sha256": "e732754028b096d8a2db85b4b0b19d74c7c13e7faaa71f415c7df4d4de2d3aa6",
+  "stage_head": "aa270755dae798f52c733d01bb3898bcc659a57e",
+  "prior_stage_evidence_sha256": "03a9246afd0aa633da5c0ba5fe9db69c79fd9f75111f1be52669f5b65014ee86",
+  "scope": "Fresh n48 replay of published closed civilian benchmark. Prior n16 staged fresh and n24/32/40 restored prior arrays rescored, n32 dt2 remains reference-only.",
+  "fresh_n48_start_utc": "2026-12-26T12:32:54Z",
+  "wall_limit_s": 1200,
+  "one_cpu": true,
+  "native_diagnostics": {
+    "shape": [
+      48,
+      48,
+      96
+    ],
+    "dt": 0.0025,
+    "record_every": 800,
+    "steps": 4800,
+    "runtime_s": 839.6566363500001,
+    "max_divergence": 1.1761425167122752e-14,
+    "max_normal_wall_velocity": 0.0,
+    "max_cfl": 0.208335679757597,
+    "max_momentum_update_defect": 1.1102230246251565e-16
+  },
+  "independent_final_faces": {
+    "final_max_divergence_U_over_B": 8.701372955499664e-15,
+    "final_max_normal_wall_velocity_over_U": 0.0,
+    "final_signed_net_boundary_flux_over_UB2": 0.0,
+    "final_face_to_cell_velocity_max_abs_error_over_U": 0.0
+  },
+  "numeric_reproduction": {
+    "count": 223,
+    "max_absolute_delta": 3.3306690738754696e-16
+  },
+  "n48_marker_metrics": {
+    "n": 72,
+    "relative_l2": 0.09765555643134223,
+    "rmse_over_lid": 0.021133752323908267,
+    "bias_over_lid": 0.0008681413264991492,
+    "mae_over_lid": 0.015905930866981482,
+    "max_abs_over_lid": 0.06455006651089717,
+    "max_abs_spanwise_velocity_over_lid": 0.14261070429817752,
+    "per_plane": {
+      "0": {
+        "n": 24,
+        "relative_l2": 0.08012897191088462,
+        "rmse_over_lid": 0.016333976877124904,
+        "bias_over_lid": 0.00023616215984982215,
+        "mae_over_lid": 0.012776999727621441,
+        "max_abs_over_lid": 0.03577131097984837
+      },
+      "0.5": {
+        "n": 24,
+        "relative_l2": 0.1031856547569863,
+        "rmse_over_lid": 0.02400184249506345,
+        "bias_over_lid": 0.0027800363553845604,
+        "mae_over_lid": 0.01842738341544157,
+        "max_abs_over_lid": 0.05611470864286883
+      },
+      "0.75": {
+        "n": 24,
+        "relative_l2": 0.10528014171787131,
+        "rmse_over_lid": 0.02229392782989596,
+        "bias_over_lid": -0.0004117745357369353,
+        "mae_over_lid": 0.016513409457881437,
+        "max_abs_over_lid": 0.06455006651089717
+      }
+    },
+    "per_time": {
+      "4": {
+        "n": 24,
+        "relative_l2": 0.13337787329211512,
+        "rmse_over_lid": 0.020869236547291527,
+        "bias_over_lid": -0.0010774331677965634,
+        "mae_over_lid": 0.014653463956899253,
+        "max_abs_over_lid": 0.05611470864286883
+      },
+      "8": {
+        "n": 24,
+        "relative_l2": 0.08077517758397265,
+        "rmse_over_lid": 0.01907876576509417,
+        "bias_over_lid": -0.0004411699583638506,
+        "mae_over_lid": 0.014762083471795523,
+        "max_abs_over_lid": 0.04250393808029107
+      },
+      "12": {
+        "n": 24,
+        "relative_l2": 0.09471977358718939,
+        "rmse_over_lid": 0.023246120637189265,
+        "bias_over_lid": 0.004123027105657863,
+        "mae_over_lid": 0.01830224517224967,
+        "max_abs_over_lid": 0.06455006651089717
+      }
+    }
+  },
+  "n48_rmse_mm_s": 0.3804075418303488,
+  "n40_n48_pair": {
+    "profile_relative_l2": 0.035686855859087235,
+    "common_volume_relative_l2": 0.04570208191396723
+  },
+  "illustrative_marker_overlap_count": 67,
+  "baseline_reproduction": "PASS",
+  "spatial": "REVIEW",
+  "limitations": "Final-face conservation only; temporal gate at finest mesh not tested; no convergence or qualification claim.",
+  "outputs": {
+    "n40_dt1.npz": {
+      "sha256": "9fecae0d7173fd9e36c7566a3ddde9f2c47b0f58dea9440e7f2308b891d4e635",
+      "bytes": 18873441
+    },
+    "comparison_metrics.json": {
+      "sha256": "8a9bead6d3addc7730275c61c99bc7237ebc5af84e4475ddb0b9c3f2b3a3510e",
+      "bytes": 11241
+    },
+    "n16_dt1.npz": {
+      "sha256": "47003a533be9ce97ba253a14090b0f369c63cdc1b0388c3751d3b38dfc1892da",
+      "bytes": 1189678
+    },
+    "n40_dt1_diagnostics.json": {
+      "sha256": "886d2c5199b61b875ef492ba788276df7e2bbd229c102c248a69fffb8b2479c1",
+      "bytes": 311
+    },
+    "n48_dt1.npz": {
+      "sha256": "d131edd2207d7fa50741c7928ef5421ef9f3867e863b201569dcdc3c60b2b45b",
+      "bytes": 32603691
+    },
+    "n24_dt1_diagnostics.json": {
+      "sha256": "f35d1826c18dfce15621588fb41dbcd4bc0f871878533c709e9acddb68e408dd",
+      "bytes": 300
+    },
+    "n48_dt1_diagnostics.json": {
+      "sha256": "35d7073838f23cd2876bac9ef06c6f130722d9a8e335d3d959a0780f823a9e41",
+      "bytes": 300
+    },
+    "measured_predicted.csv": {
+      "sha256": "30222a2dc65da3edbf32682b6f90ccd7bb9970d120f612416f3945e1e820cc10",
+      "bytes": 16846
+    },
+    "n24_dt1.npz": {
+      "sha256": "f9d94c1e36009f86b20d50ddb5fa8349e7ec131082eb10a13f51294f3bdc89df",
+      "bytes": 4061660
+    },
+    "n32_dt1.npz": {
+      "sha256": "2a2b48b3368600dafbabc626e0730e48d1c4c95cc067c16c157f49b6b56ccd75",
+      "bytes": 9568190
+    },
+    "n32_dt1_diagnostics.json": {
+      "sha256": "437cd3cfbf049002b400f6a80a1fb97fa8ef25062c96a63dfb8e7336320b199a",
+      "bytes": 315
+    },
+    "n16_dt1_diagnostics.json": {
+      "sha256": "3596d0fe8e4412a0829bba16e9e17573c2b668cf9dc977bb49114058b0e32b83",
+      "bytes": 315
+    },
+    "profile_comparison.png": {
+      "sha256": "9a985464f4e8795dbb6a7298f3abbe7b9bde9ea8e5841a1d9613701ed1e5e4e7",
+      "bytes": 357960
+    },
+    "native_3d_slices.png": {
+      "sha256": "9d1cfa0704db32892b064fb6332451d6009c291dc9cc5f1dda5aff33a69bafe0",
+      "bytes": 529515
+    }
+  }
+}

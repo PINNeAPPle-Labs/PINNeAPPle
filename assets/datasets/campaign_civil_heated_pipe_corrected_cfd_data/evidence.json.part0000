@@ -1601,5 +1601,6 @@
   "original_report_verdict": "REJECT",
   "license": "Apache-2.0",
   "publication_blockers": [],
-  "trained_neural_model": false
+  "trained_neural_model": true,
+  "trained_model_scope": "Original actual scalar QoI MLP, REJECT; included numeric weights, no field model."
 }

@@ -241,6 +241,8 @@ def compile_problem(
     *,
     weights: LossWeights | None = None,
     cache_derivatives: bool = False,
+    residual_scales=None,
+    condition_scales=None,
 ) -> Callable[[torch.nn.Module, Any, dict[str, Any]], dict[str, torch.Tensor]]:
     """Compile ``spec`` into ``loss_fn(model, y_hat, batch) -> {name: loss}``.
 
@@ -249,6 +251,14 @@ def compile_problem(
     of Navier-Stokes) share one autograd graph. The losses are the same up to floating-point summation order.
     """
     w = weights or LossWeights()
+    condition_scales = dict(condition_scales or {})
+    if condition_scales or residual_scales is not None:
+        from ...pinn_conditioning import _positive
+        if set(condition_scales) != {c.name for c in spec.conditions}:
+            raise ValueError("condition scales must match all condition names")
+        condition_scales = {k: _positive(v) for k, v in condition_scales.items()}
+        if residual_scales is not None:
+            residual_scales = tuple(map(_positive, residual_scales))
     coords = spec.coords
     field_names = list(spec.fields)
 
@@ -2331,8 +2341,22 @@ def compile_problem(
         _loss_fn.last_pde_residual = pde_res          # point-wise residual of this call (see pointwise_residual)
         l_pde = torch.mean(pde_res ** 2)
 
-        total = w.w_pde * l_pde
+        if residual_scales is not None:
+            scales = torch.as_tensor(residual_scales, dtype=pde_res.dtype, device=device)
+            if scales.shape != (pde_res.shape[1],) or not torch.isfinite(scales).all() or (scales <= 0).any():
+                raise ValueError("PDE scales must match residual columns and be positive/finite in model dtype")
+            objective_pde = torch.mean((pde_res / scales) ** 2)
+        else:
+            objective_pde = l_pde
+        total = w.w_pde * objective_pde
         out: dict[str, torch.Tensor] = {"pde": l_pde}
+        if residual_scales is not None:
+            for i, value in enumerate(pde_res.square().mean(dim=0)):
+                out[f"pde_column_{i}"] = value.detach()
+            for name, scale in condition_scales.items():
+                sq = torch.as_tensor(scale ** 2, device=device, dtype=pde_res.dtype)
+                if not torch.isfinite(sq) or sq <= 0:
+                    raise ValueError(f"condition scale {name!r} squared is not representable in model dtype")
 
         def eval_fields(X: torch.Tensor) -> dict[str, torch.Tensor]:
             y = ensure_tensor(model(X))
@@ -2405,7 +2429,7 @@ def compile_problem(
             if cond.kind == "dirichlet":
                 l = mse(pred, Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif (cond.kind == "neumann" and cond.order <= 1 and cond.traction_map
                   and pde_kind == "navier_stokes_incompressible" and spatial_dim == 3):
@@ -2429,7 +2453,7 @@ def compile_problem(
                     parts.append(nu * norm_dot_grad(vals[f], Xr, n) - vals["p"] * n[:, axis:axis+1])
                 l = mse(torch.cat(parts, dim=1), Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "neumann" and cond.order <= 1 and cond.traction_map:
                 # Traction Neumann BC (see ConditionSpec.traction_map's
@@ -2452,7 +2476,7 @@ def compile_problem(
                 )
                 l = mse(flux_pred, Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "neumann" and cond.order <= 1 and cond.normal_stress_field:
                 # Pressure-vessel-style Neumann BC (see
@@ -2484,7 +2508,7 @@ def compile_problem(
                 # the preset.
                 l = mse(nnsn_pred, -Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "neumann" and cond.order <= 1 and cond.thermal_bc:
                 # Heat-flux / convection Neumann-Robin BC (see
@@ -2541,7 +2565,7 @@ def compile_problem(
                     )
                 l = torch.mean(residual ** 2)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "neumann" and cond.order <= 1:
                 n = batch.get("n_bc")
@@ -2558,7 +2582,7 @@ def compile_problem(
                 flux_pred = torch.cat(parts, dim=1)
                 l = mse(flux_pred, Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "neumann" and cond.order > 1:
                 # Repeated single-coordinate derivative (e.g. beam moment
@@ -2581,7 +2605,7 @@ def compile_problem(
                 flux_pred = torch.cat(parts, dim=1)
                 l = mse(flux_pred, Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "robin":
                 coeffs = (ctx.get("robin_coeffs") or {}).get(cond.name, {"a": 1.0, "b": 1.0})
@@ -2602,7 +2626,7 @@ def compile_problem(
                 lhs = torch.cat(parts, dim=1)
                 l = mse(lhs, Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "interface":
                 # Coupling condition at a shared multi-domain boundary: value
@@ -2638,18 +2662,23 @@ def compile_problem(
                 lhs = torch.cat([value_diff, flux_diff], dim=1)
                 l = mse(lhs, Yc)
                 out[f"bc_{cond.name}"] = l.detach()
-                total = total + (w.w_bc * float(cond.weight)) * l
+                total = total + (w.w_bc * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             elif cond.kind == "initial":
                 l = mse(pred, Yc)
                 out[f"ic_{cond.name}"] = l.detach()
-                total = total + (w.w_ic * float(cond.weight)) * l
+                total = total + (w.w_ic * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
             else:
                 l = mse(pred, Yc)
                 out[f"data_{cond.name}"] = l.detach()
-                total = total + (w.w_data * float(cond.weight)) * l
+                total = total + (w.w_data * float(cond.weight)) * (l / condition_scales[cond.name] ** 2 if cond.name in condition_scales else l)
 
+        if condition_scales:
+            missing = [c.name for c in spec.conditions
+                       if not any(key in out for key in (f"bc_{c.name}", f"ic_{c.name}", f"data_{c.name}"))]
+            if missing:
+                raise ValueError(f"conditioned solve requires sampled points for every condition: {missing}")
         out["total"] = total
         return out
 

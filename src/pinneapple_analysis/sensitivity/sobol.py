@@ -21,6 +21,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from numbers import Real
 
 import numpy as np
 from scipy.stats import qmc
@@ -237,12 +238,27 @@ def sobol_from_runs(space, n: int, run_ids, Y, second_order: bool = False, seed:
                     level: float = 0.95, outputs: Sequence[str] | None = None) -> SobolIndices:
     """Indices from runs of the design ``saltelli_design(space, n, second_order, seed)`` done elsewhere (OpenFOAM,
     CalculiX, a campaign runner): ``run_ids`` are the row numbers of the design (any order), ``Y`` their outputs.
-    Every run of the design is needed; a missing or failed run raises ``ValueError`` naming it."""
+    Each row number must be unique and integral; a missing or failed run raises ``ValueError`` naming it."""
     X, layout = saltelli_design(space, n, second_order, seed)
-    ids = np.asarray(run_ids).astype(int).ravel()
+    # Preserve each original value so mixed input types cannot silently coerce a bool or complex number.
+    rows = []
+    for value in np.asarray(run_ids, dtype=object).ravel():
+        if isinstance(value, (bool, np.bool_)) or not isinstance(value, (Real, str, bytes)):
+            raise ValueError("run ids must be integral row numbers")
+        try:
+            row = int(value)
+        except (ValueError, OverflowError) as exc:
+            raise ValueError("run ids must be integral row numbers") from exc
+        if isinstance(value, Real) and value != row:
+            raise ValueError("run ids must be integral row numbers")
+        # Check before converting to a NumPy index type, including arbitrarily large integer input.
+        if not 0 <= row < X.shape[0]:
+            raise ValueError(f"run ids must be in 0..{X.shape[0] - 1}")
+        rows.append(row)
+    if len(set(rows)) != len(rows):
+        raise ValueError("duplicate run ids; each design row must be supplied once")
+    ids = np.asarray(rows, dtype=np.intp)
     Y = _as_2d(Y, ids.size)
-    if np.any((ids < 0) | (ids >= X.shape[0])):
-        raise ValueError(f"run ids must be in 0..{X.shape[0] - 1}")
     full = np.full((X.shape[0], Y.shape[1]), np.nan)
     full[ids] = Y
     missing = np.nonzero(~np.all(np.isfinite(full), axis=1))[0]

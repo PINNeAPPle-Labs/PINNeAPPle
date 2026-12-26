@@ -1,0 +1,1 @@
+- Add the Jinx launcher (EEL-USP undergraduate thesis, 2021) to `examples/rocket_launch`: a 200 kg payload flown to a 499 x 500 km orbit, compared with the published figures, with its assumptions and limitations in `JINX.md`.

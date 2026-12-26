@@ -37,7 +37,8 @@
   "01_verification.py",
   "02_mission.py",
   "03_flight_views.py",
-  "04_mission_control.py"
+  "04_mission_control.py",
+  "05_jinx_tcc.py"
  ],
  "metrics": [
   {"name": "perigee_km", "value": 487.041, "unit": "km",

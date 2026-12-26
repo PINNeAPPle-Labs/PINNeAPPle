@@ -1,0 +1,1 @@
+- Dimensional analysis now rejects exponent vectors with the wrong number of entries, including matrices containing only dimensionless quantities.

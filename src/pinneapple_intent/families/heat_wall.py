@@ -8,6 +8,7 @@ wall, and by the same solver on a second grid so the discretisation error is vis
 Reference: Incropera & DeWitt, *Fundamentals of Heat and Mass Transfer*, the one-dimensional plane wall with a
 convection boundary (the series-resistance result ``q'' = (T_h - T_inf) / (L/k + 1/h)``).
 """
+
 from __future__ import annotations
 
 from typing import Any
@@ -26,25 +27,35 @@ from ..family import (
     StudyFamily,
     check,
     numeric,
-    relative_error,
 )
 
 KELVIN = 273.15
+STEFAN_BOLTZMANN = 5.670374419e-8
 
 
-def closed_form(thickness: float, conductivity: float, hot_side: float, ambient: float,
-                h_conv: float) -> dict[str, float]:
+def closed_form(
+    thickness: float, conductivity: float, hot_side: float, ambient: float, h_conv: float
+) -> dict[str, float]:
     """One-dimensional steady conduction through the wall with convection on the far face.
 
     ``q'' = (T_hot - T_ambient) / (L/k + 1/h)`` and the far face sits at ``T_ambient + q''/h``. The wall's own
     resistance and the film resistance add in series, which is the whole physics of this study.
     """
-    if not (thickness > 0 and conductivity > 0 and h_conv > 0):
-        raise ValueError("thickness, conductivity and the convection coefficient must all be positive")
+    if not all(
+        np.isfinite(v) for v in (thickness, conductivity, hot_side, ambient, h_conv)
+    ) or not (thickness > 0 and conductivity > 0 and h_conv > 0 and hot_side > 0 and ambient > 0):
+        raise ValueError(
+            "thickness, conductivity and the convection coefficient must all be positive"
+        )
     resistance = thickness / conductivity + 1.0 / h_conv
     flux = (hot_side - ambient) / resistance
-    return {"cold_face_temperature": ambient + flux / h_conv, "heat_flux": flux,
-            "thermal_resistance": resistance}
+    return {
+        "cold_face_temperature": ambient + flux / h_conv,
+        "heat_flux": flux,
+        "wall_temperature_drop": flux * thickness / conductivity,
+        "film_temperature_drop": flux / h_conv,
+        "thermal_resistance": resistance,
+    }
 
 
 class HeatWall(StudyFamily):
@@ -72,12 +83,12 @@ class HeatWall(StudyFamily):
         "Steady state and no volumetric source.",
         "Conduction across the wall is one-dimensional: the wall is long and wide against its thickness and its "
         "edges are insulated, so the two-dimensional solve should agree with the closed form.",
-        "The conductivity is constant (temperature-independent), and the surface is grey and diffuse with a single "
+        "The supplied conductivity is treated as constant (temperature-independent), and a single "
         "convection coefficient over the whole face.",
     )
     limitations = (
-        "No radiation: a hot face above roughly 400 K in still air loses a share of its heat by radiation that this "
-        "study does not model.",
+        "No radiation is solved. The cold-face exchange may be substantial; a Stefan-Boltzmann screening bound "
+        "does not replace a radiative boundary model, emissivity and surrounding temperature data.",
         "No contact resistance, no layered wall, no transient: the answer is the steady state of one homogeneous "
         "slab.",
         "The convection coefficient is an input, not a prediction: this study does not compute h from a flow.",
@@ -85,41 +96,136 @@ class HeatWall(StudyFamily):
     references = (
         "Incropera & DeWitt, Fundamentals of Heat and Mass Transfer, ch. 3 (one-dimensional steady conduction, "
         "thermal resistance network).",
+        "NIST Reference Tables for selected metals at 295 K: https://www.nist.gov/ncnr/neutron-instruments/sample-environment/sample-mounting/reference-tables (material consistency screen, not a property database).",
     )
     slots = (
-        Slot("thickness", "wall thickness", unit="m", display_unit="mm",
-             keywords=("thickness", "thick", "wall", "espessura", "parede"),
-             critical=True, bounds=(1e-6, 10.0), role="scale",
-             question="How thick is the wall?"),
-        Slot("conductivity", "thermal conductivity", unit="W/(m*K)",
-             keywords=("conductivity", "k", "w/mk", "condutividade", "térmica", "termica"),
-             critical=True, bounds=(1e-3, 1e4), role="material",
-             question="What is the thermal conductivity of the wall?"),
-        Slot("hot_side", "hot-face temperature", unit="K", display_unit="degC",
-             keywords=("hot", "inside", "inner", "temperature", "°c", "celsius", "source", "quente", "interna",
-                       "interno", "fonte"), critical=True, bounds=(1.0, 5000.0),
-             role="load", question="What is the temperature of the hot face?"),
-        Slot("ambient", "ambient temperature", unit="K", display_unit="degC",
-             keywords=("ambient", "air", "environment", "surroundings", "ambiente", "ar", "externa", "externo"),
-             default=293.15,
-             default_source="20 °C, the usual laboratory ambient; change it if the air is different",
-             bounds=(1.0, 2000.0), role="environment", question="What is the ambient temperature?"),
-        Slot("h_conv", "convection coefficient", unit="W/(m2*K)",
-             keywords=("convection", "film", "h", "w/m2k", "convecção", "conveccao", "película", "pelicula"),
-             critical=True, bounds=(0.1, 1e5), role="environment",
-             question="What is the convection coefficient on the cold face?"),
-        Slot("width", "wall width", unit="m", display_unit="mm", keywords=("width", "wide", "largura"),
-             default=0.04, default_source="40 mm, the width of the two-dimensional model; the closed form does not "
-                                           "depend on it", bounds=(1e-4, 10.0), role="scale",
-             question="How wide is the wall?"),
+        Slot(
+            "thickness",
+            "wall thickness",
+            unit="m",
+            display_unit="mm",
+            keywords=("thickness", "thick", "wall", "espessura", "parede"),
+            critical=True,
+            bounds=(1e-6, 10.0),
+            role="scale",
+            question="How thick is the wall?",
+        ),
+        Slot(
+            "conductivity",
+            "thermal conductivity",
+            unit="W/(m*K)",
+            keywords=("conductivity", "k", "w/mk", "condutividade", "térmica", "termica"),
+            critical=True,
+            bounds=(1e-3, 1e4),
+            role="material",
+            question="What is the thermal conductivity of the wall?",
+        ),
+        Slot(
+            "hot_side",
+            "hot-face temperature",
+            unit="K",
+            display_unit="degC",
+            keywords=(
+                "hot",
+                "inside",
+                "inner",
+                "temperature",
+                "°c",
+                "celsius",
+                "source",
+                "quente",
+                "interna",
+                "interno",
+                "fonte",
+            ),
+            critical=True,
+            bounds=(1.0, 5000.0),
+            role="load",
+            question="What is the temperature of the hot face?",
+        ),
+        Slot(
+            "ambient",
+            "ambient temperature",
+            unit="K",
+            display_unit="degC",
+            keywords=(
+                "ambient",
+                "air",
+                "environment",
+                "surroundings",
+                "ambiente",
+                "ar",
+                "externa",
+                "externo",
+            ),
+            default=293.15,
+            default_source="20 °C, the usual laboratory ambient; change it if the air is different",
+            bounds=(1.0, 2000.0),
+            role="environment",
+            question="What is the ambient temperature?",
+        ),
+        Slot(
+            "h_conv",
+            "convection coefficient",
+            unit="W/(m2*K)",
+            keywords=(
+                "convection",
+                "film",
+                "h",
+                "w/m2k",
+                "convecção",
+                "conveccao",
+                "película",
+                "pelicula",
+            ),
+            critical=True,
+            bounds=(0.1, 1e5),
+            role="environment",
+            question="What is the convection coefficient on the cold face?",
+        ),
+        Slot(
+            "emissivity",
+            "cold-face emissivity for omitted-radiation screening",
+            unit="",
+            keywords=("emissivity", "emissividade"),
+            bounds=(0.0, 1.0),
+            role="environment",
+            question="What is the cold-face emissivity? Used only to screen omitted radiation.",
+        ),
+        Slot(
+            "width",
+            "wall width",
+            unit="m",
+            display_unit="mm",
+            keywords=("width", "wide", "largura"),
+            default=0.04,
+            default_source="40 mm, the width of the two-dimensional model; the closed form does not "
+            "depend on it",
+            bounds=(1e-4, 10.0),
+            role="scale",
+            question="How wide is the wall?",
+        ),
     )
     hints = (
-        ("thickness", r"(?i)\b(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>mm|cm|m|in)\s+(?:thick|thickness|wall)\b"),
+        (
+            "thickness",
+            r"(?i)\b(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>mm|cm|m|in)\s+(?:thick|thickness|wall)\b",
+        ),
         # português: "12 mm de espessura", "espessura de 12 mm", "parede de 12 mm"
-        ("thickness", r"(?i)\b(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>mm|cm|m)\s*(?:de\s+)?(?:espessura|parede)\b"),
+        (
+            "thickness",
+            r"(?i)\b(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>mm|cm|m)\s*(?:de\s+)?(?:espessura|parede)\b",
+        ),
         ("thickness", r"(?i)\bespessura\s*(?:de|:)?\s*(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>mm|cm|m)\b"),
         ("conductivity", r"(?i)\bk\s*=\s*(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>w/m\*k|w/mk|w/\(m\*k\))\b"),
-        ("h_conv", r"(?i)\bh\s*=\s*(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>w/m\^2\*k|w/m2k|w/\(m\^2\*k\))\b"),
+        (
+            "h_conv",
+            r"(?i)\bh\s*=\s*(?P<v>\d+(?:[.,]\d+)?)\s*(?P<u>w/m\^2\*k|w/m2k|w/\(m\^2\*k\))\b",
+        ),
+        (
+            "emissivity",
+            r"(?i)\b(?:emissivity|emissividade)\s*(?:=|de|:)?\s*(?P<v>\d+(?:[.,]\d+)?)\b(?P<u>)",
+        ),
     )
     validation = ("the solver against the closed form on the same inputs",
                   "the quantity of interest under grid refinement")
@@ -176,8 +282,14 @@ class HeatWall(StudyFamily):
         return dict(self.FIELD_BUDGET)
 
     # ------------------------------------------------------------------ the rungs
-    def evaluate(self, rung: str, contract: StudyContract, *, workdir: str | None = None,
-                 options: dict[str, Any] | None = None) -> Measurement:
+    def evaluate(
+        self,
+        rung: str,
+        contract: StudyContract,
+        *,
+        workdir: str | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> Measurement:
         options = options or {}
         thickness = numeric(contract.get("thickness"))
         conductivity = numeric(contract.get("conductivity"))
@@ -185,50 +297,208 @@ class HeatWall(StudyFamily):
         ambient = numeric(contract.get("ambient"), 293.15)
         h_conv = numeric(contract.get("h_conv"))
         width = numeric(contract.get("width"), 0.04)
-
+        closed = closed_form(thickness, conductivity, hot_side, ambient, h_conv)
         if rung == ANALYTIC:
-            closed = closed_form(thickness, conductivity, hot_side, ambient, h_conv)
-            return Measurement(
-                rung=ANALYTIC, outputs=closed,
-                units={"cold_face_temperature": "K", "heat_flux": "W/m2", "thermal_resistance": "m2*K/W"},
-                checks=[check("the closed form returns a finite far-face temperature",
-                              np.isfinite(closed["cold_face_temperature"]),
-                              value=closed["cold_face_temperature"], limit="finite")],
-                notes=[f"q'' = {closed['heat_flux']:.6g} W/m2 through a resistance of "
-                       f"{closed['thermal_resistance']:.6g} m2 K/W"])
-
-        if rung == NUMERICAL:
+            result = Measurement(
+                rung=ANALYTIC,
+                outputs=closed,
+                units=self._wall_units(),
+                checks=[
+                    check(
+                        "analytic wall temperature drop reported",
+                        True,
+                        value=closed["wall_temperature_drop"],
+                        limit="K",
+                    ),
+                    check(
+                        "analytic heat flux reported", True, value=closed["heat_flux"], limit="W/m2"
+                    ),
+                ],
+            )
+        elif rung == NUMERICAL:
             spacing = float(options.get("h") or self.spacing(contract, NUMERICAL))
-            return self._immersed(rung, thickness, conductivity, hot_side, ambient, h_conv, width, spacing)
+            result = self._immersed(
+                rung, thickness, conductivity, hot_side, ambient, h_conv, width, spacing
+            )
+        elif rung == CONVERGENCE:
+            result = self._convergence(
+                thickness,
+                conductivity,
+                hot_side,
+                ambient,
+                h_conv,
+                width,
+                float(options.get("h") or self.spacing(contract, CONVERGENCE)),
+            )
+        elif rung == SURROGATE:
+            result = self._surrogate(
+                contract, thickness, conductivity, hot_side, ambient, h_conv, width, options
+            )
+        else:
+            raise ValueError(f"unknown rung {rung!r}")
+        # Attach model adequacy checks even when only a single rung was requested.
+        result.checks.extend(self._model_checks(contract, conductivity, closed, ambient))
+        return result
 
-        if rung == CONVERGENCE:
-            return self._convergence(thickness, conductivity, hot_side, ambient, h_conv, width,
-                                     float(options.get("h") or self.spacing(contract, CONVERGENCE)))
+    @staticmethod
+    def _wall_units():
+        return {
+            "cold_face_temperature": "K",
+            "heat_flux": "W/m2",
+            "wall_temperature_drop": "K",
+            "film_temperature_drop": "K",
+            "thermal_resistance": "m2*K/W",
+        }
 
-        if rung == SURROGATE:
-            return self._surrogate(contract, thickness, conductivity, hot_side, ambient, h_conv, width, options)
+    @staticmethod
+    def _model_checks(contract, conductivity, closed, ambient):
+        import re
 
-        raise ValueError(f"unknown rung {rung!r}")
+        checks = []
+        steel = bool(re.search(r"(?i)\b(?:steel|aço|aco)\b", contract.provenance.text))
+        if steel and conductivity >= 100:
+            checks.append(
+                check(
+                    "material conductivity consistency requires review",
+                    False,
+                    value=conductivity,
+                    limit="confirm steel grade and conductivity at working temperature",
+                    detail="The stated conductivity is unusually high for common steels. NIST selected-metal reference "
+                    "values at 295 K include stainless steel 304 about 15 and aluminium about 235 W/m K; "
+                    "this is a review screen, not a universal steel property limit. The supplied value was not replaced.",
+                )
+            )
+        emissivity = numeric(contract.get("emissivity"))
+        supplied = np.isfinite(emissivity)
+        epsilon = emissivity if supplied else 1.0
+        q_rad_bound = (
+            epsilon * STEFAN_BOLTZMANN * abs(closed["cold_face_temperature"] ** 4 - ambient**4)
+        )
+        ratio = q_rad_bound / max(abs(closed["heat_flux"]), 1e-12)
+        checks.append(
+            check(
+                "omitted radiation significance screen",
+                ratio <= 0.05,
+                value=ratio,
+                limit=0.05,
+                detail=f"Radiation is NOT solved. Estimated cold-face radiation/convection magnitude is {ratio:.2%} "
+                f"using {'stated emissivity' if supplied else 'unit-emissivity upper bound'} and ambient as "
+                "surroundings temperature. A different radiative environment or substantial ratio requires "
+                "emissivity, radiative surroundings and coupled radiation boundary data; not an industrial approval.",
+            )
+        )
+        return checks
 
-    def _convergence(self, thickness: float, conductivity: float, hot_side: float, ambient: float, h_conv: float,
-                     width: float, fine_spacing: float) -> Measurement:
+    @staticmethod
+    def _scaled_error(value, reference, floor=1e-12):
+        return abs(value - reference) / max(abs(reference), floor)
+
+    def compare(self, measured):
+        """Replace absolute-temperature relative checks with physical drop and flux checks."""
+        checks = []
+        analytic, numerical = measured.get(ANALYTIC), measured.get(NUMERICAL)
+        if analytic is not None and numerical is not None and analytic.ran and numerical.ran:
+            for key in ("wall_temperature_drop", "heat_flux"):
+                got, ref = numerical.outputs.get(key), analytic.outputs.get(key)
+                if got is None or ref is None:
+                    checks.append(
+                        check(
+                            f"{key} against the closed form",
+                            False,
+                            detail="missing numerical or reference field",
+                        )
+                    )
+                else:
+                    err = self._scaled_error(got, ref)
+                    checks.append(
+                        check(
+                            f"{key} against the closed form",
+                            err <= self.tolerance,
+                            value=err,
+                            limit=self.tolerance,
+                            detail=f"computed {got:.9g}, reference {ref:.9g}",
+                        )
+                    )
+        convergence = measured.get(CONVERGENCE)
+        if convergence is not None and convergence.ran:
+            for key in ("wall_temperature_drop", "heat_flux"):
+                got, ref = convergence.outputs.get(key), convergence.outputs.get("coarse_" + key)
+                if got is None or ref is None:
+                    checks.append(
+                        check(
+                            f"{key}: change under refinement",
+                            False,
+                            detail="missing physical coarse or fine evidence",
+                        )
+                    )
+                else:
+                    err = self._scaled_error(got, ref)
+                    checks.append(
+                        check(
+                            f"{key}: change under refinement",
+                            err <= self.convergence_tolerance,
+                            value=err,
+                            limit=self.convergence_tolerance,
+                        )
+                    )
+        surrogate = measured.get(SURROGATE)
+        if surrogate is not None and surrogate.ran:
+            err = surrogate.outputs.get("held_out_relative_error")
+            if err is not None:
+                checks.append(
+                    check(
+                        "the surrogate on designs held out of its fit",
+                        err <= self.tolerance,
+                        value=err,
+                        limit=self.tolerance,
+                    )
+                )
+        return checks
+
+    def _convergence(
+        self,
+        thickness: float,
+        conductivity: float,
+        hot_side: float,
+        ambient: float,
+        h_conv: float,
+        width: float,
+        fine_spacing: float,
+    ) -> Measurement:
         """The same solve twice: the coarse spacing and the fine one, so the change is measured, not assumed."""
         coarse_spacing = 2.0 * fine_spacing
-        coarse = self._immersed(CONVERGENCE, thickness, conductivity, hot_side, ambient, h_conv, width,
-                                coarse_spacing)
-        fine = self._immersed(CONVERGENCE, thickness, conductivity, hot_side, ambient, h_conv, width, fine_spacing)
+        coarse = self._immersed(
+            CONVERGENCE, thickness, conductivity, hot_side, ambient, h_conv, width, coarse_spacing
+        )
+        fine = self._immersed(
+            CONVERGENCE, thickness, conductivity, hot_side, ambient, h_conv, width, fine_spacing
+        )
         coarse_value = coarse.outputs["cold_face_temperature"]
         fine_value = fine.outputs["cold_face_temperature"]
         return Measurement(
             rung=CONVERGENCE,
-            outputs={"cold_face_temperature": fine_value, "coarse_cold_face_temperature": coarse_value,
-                     "grid_spacing": fine_spacing, "coarse_grid_spacing": coarse_spacing},
-            units={"cold_face_temperature": "K", "coarse_cold_face_temperature": "K", "grid_spacing": "m",
-                   "coarse_grid_spacing": "m"},
+            outputs={
+                **fine.outputs,
+                "coarse_cold_face_temperature": coarse_value,
+                "coarse_wall_temperature_drop": coarse.outputs["wall_temperature_drop"],
+                "coarse_heat_flux": coarse.outputs["heat_flux"],
+                "grid_spacing": fine_spacing,
+                "coarse_grid_spacing": coarse_spacing,
+            },
+            units={
+                **fine.units,
+                "coarse_cold_face_temperature": "K",
+                "coarse_wall_temperature_drop": "K",
+                "coarse_heat_flux": "W/m2",
+                "coarse_grid_spacing": "m",
+            },
             checks=coarse.checks + fine.checks,
             wall_s=coarse.wall_s + fine.wall_s,
-            notes=[f"coarse {coarse_spacing * 1e3:.2f} mm and fine {fine_spacing * 1e3:.2f} mm; "
-                   f"{coarse_value:.6g} K then {fine_value:.6g} K"])
+            notes=[
+                f"coarse {coarse_spacing * 1e3:.2f} mm and fine {fine_spacing * 1e3:.2f} mm; "
+                f"{coarse_value:.6g} K then {fine_value:.6g} K"
+            ],
+        )
 
     def _solve(self, thickness: float, conductivity: float, hot_side: float, ambient: float, h_conv: float,
                width: float, spacing: float):
@@ -250,35 +520,119 @@ class HeatWall(StudyFamily):
             bcs=[Dirichlet(hot_side, where=hot), Convection(h_conv, ambient, where=cold)]))
         return solution, seconds, discretization
 
-    def _immersed(self, rung: str, thickness: float, conductivity: float, hot_side: float, ambient: float,
-                  h_conv: float, width: float, spacing: float) -> Measurement:
-        solution, seconds, discretization = self._solve(thickness, conductivity, hot_side, ambient, h_conv, width,
-                                                        spacing)
+    def _immersed(
+        self,
+        rung: str,
+        thickness: float,
+        conductivity: float,
+        hot_side: float,
+        ambient: float,
+        h_conv: float,
+        width: float,
+        spacing: float,
+    ) -> Measurement:
+        solution, seconds, discretization = self._solve(
+            thickness, conductivity, hot_side, ambient, h_conv, width, spacing
+        )
 
-        probe = np.array([[thickness, width / 2.0]])
-        cold_face = float(solution(probe)[0])
-        reference = closed_form(thickness, conductivity, hot_side, ambient, h_conv)
+        pts = np.array([[0.0, width / 2], [thickness, width / 2]])
+        hot_measured, cold_face = map(float, solution(pts))
+        ref = closed_form(thickness, conductivity, hot_side, ambient, h_conv)
+        gradient = np.asarray(
+            solution.gradient(np.array([[thickness * f, width / 2] for f in (0.2, 0.5, 0.8)]))
+        )
+        fluxes = -conductivity * gradient[:, 0]
+        q_cond = float(np.mean(fluxes))
+        q_conv = h_conv * (cold_face - ambient)
+        drop = hot_measured - cold_face
+        finite = bool(np.isfinite([hot_measured, cold_face, q_cond, q_conv, drop, *fluxes]).all())
         balance = solution.balance or {}
         energy = balance.get("imbalance")
-        checks = [check("the solution is finite", bool(np.isfinite(cold_face)), value=cold_face, limit="finite")]
-        if energy is not None:
-            checks.append(check("energy balance of the discrete system", float(energy) <= 1e-8,
-                                value=float(energy), limit=1e-8,
-                                detail="the net boundary flux equals the source integral"))
-        checks.append(check("the two-dimensional solve is within the family's tolerance of the closed form",
-                            relative_error(cold_face, reference["cold_face_temperature"]) <= self.tolerance,
-                            value=round(relative_error(cold_face, reference["cold_face_temperature"]), 6),
-                            limit=self.tolerance,
-                            detail="the edges are insulated, so the two answers should coincide; the gap is the "
-                                   "discretisation error plus the film treatment at the cold face"))
+        checks = [
+            check("the solution is finite", finite, limit="finite"),
+            check(
+                "energy balance of the discrete system",
+                energy is not None and float(energy) <= 1e-8,
+                value=energy,
+                limit=1e-8,
+            ),
+            check("wall temperature drop computed", finite, value=drop, limit="K"),
+            check("conductive heat flux computed", finite, value=q_cond, limit="W/m2"),
+            check("convective heat flux computed", finite, value=q_conv, limit="W/m2"),
+        ]
+        for name, value, expected in (
+            (
+                "wall temperature drop against the analytical reference",
+                drop,
+                ref["wall_temperature_drop"],
+            ),
+            ("conductive heat flux against the analytical reference", q_cond, ref["heat_flux"]),
+            ("convective heat flux against the analytical reference", q_conv, ref["heat_flux"]),
+            (
+                "conductive and convective flux balance against the reference flux",
+                q_cond - q_conv,
+                0.0,
+            ),
+        ):
+            scale = max(
+                abs(ref["heat_flux"] if "flux" in name else ref["wall_temperature_drop"]), 1e-12
+            )
+            err = abs(value - expected) / scale
+            checks.append(
+                check(
+                    name,
+                    finite and err <= self.tolerance,
+                    value=err,
+                    limit=self.tolerance,
+                    detail=f"measured {value:.9g}, expected {expected:.9g}, physical scale {scale:.9g}",
+                )
+            )
+        hot_error = abs(hot_measured - hot_side) / max(abs(ref["wall_temperature_drop"]), 1e-12)
+        checks.append(
+            check(
+                "hot Dirichlet temperature against the wall drop",
+                hot_error <= self.tolerance,
+                value=hot_error,
+                limit=self.tolerance,
+            )
+        )
         return Measurement(
-            rung=rung, outputs={"cold_face_temperature": cold_face, "grid_spacing": spacing},
-            units={"cold_face_temperature": "K", "grid_spacing": "m"}, checks=checks, wall_s=seconds,
-            notes=[f"background grid {spacing * 1e3:.2f} mm, {discretization.n_dofs} degrees of freedom"])
+            rung=rung,
+            outputs={
+                "cold_face_temperature": cold_face,
+                "hot_face_temperature": hot_measured,
+                "wall_temperature_drop": drop,
+                "heat_flux": q_cond,
+                "conductive_heat_flux": q_cond,
+                "convective_heat_flux": q_conv,
+                "grid_spacing": spacing,
+            },
+            units={
+                **self._wall_units(),
+                "hot_face_temperature": "K",
+                "conductive_heat_flux": "W/m2",
+                "convective_heat_flux": "W/m2",
+                "grid_spacing": "m",
+            },
+            checks=checks,
+            wall_s=seconds,
+            notes=[
+                f"background grid {spacing * 1e3:.2f} mm, {discretization.n_dofs} DOFs; "
+                f"through-wall drop={drop:.6g} K, conductive flux={q_cond:.6g} W/m2, convective flux={q_conv:.6g} W/m2"
+            ],
+        )
 
-    def _surrogate(self, contract: StudyContract, thickness: float, conductivity: float, hot_side: float,
-                   ambient: float, h_conv: float, width: float,
-                   options: dict[str, Any] | None = None) -> Measurement:
+    def _surrogate(
+        self,
+        contract: StudyContract,
+        thickness: float,
+        conductivity: float,
+        hot_side: float,
+        ambient: float,
+        h_conv: float,
+        width: float,
+        options: dict[str, Any] | None = None,
+    ) -> Measurement:
         """The surrogate rung, in one of the two kinds the contract names.
 
         ``response_surface`` (the default) fits a regression to one swept input. ``field`` trains a model of the
@@ -287,7 +641,9 @@ class HeatWall(StudyFamily):
         """
         options = options or {}
         if contract.surrogate_kind == SURROGATE_FIELD:
-            return self._surrogate_field(contract, thickness, conductivity, hot_side, ambient, h_conv, width, options)
+            return self._surrogate_field(
+                contract, thickness, conductivity, hot_side, ambient, h_conv, width, options
+            )
 
         import torch
 
@@ -299,23 +655,49 @@ class HeatWall(StudyFamily):
         design = np.sort(rng.uniform(low, high, size=n))
         values = []
         for one in design:
-            measurement = self._immersed(NUMERICAL, float(one), conductivity, hot_side, ambient, h_conv, width,
-                                         self.spacing(contract, NUMERICAL) * 2.0)
-            values.append(measurement.outputs["cold_face_temperature"])
+            measurement = self._immersed(
+                NUMERICAL,
+                float(one),
+                conductivity,
+                hot_side,
+                ambient,
+                h_conv,
+                width,
+                self.spacing(contract, NUMERICAL) * 2.0,
+            )
+            if not measurement.passed:
+                raise ValueError(
+                    "surrogate training refused a nonconservative or inaccurate wall label"
+                )
+            values.append(measurement.outputs["wall_temperature_drop"])
         y = np.asarray(values)
         x = design.reshape(-1, 1)
-        fit = fit_surrogate(torch.tensor(x, dtype=torch.float64), torch.tensor(y.reshape(-1, 1), dtype=torch.float64),
-                            bounds=[(float(low), float(high))], epochs=400, val_fraction=0.25,
-                            seed=contract.provenance.seed)
+        fit = fit_surrogate(
+            torch.tensor(x, dtype=torch.float64),
+            torch.tensor(y.reshape(-1, 1), dtype=torch.float64),
+            bounds=[(float(low), float(high))],
+            epochs=400,
+            val_fraction=0.25,
+            seed=contract.provenance.seed,
+        )
         return Measurement(
-            rung=SURROGATE, outputs={"held_out_relative_error": float(fit.val_mean_rel_err),
-                                     "n_designs": float(n)},
+            rung=SURROGATE,
+            outputs={"held_out_relative_error": float(fit.val_mean_rel_err), "n_designs": float(n)},
             units={"held_out_relative_error": "1"},
-            checks=[check("the surrogate was fitted and scored on held-out designs", fit.n_val > 0,
-                          value=fit.n_val, limit=">= 1")],
-            notes=[f"the wall thickness swept over {low * 1e3:.1f} to {high * 1e3:.1f} mm, {n} solver runs at the "
-                   f"coarse spacing; mean relative error on the {fit.n_val} held-out designs "
-                   f"{fit.val_mean_rel_err:.3%} (p95 {fit.val_p95_rel_err:.3%})"])
+            checks=[
+                check(
+                    "the surrogate was fitted and scored on held-out designs",
+                    fit.n_val > 0,
+                    value=fit.n_val,
+                    limit=">= 1",
+                )
+            ],
+            notes=[
+                f"the wall thickness swept over {low * 1e3:.1f} to {high * 1e3:.1f} mm, {n} solver runs at the "
+                f"coarse spacing; mean relative wall-drop error on the {fit.n_val} held-out designs "
+                f"{fit.val_mean_rel_err:.3%} (p95 {fit.val_p95_rel_err:.3%})"
+            ],
+        )
 
     # ------------------------------------------------------------------ the field surrogate (physics_ai, kind=field)
     def _surrogate_field(self, contract: StudyContract, thickness: float, conductivity: float, hot_side: float,
@@ -411,9 +793,17 @@ class HeatWall(StudyFamily):
         rows = [r for r in comparison.rows[1:] if r.rel_l2 is not None]
         return min(rows, key=lambda r: float(r.rel_l2)) if rows else None
 
-    def _wall_balance(self, predicted: np.ndarray, reference: np.ndarray, thickness: np.ndarray,
-                      conductivity: float, hot_side: float, ambient: float, h_conv: float,
-                      xi: np.ndarray) -> list[dict[str, Any]]:
+    def _wall_balance(
+        self,
+        predicted: np.ndarray,
+        reference: np.ndarray,
+        thickness: np.ndarray,
+        conductivity: float,
+        hot_side: float,
+        ambient: float,
+        h_conv: float,
+        xi: np.ndarray,
+    ) -> list[dict[str, Any]]:
         """The series-resistance relation applied to a predicted profile, one design at a time.
 
         Fourier in the wall says ``k d(drop)/dx`` at the cold face leaves as ``h (T_cold - T_ambient)``; writing it in
@@ -422,16 +812,25 @@ class HeatWall(StudyFamily):
         which no L2 error over a 573 K field can see.
         """
         predicted = np.asarray(predicted, dtype=np.float64)
-        slope = (3.0 * predicted[:, -1] - 4.0 * predicted[:, -2] + predicted[:, -3]) / (2.0 * (xi[-1] - xi[-2]))
+        slope = (3.0 * predicted[:, -1] - 4.0 * predicted[:, -2] + predicted[:, -3]) / (
+            2.0 * (xi[-1] - xi[-2])
+        )
         length = np.asarray(thickness, dtype=np.float64).reshape(-1)
         flux_conduction = conductivity / length * slope
         flux_convection = h_conv * (hot_side - ambient - predicted[:, -1])
         exact = (hot_side - ambient) / (length / conductivity + 1.0 / h_conv)
-        worst = float(np.max(np.abs(flux_conduction - flux_convection) / exact))
-        return [{"name": "the wall balances conduction and convection at the cold face",
-                 "value": worst, "limit": self.tolerance,
-                 "detail": f"worst |q''_conduction - q''_convection| / q'' over the {len(predicted)} designs; "
-                           f"q'' = {float(np.mean(exact)):.6g} W/m2"}]
+        worst = float(
+            np.max(np.abs(flux_conduction - flux_convection) / np.maximum(np.abs(exact), 1e-12))
+        )
+        return [
+            {
+                "name": "the wall balances conduction and convection at the cold face",
+                "value": worst,
+                "limit": self.tolerance,
+                "detail": f"worst |q''_conduction - q''_convection| / q'' over the {len(predicted)} designs; "
+                f"q'' = {float(np.mean(exact)):.6g} W/m2",
+            }
+        ]
 
     def _field_measurement(self, comparison, chosen, solver_s: float, n_designs: int, n_points: int,
                            cells: int) -> Measurement:

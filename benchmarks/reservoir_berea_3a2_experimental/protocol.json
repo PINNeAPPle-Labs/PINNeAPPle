@@ -1,0 +1,58 @@
+{
+  "schema": "pinneapple.experimental-pilot.protocol/1",
+  "case": "Andersen2022_Berea_3A-2_high_rate",
+  "source": {
+    "doi": "10.3390/en15103531",
+    "license": "CC BY 4.0",
+    "article": "https://www.mdpi.com/1996-1073/15/10/3531",
+    "figures": {
+      "pressure": "https://mdpi-res.com/energies/energies-15-03531/article_deploy/html/images/energies-15-03531-g009.png",
+      "recovery": "https://mdpi-res.com/energies/energies-15-03531/article_deploy/html/images/energies-15-03531-g007.png"
+    },
+    "authors": "Pål Østebø Andersen; Liva Salomonsen; Dagfinn Søndenaa Sleveland"
+  },
+  "source_commit": "6b80f273570f49d0e61700dac6cec3451b408902",
+  "core_file_blob": "cb0f3f6c38e66e3cb504d4343adff945b83088f5",
+  "eligibility": "3A-2 selected as high injection rate of Marcol 82 experiments, most appropriate for advection-only approximation. Not blind preregistration: paper and plotted data already public and viewed; exact numerical prediction unrun before protocol. No calibration to curves.",
+  "physical_inputs": {
+    "length_mm": 64.94,
+    "diameter_mm": 37.82,
+    "confined_pore_volume_ml": 13.93,
+    "gas_perm_mD": 124,
+    "initial_water": 0.101,
+    "residual_oil": 0.545,
+    "effective_oil_perm_mD": 87.1,
+    "effective_water_perm_mD": 1.19,
+    "water_viscosity_cP_at20C": 1.098,
+    "oil_viscosity_cP_at20C": 31.77,
+    "rate_ml_per_hr": 15,
+    "outlet_pressure_pa": 200000,
+    "reported_endpoint_mobility_ratio": 0.42
+  },
+  "mapping": "Transform S=(Sw-Swi)/(1-Sor-Swi), mobile pore volume = measured confined total PV * (1-Sor-Swi). The original quadratic fractional-flow solver uses effective porosity = mobile PV / core bulk geometric volume, permeability gas K and viscosities rescaled by K/endpoint effective permeability. This is a fixed similarity transformation, not fitted parameterization; residual saturation and endpoints are supplied, so cannot independently predict absolute residual saturation or endpoint water pressure. Published experimental normalized pressure and recovery are held-out trajectory observations from this specimen, conditioned on measured inputs. Actual viscosity at experimental temperature is unavailable; nominal 20 C values used. No capillarity, gravity, compressibility or heterogeneity.",
+  "digitization": "Figure 9 left red 3A-2 only at predetermined mobile pore-volume Tm=0.1,...,1.2, use calibrated plot axes and nearest red data pixels median within ±2-pixel columns. Exclude black/blue markers and legend (outside trace). Figure 7 red 3A-2 open circle centers for Tm∈[0.1,1.2] that can be unambiguously separated from other colors; record selected pixel centers and axes, no model-guided selection. Both curves are figure-digitized, not source instrument time series; sample points correlated. Exclude ambiguous overlapping markers by color/geometry only. At least eight points each. Approximate plot precision reported by pixel scale; not formal measurement uncertainty.",
+  "numerics": {
+    "cells": [
+      60,
+      120,
+      240,
+      480
+    ],
+    "tm_max": 1.2,
+    "frames": 120,
+    "optional_sensitivity": "Separate secondary check using reported endpoint mobility ratio M=0.42 (actual experiment temperature difference unknown), not replacing primary metrics."
+  },
+  "gates": {
+    "min_pressure_points": 8,
+    "min_recovery_points": 8,
+    "normalized_pressure_MAE_max": 0.05,
+    "normalized_pressure_max_abs_error": 0.1,
+    "normalized_recovery_RMSE_max": 0.05,
+    "normalized_recovery_max_abs_error": 0.1,
+    "finest_two_pressure_MAE_difference_max": 0.015,
+    "finest_two_recovery_MAE_difference_max": 0.01,
+    "conservation_scaled_mobile_PV_max": 1e-9,
+    "saturation_bound_violation_max": 1e-10
+  },
+  "acceptance": "PASS only if every gate satisfied; REVIEW/REJECT otherwise. A pass would mean only this endpoint-conditioned laboratory benchmark, not OPM/field/commercial qualification. No thresholds changed post-run."
+}

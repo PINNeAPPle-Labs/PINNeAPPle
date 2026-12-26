@@ -1,0 +1,1 @@
+- RBF and ordinary Kriging surrogates with leave-one-out errors and per-sample outlier scores (`pinneapple_data.approximation`).

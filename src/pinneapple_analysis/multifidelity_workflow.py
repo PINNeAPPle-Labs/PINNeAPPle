@@ -256,11 +256,15 @@ class MultiFidelityWorkflow:
         """Evaluate the nested design, fit the co-kriging model and the high-fidelity-only one, score both."""
         t0 = time.perf_counter()
         design_low, design_high = self.plan.designs(self.bounds)
+        if not np.array_equal(design_high, design_low[:design_high.shape[0]]):
+            raise ValueError("the expensive design must be a prefix of the cheap design")
         values_low = np.asarray(self.low(design_low), dtype=np.float64).ravel()
         values_high = np.asarray(self.high(design_high), dtype=np.float64).ravel()
-        low_at_high = np.asarray(self.low(design_high), dtype=np.float64).ravel()
         if values_low.size != design_low.shape[0] or values_high.size != design_high.shape[0]:
             raise ValueError("a level returned a number of values that does not match its design")
+        # FidelityPlan.designs supplies the expensive designs as an exact prefix.
+        # Use the measured cheap values, not a second evaluation of the same rows.
+        low_at_high = values_low[:design_high.shape[0]].copy()
         model = CoKriging.fit(design_low, values_low, design_high, values_high, low_at_high=low_at_high)
         high_only = GaussianProcess().fit(design_high, values_high)
         run = MultiFidelityRun(plan=self.plan, design_low=design_low, values_low=values_low,
@@ -271,12 +275,13 @@ class MultiFidelityWorkflow:
             truth = np.asarray(self.oracle(test), dtype=np.float64).ravel()
             scale = float(np.linalg.norm(truth))
             if scale > 0:
-                co = model.predict(test, low_values=np.asarray(self.low(test), dtype=np.float64).ravel(),
-                                   return_std=False)
+                low_test = np.asarray(self.low(test), dtype=np.float64).ravel()
+                if low_test.size != test.shape[0]:
+                    raise ValueError("the cheap level returned a number of values that does not match its holdout")
+                co = model.predict(test, low_values=low_test, return_std=False)
                 run.error_co_kriging = float(np.linalg.norm(co - truth) / scale)
                 run.error_high_only = float(np.linalg.norm(high_only.predict(test) - truth) / scale)
-                run.error_low = float(np.linalg.norm(np.asarray(self.low(test), dtype=np.float64).ravel() - truth)
-                                      / scale)
+                run.error_low = float(np.linalg.norm(low_test - truth) / scale)
             run.n_test = int(test.shape[0])
         run.seconds = round(time.perf_counter() - t0, 4)
         return run
@@ -352,9 +357,8 @@ def benchmark_multifidelity_workflow(*, repeats: int = 5, plan: FidelityPlan | N
     model that is only three times cheaper than the fine one does not pay here, and the workflow says so. A benchmark
     that compared equal *counts* only would have hidden it, which is why this one reports both.
     """
-    from scipy.stats import qmc
-
     from pinneapple_physics.active_design import design_box, source_rod
+    from scipy.stats import qmc
 
     plan = plan or FidelityPlan(n_high=10, n_low=64, cost_ratio=0.02, seed=seed)
     problem, _ = source_rod()

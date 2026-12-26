@@ -28,7 +28,7 @@ New to PINNeAPPle? Pick your next step:
 | Train Large Physics Models over a design space (native, SMART-inspired, PhysicsNeMo) | [High-level LPM training](docs/guides/lpm_pipeline.md#train-an-lpm-with-the-high-level-api) |
 | Learn interactively | [Colab notebooks](notebooks/colab/README.md) |
 | Work with a coding agent | [506 PINNeAPPle Agent Skills](.agents/skills/README.md) · [Skill catalog](.agents/skills/CATALOG.md) · [MCP server](docs/guides/mcp_server.md) |
-| Contribute code, docs or examples | [Contributor Hub: find your first issue](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3759) · [Contributor quickstart](#contribute) · [Full issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) |
+| Contribute code, docs or examples | [Contributor Hub: find your first issue](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3759) · [Contributor quickstart](#contribute) · [Full issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) · [Meet the contributors](#community-contributors) |
 
 ### Use PINNeAPPle
 
@@ -560,6 +560,30 @@ provenance rules — is in [`docs/licensing.md`](docs/licensing.md). The short v
   the SPDX 2.3 and CycloneDX 1.5 SBOMs are in [`docs/compliance/sbom/`](docs/compliance/sbom/).
 
 The compliance gate (`make compliance`) checks the records; the policy is not a legal opinion.
+
+## Community contributors
+
+Thank you to the community members who have helped make PINNeAPPle better through code,
+documentation, independent tests, thoughtful proposals and reproducible bug reports. Every
+contribution matters, including work still under review.
+
+**Contributors with merged pull requests**
+
+[Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan) · [Ashutosh-Panda2004](https://github.com/Ashutosh-Panda2004) · [Bhavyashah20](https://github.com/Bhavyashah20) · [blazze-dev](https://github.com/blazze-dev) · [enezmeric](https://github.com/enezmeric)  
+[F123Dash](https://github.com/F123Dash) · [gpartin](https://github.com/gpartin) · [henrivalle](https://github.com/henrivalle) · [jay23606](https://github.com/jay23606) · [jrHoss](https://github.com/jrHoss)  
+[kartikbhai23](https://github.com/kartikbhai23) · [Kintan-mamik07](https://github.com/Kintan-mamik07) · [MarcosBrum](https://github.com/MarcosBrum) · [matteus-dev1](https://github.com/matteus-dev1) · [MaverikVoid](https://github.com/MaverikVoid)  
+[mbhavyaa](https://github.com/mbhavyaa) · [Mr-Neutr0n](https://github.com/Mr-Neutr0n) · [prathmeshdatarv16-del](https://github.com/prathmeshdatarv16-del) · [sanjana658](https://github.com/sanjana658) · [ShravyaHegade](https://github.com/ShravyaHegade)  
+[Subhadip-Paul2006](https://github.com/Subhadip-Paul2006) · [v3ravani](https://github.com/v3ravani)
+
+**Additional community contributors and issue reporters**
+
+[Dragver9875](https://github.com/Dragver9875) · [michaltakac](https://github.com/michaltakac) · [nishankchandoliya](https://github.com/nishankchandoliya)
+
+This community acknowledgement is based on public repository activity, not contribution
+counts or a claim that every submission has been accepted. See the [merged PR history](https://github.com/PINNeAPPle-Labs/PINNeAPPle/pulls?q=is%3Apr+is%3Amerged),
+[issue tracker](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues) and [GitHub contributors](https://github.com/PINNeAPPle-Labs/PINNeAPPle/graphs/contributors)
+for the underlying records. The list is maintained as a living acknowledgement; if we have missed
+a contribution, please let us know. Want to join in? Start at the [Contributor Hub](https://github.com/PINNeAPPle-Labs/PINNeAPPle/issues/3759).
 
 ## Contributing and support
 

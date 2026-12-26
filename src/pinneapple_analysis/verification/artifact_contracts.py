@@ -20,6 +20,14 @@ class FieldContract:
     location: str = "node"
 
 
+def _location_declaration(location: object) -> str:
+    if location is None:
+        return "missing"
+    if not isinstance(location, str):
+        return "invalid"
+    return "declared" if location.strip() else "missing"
+
+
 def check_field_contracts(
     stage: str,
     expected: Sequence[FieldContract],
@@ -39,14 +47,31 @@ def check_field_contracts(
                                 reason="Required field missing",
                                 suggested_action="Restore field from the original source"))
             continue
+        locations = {
+            "expected": _location_declaration(field.location),
+            "actual": _location_declaration(observed.location),
+        }
+        comparable = all(value == "declared" for value in locations.values())
+        keys = ("unit", "components", "frame", "location") if comparable else ("unit", "components", "frame")
         mismatch = {key: {"expected": getattr(field, key), "actual": getattr(observed, key)}
-                    for key in ("unit", "components", "frame", "location")
-                    if getattr(field, key) != getattr(observed, key)}
-        checks.append(Check(f"field:{field.name}", stage,
-                            Status.FAIL if mismatch else Status.PASS,
-                            evidence={"mismatches": mismatch},
-                            reason="Field metadata mismatch" if mismatch else "",
-                            suggested_action="Verify unit/frame mapping against raw source" if mismatch else None))
+                    for key in keys if getattr(field, key) != getattr(observed, key)}
+        evidence = {"mismatches": mismatch}
+        if not comparable:
+            evidence["location_declarations"] = locations
+
+        if "invalid" in locations.values():
+            status, reason, action = (Status.FAIL, "Invalid field location declaration",
+                                      "Declare a nonblank string for field location")
+        elif mismatch:
+            status, reason, action = (Status.FAIL, "Field metadata mismatch",
+                                      "Verify unit/frame mapping against raw source")
+        elif not comparable:
+            status, reason, action = (Status.NOT_RUN, "Field location declaration missing",
+                                      "Record explicit field location declarations")
+        else:
+            status, reason, action = Status.PASS, "", None
+        checks.append(Check(f"field:{field.name}", stage, status, evidence=evidence,
+                            reason=reason, suggested_action=action))
     return checks
 
 

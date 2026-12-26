@@ -1,0 +1,1 @@
+- Field metadata contracts distinguish missing location declarations from invalid types and do not report matching missing declarations as a pass.

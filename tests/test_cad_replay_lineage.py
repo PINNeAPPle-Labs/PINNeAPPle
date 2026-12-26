@@ -1,4 +1,4 @@
-"""Replay-lineage tests stop at the metadata boundary; no CAD or solver is run."""
+"""Replay-lineage tests cover metadata and persisted JSON; no CAD or solver is run."""
 
 import hashlib
 import json
@@ -171,8 +171,81 @@ def test_lineage_cannot_be_attached_to_non_replay_manifest(replay_boundary):
     original["replay_lineage"] = prior["replay_lineage"]
     replay_boundary(original, invalid=True)
 
+
 @pytest.mark.parametrize("missing", ["source_sha256", "provenance"])
 def test_existing_lineage_requires_complete_current_replay_metadata(replay_boundary, missing):
     prior = replay_boundary(fixture_manifest())
     del prior[missing]
     replay_boundary(prior, invalid=True)
+
+
+@pytest.mark.parametrize("source_kind", ["original", "legacy-replay", "incomplete"])
+def test_public_replay_roundtrip_persists_lineage(monkeypatch, tmp_path, source_kind):
+    """Exercise the real JSON writer/read-back with no CAD/solver/provider work."""
+    # Unitless sentinels solely for the existing post-selection scalar guard.
+    # They do not describe a physical design and no geometry is calculated.
+    parameters = {"bore": 1, "wall": 1, "label": "opaque-fixture"}
+    reported = {"bore": "explicit", "wall": "default", "label": "llm"}
+    source_sha = "b" * 64
+    if source_kind == "legacy-replay":
+        reported = dict.fromkeys(parameters, "replay")
+    elif source_kind == "incomplete":
+        reported = None
+        source_sha = None
+    saved = fixture_manifest(parameters=parameters.copy())
+    for key, value in (("provenance", reported), ("source_sha256", source_sha)):
+        if value is None:
+            saved.pop(key)
+        else:
+            saved[key] = value
+    input_path = tmp_path / "input.json"
+    input_path.write_bytes(json.dumps(saved, indent=4).encode())
+    expected_lineage = {
+        "source_sha256": source_sha,
+        "provenance": reported,
+        "source_kind": source_kind,
+    }
+    selections = []
+    exports = []
+
+    class MockPart:
+        def Volume(self):
+            # Return the fixture scalar required by the existing consistency guard.
+            return 3.141592653589793 * 2 * 1000
+
+    def fake_select(params, optimize, locked):
+        selections.append((params.copy(), optimize, locked))
+        return {"bore": 1, "path": ["start", "end"], "metrics": {"length_m": 1}}, []
+
+    def fake_export(parts, dest, reference):
+        assert isinstance(parts["line"], MockPart)
+        assert reference is None
+        exports.append(dest)
+        return {}
+
+    monkeypatch.setattr(eng, "DEFAULTS", dict.fromkeys(parameters))
+    monkeypatch.setattr(
+        eng, "plan", lambda *_: {"version": 1, "kind": "water_transfer", "units": "mm"}
+    )
+    monkeypatch.setattr(eng, "validate", dict)
+    monkeypatch.setattr(eng, "select", fake_select)
+    monkeypatch.setattr(eng, "assemble", lambda *_: {"line": MockPart()})
+    monkeypatch.setattr(eng, "export", fake_export)
+    monkeypatch.setattr(eng, "measure", lambda _: {"mock": True})
+
+    immediate_hashes = []
+    for _ in range(2):
+        expected_hash = hashlib.sha256(input_path.read_bytes()).hexdigest()
+        result = eng.design(replay=input_path, out=tmp_path / "runs")
+        input_path = exports[-1] / "engineering.json"
+        assert str(input_path.parent) == result["directory"]
+        written = json.loads(input_path.read_bytes())
+        assert written["replay_lineage"] == expected_lineage
+        assert written["source_sha256"] == expected_hash
+        assert written["provenance"] == dict.fromkeys(parameters, "replay")
+        assert written["parameters"] == parameters
+        immediate_hashes.append(expected_hash)
+
+    assert immediate_hashes[0] != immediate_hashes[1]
+    assert selections == [(parameters, False, True)] * 2
+    assert len(set(exports)) == 2

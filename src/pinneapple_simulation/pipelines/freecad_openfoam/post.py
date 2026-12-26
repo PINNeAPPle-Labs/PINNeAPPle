@@ -14,7 +14,9 @@ Everything is read from the case (latest time) with the finite-volume reader of 
 """
 from __future__ import annotations
 
+import gzip
 import math
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -155,12 +157,70 @@ def wall_loads(case: str | Path, walls: list[str], nu: float, rho: float) -> dic
             "yplus": yp}
 
 
+def _dimensions(path: Path) -> tuple[int, ...]:
+    """Read dimensional exponents directly from the native field header (including gzip)."""
+    opener = gzip.open if path.suffix == ".gz" else open
+    with opener(path, "rb") as f:
+        head = f.read(16384).decode("ascii", errors="replace")
+    match = re.search(r"dimensions\s*\[([^]]+)\]", head)
+    if match is None:
+        raise ValueError(f"missing physical dimensions: {path.name}")
+    try:
+        return tuple(int(v) for v in match.group(1).split())
+    except ValueError as exc:
+        raise ValueError(f"unsupported field dimensions: {path.name}") from exc
+
+
+def validate_internal_fields(res: CaseResult, kinds: dict[str, str]) -> dict[str, float]:
+    """Reject incomplete native incompressible FV fields before deriving training labels.
+
+    The generic reader permits phi reconstruction for exploratory plotting. It is not
+    evidence of the solver's discrete continuity equation and cannot certify labels.
+    """
+    fv, fd = res.fv, res.fd
+    if not isinstance(res.time, (int, float)) or not np.isfinite(res.time) or res.time <= 0:
+        raise ValueError("no positive solved field time")
+    expected = {"U": (0, 1, -1, 0, 0, 0, 0), "p": (0, 2, -2, 0, 0, 0, 0),
+                "phi": (0, 3, -1, 0, 0, 0, 0)}
+    if res.scalar:
+        expected[res.scalar] = (0, 0, 0, 0, 0, 0, 0)
+    for name, dims in expected.items():
+        if name not in fd.files or _dimensions(fd.files[name]) != dims:
+            raise ValueError(f"missing or incompatible native dimensions for {name!r}")
+    arrays = [(res.U, (fv.nc, 3)), (res.p, (fv.nc,)), (fv.V, (fv.nc,))]
+    if res.scalar:
+        arrays.append((res.s, (fv.nc,)))
+    if any(v is None or v.shape != shape or not np.isfinite(v).all() for v, shape in arrays):
+        raise ValueError("nonfinite or misaligned cell solution")
+    if fv.nc <= 0 or np.any(fv.V <= 0):
+        raise ValueError("nonpositive fluid cell volume")
+    if fd.phi is None:
+        raise ValueError("native face flux phi required for training-label conservation")
+    phi = np.concatenate(fd.phi)
+    if phi.shape != fv.Smag.shape or not np.isfinite(phi).all():
+        raise ValueError("nonfinite or misaligned native face flux")
+    declared = set(kinds)
+    actual = {p["name"] for p in fd.patches if int(p["nFaces"]) > 0}
+    if declared != actual:
+        raise ValueError(f"declared/native populated patches differ: {sorted(declared ^ actual)}")
+    F = fv.flux(res.U, fv.bvals("U", res.U), fd.phi)
+    boundary = F[fv.ni:]
+    qin = -float(boundary[boundary < 0].sum())
+    if qin <= 0:
+        raise ValueError("native boundary field has no inflow")
+    return {"native_global_flux_relative_error": abs(float(boundary.sum())) / qin,
+            "native_cell_flux_l1_relative_error": float(np.abs(fv.sum_faces(F)).sum()) / qin,
+            "native_min_cell_volume_m3": float(fv.V.min()), "native_field_time": float(res.time)}
+
+
 def read_case(case: str | Path, kinds: dict[str, str], rho: float, sections: list[Section] = (),
-              scalar: str | None = None, nu: float = 1e-6) -> dict[str, Any]:
+              scalar: str | None = None, nu: float = 1e-6, *, strict_native: bool = False) -> dict[str, Any]:
     """Every measured quantity of a finished case (see the module docstring); pressures in Pa."""
     case = Path(case)
     res = CaseResult(case, scalar)
     out: dict[str, Any] = {"time": res.time, "cells": res.n_cells, "patches": {}, "sections": {}}
+    if strict_native:
+        out.update(validate_internal_fields(res, kinds))
     for p, k in kinds.items():
         if k in ("inlet", "outlet"):
             d = res.patch(p)

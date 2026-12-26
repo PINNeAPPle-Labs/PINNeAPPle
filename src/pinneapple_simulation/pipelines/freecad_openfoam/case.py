@@ -66,6 +66,8 @@ class Physics:
             raise ValueError(f"turbulence {self.turbulence!r} is not laminar or kOmegaSST")
         if isinstance(self.scalar, dict):
             self.scalar = ScalarSpec(**self.scalar)
+        if self.scalar is not None and self.scalar.name != "T":
+            raise ValueError("this scalarTransportFoam pipeline supports the native field T only")
         if self.scalar is not None and self.solver != "simpleFoam":
             raise ValueError("the passive scalar is solved on a converged steady flow: use simpleFoam")
 

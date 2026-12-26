@@ -26,6 +26,9 @@ class TrainingResult:
 def fit_prepared(dataset, *, adapter: TrainingAdapter, seed=0, budget_seconds=60.0):
     if not math.isfinite(budget_seconds) or budget_seconds <= 0:
         raise ValueError("Training budget must be finite and positive")
+    from .case_qualification import enforce_admission
+
+    enforce_admission(dataset)
     parts = dataset.partitions
     names = ("train", "validation", "test")
     if any(not parts.get(name) for name in names):

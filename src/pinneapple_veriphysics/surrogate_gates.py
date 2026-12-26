@@ -14,7 +14,7 @@ Four gates, each with a number and a tolerance:
     the data. Reporting only the model's drift hides the case where the reference itself leaks; reporting both lets
     a reviewer see which of the two moved.
 ``boundary``
-    for every Dirichlet condition the bundle declares on a structured bundle's edge (``region="x_low"``), the mean
+    for every Dirichlet condition the bundle declares on a structured bundle's edge (``region="x_low"``), the maximum
     deviation of the predicted values there from the declared value, relative to the field's own scale.
 ``residual``
     the governing equation's residual evaluated on the prediction by finite differences, normalised by the size of
@@ -92,12 +92,10 @@ def _grid(bundle: Any, axes: Sequence[str] = ("t", "x")) -> tuple[np.ndarray, np
 def _derivatives(field: np.ndarray, t: np.ndarray, x: np.ndarray) -> dict[str, np.ndarray]:
     """Second-order finite differences on the interior; the edges are excluded from the norm, not wrapped."""
     u = np.asarray(field, dtype=np.float64)
-    dt = np.gradient(t) if len(t) > 2 else np.array([t[1] - t[0]] * len(t))
-    dx = np.gradient(x)
-    u_t = np.gradient(u, axis=0) / dt[:, None]
-    u_x = np.gradient(u, axis=1) / dx[None, :]
-    u_xx = np.gradient(u_x, axis=1) / dx[None, :]
-    u_tt = np.gradient(u_t, axis=0) / dt[:, None]
+    u_t = np.gradient(u, t, axis=0, edge_order=2)
+    u_x = np.gradient(u, x, axis=1, edge_order=2)
+    u_xx = np.gradient(u_x, x, axis=1, edge_order=2)
+    u_tt = np.gradient(u_t, t, axis=0, edge_order=2)
     return {"u_t": u_t, "u_x": u_x, "u_xx": u_xx, "u_tt": u_tt}
 
 
@@ -136,9 +134,8 @@ def conduction_residual(field: np.ndarray, cases: np.ndarray, x: np.ndarray, *, 
     direction. Pass ``axes=("case", "x")`` to :func:`run_surrogate_gates` to select this family.
     """
     u = np.asarray(field, dtype=np.float64)
-    dx = np.gradient(np.asarray(x, dtype=np.float64))
-    u_x = np.gradient(u, axis=-1) / dx
-    return k * (np.gradient(u_x, axis=-1) / dx) + f
+    u_x = np.gradient(u, x, axis=-1, edge_order=2)
+    return k * np.gradient(u_x, x, axis=-1, edge_order=2) + f
 
 
 #: The equations a bundle from PDEBench or a solver case usually names. A caller with a different one passes
@@ -155,8 +152,40 @@ RESIDUALS: dict[str, Callable[..., np.ndarray]] = {
 }
 
 
-def _interior(a: np.ndarray) -> np.ndarray:
-    return a[1:-1, 1:-1] if a.ndim == 2 else a
+def _interior(a: np.ndarray, *, steady: bool) -> np.ndarray:
+    # Case axis is a population, not a coordinate being differentiated.
+    return a[:, 1:-1] if steady else a[1:-1, 1:-1]
+
+
+def _field_axes(bundle: Any, field: str) -> tuple[str, ...]:
+    fields = getattr(bundle.manifest, "fields", None)
+    spec = fields.get(field) if hasattr(fields, "get") else None
+    return tuple(getattr(spec, "axes", None) or bundle.axes)
+
+
+def _strict_coordinate(coords: np.ndarray, count: int, *, minimum: int) -> bool:
+    return (coords.ndim == 1 and len(coords) == count and count >= minimum
+            and np.isfinite(coords).all() and bool(np.all(np.diff(coords) > 0)))
+
+
+def _equation_terms(operator, values, first, second, parameters):
+    # Preserve the public residual callables, but derive the scale from the
+    # actual terms with the same discrete derivatives and physical coordinates.
+    if operator is conduction_residual:
+        k = parameters.get("k", 1.0)
+        f = parameters.get("f", 0.0)
+        return (conduction_residual(values, first, second, k=k, f=0),
+                np.broadcast_to(f, values.shape))
+    d = _derivatives(values, first, second)
+    if operator is advection_residual:
+        return d["u_t"], parameters.get("c", 1.0) * d["u_x"]
+    if operator is burgers_residual:
+        return d["u_t"], values * d["u_x"], -parameters.get("nu", 0.01) * d["u_xx"]
+    if operator is diffusion_residual:
+        return d["u_t"], -parameters.get("alpha", 0.1) * d["u_xx"]
+    if operator is wave_residual:
+        return d["u_tt"], -parameters.get("c", 1.0) ** 2 * d["u_xx"]
+    return None
 
 
 # ── the report ──────────────────────────────────────────────────────────────────────────────────────────────
@@ -194,6 +223,24 @@ class SurrogateGateReport:
         ran = [r for r in self.results if r.passed is not None]
         return bool(ran) and all(r.passed for r in ran)
 
+    def decision(self, required: Sequence[str] | None = None) -> str:
+        """Strict numerical decision for requested checks, not engineering approval.
+
+        Legacy `ok` deliberately only summarizes checks that ran. Missing
+        checks or unmeasured results cannot grant this scoped approval.
+        """
+        required = tuple(required) if required is not None else tuple(r.check_id for r in self.results)
+        if any(r.passed is False for r in self.results):
+            return "REJECT"
+        ids = [r.check_id for r in self.results]
+        if not required or len(set(ids)) != len(ids) or any(
+            (r := self.get(name)) is None or r.passed is not True
+            or r.value is None or not np.isfinite(r.value)
+            for name in required
+        ):
+            return "REVIEW"
+        return "APPROVED"
+
     @property
     def failed(self) -> list[str]:
         return [r.check_id for r in self.results if r.passed is False]
@@ -211,7 +258,7 @@ class SurrogateGateReport:
 
     def to_dict(self) -> dict[str, Any]:
         return {"model": self.model, "bundle_id": self.bundle_id, "field": self.field, "ok": self.ok,
-                "failed": self.failed, "gates": [r.to_dict() for r in self.results]}
+                "failed": self.failed, "decision": self.decision(), "gates": [r.to_dict() for r in self.results]}
 
     def record(self, ledger, *, inputs_sha256: str, tool_version: str = "1") -> list[Any]:
         """Seal every gate that ran into an ``EvidenceLedger`` (a gate that did not run gets no entry)."""
@@ -238,9 +285,25 @@ def _accuracy(predicted: Any, reference: Any, field: str, tolerance: float,
               region: Any = None) -> SurrogateGateResult:
     if reference is None:
         raise NotApplicable("no reference was given")
+    if hasattr(reference, "field_array"):
+        try:
+            pa, ra = _field_axes(predicted, field), _field_axes(reference, field)
+            aligned = pa == ra and all(np.array_equal(predicted.axis_array(a), reference.axis_array(a)) for a in pa)
+        except (AttributeError, KeyError, TypeError):
+            raise NotApplicable("reference field coordinates are not provided") from None
+        if not aligned:
+            raise NotApplicable("reference field coordinates are not explicitly aligned")
+        pm, rm = getattr(predicted.manifest, "fields", None), getattr(reference.manifest, "fields", None)
+        if hasattr(pm, "get") and hasattr(rm, "get"):
+            pfield, rfield = pm.get(field), rm.get(field)
+            if any(getattr(pfield, a, None) != getattr(rfield, a, None)
+                   for a in ("unit", "location", "components")):
+                raise NotApplicable("reference field units, location or component order do not match")
     pred = _cut(np.asarray(predicted.field_array(field), dtype=np.float64), region)
     ref = _cut(np.asarray(reference if not hasattr(reference, "field_array") else reference.field_array(field),
                           dtype=np.float64), region)
+    if not pred.size or not np.isfinite(pred).all() or not np.isfinite(ref).all():
+        return SurrogateGateResult("accuracy", False, detail="nonfinite or empty comparison field")
     err = relative_l2(pred, ref)
     where = "the compared region" if region is None else f"the compared region ({pred.shape[0]} slices)"
     return SurrogateGateResult("accuracy", err <= tolerance, err, tolerance, f"relative L2 of '{field}' over {where}")
@@ -249,7 +312,8 @@ def _accuracy(predicted: Any, reference: Any, field: str, tolerance: float,
 def _conserved_integral(bundle: Any, field: str, axis: str) -> np.ndarray:
     values = np.asarray(bundle.field_array(field), dtype=np.float64)
     coords = np.asarray(bundle.axis_array(axis), dtype=np.float64)
-    if values.ndim != 2 or values.shape[-1] != coords.shape[0]:
+    if (values.ndim != 2 or _field_axes(bundle, field) != ("t", axis)
+            or not _strict_coordinate(coords, values.shape[-1], minimum=2)):
         raise NotApplicable(f"'{field}' is {values.shape} on axis '{axis}' of {coords.shape}: not an integrable "
                             "grid field")
     return np.trapezoid(values, coords, axis=-1)
@@ -262,47 +326,73 @@ def _conservation(predicted: Any, reference: Any, field: str, tolerance: float,
     integral = _conserved_integral(predicted, field, axis)
     if region is not None:
         integral = integral[region]
+    if len(integral) < 2:
+        raise NotApplicable("conservation needs at least two time steps")
+    if not np.isfinite(integral).all():
+        return SurrogateGateResult("conservation", False, detail="nonfinite predicted integral")
     i0 = float(integral[0])
     scale = max(abs(i0), float(np.max(np.abs(integral))))
     if scale <= 1e-12 * max(1.0, float(np.max(np.abs(predicted.field_array(field))))):
         raise NotApplicable("the integral of the prediction is zero to rounding: its drift is not a measurement")
     model_drift = float(np.max(np.abs(integral - i0)) / scale)
     detail = f"relative drift of the integral of '{field}' over {len(integral)} steps"
+    worst = model_drift
     if reference is not None:
-        try:
-            ref = _conserved_integral(reference, field, axis)
-            ref = ref if region is None else ref[region]
-            ref_scale = max(abs(float(ref[0])), float(np.max(np.abs(ref))))
-            detail += f"; the data drifts {float(np.max(np.abs(ref - ref[0])) / ref_scale):.1e} over the same steps"
-        except NotApplicable:
-            pass
-    return SurrogateGateResult("conservation", model_drift <= tolerance, model_drift, tolerance, detail)
+        if not hasattr(reference, "field_array"):
+            raise NotApplicable("reference conservation requires a bundle with integration coordinates")
+        if any(not np.array_equal(predicted.axis_array(a), reference.axis_array(a)) for a in ("t", axis)):
+            raise NotApplicable("reference conservation coordinates do not match prediction")
+        ref = _conserved_integral(reference, field, axis)
+        ref = ref if region is None else ref[region]
+        if len(ref) != len(integral) or not np.isfinite(ref).all():
+            return SurrogateGateResult("conservation", False, detail="invalid reference integral")
+        ref_scale = max(abs(float(ref[0])), float(np.max(np.abs(ref))))
+        if ref_scale <= 1e-12 * max(1.0, float(np.max(np.abs(reference.field_array(field))))):
+            raise NotApplicable("reference integral is zero to rounding")
+        ref_drift = float(np.max(np.abs(ref - ref[0])) / ref_scale)
+        detail += f"; the data drifts {ref_drift:.1e} over the same steps"
+        worst = max(worst, ref_drift)
+    return SurrogateGateResult("conservation", worst <= tolerance, worst, tolerance, detail)
+
 
 
 def _boundary(predicted: Any, field: str, tolerance: float) -> SurrogateGateResult:
     """Dirichlet conditions on the edges of a structured bundle, checked on the prediction."""
     manifest = predicted.manifest
-    declared = [bc for bc in manifest.physics.boundary_conditions if bc.kind == "dirichlet"]
+    declared = [bc for bc in manifest.physics.boundary_conditions if bc.kind == "dirichlet" and bc.field == field]
     if not declared:
-        raise NotApplicable("the bundle declares no Dirichlet boundary condition to check against")
+        raise NotApplicable(f"the bundle declares no Dirichlet condition for '{field}'")
     values = np.asarray(predicted.field_array(field), dtype=np.float64)
+    if not values.size or not np.isfinite(values).all():
+        return SurrogateGateResult("boundary", False, detail="nonfinite or empty predicted field")
     scale = float(np.max(np.abs(values))) or 1.0
-    problems: list[str] = []
+    missing: list[str] = []
     worst = 0.0
     checked = 0
     for bc in declared:
-        side = _edge_index(values, bc.region, predicted.axes)
+        side = _edge_index(values, bc.region, _field_axes(predicted, field))
         if side is None:
-            problems.append(f"region '{bc.region}' does not name an edge of this bundle, so '{bc.field}' there is "
-                            "unverified")
+            missing.append(f"region '{bc.region}' does not name an edge of this bundle, so '{field}' there is unverified")
             continue
-        target = float(bc.value if bc.value is not None else 0.0)
-        deviation = float(np.mean(np.abs(values[side] - target))) / scale
+        if bc.value is None or getattr(bc, "expression", ""):
+            missing.append(f"'{bc.region}' has no supported explicit numeric value")
+            continue
+        target = np.asarray(bc.value, dtype=np.float64)
+        if target.ndim != 0 or not np.isfinite(target):
+            missing.append(f"'{bc.region}' has no finite scalar target")
+            continue
+        deviation = float(np.max(np.abs(values[side] - target))) / max(scale, abs(float(target)))
         worst = max(worst, deviation)
         checked += 1
-    passed = not problems and checked > 0 and worst <= tolerance
-    return SurrogateGateResult("boundary", passed, worst, tolerance,
-                               "; ".join(problems) or f"{checked} Dirichlet condition(s) checked on '{field}'")
+    if worst > tolerance:
+        return SurrogateGateResult("boundary", False, worst, tolerance,
+                                   f"{checked} Dirichlet condition(s) checked on '{field}' (max deviation)"
+                                   + ("; " + "; ".join(missing) if missing else ""))
+    if missing:
+        raise NotApplicable("; ".join(missing))
+    return SurrogateGateResult("boundary", checked > 0, worst, tolerance,
+                               f"{checked} Dirichlet condition(s) checked on '{field}' (max deviation)")
+
 
 
 def _edge_index(values: np.ndarray, region: str, axes: Sequence[str]) -> Any | None:
@@ -333,30 +423,84 @@ def _residual(predicted: Any, field: str, equation: str, parameters: Mapping[str
     if values.ndim != 2:
         raise NotApplicable(f"'{field}' is {values.shape}: the residual operators work on a (time, space) field, or "
                             "a (case, space) one with axes=('case', 'x')")
+    steady = axes[0] == "case"
+    if tuple(axes) != _field_axes(predicted, field) or axes[1] == axes[0]:
+        raise NotApplicable("residual axes do not match the field's declared order")
+    if residual is conduction_residual and not steady:
+        raise NotApplicable("steady conduction requires axes=('case', 'x')")
+    if residual in (advection_residual, burgers_residual, diffusion_residual, wave_residual) and axes[0] != "t":
+        raise NotApplicable("transient equation requires a time axis")
     first, second = _grid(predicted, axes)
-    if region is not None and isinstance(region, slice):
+    if region is not None:
+        if not isinstance(region, slice) or (region.step is not None and region.step != 1):
+            raise NotApplicable("residual requires a contiguous first-axis slice")
         first = first[region]
-    if len(first) != values.shape[0]:
-        raise NotApplicable(f"the region and the '{axes[0]}' axis disagree: the residual needs the coordinates of "
-                            "the part it differentiates")
+    if not (_strict_coordinate(second, values.shape[1], minimum=3)
+            and (first.ndim == 1 and len(first) == values.shape[0] and len(first) >= 1 and np.isfinite(first).all()
+                 if steady else _strict_coordinate(first, values.shape[0], minimum=3))):
+        raise NotApplicable("residual requires aligned finite coordinates and sufficient grid points")
+    if not np.isfinite(values).all() or any(not np.isfinite(v) for v in parameters.values()):
+        return SurrogateGateResult("residual", False, detail="nonfinite field or PDE parameter")
+    if residual is conduction_residual and parameters.get("k", 1.0) <= 0:
+        return SurrogateGateResult("residual", False, detail="nonpositive conductivity")
+    if residual is burgers_residual and parameters.get("nu", 0.01) < 0:
+        return SurrogateGateResult("residual", False, detail="negative viscosity")
+    if residual is diffusion_residual and parameters.get("alpha", 0.1) <= 0:
+        return SurrogateGateResult("residual", False, detail="nonpositive diffusivity")
     r = np.asarray(residual(values, first, second, **dict(parameters)), dtype=np.float64)
     if r.shape != values.shape:
         raise ValueError(f"the residual operator returned {r.shape} for a field of {values.shape}")
-    magnitude = float(np.linalg.norm(_interior(r).ravel()))
-    # The size of the equation's own terms: the spatial gradient the operator differentiates, and -- when the first
-    # axis is a time -- the time gradient as well. A first axis that is a case index is not a marching direction and
-    # its difference quotient is not a term of anything, so counting it would make the number depend on how far
-    # apart the design cases happen to be.
-    gradients = [np.gradient(values, axis=1)]
-    if str(axes[0]) == "t":
-        gradients.append(np.gradient(values, axis=0))
-    scale = sum(float(np.linalg.norm(_interior(g).ravel())) for g in gradients)
-    if scale == 0.0:
-        raise NotApplicable("the field has no gradient to compare the residual against (a constant field)")
-    value = magnitude / scale
+    if not np.isfinite(r).all():
+        return SurrogateGateResult("residual", False, detail="nonfinite residual")
+    # Evaluate each steady design separately so a large-magnitude case cannot
+    # hide another one. Spatial boundary points are checked by boundary gates.
+    interior = _interior(r, steady=steady)
+    def norm(a):
+        return np.sqrt(np.mean(a ** 2, axis=-1)) if steady else np.sqrt(np.mean(a ** 2))
+
+    magnitude = norm(interior)
+    terms = _equation_terms(residual, values, first, second, parameters) if residual in RESIDUALS.values() else None
+    if terms is None:
+        # Custom residual's units are unknown; use its absolute RMS, not an
+        # unrelated coordinate-index gradient or a falsely dimensionless norm.
+        value = float(np.max(magnitude))
+        detail = "absolute RMS in caller-provided residual units"
+    else:
+        scale = np.maximum.reduce([norm(_interior(term, steady=steady)) for term in terms])
+        # Numerical cancellation floor in the units of the actual differentiated
+        # terms; capped by the discretization precision, not a field-scale heuristic.
+        dx = float(np.min(np.diff(second)))
+        dt = None if steady else float(np.min(np.diff(first)))
+        if residual is conduction_residual:
+            k = abs(parameters.get("k", 1.0))
+            coefficient = k / dx**2
+            # Homogeneous conduction has just one differential term; division
+            # by that term would make every nonzero curvature equal to one.
+            if parameters.get("f", 0.0) == 0.0:
+                scale = k * np.ptp(values, axis=-1) / (second[-1] - second[0])**2
+        elif residual is advection_residual:
+            coefficient = 1 / dt + abs(parameters.get("c", 1.0)) / dx
+        elif residual is burgers_residual:
+            coefficient = 1 / dt + np.max(np.abs(values)) / dx + abs(parameters.get("nu", 0.01)) / dx**2
+        elif residual is diffusion_residual:
+            coefficient = 1 / dt + abs(parameters.get("alpha", 0.1)) / dx**2
+        else:
+            coefficient = 1 / dt**2 + parameters.get("c", 1.0)**2 / dx**2
+        amplitude = np.max(np.abs(values), axis=-1) if steady else np.max(np.abs(values))
+        floor = 100 * np.finfo(np.float64).eps * amplitude * coefficient
+        denominator = np.maximum(scale, floor)
+        if not np.isfinite(denominator).all() or not np.isfinite(magnitude).all():
+            return SurrogateGateResult("residual", False, detail="nonfinite residual normalization")
+        ratio = np.divide(magnitude, denominator, out=np.where(magnitude == 0, 0.0, np.inf),
+                          where=denominator > 0)
+        value = float(np.max(ratio))
+        detail = ("RMS residual / (k * field range / length²), worst steady case"
+                  if residual is conduction_residual and parameters.get("f", 0.0) == 0.0
+                  else "RMS residual / max RMS equation term (round-off floor; worst steady case)")
     name = getattr(residual, "__name__", "residual")
-    return SurrogateGateResult("residual", value <= tolerance, value, tolerance,
-                               f"{name} on the prediction, normalised by the size of its own terms")
+    return SurrogateGateResult("residual", bool(np.isfinite(value) and value <= tolerance), value, tolerance,
+                               f"{name} on the prediction: {detail}")
+
 
 
 def run_surrogate_gates(predicted: Any, *, reference: Any = None, field: str, model: str = "",
@@ -369,10 +513,20 @@ def run_surrogate_gates(predicted: Any, *, reference: Any = None, field: str, mo
                         axes: Sequence[str] = ("t", "x")) -> SurrogateGateReport:
     """Run the model-side gates over a prediction (a bundle whose field holds the model's answer).
 
+    Known PDE residuals use physical-coordinate equation terms, with a
+    characteristic domain-length curvature scale for homogeneous conduction.
+    Custom callbacks return residuals in caller-defined units scored by absolute
+    RMS. The strict report.decision(required=...) requires all named checks;
+    legacy ok summarizes only executed gates. Neither certifies mesh convergence
+    or independent provenance.
+
     ``region`` restricts accuracy, conservation and the residual to a slice of the first axis -- the held-out part,
     which is the only part a model's score means anything on. Boundary conditions are edge conditions and ignore
     it. ``axes`` names the two axes a residual differentiates over: ``("t", "x")`` for a transient field (the
     default), ``("case", "x")`` for a steady one stored as one row per design."""
+    if any(not np.isfinite(t) or t < 0 for t in (tolerance, conservation_tolerance,
+                                                  boundary_tolerance, residual_tolerance)):
+        raise ValueError("Gate tolerances must be finite and nonnegative")
     report = SurrogateGateReport(model=model, bundle_id=getattr(predicted.manifest, "id", ""), field=field)
     for gate in gates:
         try:
@@ -406,6 +560,7 @@ def run_structural_gates(mesh, prediction, *, material=None, reference=None,
     """
     from pinneapple_data.cae.static_fields import _from_mesh, _StructuralResult
     from pinneapple_physics.solid.static_field_checks import measure_static
+
     from .check_record import CheckReport, CheckResult
     from .findings import FAIL, NOT_RUN, PASS
 

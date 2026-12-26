@@ -10,6 +10,7 @@ import numpy as np
 @dataclass(frozen=True)
 class BenchmarkResult:
     trials: tuple
+    selected_architecture: str | None = None
 
     def leaderboard(self):
         rows = []
@@ -35,15 +36,19 @@ class BenchmarkResult:
         )
 
     def best(self, *, verified_only=True):
-        """Rank by validation only; require every seed to pass when verified_only."""
-        for row in self.leaderboard():
-            trials = [t for t in self.trials if t["architecture"] == row["architecture"]]
-            if not trials or any(t["status"] != "ok" for t in trials):
-                continue
-            if verified_only and any(t.get("verification_status") != "APPROVED" for t in trials):
-                continue
-            return row
-        raise ValueError("No eligible benchmark candidate")
+        """Return the preselected development winner, never choose a runner-up using locked test.
+
+        When the selected candidate fails or lacks final independent verification,
+        verified_only refuses rather than adaptively reusing the locked holdout.
+        """
+        if self.selected_architecture is None:
+            raise ValueError("No eligible benchmark candidate")
+        row = next(r for r in self.leaderboard() if r["architecture"] == self.selected_architecture)
+        trials = [t for t in self.trials if t["architecture"] == self.selected_architecture]
+        if verified_only and any(t.get("test_status") != "ok" or
+                                 t.get("verification_status") != "APPROVED" for t in trials):
+            raise ValueError("Preselected development winner failed or lacks locked verification; do not select a runner-up on this holdout")
+        return row
 
 
 def benchmark_prepared(
@@ -70,13 +75,17 @@ def benchmark_prepared(
     for dataset in datasets.values():
         signature = []
         groups = []
+        all_cases = set()
         for name in ("train", "validation", "test"):
             records = dataset.partitions[name]
             if not records:
                 raise ValueError("Empty partition")
             ids = [(r["case_id"], r["geometry_id"]) for r in records]
-            if len(set(ids)) != len(ids):
-                raise ValueError("Duplicate case")
+            case_ids = [case for case,_ in ids]
+            if (len(set(case_ids)) != len(ids) or all_cases & set(case_ids)
+                    or any(not case or not group for case,group in ids)):
+                raise ValueError("Duplicate or missing case/geometry identity")
+            all_cases.update(case_ids)
             signature.append(frozenset(ids))
             groups.append({g for _, g in ids})
         if any(groups[i] & groups[j] for i in range(3) for j in range(i + 1, 3)):
@@ -85,9 +94,16 @@ def benchmark_prepared(
             raise ValueError("All architectures must use identical case partitions")
         reference = signature
     trials = []
+    winner = None
+    winner_score = None
+    winner_models = []
+    # Hold at most the current architecture and the provisional winner in memory.
+    # Train/evaluate development only; the locked labels are not scored during candidate selection.
     for name, dataset in datasets.items():
+        current = []
         for seed in seeds:
-            row = {"architecture": name, "seed": seed, "verification_status": "NOT_EVALUATED"}
+            row = {"architecture": name, "seed": seed, "verification_status": "NOT_EVALUATED",
+                   "test_status": "NOT_SELECTED"}
             start = time.monotonic()
             try:
                 adapter = adapter_factories[name](dataset)
@@ -97,38 +113,46 @@ def benchmark_prepared(
                     seed=seed,
                     budget_seconds=budget_seconds,
                 )
-                val = adapter.evaluate(
-                    model, test=dataset.partitions["validation"], normalizer=dataset.normalizer
-                )
+                val = adapter.evaluate(model, test=dataset.partitions["validation"],
+                                       normalizer=dataset.normalizer)
                 score = float(val["rmse"])
                 if not math.isfinite(score) or score < 0:
                     raise ValueError("Invalid validation RMSE")
-                test = adapter.evaluate(
-                    model, test=dataset.partitions["test"], normalizer=dataset.normalizer
-                )
-                row.update(status="ok", validation_rmse=score, test_metrics=test)
-                if verification_cases is not None:
-                    from .case_verification import verify_cases
-
-                    try:
-                        cases = tuple(
-                            verification_cases(
-                                name, adapter, model, dataset.partitions["test"], dataset.normalizer
-                            )
-                        )
-                        expected = {r["case_id"] for r in dataset.partitions["test"]}
-                        if {c["case_id"] for c in cases} != expected:
-                            raise ValueError("Verification must cover exactly the held-out cases")
-                        report = verify_cases(
-                            cases, required=required_gates, options=verification_options
-                        )
-                        row.update(
-                            verification_status=report.status, verification_reports=report.reports
-                        )
-                    except Exception as exc:
-                        row["verification_error"] = f"{type(exc).__name__}: {exc}"
+                row.update(status="ok", validation_rmse=score)
+                current.append((adapter, model, row))
             except Exception as exc:
                 row.update(status="failed", error=f"{type(exc).__name__}: {exc}")
             row["elapsed_seconds"] = time.monotonic() - start
             trials.append(row)
-    return BenchmarkResult(tuple(trials))
+        if len(current) == len(seeds):
+            rank = (float(np.mean([row["validation_rmse"] for _,_,row in current])), name)
+            if winner_score is None or rank < winner_score:
+                winner, winner_score, winner_models = name, rank, current
+    # Freeze selection before any locked scoring. A failed winner is not a license
+    # to try the runner-up on the same final holdout.
+    if winner is not None:
+        dataset = datasets[winner]
+        for adapter, model, row in winner_models:
+            start = time.monotonic()
+            try:
+                test = adapter.evaluate(model, test=dataset.partitions["test"],
+                                        normalizer=dataset.normalizer)
+                if not isinstance(test, dict) or not math.isfinite(float(test["rmse"])) or float(test["rmse"]) < 0:
+                    raise ValueError("Invalid locked test RMSE")
+                row.update(test_status="ok", test_metrics=test)
+            except Exception as exc:
+                row.update(test_status="failed", test_error=f"{type(exc).__name__}: {exc}")
+            if row["test_status"] == "ok" and verification_cases is not None:
+                from .case_verification import verify_cases
+                try:
+                    cases = tuple(verification_cases(winner, adapter, model,
+                                                     dataset.partitions["test"], dataset.normalizer))
+                    expected = {r["case_id"] for r in dataset.partitions["test"]}
+                    if {c["case_id"] for c in cases} != expected:
+                        raise ValueError("Verification must cover exactly the held-out cases")
+                    report = verify_cases(cases, required=required_gates, options=verification_options)
+                    row.update(verification_status=report.status, verification_reports=report.reports)
+                except Exception as exc:
+                    row["verification_error"] = f"{type(exc).__name__}: {exc}"
+            row["locked_elapsed_seconds"] = time.monotonic() - start
+    return BenchmarkResult(tuple(trials), selected_architecture=winner)

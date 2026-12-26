@@ -93,3 +93,21 @@ def test_the_user_sets_the_approval_rules_and_can_save_them_as_default(tmp_path,
     assert TrustReport(checks=[]).min_score == 0.0                          # trust reports read it too
     with pytest.raises(ValueError, match="unknown policy fields"):
         load_policy({"residual_tolerance": 0.1})
+
+@pytest.mark.parametrize("inconclusive, expected", [("ignore", "REVIEW"), ("review", "REVIEW"), ("reject", "REJECT")])
+def test_grade_policy_detects_omitted_required_evidence(inconclusive, expected):
+    from pinneapple_veriphysics.policy import GradePolicy, decide
+    policy = GradePolicy(required=("mesh.convergence",), inconclusive=inconclusive)
+    decision, reasons = decide([{"code": "grade.reference", "status": "pass"}], policy)
+    assert decision == expected
+    assert "mesh.convergence is absent" in reasons[0]
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"min_coverage": float("nan")}, {"min_score": 1.01}, {"reference_tol": float("inf")},
+    {"robustness_band": (3, float("inf"))}, {"robustness_band": (4, 3)},
+])
+def test_grade_policy_refuses_invalid_thresholds(kwargs):
+    from pinneapple_veriphysics.policy import GradePolicy
+    with pytest.raises(ValueError):
+        GradePolicy(**kwargs)

@@ -1,0 +1,43 @@
+{
+  "n_observations": 10,
+  "n_numerical_solves": 40,
+  "n_experimental_groups": 2,
+  "relative_l2": 0.019698620099197223,
+  "mae_f": 0.000756978391706125,
+  "rmse_f": 0.0010541051698992289,
+  "mean_absolute_relative_error": 0.014265417292465821,
+  "max_absolute_relative_error": 0.03439188473037212,
+  "max_momentum_residual": 1.455650401041485e-13,
+  "max_wall_balance": 4.890192066626218e-15,
+  "max_work_balance": 8.820185476393424e-15,
+  "groups": [
+    {
+      "fluid": "saline water",
+      "source": "tcurve_single-phase_01.txt",
+      "n_observations": 3,
+      "reynolds_range": [
+        1329.0,
+        1681.0
+      ],
+      "mae_f": 0.000261946230352382,
+      "rmse_f": 0.0003113138007576256,
+      "relative_l2": 0.007282225715107932,
+      "mean_absolute_relative_error": 0.006448249773433196,
+      "mesh_32_to_64_relative_l2": 0.0007317073170754125
+    },
+    {
+      "fluid": "glycerin",
+      "source": "tcurve_single-phase_02.txt",
+      "n_observations": 7,
+      "reynolds_range": [
+        783.0,
+        1773.0
+      ],
+      "mae_f": 0.0009691350322863006,
+      "rmse_f": 0.0012433036776758665,
+      "relative_l2": 0.021618679727477018,
+      "mean_absolute_relative_error": 0.017615631943479808,
+      "mesh_32_to_64_relative_l2": 0.0007317073170765797
+    }
+  ]
+}

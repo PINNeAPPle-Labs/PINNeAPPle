@@ -1,0 +1,122 @@
+{
+  "scope": "Scientific astronomical observations; detector statistical uncertainties only.",
+  "versions": {
+    "astropy": "7.2.4",
+    "numpy": "2.3.5"
+  },
+  "sources": {
+    "ibcda4d0q_flc.fits": {
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/ibcda4d0q_flc.fits",
+      "sha256": "09832e3655b03a04ce592cf52009fadeb553299f596b4c778b1b52aa80e7e079"
+    },
+    "o8v502010_x1d.fits": {
+      "url": "https://mast.stsci.edu/api/v0.1/Download/file?uri=mast:HST/product/o8v502010_x1d.fits",
+      "sha256": "8c01972dbbbf8327a77991d174076b164df49f0fec37c9a961f2fadd22057fbb"
+    },
+    "UVIS2wfc3_map.fits": {
+      "url": "https://raw.githubusercontent.com/spacetelescope/hst_notebooks/main/notebooks/WFC3/uvis_time_dependent_photometry/UVIS2wfc3_map.fits",
+      "sha256": "a5738b6cad94ac6fa69aa38c8f610808454464762be9a84d9bac795a3f974b14"
+    },
+    "grw_70d5824_stiswfcnic_003.fits": {
+      "url": "https://ssb.stsci.edu/cdbs/calspec/grw_70d5824_stiswfcnic_003.fits",
+      "sha256": "6faea1017d3beb7c77f4c48a5d5b8f75abf2c0386a2f99a72111eaa688211c40"
+    }
+  },
+  "image": {
+    "filename": "ibcda4d0q_flc.fits",
+    "sha256": "09832e3655b03a04ce592cf52009fadeb553299f596b4c778b1b52aa80e7e079",
+    "TELESCOP": "HST",
+    "INSTRUME": "WFC3",
+    "DETECTOR": "UVIS",
+    "TARGNAME": "GD153",
+    "ROOTNAME": "ibcda4d0q",
+    "PROPOSID": 11903,
+    "CAL_VER": "3.8.0 (Aug-24-2026)",
+    "DATE-OBS": "2009-12-05",
+    "TIME-OBS": "13:31:11",
+    "EXPTIME": 1.0,
+    "FILTER": "F606W",
+    "CCDCHIP": 2,
+    "FLUXCORR": "COMPLETE",
+    "PHOTFLAM": 1.1539911e-19,
+    "APERTURE": "UVIS2-C512C-SUB",
+    "PFLTFILE": "iref$zcv20548i_pfl.fits",
+    "IDCTAB": "N/A",
+    "extver": 1,
+    "reject_bits": null,
+    "measurement": {
+      "flux_rate": 103296.52774389874,
+      "flux_rate_uncertainty": 333.7846275039129,
+      "background_rate_per_pixel": 0.2877193408058507,
+      "background_uncertainty": 0.03199632796915156,
+      "aperture_area_pixels": 313.82373046875,
+      "valid_area_fraction": 0.9989174823109771,
+      "n_background": 9890,
+      "flux_density": 1.3099260843666179e-14,
+      "flux_density_uncertainty": 4.2327965874322045e-17,
+      "stmag": 13.606883024328866,
+      "stmag_uncertainty": 0.003508366278982787
+    },
+    "notebook_unmasked": {
+      "flux_rate": 103300.41474448881,
+      "flux_rate_uncertainty": 333.7856389429303,
+      "background_rate_per_pixel": 0.2837914452019026,
+      "background_uncertainty": 0.031805053223544315,
+      "aperture_area_pixels": 314.163818359375,
+      "valid_area_fraction": 1.0,
+      "n_background": 10010,
+      "flux_density": 1.3099753762796577e-14,
+      "flux_density_uncertainty": 4.23280941371379e-17,
+      "stmag": 13.606842169346038,
+      "stmag_uncertainty": 0.003508244896451386
+    },
+    "published_reference_count_rate": 103300.375759,
+    "published_reference_stmag": 13.606843,
+    "count_rate_relative_difference": -3.7250736727667544e-05,
+    "sky_ra_deg": 194.259548279454,
+    "sky_dec_deg": 22.030891798629167,
+    "wcs_round_trip_error_pixels": 1.3137858766628702e-09
+  },
+  "spectrum": {
+    "filename": "o8v502010_x1d.fits",
+    "sha256": "8c01972dbbbf8327a77991d174076b164df49f0fec37c9a961f2fadd22057fbb",
+    "TELESCOP": "HST",
+    "INSTRUME": "STIS",
+    "DETECTOR": "FUV-MAMA",
+    "TARGNAME": "GRW+70D5824",
+    "ROOTNAME": "o8v502010",
+    "PROPOSID": 10033,
+    "CAL_VER": "3.6.1 (02-Nov-2026)",
+    "DATE-OBS": "2004-02-18",
+    "TIME-OBS": "13:22:45",
+    "EXPTIME": 204.0,
+    "FILTER": "Clear",
+    "OPT_ELEM": "G140L",
+    "FLUXCORR": "COMPLETE",
+    "APERTURE": "52X2",
+    "PFLTFILE": "oref$mbj1658bo_pfl.fits",
+    "IDCTAB": "N/A",
+    "extver": 1,
+    "row": 0,
+    "sporder": 1,
+    "reject_bits": null,
+    "points": 1024,
+    "valid_points": 945,
+    "calspec_comparison_points": 626,
+    "calspec_median_relative_difference": 0.007113622310968569,
+    "calspec_relative_residual_rms": 0.023670239950827798,
+    "band": {
+      "integral": 1.8731123385220053e-10,
+      "uncertainty": 1.7411201974052653e-13,
+      "valid_width_angstrom": 190.09330653326947,
+      "coverage": 0.9504665326663474,
+      "unit": "erg / (s cm2)"
+    },
+    "continuum": {
+      "training_points": 476,
+      "heldout_points": 117,
+      "holdout_relative_l2": 0.021968477397054046,
+      "reduced_chi_squared": 2.289170252604411
+    }
+  }
+}

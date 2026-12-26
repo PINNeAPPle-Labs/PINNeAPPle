@@ -136,7 +136,9 @@ def sweep(ctx, inputs, params):
     except Exception as exc:
         raise StepFailed(f"{type(exc).__name__}: {exc}") from exc
     done = sum(r["state"] in ("passed", "rejected") for r in rows)
+    accepted = sum(r["state"] == "passed" and r.get("evidence_status") == "integrity_checked" for r in rows)
     ctx.metric("finished", done, f"of {len(rows)} cases")
+    ctx.metric("numerically_accepted", accepted, "not equivalent to experimentally validated")
     csv = ctx.path("sweep") / "sweep.csv"
     shutil.copy(csv, ctx.path("sweep.csv"))
     return {"dataset": artifact(ctx.path("sweep.csv"), "csv"), "metrics": {"rows": rows}}
@@ -147,6 +149,8 @@ def sweep(ctx, inputs, params):
       params=[Param("inputs", "list", ["Rc"], help="input columns"),
               Param("outputs", "list", ["dp_total_pa"], help="output columns"),
               Param("test_frac", "float", 0.25, minimum=0.1, maximum=0.5),
+              Param("group", "str", "geometry_group", help="physical geometry group column"),
+              Param("shift_frac", "float", 0.15, minimum=0.05, maximum=0.4),
               Param("budget", "float", 5.0, minimum=0.5, maximum=600, help="seconds per training run")],
       calls="pinneapple_simulation.pipelines.freecad_openfoam.sweep.fit_surrogate (pinneapple_analysis.surrogate)",
       tags=_TAGS)
@@ -161,11 +165,23 @@ def surrogate(ctx, inputs, params):
     rows = pd.read_csv(load_artifact(ds)).to_dict("records")
     try:
         st = fit_surrogate(rows, list(params["inputs"]), list(params["outputs"]), test_frac=float(params["test_frac"]),
-                           budget=float(params["budget"]))
+                           budget=float(params["budget"]), group=params.get("group", "geometry_group"),
+                           shift_frac=float(params.get("shift_frac", 0.15)))
     except Exception as exc:
         raise StepFailed(f"{type(exc).__name__}: {exc}") from exc
-    rank = st.ranking("test")
-    ctx.table("Held-out error", ["method", "test nRMSE"], [[r["title"], r["error"]] for r in rank])
+    rank = st.ranking("val")
+    ctx.table("Validation ranking", ["method", "validation nRMSE"], [[r["title"], r["error"]] for r in rank])
+    if st.model is None:
+        raise StepFailed("no candidate trained successfully")
+    evidence = st.model.card["metrics"]
+    ctx.table("Independent numerical evidence", ["partition", "nRMSE"],
+              [[k, evidence[k].get("error")] for k in ("test", "shift")])
+    ctx.table("Train-only mean baseline", ["partition", "nRMSE"],
+              [[k, v.get("error")] for k, v in st.limitations["train_only_mean_baseline"].items()])
+    ctx.table("Geometry groups", ["partition", "groups"], [[k, len(v)]
+              for k, v in st.splits.info["geometry_groups"].items()])
     ctx.metric("best", st.best)
     ctx.summary(f"chosen on validation: {st.best}; trust {st.trust.get('decision')}")
-    return {"metrics": {"best": st.best, "ranking": rank, "trust": st.trust.get("decision")}}
+    return {"metrics": {"best": st.best, "ranking": rank, "ranking_partition": "validation",
+                        "trust": st.trust.get("decision"), "numerical_evidence": evidence,
+                        "qualification": "not_qualified", "deployment_authorized": False}}

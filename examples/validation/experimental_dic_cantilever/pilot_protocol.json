@@ -1,0 +1,54 @@
+{
+  "schema": "pinneapple.manufacturing-limited-pilot/1",
+  "scope": "civil static elastic cantilever benchmark only, one geometry with three material specimens; research pilot, not industrial qualification",
+  "source": {
+    "doi": "10.3390/electronics11182826",
+    "license": "CC BY 4.0",
+    "observations": "Table 4 static DIC deflection, not fitted static E",
+    "input_moduli": "dynamic E inferred from separate measured natural frequencies on same specimens",
+    "geometry": {
+      "free_span_m": 0.6,
+      "width_m": 0.019,
+      "thickness_m": 0.0033,
+      "load_n": 1.962,
+      "nu": 0.3
+    }
+  },
+  "input_core_commit": "b0ec0a401955824f86c70a0f0ae68a35db3b9376",
+  "prior_study_known": true,
+  "preregistration": "Criteria frozen before this repeat; historical benchmark numbers already published, so not blind validation.",
+  "mesh_levels": [
+    [
+      96,
+      4,
+      2
+    ],
+    [
+      144,
+      4,
+      2
+    ],
+    [
+      144,
+      6,
+      4
+    ]
+  ],
+  "observations_mm": {
+    "steel": 14.162,
+    "aluminum": 37.214,
+    "brass": 30.251
+  },
+  "gates": {
+    "maximum_absolute_relative_experimental_error": 0.1,
+    "finest_pair_max_relative_tip_displacement_change": 0.005,
+    "free_residual_relative": 0.000001,
+    "force_balance_relative": 0.00001,
+    "moment_balance_relative": 0.00001,
+    "work_balance_relative": 0.001,
+    "quadrature_energy_relative": 0.001
+  },
+  "gate_meaning": "10% engineering screening tolerance selected for limited demonstration only; no uncertainty confidence statement; experiment repeat statistics unavailable. No field stress agreement claimed. No extension to other geometries, nonlinear deformation, certified materials, real plant assets or operational use.",
+  "expected_artifacts": "raw native mesh/displacement/loads/reactions and quadrature fields, source commit/blob digest, measured comparisons and actual run diagnostics",
+  "workspace": "separate research run; no Studio installation or worker path claimed unless separately exercised"
+}

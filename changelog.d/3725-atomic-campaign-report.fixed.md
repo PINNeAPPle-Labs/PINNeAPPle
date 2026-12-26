@@ -1,0 +1,1 @@
+- Shared surrogate campaign reports now publish complete JSON atomically and preserve the previous report if writing or replacing fails.

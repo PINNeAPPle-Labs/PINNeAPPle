@@ -32,6 +32,7 @@ import itertools
 import json
 import math
 import random
+import tempfile
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field
@@ -189,7 +190,22 @@ class Result:
             return repr(value)
 
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(safe(payload), indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        text = json.dumps(safe(payload), indent=2, allow_nan=False) + "\n"
+        temporary = None
+        try:
+            # Close the unique same-directory file before replacing (also required on Windows).
+            with tempfile.NamedTemporaryFile(
+                mode="w", encoding="utf-8", dir=target.parent,
+                prefix=".report-", suffix=".tmp", delete=False,
+            ) as stream:
+                temporary = Path(stream.name)
+                if stream.write(text) != len(text):
+                    raise OSError("incomplete report write")
+            temporary.replace(target)
+            temporary = None
+        finally:
+            if temporary is not None:
+                temporary.unlink(missing_ok=True)
         return target
 
     @property

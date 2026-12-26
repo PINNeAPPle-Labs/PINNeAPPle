@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import math
 import re
 import zipfile
 from collections.abc import Sequence
@@ -42,6 +43,19 @@ FOAM_CONSTANT = {"transportProperties", "physicalProperties", "thermophysicalPro
                  "momentumTransport", "g", "thermophysicalTransport", "radiationProperties"}
 
 
+_SCIENTIFIC_TIME = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)[eE][-+]?\d+")
+
+
+def _scientific_snapshot(path: str, case_roots: set[str]) -> bool:
+    """Recognize direct, nonzero scientific-form snapshot paths under a known case root."""
+    parent, sep, filename = path.rpartition("/")
+    root, _, token = parent.rpartition("/")
+    if not sep or not filename or root not in case_roots or not _SCIENTIFIC_TIME.fullmatch(token):
+        return False
+    value = float(token)
+    return math.isfinite(value) and value != 0.0
+
+
 def read_upload(files: Sequence[tuple[str, bytes]]) -> dict[str, bytes]:
     """Turn uploaded files (zips are expanded, with size limits) into {relative path: bytes}."""
     fs: dict[str, bytes] = {}
@@ -52,13 +66,16 @@ def read_upload(files: Sequence[tuple[str, bytes]]) -> dict[str, bytes]:
                 infos = [i for i in z.infolist() if not i.is_dir()]
                 if len(infos) > MAX_FILES:
                     raise ValueError(f"The archive has {len(infos)} files (limit {MAX_FILES}).")
-                for i in infos:
-                    p = i.filename.replace("\\", "/")
+                paths = [i.filename.replace("\\", "/") for i in infos]
+                case_roots = {p[:-len("system/controlDict")].rstrip("/") for p in paths
+                              if p == "system/controlDict" or p.endswith("/system/controlDict")}
+                for i, p in zip(infos, paths, strict=True):
                     if "__MACOSX" in p or p.split("/")[-1].startswith("._") or p.lower().endswith(SKIP_EXT):
                         continue
                     if re.search(r"(^|/)(processor\d+|VTK|\.git)(/|$)", p):
                         continue
-                    if re.search(r"(^|/)\d+(\.\d+)?/[^/]+$", p) and not re.search(r"(^|/)0(\.orig)?/[^/]+$", p):
+                    if ((re.search(r"(^|/)\d+(\.\d+)?/[^/]+$", p)
+                         and not re.search(r"(^|/)0(\.orig)?/[^/]+$", p)) or _scientific_snapshot(p, case_roots)):
                         fs[p] = b""                      # result time directories: note presence, skip content
                         continue
                     total += i.file_size

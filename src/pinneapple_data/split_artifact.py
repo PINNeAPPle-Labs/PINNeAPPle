@@ -197,12 +197,15 @@ class SplitArtifact:
                              "indices into another dataset are not a split of this one")
         seen: set[int] = set()
         for part in PARTS:
-            rows = set(np.asarray(self.indices[part]).tolist())
+            row_indices = np.asarray(self.indices[part]).tolist()
+            rows = set(row_indices)
             overlap = rows & seen
             if overlap:
                 raise SplitError(f"'{part}' shares {len(overlap)} rows with an earlier part, e.g. {sorted(overlap)[:5]}")
             if rows and (min(rows) < 0 or max(rows) >= self.n):
                 raise SplitError(f"'{part}' has an index outside [0, {self.n})")
+            if len(rows) != len(row_indices):
+                raise SplitError(f"'{part}' has duplicate row indices")
             seen |= rows
         if len(seen) != self.n:
             raise SplitError(f"the split covers {len(seen)} of {self.n} rows: {self.n - len(seen)} would be dropped "

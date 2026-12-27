@@ -31,10 +31,12 @@ different facts about a serving stack.
 """
 from __future__ import annotations
 
+import math
 import os
 import time
 from dataclasses import asdict, dataclass
 from dataclasses import field as _dc_field
+from numbers import Real
 from pathlib import Path
 from typing import Any
 
@@ -56,6 +58,17 @@ class Latency:
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+def _positive_finite_p50(value: object) -> float | None:
+    """Return a usable real scalar latency, not a boolean or array."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+        return None
+    try:
+        number = float(value)
+    except (OverflowError, ValueError, TypeError):
+        return None
+    return number if math.isfinite(number) and number > 0 else None
 
 
 @dataclass
@@ -85,9 +98,14 @@ class ServingReport:
     def speedup(self) -> float | None:
         """``p50(torch) / p50(onnxruntime)``: how many times faster serving is, when both ran."""
         torch_row, onnx_row = self._row("torch"), self._row("onnxruntime")
-        if not torch_row or not onnx_row or not np.isfinite(onnx_row.p50_ms) or onnx_row.p50_ms == 0:
+        if torch_row is None or onnx_row is None:
             return None
-        return torch_row.p50_ms / onnx_row.p50_ms
+        torch_p50 = _positive_finite_p50(torch_row.p50_ms)
+        onnx_p50 = _positive_finite_p50(onnx_row.p50_ms)
+        if torch_p50 is None or onnx_p50 is None:
+            return None
+        ratio = torch_p50 / onnx_p50
+        return ratio if math.isfinite(ratio) and ratio > 0 else None
 
     def to_dict(self) -> dict[str, Any]:
         return {"model": self.model, "batch_size": self.batch_size,
@@ -99,15 +117,18 @@ class ServingReport:
         lines = [f"# Serving benchmark: {self.model or 'a model'} (batch {self.batch_size})", "",
                  "| backend | p50 (ms) | p95 (ms) | calls/s |", "|---|---:|---:|---:|"]
         for latency in self.latencies:
-            lines.append(f"| {latency.backend} | {latency.p50_ms:.3f} | {latency.p95_ms:.3f} | "
+            p50 = _positive_finite_p50(latency.p50_ms)
+            shown_p50 = f"{p50:.3f}" if p50 is not None else "unavailable"
+            lines.append(f"| {latency.backend} | {shown_p50} | {latency.p95_ms:.3f} | "
                          f"{latency.throughput_per_s:.1f} |")
         if self.exporter:
             lines += ["", f"The ONNX graph came from the {self.exporter} exporter."]
         if self.max_abs_difference is not None:
             lines += ["", f"ONNX and PyTorch agree to {self.max_abs_difference:.2e} (max abs difference) on the "
                           "same input."]
-        if self.speedup is not None:
-            lines.append(f"Serving is {self.speedup:.2f}x faster on ONNX runtime (p50).")
+        speedup = self.speedup
+        if speedup is not None:
+            lines.append(f"Serving is {speedup:.2f}x faster on ONNX runtime (p50).")
         if self.notes:
             lines += ["", "Notes:"] + [f"- {note}" for note in self.notes]
         return "\n".join(lines) + "\n"

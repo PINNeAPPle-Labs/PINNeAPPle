@@ -120,7 +120,48 @@ def test_snapshot_does_not_rehash_custom_metadata_keys():
     nested = {key: opaque_value, "plain": [1]}
     key.can_hash = False
     snapshot = SystemState(metadata={"nested": nested}).snapshot()["metadata"]["nested"]
-    assert snapshot is not nested
+    assert snapshot is nested
     assert next(iter(snapshot)) is key
     assert next(iter(snapshot.values())) is opaque_value
-    assert snapshot["plain"] == [1] and snapshot["plain"] is not nested["plain"]
+    assert snapshot["plain"] is nested["plain"]
+
+
+def _collision_metadata():
+    class OpaqueKey:
+        comparison_allowed = True
+
+        def __hash__(self):
+            return hash("plain")
+
+        def __eq__(self, other):
+            if not self.comparison_allowed:
+                raise RuntimeError("opaque key comparison")
+            return False
+
+    key = OpaqueKey()
+    opaque_value = ["opaque"]
+    plain_value = [1]
+    metadata = {key: opaque_value, "plain": plain_value}
+    key.comparison_allowed = False
+    return metadata, key, opaque_value, plain_value
+
+
+def test_snapshot_mixed_top_level_dict_does_not_compare_opaque_key():
+    metadata, key, opaque_value, plain_value = _collision_metadata()
+    snapshot = SystemState(metadata=metadata).snapshot()["metadata"]
+    assert snapshot is not metadata
+    assert list(snapshot)[0] is key
+    assert list(snapshot.values())[0] is opaque_value
+    assert list(snapshot.values())[1] is plain_value
+
+
+def test_snapshot_nested_mixed_dict_is_opaque_and_sibling_detaches():
+    metadata, key, opaque_value, plain_value = _collision_metadata()
+    sibling = ["plain"]
+    state = SystemState(metadata={"nested": metadata, "sibling": sibling})
+    snapshot = state.snapshot()["metadata"]
+    assert snapshot["nested"] is metadata
+    assert list(snapshot["nested"])[0] is key
+    assert list(snapshot["nested"].values())[0] is opaque_value
+    assert list(snapshot["nested"].values())[1] is plain_value
+    assert snapshot["sibling"] == sibling and snapshot["sibling"] is not sibling

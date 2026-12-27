@@ -17,20 +17,28 @@ import numpy as np
 
 
 def _snapshot_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
-    """Detach built-in dict/list containers without copying opaque objects.
+    """Detach plain JSON-shaped containers without invoking opaque key hooks.
 
-    Preserve container aliases and cycles within the snapshot. Other value
-    types, including custom container subclasses, retain their original identity.
-    Values under non-string dictionary keys remain opaque as well.
+    Exact built-in dicts with exact-string keys and exact built-in lists are
+    traversed, preserving aliases and cycles within that traversed graph.
+    A mixed-key or custom top-level mapping retains the old shallow conversion;
+    nested mixed-key mappings and all other opaque values retain identity.
     """
     result = dict(metadata)
-    # Keep the existing top-level mapping conversion; only exact built-in
-    # containers are traversed as values, with no arbitrary copy hooks.
-    memo: dict[int, Any] = {id(metadata): result} if type(metadata) is dict else {}
+
+    def safe_dict(value: Any) -> bool:
+        return type(value) is dict and all(type(key) is str for key in value)
+
+    # Even assigning an exact string key to a mixed-key plain dict can invoke
+    # an opaque key's equality method if the stored hashes collide.
+    if not safe_dict(metadata):
+        return result
+
+    memo: dict[int, Any] = {id(metadata): result}
     pending: list[dict | list] = [result]
 
     def detach(value: Any) -> Any:
-        if type(value) is not dict and type(value) is not list:
+        if type(value) is not list and not safe_dict(value):
             return value
         identity = id(value)
         if identity not in memo:
@@ -39,15 +47,12 @@ def _snapshot_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
             pending.append(clone)
         return memo[identity]
 
-    # Iterative traversal also handles deeply nested metadata without imposing
-    # a recursion limit. Keep every key and scalar exactly as before.
+    # Iterative traversal avoids recursion depth limits and only writes to
+    # dictionaries whose keys are all exact built-in strings, or plain lists.
     while pending:
         container = pending.pop()
-        is_dict = isinstance(container, dict)
-        entries = container.items() if is_dict else enumerate(container)
+        entries = container.items() if isinstance(container, dict) else enumerate(container)
         for key, value in entries:
-            if is_dict and type(key) is not str:
-                continue  # Non-JSON keys may have arbitrary hashing semantics.
             replacement = detach(value)
             if replacement is not value:
                 container[key] = replacement
@@ -117,8 +122,9 @@ class SystemState:
     def snapshot(self) -> dict[str, Any]:
         """Return a lightweight dict snapshot (no history, no covariance).
 
-        Plain JSON-compatible metadata containers are detached; opaque custom
-        metadata values retain their identity.
+        Plain dicts with exact-string keys and plain lists are detached; opaque
+        nested values retain identity. A mixed-key or custom top-level mapping
+        retains the existing shallow conversion.
         """
         return {
             "timestamp": self.timestamp,

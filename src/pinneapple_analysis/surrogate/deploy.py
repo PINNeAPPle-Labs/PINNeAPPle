@@ -46,6 +46,7 @@ from __future__ import annotations
 import os
 import tempfile
 from dataclasses import dataclass, field
+from numbers import Integral, Rational, Real
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,30 @@ DEFAULT_TOLERANCE = 2e-2
 
 class CompressionUnavailable(RuntimeError):
     """A path that cannot run in this environment, with the reason in the message."""
+
+
+def _nonnegative_real_ratio(value: Any) -> tuple[int, int] | None:
+    """Return an exact nonnegative finite scalar ratio, or refuse unsupported metadata."""
+    # NumPy timedeltas are registered as integers, but are not numerical error metadata.
+    if isinstance(value, (bool, np.bool_, np.timedelta64)) or not isinstance(value, Real):
+        return None
+    try:
+        if isinstance(value, Rational):
+            numerator, denominator = value.numerator, value.denominator
+        elif isinstance(value, (float, np.floating)):
+            # Includes longdouble without narrowing it to a Python float.
+            numerator, denominator = value.as_integer_ratio()
+        else:
+            return None
+        if not isinstance(numerator, Integral) or not isinstance(denominator, Integral):
+            return None
+        # Cross-products must be Python integers, not fixed-width NumPy integers.
+        numerator, denominator = int(numerator), int(denominator)
+    except (ArithmeticError, AttributeError, TypeError, ValueError):
+        return None
+    if numerator < 0 or denominator <= 0:
+        return None
+    return numerator, denominator
 
 
 @dataclass(frozen=True)
@@ -91,7 +116,12 @@ class DeploymentReport:
 
     @property
     def within_tolerance(self) -> bool:
-        return bool(self.relative_l2 <= self.tolerance)
+        """Whether valid finite, nonnegative error metadata meets a valid tolerance."""
+        error = _nonnegative_real_ratio(self.relative_l2)
+        tolerance = _nonnegative_real_ratio(self.tolerance)
+        if error is None or tolerance is None:
+            return False
+        return error[0] * tolerance[1] <= tolerance[0] * error[1]
 
     def to_dict(self) -> dict[str, Any]:
         return {**{k: v for k, v in self.__dict__.items()}, "speedup": self.speedup,

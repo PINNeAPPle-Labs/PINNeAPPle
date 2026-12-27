@@ -1,0 +1,1 @@
+Deployment report tolerance verdicts now refuse missing, boolean, negative, non-real, nonfinite or unsupported error and tolerance metadata and compare supported mixed real scalars exactly without changing report fields.

@@ -1,1 +1,1 @@
-Detach nested built-in dictionary and list values in digital twin state metadata snapshots and history entries, preserving opaque custom values by identity.
+Detach nested plain dictionaries with exact-string keys and plain lists in digital twin state metadata snapshots and history entries; retain opaque nested values by identity and the existing shallow conversion for mixed-key or custom top-level mappings.

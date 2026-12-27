@@ -16,6 +16,49 @@ from typing import Any
 import numpy as np
 
 
+def _snapshot_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
+    """Detach plain JSON-shaped containers without invoking opaque key hooks.
+
+    Exact built-in dicts with exact-string keys and exact built-in lists are
+    traversed, preserving aliases and cycles within that traversed graph.
+    A mixed-key or custom top-level mapping retains the old shallow conversion;
+    nested mixed-key mappings and all other opaque values retain identity.
+    """
+    result = dict(metadata)
+
+    def safe_dict(value: Any) -> bool:
+        return type(value) is dict and all(type(key) is str for key in value)
+
+    # Even assigning an exact string key to a mixed-key plain dict can invoke
+    # an opaque key's equality method if the stored hashes collide.
+    if not safe_dict(metadata):
+        return result
+
+    memo: dict[int, Any] = {id(metadata): result}
+    pending: list[dict | list] = [result]
+
+    def detach(value: Any) -> Any:
+        if type(value) is not list and not safe_dict(value):
+            return value
+        identity = id(value)
+        if identity not in memo:
+            clone = value.copy()
+            memo[identity] = clone
+            pending.append(clone)
+        return memo[identity]
+
+    # Iterative traversal avoids recursion depth limits and only writes to
+    # dictionaries whose keys are all exact built-in strings, or plain lists.
+    while pending:
+        container = pending.pop()
+        entries = container.items() if isinstance(container, dict) else enumerate(container)
+        for key, value in entries:
+            replacement = detach(value)
+            if replacement is not value:
+                container[key] = replacement
+    return result
+
+
 @dataclass
 class Observation:
     """A single raw observation from a sensor stream."""
@@ -77,7 +120,12 @@ class SystemState:
     history: list[dict[str, Any]] = field(default_factory=list, repr=False)
 
     def snapshot(self) -> dict[str, Any]:
-        """Return a lightweight dict snapshot (no history, no covariance)."""
+        """Return a lightweight dict snapshot (no history, no covariance).
+
+        Plain dicts with exact-string keys and plain lists are detached; opaque
+        nested values retain identity. A mixed-key or custom top-level mapping
+        retains the existing shallow conversion.
+        """
         return {
             "timestamp": self.timestamp,
             "fields": {k: v.tolist() if isinstance(v, np.ndarray) else v
@@ -85,7 +133,7 @@ class SystemState:
             "coords": {k: v.tolist() if isinstance(v, np.ndarray) else v
                        for k, v in self.coords.items()},
             "residuals": dict(self.residuals),
-            "metadata": dict(self.metadata),
+            "metadata": _snapshot_metadata(self.metadata),
         }
 
     def push_to_history(self, max_history: int = 500) -> None:

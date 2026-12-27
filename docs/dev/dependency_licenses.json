@@ -1,4 +1,18 @@
 {
+ "app_releases": {
+  "apps/ahmed_twin/requirements.txt": {
+   "version": "1.2.0",
+   "extras": [
+    "surrogate"
+   ],
+   "licence": "Apache-2.0",
+   "source": "pypi-wheel",
+   "evidence": "https://pypi.org/pypi/pinneapple/1.2.0/json",
+   "wheel": "pinneapple-1.2.0-py3-none-any.whl",
+   "sha256": "338ec6111cbe7f4d8d7506aa9b02f764e199d57c6c988a99944de582783f91fb",
+   "smoke": "CPython 3.12.16 Linux x86_64: clean exact wheel with surrogate extra and app dependencies, CPU PyTorch, pip check; actual app import and ASGI root redirect/static inert page passed, record load, model page generation and solver worker mocked. No physical/model execution or hosted CI claim."
+  }
+ },
  "environment": "CPython 3.12.13 on darwin",
  "note": "Licences are read from installed metadata: PEP 639 License-Expression, else the trove classifier, else the short License field. Entries marked `source: pypi` were read from the release metadata because no recording environment had the dependency installed; `unobserved` names the dependencies neither source could name; `unreadable` the installed ones whose metadata declares no licence. Neither is guessed.",
  "packages": {

@@ -74,6 +74,73 @@ DOCUMENTED = {
 }
 
 
+# A deployed app consumes a published wheel, not this source tree's self-reference.
+APP_RELEASE_REQUIREMENTS = "apps/ahmed_twin/requirements.txt"
+
+
+def audit_app_release(licences: dict[str, Any], requirements: Path = ROOT / APP_RELEASE_REQUIREMENTS) -> list[str]:
+    """Audit the independently tested published dependency, without querying PyPI or importing the app."""
+    from packaging.requirements import InvalidRequirement
+    from packaging.utils import canonicalize_name, parse_wheel_filename
+    from packaging.version import InvalidVersion, Version
+
+    label = APP_RELEASE_REQUIREMENTS
+    if not requirements.is_file():
+        return [f"{label}: missing requirements file for the released app dependency"]
+    selected = []
+    for raw in requirements.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        try:
+            req = _requirement(line)
+        except InvalidRequirement:
+            if re.match(r"^pinneapple(?=$|[\s\[<>=!~;@])", line, flags=re.I):
+                return [f"{label}: invalid PINNeAPPle requirement"]
+            continue  # unrelated app dependencies remain outside this focused check
+        if canonicalize_name(req.name) == "pinneapple":
+            selected.append(req)
+    if len(selected) != 1:
+        return [f"{label}: expected one published PINNeAPPle requirement"]
+    req = selected[0]
+    specs = list(req.specifier)
+    if req.url or req.marker or req.extras != {"surrogate"} or len(specs) != 1 or specs[0].operator != ">=":
+        return [f"{label}: requires a single explicit pinneapple[surrogate]>=VERSION floor"]
+    floor = specs[0].version
+    try:
+        version = Version(floor)
+    except InvalidVersion:
+        return [f"{label}: invalid published PINNeAPPle version floor"]
+
+    records = licences.get("app_releases")
+    entry = records.get(label) if isinstance(records, dict) else None
+    if not isinstance(entry, dict):
+        return [f"{label}: no tested published-wheel record; record the exact release metadata and smoke"]
+    problems: list[str] = []
+    if entry.get("version") != floor or entry.get("extras") != ["surrogate"]:
+        problems.append(f"{label}: the declared floor/extra does not match the tested app release record")
+    if entry.get("licence") != "Apache-2.0" or entry.get("source") != "pypi-wheel":
+        problems.append(f"{label}: missing Apache-2.0 released-wheel licence provenance")
+    if entry.get("evidence") != f"https://pypi.org/pypi/pinneapple/{floor}/json":
+        problems.append(f"{label}: missing version-specific PyPI release provenance")
+    try:
+        wheel = entry.get("wheel")
+        if not isinstance(wheel, str):
+            raise ValueError("missing wheel filename")
+        name, wheel_version, _build, _tags = parse_wheel_filename(wheel)
+        if name != "pinneapple" or wheel_version != version:
+            raise ValueError("wrong wheel")
+    except (TypeError, ValueError):
+        problems.append(f"{label}: invalid wheel filename or release version")
+    digest = entry.get("sha256")
+    if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        problems.append(f"{label}: missing published wheel SHA-256")
+    smoke = entry.get("smoke")
+    if not isinstance(smoke, str) or not smoke.strip():
+        problems.append(f"{label}: missing tested app smoke description")
+    return problems
+
+
 # ---------------------------------------------------------------- what the tree declares
 def _toml(pyproject: Path) -> dict[str, Any]:
     """``pyproject.toml`` as data, on any Python this repository supports.
@@ -293,6 +360,8 @@ def record_licences(deps: dict[str, dict[str, Any]], *, merge_previous: bool = F
                 "release metadata because no recording environment had the dependency installed; `unobserved` "
                 "names the dependencies neither source could name; `unreadable` the installed ones whose "
                 "metadata declares no licence. Neither is guessed.",
+        # Release evidence must survive --record; never infer it from the source install.
+        **({"app_releases": previous["app_releases"]} if "app_releases" in previous else {}),
         "packages": dict(sorted(packages.items())),
         "unobserved": sorted(unobserved),
         "unreadable": dict(sorted(unreadable.items())),
@@ -483,6 +552,8 @@ def main(argv: list[str] | None = None) -> int:
 
     floors, licences = load(FLOORS), load(LICENCES)
     problems = audit(deps, floors, licences)
+    if args.pyproject.resolve() == PYPROJECT.resolve():
+        problems.extend(audit_app_release(licences))
     counts = coverage(deps, licences)
     if args.json:
         print(json.dumps({"schema": SCHEMA, "problems": problems, "coverage": counts,

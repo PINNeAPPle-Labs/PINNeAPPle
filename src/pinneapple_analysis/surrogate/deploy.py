@@ -43,9 +43,11 @@ The paths, and the reason each is where it is:
 """
 from __future__ import annotations
 
+import math
 import os
 import tempfile
 from dataclasses import dataclass, field
+from numbers import Rational, Real
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +60,17 @@ DEFAULT_TOLERANCE = 2e-2
 
 class CompressionUnavailable(RuntimeError):
     """A path that cannot run in this environment, with the reason in the message."""
+
+
+def _nonnegative_finite_real(value: Any) -> bool:
+    # Boolean values (including NumPy's) cannot attest a numerical result.
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
+        return False
+    if isinstance(value, Rational):
+        return bool(value >= 0)
+    if isinstance(value, np.floating):
+        return bool(np.isfinite(value) and value >= 0)
+    return math.isfinite(value) and value >= 0
 
 
 @dataclass(frozen=True)
@@ -91,6 +104,9 @@ class DeploymentReport:
 
     @property
     def within_tolerance(self) -> bool:
+        """Whether valid finite, nonnegative error metadata meets a valid tolerance."""
+        if not (_nonnegative_finite_real(self.relative_l2) and _nonnegative_finite_real(self.tolerance)):
+            return False
         return bool(self.relative_l2 <= self.tolerance)
 
     def to_dict(self) -> dict[str, Any]:

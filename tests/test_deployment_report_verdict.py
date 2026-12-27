@@ -40,6 +40,7 @@ def report(error, tolerance):
         None,
         "0.1",
         0.1 + 0j,
+        np.timedelta64(1, "s"),
         np.array(0.1),
         np.array([0.1]),
         np.array([0.1, 0.2]),
@@ -95,3 +96,42 @@ def test_report_fields_and_ratios_are_unchanged():
         "size_ratio": 2.0,
         "within_tolerance": True,
     }
+
+
+@pytest.mark.parametrize(
+    "lower,higher",
+    [
+        (np.float64(2**53), np.int64(2**53 + 1)),
+        (np.longdouble(".125"), Fraction(1, 4)),
+        (np.float64(1), 10**400),
+        (np.int64(2**63 - 1), np.uint64(2**64 - 1)),
+        (np.uint64(2**64 - 1), float(2**64)),
+        (Fraction(1, 10), np.float64(0.1)),
+        (1, np.nextafter(np.longdouble(1), np.longdouble(2))),
+        (np.float64(0), np.nextafter(np.float64(0), np.float64(1))),
+        (Fraction(0), Fraction(1, 10**400)),
+    ],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_mixed_real_metadata_is_ordered_exactly(lower, higher, reverse):
+    error, tolerance = (higher, lower) if reverse else (lower, higher)
+    r = report(error, tolerance)
+    assert r.within_tolerance is (not reverse)
+    assert r.to_dict()["within_tolerance"] is (not reverse)
+
+
+@pytest.mark.parametrize(
+    "left,right",
+    [
+        (np.longdouble(".125"), Fraction(1, 8)),
+        (np.uint64(2**64 - 1), 2**64 - 1),
+        (np.float32(0), Fraction(0)),
+        (np.float16(0.125), np.float64(0.125)),
+    ],
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_equal_real_metadata_with_different_types(left, right, reverse):
+    error, tolerance = (right, left) if reverse else (left, right)
+    r = report(error, tolerance)
+    assert r.within_tolerance is True
+    assert r.to_dict()["within_tolerance"] is True

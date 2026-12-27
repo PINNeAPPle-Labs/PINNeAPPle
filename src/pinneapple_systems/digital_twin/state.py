@@ -16,6 +16,44 @@ from typing import Any
 import numpy as np
 
 
+def _snapshot_metadata(metadata: dict[str, Any]) -> dict[str, Any]:
+    """Detach built-in dict/list containers without copying opaque objects.
+
+    Preserve container aliases and cycles within the snapshot. Other value
+    types, including custom container subclasses, retain their original identity.
+    Values under non-string dictionary keys remain opaque as well.
+    """
+    result = dict(metadata)
+    # Keep the existing top-level mapping conversion; only exact built-in
+    # containers are traversed as values, with no arbitrary copy hooks.
+    memo: dict[int, Any] = {id(metadata): result} if type(metadata) is dict else {}
+    pending: list[dict | list] = [result]
+
+    def detach(value: Any) -> Any:
+        if type(value) is not dict and type(value) is not list:
+            return value
+        identity = id(value)
+        if identity not in memo:
+            clone = value.copy()
+            memo[identity] = clone
+            pending.append(clone)
+        return memo[identity]
+
+    # Iterative traversal also handles deeply nested metadata without imposing
+    # a recursion limit. Keep every key and scalar exactly as before.
+    while pending:
+        container = pending.pop()
+        is_dict = isinstance(container, dict)
+        entries = container.items() if is_dict else enumerate(container)
+        for key, value in entries:
+            if is_dict and type(key) is not str:
+                continue  # Non-JSON keys may have arbitrary hashing semantics.
+            replacement = detach(value)
+            if replacement is not value:
+                container[key] = replacement
+    return result
+
+
 @dataclass
 class Observation:
     """A single raw observation from a sensor stream."""
@@ -77,7 +115,11 @@ class SystemState:
     history: list[dict[str, Any]] = field(default_factory=list, repr=False)
 
     def snapshot(self) -> dict[str, Any]:
-        """Return a lightweight dict snapshot (no history, no covariance)."""
+        """Return a lightweight dict snapshot (no history, no covariance).
+
+        Plain JSON-compatible metadata containers are detached; opaque custom
+        metadata values retain their identity.
+        """
         return {
             "timestamp": self.timestamp,
             "fields": {k: v.tolist() if isinstance(v, np.ndarray) else v
@@ -85,7 +127,7 @@ class SystemState:
             "coords": {k: v.tolist() if isinstance(v, np.ndarray) else v
                        for k, v in self.coords.items()},
             "residuals": dict(self.residuals),
-            "metadata": dict(self.metadata),
+            "metadata": _snapshot_metadata(self.metadata),
         }
 
     def push_to_history(self, max_history: int = 500) -> None:

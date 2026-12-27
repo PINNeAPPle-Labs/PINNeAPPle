@@ -141,7 +141,9 @@ def problems(record: Mapping[str, Any] | None, *, uses_a_mesh: bool | None = Non
                 "commit": "which code was running ('PINNEAPPLE_COMMIT' or the checkout's HEAD)",
             }[field])
     seed = record.get("seed")
-    if not _missing(seed) and (isinstance(seed, bool) or not (isinstance(seed, int) or seed == "deterministic")):
+    if not _missing(seed) and (isinstance(seed, bool) or not (
+        isinstance(seed, int) or (isinstance(seed, str) and seed == "deterministic")
+    )):
         out.append(f"seed must be an integer or 'deterministic', got {seed!r}")
     meshed = solver_uses_a_mesh(record.get("solver")) if uses_a_mesh is None else bool(uses_a_mesh)
     if meshed:

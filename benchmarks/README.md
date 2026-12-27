@@ -5,5 +5,6 @@ Comparison and reproducibility scripts for solvers, surrogates, architectures, a
 - [Cases](cases/)
 - [Industrial benchmarks](industrial/)
 - [Backend parity](backend_parity.py)
+- [Point-cloud surrogates on perforated plates](perforated_plates.py)
 - [Tests](../tests/README.md)
 - [Examples](../examples/README.md)

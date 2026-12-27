@@ -1763,6 +1763,37 @@
       "subject_sha256": null,
       "studied_on": "2026-10-12",
       "note": "No import; out-of-process only."
+    },
+    {
+      "project": "Point Transformer V3",
+      "url": "https://github.com/Pointcept/PointTransformerV3",
+      "commit": "3229e9b7de1770c8ad17c316f8e349982de509f8",
+      "licenses": [
+        "MIT"
+      ],
+      "policy": "adapt",
+      "findings": [
+        {
+          "title": "Serialized point-cloud transformer",
+          "summary": "Backbone vendored for the fieldbench rows ptv3 and ptv3_light; the default width is adapted to structural fields.",
+          "source_refs": [
+            "model.py",
+            "serialization/"
+          ],
+          "status": "adapted",
+          "method": "manual",
+          "pinneapple_refs": [
+            "src/pinneapple_neural/architectures/_vendor/point_transformer_v3/model.py",
+            "src/pinneapple_arena/fieldbench/ptv3.py"
+          ],
+          "note": "torch_scatter.segment_csr and timm's DropPath are replaced by local definitions."
+        }
+      ],
+      "rea_version": null,
+      "evidence_id": null,
+      "subject_sha256": null,
+      "studied_on": "2026-12-18",
+      "note": "Last commit under MIT: upstream changed to CC BY-NC 4.0 in 6d2243ed60. Do not update from a later commit."
     }
   ]
 }

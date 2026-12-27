@@ -361,6 +361,16 @@ def ellipse_design_space(n: int, *, n_points: int = 64, a_range: tuple[float, fl
 design_space = ellipse_design_space
 
 
+def _surface_normals(points, normals, query):
+    """Nearest surface normal for each query, independent of query order and padding."""
+    if torch.equal(points, query):
+        return normals
+    with torch.no_grad():
+        indices = [torch.cdist(q.float(), points.float(), compute_mode="donot_use_mm_for_euclid_dist").argmin(1)
+                   for q in query.split(max(1, 1_000_000 // len(points)))]
+    return normals[torch.cat(indices)]
+
+
 class LargePhysicsModel(nn.Module):
     """One model for a whole design space.
 
@@ -377,12 +387,16 @@ class LargePhysicsModel(nn.Module):
     def __init__(self, dim: int, n_fields: int, n_params: int = 0, radii: Sequence[float] = (0.1, 0.4, 1.2),
                  n_freq: int = 6, width: int = 128, code: int = 32, n_heads: int = 5,
                  backbone: str = "mlp", attn_heads: int = 4, attn_layers: int = 2,
-                 encoder: str = "deepsets", smart_latent_tokens: int = 64, smart_sample_points: int = 128):
+                 encoder: str = "deepsets", smart_latent_tokens: int = 64, smart_sample_points: int = 128,
+                 smart_surface: bool = False):
         super().__init__()
         backbone = canonical_backbone(backbone)
         self.backbone = backbone
         self.smart_latent_tokens = smart_latent_tokens
         self.smart_sample_points = smart_sample_points
+        if smart_surface and backbone != "geotokens":
+            raise ValueError("smart_surface requires the smart/geotokens backbone")
+        self.smart_surface = smart_surface
         self._smart_seed = None
         #: a representação da nuvem de pontos: ``deepsets`` (a de produção), ``profile``, ``spectral`` ou ``graph``
         self.encoder = encoder
@@ -496,8 +510,17 @@ class LargePhysicsModel(nn.Module):
 
                 # Training re-samples each block; evaluation is reproducible independently of batch padding.
                 self.smart.seed = self._smart_seed if self.training else 0
+                local = None
+                if self.smart_surface:
+                    # A common transform preserves aspect ratios and relative query positions.
+                    lo, hi = points.amin(0), points.amax(0)
+                    center = (hi + lo) * 0.5
+                    scale = (hi - lo).amax().clamp_min(1e-6)
+                    local = _surface_normals(points, normals, query)
+                    points, query = (points - center) / scale, (query - center) / scale
                 h = self.smart(as3d(query)[None], geometry=as3d(points)[None],
                                geometry_features=as3d(normals)[None],
+                               features=None if local is None else as3d(local)[None],
                                params=torch.cat([params, codes[i]])[None]).y[0]
             else:
                 if points.shape != query.shape or not torch.equal(points, query):
@@ -784,6 +807,8 @@ def fit(model: LargePhysicsModel, designs: list[Design], *, epochs: int = 2000, 
     if model.backbone not in ("mlp", "attention"):
         recipe.update(backbone=model.backbone, smart_latent_tokens=model.smart_latent_tokens,
                       smart_sample_points=model.smart_sample_points)
+        if model.smart_surface:
+            recipe["smart_surface"] = True
     state_path = None if checkpoint_dir is None else Path(checkpoint_dir) / "fit.pt"
     hist: list[float] = []
     first = 1

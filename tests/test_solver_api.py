@@ -55,9 +55,18 @@ def test_fem_converges_with_refinement_and_handles_1d_and_dirichlet_values():
     assert s.predict(x)[:, 0] == pytest.approx(-x[:, 0] ** 2 + 3 * x[:, 0] + 1, abs=1e-8)
 
 
+def test_fem_preset_boundary_leaves_interior_free():
+    sol = pp.solve("poisson_2d", "fem", ctx=CTX, n=16)
+    assert sol.metadata()["info"]["n_dirichlet_nodes"] == 64
+    points = np.array([[0.5, 0.5], [0.25, 0.75], [0, 0.5]])
+    np.testing.assert_allclose(sol.predict(points), EXACT(points), atol=0.02)
+
+
 def test_fem_refuses_what_it_cannot_solve_honestly():
+    problem = pp.PhysicalProblem.from_preset("poisson_2d")
+    problem.conditions[0].selector["tag"] = "inlet"
     with pytest.raises(MethodNotAvailable, match="tag selectors"):
-        pp.solve("poisson_2d", "fem")
+        pp.solve(problem, "fem")
     with pytest.raises(MethodNotAvailable, match="poisson/laplace"):
         pp.solve("burgers_1d", "fem", preset_kwargs={"nu": 0.01})
     with pytest.raises(MethodNotAvailable, match="max_dofs"):

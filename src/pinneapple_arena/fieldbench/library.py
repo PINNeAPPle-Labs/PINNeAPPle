@@ -15,6 +15,9 @@ leaderboard never has to be trusted about it:
 * ``pointnet``, ``pointnet_wide``, ``edgeconv`` — **pinneapple**: point baselines (Qi 2017, Wang 2019).
 * ``part_pointnet`` — **pinneapple**: PointNet with a learned embedding per semantic part.
 * ``crash_solver`` — **pinneapple**: per-part attention, part tokens, interface messages.
+* ``ptv3``, ``ptv3_light`` — **pointcept**: based on the authors' Point Transformer V3 code and adapted to structural
+  fields (:mod:`ptv3`; needs spconv and a CUDA GPU). The PTv3-inspired ``serialized_point_regressor`` is this
+  repository's own, and runs on a CPU.
 
 ``scale`` picks the width: ``"small"`` fits a laptop, ``"paper"`` is the width the published model reports. Choosing
 an architecture is a data question first — a grid field takes the grid rows, a point cloud takes the point and
@@ -57,6 +60,9 @@ POLICY_ROWS: tuple[dict[str, Any], ...] = (
 NATIVE_META: dict[str, dict[str, str]] = {
     "serialized_point_regressor": {"best_for": "static 3D nodal fields with local and coarse point context",
                                    "paper": "Independent PTv3-inspired; Wu et al., CVPR 2024, arXiv:2312.10035"},
+    "ptv3": {"best_for": "large 3D clouds with multi-scale structure, static or transient; needs spconv and a CUDA GPU"},
+    "ptv3_light": {"best_for": "whether the ptv3 row wins by its design or by its size: the same model at about the "
+                               "parameters of transolver"},
     "transolver": {"best_for": "smooth fields over large unstructured point sets; the default strong baseline",
                    "paper": "Wu et al. (2024) — Transolver, ICML 2024, arXiv:2402.02366"},
     "transolver_lite": {"best_for": "cheap ablation of the slice attention when a full run does not fit",
@@ -108,6 +114,7 @@ def catalog(*, in_dim: int = 3, out_dim: int = 1, extra_dim: int = 0, transient:
     shows up as ``available=False`` with the reason in ``reason``."""
     from .external import build_external_specs
     from .models import build_model_specs
+    from .ptv3 import build_ptv3_specs
 
     rows: list[dict[str, Any]] = []
     for spec, source in ([(s, "pinneapple") for s in build_model_specs(in_dim=in_dim, out_dim=out_dim,
@@ -115,7 +122,10 @@ def catalog(*, in_dim: int = 3, out_dim: int = 1, extra_dim: int = 0, transient:
                                                                       extra_dim=extra_dim)]
                          + [(s, "physicsnemo") for s in build_external_specs(in_dim=in_dim, out_dim=out_dim,
                                                                             extra_dim=extra_dim,
-                                                                            transient=transient, scale=scale)]):
+                                                                            transient=transient, scale=scale)]
+                         + [(s, s["source"]) for s in build_ptv3_specs(in_dim=in_dim, out_dim=out_dim,
+                                                                       extra_dim=extra_dim, transient=transient,
+                                                                       scale=scale)]):
         name = str(spec["name"])
         meta = NATIVE_META.get(name, {})
         reason = ""
@@ -142,6 +152,7 @@ def resolve(names: list[str] | tuple[str, ...] | None, *, in_dim: int = 3, out_d
         raise ValueError(f"scale must be one of {list(SCALES)}")
     from .external import build_external_specs
     from .models import build_model_specs
+    from .ptv3 import build_ptv3_specs
 
     available = {s["name"]: dict(s, source=s.get("source", "pinneapple"),
                                  paper=s.get("paper") or NATIVE_META.get(s["name"], {}).get("paper", ""))
@@ -152,6 +163,8 @@ def resolve(names: list[str] | tuple[str, ...] | None, *, in_dim: int = 3, out_d
                                       paper=s.get("paper") or NATIVE_META.get(s["name"], {}).get("paper", ""))
                       for s in build_external_specs(in_dim=in_dim, out_dim=out_dim,
                                                     extra_dim=extra_dim, transient=transient, scale=scale)})
+    available.update({s["name"]: s for s in build_ptv3_specs(in_dim=in_dim, out_dim=out_dim, extra_dim=extra_dim,
+                                                             transient=transient, scale=scale)})
     if names is None:
         return list(available.values())
     chosen = list(names)

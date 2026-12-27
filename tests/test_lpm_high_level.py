@@ -22,10 +22,11 @@ def test_lpm_public_door_and_architectures():
     assert "pp_fin3d" in pp.lpm.families()
 
 
-def test_smart_query_independence_training_and_ragged_batches():
+@pytest.mark.parametrize("surface", [False, True])
+def test_smart_query_independence_training_and_ragged_batches(surface):
     model = LargePhysicsModel(dim=2, n_fields=1, width=16, code=8, n_heads=2,
                               backbone="smart", attn_layers=1, smart_latent_tokens=8,
-                              smart_sample_points=12)
+                              smart_sample_points=12, smart_surface=surface)
     designs = [Design.ellipse(1, 0.8, 24), Design.ellipse(0.9, 0.7, 17)]
     before = model.smart.head[-1].weight.detach().clone()
     history = fit(model, designs, epochs=2, batch_designs=2)
@@ -40,11 +41,12 @@ def test_smart_query_independence_training_and_ragged_batches():
     assert torch.isfinite(model.predict(first)["std"]).all()
 
 
-def test_high_level_smart_fit_save_load_and_predict(tmp_path):
+@pytest.mark.parametrize("surface", [False, True])
+def test_high_level_smart_fit_save_load_and_predict(tmp_path, surface):
     result = pp.lpm.fit("pp_airfoil", out_dir=tmp_path, architecture="smart", n_geometries=8,
                         conditions_per_geometry=1, epochs=2, width=16, code=8, n_heads=2,
                         attn_layers=1, smart_latent_tokens=8, smart_sample_points=12,
-                        batch_designs=2, evidence_designs=1, device="cpu")
+                        batch_designs=2, evidence_designs=1, device="cpu", smart_surface=surface)
     assert result["architecture"] == "geotokens"
     assert np.isfinite(result["held_out_relative_l2"])
     assert "gates" in result and "ood_probes_flagged" in result
@@ -54,6 +56,7 @@ def test_high_level_smart_fit_save_load_and_predict(tmp_path):
     assert card["split"]["n_train_geometries"] + card["split"]["n_holdout_geometries"] == 8
     assert card["trust"]["not_measured"]
     model = pp.lpm.load(tmp_path, device="cpu")
+    assert model.smart_surface is surface
     assert model.backbone == "geotokens" and model.smart.latent_tokens == 8
     desc = pp.lpm.family("pp_airfoil")
     params = {name: (lo + hi) / 2 for name, (lo, hi) in
@@ -270,3 +273,14 @@ def test_custom_physics_hook_uses_physical_query_coordinates(tmp_path):
     restored = pp.lpm.fit(dataset=tmp_path / "dataset", out_dir=tmp_path / "metadata-only", epochs=1,
                           width=16, code=8, n_heads=2, attn_layers=1, evidence_designs=1, device="cpu")
     assert restored["gates"]["residual"] == "not run"
+
+
+def test_smart_surface_normals_and_backbone():
+    from pinneapple_neural.lpm import _surface_normals
+
+    points = torch.tensor([[0., 0., 0.], [0., 0., 0.01], [1., 0., 0.]])
+    normals = torch.tensor([[0., 0., -1.], [0., 0., 1.], [1., 0., 0.]])
+    order = [1, 0, 2, 1]
+    torch.testing.assert_close(_surface_normals(points, normals, points[order]), normals[order])
+    with pytest.raises(ValueError, match="smart_surface"):
+        LargePhysicsModel(dim=3, n_fields=1, backbone="mlp", smart_surface=True)

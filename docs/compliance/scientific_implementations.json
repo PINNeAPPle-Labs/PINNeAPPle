@@ -394,6 +394,19 @@
       "own": true,
       "requires_notice": false,
       "notes": "Ledger status: reimplemented."
+    },
+    {
+      "name": "Point Transformer V3 backbone (fieldbench rows ptv3, ptv3_light)",
+      "path": "src/pinneapple_neural/architectures/_vendor/point_transformer_v3/model.py",
+      "source_project": "Point Transformer V3",
+      "source_url": "https://github.com/Pointcept/PointTransformerV3",
+      "source_commit": "3229e9b7de1770c8ad17c316f8e349982de509f8",
+      "licence": "MIT",
+      "copyright": "Copyright (c) 2023 Pointcept",
+      "attribution": "NOTICE block; module docstring; LICENSE beside the file",
+      "usage": "modified",
+      "requires_notice": true,
+      "notes": "Last MIT commit; later upstream commits are CC BY-NC 4.0 and are not used. Runs only with the optional spconv and addict."
     }
   ]
 }

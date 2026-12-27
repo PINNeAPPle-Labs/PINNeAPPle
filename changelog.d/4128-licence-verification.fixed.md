@@ -1,0 +1,1 @@
+- **Behavior:** Licence reports classify blank or non-string verification evidence as unverified without changing the original provenance records.

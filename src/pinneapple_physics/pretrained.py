@@ -607,7 +607,8 @@ def licence_report(expert_or_ensemble: Any) -> dict[str, Any]:
         if lic is None:
             continue
         out[e.name] = lic
-        if not lic.get("verified"):
+        verified = lic.get("verified")
+        if not isinstance(verified, str) or not verified.strip():
             unverified.append(e.name)
         if lic.get("commercial_use") is False:
             non_commercial.append(e.name)

@@ -102,25 +102,59 @@ def as_dict(report) -> dict[str, Any]:
 
 def check_report(report) -> list[str]:
     """Problems of a report against :data:`REPORT_SCHEMA` and the check-ID vocabulary; empty when it is valid."""
-    d = as_dict(report)
+    if isinstance(report, (Mapping, str, Path)) or callable(getattr(report, "to_dict", None)):
+        d = as_dict(report)
+    else:
+        d = report
     errors: list[str] = []
+    has_schema = True
     try:
         import jsonschema
         v = jsonschema.Draft202012Validator(REPORT_SCHEMA)
         errors += [f"{'/'.join(map(str, e.absolute_path)) or '<root>'}: {e.message}" for e in v.iter_errors(d)]
     except ImportError:                                           # minimal checks without jsonschema
+        has_schema = False
+        if not isinstance(d, Mapping):
+            return ["<root>: expected an object"]
         for k in REPORT_SCHEMA["required"]:
             if k not in d:
                 errors.append(f"<root>: '{k}' is a required property")
-    for c in d.get("checks", []):
+
+    # Schema validation reports shape errors but does not make malformed data
+    # safe to traverse. Guard vocabulary checks in both dependency paths;
+    # provide shape diagnostics ourselves only when jsonschema is unavailable.
+    if not isinstance(d, Mapping):
+        return errors or ["<root>: expected an object"]
+    checks = d.get("checks", [])
+    if not isinstance(checks, list):
+        if not has_schema:
+            errors.append("checks: expected an array")
+        checks = []
+    for i, c in enumerate(checks):
+        if not isinstance(c, Mapping):
+            if not has_schema:
+                errors.append(f"checks/{i}: expected an object")
+            continue
+        check_id = c.get("id", "")
+        if not isinstance(check_id, str):
+            if not has_schema:
+                errors.append(f"checks/{i}/id: expected a string")
+            continue
         try:
-            spec = schema.spec_of(c.get("id", ""))
+            spec = schema.spec_of(check_id)
             if c.get("factor") != spec.factor:
                 errors.append(f"checks/{c.get('id')}: factor {c.get('factor')!r}, the vocabulary says {spec.factor!r}")
         except KeyError as e:
             errors.append(f"checks/{c.get('id')}: {e.args[0]}")
-    if d.get("decision") and schema.DECISIONS.get(d["decision"]) != d.get("trust_decision"):
-        errors.append("trust_decision does not match decision")
+    decision = d.get("decision")
+    trust_decision = d.get("trust_decision")
+    if not has_schema:
+        for key, value in (("decision", decision), ("trust_decision", trust_decision)):
+            if key in d and not isinstance(value, str):
+                errors.append(f"{key}: expected a string")
+    if isinstance(decision, str) and isinstance(trust_decision, str):
+        if schema.DECISIONS.get(decision) != trust_decision:
+            errors.append("trust_decision does not match decision")
     return errors
 
 

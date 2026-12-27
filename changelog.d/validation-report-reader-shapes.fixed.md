@@ -1,0 +1,1 @@
+Behavior: Validation report readers return diagnostics for malformed decoded report shapes rather than raising during check-ID or decision vocabulary validation. Valid reports and normal JSON Schema diagnostics are unchanged; the optional dependency fallback remains minimal.

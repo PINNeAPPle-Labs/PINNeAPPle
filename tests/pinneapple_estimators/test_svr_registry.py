@@ -81,3 +81,34 @@ def test_named_svr_scalar_regression_round_trip(tmp_path):
     assert restored.capabilities == estimator.capabilities
     assert restored.predict_std(query) is None
     np.testing.assert_allclose(restored.predict(query), predicted)
+
+
+def test_named_svr_multioutput_regression_round_trip(tmp_path):
+    pytest.importorskip("sklearn")
+    from sklearn.svm import SVR
+
+    X = np.linspace(-1.0, 1.0, 21).reshape(-1, 1)
+    y = np.column_stack((np.sin(X[:, 0]), np.square(X[:, 0])))
+    query = np.array([[-0.85], [-0.35], [0.15], [0.65]])
+    estimator = EstimatorRegistry.create(
+        "svr", feature_names=("x",), target_names=("sine", "square"),
+    )
+
+    assert estimator.fit(X, y) is estimator
+    predicted = estimator.predict(query)
+    expected = np.column_stack(
+        [SVR().fit(X, y[:, column]).predict(query) for column in range(y.shape[1])]
+    )
+    assert predicted.shape == (len(query), y.shape[1])
+    assert not np.allclose(expected[:, 0], expected[:, 1])
+    np.testing.assert_allclose(predicted, expected)
+    assert estimator.capabilities == EstimatorRegistry.capabilities("svr")
+    assert estimator.metadata.notes["output_mode"] == "one_estimator_per_output"
+    assert estimator.predict_std(query) is None
+
+    restored = load(estimator.save(tmp_path / "multioutput-svr"))
+    assert restored.metadata.target_names == ("sine", "square")
+    assert restored.metadata.notes["output_mode"] == "one_estimator_per_output"
+    assert restored.capabilities == estimator.capabilities
+    assert restored.predict_std(query) is None
+    np.testing.assert_allclose(restored.predict(query), expected)

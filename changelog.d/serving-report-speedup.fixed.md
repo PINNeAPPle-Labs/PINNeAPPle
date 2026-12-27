@@ -1,0 +1,1 @@
+Behavior: Serving reports omit the derived ONNX speedup when either selected median latency is not a positive finite non-boolean real scalar or the ratio is not positive and finite. Invalid median cells display as unavailable in Markdown; the original timing metadata remains in the report dictionary.

@@ -43,11 +43,10 @@ The paths, and the reason each is where it is:
 """
 from __future__ import annotations
 
-import math
 import os
 import tempfile
 from dataclasses import dataclass, field
-from numbers import Rational, Real
+from numbers import Integral, Rational, Real
 from pathlib import Path
 from typing import Any
 
@@ -62,15 +61,28 @@ class CompressionUnavailable(RuntimeError):
     """A path that cannot run in this environment, with the reason in the message."""
 
 
-def _nonnegative_finite_real(value: Any) -> bool:
-    # Boolean values (including NumPy's) cannot attest a numerical result.
-    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Real):
-        return False
-    if isinstance(value, Rational):
-        return bool(value >= 0)
-    if isinstance(value, np.floating):
-        return bool(np.isfinite(value) and value >= 0)
-    return math.isfinite(value) and value >= 0
+def _nonnegative_real_ratio(value: Any) -> tuple[int, int] | None:
+    """Return an exact nonnegative finite scalar ratio, or refuse unsupported metadata."""
+    # NumPy timedeltas are registered as integers, but are not numerical error metadata.
+    if isinstance(value, (bool, np.bool_, np.timedelta64)) or not isinstance(value, Real):
+        return None
+    try:
+        if isinstance(value, Rational):
+            numerator, denominator = value.numerator, value.denominator
+        elif isinstance(value, (float, np.floating)):
+            # Includes longdouble without narrowing it to a Python float.
+            numerator, denominator = value.as_integer_ratio()
+        else:
+            return None
+        if not isinstance(numerator, Integral) or not isinstance(denominator, Integral):
+            return None
+        # Cross-products must be Python integers, not fixed-width NumPy integers.
+        numerator, denominator = int(numerator), int(denominator)
+    except (ArithmeticError, AttributeError, TypeError, ValueError):
+        return None
+    if numerator < 0 or denominator <= 0:
+        return None
+    return numerator, denominator
 
 
 @dataclass(frozen=True)
@@ -105,9 +117,11 @@ class DeploymentReport:
     @property
     def within_tolerance(self) -> bool:
         """Whether valid finite, nonnegative error metadata meets a valid tolerance."""
-        if not (_nonnegative_finite_real(self.relative_l2) and _nonnegative_finite_real(self.tolerance)):
+        error = _nonnegative_real_ratio(self.relative_l2)
+        tolerance = _nonnegative_real_ratio(self.tolerance)
+        if error is None or tolerance is None:
             return False
-        return bool(self.relative_l2 <= self.tolerance)
+        return error[0] * tolerance[1] <= tolerance[0] * error[1]
 
     def to_dict(self) -> dict[str, Any]:
         return {**{k: v for k, v in self.__dict__.items()}, "speedup": self.speedup,

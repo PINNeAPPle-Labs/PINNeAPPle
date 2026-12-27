@@ -1,0 +1,1 @@
+- Omit ambiguous ID-only artifact dependency edges while preserving the unresolved dependency metadata and exact-digest resolution.

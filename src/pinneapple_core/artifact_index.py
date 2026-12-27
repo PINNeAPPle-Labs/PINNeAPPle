@@ -116,11 +116,14 @@ def graph(directory: str | Path) -> list[tuple[str, str]]:
 
     A supplied content address is authoritative. If that revision is absent, its dependency remains
     listed by :func:`index` but has no resolved graph edge. Only dependencies without an address
-    use legacy ID resolution.
+    use legacy ID resolution, and only if exactly one distinct content address matches.
     """
     entries = index(directory)
     del entries["__unlinked__"]  # reported by index(); a graph with no edge for them is the same fact
-    by_id = {entry["id"]: address for address, entry in entries.items() if entry["id"]}
+    by_id: dict[str, set[str]] = {}
+    for address, entry in entries.items():
+        if entry["id"]:
+            by_id.setdefault(entry["id"], set()).add(address)
     # Only a dataset or a model can be another artifact in this directory. A *problem* names no file,
     # so resolving its id against the artifact ids would draw an edge between two unrelated runs that
     # happen to share a problem -- a guessed edge, which is the thing this module refuses to produce.
@@ -134,7 +137,8 @@ def graph(directory: str | Path) -> list[tuple[str, str]]:
             if dep["sha256"]:
                 target = dep["sha256"] if dep["sha256"] in entries else None
             else:
-                target = by_id.get(dep["id"])
+                candidates = by_id.get(dep["id"], set())
+                target = next(iter(candidates)) if len(candidates) == 1 else None
             if target is not None and target != address:  # an artifact cannot be built from itself
                 edges.append((address, target))
     return sorted(set(edges))

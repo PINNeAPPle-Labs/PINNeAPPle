@@ -125,7 +125,10 @@ def _probe_in_new_interpreter(factory, x, y, timeout_s: float) -> str | None:
 
     ``multiprocessing`` with spawn does not fit here: it cannot pickle the factories (lambdas), and it imports the
     caller's script again, which breaks a script without an ``if __name__ == "__main__"`` guard. ``timeout_s`` covers
-    the start of the interpreter and the import of the library as well as the fit."""
+    the start of the interpreter and the import of the library as well as the fit.
+
+    The job is written with cloudpickle. It normally comes with scikit-learn, through joblib: joblib 1.6 depends on it
+    and older versions ship a copy. Without either copy the family is reported as unavailable, with the reason."""
     import os
     import pickle
     import subprocess
@@ -134,8 +137,11 @@ def _probe_in_new_interpreter(factory, x, y, timeout_s: float) -> str | None:
 
     try:
         import cloudpickle
-    except ImportError:                                                 # joblib < 1.6 (scikit-learn needs it) ships it
-        from joblib.externals import cloudpickle
+    except ImportError:
+        try:
+            from joblib.externals import cloudpickle
+        except ImportError:
+            return "the probe without fork needs cloudpickle, which is not installed (pip install cloudpickle)"
 
     try:
         job = cloudpickle.dumps((factory, x, y))

@@ -3,6 +3,7 @@ import csv
 import json
 import multiprocessing
 import os
+import sys
 import time
 
 import numpy as np
@@ -145,6 +146,22 @@ def test_the_probe_stops_a_fit_that_hangs(start_method, tmp_path):
 def test_the_probe_survives_a_crash_of_the_interpreter(start_method):
     """``os._exit`` skips every handler, as a segmentation fault does: only another process can survive it."""
     assert "died with exit code 3" in _probe(lambda: os._exit(3))
+
+
+def test_without_cloudpickle_the_family_is_unavailable_and_the_benchmark_goes_on(monkeypatch):
+    """Neither the package nor the copy inside joblib: the reason goes to the table, no import error escapes."""
+    import joblib.externals
+
+    monkeypatch.setattr(multiprocessing, "get_all_start_methods", lambda: ["spawn"])
+    monkeypatch.setitem(sys.modules, "cloudpickle", None)               # makes the import raise ImportError
+    monkeypatch.setitem(sys.modules, "joblib.externals.cloudpickle", None)
+    monkeypatch.delattr(joblib.externals, "cloudpickle", raising=False)
+    ridge = tab._factories(42)["ridge"]
+    monkeypatch.setattr(tab, "_factories", lambda seed: {"ridge": ridge, "catboost": ridge})
+
+    result = tab.benchmark_tabular(_table(), seed=42)
+    assert "needs cloudpickle" in result["unavailable"]["catboost"]      # the optional families are the probed ones
+    assert set(result["scores"]) == {"ridge"}
 
 
 # --------------------------------------------------------------------------------------------- sensitivity and report

@@ -64,6 +64,7 @@ This is an independent Apache-2.0 implementation inspired by:
 """
 from __future__ import annotations
 
+import inspect
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
@@ -825,6 +826,46 @@ def _build_slab_matrix_fd2(
     return mat.tocsc()
 
 
+def _krylov_tol_kwargs(solver_fn: Callable[..., Any], tol: float) -> dict[str, float]:
+    """Return ``{'rtol': tol}`` on SciPy >= 1.12 or ``{'tol': tol}`` on SciPy 1.10-1.11."""
+    params = inspect.signature(solver_fn).parameters
+    if "rtol" in params:
+        return {"rtol": tol}
+    return {"tol": tol}
+
+
+def _make_slab_matvecs(
+    problem: SemilinearParabolicProblem,
+    diag_shift: np.ndarray,
+    *,
+    is_dirichlet: bool,
+) -> tuple[Callable[[np.ndarray], np.ndarray], Callable[[np.ndarray], np.ndarray]]:
+    """Build matrix-free ``A v`` and exact adjoint ``A^T w`` callables for one time slab."""
+    theta_d = problem.theta * problem.diffusion
+
+    def matvec_a(v: np.ndarray) -> np.ndarray:
+        out = diag_shift * v - theta_d * problem.apply_laplacian(v)
+        if is_dirichlet:
+            out[0] = v[0]
+            out[-1] = v[-1]
+        return out
+
+    def rmatvec_a(w: np.ndarray) -> np.ndarray:
+        w_int = w.copy()
+        if is_dirichlet:
+            w_int[0] = 0.0
+            w_int[-1] = 0.0
+        out = diag_shift * w_int - theta_d * problem.apply_laplacian_transpose(w_int)
+        if is_dirichlet:
+            # Preserve boundary-column contributions from adjacent interior rows (1 and nx - 2)
+            # accumulated by apply_laplacian_transpose(w_int), and add the Dirichlet identity rows.
+            out[0] += w[0]
+            out[-1] += w[-1]
+        return out
+
+    return matvec_a, rmatvec_a
+
+
 def _solve_slab_linear_system(
     problem: SemilinearParabolicProblem,
     u_next: np.ndarray,
@@ -901,25 +942,7 @@ def _solve_slab_linear_system(
             return np.zeros(nx, dtype=float), 0, False
 
     # ---------------------------------------------------------- Matrix-free Krylov path
-    def matvec_a(v: np.ndarray) -> np.ndarray:
-        out = diag_shift * v - (theta * problem.diffusion) * problem.apply_laplacian(v)
-        if is_dirichlet:
-            out[0] = v[0]
-            out[-1] = v[-1]
-        return out
-
-    def rmatvec_a(w: np.ndarray) -> np.ndarray:
-        w_int = w.copy()
-        if is_dirichlet:
-            w_int[0] = 0.0
-            w_int[-1] = 0.0
-        out = diag_shift * w_int - (theta * problem.diffusion) * problem.apply_laplacian_transpose(
-            w_int
-        )
-        if is_dirichlet:
-            out[0] = w[0]
-            out[-1] = w[-1]
-        return out
+    matvec_a, rmatvec_a = _make_slab_matvecs(problem, diag_shift, is_dirichlet=is_dirichlet)
 
     # Build preconditioner M^{-1}
     m_op: LinearOperator | None = None
@@ -983,10 +1006,10 @@ def _solve_slab_linear_system(
             normal_op,
             normal_rhs,
             M=m_op,
-            rtol=config.krylov_tol,
             atol=1e-14,
             maxiter=config.krylov_maxiter,
             callback=_cb,
+            **_krylov_tol_kwargs(cg, config.krylov_tol),
         )
     else:
         lin_op = LinearOperator((nx, nx), matvec=matvec_a, dtype=float)
@@ -994,11 +1017,11 @@ def _solve_slab_linear_system(
             lin_op,
             rhs_work,
             M=m_op,
-            rtol=config.krylov_tol,
             atol=1e-14,
             maxiter=config.krylov_maxiter,
             callback=_cb,
             callback_type="legacy",
+            **_krylov_tol_kwargs(gmres, config.krylov_tol),
         )
 
     sol_arr = np.asarray(sol_arr, dtype=float)
@@ -1104,6 +1127,11 @@ def correct_semilinear_parabolic(
     initial_defect = compute_defect(problem, u0_pred, ic_weight=ic_w, bc_weight=bc_w)
     r0 = initial_defect.total_residual
 
+    def _is_admissible(defect: DefectDiagnostics) -> bool:
+        if not cfg.enforce_bounds or problem.bounds is None:
+            return True
+        return defect.bound_violation <= 0.0
+
     best_u = u0_pred.copy()
     best_defect = initial_defect
     curr_u = u0_pred.copy()
@@ -1113,13 +1141,46 @@ def correct_semilinear_parabolic(
     pde_residual_history: list[float] = [initial_defect.pde_rms]
     history: list[DefectIterationRecord] = []
 
-    converged = r0 <= cfg.abs_tol
+    converged = (r0 <= cfg.abs_tol) and _is_admissible(initial_defect)
     stalled = False
     fallback_triggered = False
     stall_reason = ""
     accepted_iters = 0
     attempted_iters = 0
     trust_radius = cfg.trust_radius
+
+    # If the initial prediction violates configured admissibility bounds and iterations are
+    # allowed, project the working state onto the feasible box before running Newton/QP steps
+    # so an out-of-bounds field with tiny equation residual cannot bypass admissibility.
+    if not _is_admissible(initial_defect) and cfg.max_iter > 0:
+        curr_u = problem.project_admissible(u0_pred)
+        curr_defect = compute_defect(problem, curr_u, ic_weight=ic_w, bc_weight=bc_w)
+        best_u = curr_u.copy()
+        best_defect = curr_defect
+        if curr_defect.total_residual <= cfg.abs_tol and _is_admissible(curr_defect):
+            accepted_iters = 1
+            attempted_iters = 1
+            residual_history.append(curr_defect.total_residual)
+            pde_residual_history.append(curr_defect.pde_rms)
+            step_proj = curr_u - u0_pred
+            history.append(
+                DefectIterationRecord(
+                    iteration=1,
+                    total_residual=curr_defect.total_residual,
+                    pde_rms=curr_defect.pde_rms,
+                    ic_rms=curr_defect.ic_rms,
+                    bc_rms=curr_defect.bc_rms,
+                    step_norm_l2=float(np.linalg.norm(step_proj)),
+                    step_norm_linf=float(np.max(np.abs(step_proj))),
+                    damping=1.0,
+                    trust_radius=trust_radius,
+                    accepted=True,
+                    linear_iters=0,
+                )
+            )
+            converged = True
+
+    r_ref = max(r0, curr_defect.total_residual)
 
     if not converged and cfg.max_iter > 0:
         for k in range(1, cfg.max_iter + 1):
@@ -1156,7 +1217,9 @@ def correct_semilinear_parabolic(
 
             raw_linf = float(np.max(np.abs(delta)))
             if raw_linf <= cfg.step_tol:
-                converged = curr_defect.total_residual <= max(cfg.abs_tol, cfg.rel_tol * r0)
+                converged = _is_admissible(curr_defect) and (
+                    curr_defect.total_residual <= max(cfg.abs_tol, cfg.rel_tol * r_ref)
+                )
                 if not converged:
                     stalled = True
                     stall_reason = f"step norm {raw_linf:.3e} below step_tol before residual target"
@@ -1255,8 +1318,9 @@ def correct_semilinear_parabolic(
                 )
             )
 
-            if curr_defect.total_residual <= cfg.abs_tol or (
-                r0 > 0.0 and curr_defect.total_residual / r0 <= cfg.rel_tol
+            if _is_admissible(curr_defect) and (
+                curr_defect.total_residual <= cfg.abs_tol
+                or (r_ref > 0.0 and curr_defect.total_residual / r_ref <= cfg.rel_tol)
             ):
                 converged = True
                 break
@@ -1537,9 +1601,14 @@ class FrozenSurrogateCorrector:
                 self.surrogate.eval()
                 try:
                     with torch.no_grad():
-                        xt = torch.as_tensor(pts, dtype=torch.float32)
+                        ref_tensor = next(self.surrogate.parameters(), None)
+                        if ref_tensor is None:
+                            ref_tensor = next(self.surrogate.buffers(), None)
+                        dtype = ref_tensor.dtype if ref_tensor is not None else torch.float32
+                        device = ref_tensor.device if ref_tensor is not None else torch.device("cpu")
+                        xt = torch.as_tensor(pts, dtype=dtype, device=device)
                         pred = self.surrogate(xt)
-                        if isinstance(pred, (tuple, list)):
+                        if isinstance(pred, tuple | list):
                             pred = pred[0]
                         if hasattr(pred, "detach"):
                             return pred.detach().cpu().numpy().astype(float)

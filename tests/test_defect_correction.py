@@ -12,6 +12,8 @@ from pinneapple_analysis.surrogate.defect_correction import (
     DefectConfig,
     FrozenSurrogateCorrector,
     SemilinearParabolicProblem,
+    _krylov_tol_kwargs,
+    _make_slab_matvecs,
     compute_defect,
     correct_semilinear_parabolic,
     evaluate_defect_correction,
@@ -498,3 +500,202 @@ def test_frozen_stepper_corrector_and_constrained_qp_fallback_recovery() -> None
     )
     assert res_qp.final_defect.total_residual < res_qp.initial_defect.total_residual
     assert res_qp.iterations >= 1
+
+
+# ---------------------------------------------------------------------------
+# PR #3747 review regressions: Dirichlet adjoint, admissibility, SciPy floor,
+# and PyTorch float64 dtype/device handling
+# ---------------------------------------------------------------------------
+
+
+def test_matrix_free_dirichlet_adjoint_dot_product() -> None:
+    """Verify exact adjointness <A v, w> == <v, A^T w> with nonzero diffusion and Dirichlet BCs."""
+    x = np.linspace(0.0, 1.0, 12)
+    t = np.linspace(0.0, 0.2, 5)
+    prob = SemilinearParabolicProblem(
+        x=x,
+        t=t,
+        u0=np.sin(np.pi * x),
+        diffusion=0.08,
+        reaction="allen_cahn",
+        boundary=BoundarySpec("dirichlet", left=0.0, right=0.0),
+        spatial_scheme="fd2",
+        theta=0.5,
+    )
+    rng = np.random.default_rng(101)
+    diag_shift = 1.0 / 0.05 - 0.5 * (1.0 - 3.0 * rng.uniform(-0.8, 0.8, size=len(x)) ** 2)
+    matvec_a, rmatvec_a = _make_slab_matvecs(prob, diag_shift, is_dirichlet=True)
+
+    for _ in range(10):
+        v = rng.standard_normal(len(x))
+        w = rng.standard_normal(len(x))
+        lhs = float(np.dot(matvec_a(v), w))
+        rhs = float(np.dot(v, rmatvec_a(w)))
+        np.testing.assert_allclose(lhs, rhs, rtol=1e-12, atol=1e-12)
+
+
+@pytest.mark.parametrize("nx", [4, 16])
+def test_dirichlet_wrong_bc_sparse_vs_matrix_free_constrained_qp(nx: int) -> None:
+    """With wrong predicted Dirichlet BCs and nonzero diffusion, matrix-free CG matches sparse QP."""
+    x = np.linspace(0.0, 1.0, nx)
+    t = np.linspace(0.0, 0.3, 6)
+    # Initial condition consistent with Dirichlet endpoints (0.25, -0.15) at t = 0
+    u0 = 0.25 * (1.0 - x) - 0.15 * x + np.sin(np.pi * x)
+    prob = SemilinearParabolicProblem(
+        x=x,
+        t=t,
+        u0=u0,
+        diffusion=0.1,
+        reaction="none" if nx == 4 else "allen_cahn",
+        boundary=BoundarySpec("dirichlet", left=0.25, right=-0.15),
+        spatial_scheme="fd2",
+        theta=0.5,
+    )
+    rng = np.random.default_rng(202 + nx)
+    u_hat = np.repeat(u0[None, :], len(t), axis=0) + 0.2 * rng.standard_normal(prob.shape)
+    # Intentionally corrupt boundary predictions so boundary columns are strongly active
+    u_hat[:, 0] = -1.5
+    u_hat[:, -1] = 2.0
+
+    cfg_sparse = DefectConfig(
+        formulation="constrained_qp",
+        linear_solver="sparse",
+        regularization=1e-12,
+        max_iter=8,
+    )
+    cfg_mf = DefectConfig(
+        formulation="constrained_qp",
+        linear_solver="matrix_free",
+        preconditioner="jacobi",
+        regularization=1e-12,
+        max_iter=8,
+    )
+    res_sparse = correct_semilinear_parabolic(prob, u_hat, cfg_sparse)
+    res_mf = correct_semilinear_parabolic(prob, u_hat, cfg_mf)
+
+    assert res_sparse.converged
+    assert res_mf.converged
+    assert not res_mf.fallback_triggered
+    assert res_mf.final_defect.bc_linf < 1e-10
+    np.testing.assert_allclose(res_mf.u_corrected, res_sparse.u_corrected, atol=1e-6)
+
+
+def test_out_of_bounds_near_zero_residual_not_converged_early() -> None:
+    """An initially out-of-bounds field with ~0 PDE residual must not be accepted as converged."""
+    x = 2.0 * np.arange(8) / 8
+    t = np.array([0.0, 2.0], dtype=float)
+    u0 = np.zeros(8, dtype=float)
+    prob = SemilinearParabolicProblem(
+        x=x,
+        t=t,
+        u0=u0,
+        diffusion=0.0,
+        reaction="allen_cahn",
+        boundary=BoundarySpec("periodic"),
+        spatial_scheme="fd2",
+        theta=1.0,
+        bounds=(-0.5, 0.5),
+    )
+    # Spatially constant [0, sqrt(0.5)] solves (u1 - 0)/2 - (u1 - u1^3) = 0 to machine precision
+    # yet violates bounds=(-0.5, 0.5) by ~0.207.
+    u_out = np.vstack([np.zeros(8), np.full(8, np.sqrt(0.5))])
+    init_def = compute_defect(prob, u_out)
+    assert init_def.total_residual < 1e-14
+    assert init_def.bound_violation > 0.2
+
+    # Early-return path with max_iter=0 must NOT claim convergence
+    res_zero = correct_semilinear_parabolic(prob, u_out, DefectConfig(max_iter=0))
+    assert not res_zero.converged
+    assert res_zero.final_defect.bound_violation > 0.2
+
+    # With iterations allowed, projecting to 0.5 lands where the unconstrained Newton step points
+    # outward toward sqrt(0.5), so projected backtracking must reject and keep converged=False
+    # while enforcing bound_violation == 0.0 (never falsely reporting convergence).
+    res_corr = correct_semilinear_parabolic(prob, u_out, DefectConfig(max_iter=8))
+    assert not res_corr.converged
+    assert res_corr.stalled
+    assert res_corr.final_defect.bound_violation == 0.0
+    assert res_corr.final_defect.total_residual > 1e-2
+
+
+def test_scipy_110_krylov_tol_dispatch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Verify Krylov solver calls dispatch ``tol`` on SciPy 1.10-1.11 and ``rtol`` on >=1.12."""
+    from scipy.sparse import linalg as spla
+
+    import pinneapple_analysis.surrogate.defect_correction as dc
+
+    def _legacy_sig(A, b, M=None, tol=1e-5, atol=None, maxiter=None, callback=None):
+        return None, 0
+
+    def _modern_sig(A, b, M=None, rtol=1e-5, atol=None, maxiter=None, callback=None):
+        return None, 0
+
+    assert _krylov_tol_kwargs(_legacy_sig, 1e-9) == {"tol": 1e-9}
+    assert _krylov_tol_kwargs(_modern_sig, 1e-9) == {"rtol": 1e-9}
+
+    # Exercise both GMRES and CG through legacy tol-only wrappers
+    real_gmres = spla.gmres
+    real_cg = spla.cg
+    seen_kw: list[tuple[str, float]] = []
+
+    def legacy_gmres(A, b, M=None, tol=1e-5, atol=0.0, maxiter=None, callback=None, callback_type=None):
+        seen_kw.append(("gmres", tol))
+        return real_gmres(
+            A, b, M=M, atol=atol, maxiter=maxiter, callback=callback, callback_type=callback_type,
+            **_krylov_tol_kwargs(real_gmres, tol),
+        )
+
+    def legacy_cg(A, b, M=None, tol=1e-5, atol=0.0, maxiter=None, callback=None):
+        seen_kw.append(("cg", tol))
+        return real_cg(
+            A, b, M=M, atol=atol, maxiter=maxiter, callback=callback,
+            **_krylov_tol_kwargs(real_cg, tol),
+        )
+
+    monkeypatch.setattr(dc, "gmres", legacy_gmres)
+    monkeypatch.setattr(dc, "cg", legacy_cg)
+
+    x = 2.0 * np.pi * np.arange(16) / 16
+    t = np.linspace(0.0, 0.2, 5)
+    u0 = 0.2 * np.sin(x)
+    prob = SemilinearParabolicProblem(
+        x=x, t=t, u0=u0, diffusion=0.05, reaction="allen_cahn", spatial_scheme="spectral"
+    )
+    u_hat = np.repeat(u0[None, :], len(t), axis=0)
+
+    res_g = correct_semilinear_parabolic(
+        prob, u_hat, DefectConfig(formulation="newton", linear_solver="matrix_free", krylov_tol=1e-9)
+    )
+    res_c = correct_semilinear_parabolic(
+        prob, u_hat, DefectConfig(formulation="constrained_qp", linear_solver="matrix_free", krylov_tol=1e-9)
+    )
+    assert res_g.converged and res_c.converged
+    assert ("gmres", 1e-9) in seen_kw
+    assert ("cg", 1e-9) in seen_kw
+
+
+def test_frozen_torch_float64_model_dtype_preserved() -> None:
+    """FrozenSurrogateCorrector must inherit float64 dtype from a CPU double-precision Module."""
+    torch = pytest.importorskip("torch")
+
+    x = 2.0 * np.arange(16) / 16
+    t = np.linspace(0.0, 0.2, 5)
+    u0 = 0.2 * np.sin(np.pi * x)
+    prob = SemilinearParabolicProblem(
+        x=x, t=t, u0=u0, diffusion=1e-2, reaction="allen_cahn", spatial_scheme="spectral"
+    )
+
+    torch.manual_seed(0)
+    net_f64 = torch.nn.Sequential(
+        torch.nn.Linear(2, 12),
+        torch.nn.Tanh(),
+        torch.nn.Linear(12, 1),
+    ).double()
+    net_f64.eval()
+
+    corrector = FrozenSurrogateCorrector(net_f64, mode="coords", name="frozen_mlp_f64")
+    res, surr_s = corrector.predict(prob)
+    assert surr_s >= 0.0
+    assert res.converged
+    assert res.final_defect.total_residual < 1e-7
+    assert next(net_f64.parameters()).dtype == torch.float64

@@ -86,10 +86,13 @@ Run the reproducible 1-D Allen–Cahn benchmark:
 python benchmarks/reaction_diffusion_defect_correction.py
 ```
 
-The benchmark trains and freezes FNO, DeepONet, and coordinate MLP PINN surrogates (verifying
-unchanged SHA-256 weight digests) against the spectral ETDRK4 reference (`ReactionDiffusion1D`) and
-reports before/after solution error, PDE residual, added inference time, iteration count, and
-residual history. It also tests explicit failure modes:
+The benchmark trains and freezes held-out FNO and DeepONet steppers plus an in-instance
+coordinate MLP PINN (trained via `pinneapple_neural.trainer.Trainer`, verifying unchanged
+SHA-256 weight digests) against the 4×-refined spectral ETDRK4 reference (`ReactionDiffusion1D`).
+On the same output grid and error metric, it compares **surrogate alone**, **surrogate + defect
+correction (end-to-end)**, and **direct numerical solvers** (ETDRK4, Crank–Nicolson FD2 sparse,
+and Crank–Nicolson spectral) with documented tolerances and **median / p95 wall-clock latency**
+over repeated runs. It also tests explicit failure modes:
 
 - **Misspecified physics parameter** ($D_{\text{corr}} = 5 D$) and **under-resolved coarse
   discretization** (Backward Euler at $\Delta t = 0.50$ on an already-accurate surrogate): both

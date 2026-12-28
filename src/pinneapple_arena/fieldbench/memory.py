@@ -25,15 +25,42 @@ a delta near zero. That makes it a lower bound on the peak, not an estimate of i
 from __future__ import annotations
 
 import os
-import resource
 import sys
 from typing import Any
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module; see _windows_working_set
+    resource = None
 
 #: Bytes per floating-point number in the default dtype.
 BYTES = 4
 
 #: The copies of the weights a training step holds: the weights, their gradients, and two Adam moments.
 TRAINING_COPIES = 4
+
+
+def _windows_working_set() -> tuple[int, int]:
+    """The current and the peak working set of this process in bytes, (0, 0) if Windows refuses to say."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                    *((name, ctypes.c_size_t) for name in (
+                        "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+                        "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage",
+                        "PeakPagefileUsage"))]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    query = kernel32.K32GetProcessMemoryInfo
+    query.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+    query.restype = wintypes.BOOL
+    counters = Counters(cb=ctypes.sizeof(Counters))
+    if not query(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+        return 0, 0
+    return int(counters.WorkingSetSize), int(counters.PeakWorkingSetSize)
 
 
 def rss_bytes() -> int:
@@ -44,6 +71,8 @@ def rss_bytes() -> int:
         return int(psutil.Process().memory_info().rss)
     except Exception:  # noqa: BLE001 - psutil is optional; the platform readers below are enough
         pass
+    if sys.platform == "win32":
+        return _windows_working_set()[0]
     if sys.platform == "darwin":
         import subprocess
 
@@ -65,7 +94,10 @@ def peak_rss_bytes() -> int:
     """The process's peak resident set since it started.
 
     ``ru_maxrss`` is bytes on macOS and kilobytes on Linux, which is the trap this function exists to close.
+    Windows has no ``ru_maxrss``; its peak working set is the same quantity.
     """
+    if sys.platform == "win32":
+        return _windows_working_set()[1]
     value = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     return value if sys.platform == "darwin" else value * 1024
 

@@ -101,13 +101,74 @@ def _factories(seed: int) -> dict:
     return out
 
 
+# What the new interpreter runs: read the job, fit, write the answer. The answer goes through a file and not through
+# stdout, where the libraries print.
+_PROBE_CHILD = """
+import pickle, sys
+job_path, answer_path = sys.argv[1:]
+with open(job_path, "rb") as fh:
+    path, job = pickle.load(fh)
+sys.path[:] = path
+try:
+    factory, x, y = pickle.loads(job)
+    factory().fit(x, y)
+    why = None
+except Exception as exc:
+    why = f"{type(exc).__name__}: {exc}"
+with open(answer_path, "wb") as fh:
+    pickle.dump(why, fh)
+"""
+
+
+def _probe_in_new_interpreter(factory, x, y, timeout_s: float) -> str | None:
+    """:func:`probe_family` for a platform without ``fork``.
+
+    ``multiprocessing`` with spawn does not fit here: it cannot pickle the factories (lambdas), and it imports the
+    caller's script again, which breaks a script without an ``if __name__ == "__main__"`` guard. ``timeout_s`` covers
+    the start of the interpreter and the import of the library as well as the fit."""
+    import os
+    import pickle
+    import subprocess
+    import sys
+    import tempfile
+
+    try:
+        import cloudpickle
+    except ImportError:                                                 # joblib < 1.6 (scikit-learn needs it) ships it
+        from joblib.externals import cloudpickle
+
+    try:
+        job = cloudpickle.dumps((factory, x, y))
+    except Exception as exc:                                            # noqa: BLE001 - reported, not raised
+        return f"the model could not be sent to the probe process ({type(exc).__name__}: {exc})"
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
+        job_path, answer_path = os.path.join(tmp, "job.pkl"), os.path.join(tmp, "answer.pkl")
+        with open(job_path, "wb") as fh:
+            pickle.dump((list(sys.path), job), fh)
+        try:
+            proc = subprocess.run([sys.executable, "-c", _PROBE_CHILD, job_path, answer_path], timeout=timeout_s,
+                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired:                               # run() has already killed the process
+            return "the fit did not answer in time"
+        if proc.returncode != 0:
+            return f"the process died with exit code {proc.returncode} (a crash in the library, not a fit error)"
+        if not os.path.exists(answer_path):
+            return "the process died before answering"
+        with open(answer_path, "rb") as fh:
+            return pickle.load(fh)
+
+
 def probe_family(factory, x, y, timeout_s: float = 120.0) -> str | None:
     """Fit one family on a handful of rows **in a child process**; return the reason it is unusable, or ``None``.
 
     A model whose wheels crash the interpreter (a segmentation fault in a booster compiled against another NumPy, say)
     cannot be caught by ``try/except`` in this process, and a benchmark that dies halfway tells nobody which row was
-    at fault. The probe runs the smallest possible fit in a fork, so a crash becomes a reported row."""
+    at fault. The probe runs the smallest possible fit in a fork, so a crash becomes a reported row. Where there is no
+    fork (Windows) the fit runs in a new interpreter instead, with the same isolation and timeout."""
     import multiprocessing as mp
+
+    if "fork" not in mp.get_all_start_methods():
+        return _probe_in_new_interpreter(factory, x, y, timeout_s)
 
     def _child(conn, factory, x, y):
         try:

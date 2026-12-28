@@ -1,7 +1,9 @@
 """Memory beside accuracy on the leaderboard, measured rather than inferred from the parameter count."""
 from __future__ import annotations
 
+import importlib.util
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +24,17 @@ from pinneapple_arena.fieldbench.memory import (
 # -- the measurement ---------------------------------------------------------
 def test_the_resident_set_is_readable_and_not_zero():
     assert rss_bytes() > 0
+
+
+def test_the_module_imports_where_there_is_no_resource_module(monkeypatch):
+    """Windows has none, and the import took the whole ``fieldbench`` package down with it."""
+    from pinneapple_arena.fieldbench import memory
+
+    monkeypatch.setitem(sys.modules, "resource", None)                  # makes ``import resource`` raise ImportError
+    spec = importlib.util.spec_from_file_location("memory_without_resource", memory.__file__)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.resource is None
 
 
 def test_the_peak_is_reported_in_bytes_on_this_platform():

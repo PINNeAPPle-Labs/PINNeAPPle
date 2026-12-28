@@ -1,6 +1,9 @@
 """The tabular half of a campaign: seven design variables in, the quantities out, every family on the same split."""
 import csv
 import json
+import multiprocessing
+import os
+import time
 
 import numpy as np
 import pytest
@@ -84,6 +87,64 @@ def test_a_family_that_crashes_is_reported_as_unavailable_not_dropped(monkeypatc
     assert "the booster is not usable here" in result["unavailable"]["broken"]
     assert "broken" not in result["scores"]
     assert "ridge" in result["scores"]                                   # the rest of the table survives
+
+
+# --------------------------------------------------------------------------------------------- the probe
+class _Model:
+    """A model whose fit does what the test needs."""
+    def __init__(self, action):
+        self.action = action
+
+    def fit(self, x, y):
+        self.action()
+
+
+def _fail():
+    raise ValueError("bad rows")
+
+
+@pytest.fixture(params=["fork", "no fork"])
+def start_method(request, monkeypatch):
+    """The probe has to behave the same with ``fork`` and without it (Windows); the second runs on every platform."""
+    if request.param == "fork" and "fork" not in multiprocessing.get_all_start_methods():
+        pytest.skip("this platform has no fork")
+    if request.param == "no fork":
+        monkeypatch.setattr(multiprocessing, "get_all_start_methods", lambda: ["spawn"])
+    return request.param
+
+
+def _probe(action, timeout_s=60.0):
+    return tab.probe_family(lambda: _Model(action), np.zeros((4, 2)), np.zeros(4), timeout_s=timeout_s)
+
+
+def test_the_probe_accepts_a_family_that_fits(start_method):
+    assert _probe(lambda: None) is None
+    x = np.random.default_rng(0).normal(size=(8, 2))
+    assert tab.probe_family(tab._factories(42)["ridge"], x, x[:, 0]) is None
+
+
+def test_the_probe_reports_a_fit_error(start_method):
+    assert _probe(_fail) == "ValueError: bad rows"
+
+
+def test_the_probe_stops_a_fit_that_hangs(start_method, tmp_path):
+    """The benchmark must neither wait for the fit nor leave it running behind."""
+    finished = tmp_path / "finished"
+
+    def hang():
+        time.sleep(12.0)
+        finished.write_text("the fit was not stopped")
+
+    start = time.monotonic()
+    assert _probe(hang, timeout_s=0.5) == "the fit did not answer in time"
+    assert time.monotonic() - start < 11.8
+    time.sleep(max(0.0, 14.0 - (time.monotonic() - start)))
+    assert not finished.exists()
+
+
+def test_the_probe_survives_a_crash_of_the_interpreter(start_method):
+    """``os._exit`` skips every handler, as a segmentation fault does: only another process can survive it."""
+    assert "died with exit code 3" in _probe(lambda: os._exit(3))
 
 
 # --------------------------------------------------------------------------------------------- sensitivity and report

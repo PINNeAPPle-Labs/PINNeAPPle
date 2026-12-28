@@ -348,3 +348,18 @@ def test_the_loader_returns_none_instead_of_raising_when_it_cannot_build(monkeyp
     from pinneapple_core.native.loader import last_reason
 
     assert "no C compiler" in last_reason()
+
+
+def test_cache_root_and_library_name_follow_platform_conventions(monkeypatch, tmp_path):
+    monkeypatch.delenv("PINNEAPPLE_NATIVE_CACHE", raising=False)
+    monkeypatch.setattr(build_module.sys, "platform", "linux")
+    monkeypatch.setattr(build_module.os, "name", "posix")
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
+    assert build_module.cache_root() == tmp_path / "xdg" / "pinneapple" / "native"
+    assert build_module.library_name() == "libpinneapple_native.so"
+
+    monkeypatch.setattr(build_module.sys, "platform", "darwin")
+    assert build_module.library_name() == "libpinneapple_native.dylib"
+
+    monkeypatch.setattr(build_module.sys, "platform", "win32")
+    assert build_module.library_name() == "libpinneapple_native.dll"

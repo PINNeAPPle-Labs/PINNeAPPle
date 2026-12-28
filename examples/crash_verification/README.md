@@ -31,12 +31,12 @@ python examples/crash_verification/verify.py --out examples/crash_verification/_
 4. **The energy gate ignored the initial energy**, and "external work" was the body-side `Σ f·du` (17 % of the impact
    energy on a still wall, where the true work is zero). As a result, every impact of a moving body was flagged
    `out_of_envelope`, including the module's own docstring example. The gate now uses
-   `K + I + C = E0 + ∫F·V_obstacle dt`.
+   `K + I + C = E0 + ∫F·V_obstacle dt`. This holds for contact without friction and without eroded elements (see the
+   limitations).
 5. **`sample_design` was a diagonal, not a Latin hypercube.** Design `s` used stratum `s` for every variable, so all
    seven design variables were perfectly correlated (r = 1.000). Every sweep was a line through the 7-D box, which
    makes tabular surrogates, feature importances and held-out-design claims meaningless.
-6. **`fork` is unavailable on Windows** (`pipelines.pole_impact`, `fieldbench.tabular.probe_family`). The pipeline now
-   falls back to `spawn`, and the probe runs in-process.
+6. **`fork` is unavailable on Windows** (`pipelines.pole_impact`). The pipeline now falls back to `spawn`.
 
 ### Effect on a campaign
 
@@ -49,10 +49,19 @@ fixed one:
 | largest QoI change on the designs the old code kept | internal energy 19 %, plastic work 4.7 %, wall force 4.3 % | — |
 
 All 9 dropped designs were eroding designs. The old campaign was therefore biased against exactly the designs where
-failure starts.
+failure starts. Because these designs erode, "not flagged" here means that the instability is gone; it does not certify
+energy conservation (see the limitations).
 
 ## Known limitations (not changed)
 
+- **The energy gate does not cover friction or erosion.** The heat dissipated by friction and the energy removed with
+  eroded elements are missing from the balance. An elastic bar at (5, 5, 0) m/s against a still wall (20×2×2, ν = 0)
+  ends at 100.49 % of its initial energy without friction and passes; with a coefficient of 0.3 it ends at 93.42 % and
+  is flagged, although the loss includes physical dissipation. In runs with friction or erosion, neither a flag nor its
+  absence says whether energy is conserved. All the checks above run without friction.
+- **Friction against a moving pole uses the absolute nodal velocity**, not the velocity relative to the pole. The
+  Galilean check only holds without friction: with a coefficient of 0.3 the force history differs by 6.3 % between the
+  two frames on a small offset-pole case.
 - **`peak_wall_force` is the raw per-step maximum**, which is the top of the penalty-contact chatter (±10 % around the
   true force). On V1 it reads 12.8 % above ρcvA at every mesh from nx = 20 to nx = 80, so the bias does not converge
   away. `peak_deceleration` is already smoothed (a moving mean standing in for SAE CFC 60); the force should probably

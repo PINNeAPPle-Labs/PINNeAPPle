@@ -219,7 +219,7 @@ def test_the_coupon_default_is_the_verified_window():
 
 
 def test_an_end_time_past_the_verified_window_is_refused():
-    """Out there the penalty contact feeds energy in: the case refuses instead of reporting the spring's artefacts."""
+    """Validity beyond the window has not been established: the case refuses unless it is asked for explicitly."""
     with pytest.raises(ValueError, match="verified window"):
         pole_impact({}, end_time=1.5e-3)
     # e o pedido explícito continua possível para quem está justamente medindo o limite

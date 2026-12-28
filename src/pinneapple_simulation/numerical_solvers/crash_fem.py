@@ -26,6 +26,10 @@ hardening without damage, and erosion stands in for failure. Elements that would
 length change above ``ENVELOPE``) set ``CrashResult.out_of_envelope`` — the run still returns, but its numbers are
 outside the verified range of this model.
 
+Energy gate: the balance it checks covers contact **without friction** on a mesh **without eroded elements**. The heat
+dissipated by friction and the energy removed with an eroded element are not accounted for, so in those runs neither a
+flag nor its absence says whether energy is conserved (see ``CrashSolver._check_energy_balance``).
+
     from pinneapple_simulation.numerical_solvers.crash_fem import Material, RigidPole, CrashSolver
     from pinneapple_simulation.numerical_solvers.solid_fem import box_mesh
 
@@ -217,7 +221,10 @@ class CrashResult:
 
         For a free body or an impact with no external work done during the stored frames this is the quantity that
         has to stay constant; with an obstacle driving the body it grows by the work of the contact force, which
-        :meth:`energies` keeps as ``external`` (``external + constant = kinetic + internal + contact``)."""
+        :meth:`energies` keeps as ``external`` (``external + constant = kinetic + internal + contact``).
+
+        Friction dissipation and the energy removed with eroded elements are not in this sum: with either of them it
+        changes for physical reasons, and it is not a conservation check."""
         return (np.asarray(self.energies["kinetic"], float) + np.asarray(self.energies["internal"], float)
                 + np.asarray(self.energies["contact"], float))
 
@@ -623,6 +630,16 @@ class CrashSolver:
         The scheme conserves that balance (lumped mass, central difference and eight integration points are all
         energy-consistent), so a run that loses it has left the regime this model was verified in — whatever the
         element stretches say, and however plausible the force pulse looks.
+
+        Range of validity: contact without friction and no eroded elements. Two terms are missing from the balance:
+
+        - the heat dissipated by Coulomb friction. An elastic bar at (5, 5, 0) m/s against a still wall ends at
+          100.49 % of its initial energy without friction and at 93.42 % with a coefficient of 0.3; the second run is
+          flagged ``energy_balance`` although the loss includes physical dissipation;
+        - the kinetic and strain energy that leave the model with an eroded element.
+
+        With friction or erosion a flag therefore does not prove a numerical error, and no flag does not certify
+        conservation. The tolerances are not widened to absorb these terms: they have to be accounted for explicitly.
 
         What the balance looks like, measured: in the campaign's window (pole impact, 8e-4 s, eleven frames) it drifts
         from 0.02 % to 1.0 % of the work as the crush develops; the thin-wall design that starts eroding jumps from

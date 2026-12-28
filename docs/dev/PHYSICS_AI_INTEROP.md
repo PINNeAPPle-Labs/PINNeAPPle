@@ -381,6 +381,28 @@ Measured on this machine (`python -m benchmarks.native_backend`, 11 pairs per ro
 | 513 × 513 | `heat_step_2d` (50 steps) | 101.733 | 724.641 | 7.6× | 4.6–20.3× | 4.4e-16 |
 | 513 × 513 | `jacobi_2d` (200 sweeps) | 404.707 | 2242.726 | 5.6× | 4.0–8.2× | 3.9e-18 |
 
+Measured on Linux x86_64 (`python -m benchmarks.native_backend`, 11 pairs per row, `cc (GCC) 16.2.1 20260810` with
+`-O3 -fPIC -shared -std=c11 -fno-fast-math -Wall -Wextra`, glibc 2.44, NumPy 2.5.5, Python 3.14.10) —
+`benchmarks/_out/native_backend_linux_x86_64_gcc.{md,json}` holds the run and every sample behind it:
+
+| grid | operation | C median (ms) | NumPy median (ms) | speedup | ratio range | max abs difference |
+|---|---|---|---|---|---|---|
+| 129 × 129 | `laplacian_2d` | 0.035 | 0.122 | 3.6× | 2.4–4.1× | 0.0 |
+| 129 × 129 | `heat_step_2d` (50 steps) | 0.864 | 7.230 | 8.8× | 7.5–9.1× | 0.0 |
+| 129 × 129 | `jacobi_2d` (200 sweeps) | 3.340 | 25.641 | 7.6× | 7.3–9.1× | 0.0 |
+| 513 × 513 | `laplacian_2d` | 0.729 | 3.672 | 5.2× | 5.0–17.3× | 0.0 |
+| 513 × 513 | `heat_step_2d` (50 steps) | 16.808 | 213.284 | 12.5× | 10.4–14.0× | 0.0 |
+| 513 × 513 | `jacobi_2d` (200 sweeps) | 70.773 | 854.180 | 11.6× | 10.7–12.9× | 0.0 |
+
+Platform verification status for `pinneapple_core.native`:
+
+| Platform / compiler | Status | Evidence |
+|---|---|---|
+| macOS arm64 · Apple clang 21 | **measured** | `tests/pinneapple_core/test_native_backend.py`; `benchmarks/_out/native_backend.{md,json}` |
+| Linux x86_64 (glibc 2.44) · GCC 16.2.1 | **measured** | 25/25 in `test_native_backend.py`; `benchmarks/_out/native_backend_linux_x86_64_gcc.{md,json}` |
+| Linux x86_64 · clang | implemented only | Not yet built or benchmarked here |
+| Windows · MSVC / MinGW | implemented only | Not yet built; MSVC requires a compiler-flags branch without `-fPIC` / `-std=c11` |
+
 The method matters more than the digits here, and it took two attempts. The first version timed the C block and
 the NumPy block separately, and on a host that is also running other work each block got a different share of the
 interference: the same row came out at 8× and at 40× in consecutive runs. The harness now times **the two backends
@@ -449,10 +471,11 @@ the layout its own loader reads, not on a downloaded multi-gigabyte scenario. Th
 CPU budget. The `onnxruntime` comparison was measured in a throwaway environment, not in this checkout's default
 interpreter. No adapter here re-implements a solver: they read what the archive published.
 
-The native layer (section 10) is measured for **one** backend on **one** machine: the C kernels, built by this
-machine's Apple clang, single-threaded and CPU-only. A Rust or Fortran backend speaks the same header and would be
-loaded by the same ctypes code, but neither is built in this repository, so nothing is claimed for them — and there is
-no speedup claim on a machine whose compiler differs from the one recorded in the report. The three kernels are the
+The native layer (section 10) is measured for **one** backend (C) on **two** machines: macOS arm64 (Apple clang 21)
+and Linux x86_64 (GCC 16.2.1, glibc 2.44), single-threaded and CPU-only; Linux clang and Windows (MSVC/MinGW) remain
+implemented-only. A Rust or Fortran backend speaks the same header and would be loaded by the same ctypes code, but
+neither is built in this repository, so nothing is claimed for them — and there is no speedup claim on a platform
+whose compiler differs from the ones recorded in the reports. The three kernels are the
 same five-point stencil, not a survey of what a native layer can accelerate: sampling, mesh operations and linear
 algebra are the next candidates, and each one moves the same way.
 

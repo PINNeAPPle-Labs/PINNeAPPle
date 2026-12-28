@@ -1,8 +1,8 @@
 """Split Conformal Prediction for regression.
 
 Split conformal prediction provides *distribution-free*, *finite-sample* valid
-coverage guarantees without making any assumptions about the data-generating
-process.
+marginal coverage for exchangeable calibration and test scores with enough
+calibration points. Chronological splits alone do not imply exchangeability.
 
 References
 ----------
@@ -279,3 +279,4 @@ class ConformalPredictor:
             else "not calibrated"
         )
         return f"ConformalPredictor(alpha={self.alpha}, {status})"
+

@@ -97,6 +97,7 @@ PreconditionerKind = Literal["auto", "none", "jacobi", "spectral", "multigrid"]
 OutcomeStatus = Literal[
     "improved",
     "residual_only_error_degraded",
+    "pde_residual_degraded",
     "stalled",
     "fallback",
     "unchanged",
@@ -1421,6 +1422,8 @@ class DefectComparisonResult:
     residual_history: list[float]
     # Honest verdict
     residual_improved: bool
+    pde_residual_improved: bool
+    total_residual_improved: bool
     error_improved: bool
     win: bool
     status: OutcomeStatus
@@ -1467,11 +1470,19 @@ def evaluate_defect_correction(
     rel_a, rmse_a, max_a = _solution_errors(result.u_corrected, ref)
     err_red_pct = 100.0 * (rel_b - rel_a) / max(rel_b, 1e-12)
 
+    pde_b = result.initial_defect.pde_rms
+    pde_a = result.final_defect.pde_rms
     r_b = result.initial_defect.total_residual
     r_a = result.final_defect.total_residual
     res_factor = r_b / max(r_a, 1e-30)
 
-    residual_improved = r_a < r_b * (1.0 - 1e-12)
+    pde_residual_improved = pde_a < pde_b * (1.0 - 1e-12)
+    pde_residual_degraded = pde_a > pde_b + 1e-12
+    total_residual_improved = r_a < r_b * (1.0 - 1e-12)
+    # Gate residual_improved and win strictly on actual PDE residual improvement,
+    # keeping combined merit reduction (total_residual_improved) separate so an IC/BC
+    # reduction cannot hide a PDE-residual regression.
+    residual_improved = pde_residual_improved
     error_improved = rel_a < rel_b - error_tol
     error_degraded = rel_a > rel_b + error_tol
 
@@ -1490,12 +1501,19 @@ def evaluate_defect_correction(
             f"Lower residual ({r_b:.3e} -> {r_a:.3e}) NOT counted as a win: "
             f"relative L2 error increased ({rel_b:.3e} -> {rel_a:.3e})."
         )
-    elif error_improved and residual_improved:
+    elif pde_residual_degraded:
+        status = "pde_residual_degraded"
+        win = False
+        note = (
+            f"PDE residual increased ({pde_b:.3e} -> {pde_a:.3e}) despite combined merit "
+            f"({r_b:.3e} -> {r_a:.3e}); NOT counted as a win."
+        )
+    elif error_improved and pde_residual_improved:
         status = "improved"
         win = True
         note = (
-            f"Both solution error (-{err_red_pct:.1f}%) and residual "
-            f"({res_factor:.1f}x reduction) improved."
+            f"Both solution error (-{err_red_pct:.1f}%) and PDE residual "
+            f"({pde_b:.3e} -> {pde_a:.3e}; total merit {res_factor:.1f}x reduction) improved."
         )
         if result.stalled:
             note += f" Note: terminated early ({result.stall_reason})."
@@ -1506,7 +1524,7 @@ def evaluate_defect_correction(
     else:
         status = "unchanged"
         win = False
-        note = "No measurable improvement in solution error."
+        note = "No simultaneous improvement in solution error and PDE residual."
 
     total_time = float(surrogate_time_s) + float(result.correction_time_s)
     return DefectComparisonResult(
@@ -1519,8 +1537,8 @@ def evaluate_defect_correction(
         max_error_before=max_b,
         max_error_after=max_a,
         error_reduction_pct=err_red_pct,
-        pde_residual_before=result.initial_defect.pde_rms,
-        pde_residual_after=result.final_defect.pde_rms,
+        pde_residual_before=pde_b,
+        pde_residual_after=pde_a,
         ic_residual_before=result.initial_defect.ic_rms,
         ic_residual_after=result.final_defect.ic_rms,
         bc_residual_before=result.initial_defect.bc_rms,
@@ -1540,6 +1558,8 @@ def evaluate_defect_correction(
         stall_reason=result.stall_reason,
         residual_history=list(result.residual_history),
         residual_improved=residual_improved,
+        pde_residual_improved=pde_residual_improved,
+        total_residual_improved=total_residual_improved,
         error_improved=error_improved,
         win=win,
         status=status,
@@ -1608,11 +1628,15 @@ class FrozenSurrogateCorrector:
                         device = ref_tensor.device if ref_tensor is not None else torch.device("cpu")
                         xt = torch.as_tensor(pts, dtype=dtype, device=device)
                         pred = self.surrogate(xt)
-                        if isinstance(pred, tuple | list):
-                            pred = pred[0]
-                        if hasattr(pred, "detach"):
-                            return pred.detach().cpu().numpy().astype(float)
-                        return np.asarray(pred, dtype=float)
+                        try:
+                            from pinneapple_neural.architectures.base import as_tensor
+
+                            pred_t: Any = as_tensor(pred)
+                        except (ImportError, TypeError):
+                            pred_t = pred[0] if isinstance(pred, tuple | list) else pred
+                        if hasattr(pred_t, "detach"):
+                            return pred_t.detach().cpu().numpy().astype(float)
+                        return np.asarray(pred_t, dtype=float)
                 finally:
                     if was_training:
                         self.surrogate.train()

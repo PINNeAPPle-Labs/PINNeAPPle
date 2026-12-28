@@ -699,3 +699,91 @@ def test_frozen_torch_float64_model_dtype_preserved() -> None:
     assert res.converged
     assert res.final_defect.total_residual < 1e-7
     assert next(net_f64.parameters()).dtype == torch.float64
+
+
+def test_zero_initial_pde_residual_degradation_not_counted_as_win() -> None:
+    """IC-only merit reduction that increases PDE RMS from 0 must not count as win=True."""
+    nx = 8
+    x = 2.0 * np.arange(nx) / nx
+    t = np.array([0.0, 0.1], dtype=float)
+    u0_val = 0.9
+    u0 = np.full(nx, u0_val, dtype=float)
+
+    prob = SemilinearParabolicProblem(
+        x=x,
+        t=t,
+        u0=u0,
+        diffusion=0.0,
+        reaction="allen_cahn",
+        boundary=BoundarySpec("periodic"),
+        spatial_scheme="fd2",
+        theta=0.5,
+    )
+    # Exact analytical ODE solution of u_t = u - u^3 with u(0) = u0_val
+    u_exact_t = u0_val * np.exp(t) / np.sqrt(1.0 - u0_val**2 + (u0_val**2) * np.exp(2.0 * t))
+    u_ref = np.repeat(u_exact_t[:, None], nx, axis=1)
+
+    # Constant u=1 satisfies PDE exactly (pde_rms = 0) but violates IC (ic_rms = 0.1)
+    u_ones = np.ones((2, nx), dtype=float)
+    res = correct_semilinear_parabolic(prob, u_ones, DefectConfig(max_iter=1))
+    comp = evaluate_defect_correction(res, u_ref, case_name="zero_initial_pde_regression")
+
+    assert comp.pde_residual_before < 1e-14
+    assert comp.pde_residual_after > 1e-2
+    assert comp.total_residual_improved is True
+    assert comp.error_improved is True
+    assert comp.pde_residual_improved is False
+    assert comp.residual_improved is False
+    assert comp.win is False
+    assert comp.status == "pde_residual_degraded"
+
+
+@pytest.mark.parametrize("model_kind", ["vanilla_pinn", "modified_mlp"])
+@pytest.mark.parametrize("use_float64", [False, True])
+@pytest.mark.parametrize("initial_training", [False, True])
+def test_native_pinneapple_models_unwrapped_and_state_preserved(
+    model_kind: str,
+    use_float64: bool,
+    initial_training: bool,
+) -> None:
+    """Native PINNOutput/ModelOutput models work in mode='coords' while preserving dtype/device/state."""
+    torch = pytest.importorskip("torch")
+    from pinneapple_neural.architectures.modified_mlp import ModifiedMLP
+    from pinneapple_neural.architectures.pinns.vanilla import VanillaPINN
+
+    x = 2.0 * np.arange(16) / 16
+    t = np.linspace(0.0, 0.2, 5)
+    u0 = 0.2 * np.sin(np.pi * x)
+    prob = SemilinearParabolicProblem(
+        x=x, t=t, u0=u0, diffusion=1e-2, reaction="allen_cahn", spatial_scheme="spectral"
+    )
+
+    torch.manual_seed(0)
+    if model_kind == "vanilla_pinn":
+        model: torch.nn.Module = VanillaPINN(2, 1, hidden=[16, 16])
+    else:
+        model = ModifiedMLP(2, 1, hidden_dim=16, n_layers=2)
+    if use_float64:
+        model = model.double()
+    model.train(initial_training)
+
+    expected_dtype = torch.float64 if use_float64 else torch.float32
+    expected_device = next(model.parameters()).device
+    digest_before = hashlib.sha256(
+        b"".join(p.detach().cpu().numpy().tobytes() for p in model.parameters())
+    ).hexdigest()
+
+    corrector = FrozenSurrogateCorrector(model, mode="coords", name=model_kind)
+    res, surr_s = corrector.predict(prob)
+
+    digest_after = hashlib.sha256(
+        b"".join(p.detach().cpu().numpy().tobytes() for p in model.parameters())
+    ).hexdigest()
+
+    assert surr_s >= 0.0
+    assert res.converged
+    assert res.final_defect.total_residual < 1e-7
+    assert digest_before == digest_after
+    assert model.training is initial_training
+    assert next(model.parameters()).dtype == expected_dtype
+    assert next(model.parameters()).device == expected_device

@@ -219,7 +219,7 @@ def test_the_coupon_default_is_the_verified_window():
 
 
 def test_an_end_time_past_the_verified_window_is_refused():
-    """Out there the penalty contact feeds energy in: the case refuses instead of reporting the spring's artefacts."""
+    """Validity beyond the window has not been established: the case refuses unless it is asked for explicitly."""
     with pytest.raises(ValueError, match="verified window"):
         pole_impact({}, end_time=1.5e-3)
     # e o pedido explícito continua possível para quem está justamente medindo o limite
@@ -256,3 +256,69 @@ def test_a_conserving_frame_clears_the_count():
     solver._check_energy_balance({"kinetic": 100.0, "internal": 900.0, "contact": 0.0, "external": 1000.0})
     solver._check_energy_balance(dict(onset))
     assert solver.out_of_envelope is False
+
+
+def test_an_eroded_element_builds_no_stress_strain_or_work_again():
+    """Its nodes keep moving and crush it further; it must stay gone in the energies and the stored fields too."""
+    soft = Material(rho=7.8e3, E=2.1e11, nu=0.3, yield_stress=2e8, hardening=1e8, erosion_strain=0.05)
+    solver = CrashSolver(BAR, material=soft, end_time=1e-6, frames=2)
+    solver.u = np.c_[0.2 * BAR.nodes[:, 0], np.zeros(len(BAR.nodes)), np.zeros(len(BAR.nodes))]
+    solver.step()
+    assert solver.eroded.all()
+    eps_p, work = solver.eps_p.copy(), solver._plastic_work
+    solver.u = np.c_[-0.3 * BAR.nodes[:, 0], 0.1 * BAR.nodes[:, 1], np.zeros(len(BAR.nodes))]   # crush it hard
+    solver.step()
+    assert np.abs(solver.sig).max() == 0.0
+    assert np.array_equal(solver.eps_p, eps_p)
+    assert solver._plastic_work == work
+    assert solver.energies()["elastic"] == 0.0
+
+
+def test_a_still_obstacle_does_no_work_and_a_moving_body_keeps_its_energy_budget():
+    """An elastic bar bouncing off a still wall: the wall's work is zero and K + I + C stays at the initial kinetic
+    energy, so the energy gate must not flag it (it compared against the work alone and flagged every such run)."""
+    bar = box_mesh(0.20, 0.02, 0.02, 20, 2, 2)
+    mat = Material(rho=7.8e3, E=2.1e11, nu=0.0, yield_stress=1e12)
+    res = CrashSolver(bar, material=mat, contact=RigidWall(x0=0.20), initial_velocity=(5.0, 0, 0),
+                      end_time=1.2e-4, frames=7).run()
+    e = res.energies
+    assert np.all(e["external"] == 0.0)
+    e0 = e["kinetic"][0]
+    assert np.abs(res.energy_balance() / e0 - 1).max() < 0.05      # 2.8 % mid-contact: half-step staggering
+    assert res.out_of_envelope is False, res.envelope_reason
+
+
+def test_a_moving_pole_and_a_moving_body_are_the_same_impact():
+    """Galilean invariance with the pole off the centre line, where the lateral contact normal matters: the normal
+    has to come from the pole's current centre, not its initial one."""
+    mesh = box_mesh(0.05, 0.03, 0.006, 10, 6, 1)
+    mat = Material(rho=7.8e3, E=2.1e11, nu=0.3, yield_stress=3.9e8, hardening=4.0e8)
+    kw = dict(radius=0.0125, x0=0.0505 + 0.0125, y0=0.006)
+    a = CrashSolver(mesh, material=mat, contact=RigidPole(**kw), initial_velocity=(12.0, 0, 0),
+                    end_time=3e-4, frames=4).run()
+    b = CrashSolver(mesh, material=mat, contact=RigidPole(**kw, vx=-12.0), end_time=3e-4, frames=4).run()
+    assert np.abs(a.contact_force[:, 1]).max() > 0                    # the offset pole does push sideways
+    np.testing.assert_allclose(b.contact_force, a.contact_force, rtol=1e-8, atol=1e-6)
+    ua = a.displacement[-1] - np.array([12.0 * a.times[-1], 0, 0])
+    np.testing.assert_allclose(b.displacement[-1], ua, atol=1e-10)
+
+
+def test_the_design_sample_is_a_latin_hypercube_not_a_diagonal():
+    """Every variable fills each of its n strata once, and the variables are not tied to one another (the sampler
+    used stratum s for every variable of design s: a pairwise correlation of exactly 1 across all seven)."""
+    from pinneapple_simulation.numerical_solvers.crash_cases import sample_design
+    n = 60
+    X = np.array([[d[k] for k in DESIGN_BOUNDS] for d in sample_design(np.random.default_rng(0), n)])
+    for j, (lo, hi) in enumerate(DESIGN_BOUNDS.values()):
+        strata = np.floor((X[:, j] - lo) / (hi - lo) * n).astype(int)
+        assert sorted(strata.tolist()) == list(range(n))
+    corr = np.corrcoef(X.T)[~np.eye(len(DESIGN_BOUNDS), dtype=bool)]
+    assert np.abs(corr).max() < 0.5
+
+
+def test_erosion_resizes_the_contact_penalty_to_the_mass_left():
+    soft = Material(rho=7.8e3, E=2.1e11, nu=0.3, yield_stress=2e8, hardening=1e8, erosion_strain=0.05)
+    solver = CrashSolver(BAR, material=soft, contact=RigidWall(x0=1.0), end_time=1e-6, frames=2)
+    solver.u = np.c_[0.2 * BAR.nodes[:, 0], np.zeros(len(BAR.nodes)), np.zeros(len(BAR.nodes))]
+    solver.step()
+    np.testing.assert_allclose(solver.penalty_k, solver.penalty_scale * solver.node_mass / solver.dt ** 2)

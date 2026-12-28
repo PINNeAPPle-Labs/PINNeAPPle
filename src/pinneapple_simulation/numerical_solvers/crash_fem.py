@@ -26,6 +26,10 @@ hardening without damage, and erosion stands in for failure. Elements that would
 length change above ``ENVELOPE``) set ``CrashResult.out_of_envelope`` — the run still returns, but its numbers are
 outside the verified range of this model.
 
+Energy gate: the balance it checks covers contact **without friction** on a mesh **without eroded elements**. The heat
+dissipated by friction and the energy removed with an eroded element are not accounted for, so in those runs neither a
+flag nor its absence says whether energy is conserved (see ``CrashSolver._check_energy_balance``).
+
     from pinneapple_simulation.numerical_solvers.crash_fem import Material, RigidPole, CrashSolver
     from pinneapple_simulation.numerical_solvers.solid_fem import box_mesh
 
@@ -122,13 +126,13 @@ def _signed_distance(obstacle, x: np.ndarray, t: float) -> np.ndarray:
     raise TypeError(f"unknown obstacle {obstacle!r}")
 
 
-def _outward_normal(obstacle, x: np.ndarray) -> np.ndarray:
-    """Unit normal of the obstacle pointing away from it, at the points ``x``."""
+def _outward_normal(obstacle, x: np.ndarray, t: float) -> np.ndarray:
+    """Unit normal of the obstacle pointing away from it, at the points ``x`` and time ``t``."""
     n = np.zeros_like(x)
     if isinstance(obstacle, RigidWall):
         n[:, 0] = -1.0                                                     # towards the body, which sits at x < wall
         return n
-    xp = obstacle.x0
+    xp = obstacle.x0 + obstacle.vx * t        # the centre of a moving pole, as in _signed_distance
     dx, dy = x[:, 0] - xp, x[:, 1] - obstacle.y0
     r = np.maximum(np.hypot(dx, dy), 1e-30)
     n[:, 0], n[:, 1] = dx / r, dy / r
@@ -217,7 +221,10 @@ class CrashResult:
 
         For a free body or an impact with no external work done during the stored frames this is the quantity that
         has to stay constant; with an obstacle driving the body it grows by the work of the contact force, which
-        :meth:`energies` keeps as ``external`` (``external + constant = kinetic + internal + contact``)."""
+        :meth:`energies` keeps as ``external`` (``external + constant = kinetic + internal + contact``).
+
+        Friction dissipation and the energy removed with eroded elements are not in this sum: with either of them it
+        changes for physical reasons, and it is not a conservation check."""
         return (np.asarray(self.energies["kinetic"], float) + np.asarray(self.energies["internal"], float)
                 + np.asarray(self.energies["contact"], float))
 
@@ -401,6 +408,8 @@ class CrashSolver:
             raise ValueError("initial_velocity must be a scalar, (3,) or (n, 3)")
         self.v[self.fixed] = 0.0
         self.u = np.zeros((self.n, 3))
+        # energy the body starts with: the balance is  kinetic + internal + contact = E0 + work of the obstacle
+        self._e0 = 0.5 * float(np.sum(self.node_mass[:, None] * self.v ** 2))
 
         # state at the integration points
         self.R_e = np.repeat(np.eye(3)[None], self.m, 0)                                       # (m, 3, 3)
@@ -480,6 +489,16 @@ class CrashSolver:
         eps_p_t_prev = _tensor_strain_to_voigt(np.einsum("eij,egjk,elk->egil", R_rel,
                                                          _voigt_strain_to_tensor(self.eps_p_t), R_rel))
         sig, eps_p, eps_p_t, d_wp = self._return_map(sig_trial, self.eps_p, eps_p_t_prev)
+        if self.eroded.any():
+            # an eroded element is gone: its nodes keep moving (and crushing it), but it must not build stress, plastic
+            # strain or plastic work again — otherwise its forces are zeroed while the energies and the stored fields
+            # keep integrating it, and a crushed eroded element (det F ~ 0.03) put 290 kJ of phantom "elastic" energy
+            # into a 7 kJ impact, which the energy gate then read as a diverged run
+            er = self.eroded
+            sig[er] = 0.0
+            eps_p[er] = self.eps_p[er]
+            eps_p_t[er] = eps_p_t_prev[er]
+            d_wp = self._last_dwp_live
         # internal forces: f_a = R sum_gp B^T sigma dV, at the 8 nodes of the element
         B5 = self.B_e.reshape(self.m, 8, 6, 8, 3)                                               # (m,gp,comp,node,dof)
         f_gp = np.einsum("egc,egcad,eg->ead", sig, B5, self.gp_w, optimize=True)                # (m, 8, 3)
@@ -502,7 +521,10 @@ class CrashSolver:
         # energies and bookkeeping
         self._plastic_work += d_wp
         self._contact_energy = contact_energy        # stored in the penalty springs now, not spent
-        self._external_work += float(np.sum(f_contact * du))
+        # work the obstacle does: its force times its own velocity (zero for a still wall or pole). The body-side
+        # sum f . du is not it: it differs by the change of the penalty-spring energy plus a discretisation error of
+        # the stiff spring, which reached 17 % of the impact energy on an elastic bar against a still wall
+        self._external_work += self.dt * float(self._force[0]) * float(getattr(self.contact, "vx", 0.0) or 0.0)
         self.R_e = R
         self.sig = sig
         self.eps_p = eps_p
@@ -520,7 +542,8 @@ class CrashSolver:
         integration points, so ``kinetic + internal`` is conserved by the scheme (and is the check to run on a run)."""
         eps, _ = self._strain_at_gauss_points()
         kinetic = 0.5 * float(np.sum(self.node_mass[:, None] * self.v ** 2))
-        elastic = float(np.sum(0.5 * np.einsum("egc,egc,eg->", self.sig, eps - self.eps_p_t, self.gp_w)))
+        live = (~self.eroded).astype(float)[:, None]                  # an eroded element stores nothing
+        elastic = float(np.sum(0.5 * np.einsum("egc,egc,eg->", self.sig, eps - self.eps_p_t, self.gp_w * live)))
         elastic = max(elastic, 0.0)
         return {"kinetic": kinetic, "elastic": elastic, "plastic": self._plastic_work,
                 "internal": elastic + self._plastic_work, "contact": self._contact_energy,
@@ -545,7 +568,9 @@ class CrashSolver:
         d_eps_p[..., 3:] *= 2.0                                 # engineering shear of the plastic strain increment
         eps_p_new = eps_p + d_gamma
         sy_new = self.sy_e[:, None] + self.H_e[:, None] * eps_p_new
-        d_wp = float(np.sum(0.5 * (sy + sy_new) * d_gamma * self.gp_w))
+        dw = 0.5 * (sy + sy_new) * d_gamma * self.gp_w
+        d_wp = float(np.sum(dw))
+        self._last_dwp_live = float(np.sum(dw[~self.eroded])) if self.eroded.any() else d_wp
         return sig, eps_p_new, eps_p_t + d_eps_p, d_wp
 
     def _contact(self) -> tuple[np.ndarray, float]:
@@ -558,7 +583,7 @@ class CrashSolver:
         pen[self.fixed] = 0.0
         if not pen.any():
             return np.zeros((self.n, 3)), 0.0
-        n = _outward_normal(self.contact, x_new)
+        n = _outward_normal(self.contact, x_new, self.t)
         force = (self.penalty_k * pen)[:, None] * n
         if self.friction:
             vt = self.v - (self.v * n).sum(1)[:, None] * n
@@ -583,6 +608,10 @@ class CrashSolver:
         np.subtract.at(self.node_mass, self.elements[kill].ravel(), lost.ravel())
         self.node_mass = np.maximum(self.node_mass, 0.0)
         self._update_inv_mass()
+        # the penalty is a multiple of m_node / dt^2: a node that lost mass to erosion would otherwise keep a spring
+        # sized for its old mass, k / m reaches up to 8 / dt^2 and the contact diverges (omega dt > 2) — measured on a
+        # thin offset pole design: kinetic energy 4e12 J after erosion began, 26 J with the spring resized
+        self.penalty_k = self.penalty_scale * self.node_mass / self.dt ** 2
 
     def _check_envelope(self, F_c: np.ndarray) -> None:
         if self.out_of_envelope:
@@ -602,6 +631,16 @@ class CrashSolver:
         energy-consistent), so a run that loses it has left the regime this model was verified in — whatever the
         element stretches say, and however plausible the force pulse looks.
 
+        Range of validity: contact without friction and no eroded elements. Two terms are missing from the balance:
+
+        - the heat dissipated by Coulomb friction. An elastic bar at (5, 5, 0) m/s against a still wall ends at
+          100.49 % of its initial energy without friction and at 93.42 % with a coefficient of 0.3; the second run is
+          flagged ``energy_balance`` although the loss includes physical dissipation;
+        - the kinetic and strain energy that leave the model with an eroded element.
+
+        With friction or erosion a flag therefore does not prove a numerical error, and no flag does not certify
+        conservation. The tolerances are not widened to absorb these terms: they have to be accounted for explicitly.
+
         What the balance looks like, measured: in the campaign's window (pole impact, 8e-4 s, eleven frames) it drifts
         from 0.02 % to 1.0 % of the work as the crush develops; the thin-wall design that starts eroding jumps from
         1.0 % to 25 % between two frames and to 367 % by the end. A single frame can lag by one step's work where the
@@ -615,15 +654,18 @@ class CrashSolver:
             self.out_of_envelope = True
             self.envelope_reason = "energy_balance"
             return
+        e0 = float(getattr(self, "_e0", 0.0))
         self._ext_max = max(getattr(self, "_ext_max", 0.0), abs(ext))
-        # before the obstacle has done a measurable part of its work the balance is a ratio of two near-zero
-        # numbers; the check starts once 5 % of the run's work is in
-        if self._ext_max <= 0.0 or ext < 0.05 * self._ext_max:
+        scale = e0 + self._ext_max                  # the energy budget of the run: what it started with + work in
+        # a body that starts at rest: before the obstacle has done a measurable part of its work the balance is a
+        # ratio of two near-zero numbers; the check starts once 5 % of the run's work is in. A body that starts
+        # moving has its own budget E0 from the first frame and is checked from there.
+        if scale <= 0.0 or (e0 <= 0.0 and ext < 0.05 * self._ext_max):
             return
-        imbalance = abs(got - ext)
-        over = imbalance > ENERGY_TOL * self._ext_max
+        imbalance = abs(got - (e0 + ext))
+        over = imbalance > ENERGY_TOL * scale
         self._imbalance_frames = (getattr(self, "_imbalance_frames", 0) + 1) if over else 0
-        if self._imbalance_frames >= 2 or imbalance > ENERGY_TRIP * self._ext_max:
+        if self._imbalance_frames >= 2 or imbalance > ENERGY_TRIP * scale:
             self.out_of_envelope = True
             self.envelope_reason = "energy_balance"
 

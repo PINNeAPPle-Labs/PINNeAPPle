@@ -130,7 +130,10 @@ def build_pole_impact_dataset(n_designs: int, out_dir: str, *, seed: int = 0, pa
     results = []
     if parallel and parallel > 1:
         import multiprocessing as mp
-        with mp.get_context("fork").Pool(int(parallel)) as pool:
+        # fork where the platform has it (Linux, macOS); Windows only has spawn, which re-imports this module in
+        # every worker — _worker is module-level, so it pickles either way
+        method = "fork" if "fork" in mp.get_all_start_methods() else "spawn"
+        with mp.get_context(method).Pool(int(parallel)) as pool:
             for i, res in enumerate(pool.imap_unordered(_worker, jobs)):
                 results.append(res)
                 if verbose:

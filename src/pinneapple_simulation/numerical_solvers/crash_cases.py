@@ -59,11 +59,15 @@ H_CELL = 0.006                          # cell size [m]
 
 #: The end time the coupon is run and verified at [s] — the campaign window of `test_crash_fem`.
 END_TIME_VERIFIED = 8.0e-4
-#: Past this end time the penalty contact against the pole stops being a contact and feeds energy into the model.
-#: Measured on 2026-12-01 with the reference design: 0,6 ms gives peak force 7,87e5 N and 99 % of the kinetic energy
-#: absorbed; 1,0 ms gives 1,05e6 N; and **1,5 ms gives 1,64e7 N, 1e19 m/s² of deceleration and 1e35 J of internal
-#: energy**, with the solver itself flagging `out_of_envelope`. The default used to be 1,5 ms, so the default call
-#: returned crashworthiness numbers from a blown-up run — the gate flagged it and `qoi()` reported it anyway.
+#: Past this end time the validity of the coupon has not been established. It is a limit of what was verified, not a
+#: claim that every longer run diverges: with the corrected solver the reference design stays bounded at 1.5 ms (1.068
+#: MN, 14.094 kJ, not flagged), but one stable run does not qualify the window. Extending it takes independent cases,
+#: mesh and time-step convergence and, when available, experimental references. History, measured on 2026-12-01 with
+#: the solver before the erosion and contact fixes, reference design: 0.6 ms gives peak force 7.87e5 N and 99 % of the
+#: kinetic energy absorbed; 1.0 ms gives 1.05e6 N; and **1.5 ms gives 1.64e7 N, 1e19 m/s² of deceleration and 1e35 J
+#: of internal energy**, with the solver itself flagging `out_of_envelope`. The default used to be 1.5 ms, so the
+#: default call returned crashworthiness numbers from a blown-up run — the gate flagged it and `qoi()` reported it
+#: anyway.
 END_TIME_MAX = 1.0e-3
 
 BOX_LENGTH, BOX_SIDE, BOX_SPACING = 0.066, 0.048, 0.192   # crash boxes: length, outer side (outer edge to edge)
@@ -207,13 +211,17 @@ def _finish_assembly(nodes, elems, cells, shape, size, pole_radius, pole_offset,
 
 
 def sample_design(rng: np.random.Generator | None = None, n: int = 1) -> list[dict]:
-    """``n`` designs from the design box (Latin-hypercube-like: one random point per stratum of every variable)."""
+    """``n`` designs from the design box, a Latin hypercube: one random point per stratum of every variable, with the
+    strata of each variable permuted independently (without the permutation every variable takes stratum ``s`` in
+    design ``s`` and the seven variables are perfectly correlated — the sweep is a line through the box)."""
     rng = np.random.default_rng() if rng is None else rng
+    n = int(n)
+    perms = {k: (rng.permutation(n) if n > 1 else np.zeros(1, int)) for k in DESIGN_BOUNDS}
     out = []
     for s in range(n):
         d = {}
         for k, (lo, hi) in DESIGN_BOUNDS.items():
-            u = (s + rng.random()) / max(n, 1) if n > 1 else rng.random()
+            u = (perms[k][s] + rng.random()) / max(n, 1)
             d[k] = float(lo + (hi - lo) * u)
         out.append(d)
     return out
@@ -230,15 +238,13 @@ def pole_impact(design: dict | None = None, *, end_time: float = END_TIME_VERIFI
     at ``GAP / velocity`` in every design of the sweep.
 
     ``end_time`` defaults to :data:`END_TIME_VERIFIED`, the window the coupon is verified in, and an end time past
-    :data:`END_TIME_MAX` is refused: beyond it the penalty contact feeds energy into the model and the numbers are
-    artefacts of the contact spring, not of the impact (measured — see the constant). Ask for it explicitly with
-    ``allow_outside_window=True`` when the run *is* the experiment.
+    :data:`END_TIME_MAX` is refused: beyond it the validity of the coupon has not been established (see the constant).
+    Ask for it explicitly with ``allow_outside_window=True`` when the run *is* the experiment.
     """
     if end_time > END_TIME_MAX and not allow_outside_window:
         raise ValueError(
-            f"end_time={end_time:g} s is past the verified window of this coupon ({END_TIME_MAX:g} s): the penalty "
-            "contact against the pole stops conserving energy and the crashworthiness quantities become artefacts of "
-            "the contact spring. Use end_time<={:g} or pass allow_outside_window=True and read out_of_envelope."
+            f"end_time={end_time:g} s is past the verified window of this coupon ({END_TIME_MAX:g} s): the "
+            "validity of the crashworthiness quantities beyond it has not been established. Use end_time<={:g} or pass allow_outside_window=True and read out_of_envelope."
             .format(END_TIME_MAX))
     d = dict(DESIGN_DEFAULTS)
     d.update(design or {})

@@ -14,8 +14,9 @@ Two 3-D scenes come out of one recorded ascent, because the two views live at sc
     pp.viz.web_viewer(scene, "viewer_globe/", single_file=True)     # opens from file://
     mission_control(hist, "mission_control.html")                    # charts + map + tiles
 
-Scene axes are the inertial frame of the ascent (z along the Earth's spin axis), so the globe does not turn under the
-trajectory: the Earth's rotation is already in the recorded positions.
+The globe view is in the inertial frame of the ascent (z along the Earth's spin axis), so the globe does not turn under
+the trajectory: the Earth's rotation is already in the recorded positions. The vehicle view is in the frame of the pad
+(z up, x downrange), so the launcher climbs upwards on the screen.
 """
 from __future__ import annotations
 
@@ -183,11 +184,31 @@ def _thrust_directions(hist):
     return d / np.linalg.norm(d, axis=1, keepdims=True)
 
 
+def _pad_frame(hist, k):
+    """Position from the pad and attitude at the samples ``k``, in axes that turn with the Earth: z up at the pad, x
+    downrange. In the inertial axes of the ascent "up" is the spin axis, and a launcher that climbs looks tilted."""
+    a = -hist.earth.omega * hist.t[k]
+    c, s = np.cos(a), np.sin(a)
+    spin = np.zeros((len(a), 3, 3))
+    spin[:, 0, 0], spin[:, 0, 1], spin[:, 1, 0], spin[:, 1, 1], spin[:, 2, 2] = c, -s, s, c, 1.0
+    up = hist.r[0] / np.linalg.norm(hist.r[0])
+    side = np.asarray(hist.plane_normal, float) / np.linalg.norm(hist.plane_normal)
+    pad = np.stack([np.cross(side, up), side, up])
+    turn = pad @ spin
+    pos = np.einsum("tij,tj->ti", turn, hist.r[k])
+    dirs = np.einsum("tij,tj->ti", turn, _thrust_directions(hist)[k])
+    # the roll reference is the normal of the ascent plane: unlike "up", it is never parallel to the thrust
+    return pos - pos[0], quat_from_matrix(_body_to_inertial(dirs, np.tile([0.0, 1.0, 0.0], (len(a), 1))))
+
+
 def flight_scene(hist, *, view: str = "globe", n_frames: int = 300, earth_radius_km: float = 6371.0):
     """The recorded ascent as a :class:`~pinneapple_tools.visualization.studio.scene.Scene` with an animation.
 
     ``view="globe"``: kilometres, the Earth and the marker; ``view="vehicle"``: metres, the launcher and its plume in
     a chase camera. Resample the animation with ``n_frames`` to keep the page small.
+
+    The vehicle view needs the stage lengths (``Stage.length_m``). The plume scales with the thrust and disappears
+    during the coast.
     """
     k = np.linspace(0, len(hist.t) - 1, min(n_frames, len(hist.t))).astype(int)
     t = hist.t[k]
@@ -210,17 +231,26 @@ def flight_scene(hist, *, view: str = "globe", n_frames: int = 300, earth_radius
         anim.add_trail("ground_track", pos, values=hist.speed[k], label="speed [m/s]", trail_seconds=None,
                        fade=False, alpha=1.0, cmap="magma")
     elif view == "vehicle":
-        scale = 1.0                                    # metres
-        pos = hist.r[k]
-        length = hist.vehicle.stages[0].length_m + hist.vehicle.stages[1].length_m + hist.vehicle.stages[2].length_m
+        pos, Q = _pad_frame(hist, k)
+        length = sum(s.length_m for s in hist.vehicle.stages)
+        if length <= 0:
+            raise ValueError("view='vehicle' draws the launcher to scale and needs its length: set length_m on the "
+                             "stages of the vehicle")
         parts = rocket_surfaces(length=length, diameter=hist.vehicle.stages[0].diameter_m)
+        # the plume is a body of its own: the camera frames the vehicle, not the vehicle and a plume six times as long
         for s in parts:
-            s.group = "vehicle"
+            s.group = "plume" if s.name == "plume" else "vehicle"
         sc = Scene(parts, axes="z_up", title="Chase view",
                    materials=MATERIALS)
-        anim = Animation(t, camera="follow", follow_group="vehicle", follow_offset=[-70.0, 0.0, 22.0],
-                         follow_frame="body", time_label="T+", time_unit="s")
+        anim = Animation(t, camera="follow", follow_group="vehicle",
+                         follow_offset=[-0.7 * length, -1.9 * length, 0.3 * length],
+                         follow_frame="world", time_label="T+", time_unit="s")
         anim.add_track("vehicle", pos, Q)
+        anim.add_track("plume", pos, Q)
+        # full size at the largest thrust of the flight, a point at the nozzle without thrust
+        throttle = hist.thrust[k] / max(float(np.max(hist.thrust)), 1e-12)
+        plume = next(s for s in parts if s.name == "plume").vertices
+        anim.add_surface_shape("plume", throttle[:, None, None] * plume)
         anim.add_trail("trail", pos, color="#ff9a3c", trail_seconds=40.0, fade=True, alpha=0.9)
     else:
         raise ValueError("view must be 'globe' or 'vehicle'")

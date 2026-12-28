@@ -1,0 +1,6 @@
+- `launch.visuals.flight_scene(view="vehicle")`:
+  - The camera frames the launcher. It used to look at the middle of the launcher and its much longer plume.
+  - The plume scales with the thrust and disappears during the coast.
+  - The scene is in the frame of the pad (z up, x downrange), so the launcher climbs upwards on the screen.
+  - A vehicle without stage lengths raises a clear error. It used to be drawn as a flat disc.
+- The Jinx example sets the length of its stages, so the launcher is visible in the 3D view. The flight is unchanged.

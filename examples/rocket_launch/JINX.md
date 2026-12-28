@@ -57,6 +57,8 @@ Com 300 kg, a simulação também chega à órbita (500 x 509 km), com 70 kg de 
   lançamento (Alcântara), curva de inclinação da subida, massa seca e impulso específico do motor de alinhamento.
 - **Dados lidos de gráfico**, portanto aproximados: propelente (900 kg) e tempo de queima (10 s) do motor de
   alinhamento.
+- **Comprimento dos estágios:** o trabalho informa só o total, 19,5 m. A divisão (10,3 m, 7,1 m e 2,1 m com a coifa)
+  foi medida na Figura 4.11 e serve apenas para o desenho 3D; não altera o voo.
 - **Arrasto:** usa a curva genérica da biblioteca, não a do Jinx.
 - **Separação:** o 2º estágio liga logo após o 1º; a pausa de 20 s do trabalho não é simulada.
 - **Fora do modelo:** vento, cargas na estrutura, aquecimento, erros de navegação e falhas de motor.

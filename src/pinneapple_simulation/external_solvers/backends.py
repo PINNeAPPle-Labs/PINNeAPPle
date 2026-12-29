@@ -1453,34 +1453,58 @@ class AnugaBackend(ExternalSolver):
     it can be cancelled and a crash of ANUGA stays there.
 
     ``results()`` reports ``volume_error``, the water that appeared or vanished: a depth map can look right and be
-    wrong, and this number is the first thing to read."""
+    wrong, and this number is the first thing to read. ``max_depth`` covers the outputs and the changes of the rain, so
+    it can exceed the maximum of ``depth_history``, which has the outputs only."""
 
     name = "anuga"
     kind = "anuga"
+    MINIMUM = (4, 2)                                    # the same as the ``anuga`` extra in pyproject.toml
     converged_markers = (r"^ANUGA CASE FINISHED",)
 
     def _requirements(self) -> Sequence[Requirement]:
         from importlib.metadata import version
 
         fix = 'pip install "pinneapple[anuga]"'
-        module = self._probe(MODULE, "anuga", lambda: (True, version("anuga"), ""), fix=fix)
-        return (module, Requirement(VERSION, "ANUGA version", module.ok, module.detail, module.fix),
+
+        def importable() -> tuple[bool, str, str]:
+            # imported the way a run does, in a process of its own: installed is not the same as working
+            found = version("anuga")
+            done = subprocess.run([sys.executable, "-c", "import anuga"], cwd=self.workdir, capture_output=True,
+                                  text=True, errors="replace", timeout=120)
+            if done.returncode:
+                said = (done.stderr.strip().splitlines() or [f"exit code {done.returncode}"])[-1]
+                return False, f"ANUGA {found} is installed but does not import: {said}", ""
+            return True, found, ""
+
+        def recent() -> tuple[bool, str, str]:
+            found = version("anuga")
+            if (_version_tuple(found) or (0, 0)) < self.MINIMUM:
+                return False, f"{found} is older than {'.'.join(map(str, self.MINIMUM))}", ""
+            return True, found, ""
+
+        return (self._probe(MODULE, "anuga", importable, fix=fix),
+                self._probe(VERSION, "ANUGA version", recent, fix=fix),
                 Requirement(LICENCE, "ANUGA licence", True, "none: ANUGA is free software (Apache 2.0)"))
 
     def prepare(self, case: SolverCase) -> Path:
         from . import anuga_flood
 
         self._require_case_supported(case, physics=(SHALLOW_WATER,), dimension=2)
+        if self.handle is not None and self.handle.running:
+            raise SolverError("anuga: a run is using this directory; wait() for it or cancel() it before prepare()")
         try:
             self._script = anuga_flood.write_case(case, self.workdir)
-        except (KeyError, TypeError, ValueError) as exc:
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
             raise CaseUnsupported(f"anuga cannot take this case ({type(exc).__name__}: {exc})") from exc
-        (self.workdir / anuga_flood.RESULT).unlink(missing_ok=True)     # an old answer must not pass for a new one
+        # an old answer must not pass for a new one: neither its status nor its file
+        self.handle = None
+        self._close_log()
+        (self.workdir / anuga_flood.RESULT).unlink(missing_ok=True)
         self.case = case
         return self.workdir
 
     def _start(self, timeout: float | None) -> RunHandle:
-        argv = [sys.executable, str(self._script)]
+        argv = [sys.executable, str(self._script.resolve())]            # the process starts in workdir, not here
         return RunHandle.new(self.name, self.workdir, argv=argv, log_path=self.log_path, process=self._spawn(argv))
 
     def _progress(self, log: str) -> dict[str, Any]:

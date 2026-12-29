@@ -71,17 +71,28 @@ jobs:
         run: |
           tag="$(python -c 'import json;print(json.load(open("smoke.json"))[0]["image"])')"
           expected="$(python -c 'import json;print(json.load(open("smoke.json"))[0]["expected_version"])')"
+          expected_arch="$(python -c 'import json;print(json.load(open("smoke.json"))[0]["expected_arch"])')"
           # `ccx -v` prints the version and exits with 201, not 0, even when all is well. Only that code is accepted,
           # only for this command, and only with the expected version: anything else (docker itself, a crash) fails.
           code=0
-          version="$(docker run --rm --platform "${{ matrix.platform }}" "$tag" -v)" || code=$?
-          echo "$version"
+          output="$(docker run --rm --platform "${{ matrix.platform }}" "$tag" -v 2>&1)" || code=$?
+          echo "$output"
           if [ "$code" -ne 0 ] && [ "$code" -ne 201 ]; then
             echo "ccx -v exited with $code" >&2
             exit 1
           fi
-          grep -qwF "Version $expected" <<< "$version"
-          docker run --rm --platform "${{ matrix.platform }}" --entrypoint cat "$tag" /etc/pinneapple-arch
+          # the whole number, read as runner.image_version does: 2.20.1 is not 2.20
+          version="$(grep -oP 'Version\s+\K[\d.]+' <<< "$output" | head -n 1)"
+          if [ "$version" != "$expected" ]; then
+            echo "the image has ccx '$version', expected '$expected'" >&2
+            exit 1
+          fi
+          arch="$(docker run --rm --platform "${{ matrix.platform }}" --entrypoint cat "$tag" /etc/pinneapple-arch)"
+          echo "$arch"
+          if [ "$arch" != "$expected_arch" ]; then
+            echo "the image is for '$arch', expected '$expected_arch'" >&2
+            exit 1
+          fi
           docker image inspect --format '{{json .Config.Labels}}' "$tag"
 
       - uses: actions/upload-artifact@v7

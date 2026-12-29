@@ -17,6 +17,7 @@ This is a source navigation guide, not a guarantee that every API is stable or t
 
 ## Subpackages
 
+- [`anuga_flood.py`](anuga_flood.py) — ANUGA: a flood case (rain and tide over a terrain) written, run in its own process and read back.
 - [`ansys`](ansys/README.md) — a commercial CAE platform live-solver coupling: launches a real ``fluent`` batch-mode process (journal-file driven, ``fluent <precision> -g -i run.jou``) and drives an actual simulation, then hands the result off to the existing ``cfd_formats.fluent_mesh_reader`` UPD bridge.
 - [`calculix`](calculix/README.md) — CalculiX (implicit structural FEM) bridge: decks, runs, results, and a drop-in virtual ccx.
 - [`cfd_formats`](cfd_formats/README.md) — Open-format CFD/FEM readers beyond OpenFOAM: CGNS, Exodus II, a commercial CFD solver mesh (ASCII, geometry-only), an Abaqus .inp/.odb bridge, and a commercial CFD platform (CGNS export delegation + table/CSV export).

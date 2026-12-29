@@ -23,6 +23,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from collections.abc import Sequence
 from importlib import import_module
 from pathlib import Path
@@ -40,6 +41,7 @@ from .contract import (
     MODULE,
     MULTIBODY,
     OPAQUE,
+    SHALLOW_WATER,
     VERSION,
     CaseUnsupported,
     ExternalSolver,
@@ -55,7 +57,7 @@ from .contract import (
 )
 
 __all__ = ["BackendMissing", "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend",
-           "MatlabBackend", "SolidFEMBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "PyFEMBackend", "DawnBackend", "BACKENDS",
+           "MatlabBackend", "SolidFEMBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "AnugaBackend", "PyFEMBackend", "DawnBackend", "BACKENDS",
            "BACKEND_CLASSES"]
 
 
@@ -1443,6 +1445,102 @@ class MooseBackend(ExternalSolver):
                                          "csv": str(self.workdir / moose.CSV), "status": "converged"})
 
 
+class AnugaBackend(ExternalSolver):
+    """Floods through ANUGA: rain and tide over a terrain, solved with the shallow-water equations.
+
+    The case is a ``SHALLOW_WATER`` :class:`~.contract.SolverCase`; what it may carry is in the docstring of
+    ``external_solvers.anuga_flood``, which writes it, runs it and reads it. The run is a Python process of its own, so
+    it can be cancelled and a crash of ANUGA stays there.
+
+    ``results()`` reports ``volume_error``, the water that appeared or vanished: a depth map can look right and be
+    wrong, and this number is the first thing to read. ``max_depth`` covers the outputs and the changes of the rain, so
+    it can exceed the maximum of ``depth_history``, which has the outputs only."""
+
+    name = "anuga"
+    kind = "anuga"
+    MINIMUM = (4, 2)                                    # the same as the ``anuga`` extra in pyproject.toml
+    converged_markers = (r"^ANUGA CASE FINISHED",)
+
+    def _requirements(self) -> Sequence[Requirement]:
+        from importlib.metadata import version
+
+        fix = 'pip install "pinneapple[anuga]"'
+
+        def importable() -> tuple[bool, str, str]:
+            # imported the way a run does, in a process of its own: installed is not the same as working
+            found = version("anuga")
+            done = subprocess.run([sys.executable, "-c", "import anuga"], cwd=self.workdir, capture_output=True,
+                                  text=True, errors="replace", timeout=120)
+            if done.returncode:
+                said = (done.stderr.strip().splitlines() or [f"exit code {done.returncode}"])[-1]
+                return False, f"ANUGA {found} is installed but does not import: {said}", ""
+            return True, found, ""
+
+        def recent() -> tuple[bool, str, str]:
+            found = version("anuga")
+            if (_version_tuple(found) or (0, 0)) < self.MINIMUM:
+                return False, f"{found} is older than {'.'.join(map(str, self.MINIMUM))}", ""
+            return True, found, ""
+
+        return (self._probe(MODULE, "anuga", importable, fix=fix),
+                self._probe(VERSION, "ANUGA version", recent, fix=fix),
+                Requirement(LICENCE, "ANUGA licence", True, "none: ANUGA is free software (Apache 2.0)"))
+
+    def prepare(self, case: SolverCase) -> Path:
+        from . import anuga_flood
+
+        self._require_case_supported(case, physics=(SHALLOW_WATER,), dimension=2)
+        if self.handle is not None and self.handle.running:
+            raise SolverError("anuga: a run is using this directory; wait() for it or cancel() it before prepare()")
+        try:
+            self._script = anuga_flood.write_case(case, self.workdir)
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
+            raise CaseUnsupported(f"anuga cannot take this case ({type(exc).__name__}: {exc})") from exc
+        # an old answer must not pass for a new one: neither its status nor its file
+        self.handle = None
+        self._close_log()
+        (self.workdir / anuga_flood.RESULT).unlink(missing_ok=True)
+        self.case = case
+        return self.workdir
+
+    def _start(self, timeout: float | None) -> RunHandle:
+        argv = [sys.executable, str(self._script.resolve())]            # the process starts in workdir, not here
+        return RunHandle.new(self.name, self.workdir, argv=argv, log_path=self.log_path, process=self._spawn(argv))
+
+    def _progress(self, log: str) -> dict[str, Any]:
+        times = re.findall(r"^Time = (\S+)", log, re.MULTILINE)
+        return {"time": float(times[-1])} if times else {}
+
+    def _classify(self, handle: RunHandle, returncode: int | None) -> SolverStatus:
+        from . import anuga_flood
+
+        log = handle.read_log()
+        return classify_run(backend=self.name, log=log, returncode=returncode, converged=self.converged_markers,
+                            artefacts={anuga_flood.RESULT: (self.workdir / anuga_flood.RESULT).is_file()},
+                            elapsed_s=handle.elapsed_s, progress=self._progress(log), version=self._known_version())
+
+    def _results(self) -> SolverResults:
+        from . import anuga_flood
+
+        r = anuga_flood.read_result(self.workdir)
+        return SolverResults(
+            backend=self.name, version=r["anuga_version"],
+            # the first axis is the points; ``depth_history`` has one column per output time
+            fields={"depth": r["depth"][-1], "max_depth": r["max_depth"], "elevation": r["elevation"],
+                    "depth_history": r["depth"].T},
+            scalars={"last_time": float(r["time"][-1]), "max_depth": float(r["max_depth"].max()),
+                     "final_discharge": r["final_discharge"], "initial_volume": r["initial_volume"],
+                     "final_volume": float(r["volume"][-1]), "rain_volume": r["rain_volume"],
+                     "boundary_volume": r["boundary_volume"], "volume_error": r["volume_error"]},
+            coords={"x": r["x"], "y": r["y"], "time": r["time"]},
+            units={"depth": "m", "max_depth": "m", "elevation": "m", "depth_history": "m", "last_time": "s",
+                   "final_discharge": "m2/s", **dict.fromkeys(("initial_volume", "final_volume", "rain_volume",
+                                                               "boundary_volume", "volume_error"), "m3")},
+            provenance={"physics_domain": "hydrology", "pde": "shallow water", "deck": str(self.workdir / anuga_flood.DECK),
+                        "assumption": "depth-averaged flow; no infiltration and no drainage network",
+                        "status": "converged"})
+
+
 def _is_number(s: str) -> bool:
     try:
         float(s)
@@ -1458,7 +1556,7 @@ from .lsdyna import LSDynaBackend  # noqa: E402
 
 BACKEND_CLASSES: tuple[type[ExternalSolver], ...] = (OpenFOAMBackend, CalculiXBackend, FEniCSxBackend,
                                                      AnsysFluentBackend, MatlabBackend, SolidFEMBackend,
-                                                     SU2Backend, MBDynBackend, ElmerBackend, MooseBackend,
+                                                     SU2Backend, MBDynBackend, ElmerBackend, MooseBackend, AnugaBackend,
                                                      LSDynaBackend, DawnBackend, PyFEMBackend, FormaMechBackend)
 
 for _cls in BACKEND_CLASSES:

@@ -14,7 +14,7 @@ pict      — PICT (tum-pbs), a differentiable multi-block PISO solver on GPU: c
 
 contract  — one interface every external solver is reached through (``check_environment``, ``prepare``, ``run``,
             ``status``, ``results``, ``cancel``) and ``backends``: the registered implementations of it (OpenFOAM, CalculiX,
-            FEniCSx, a commercial CAE platform, a numerical-computing environment, the in-process hexahedral FEM, MBDyn, SU2, Elmer and MOOSE), so a solver is
+            FEniCSx, a commercial CAE platform, a numerical-computing environment, the in-process hexahedral FEM, MBDyn, SU2, Elmer, MOOSE and ANUGA), so a solver is
             added by writing one class instead of reading the previous one's case layout. See :mod:`.contract`.
 
 All subpackages use lazy / optional imports so that the base package remains
@@ -217,6 +217,7 @@ from .backends import (
     BACKEND_CLASSES,
     BACKENDS,
     AnsysFluentBackend,
+    AnugaBackend,
     CalculiXBackend,
     ElmerBackend,
     FEniCSxBackend,
@@ -278,6 +279,7 @@ __all__ = [
     "SOLVERS", "register_solver", "solver_names", "get_solver", "check_all",
     "OpenFOAMBackend", "CalculiXBackend", "FEniCSxBackend", "AnsysFluentBackend", "MatlabBackend", "SolidFEMBackend",
     "MBDynBackend", "SU2Backend", "ElmerBackend", "MooseBackend", "LSDynaBackend", "PyFEMBackend", "DawnBackend",
+    "AnugaBackend",
     "BACKENDS", "BACKEND_CLASSES",
     # OpenFOAM
     "OpenFOAMCaseTemplate",

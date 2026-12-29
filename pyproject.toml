@@ -61,6 +61,7 @@ pinneapple = "pinneapple_check.cli:main"
 calphad = ["pycalphad>=0.12,<0.13"]  # optional local binary TDB equilibrium
 duct = ["scikit-fem>=12,<13"]  # mixed finite elements for the explicit natural-outlet duct
 formamech = ["formamech[fem,runtime]==0.4.0"]
+anuga = ["anuga>=4.2"]  # shallow-water floods: rain and tide over a terrain
 # The base is sufficient for the first study. This extra gives it a consistent profile name.
 start = []
 # Classical and gradient-boosted surrogates behind the estimator contract (#1951). `hist` needs

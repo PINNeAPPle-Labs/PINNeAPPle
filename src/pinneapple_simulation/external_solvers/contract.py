@@ -64,7 +64,7 @@ from typing import Any
 __all__ = [
     # the neutral description
     "SolverCase", "conduction_profile",
-    "LINEAR_ELASTICITY", "INCOMPRESSIBLE_FLOW", "COMPRESSIBLE_FLOW", "HEAT_TRANSFER", "MULTIBODY", "OPAQUE",
+    "LINEAR_ELASTICITY", "INCOMPRESSIBLE_FLOW", "COMPRESSIBLE_FLOW", "HEAT_TRANSFER", "MULTIBODY", "SHALLOW_WATER", "OPAQUE",
     # what the environment says
     "Requirement", "EnvironmentReport", "EXECUTABLE", "VERSION", "LICENCE", "ENVIRONMENT", "MODULE",
     # what a run says
@@ -88,11 +88,13 @@ HEAT_TRANSFER = "heat_transfer"
 #: Rigid-body dynamics: bodies, joints and the integration of the equations of motion in time. The answer is a
 #: **trajectory**, not a field -- which is why the case carries the period of the motion rather than a mesh.
 MULTIBODY = "multibody"
+#: Depth-averaged free-surface flow over a terrain: rain, tide and floods. The answer is a water depth on the ground.
+SHALLOW_WATER = "shallow_water"
 #: The backend stages ``source`` as it is; the neutral description carries no physics of its own (a case directory, a
 #: deck, a journal, a script).
 OPAQUE = "opaque"
 
-_PHYSICS = (LINEAR_ELASTICITY, INCOMPRESSIBLE_FLOW, COMPRESSIBLE_FLOW, HEAT_TRANSFER, MULTIBODY, OPAQUE)
+_PHYSICS = (LINEAR_ELASTICITY, INCOMPRESSIBLE_FLOW, COMPRESSIBLE_FLOW, HEAT_TRANSFER, MULTIBODY, SHALLOW_WATER, OPAQUE)
 
 
 @dataclass

@@ -232,8 +232,8 @@ def train_field_model(model, dataset, *, train_ids, val_ids, epochs: int = 30, b
             "train_seconds": time.perf_counter() - started, "budget_hit": budget_hit,
             # the measured number beside the two that follow from the parameter count: the resident-set change
             # over the trial includes activations and the allocator, and is a lower bound on the peak because the
-            # allocator does not return memory to the operating system
-            **footprint, "rss_delta_bytes": memory.rss_bytes() - rss_started}
+            # allocator does not return memory to the operating system (None when it could not be read)
+            **footprint, "rss_delta_bytes": memory.rss_delta_bytes(rss_started)}
 
 
 def predict_field_model(model, dataset, ids, *, device: str = "cpu", uses_parts: bool = True,

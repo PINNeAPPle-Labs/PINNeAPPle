@@ -25,9 +25,13 @@ a delta near zero. That makes it a lower bound on the peak, not an estimate of i
 from __future__ import annotations
 
 import os
-import resource
 import sys
 from typing import Any
+
+try:
+    import resource
+except ImportError:  # Windows has no resource module; see _windows_working_set
+    resource = None
 
 #: Bytes per floating-point number in the default dtype.
 BYTES = 4
@@ -36,14 +40,43 @@ BYTES = 4
 TRAINING_COPIES = 4
 
 
+def _windows_working_set() -> tuple[int, int] | None:
+    """The current and the peak working set of this process in bytes, ``None`` if the Windows call fails."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Counters(ctypes.Structure):  # PROCESS_MEMORY_COUNTERS
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD),
+                    *((name, ctypes.c_size_t) for name in (
+                        "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage",
+                        "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage",
+                        "PeakPagefileUsage"))]
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+    query = kernel32.K32GetProcessMemoryInfo
+    query.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
+    query.restype = wintypes.BOOL
+    counters = Counters(cb=ctypes.sizeof(Counters))
+    if not query(kernel32.GetCurrentProcess(), ctypes.byref(counters), counters.cb):
+        return None
+    return int(counters.WorkingSetSize), int(counters.PeakWorkingSetSize)
+
+
 def rss_bytes() -> int:
-    """The process's current resident set, in bytes, on the three platforms this runs on."""
+    """The process's current resident set, in bytes, on the three platforms this runs on.
+
+    0 means that it could not be read. It is not a measurement: use :func:`rss_delta_bytes` for a difference.
+    """
     try:
         import psutil
 
         return int(psutil.Process().memory_info().rss)
     except Exception:  # noqa: BLE001 - psutil is optional; the platform readers below are enough
         pass
+    if sys.platform == "win32":
+        working_set = _windows_working_set()
+        return working_set[0] if working_set else 0
     if sys.platform == "darwin":
         import subprocess
 
@@ -61,11 +94,22 @@ def rss_bytes() -> int:
         return 0
 
 
+def rss_delta_bytes(started: int) -> int | None:
+    """The change of the resident set since the reading ``started``, ``None`` if either reading failed."""
+    now = rss_bytes()
+    return now - started if started and now else None
+
+
 def peak_rss_bytes() -> int:
     """The process's peak resident set since it started.
 
     ``ru_maxrss`` is bytes on macOS and kilobytes on Linux, which is the trap this function exists to close.
+    Windows has no ``ru_maxrss``; its peak working set is the same quantity. 0 means that it could
+    not be read, not a measurement.
     """
+    if sys.platform == "win32":
+        working_set = _windows_working_set()
+        return working_set[1] if working_set else 0
     value = int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     return value if sys.platform == "darwin" else value * 1024
 
@@ -88,6 +132,8 @@ def footprint(model: Any) -> dict[str, int]:
 class Trial:
     """A context manager that reports the resident-set change over the block it wraps.
 
+    ``delta`` is ``None`` when the resident set could not be read.
+
     >>> import torch
     >>> with Trial() as trial:                    # doctest: +SKIP
     ...     model = torch.nn.Linear(1000, 1000)
@@ -97,11 +143,11 @@ class Trial:
 
     def __init__(self) -> None:
         self.started = 0
-        self.delta = 0
+        self.delta: int | None = None
 
     def __enter__(self) -> Trial:
         self.started = rss_bytes()
         return self
 
     def __exit__(self, *exc: Any) -> None:
-        self.delta = rss_bytes() - self.started
+        self.delta = rss_delta_bytes(self.started)

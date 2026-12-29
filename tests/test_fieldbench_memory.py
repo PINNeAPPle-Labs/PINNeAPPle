@@ -1,13 +1,18 @@
 """Memory beside accuracy on the leaderboard, measured rather than inferred from the parameter count."""
 from __future__ import annotations
 
+import ctypes
+import importlib.util
 import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 import torch
 
+from pinneapple_arena.fieldbench import memory
 from pinneapple_arena.fieldbench.experiment import _mean, _table, aggregate, run_experiment
 from pinneapple_arena.fieldbench.memory import (
     BYTES,
@@ -22,6 +27,37 @@ from pinneapple_arena.fieldbench.memory import (
 # -- the measurement ---------------------------------------------------------
 def test_the_resident_set_is_readable_and_not_zero():
     assert rss_bytes() > 0
+
+
+def test_the_module_imports_where_there_is_no_resource_module(monkeypatch):
+    """Windows has none, and the import took the whole ``fieldbench`` package down with it."""
+    monkeypatch.setitem(sys.modules, "resource", None)                  # makes ``import resource`` raise ImportError
+    spec = importlib.util.spec_from_file_location("memory_without_resource", memory.__file__)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.resource is None
+
+
+def test_a_failed_windows_call_is_not_reported_as_a_measurement(monkeypatch):
+    """The API returns 0 on failure. Subtracting two failed readings gave a delta of 0 bytes, which looks measured."""
+    kernel32 = SimpleNamespace(GetCurrentProcess=lambda: -1, K32GetProcessMemoryInfo=lambda *args: 0)
+    monkeypatch.setattr(ctypes, "WinDLL", lambda *args, **kwargs: kernel32, raising=False)
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setitem(sys.modules, "psutil", None)                    # it would answer before the Windows call
+
+    assert memory._windows_working_set() is None
+    assert rss_bytes() == 0 and peak_rss_bytes() == 0                   # 0 is documented as "could not be read"
+    with Trial() as trial:
+        pass
+    assert trial.delta is None
+
+
+def test_a_delta_needs_both_readings(monkeypatch):
+    monkeypatch.setattr(memory, "rss_bytes", lambda: 500)
+    assert memory.rss_delta_bytes(300) == 200
+    assert memory.rss_delta_bytes(0) is None
+    monkeypatch.setattr(memory, "rss_bytes", lambda: 0)
+    assert memory.rss_delta_bytes(300) is None
 
 
 def test_the_peak_is_reported_in_bytes_on_this_platform():

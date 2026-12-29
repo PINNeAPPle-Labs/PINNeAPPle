@@ -28,6 +28,20 @@ from .data import (
     read_table,
     snapshot_values,
 )
+from .defect_correction import (
+    BUILTIN_REACTIONS,
+    BoundarySpec,
+    DefectComparisonResult,
+    DefectConfig,
+    DefectCorrectionResult,
+    DefectDiagnostics,
+    DefectIterationRecord,
+    FrozenSurrogateCorrector,
+    SemilinearParabolicProblem,
+    compute_defect,
+    correct_semilinear_parabolic,
+    evaluate_defect_correction,
+)
 from .geometry import (
     FAMILIES,
     GeometryEvaluation,
@@ -57,7 +71,12 @@ __all__ = ["SurrogateData", "read_table", "from_table", "from_arrays", "field_co
            "build_geometry_surrogate", "available_families", "samples_from_panel", "FAMILIES",
            # a busca híbrida em dados reais e o que ela devolve
            "HybridDeepONet", "RBFKANLayer", "HybridSearchResult", "hybrid_search",
-           "real_data_splits", "CalibrationResult", "fine_tune_real"]
+           "real_data_splits", "CalibrationResult", "fine_tune_real",
+           # inference-time physics-constrained PDE defect correction (#3662)
+           "BUILTIN_REACTIONS", "BoundarySpec", "DefectComparisonResult", "DefectConfig",
+           "DefectCorrectionResult", "DefectDiagnostics", "DefectIterationRecord",
+           "FrozenSurrogateCorrector", "SemilinearParabolicProblem",
+           "compute_defect", "correct_semilinear_parabolic", "evaluate_defect_correction"]
 
 
 def __getattr__(name: str):

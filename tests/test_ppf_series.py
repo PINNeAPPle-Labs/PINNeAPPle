@@ -80,3 +80,16 @@ class TestSeries(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.export(frames)
         self.session.start.assert_not_called()
+
+    def test_graph_input(self):
+        from pinneapple_data.schema.ppf_graph import trajectory
+
+        index = self.export((1, 2, 3))
+        points, blocks, u = trajectory(index)
+        self.assertEqual(blocks[0][0], "triangle")
+        np.testing.assert_array_equal(u[-1], 2 * points)
+        rows = json.loads(index.read_text())
+        rows["frames"][1]["digest"] = "wrong"
+        index.write_text(json.dumps(rows))
+        with self.assertRaisesRegex(ValueError, "digest"):
+            trajectory(index)

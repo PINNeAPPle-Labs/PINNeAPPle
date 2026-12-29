@@ -110,8 +110,8 @@ with open(job_path, "rb") as fh:
     path, job = pickle.load(fh)
 sys.path[:] = path
 try:
-    factory, x, y = pickle.loads(job)
-    factory().fit(x, y)
+    factory, x, y, fit_kwargs = pickle.loads(job)
+    factory().fit(x, y, **fit_kwargs)
     why = None
 except Exception as exc:
     why = f"{type(exc).__name__}: {exc}"
@@ -120,12 +120,32 @@ with open(answer_path, "wb") as fh:
 """
 
 
-def _probe_in_new_interpreter(factory, x, y, timeout_s: float) -> str | None:
-    """:func:`probe_family` for a platform without ``fork``.
+def _booster_fit_kwargs(name: str, x_val, y_val) -> dict:
+    """What the boosters need in ``fit`` to stop early on the validation rows; empty for the other families."""
+    if name not in OPTIONAL_FAMILIES:
+        return {}
+    kwargs = {"eval_set": [(x_val, y_val)]}
+    if name == "xgboost":
+        kwargs["verbose"] = False                                       # one line per tree otherwise
+    if name == "lightgbm":
+        import lightgbm as lgb
+        kwargs["callbacks"] = [lgb.early_stopping(50, verbose=False)]
+    return kwargs
 
-    ``multiprocessing`` with spawn does not fit here: it cannot pickle the factories (lambdas), and it imports the
-    caller's script again, which breaks a script without an ``if __name__ == "__main__"`` guard. ``timeout_s`` covers
-    the start of the interpreter and the import of the library as well as the fit.
+
+def probe_family(factory, x, y, timeout_s: float = 120.0, fit_kwargs: dict | None = None) -> str | None:
+    """Fit one family on a handful of rows **in a child process**; return the reason it is unusable, or ``None``.
+
+    A model whose wheels crash the interpreter (a segmentation fault in a booster compiled against another NumPy, say)
+    cannot be caught by ``try/except`` in this process, and a benchmark that dies halfway tells nobody which row was
+    at fault. The probe runs the smallest possible fit in a new interpreter, so a crash becomes a reported row.
+    ``fit_kwargs`` goes to ``fit``: a model with early stopping needs its validation rows here too.
+
+    It is a new interpreter and not a fork, on every platform: once XGBoost or LightGBM has been fitted in this process,
+    its OpenMP threads do not exist in a fork, and the next fit there hangs. ``multiprocessing`` with spawn does not fit
+    either: it cannot pickle the factories (lambdas), and it imports the caller's script again, which breaks a script
+    without an ``if __name__ == "__main__"`` guard. ``timeout_s`` covers the start of the interpreter and the import of
+    the library as well as the fit.
 
     The job is written with cloudpickle. It normally comes with scikit-learn, through joblib: joblib 1.6 depends on it
     and older versions ship a copy. Without either copy the family is reported as unavailable, with the reason."""
@@ -141,10 +161,10 @@ def _probe_in_new_interpreter(factory, x, y, timeout_s: float) -> str | None:
         try:
             from joblib.externals import cloudpickle
         except ImportError:
-            return "the probe without fork needs cloudpickle, which is not installed (pip install cloudpickle)"
+            return "the probe needs cloudpickle, which is not installed (pip install cloudpickle)"
 
     try:
-        job = cloudpickle.dumps((factory, x, y))
+        job = cloudpickle.dumps((factory, x, y, fit_kwargs or {}))
     except Exception as exc:                                            # noqa: BLE001 - reported, not raised
         return f"the model could not be sent to the probe process ({type(exc).__name__}: {exc})"
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
@@ -162,53 +182,6 @@ def _probe_in_new_interpreter(factory, x, y, timeout_s: float) -> str | None:
             return "the process died before answering"
         with open(answer_path, "rb") as fh:
             return pickle.load(fh)
-
-
-def probe_family(factory, x, y, timeout_s: float = 120.0) -> str | None:
-    """Fit one family on a handful of rows **in a child process**; return the reason it is unusable, or ``None``.
-
-    A model whose wheels crash the interpreter (a segmentation fault in a booster compiled against another NumPy, say)
-    cannot be caught by ``try/except`` in this process, and a benchmark that dies halfway tells nobody which row was
-    at fault. The probe runs the smallest possible fit in a fork, so a crash becomes a reported row. Where there is no
-    fork (Windows) the fit runs in a new interpreter instead, with the same isolation and timeout."""
-    import multiprocessing as mp
-
-    if "fork" not in mp.get_all_start_methods():
-        return _probe_in_new_interpreter(factory, x, y, timeout_s)
-
-    def _child(conn, factory, x, y):
-        try:
-            model = factory()
-            model.fit(x, y)
-            conn.send(None)
-        except Exception as exc:                                        # noqa: BLE001 - reported, not raised
-            conn.send(f"{type(exc).__name__}: {exc}")
-        finally:
-            conn.close()
-
-    ctx = mp.get_context("fork")
-    parent, child = ctx.Pipe(duplex=False)
-    proc = ctx.Process(target=_child, args=(child, factory, x, y), daemon=True)
-    proc.start()
-    child.close()
-    why, died = None, False
-    if parent.poll(timeout_s):
-        try:
-            why = parent.recv()
-        except EOFError:                                              # the child died without answering
-            why, died = "the process died before answering", True
-    else:
-        why = "the fit did not answer in time"
-    parent.close()
-    proc.join(timeout=10.0)
-    if proc.is_alive():                                               # it answered nothing and hangs: stop it
-        proc.terminate()
-        proc.join(timeout=5.0)
-        if why is None:
-            why = "the process had to be stopped"
-    if died and proc.exitcode not in (0, None):
-        why = f"the process died with exit code {proc.exitcode} (a crash in the library, not a fit error)"
-    return why
 
 
 def load_table(csv_path: str, *, inputs: list[str], targets: list[str], filter_ok: bool = True) -> dict:
@@ -245,12 +218,14 @@ def benchmark_tabular(table: dict, *, seed: int = 42, test_fraction: float = 0.1
     x_tr, x_va, y_tr, y_va = train_test_split(x_tr, y_tr, test_size=val_fraction / (1.0 - test_fraction),
                                               random_state=seed)
     scores, predictions, unavailable = {}, {}, {}
-    probe_x, probe_y = x_tr[:8], (y_tr[:8, 0] - np.mean(y_tr[:, 0])) / (np.std(y_tr[:, 0]) + 1e-12)
+    probe_mu, probe_sd = np.mean(y_tr[:, 0]), np.std(y_tr[:, 0]) + 1e-12
+    probe_x, probe_y = x_tr[:8], (y_tr[:8, 0] - probe_mu) / probe_sd
+    probe_val = x_va[:8], (y_va[:8, 0] - probe_mu) / probe_sd
     for name, factory in _factories(seed).items():
         # only the optional third-party boosters are probed in a child process: their wheels are the ones that can die
         # in the interpreter (a segfault cannot be caught here), while the scikit-learn families are safe in-process
         if name in OPTIONAL_FAMILIES:
-            why = probe_family(factory, probe_x, probe_y)
+            why = probe_family(factory, probe_x, probe_y, fit_kwargs=_booster_fit_kwargs(name, *probe_val))
             if why is not None:
                 unavailable[name] = why
                 continue
@@ -262,12 +237,7 @@ def benchmark_tabular(table: dict, *, seed: int = 42, test_fraction: float = 0.1
                 # per target and the linear models do not converge at all
                 mu, sd = float(np.mean(y_tr[:, j])), float(np.std(y_tr[:, j])) + 1e-12
                 model = factory()
-                fit_kwargs = {}
-                if name in ("xgboost", "lightgbm", "catboost"):
-                    fit_kwargs["eval_set"] = [(x_va, (y_va[:, j] - mu) / sd)]
-                    if name == "lightgbm":
-                        import lightgbm as lgb
-                        fit_kwargs["callbacks"] = [lgb.early_stopping(50, verbose=False)]
+                fit_kwargs = _booster_fit_kwargs(name, x_va, (y_va[:, j] - mu) / sd)
                 model.fit(x_tr, (y_tr[:, j] - mu) / sd, **fit_kwargs)
                 y_hat = np.asarray(model.predict(x_te), float).ravel() * sd + mu
                 per_target[target] = _metric_set(y_te[:, j], y_hat)
@@ -306,6 +276,10 @@ def feature_sensitivity(table: dict, *, seed: int = 42,
     from sklearn.model_selection import train_test_split
 
     factories = _factories(seed)
+    if "xgboost" in factories:
+        # no validation split here: like the other boosters, XGBoost runs its full number of trees
+        with_early_stopping = factories["xgboost"]
+        factories["xgboost"] = lambda: with_early_stopping().set_params(early_stopping_rounds=None)
     usable = [m for m in models if m in factories]
     if not usable:
         return {}

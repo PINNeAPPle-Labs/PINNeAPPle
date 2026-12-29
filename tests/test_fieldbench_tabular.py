@@ -1,7 +1,6 @@
 """The tabular half of a campaign: seven design variables in, the quantities out, every family on the same split."""
 import csv
 import json
-import multiprocessing
 import os
 import sys
 import time
@@ -104,31 +103,21 @@ def _fail():
     raise ValueError("bad rows")
 
 
-@pytest.fixture(params=["fork", "no fork"])
-def start_method(request, monkeypatch):
-    """The probe has to behave the same with ``fork`` and without it (Windows); the second runs on every platform."""
-    if request.param == "fork" and "fork" not in multiprocessing.get_all_start_methods():
-        pytest.skip("this platform has no fork")
-    if request.param == "no fork":
-        monkeypatch.setattr(multiprocessing, "get_all_start_methods", lambda: ["spawn"])
-    return request.param
-
-
 def _probe(action, timeout_s=60.0):
     return tab.probe_family(lambda: _Model(action), np.zeros((4, 2)), np.zeros(4), timeout_s=timeout_s)
 
 
-def test_the_probe_accepts_a_family_that_fits(start_method):
+def test_the_probe_accepts_a_family_that_fits():
     assert _probe(lambda: None) is None
     x = np.random.default_rng(0).normal(size=(8, 2))
     assert tab.probe_family(tab._factories(42)["ridge"], x, x[:, 0]) is None
 
 
-def test_the_probe_reports_a_fit_error(start_method):
+def test_the_probe_reports_a_fit_error():
     assert _probe(_fail) == "ValueError: bad rows"
 
 
-def test_the_probe_stops_a_fit_that_hangs(start_method, tmp_path):
+def test_the_probe_stops_a_fit_that_hangs(tmp_path):
     """The benchmark must neither wait for the fit nor leave it running behind."""
     finished = tmp_path / "finished"
 
@@ -143,7 +132,7 @@ def test_the_probe_stops_a_fit_that_hangs(start_method, tmp_path):
     assert not finished.exists()
 
 
-def test_the_probe_survives_a_crash_of_the_interpreter(start_method):
+def test_the_probe_survives_a_crash_of_the_interpreter():
     """``os._exit`` skips every handler, as a segmentation fault does: only another process can survive it."""
     assert "died with exit code 3" in _probe(lambda: os._exit(3))
 
@@ -152,7 +141,6 @@ def test_without_cloudpickle_the_family_is_unavailable_and_the_benchmark_goes_on
     """Neither the package nor the copy inside joblib: the reason goes to the table, no import error escapes."""
     import joblib.externals
 
-    monkeypatch.setattr(multiprocessing, "get_all_start_methods", lambda: ["spawn"])
     monkeypatch.setitem(sys.modules, "cloudpickle", None)               # makes the import raise ImportError
     monkeypatch.setitem(sys.modules, "joblib.externals.cloudpickle", None)
     monkeypatch.delattr(joblib.externals, "cloudpickle", raising=False)
@@ -162,6 +150,71 @@ def test_without_cloudpickle_the_family_is_unavailable_and_the_benchmark_goes_on
     result = tab.benchmark_tabular(_table(), seed=42)
     assert "needs cloudpickle" in result["unavailable"]["catboost"]      # the optional families are the probed ones
     assert set(result["scores"]) == {"ridge"}
+
+
+# --------------------------------------------------------------------------------------------- early stopping
+class _NeedsValidation:
+    """Refuses to fit without validation rows, as XGBoost does with ``early_stopping_rounds``; records every fit."""
+    fits: list = []
+
+    def fit(self, x, y, eval_set=None, verbose=True):
+        if not eval_set:
+            raise ValueError("Must have at least 1 validation dataset for early stopping.")
+        self.fits.append((x, y, eval_set))
+
+    def predict(self, x):
+        return np.zeros(len(x))
+
+
+def test_the_probe_passes_the_validation_rows_to_the_fit():
+    x, y = np.zeros((4, 2)), np.zeros(4)
+    assert "validation dataset" in tab.probe_family(lambda: _NeedsValidation(), x, y)
+    assert tab.probe_family(lambda: _NeedsValidation(), x, y, fit_kwargs={"eval_set": [(x, y)]}) is None
+
+
+def test_early_stopping_watches_the_validation_rows_and_never_the_test_rows(monkeypatch):
+    from sklearn.model_selection import train_test_split
+
+    probed = []
+    monkeypatch.setattr(_NeedsValidation, "fits", [])
+    monkeypatch.setattr(tab, "_factories", lambda seed: {"xgboost": _NeedsValidation})
+    monkeypatch.setattr(tab, "probe_family",
+                        lambda factory, x, y, fit_kwargs: probed.append((x, y, fit_kwargs["eval_set"])))
+    table = _table()
+    result = tab.benchmark_tabular(table, seed=42)
+    assert result["unavailable"] == {} and set(result["scores"]) == {"xgboost"}
+
+    rest, x_te, y_rest, _ = train_test_split(table["x"], table["y"], test_size=0.15, random_state=42)
+    x_tr, x_va, y_tr, y_va = train_test_split(rest, y_rest, test_size=0.15 / 0.85, random_state=42)
+    assert len(_NeedsValidation.fits) == len(TARGETS)
+    for j, (x, y, [(x_eval, y_eval)]) in enumerate(_NeedsValidation.fits):
+        mu, sd = y_tr[:, j].mean(), y_tr[:, j].std()                    # scaled with the training rows only
+        assert np.array_equal(x, x_tr) and np.array_equal(x_eval, x_va)
+        assert np.allclose(y, (y_tr[:, j] - mu) / sd) and np.allclose(y_eval, (y_va[:, j] - mu) / sd)
+    [(x, _, [(x_eval, _)])] = probed
+    assert np.array_equal(x, x_tr[:8]) and np.array_equal(x_eval, x_va[:8])
+    test_rows = set(map(tuple, x_te))
+    assert not test_rows & set(map(tuple, np.r_[x_tr, x_va]))
+
+
+def test_xgboost_is_scored_and_gives_a_sensitivity():
+    pytest.importorskip("xgboost")
+    result = tab.benchmark_tabular(_table(), seed=42)
+    assert "xgboost" not in result["unavailable"]
+    assert result["scores"]["xgboost"]["targets"]["peak_wall_force"]["r2"] > 0.8
+    sens = tab.feature_sensitivity(_table(n=120), seed=42, models=("xgboost",))
+    assert sens["peak_wall_force"]["velocity"] > 0.4
+
+
+@pytest.mark.parametrize("name", ["xgboost", "lightgbm"])
+def test_the_probe_answers_after_a_booster_was_fitted_in_this_process(name):
+    """A fork made after an OpenMP library has run hangs in its next fit: the family was reported as unavailable."""
+    pytest.importorskip(name)
+    rng = np.random.default_rng(0)
+    x = rng.normal(size=(60, 3))
+    factory, kwargs = tab._factories(42)[name], tab._booster_fit_kwargs(name, x[40:], x[40:, 0])
+    factory().fit(x[:40], x[:40, 0], **kwargs)
+    assert tab.probe_family(factory, x[:8], x[:8, 0], fit_kwargs=kwargs) is None
 
 
 # --------------------------------------------------------------------------------------------- sensitivity and report

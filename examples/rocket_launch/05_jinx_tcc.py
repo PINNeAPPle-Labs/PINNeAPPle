@@ -38,6 +38,7 @@ estagio_1 = Stage(
     isp_vac_s=265,  # [TCC]
     thrust_vac_n=585_740,  # [TCC]
     diameter_m=DIAMETRO,
+    length_m=10.3,  # [FIG] 4.11, total de 19,5 m [TCC]
 )
 estagio_2 = Stage(
     name="Jinx S2",
@@ -46,6 +47,7 @@ estagio_2 = Stage(
     isp_vac_s=280,  # [TCC]
     thrust_vac_n=539_360,  # [TCC]
     diameter_m=DIAMETRO,
+    length_m=7.1,  # [FIG] 4.11
 )
 alinhamento = Stage(
     name="Jinx alinhamento",
@@ -54,6 +56,7 @@ alinhamento = Stage(
     isp_vac_s=280,  # [HIP] igual ao segundo estágio
     thrust_vac_n=900 / 10 * 280 * G0,  # queima de 10 s [FIG] 4.3
     diameter_m=DIAMETRO,
+    length_m=2.1,  # [FIG] 4.11, inclui a coifa
 )
 jinx = LaunchVehicle(
     stages=(estagio_1, estagio_2, alinhamento),

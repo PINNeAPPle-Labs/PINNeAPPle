@@ -149,3 +149,52 @@ def test_the_scene_and_the_animation_have_one_frame_per_sample(flight):
     assert len(sc.animation.times) == 40
     assert "vehicle" in sc.animation.tracks
     assert sc.n_faces() > 1000                     # the globe
+
+
+def test_the_vehicle_view_frames_the_launcher_and_not_its_plume(flight):
+    """The plume is six times as long as the launcher: in the same group it moved the centre the camera looks at."""
+    from pinneapple_simulation.launch.visuals import flight_scene
+
+    sc = flight_scene(flight, view="vehicle", n_frames=60)
+    assert sc.animation.follow_group == "vehicle"
+    length = sum(s.length_m for s in flight.vehicle.stages)
+    x = np.concatenate([s.vertices[:, 0] for s in sc.surfaces if s.group == "vehicle"])
+    assert x.min() == pytest.approx(0.0, abs=1e-9) and x.max() == pytest.approx(length)
+    assert [s.name for s in sc.surfaces if s.group == "plume"] == ["plume"]
+
+
+def test_the_plume_disappears_without_thrust(flight):
+    from pinneapple_simulation.launch.visuals import flight_scene
+
+    an = flight_scene(flight, view="vehicle", n_frames=60).animation
+    thrust = next(h["values"] for h in an.hud if h["key"] == "thrust")
+    size = np.abs(an.surface_shapes["plume"]["vertices"]).max(axis=(1, 2))
+    assert (thrust == 0).any() and (thrust > 0).any()               # the flight has a coast and burns
+    assert np.all(size[thrust == 0] == 0.0)
+    assert np.all(size[thrust > 0] > 0.0)
+
+
+def test_the_launcher_starts_upright_at_the_pad_and_climbs(flight):
+    from pinneapple_simulation.launch.visuals import flight_scene
+
+    an = flight_scene(flight, view="vehicle", n_frames=60).animation
+    pos = an.tracks["vehicle"]["positions"]
+    assert np.allclose(pos[0], 0.0)
+    nose = an.pose("vehicle", 0)[:3, 0]                              # the body x axis points to the nose
+    assert nose[2] > 0.99
+    assert pos[1, 2] > 0.0
+    assert pos[-1, 0] > 0.0                                          # x is downrange
+    assert np.array_equal(an.tracks["plume"]["positions"], pos)
+
+
+def test_the_vehicle_view_asks_for_the_stage_lengths(flight):
+    """``length_m`` is optional and defaults to 0: the launcher was drawn as a flat disc without a word."""
+    from dataclasses import replace
+
+    from pinneapple_simulation.launch.visuals import flight_scene
+
+    stages = tuple(replace(s, length_m=0.0) for s in flight.vehicle.stages)
+    flat = replace(flight, vehicle=replace(flight.vehicle, stages=stages))
+    with pytest.raises(ValueError, match="length_m"):
+        flight_scene(flat, view="vehicle", n_frames=10)
+    assert flight_scene(flat, view="globe", n_frames=10).animation is not None

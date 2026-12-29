@@ -81,7 +81,7 @@ jobs:
             exit 1
           fi
           grep -qwF "Version $expected" <<< "$version"
-          docker run --rm --platform "${{ matrix.platform }}" "$tag" cat /etc/pinneapple-arch
+          docker run --rm --platform "${{ matrix.platform }}" --entrypoint cat "$tag" /etc/pinneapple-arch
           docker image inspect --format '{{json .Config.Labels}}' "$tag"
 
       - uses: actions/upload-artifact@v7

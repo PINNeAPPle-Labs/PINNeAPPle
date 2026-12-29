@@ -1,0 +1,23 @@
+{
+  "schema": "pinneapple.experiment/1",
+  "id": "examples/solidcraft",
+  "title": "SolidCraft and FreeCAD CAD qualification benchmark",
+  "description": "Independent fresh-process CAD jobs with analytic volumes. FreeCAD is the independent STEP roundtrip reference; the SolidCraft runs remain unavailable in the measured session. Not a physics solver or CAD kernel-speed certification.",
+  "domain": "computational geometry",
+  "methods": ["SolidCraft MCP (optional, unexecuted in measured session)", "FreeCAD 1.0.0 OCC", "analytic volumes", "STEP reimport"],
+  "modules": ["pinneapple_tools.automation.adapters.solidcraft", "pinneapple_tools.automation.adapters.freecad_reference"],
+  "params": {"runs": 50, "case": "box", "measured_backend": "freecad"},
+  "scripts": ["benchmark.py"],
+  "metrics": [
+    {"name": "freecad_box_passed_runs", "value": 50, "unit": "1", "how": "50 independent system Python/FreeCAD 1.0.0 processes with CAD and STEP reimport checks"},
+    {"name": "freecad_box_median_end_to_end_seconds", "value": 0.2152916524999, "unit": "s", "how": "Median wall time of 50 independent CLI benchmark jobs; includes process startup and native/STEP export plus STEP reimport"},
+    {"name": "freecad_box_max_relative_volume_error", "value": 2.842170943040401e-16, "unit": "1", "how": "Maximum absolute relative error against analytic 100 mm3 over 50 CAD and STEP-reimport volumes"}
+  ],
+  "checks": [{"name":"freecad_box_50_runs","passed":true,"value":50,"reference":50,"rtol":0,"kind":"reference","detail":"All CAD validity, closed solid count, analytic volume and reimport checks passed."}],
+  "files": {"figures": [], "videos": [], "viewers": [], "data": []},
+  "links": {},
+  "references": ["https://github.com/tangency-labs/solidcraft/blob/main/docs/mcp.md"],
+  "status": "not curated",
+  "lab": {},
+  "provenance": {"source": "local benchmark.py run (partial checkout)", "git": "a290a34659c41b3a7eb52c42d020b598d29a1220", "environment": {"python": "3.12.16", "platform": "Linux x86_64", "freecad": "1.0.0"}}
+}

@@ -64,12 +64,23 @@ jobs:
           pip install -e "." numpy scipy
 
       - name: Build the image for ${{ matrix.platform }} and run a ccx case inside it
+        shell: bash                   # turns pipefail on: without it, tee hides a smoke that failed
         run: python scripts/calculix_docker_smoke.py --platforms "${{ matrix.platform }}" --json | tee smoke.json
 
       - name: The image says which solver and which architecture it is
         run: |
           tag="$(python -c 'import json;print(json.load(open("smoke.json"))[0]["image"])')"
-          docker run --rm --platform "${{ matrix.platform }}" "$tag" -v
+          expected="$(python -c 'import json;print(json.load(open("smoke.json"))[0]["expected_version"])')"
+          # `ccx -v` prints the version and exits with 201, not 0, even when all is well. Only that code is accepted,
+          # only for this command, and only with the expected version: anything else (docker itself, a crash) fails.
+          code=0
+          version="$(docker run --rm --platform "${{ matrix.platform }}" "$tag" -v)" || code=$?
+          echo "$version"
+          if [ "$code" -ne 0 ] && [ "$code" -ne 201 ]; then
+            echo "ccx -v exited with $code" >&2
+            exit 1
+          fi
+          grep -qwF "Version $expected" <<< "$version"
           docker run --rm --platform "${{ matrix.platform }}" "$tag" cat /etc/pinneapple-arch
           docker image inspect --format '{{json .Config.Labels}}' "$tag"
 

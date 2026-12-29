@@ -138,14 +138,22 @@ def main():
                 raise RuntimeError(f"objects failed to recompute: {bad}")
             doc.saveAs(JOB["output"])
             res.update(ok=True, document=JOB["output"], solid=obj.Name, volume_mm3=obj.Shape.Volume)
-        elif JOB["job"] == "export":
-            doc = App.openDocument(JOB["document"])
-            doc.recompute()
-            values = set_parameters(doc, JOB.get("parameters") or {})
+        elif JOB["job"] in ("export", "step"):
+            if JOB["job"] == "step":
+                import Part
+                doc = App.newDocument("StepIntake")
+                obj = doc.addObject("Part::Feature", "Imported")
+                obj.Shape = Part.read(JOB["step"])
+                doc.recompute()
+                values = {}
+            else:
+                doc = App.openDocument(JOB["document"])
+                doc.recompute()
+                values = set_parameters(doc, JOB.get("parameters") or {})
+                obj = doc.getObject(JOB["solid"])
+                if obj is None:
+                    raise KeyError(f"no object {JOB['solid']!r} in {JOB['document']}")
             bad = [o.Name for o in doc.Objects if "Invalid" in o.State or "Error" in o.State]
-            obj = doc.getObject(JOB["solid"])
-            if obj is None:
-                raise KeyError(f"no object {JOB['solid']!r} in {JOB['document']}")
             shape = obj.Shape
             out = JOB["output_dir"]
             os.makedirs(out, exist_ok=True)
@@ -172,3 +180,4 @@ def main():
 
 main()
 sys.stdout.flush()
+

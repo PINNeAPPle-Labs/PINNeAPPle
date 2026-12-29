@@ -1,0 +1,1 @@
+- Add an optional SolidCraft headless CAD/MCP adapter, evidence-bound STEP meshing, native GLB/PNG export and independent FreeCAD reference benchmark cases.

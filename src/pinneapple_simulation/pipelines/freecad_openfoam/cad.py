@@ -308,6 +308,20 @@ class FreeCADBackend:
         return CadGeometry.from_json(faces, {**res, "backend": "freecad", "version": res.get("freecad")})
 
 
+    def import_step(self, step: str | Path, out_dir: str | Path, tolerance_mm: float = 0.05) -> CadGeometry:
+        """Independently read a real STEP using FreeCAD/OCC, then tessellate its faces."""
+        step = Path(step).resolve()
+        if not step.is_file() or step.suffix.lower() not in (".step", ".stp"):
+            raise ValueError("A local STEP file is required")
+        if not math.isfinite(tolerance_mm) or tolerance_mm <= 0:
+            raise ValueError("tolerance_mm must be finite and positive")
+        out_dir = Path(out_dir).resolve()
+        res = self._job({"job": "step", "step": str(step), "output_dir": str(out_dir),
+                         "tolerance_mm": tolerance_mm}, out_dir, "import_step")
+        faces = json.loads(Path(res["faces_json"]).read_text())
+        return CadGeometry.from_json(faces, {**res, "backend": "freecad", "version": res.get("freecad")})
+
+
 class FakeFreeCAD:
     """The templates of :mod:`.models` built in NumPy: the same faces (types, centres, outward triangles) and
     spreadsheet parameters as the FreeCAD documents, without FreeCAD. Documents are JSON:
@@ -362,3 +376,4 @@ def get_backend(name: str = "auto"):
         b = FreeCADBackend()
         return b if b.available()[0] else FakeFreeCAD()
     raise ValueError(f"backend {name!r} is not freecad, fake or auto")
+

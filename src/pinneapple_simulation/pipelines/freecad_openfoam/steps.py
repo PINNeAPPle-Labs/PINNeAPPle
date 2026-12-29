@@ -65,19 +65,37 @@ def cad_step(params: dict[str, Any], step_dir: Path) -> dict[str, Any]:
     checks, actions = [], []
     doc = params.get("document") or ""
     tpl = params.get("template") or ""
-    if not doc:
-        if not tpl:
-            raise ValueError("give a document or a template")
-        ext = ".FCStd" if backend.name == "freecad" else ".fake.json"
-        doc = str(step_dir / f"{tpl}{ext}")
-        build_document(tpl, doc, backend=backend.name)
-        actions.append(f"built the parametric document of template {tpl!r} with {backend.name} ({Path(doc).name})")
+    step_source = params.get("step")
     parameters = {k: float(v) for k, v in (params.get("parameters") or {}).items()}
     solid = params.get("solid") or (MODELS[tpl].solid if tpl else "")
-    geom: CadGeometry = backend.export(doc, parameters, solid, step_dir, float(params.get("tolerance_mm", 0.05)))
+    tolerance_mm = float(params.get("tolerance_mm", 0.05))
+    if step_source:
+        if backend.name != "freecad" or doc or tpl or parameters:
+            raise ValueError("STEP intake requires real FreeCAD, no template, document or parameter edits")
+        solid = "Imported"
+        geom = backend.import_step(step_source, step_dir, tolerance_mm)
+        doc = str(step_source)
+        actions.append(f"FreeCAD/OCC independently imported {Path(step_source).name}")
+        expected = float(params["expected_volume_mm3"])
+        if not math.isfinite(expected) or expected <= 0:
+            raise ValueError("A finite positive reference volume is required for STEP intake")
+        actual = float(geom.info.get("volume_mm3") or 0)
+        if not math.isclose(actual, expected, rel_tol=1e-6):
+            raise ValueError(f"Imported STEP volume {actual} differs from expected {expected} mm³")
+        checks.append(_check("independent STEP volume matches reference", True, f"{actual:.8g} mm³",
+                             source="FreeCAD/OCC STEP import"))
+    else:
+        if not doc:
+            if not tpl:
+                raise ValueError("give a document or a template")
+            ext = ".FCStd" if backend.name == "freecad" else ".fake.json"
+            doc = str(step_dir / f"{tpl}{ext}")
+            build_document(tpl, doc, backend=backend.name)
+            actions.append(f"built the parametric document of template {tpl!r} with {backend.name} ({Path(doc).name})")
+        geom = backend.export(doc, parameters, solid, step_dir, tolerance_mm)
+        actions.append(f"{backend.name}: set {', '.join(f'{k} = {v:g}' for k, v in parameters.items())}, recomputed, "
+                       f"exported {solid} ({geom.info.get('faces')} faces)")
     info = geom.info
-    actions.append(f"{backend.name}: set {', '.join(f'{k} = {v:g}' for k, v in parameters.items())}, recomputed, "
-                   f"exported {solid} ({info.get('faces')} faces)")
     checks.append(_check("document recomputes without invalid objects", not info.get("invalid_objects"),
                          "invalid: " + ", ".join(info["invalid_objects"]) if info.get("invalid_objects") else
                          f"{info.get('backend')} {info.get('version')}", source="FreeCAD Document.recompute"))
@@ -412,3 +430,4 @@ def post_step(params: dict[str, Any], step_dir: Path) -> dict[str, Any]:
             arts += [case / "log.scalarTransport", case / "flow_snapshot", case / "system/controlDict.flow"]
     return {"outputs": outputs, "artifacts": arts, "checks": checks,
             "actions": actions, "figures": figures}
+

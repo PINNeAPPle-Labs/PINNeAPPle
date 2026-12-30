@@ -363,3 +363,32 @@ def test_cache_root_and_library_name_follow_platform_conventions(monkeypatch, tm
 
     monkeypatch.setattr(build_module.sys, "platform", "win32")
     assert build_module.library_name() == "libpinneapple_native.dll"
+
+
+@needs_compiler
+def test_status_reports_compiler_version():
+    info = status()
+    assert isinstance(info["compiler_version"], str) and info["compiler_version"]
+
+
+def test_status_reports_none_compiler_version_without_compiler(monkeypatch):
+    monkeypatch.setattr(build_module, "compiler", lambda: None)
+    monkeypatch.delenv("PINNEAPPLE_NATIVE_LIBRARY", raising=False)
+    monkeypatch.delenv("PINNEAPPLE_NATIVE", raising=False)
+    info = status()
+    assert info["compiler"] is None
+    assert info["compiler_version"] is None
+
+
+@needs_compiler
+def test_benchmark_report_records_cpu_model_and_compiler_version(library):
+    import benchmarks.native_backend as bench
+
+    report = bench.run(sizes=(9,), reps=1)
+    assert isinstance(report["machine"]["cpu_model"], str) and report["machine"]["cpu_model"]
+    assert report["status"]["compiler_version"] == report["native"]["compiler_version"]
+    assert isinstance(report["native"]["compiler_version"], str) and report["native"]["compiler_version"]
+
+    markdown = bench.to_markdown(report)
+    assert report["machine"]["cpu_model"] in markdown
+    assert report["native"]["compiler_version"] in markdown

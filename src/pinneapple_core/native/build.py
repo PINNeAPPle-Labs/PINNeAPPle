@@ -183,11 +183,19 @@ def library_path() -> Path | None:
 def status() -> dict:
     """Why the native backend is or is not usable, as the sentence a report prints.
 
-    Keys: ``enabled``, ``compiler``, ``library``, ``available``, ``reason``. ``available`` is ``True`` only
-    when a library exists *and* the opt-out is not set — a built file left in the cache does not make a
-    ``PINNEAPPLE_NATIVE=0`` run use it.
+    Keys: ``enabled``, ``compiler``, ``compiler_version``, ``library``, ``available``, ``reason``.
+    ``available`` is ``True`` only when a library exists *and* the opt-out is not set — a built file left
+    in the cache does not make a ``PINNEAPPLE_NATIVE=0`` run use it.
     """
-    info = {"enabled": enabled(), "compiler": compiler(), "library": None, "available": False, "reason": ""}
+    cc = compiler()
+    info = {
+        "enabled": enabled(),
+        "compiler": cc,
+        "compiler_version": _compiler_version(cc) if cc else None,
+        "library": None,
+        "available": False,
+        "reason": "",
+    }
     if not info["enabled"]:
         info["reason"] = "PINNEAPPLE_NATIVE=0: the native backend is switched off for this process"
         return info

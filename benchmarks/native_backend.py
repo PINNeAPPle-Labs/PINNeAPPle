@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 
 from pinneapple_core.native import NativeKernels, native_status, status
+from pinneapple_tools.benchmark_suite.crossframework.records import cpu_model as _cpu_model
 
 OUT = Path(__file__).resolve().parent / "_out"
 
@@ -67,6 +68,28 @@ def _pairs(call, native, reference, reps: int) -> list:
     return samples
 
 
+def _detect_cpu_model() -> str:
+    model = _cpu_model()
+    if model and model != "unknown":
+        return model
+    return platform.machine() or "unknown"
+
+
+def _native_compiler_version(native_info: dict, build_status: dict) -> str | None:
+    lib_path = native_info.get("library")
+    if lib_path:
+        metadata_path = Path(lib_path).parent / "build.json"
+        if metadata_path.is_file():
+            try:
+                version = json.loads(metadata_path.read_text(encoding="utf-8")).get("compiler_version")
+                if isinstance(version, str) and version:
+                    return version
+            except (OSError, json.JSONDecodeError):
+                pass
+    version = build_status.get("compiler_version")
+    return version if isinstance(version, str) and version else None
+
+
 def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: int = 200) -> dict:
     native = NativeKernels()
     reference = NativeKernels(force_reference=True)
@@ -101,15 +124,22 @@ def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: in
             )
             row["numpy_spread"] = float(max(row["numpy_ms"])) / float(min(row["numpy_ms"]))
             rows.append(row)
+    build_status = status()
+    native_info = native.describe()
+    if native_info["native"] and not native_info.get("compiler_version"):
+        compiler_version = _native_compiler_version(native_info, build_status)
+        if compiler_version:
+            native_info["compiler_version"] = compiler_version
     return {
         "machine": {
             "platform": platform.platform(),
             "processor": platform.processor() or platform.machine(),
+            "cpu_model": _detect_cpu_model(),
             "python": platform.python_version(),
             "numpy": np.__version__,
         },
-        "native": native.describe(),
-        "status": status(),
+        "native": native_info,
+        "status": build_status,
         "reps": reps,
         "heat_steps": heat_steps,
         "jacobi_steps": jacobi_steps,
@@ -118,16 +148,22 @@ def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: in
 
 
 def to_markdown(report: dict) -> str:
+    machine = report["machine"]
+    cpu = machine.get("cpu_model") or machine["processor"]
     lines = [
         "# Native backend vs the NumPy reference",
         "",
-        f"Machine: {report['machine']['platform']} · {report['machine']['processor']} · "
-        f"Python {report['machine']['python']} · NumPy {report['machine']['numpy']}",
+        f"Machine: {machine['platform']} · {cpu} · "
+        f"Python {machine['python']} · NumPy {machine['numpy']}",
         "",
     ]
     native = report["native"]
     if native["native"]:
-        lines += [f"Library: `{native['library']}`", f"Build: `{native['build']}`", ""]
+        lines += [f"Library: `{native['library']}`", f"Build: `{native['build']}`"]
+        compiler_version = native.get("compiler_version") or report.get("status", {}).get("compiler_version")
+        if compiler_version:
+            lines.append(f"Compiler: `{compiler_version}`")
+        lines.append("")
     else:
         lines += [f"**Native backend not available:** {native['reason']}", ""]
         lines += ["The table below is the reference alone; there is no speedup to report.", ""]

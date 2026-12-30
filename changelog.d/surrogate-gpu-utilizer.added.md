@@ -1,0 +1,1 @@
+- Register a single surrogate fit with `@surrogate_task` or `SurrogateFit.register()` through the optional `gpu-utilizer` extra, report epoch progress and resume a cancelled trial on another worker sharing the same local checkpoints.

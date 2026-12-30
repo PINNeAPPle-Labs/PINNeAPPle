@@ -196,6 +196,97 @@ Fit-only models such as DMD, frozen models and losses disconnected from model
 parameters raise `EpochControlError` when control is requested. Omitting the hook
 keeps the existing training paths. This example needs no queue, Redis or GPU.
 
+### Queue a fit with GPU Utilizer
+
+The optional [GPU Utilizer](https://github.com/AndreyKhoroshilovV/gpu-utilizer)
+adapter runs one registry fit per job. To try it from this checkout on Linux,
+use Python 3.11+ and put `redis-server` on your PATH.
+
+```bash
+python -m pip install -e ".[gpu-utilizer]" pytest
+PINNEAPPLE_TEST_GPU_UTILIZER=1 python -m pytest -q tests/test_surrogate_gpu_utilizer_redis.py
+```
+
+The [integration test](../../../tests/test_surrogate_gpu_utilizer_redis.py)
+starts a temporary loopback Redis, an HTTP API and two workers. For each of
+three seeds it cancels an FNO2D fit after epoch 5, runs epochs 6–12 on the
+other worker and compares predictions and training state with an uninterrupted
+fit. The [worker recipe](../../../tests/_surrogate_gpu_worker.py) uses synthetic
+CPU tensors. The check measures replay on one host. It makes no claim about
+physical accuracy, CUDA replay or cross-host recovery.
+
+For your own queue, define a task in `fit_tasks.py` and make this module
+available to the client and workers. The decorator registers the task at
+import time. The worker calls the function with the seed when training is
+needed. Your synchronous function returns keyword arguments for registry
+`search`, including `representation`, `train`, `validate` and a single fixed model
+configuration. The adapter supplies the seed, budget and epoch control.
+Only the ID, seed and epoch count travel in the request.
+
+```python
+from pinneapple_neural.gpu_utilizer_adapter import surrogate_task
+from my_study import prepare
+
+
+@surrogate_task(
+    "study.fit",
+    checkpoint_dir="/srv/study/checkpoints",
+    recipe="fno-grid-v1",
+    max_epochs=12,
+    timeout=1800,
+)
+def fit(seed):
+    return prepare(seed)
+```
+
+Set `HANDLER_MODULES='["fit_tasks"]'` on workers. Give each worker a dedicated
+process, the same private local checkpoint directory and a cancellation grace
+period long enough to finish one epoch and its write. The test uses
+`CANCELLATION_GRACE_PERIOD=30`. Configure `GPU_UTIL_URL` and `API_KEY` for the
+client. With workers listening on queues `alpha` and `beta`, submit a job with
+
+```python
+from fit_tasks import fit
+
+spec = {"id": "trial-42", "seed": 42, "epochs": 12}
+job = fit.delay(spec, queue="alpha")
+print(job.info()["status"])
+```
+
+If your application registers tasks programmatically, use
+`SurrogateFit(checkpoint_dir, recipe, prepare, max_epochs=12).register("study.fit", timeout=1800)`
+from the same adapter module. Both forms use the same checkpoint format and
+return a GPU Utilizer handler. Register each task name once per process.
+
+Each progress update follows an atomic checkpoint write. To interrupt, call
+`job.cancel()`. The original job stays cancelled. Once the first worker releases
+the trial lock, submit the same specification with
+`fit.delay(spec, queue="beta").get(timeout=1900)`. The test shows how to wait
+for release during the grace period. A concurrent writer gets `BlockingIOError`.
+The result contains `score`, `epochs_run` and `cached`. A completed duplicate
+returns the stored score with zero new epochs and leaves the file unchanged.
+
+Keep the directory writable only by trusted workers. Each `<id>.pt` stores the
+model, Adam state, loss history, Python and CPU Torch RNG states and, when
+supplied, a `scheduler(optimizer)` stepped once per epoch. Keep data order fixed.
+Use a new recipe version and ID when the dataset, split, model, loss or schedule
+changes. The adapter checks the recipe, specification and job owner on reuse
+of an existing checkpoint. An ID is bound only when its first complete
+checkpoint is published; a failure or cancellation before that point leaves
+the ID unbound. This local checkpoint directory is not a permanent job-ID
+reservation or authorization store. It relies on your version label for data
+identity.
+
+Exact replay is supported for deterministic CPU recipes with matching runtime
+and data order. All stochastic operations during training and validation must
+use the captured Python and CPU Torch global RNGs, or have their mutable state
+included in the saved model, Adam or scheduler state. Recipe-local RNGs (e.g.,
+NumPy generators or independent Torch generators) and other mutable state
+that advances across epochs are not checkpointed. A recipe may still use
+an explicitly seeded local generator in `prepare` to construct identical,
+fixed batches at each invocation. For other stochastic recipes the adapter can
+resume the saved weights and training history, but exact replay is not assured.
+
 ## Arena analytical PDE problems
 
 ```python

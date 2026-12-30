@@ -142,7 +142,7 @@ def _detect_cpu_model() -> str:
 
 
 def _native_compiler_version(native_info: dict) -> str:
-    """Return verified compiler metadata from the loaded library's sibling manifest."""
+    """Read compiler metadata only from a sibling manifest naming the loaded library."""
     lib_path = native_info.get("library")
     if isinstance(lib_path, str) and lib_path:
         metadata_path = Path(lib_path).parent / "build.json"
@@ -154,9 +154,8 @@ def _native_compiler_version(native_info: dict) -> str:
             if not isinstance(data, dict):
                 return "unknown"
             manifest_lib = data.get("library")
-            if isinstance(manifest_lib, str) and manifest_lib.strip():
-                if manifest_lib.strip() != Path(lib_path).name:
-                    return "unknown"
+            if not isinstance(manifest_lib, str) or manifest_lib != Path(lib_path).name:
+                return "unknown"
             version = data.get("compiler_version")
             if isinstance(version, str):
                 cleaned = version.strip()
@@ -251,10 +250,10 @@ def to_markdown(report: dict) -> str:
         if host_compiler:
             lines.append(f"Host compiler: `{host_compiler}`")
         lines.append("")
-    elif host_compiler:
-        lines += [f"Host compiler: `{host_compiler}`", ""]
     else:
         lines += [f"**Native backend not available:** {native['reason']}", ""]
+        if host_compiler:
+            lines += [f"Host compiler: `{host_compiler}`", ""]
         lines += ["The table below is the reference alone; there is no speedup to report.", ""]
     header = ("| grid | operation | C median (ms) | NumPy median (ms) | speedup (median of paired ratios) | "
               "ratio range | max abs difference |")
@@ -272,17 +271,25 @@ def to_markdown(report: dict) -> str:
                 difference=f"{row['max_abs_difference']:.1e}" if has_native else "—",
             )
         )
-    lines += [
-        "",
-        f"{report['reps']} pairs per row, the two backends timed back to back and the order alternated, on the "
-        f"kernels as written — the heat and Jacobi rows carry {report['heat_steps']} and "
-        f"{report['jacobi_steps']} steps respectively. The speedup is the median of the per-pair ratios and the "
-        "range is the smallest and largest of those same ratios: on a host that is also running other work the "
-        "range is wide for both backends, and a paired ratio is the only comparison that survives it. The "
-        "difference column is the two backends' agreement, so a fast row that disagreed would be visible rather "
-        "than reported as a win.",
-        "",
-    ]
+    if native["native"]:
+        lines += [
+            "",
+            f"{report['reps']} pairs per row, the two backends timed back to back and the order alternated, on the "
+            f"kernels as written — the heat and Jacobi rows carry {report['heat_steps']} and "
+            f"{report['jacobi_steps']} steps respectively. The speedup is the median of the per-pair ratios and the "
+            "range is the smallest and largest of those same ratios: on a host that is also running other work the "
+            "range is wide for both backends, and a paired ratio is the only comparison that survives it. The "
+            "difference column is the two backends' agreement, so a fast row that disagreed would be visible rather "
+            "than reported as a win.",
+            "",
+        ]
+    else:
+        lines += [
+            "",
+            f"{report['reps']} NumPy reference timings per row; the heat and Jacobi rows carry "
+            f"{report['heat_steps']} and {report['jacobi_steps']} steps respectively. No native timings were taken.",
+            "",
+        ]
     return "\n".join(lines)
 
 

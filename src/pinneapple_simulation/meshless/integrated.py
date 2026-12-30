@@ -1,9 +1,9 @@
-"""Experimental boundary-integrated GFDM for Laplace(p) = f in convex polygons.
+"""Experimental boundary-integrated GFDM for Laplace(p) = f in convex polygons or polyhedra.
 
 Inspired by Bezić, Bašić, Bašić & Peng, doi:10.1016/j.jcp.2026.115665.
 Independent quadratic reconstruction, not the paper's LDD/FIRM formula.
 Use strictly interior sites and one Plane per wall. Plane data are scalars
-or callables of a single physical xy vector. No automatic free surface.
+or callables of a single physical coordinate vector. Optional exposed-site surface detection.
 """
 
 from dataclasses import dataclass
@@ -20,35 +20,39 @@ from .stencils import monomials
 class Plane:
     """Interior n @ x < offset (unit outward n); Robin means dp/dn + alpha*p = data."""
 
-    normal: tuple[float, float]
+    normal: tuple[float, ...]
     offset: float
     kind: str
     data: float | Callable[[np.ndarray], float]
     alpha: float = 0.0
 
 
-def assemble_poisson(points, source, walls, h, *, ghosts=False):
+def assemble_poisson(points, source, walls, h, *, ghosts=False, free_surface=None):
     """Return CSR A, b for A @ p = b. Use scipy.sparse.linalg.spsolve.
 
     h is the poly6 support radius (try 2.5 times site spacing).
     Source is scalar or one value per point. Requires a value anchor.
     Each local Taylor fit satisfies wall constraints at the normal feet
     exactly. For oblique corners the data must extend along each line.
+    Set free_surface to a scalar or nodal target to use LDD sum away
+    from walls, GFDM near walls and value rows at exposed samples.
     With ghosts=True, supplement the constraints with single reflections
     using midpoint wall values and centred fluxes. No corner double images.
     """
     x = np.asarray(points, dtype=float)
-    if x.ndim != 2 or x.shape[1] != 2 or not len(x) or not np.isfinite(x).all():
-        raise ValueError("expected finite (N, 2) sites")
+    if x.ndim != 2 or x.shape[1] not in (2, 3) or not len(x) or not np.isfinite(x).all():
+        raise ValueError("expected finite (N, 2) or (N, 3) sites")
     if not np.isfinite(h) or h <= 0 or len(np.unique(x, axis=0)) != len(x):
         raise ValueError("need positive radius and distinct sites")
     rhs = np.broadcast_to(np.asarray(source, float), (len(x),)).copy()
     if not np.isfinite(rhs).all():
         raise ValueError("nonfinite source")
+    dim = x.shape[1]
+    walls = tuple(walls)
     planes = []
     for w in walls:
         n = np.asarray(w.normal, float)
-        if n.shape != (2,) or not np.isclose(n @ n, 1, rtol=1e-12, atol=1e-12):
+        if n.shape != (dim,) or not np.isclose(n @ n, 1, rtol=1e-12, atol=1e-12):
             raise ValueError("expected unit normal")
         if w.kind not in ("dirichlet", "neumann", "robin"):
             raise ValueError("unknown boundary kind")
@@ -58,14 +62,35 @@ def assemble_poisson(points, source, walls, h, *, ghosts=False):
         if (dist <= 0).any() or dist.min() >= h:
             raise ValueError("sites must be interior and sample every wall")
         planes.append((w, n, dist))
-    if not any(w.kind == "dirichlet" or w.alpha for w, _, _ in planes):
+    cloud = None
+    if free_surface is not None:
+        from .ldd import ldd_sum
+
+        cloud = ldd_sum(x, h, walls=walls)
+        target = np.broadcast_to(np.asarray(free_surface, float), (len(x),))
+        if not np.isfinite(target[cloud.surface]).all():
+            raise ValueError("nonfinite surface target")
+    elif not any(w.kind == "dirichlet" or w.alpha for w, _, _ in planes):
         raise ValueError("pure Neumann requires a gauge and compatibility check")
 
-    powers = np.array(monomials(2, 2)[1:])
+    powers = np.array(monomials(dim, 2)[1:])
     lap = 2.0 * (powers == 2).any(axis=1) / h**2
     tree = cKDTree(x)
     rows, cols, values = [], [], []
     for i, center in enumerate(x):
+        if cloud is not None:
+            if cloud.surface[i]:
+                rows.append(i)
+                cols.append(i)
+                values.append(1.0)
+                rhs[i] = target[i]
+                continue
+            if all(dist[i] >= h for _, _, dist in planes):
+                row = cloud.lap.getrow(i)
+                rows.extend([i] * row.nnz)
+                cols.extend(row.indices)
+                values.extend(row.data)
+                continue
         ids = np.asarray(tree.query_ball_point(center, h))
         z = (x[ids] - center) / h
         r2 = np.sum(z**2, axis=1)

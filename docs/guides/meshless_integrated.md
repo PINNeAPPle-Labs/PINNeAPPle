@@ -95,9 +95,9 @@ Use ldd(x, h, method="inversion") from the same module for full inversion
 (Halada et al., equations 90–93). It fits the diagonal quadratic terms
 after removal of the linear part. It can fail for singular stencils and
 does not guarantee exact mixed terms. The independent experimental
-method="trace" replaces w with w/r² in the corrected sum weights while
+method="trace_radial" replaces w with w/r² in the corrected sum weights while
 retaining the original gradient. It rescales their second moment to
-trace 2d. Equivalence to the FIRM trace formula is unverified.
+trace 2d. Use trace_radial to reproduce the earlier trace results. Equivalence to the FIRM trace formula is unverified.
 
 For axis-aligned slip walls on sampled sites, op.hodge_walls(v, fixed)
 accepts a boolean array of the same shape as v. Mark every constrained
@@ -132,3 +132,37 @@ Monitor wall adhesion, residual motion, density errors and timestep
 sensitivity. The initially still reservoir settles by about 4.34 mm
 (center of mass), with final RMS speed 0.0129 m/s at default settings.
 These are numerical regressions without experimental calibration.
+
+## Directional correction and 3D obstacle benchmark
+
+The new method="trace" starts from trace_radial, then uses a local
+weighted least-squares correction to enforce zero first moment and
+second moment 2I in scaled coordinates. This includes all mixed terms,
+unlike scalar normalization. It needs full quadratic rank and costs an
+extra local solve. Increase support if the rank check fails. It does
+not establish equivalence to FIRM or guarantee positive weights.
+
+For the seeded jittered 11 sites/axis case in test_meshless_barriers,
+the relative Laplacian L2 errors on sin(x+2y) and sin(x+2y+3z), including
+boundary sites, are respectively 87.44% and 127.50% for trace_radial,
+6.04% and 14.05% for trace, 46.43% and 46.41% for sum, and 9.18% and
+8.76% for inversion. These are operator errors on one seed.
+
+The following independent WCSPH case uses the Torch 3D kernels, gravity,
+Tait pressure clipped at zero, artificial viscosity and short-range
+repulsion. It does not use the LDD operator. SI units, spacing 0.06 m,
+2400 steps of 0.0006 s, 2340 particles. The vertical obstacles are a
+48-sided cylinder approximation, triangular prism and angled baffle.
+Contact removes inward velocity and pushes centers to expanded faces.
+Corners are mitered and the box is closed. The check below covers
+post-step positions only. Wall accumulation and lack of experimental
+calibration limit physical interpretation.
+
+```python
+from pinneapple_simulation.numerical_solvers.barrier_sph import DX, barriers, faces, release
+
+solids = [faces(*pair) for pair in barriers()]
+for t, x, v in release(stride=1):
+    for normals, offsets in solids:
+        assert (x @ normals.T - offsets).max(axis=1).min() >= DX/2 - 1e-10
+```

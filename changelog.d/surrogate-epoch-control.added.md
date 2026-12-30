@@ -1,0 +1,1 @@
+- Registry `search` and `Surrogate.train` accept an optional `epoch_control` to resume one Adam fit at an epoch boundary. Raising `TrainingCancelled` stops the fit before scoring. See [the CPU example](docs/program/usage/15-autosurrogate-and-hpo.md#pause-and-resume-one-registry-fit-on-cpu) (#3725).

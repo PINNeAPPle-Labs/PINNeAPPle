@@ -33,9 +33,15 @@ evidence that "reachable" is true.
 from __future__ import annotations
 
 import contextlib
+import math
+from collections.abc import Sequence
 from dataclasses import dataclass, field
+from numbers import Real
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
+
+if TYPE_CHECKING:
+    import torch
 
 #: The geometries a representation can declare. A model's capability names one of these.
 GEOMETRIES: tuple[str, ...] = (
@@ -66,6 +72,41 @@ class NothingToTrain(TypeError):
     A Kalman filter is the case this exists for — it filters the data it is given, and calling that training would be
     a word with no operation behind it.
     """
+
+
+class TrainingCancelled(Exception):
+    """Raise from either epoch callback to stop a fit before validation or selection."""
+
+
+class EpochControlError(ValueError):
+    """A requested fit or restored history cannot support epoch control."""
+
+
+class EpochControl(Protocol):
+    """Caller-owned state for one Adam fit. Both callbacks run synchronously.
+
+    The controller owns checkpoint identity, storage and any scheduler or RNG state.
+    Raise TrainingCancelled after saving the last complete epoch to interrupt the fit.
+    """
+
+    def restore(self, model: torch.nn.Module, optimizer: torch.optim.Adam) -> Sequence[float]:
+        """Restore in place after seeding. Return one mean loss per completed epoch, or []."""
+        ...
+
+    def after_epoch(self, history: tuple[float, ...]) -> None:
+        """Receive a snapshot of all completed epochs, including restored ones, before scoring."""
+        ...
+
+
+def _restored_history(losses: Sequence[float], epochs: int) -> list[float]:
+    """Keep the caller's checkpoint separate from the history updated by the training loop."""
+    if not isinstance(losses, Sequence) or isinstance(losses, (str, bytes)):
+        raise EpochControlError("restore must return a sequence of epoch losses")
+    if len(losses) > epochs:
+        raise EpochControlError("checkpoint exceeds the epoch budget")
+    if any(not isinstance(x, Real) or isinstance(x, bool) or not math.isfinite(x) for x in losses):
+        raise EpochControlError("restore must return finite epoch losses")
+    return list(losses)
 
 
 @dataclass(frozen=True)
@@ -179,6 +220,7 @@ class Surrogate:
         loss_fn: Any = None,
         weight_decay: float = 0.0,
         budget_seconds: float | None = None,
+        epoch_control: EpochControl | None = None,
     ) -> list[float]:
         """Fit on an iterable of batch dicts, returning the mean loss per epoch.
 
@@ -191,8 +233,14 @@ class Surrogate:
         learner (ELM, ESN), an ARIMA — is trained by calling its own ``fit``, and this returns an **empty** history,
         because reporting a number per epoch for a step that has no epochs would be inventing one. A model with
         neither a parameter nor a ``fit`` — a Kalman filter — is refused with that reason instead.
+
+        With ``epoch_control``, ``epochs`` is the total target, including restored epochs.
+        The loop calls ``restore`` once before the first step and ``after_epoch`` only for
+        newly completed epochs, including the last. A fully restored history needs no steps.
+        Only a fixed-length Adam fit supports this contract.
         """
         import time
+
         import torch
 
         if hasattr(self.model, "_pinneapple_standardize"):
@@ -211,29 +259,54 @@ class Surrogate:
                     )
                 return torch.nn.functional.mse_loss(out, target)
 
-        if _fits_only(self.model):
+        if epoch_control is not None:
+            if budget_seconds is not None or type(epochs) is not int or epochs < 1:
+                raise EpochControlError("epoch_control requires a fixed positive epoch budget")
+            if not all(
+                callable(getattr(epoch_control, name, None)) for name in ("restore", "after_epoch")
+            ):
+                raise EpochControlError("epoch_control requires restore and after_epoch callbacks")
+            parameters = getattr(self.model, "parameters", None)
+            if not callable(parameters) or not any(p.requires_grad and p.numel() for p in parameters()):
+                raise EpochControlError(
+                    f"epoch_control requires Adam, but {self.name} has no trainable parameters"
+                )
+        elif _fits_only(self.model):
             for batch in rows:
                 _call(self.model, batch, "fit")
             return []
         try:
             optimizer = torch.optim.Adam(self.model.parameters(), lr=lr, weight_decay=weight_decay)
-        except ValueError:
+        except ValueError as exc:
+            if epoch_control is not None:
+                raise EpochControlError(f"epoch_control could not construct Adam ({exc})") from exc
             return self._fit_instead(rows, "the model has no trainable parameters")
         history: list[float] = []
         self.model.train()
+        if epoch_control is not None:
+            history = _restored_history(epoch_control.restore(self.model, optimizer), epochs)
         started = time.perf_counter()
-        for _ in range(int(epochs)):
+        for _ in range(len(history), int(epochs)):
             total = 0.0
             for batch in rows:
                 optimizer.zero_grad(set_to_none=True)
                 out = self._as_tensor(_call(self.model, batch))
                 loss = loss_fn(out, batch)
-                if not loss.requires_grad:
+                if epoch_control is not None:
+                    if not getattr(loss, "requires_grad", False):
+                        raise EpochControlError("epoch_control requires a differentiable Adam loss")
+                elif not loss.requires_grad:
                     return self._fit_instead(rows, "the loss does not depend on a trainable parameter")
                 loss.backward()
+                if epoch_control is not None and not any(
+                    p.grad is not None for p in self.model.parameters()
+                ):
+                    raise EpochControlError("epoch_control requires a loss connected to Adam parameters")
                 optimizer.step()
                 total += float(loss.detach())
             history.append(total / len(rows))
+            if epoch_control is not None:
+                epoch_control.after_epoch(tuple(history))
             if budget_seconds is not None and time.perf_counter() - started >= budget_seconds:
                 break
         return history

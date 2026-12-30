@@ -155,6 +155,47 @@ An explicit architecture grid fails on unsupported constructor options rather th
 silently ignoring them. Registry batches are caller-prepared (including split,
 normalization and device placement); tune batch size when assembling the batches.
 
+### Pause and resume one registry fit on CPU
+
+For a single Adam fit, pass an `epoch_control` object to
+`pinneapple_neural.auto_surrogate.search` or `Surrogate.train`. With `search`, use
+`Budget(max_trials=1, epochs_per_trial=12)`, a single seed, no rungs and no time limit.
+The epoch count is the **total target**. Restoring five losses leaves seven epochs to run.
+
+The [runnable FNO2D example](../../../tests/test_surrogate_epoch_control.py) uses two
+synthetic training batches and a separate validation batch. Run it from a checkout
+with the development dependencies installed.
+
+```bash
+python -m pytest -q tests/test_surrogate_epoch_control.py::test_resume_matches_uninterrupted_fno
+```
+
+The example saves a checkpoint after epoch 5, restores it into a fresh model and
+optimizer, and checks epochs 6–12 against an uninterrupted fit. Dropout exercises
+the CPU random number generator. Both runs must match in loss history, validation
+score and predictions.
+
+Implement the two synchronous methods of `EpochControl` in
+`pinneapple_neural.surrogate_interface` to connect your own storage or worker.
+
+1. `restore(model, optimizer)` runs once after seeding and Adam construction.
+   Restore the objects in place and return one finite mean loss per completed
+   epoch, or `[]` for a new fit. A history at the target skips training. A longer
+   history raises `EpochControlError`.
+2. `after_epoch(history)` receives an immutable tuple after each new epoch,
+   including the last. Its length counts all completed epochs, including restored
+   ones. To stop, finish saving and raise `TrainingCancelled`. The exception
+   propagates from either callback before validation and ranking.
+
+The controller owns checkpoint identity, storage, scheduler state and any RNG or
+sampler state needed for replay. Reuse the same configuration, seed and batch order.
+A complete history still allows validation. Cache completed results separately if
+repeated requests should also skip scoring.
+
+Fit-only models such as DMD, frozen models and losses disconnected from model
+parameters raise `EpochControlError` when control is requested. Omitting the hook
+keeps the existing training paths. This example needs no queue, Redis or GPU.
+
 ## Arena analytical PDE problems
 
 ```python

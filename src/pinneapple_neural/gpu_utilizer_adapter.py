@@ -151,6 +151,10 @@ class SurrogateFit:
     recipe a new version whenever the data, model, loss or schedule changes.
     Use a private local directory shared by the workers and a scheduler that
     takes one argument (Adam) and supports step() once per completed epoch.
+    An ID binds to an owner and recipe only after the first checkpoint is
+    published. Exact replay requires identical deterministic batches and no
+    mutable stochastic state beyond the captured Python and CPU Torch global
+    RNGs, model, Adam, and optional scheduler state.
     """
 
     checkpoint_dir: Path
@@ -220,6 +224,10 @@ class SurrogateFit:
             control = _Checkpoint(path, ctx, identity, self.scheduler)
             score = control.load()
             if score is not None:
+                # Loading a checkpoint can take time. Do not report a cached
+                # result if cancellation arrived during that operation.
+                if ctx.is_cancelled():
+                    return None
                 return {"score": score, "epochs_run": 0, "cached": True}
             previous = random.getstate()
             try:

@@ -39,6 +39,8 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
+from pinneapple_neural.surrogate_interface import EpochControl, EpochControlError, TrainingCancelled
+
 #: The small grid each architecture is searched over, by input kind. A size, not a hyperparameter sweep.
 SPACE: dict[str, tuple[dict[str, Any], ...]] = {
     "grid_2d": ({"hidden_channels": 8}, {"hidden_channels": 16}, {"hidden_channels": 8, "n_modes": (8, 8)}),
@@ -395,6 +397,8 @@ def _campaign(candidates, evaluate, *, budget, seeds, rejected, metadata=None):
                         break
                     if representative is None:
                         representative, history = model, tuple(hist)
+                except (TrainingCancelled, EpochControlError):
+                    raise
                 except CandidateRejected as exc:
                     details.append(exc.details)
                     status, error = "rejected", str(exc)
@@ -447,11 +451,16 @@ def search(
     seed: int = 0,
     seeds: Sequence[int] | None = None,
     loss_fn: Any = None,
+    epoch_control: EpochControl | None = None,
 ) -> Result:
     """Search existing registry models; pass real input/output dimensions in model_kwargs.
 
     The legacy synthetic constructor table is only a fallback for old callers.
     The validation set alone determines promotion and selection.
+
+    An optional epoch_control can restore and observe a single Adam fit. Use
+    max_trials=1, one seed and a fixed epoch count without rungs or a time limit.
+    TrainingCancelled propagates to the caller without scoring the partial model.
     """
     import torch
 
@@ -460,6 +469,13 @@ def search(
     from pinneapple_neural.surrogate_interface import Surrogate, synthetic
 
     budget = budget or Budget()
+    if epoch_control is not None and (
+        budget.max_trials != 1
+        or budget.rungs
+        or budget.max_seconds is not None
+        or (seeds is not None and len(seeds) != 1)
+    ):
+        raise EpochControlError("epoch_control supports one fit, one seed and a fixed epoch budget")
     space = {**SPACE, **ARCHITECTURE_SPACE} if space is None else space
     training_space = {"lr": [budget.lr]} if training_space is None else training_space
     if set(training_space) - {"lr", "weight_decay"}:
@@ -493,7 +509,8 @@ def search(
             raise ValueError(f"constructor ignored searched settings: {sorted(ignored)}")
         surrogate = Surrogate(name, representation, model, report.normalized)
         history = surrogate.train(train, epochs=epochs, seed=run_seed, loss_fn=loss_fn,
-                                  budget_seconds=remaining, **{"lr": budget.lr, **training})
+                                  budget_seconds=remaining, epoch_control=epoch_control,
+                                  **{"lr": budget.lr, **training})
         score = surrogate.evaluate(validate, loss_fn=loss_fn)["loss"]
         info = {"params": sum(p.numel() for p in model.parameters()),
                 "constructor": report.normalized, "dropped": report.dropped,

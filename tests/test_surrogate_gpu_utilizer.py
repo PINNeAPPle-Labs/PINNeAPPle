@@ -130,6 +130,41 @@ def test_cancelled_before_start_never_builds_the_model(fit, tmp_path):
     assert not list(tmp_path.iterdir())
 
 
+def test_completed_duplicate_cancelled_during_checkpoint_read(fit, tmp_path):
+    fit(context(), SPEC)
+    path = tmp_path / "trial.pt"
+    before = path.read_bytes()
+    cached = replace(fit, prepare=Mock(side_effect=AssertionError))
+    ctx = context()
+    # First check occurs before reading the checkpoint; the next observes cancellation.
+    ctx.is_cancelled = Mock(side_effect=[False, True])
+    assert cached(ctx, SPEC) is None
+    assert ctx.is_cancelled.call_count == 2
+    assert ctx.seen == []
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("mode", ["cancel", "prepare_failure"])
+def test_id_is_unbound_until_first_checkpoint(fit, tmp_path, mode):
+    ctx = context()
+    if mode == "cancel":
+        # Cancel after lock acquisition and before any epoch is saved.
+        ctx.is_cancelled = Mock(side_effect=[False, True, True])
+        assert fit(ctx, SPEC) is None
+    else:
+        unsuccessful = replace(fit, prepare=Mock(side_effect=RuntimeError("prepare failed")))
+        with pytest.raises(RuntimeError, match="prepare failed"):
+            unsuccessful(ctx, SPEC)
+    assert not (tmp_path / "trial.pt").exists()
+    other = context()
+    other.task.user_id = "bob"
+    assert fit(other, SPEC)["epochs_run"] == SPEC["epochs"]
+    assert read(tmp_path / "trial.pt")["identity"]["owner"][-1] == "bob"
+    # Once published, the original owner cannot use that checkpoint.
+    with pytest.raises(ValueError, match="already bound"):
+        fit(context(), SPEC)
+
+
 def test_resetting_only_adam_moments_changes_the_result(fit, tmp_path):
     fit(context(2), SPEC)
     path = tmp_path / "trial.pt"

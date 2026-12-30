@@ -104,6 +104,32 @@ over repeated runs. It also tests explicit failure modes:
   the non-descending step and falls back safely to the frozen surrogate (`status="fallback"`,
   `win=False`).
 
+## Supported PDE Families
+
+- **1-D semilinear parabolic (reaction–diffusion)** (`SemilinearParabolicProblem`, `correct_semilinear_parabolic`, `FrozenSurrogateCorrector`):
+  $\partial_t u - D\,\partial_{xx} u - R(u) - f(x, t) = 0$ with periodic, Dirichlet, or Neumann BCs, `"fd2"` or `"spectral"` spatial operators, $\theta$-scheme time stepping, built-in (`"allen_cahn"`, `"fisher"`, `"none"`) or custom reactions, and optional admissibility bounds.
+- **2-D variable-coefficient linear & semilinear elliptic** (`Elliptic2DProblem`, `run_defect_correction`, `FrozenMultiFamilyCorrector`):
+  $-\nabla \cdot (a(x, y) \nabla u) + c(u) - f(x, y) = 0$ with conservative 5-point finite volumes, Dirichlet or periodic BCs, sparse direct or matrix-free GMRES/CG, and an optional 2-D Galerkin geometric multigrid V-cycle preconditioner (`preconditioner="multigrid"`) using exact interior/boundary block factorization (SPD factored $M_J^{-1} W^{-1} M_{J^\top}^{-1}$ for `constrained_qp` CG).
+- **1-D quasilinear viscous Burgers** (`Burgers1DProblem`):
+  $\partial_t u + \tfrac{1}{2}(u^2)_x - \nu\,\partial_{xx} u - f(x, t) = 0$ with exact nonlinear convection Fréchet derivative and periodic or Dirichlet BCs.
+- **Coupled 2-species 1-D nonlinear reaction–diffusion** (`CoupledReactionDiffusion1DProblem`):
+  built-in FitzHugh–Nagumo (`"fitzhugh_nagumo"`), Gray–Scott (`"gray_scott"`), or custom coupled reactions solved with fully coupled $2 N_x \times 2 N_x$ block Jacobians and periodic or Neumann BCs.
+
+Any custom PDE family implementing `DefectProblemProtocol` can reuse `run_defect_correction` directly.
+
+## Multi-Family Benchmark
+
+Run the Pass-2 multi-family benchmark with real frozen PyTorch surrogates (`VanillaPINN` via `Trainer` on 2-D semilinear elliptic, held-out FNO on 1-D viscous Burgers, held-out coupled MLP on 2-species FitzHugh–Nagumo) and direct-solver baselines:
+
+```bash
+python benchmarks/multifamily_defect_correction.py
+```
+
+The benchmark verifies unchanged SHA-256 weight digests for every surrogate, compares 1-iteration and full correction against direct sparse / multigrid / Crank–Nicolson baselines with median and p95 latencies, and checks both honest failure modes:
+
+- **Misspecified 2-D diffusivity** (`elliptic_2d_misspecified_a`): residual drops by $\sim 10^{13}\times$ while reference error rises $\to$ `status="residual_only_error_degraded"` (`win=False`).
+- **Zero-initial-PDE FitzHugh–Nagumo equilibrium** (`failure_fhn_zero_initial_pde`): 1-step correction lowers combined merit by repairing the initial condition while raising PDE residual $\to$ `status="pde_residual_degraded"` (`win=False`).
+
 ## Provenance
 
 This module is an independent Apache-2.0 implementation inspired by:

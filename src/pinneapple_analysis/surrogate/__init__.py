@@ -42,6 +42,15 @@ from .defect_correction import (
     correct_semilinear_parabolic,
     evaluate_defect_correction,
 )
+from .defect_families import (
+    BUILTIN_COUPLED_REACTIONS,
+    Burgers1DProblem,
+    CoupledReactionDiffusion1DProblem,
+    DefectProblemProtocol,
+    Elliptic2DProblem,
+    FrozenMultiFamilyCorrector,
+    run_defect_correction,
+)
 from .geometry import (
     FAMILIES,
     GeometryEvaluation,
@@ -76,7 +85,11 @@ __all__ = ["SurrogateData", "read_table", "from_table", "from_arrays", "field_co
            "BUILTIN_REACTIONS", "BoundarySpec", "DefectComparisonResult", "DefectConfig",
            "DefectCorrectionResult", "DefectDiagnostics", "DefectIterationRecord",
            "FrozenSurrogateCorrector", "SemilinearParabolicProblem",
-           "compute_defect", "correct_semilinear_parabolic", "evaluate_defect_correction"]
+           "compute_defect", "correct_semilinear_parabolic", "evaluate_defect_correction",
+           # Pass 2 PDE families (#3662)
+           "BUILTIN_COUPLED_REACTIONS", "Burgers1DProblem",
+           "CoupledReactionDiffusion1DProblem", "DefectProblemProtocol",
+           "Elliptic2DProblem", "FrozenMultiFamilyCorrector", "run_defect_correction"]
 
 
 def __getattr__(name: str):

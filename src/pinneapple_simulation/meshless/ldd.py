@@ -88,6 +88,8 @@ def ldd_sum(points, h, *, surface=None, walls=()):
 def ldd(points, h, *, surface=None, walls=(), method="sum"):
     """Build sparse operators with poly6 support on distinct 2D or 3D sites.
 
+    trace corrects the full second moment of the radial trace stencil.
+    trace_radial preserves the previous scalar-only normalization.
     A site is exposed if it is not strictly inside its neighbors' convex
     hull. This assumes boundary samples, unlike the off-wall GFDM solver.
     Optional off-site Plane walls suppress exposure in their outward
@@ -95,7 +97,7 @@ def ldd(points, h, *, surface=None, walls=(), method="sum"):
     returned differential operators alone do not impose wall data.
     Supply a boolean surface mask instead for known boundary samples.
     """
-    if method not in ("sum", "inversion", "trace"):
+    if method not in ("sum", "inversion", "trace", "trace_radial"):
         raise ValueError("unknown LDD normalization")
     x = np.asarray(points, float)
     if x.ndim != 2 or x.shape[1] not in (2, 3) or not len(x) or not np.isfinite(x).all():
@@ -149,7 +151,22 @@ def ldd(points, h, *, surface=None, walls=(), method="sum"):
             scale = a @ r2
             if abs(scale) <= eps * (weights @ r2):
                 raise ValueError(f"degenerate {method} normalization at site {i}")
-            lap = 2 * dim * a / (h*h * scale)
+            lap = 2 * dim * a / scale
+            if method == "trace":
+                # Preserve the first moment and trace while removing
+                # directional bias. sqrt(2) makes the packed quadratic
+                # basis isometric to symmetric matrices (Frobenius norm).
+                u, v = np.triu_indices(dim)
+                products = z[:, u]*z[:, v]*np.where(u == v, 1., np.sqrt(2.))
+                basis = np.column_stack((z, products))
+                target = np.r_[np.zeros(dim), 2.*(u == v)]
+                root = np.sqrt(weights)
+                delta, _, rank, _ = np.linalg.lstsq(
+                    basis.T*root, target - lap @ basis, rcond=1e-10)
+                if rank < len(target):
+                    raise ValueError(f"deficient trace moments at site {i}, increase h")
+                lap += root*delta
+            lap /= h*h
         block = np.vstack((lap, grad / h))
         blocks.append(np.column_stack((block, -block.sum(axis=1))))
         rows.extend([i] * (len(ids) + 1))

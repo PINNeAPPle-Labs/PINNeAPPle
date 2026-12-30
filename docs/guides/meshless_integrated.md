@@ -32,8 +32,59 @@ The optional ghosts=True adds reflected samples before the fit, using
 a midpoint approximation that is exact for affine fields. Repeated column
 indices collapse in CSR. Check convergence separately when enabling images.
 
-Use convex 2D domains with known supporting lines and enough independent
+Use convex 2D or 3D domains with known supporting lines and enough independent
 neighbors. Supply wall data extended past vertices for projections and
 images. Flux means outward derivative. Pure Neumann, interfaces, concavities,
-automatic free surfaces and time evolution are unsupported. Local rank
+time evolution and implicit off-site free surfaces are unsupported. Local rank
 checks do not guarantee global stability or conservation.
+
+## LDD sum, free surfaces and one Helmholtz–Hodge step
+
+The separate ldd_sum API implements the sum Laplacian of
+[Bašić et al.](https://www.sciencedirect.com/science/article/pii/S0021999117308306)
+using [Halada et al., equations 88–89](https://arxiv.org/abs/2509.20056).
+For scaled offsets Z and diagonal poly6 weights W, compute
+G = (ZᵀWZ)⁻¹ZᵀW and a = w − GᵀZᵀw. Apply G/h to field differences
+for the gradient. Scale a by 2d divided by its physical radial second
+moment for the Laplacian. This implements sum only, not inversion or
+the newer FIRM trace variant.
+
+Unlike the prescribed planes, free-surface sites lie on the sampled
+boundary. The detector checks whether the origin lies strictly inside
+the convex hull of local unit directions. Known walls contribute their
+outward direction when the reflected center lies inside support.
+Small neighborhoods, holes and rough or concave surfaces can cause
+misclassification. Inspect op.surface before solving. The target is
+pinned directly, without the FIRM activation or kernel-strength rule.
+
+For a partially filled tank, pass the same walls and radius to
+ldd_sum(x, h, walls=walls) for inspection and
+assemble_poisson(x, f, walls, h, free_surface=0.0) for the solve.
+Exposed sites take priority at contact lines. Remaining sites within
+h of a wall use constrained GFDM, others use LDD sum. See test_tank in
+tests/test_meshless_ldd.py. Use the default free_surface=None for closed
+domains with a prescribed value anchor.
+
+For an all-exposed boundary with zero potential, reproduce the interior
+relative divergence measurement with the following code.
+
+```python
+import numpy as np
+from pinneapple_simulation.meshless.ldd import ldd_sum
+
+for d in (2, 3):
+    for m in (6, 10, 16):
+        x = np.indices((m,)*d).reshape(d, -1).T/(m-1)
+        op = ldd_sum(x, 2.5/(m-1))
+        v = np.column_stack([
+            np.pi*np.cos(np.pi*x[:, k])*np.sin(np.pi*np.delete(x, k, axis=1)).prod(axis=1)
+            for k in range(d)])
+        u, potential, residual = op.hodge(v)
+        inside = ~op.surface
+        print(d, m, np.linalg.norm(residual[inside])/np.linalg.norm(op.div(v)[inside]))
+```
+
+This is one correction, not an exact orthogonal projection. The discrete
+Laplacian differs from div grad. The interior residual is their difference
+applied to the potential up to linear solve error. No impermeable-wall
+projection or global conservation guarantee is provided.

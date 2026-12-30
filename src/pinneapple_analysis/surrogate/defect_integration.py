@@ -73,6 +73,34 @@ __all__ = [
 # ===========================================================================
 
 
+def _connectivity(values: Any, width: int, n_nodes: int, label: str) -> np.ndarray:
+    """Reject malformed connectivity before NumPy can silently truncate indices."""
+    indices = np.asarray(values)
+    if indices.ndim != 2 or indices.shape[1] != width or len(indices) < 1:
+        raise ValueError(f"{label} must have shape (N, {width}), got {indices.shape}")
+    if not np.issubdtype(indices.dtype, np.integer):
+        raise ValueError(f"{label} must contain integer indices")
+    if np.any(indices < 0) or np.any(indices >= n_nodes):
+        raise ValueError(f"{label} indices out of range for nodes")
+    if np.any(np.diff(np.sort(indices, axis=1), axis=1) == 0):
+        raise ValueError(f"{label} must not repeat an index within an element")
+    return indices.astype(int, copy=False)
+
+
+def _require_pinned_components(
+    n_nodes: int, edges: np.ndarray, boundary_mask: np.ndarray,
+) -> None:
+    """Without an explicit nullspace treatment every component needs a Dirichlet pin."""
+    from scipy.sparse.csgraph import connected_components
+
+    graph = sparse.coo_matrix(
+        (np.ones(len(edges)), (edges[:, 0], edges[:, 1])), shape=(n_nodes, n_nodes)
+    )
+    n_components, labels = connected_components(graph, directed=False)
+    if len(np.unique(labels[boundary_mask])) != n_components:
+        raise ValueError("each connected component requires a Dirichlet boundary pin")
+
+
 def _detect_triangulation_boundary(n_nodes: int, triangles: np.ndarray) -> np.ndarray:
     """Return boolean mask of nodes lying on boundary edges (shared by exactly 1 triangle)."""
     edge_counts: dict[tuple[int, int], int] = {}
@@ -83,6 +111,8 @@ def _detect_triangulation_boundary(n_nodes: int, triangles: np.ndarray) -> np.nd
             edge_counts[key] = edge_counts.get(key, 0) + 1
     mask = np.zeros(n_nodes, dtype=bool)
     for (a, b), count in edge_counts.items():
+        if count > 2:
+            raise ValueError("non-manifold triangulation edge shared by more than two triangles")
         if count == 1:
             mask[a] = True
             mask[b] = True
@@ -127,11 +157,18 @@ class GraphEllipticProblem:
         self.nodes = np.asarray(self.nodes, dtype=float)
         if self.nodes.ndim != 2 or self.nodes.shape[0] < 3:
             raise ValueError(f"nodes must have shape (N, d) with N >= 3, got {self.nodes.shape}")
+        if self.nodes.shape[1] < 1 or not np.all(np.isfinite(self.nodes)):
+            raise ValueError("nodes must contain finite coordinates")
         n_nodes = self.nodes.shape[0]
 
         self.forcing = np.asarray(self.forcing, dtype=float)
         if self.forcing.shape != (n_nodes,):
             raise ValueError(f"forcing shape {self.forcing.shape} != {(n_nodes,)}")
+        if not np.all(np.isfinite(self.forcing)):
+            raise ValueError("forcing must contain finite values")
+        raw_diff = np.asarray(self.diffusivity, dtype=float)
+        if not np.all(np.isfinite(raw_diff)) or np.any(raw_diff <= 0.0):
+            raise ValueError("diffusivity must be finite and strictly positive")
 
         if self.triangles is None and self.edges is None:
             raise ValueError("Specify either triangles (M, 3) for 2-D P1 FEM or edges (E, 2) for graph mode")
@@ -141,31 +178,32 @@ class GraphEllipticProblem:
                 raise ValueError(
                     f"2-D P1 triangular FEM requires nodes of shape (N, 2), got {self.nodes.shape}"
                 )
-            self.triangles = np.asarray(self.triangles, dtype=int)
-            if self.triangles.ndim != 2 or self.triangles.shape[1] != 3 or len(self.triangles) < 1:
-                raise ValueError(f"triangles must have shape (M, 3), got {self.triangles.shape}")
-            if int(self.triangles.min()) < 0 or int(self.triangles.max()) >= n_nodes:
-                raise ValueError("triangle vertex indices out of range for nodes")
+            self.triangles = _connectivity(self.triangles, 3, n_nodes, "triangles")
+            if len(np.unique(self.triangles)) != n_nodes:
+                raise ValueError("triangulation contains orphan nodes")
+            if len(np.unique(np.sort(self.triangles, axis=1), axis=0)) != len(self.triangles):
+                raise ValueError("triangulation contains duplicate triangles")
+            detected_boundary = _detect_triangulation_boundary(n_nodes, self.triangles)
             if self.boundary_mask is None:
-                self._boundary_mask = _detect_triangulation_boundary(n_nodes, self.triangles)
+                self._boundary_mask = detected_boundary
             else:
                 self._boundary_mask = np.asarray(self.boundary_mask, dtype=bool)
+            # FEM topology is authoritative; optional GNN edges must match it.
+            fem_edges = np.unique(np.sort(np.concatenate([
+                self.triangles[:, [0, 1]], self.triangles[:, [1, 2]],
+                self.triangles[:, [2, 0]],
+            ]), axis=1), axis=0)
             if self.edges is None:
-                # Populate unique undirected edges for GNN consumers inspecting problem.edges
-                edge_set: set[tuple[int, int]] = set()
-                for tri in self.triangles:
-                    i, j, k = int(tri[0]), int(tri[1]), int(tri[2])
-                    for a, b in ((i, j), (j, k), (k, i)):
-                        edge_set.add((a, b) if a < b else (b, a))
-                self.edges = np.array(sorted(edge_set), dtype=int)
+                self.edges = fem_edges
+            else:
+                self.edges = _connectivity(self.edges, 2, n_nodes, "edges")
+                supplied = np.unique(np.sort(self.edges, axis=1), axis=0)
+                if not np.array_equal(supplied, fem_edges):
+                    raise ValueError("supplied edges do not match FEM topology")
             self._mode = "fem_p1"
         else:
             assert self.edges is not None
-            self.edges = np.asarray(self.edges, dtype=int)
-            if self.edges.ndim != 2 or self.edges.shape[1] != 2 or len(self.edges) < 1:
-                raise ValueError(f"edges must have shape (E, 2), got {self.edges.shape}")
-            if int(self.edges.min()) < 0 or int(self.edges.max()) >= n_nodes:
-                raise ValueError("edge endpoint indices out of range for nodes")
+            self.edges = _connectivity(self.edges, 2, n_nodes, "edges")
             if self.boundary_mask is None:
                 self._boundary_mask = np.zeros(n_nodes, dtype=bool)
             else:
@@ -181,6 +219,10 @@ class GraphEllipticProblem:
             self._bc_vals = np.asarray(self.boundary_values, dtype=float)
             if self._bc_vals.shape != (n_nodes,):
                 raise ValueError(f"boundary_values shape {self._bc_vals.shape} != {(n_nodes,)}")
+        if not np.all(np.isfinite(self._bc_vals)):
+            raise ValueError("boundary_values must contain finite values")
+        if self.boundary_mask is not None and np.asarray(self.boundary_mask).dtype != np.dtype(bool):
+            raise ValueError("boundary_mask must contain boolean values")
 
         if self.reaction is None:
             self._c_fn: Callable[[np.ndarray], np.ndarray] = lambda u: np.zeros_like(u, dtype=float)
@@ -199,6 +241,7 @@ class GraphEllipticProblem:
                 self._cp_fn = _fd_cp
 
         if self._mode == "fem_p1":
+            _require_pinned_components(n_nodes, self.edges, self._boundary_mask)
             self._op_csc, self._lumped_mass = self._build_fem_p1_operator()
         else:
             self._op_csc, self._lumped_mass = self._build_graph_laplacian()
@@ -303,8 +346,8 @@ class GraphEllipticProblem:
                 raise ValueError(
                     f"diffusivity shape {a_arr.shape} must be scalar, (M,)={n_tris}, or (N,)={n_nodes}"
                 )
-        if np.any(a_tri <= 0.0):
-            raise ValueError("diffusivity must be strictly positive")
+        if not np.all(np.isfinite(a_tri)) or np.any(a_tri <= 0.0):
+            raise ValueError("diffusivity must be finite and strictly positive")
 
         rows: list[int] = []
         cols: list[int] = []
@@ -319,7 +362,7 @@ class GraphEllipticProblem:
             x2, y2 = coords[v2, 0], coords[v2, 1]
             twice_area = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0)
             area = 0.5 * abs(twice_area)
-            if area <= 1e-15:
+            if not np.isfinite(area) or area <= 1e-15:
                 raise ValueError(f"Degenerate triangle at index {t_idx} with area {area:.3e}")
 
             b = (y1 - y2, y2 - y0, y0 - y1)
@@ -335,10 +378,15 @@ class GraphEllipticProblem:
                     vals.append(coeff * (b[a_i] * b[b_i] + c[a_i] * c[b_i]))
 
         stiff = sparse.csc_matrix((vals, (rows, cols)), shape=(n_nodes, n_nodes))
-        safe_mass = np.where(mass > 0.0, mass, 1.0)
-        inv_mass = np.where(self._boundary_mask, 0.0, 1.0 / safe_mass)
+        if not np.all(np.isfinite(mass)) or np.any(mass <= 0.0):
+            raise ValueError("FEM lumped mass must be finite and strictly positive")
+        if not np.all(np.isfinite(stiff.data)):
+            raise ValueError("FEM stiffness assembly is non-finite")
+        inv_mass = np.where(self._boundary_mask, 0.0, 1.0 / mass)
         op = (sparse.diags(inv_mass, offsets=0, format="csc") @ stiff).tocsc()
-        return op, safe_mass
+        if not np.all(np.isfinite(op.data)):
+            raise ValueError("FEM operator is non-finite")
+        return op, mass
 
     def _build_graph_laplacian(self) -> tuple[sparse.csc_matrix, np.ndarray]:
         """Assemble weighted graph Laplacian ``L = D - W`` (zero on Dirichlet boundary rows)."""
@@ -352,8 +400,8 @@ class GraphEllipticProblem:
             w_e = np.asarray(self.edge_weights, dtype=float)
             if w_e.shape != (n_edges,):
                 raise ValueError(f"edge_weights shape {w_e.shape} != {(n_edges,)}")
-        if np.any(w_e < 0.0):
-            raise ValueError("edge_weights must be non-negative")
+        if not np.all(np.isfinite(w_e)) or np.any(w_e < 0.0):
+            raise ValueError("edge_weights must be finite and non-negative")
 
         if np.isscalar(self.diffusivity):
             a_e = np.full(n_edges, float(self.diffusivity), dtype=float)
@@ -367,16 +415,21 @@ class GraphEllipticProblem:
                 raise ValueError(
                     f"diffusivity shape {a_arr.shape} must be scalar, (E,)={n_edges}, or (N,)={n_nodes}"
                 )
-        if np.any(a_e <= 0.0):
-            raise ValueError("diffusivity must be strictly positive")
+        if not np.all(np.isfinite(a_e)) or np.any(a_e <= 0.0):
+            raise ValueError("diffusivity must be finite and strictly positive")
 
         eff_w = w_e * a_e
+        if not np.all(np.isfinite(eff_w)):
+            raise ValueError("effective graph weights must be finite")
+        _require_pinned_components(n_nodes, self.edges[eff_w > 0.0], self._boundary_mask)
         u_idx = self.edges[:, 0]
         v_idx = self.edges[:, 1]
         rows = np.concatenate([u_idx, v_idx, u_idx, v_idx])
         cols = np.concatenate([u_idx, v_idx, v_idx, u_idx])
         vals = np.concatenate([eff_w, eff_w, -eff_w, -eff_w])
         lap = sparse.csc_matrix((vals, (rows, cols)), shape=(n_nodes, n_nodes))
+        if not np.all(np.isfinite(lap.data)):
+            raise ValueError("graph Laplacian is non-finite")
         row_scale = np.where(self._boundary_mask, 0.0, 1.0)
         op = (sparse.diags(row_scale, offsets=0, format="csc") @ lap).tocsc()
         return op, np.ones(n_nodes, dtype=float)
@@ -529,7 +582,7 @@ class ProfiledDefectResult:
     result: DefectCorrectionResult
     comparison: DefectComparisonResult | None
     conservation: ConservationDiagnostics | None
-    peak_memory_bytes: int
+    peak_memory_bytes: int | None
     current_memory_bytes: int
 
 
@@ -567,7 +620,9 @@ def measure_conservation_drift(
     """Measure discrete conservation drift before and after defect correction.
 
     Returns ``None`` when no conservation invariant applies to ``problem`` and no custom
-    ``quantity_fn`` is provided.
+    ``quantity_fn`` is provided. A custom invariant must be evaluable on physical
+    ``problem.u0`` or supply an explicit finite ``reference_initial``; the predicted
+    initial state is not an independent conservation reference.
     """
     inferred_mass = False
     if quantity_fn is None:
@@ -577,12 +632,17 @@ def measure_conservation_drift(
         quantity_name, quantity_fn = inferred
         inferred_mass = True
 
-    q_before = np.asarray(quantity_fn(u_before), dtype=float).ravel()
-    q_after = np.asarray(quantity_fn(u_after), dtype=float).ravel()
-    if q_before.size < 2 or q_after.size != q_before.size:
+    q_before = np.asarray(quantity_fn(u_before), dtype=float)
+    q_after = np.asarray(quantity_fn(u_after), dtype=float)
+    if (q_before.ndim != 1 or q_after.ndim != 1
+            or q_before.size < 2 or q_after.size != q_before.size):
         raise ValueError(
             f"quantity_fn must return a 1-D time series of length >= 2; got {q_before.shape} and {q_after.shape}"
         )
+    if not np.all(np.isfinite(q_before)) or not np.all(np.isfinite(q_after)):
+        raise ValueError("quantity_fn must return finite values")
+    if hasattr(problem, "t") and q_before.size != len(problem.t):
+        raise ValueError("quantity_fn time series must align with problem.t")
 
     if reference_initial is not None:
         q0 = float(reference_initial)
@@ -590,12 +650,18 @@ def measure_conservation_drift(
         q0 = float(float(problem.dx) * np.sum(np.asarray(problem.u0, dtype=float)))
     elif hasattr(problem, "u0"):
         try:
-            q0_arr = np.asarray(quantity_fn(np.expand_dims(np.asarray(problem.u0, dtype=float), axis=0)), dtype=float).ravel()
-            q0 = float(q0_arr[0]) if q0_arr.size >= 1 else float(q_after[0])
-        except Exception:
-            q0 = float(q_after[0])
+            q0_arr = np.asarray(
+                quantity_fn(np.expand_dims(np.asarray(problem.u0, dtype=float), axis=0)), dtype=float
+            )
+        except Exception as exc:
+            raise ValueError("quantity_fn cannot evaluate physical u0; supply reference_initial") from exc
+        if q0_arr.shape != (1,):
+            raise ValueError("quantity_fn must return one value for physical u0; supply reference_initial")
+        q0 = float(q0_arr[0])
     else:
-        q0 = float(q_after[0])
+        raise ValueError("no physical initial quantity is available; supply reference_initial")
+    if not np.isfinite(q0):
+        raise ValueError("reference_initial must be finite")
 
     denom = max(abs(q0), 1e-12)
     abs_before = float(np.max(np.abs(q_before - q0)))
@@ -627,11 +693,15 @@ def run_defect_correction_profiled(
     surrogate_name: str = "frozen_surrogate",
     quantity_fn: Callable[[np.ndarray], np.ndarray] | None = None,
     quantity_name: str = "conserved_quantity",
+    reference_initial: float | None = None,
 ) -> ProfiledDefectResult:
-    """Run defect correction while profiling peak memory (``tracemalloc``) and conservation drift."""
+    """Profile correction and conservation. Peak is unavailable when the caller is already tracing.
+
+    The caller's high-water mark is never reset. Current bytes are the nonnegative
+    net growth of traced allocations, not process RSS or native/GPU memory.
+    """
     was_tracing = tracemalloc.is_tracing()
     if was_tracing:
-        tracemalloc.reset_peak()
         mem_start, _ = tracemalloc.get_traced_memory()
     else:
         tracemalloc.start()
@@ -663,12 +733,13 @@ def run_defect_correction_profiled(
         res.u_corrected,
         quantity_fn=quantity_fn,
         quantity_name=quantity_name,
+        reference_initial=reference_initial,
     )
     return ProfiledDefectResult(
         result=res,
         comparison=comp,
         conservation=cons,
-        peak_memory_bytes=max(0, int(peak_mem - mem_start)),
+        peak_memory_bytes=None if was_tracing else max(0, int(peak_mem - mem_start)),
         current_memory_bytes=max(0, int(curr_mem - mem_start)),
     )
 
@@ -691,13 +762,14 @@ def defect_correction_to_trust_report(
     conservation_tol: float = 1e-3,
     bounds_enforced: bool | None = None,
     model_name: str = "",
-    min_coverage: float = 0.5,
-    min_score: float = 0.8,
+    min_coverage: float | None = None,
+    min_score: float | None = None,
 ) -> TrustReport:
     """Convert defect-correction diagnostics into a native :class:`TrustReport`.
 
     Uses PINNeAPPle's ``supports`` / ``contradicts`` / ``not_run`` vocabulary and enforces
-    the honest no-degradation rule:
+    the honest no-degradation rule. Native TrustReport policy defaults are used unless
+    explicit thresholds are supplied:
 
     - A PDE residual increase vs. initial prediction marks ``pde_residual`` as
       ``contradicts`` (critical -> ``REJECT``).
@@ -931,13 +1003,12 @@ def defect_correction_to_trust_report(
         details["comparison_status"] = comparison.status
         details["win"] = comparison.win
 
-    return TrustReport(
-        checks=checks,
-        min_coverage=min_coverage,
-        min_score=min_score,
-        model=label,
-        details=details,
-    )
+    policy_overrides = {}
+    if min_coverage is not None:
+        policy_overrides["min_coverage"] = min_coverage
+    if min_score is not None:
+        policy_overrides["min_score"] = min_score
+    return TrustReport(checks=checks, model=label, details=details, **policy_overrides)
 
 
 # ===========================================================================
@@ -1044,6 +1115,76 @@ def _extract_param_value(physical_problem: Any, name: str, default: float) -> fl
     return float(default)
 
 
+def _native_condition_values(
+    conditions: Any,
+    kind: str,
+    points: np.ndarray,
+    ctx: dict[str, Any],
+    field: str,
+) -> np.ndarray:
+    """Compose condition selectors on their native point set, never by condition names."""
+    selected = np.zeros(len(points), dtype=bool)
+    values = np.empty(len(points), dtype=float)
+    for cond in conditions:
+        if getattr(cond, "kind", "") != kind:
+            continue
+        if tuple(getattr(cond, "fields", ())) != (field,):
+            raise ValueError(f"{kind} condition must select exactly field {field!r}")
+        selector_type = getattr(cond, "selector_type", None)
+        selector = getattr(cond, "selector", None)
+        if selector_type == "all":
+            mask = np.ones(len(points), dtype=bool)
+        elif selector_type == "callable" and callable(selector):
+            mask = np.asarray(selector(points, ctx))
+            if mask.dtype != np.dtype(bool) or mask.shape != (len(points),):
+                raise ValueError(f"{kind} selector must return a boolean mask for all points")
+        elif selector_type == "tag" and isinstance(selector, Mapping) and (
+            selector.get("tag") == ("boundary" if kind == "dirichlet" else "initial")
+        ):
+            # The supplied points are exactly the rectangular boundary or initial plane.
+            mask = np.ones(len(points), dtype=bool)
+        else:
+            raise ValueError(f"unsupported {kind} selector {selector_type!r}; use a callable or all")
+        if not np.any(mask):
+            raise ValueError(f"{kind} condition selects no points on the requested grid")
+        value_fn = getattr(cond, "value_fn", None)
+        if not callable(value_fn):
+            raise ValueError(f"{kind} condition has no callable value_fn")
+        vals = np.asarray(value_fn(points[mask], ctx), dtype=float)
+        if vals.ndim == 0:
+            vals = np.full(int(mask.sum()), float(vals))
+        elif vals.shape == (int(mask.sum()), 1):
+            vals = vals[:, 0]
+        if vals.shape != (int(mask.sum()),) or not np.all(np.isfinite(vals)):
+            raise ValueError(f"{kind} value_fn must supply finite scalar field values")
+        idx = np.flatnonzero(mask)
+        overlap = selected[idx]
+        if np.any(overlap) and not np.allclose(
+            values[idx[overlap]], vals[overlap], rtol=1e-7, atol=1e-10
+        ):
+            raise ValueError(f"conflicting overlapping {kind} conditions")
+        values[idx] = vals
+        selected[idx] = True
+    if not np.all(selected):
+        raise ValueError(f"incomplete {kind} coverage on the requested grid")
+    return values
+
+
+def _native_axis(
+    axis: np.ndarray | None, domain_bounds: Mapping[str, Any], name: str, n: int,
+) -> np.ndarray:
+    if name not in domain_bounds:
+        raise ValueError(f"native problem must declare domain bounds for {name!r}")
+    lo, hi = map(float, domain_bounds[name])
+    arr = np.linspace(lo, hi, n) if axis is None else np.asarray(axis, dtype=float)
+    if (arr.ndim != 1 or len(arr) < 2 or not np.all(np.isfinite(arr))
+            or not np.isfinite(lo) or not np.isfinite(hi) or lo >= hi
+            or np.any(np.diff(arr) <= 0.0)
+            or not np.isclose(arr[0], lo) or not np.isclose(arr[-1], hi)):
+        raise ValueError(f"{name} grid must span the declared domain bounds with finite increasing points")
+    return arr
+
+
 def problem_from_physical_problem(
     physical_problem: Any,
     *,
@@ -1060,11 +1201,11 @@ def problem_from_physical_problem(
     bounds: tuple[float | None, float | None] | None = None,
     theta: float = 0.5,
 ) -> SemilinearParabolicProblem | Burgers1DProblem | Elliptic2DProblem:
-    """Bridge a native PINNeAPPle ``PhysicalProblem`` preset into a defect-correction problem.
+    """Bridge supported scalar rectangular native PDE specs without silently changing physics.
 
-    Inspects ``physical_problem.pde.kind``, ``domain_bounds``, ``parameters``, and
-    ``conditions`` to construct a matching :class:`Burgers1DProblem`,
-    :class:`Elliptic2DProblem`, or :class:`SemilinearParabolicProblem`.
+    Callable/all/generic boundary-tag selections must cover the requested Dirichlet
+    boundary consistently. General geometries, mixed boundaries and unspecified
+    reaction or coefficient semantics require an explicit defect problem instead.
     """
     pde = getattr(physical_problem, "pde", None)
     pde_kind = str(getattr(pde, "kind", "")).lower()
@@ -1072,117 +1213,107 @@ def problem_from_physical_problem(
     conditions = getattr(physical_problem, "conditions", ()) or ()
     eval_ctx = dict(ctx or {})
     prob_name = str(getattr(physical_problem, "name", "physical_problem"))
-
-    if pde_kind == "burgers":
-        x_lo, x_hi = domain_bounds.get("x", (-1.0, 1.0))
-        t_lo, t_hi = domain_bounds.get("t", (0.0, 1.0))
-        x_arr = np.linspace(float(x_lo), float(x_hi), nx) if x is None else np.asarray(x, dtype=float)
-        t_arr = np.linspace(float(t_lo), float(t_hi), nt) if t is None else np.asarray(t, dtype=float)
-        nu = _extract_param_value(physical_problem, "nu", 0.01)
-
+    spatial = pde_kind in ("poisson", "laplace")
+    transient = pde_kind in ("burgers", "heat", "diffusion")
+    if not (spatial or transient):
+        raise ValueError(
+            f"PhysicalProblem {prob_name!r} (pde.kind={pde_kind!r}) is not supported; "
+            "construct an explicit defect problem for other PDE/reaction families"
+        )
+    expected_coords = ("x", "y") if spatial else ("x", "t")
+    fields = tuple(getattr(pde, "fields", ()))
+    if (tuple(getattr(pde, "coords", ())) != expected_coords
+            or tuple(getattr(physical_problem, "coords", ())) != expected_coords
+            or len(fields) != 1
+            or tuple(getattr(physical_problem, "fields", ())) != fields
+            or getattr(physical_problem, "geometry", None) is not None
+            or getattr(physical_problem, "geometry_ref", "") or getattr(physical_problem, "geometry_kind", None)):
+        raise ValueError("native bridge requires a scalar rectangular PDE with canonical coordinate order")
+    supported_conditions = {"dirichlet"} if spatial else {"dirichlet", "initial"}
+    if any(getattr(c, "kind", "") not in supported_conditions for c in conditions):
+        raise ValueError("unsupported native condition; only Dirichlet and transient initial conditions are supported")
+    # A generic elliptic/reaction_diffusion descriptor can carry arbitrary terms.
+    # Refuse unknown parameter keys rather than silently replacing those terms.
+    if set(getattr(pde, "meta", None) or {}) - {"note"}:
+        raise ValueError("unsupported native PDE metadata; construct an explicit defect problem")
+    allowed_params = (
+        {"nu"} if pde_kind == "burgers" else {"D", "alpha"} if transient else set()
+    )
+    pde_params = getattr(pde, "params", None) or {}
+    native_params = getattr(physical_problem, "parameters", None) or {}
+    if (set(pde_params) | set(native_params)) - allowed_params:
+        raise ValueError("unsupported native PDE parameters; construct an explicit defect problem")
+    if transient:
+        x_arr = _native_axis(x, domain_bounds, "x", nx)
+        t_arr = _native_axis(t, domain_bounds, "t", nt)
+        if y is not None or boundary_values is not None:
+            raise ValueError("transient bridge requires boundary values from native conditions")
+        if forcing is None and "source_fn" in eval_ctx:
+            raise ValueError("transient bridge requires source data through the explicit forcing argument")
         if u0 is None:
-            ic_cond = next((c for c in conditions if getattr(c, "kind", "") == "initial"), None)
-            if ic_cond is not None and getattr(ic_cond, "value_fn", None) is not None:
-                xt0 = np.stack([x_arr, np.full_like(x_arr, t_arr[0])], axis=1)
-                u0_arr = np.asarray(ic_cond.value_fn(xt0, eval_ctx), dtype=float).ravel()
-            else:
-                u0_arr = -np.sin(np.pi * x_arr)
+            ic_pts = np.column_stack([x_arr, np.full_like(x_arr, t_arr[0])])
+            u0_arr = _native_condition_values(conditions, "initial", ic_pts, eval_ctx, fields[0])
         else:
             u0_arr = np.asarray(u0, dtype=float)
-
-        left_val: float | np.ndarray = 0.0
-        right_val: float | np.ndarray = 0.0
-        for c in conditions:
-            if getattr(c, "kind", "") == "dirichlet" and getattr(c, "value_fn", None) is not None:
-                c_name = str(getattr(c, "name", "")).lower()
-                if "left" in c_name:
-                    pts = np.stack([np.full_like(t_arr, x_arr[0]), t_arr], axis=1)
-                    left_val = np.asarray(c.value_fn(pts, eval_ctx), dtype=float).ravel()
-                elif "right" in c_name:
-                    pts = np.stack([np.full_like(t_arr, x_arr[-1]), t_arr], axis=1)
-                    right_val = np.asarray(c.value_fn(pts, eval_ctx), dtype=float).ravel()
-
-        return Burgers1DProblem(
-            x=x_arr,
-            t=t_arr,
-            u0=u0_arr,
-            viscosity=nu,
-            forcing=forcing,
-            boundary=BoundarySpec("dirichlet", left=left_val, right=right_val),
-            theta=theta,
-            bounds=bounds,
-            name=prob_name,
-        )
-
-    if pde_kind in ("poisson", "laplace", "elliptic"):
-        x_lo, x_hi = domain_bounds.get("x", (0.0, 1.0))
-        y_lo, y_hi = domain_bounds.get("y", (0.0, 1.0))
-        x_arr = np.linspace(float(x_lo), float(x_hi), nx) if x is None else np.asarray(x, dtype=float)
-        y_arr = np.linspace(float(y_lo), float(y_hi), ny) if y is None else np.asarray(y, dtype=float)
-        X, Y = np.meshgrid(x_arr, y_arr, indexing="xy")
-
-        if forcing is not None:
-            f_arr = np.asarray(forcing, dtype=float)
-        elif "source_fn" in eval_ctx and callable(eval_ctx["source_fn"]):
-            xy = np.stack([X.ravel(), Y.ravel()], axis=1)
-            f_arr = np.asarray(eval_ctx["source_fn"](xy), dtype=float).reshape(X.shape)
-        else:
-            f_arr = np.zeros_like(X, dtype=float)
-
-        if boundary_values is not None:
-            bc_vals: float | np.ndarray = boundary_values
-        else:
-            bc_cond = next((c for c in conditions if getattr(c, "kind", "") == "dirichlet"), None)
-            if bc_cond is not None and getattr(bc_cond, "value_fn", None) is not None:
-                xy = np.stack([X.ravel(), Y.ravel()], axis=1)
-                bc_vals = np.asarray(bc_cond.value_fn(xy, eval_ctx), dtype=float).reshape(X.shape)
-            else:
-                bc_vals = 0.0
-
-        diff_val = _extract_param_value(physical_problem, "a", _extract_param_value(physical_problem, "k", 1.0))
-        return Elliptic2DProblem(
-            x=x_arr,
-            y=y_arr,
-            forcing=f_arr,
-            diffusivity=diff_val,
-            boundary_kind="dirichlet",
-            boundary_values=bc_vals,
-            bounds=bounds,
-            name=prob_name,
-        )
-
-    if pde_kind in ("heat", "diffusion", "reaction_diffusion", "allen_cahn", "fisher"):
-        x_lo, x_hi = domain_bounds.get("x", (0.0, 1.0))
-        t_lo, t_hi = domain_bounds.get("t", (0.0, 1.0))
-        x_arr = np.linspace(float(x_lo), float(x_hi), nx) if x is None else np.asarray(x, dtype=float)
-        t_arr = np.linspace(float(t_lo), float(t_hi), nt) if t is None else np.asarray(t, dtype=float)
-        diff = _extract_param_value(
-            physical_problem, "D", _extract_param_value(physical_problem, "alpha", 0.01)
-        )
-        if u0 is None:
-            ic_cond = next((c for c in conditions if getattr(c, "kind", "") == "initial"), None)
-            if ic_cond is not None and getattr(ic_cond, "value_fn", None) is not None:
-                xt0 = np.stack([x_arr, np.full_like(x_arr, t_arr[0])], axis=1)
-                u0_arr = np.asarray(ic_cond.value_fn(xt0, eval_ctx), dtype=float).ravel()
-            else:
-                u0_arr = np.sin(np.pi * x_arr)
-        else:
-            u0_arr = np.asarray(u0, dtype=float)
-        reaction_name = pde_kind if pde_kind in ("allen_cahn", "fisher") else "none"
+        bc_pts = np.vstack([
+            np.column_stack([np.full_like(t_arr, x_arr[0]), t_arr]),
+            np.column_stack([np.full_like(t_arr, x_arr[-1]), t_arr]),
+        ])
+        bv = _native_condition_values(conditions, "dirichlet", bc_pts, eval_ctx, fields[0])
+        if not np.all(np.isfinite(u0_arr)):
+            raise ValueError("initial values must be finite")
+        boundary = BoundarySpec("dirichlet", left=bv[:len(t_arr)], right=bv[len(t_arr):])
+        if pde_kind == "burgers":
+            if "nu" not in (set(pde_params) | set(native_params)):
+                raise ValueError("native Burgers bridge requires a viscosity nu")
+            nu = _extract_param_value(physical_problem, "nu", 0.01)
+            if not np.isfinite(nu) or nu < 0:
+                raise ValueError("viscosity must be finite and nonnegative")
+            return Burgers1DProblem(
+                x=x_arr, t=t_arr, u0=u0_arr, viscosity=nu, forcing=forcing,
+                boundary=boundary, theta=theta, bounds=bounds, name=prob_name,
+            )
+        coefficients = (set(pde_params) | set(native_params)) & {"D", "alpha"}
+        if len(coefficients) != 1:
+            raise ValueError("native heat/diffusion bridge requires an unambiguous D or alpha")
+        diff = _extract_param_value(physical_problem, next(iter(coefficients)), 0.01)
+        if not np.isfinite(diff) or diff < 0:
+            raise ValueError("diffusivity must be finite and nonnegative")
         return SemilinearParabolicProblem(
-            x=x_arr,
-            t=t_arr,
-            u0=u0_arr,
-            diffusion=diff,
-            reaction=reaction_name,
-            forcing=forcing,
-            boundary=BoundarySpec("dirichlet"),
-            theta=theta,
-            bounds=bounds,
-            name=prob_name,
+            x=x_arr, t=t_arr, u0=u0_arr, diffusion=diff, reaction="none", forcing=forcing,
+            boundary=boundary, theta=theta, bounds=bounds, name=prob_name,
         )
 
-    raise ValueError(
-        f"PhysicalProblem {prob_name!r} (pde.kind={pde_kind!r}) is not supported by "
-        "problem_from_physical_problem (supported: burgers, poisson, laplace, elliptic, heat, allen_cahn, fisher)"
+    if t is not None or u0 is not None:
+        raise ValueError("steady native problem has no time axis or initial condition")
+    x_arr = _native_axis(x, domain_bounds, "x", nx)
+    y_arr = _native_axis(y, domain_bounds, "y", ny)
+    X, Y = np.meshgrid(x_arr, y_arr, indexing="xy")
+    if forcing is not None:
+        f_arr = np.asarray(forcing, dtype=float)
+    elif "source_fn" in eval_ctx and callable(eval_ctx["source_fn"]):
+        xy = np.column_stack([X.ravel(), Y.ravel()])
+        f_arr = np.asarray(eval_ctx["source_fn"](xy), dtype=float).reshape(X.shape)
+    elif pde_kind == "laplace":
+        f_arr = np.zeros_like(X)
+    else:
+        raise ValueError("native Poisson bridge requires forcing or ctx['source_fn']")
+    if not np.all(np.isfinite(f_arr)):
+        raise ValueError("forcing must be finite")
+    if boundary_values is not None:
+        bc_vals = np.asarray(boundary_values, dtype=float)
+        if bc_vals.ndim == 0:
+            bc_vals = float(bc_vals)
+    else:
+        mask = np.zeros_like(X, dtype=bool)
+        mask[0, :] = mask[-1, :] = True
+        mask[:, 0] = mask[:, -1] = True
+        bpts = np.column_stack([X[mask], Y[mask]])
+        bc_vals = np.zeros_like(X)
+        bc_vals[mask] = _native_condition_values(conditions, "dirichlet", bpts, eval_ctx, fields[0])
+    if not np.all(np.isfinite(bc_vals)):
+        raise ValueError("boundary values must be finite")
+    return Elliptic2DProblem(
+        x=x_arr, y=y_arr, forcing=f_arr, diffusivity=1.0, boundary_kind="dirichlet",
+        boundary_values=bc_vals, bounds=bounds, name=prob_name,
     )

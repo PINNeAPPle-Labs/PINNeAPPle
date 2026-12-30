@@ -38,6 +38,7 @@
   "galpy": "1.9",
   "genesis-world": "0.2.0",
   "gmsh": "4.11",
+  "gpu-utilizer[python_version>=\"3.11\"]": "0.4.1",
   "h5py": "3.8",
   "httpx": "0.27",
   "huggingface_hub": "0.20",

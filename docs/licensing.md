@@ -116,6 +116,7 @@ so a reader can tell release metadata from an installed observation.
 | `galpy` | BSD License |
 | `genesis-world` | Apache-2.0 |
 | `gmsh` | GNU General Public License v2 or later (GPLv2+) |
+| `gpu-utilizer` | MIT |
 | `h5py` | BSD-3-Clause |
 | `httpx` | BSD License |
 | `huggingface_hub` | Apache Software License |

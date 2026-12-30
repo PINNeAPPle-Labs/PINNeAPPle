@@ -58,6 +58,8 @@ pinneapple-workbench = "pinneapple_llm.workbench.__main__:main"
 pinneapple = "pinneapple_check.cli:main"
 
 [project.optional-dependencies]
+# Opt in on Python 3.11+ for cooperative cancellation of individual surrogate fits.
+gpu-utilizer = ["gpu-utilizer>=0.4.1,<0.5; python_version >= '3.11'"]
 calphad = ["pycalphad>=0.12,<0.13"]  # optional local binary TDB equilibrium
 duct = ["scikit-fem>=12,<13"]  # mixed finite elements for the explicit natural-outlet duct
 formamech = ["formamech[fem,runtime]==0.4.0"]

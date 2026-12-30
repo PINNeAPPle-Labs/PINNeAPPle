@@ -46,7 +46,7 @@ using [Halada et al., equations 88–89](https://arxiv.org/abs/2509.20056).
 For scaled offsets Z and diagonal poly6 weights W, compute
 G = (ZᵀWZ)⁻¹ZᵀW and a = w − GᵀZᵀw. Apply G/h to field differences
 for the gradient. Scale a by 2d divided by its physical radial second
-moment for the Laplacian. This implements sum only, not inversion or
+moment for the Laplacian. This entry point implements sum only. See below for inversion. It does not implement
 the newer FIRM trace variant.
 
 Unlike the prescribed planes, free-surface sites lie on the sampled
@@ -86,5 +86,49 @@ for d in (2, 3):
 
 This is one correction, not an exact orthogonal projection. The discrete
 Laplacian differs from div grad. The interior residual is their difference
-applied to the potential up to linear solve error. No impermeable-wall
+applied to the potential up to linear solve error. This zero-trace API provides no impermeable-wall
 projection or global conservation guarantee is provided.
+
+## Alternative normalizations and impermeable walls
+
+Use ldd(x, h, method="inversion") from the same module for full inversion
+(Halada et al., equations 90–93). It fits the diagonal quadratic terms
+after removal of the linear part. It can fail for singular stencils and
+does not guarantee exact mixed terms. The independent experimental
+method="trace" replaces w with w/r² in the corrected sum weights while
+retaining the original gradient. It rescales their second moment to
+trace 2d. Equivalence to the FIRM trace formula is unverified.
+
+For axis-aligned slip walls on sampled sites, op.hodge_walls(v, fixed)
+accepts a boolean array of the same shape as v. Mark every constrained
+normal component, including both axes at a 2D corner. This equal-mass
+least-squares projection removes the row-space component of the discrete
+divergence restricted to free columns. It uses the adjoint, not the
+zero-trace Poisson solve. It returns velocity, not physical pressure.
+
+## CPU tank regressions
+
+```python
+import numpy as np
+from pinneapple_simulation.numerical_solvers.tank_sph import tank
+
+for case in ("dam_break", "sloshing", "reservoir"):
+    t, x, v = map(np.array, zip(*tank(case)))
+    print(case, t[-1], x.shape, x[-1].mean(axis=0),
+          np.sqrt(np.mean(np.sum(v[-1]**2, axis=1))))
+```
+
+Defaults use SI units, 3600 steps of 0.00035 s, output every 30 steps
+and a closed 1.6 by 0.9 m box. The sloshing acceleration is 1.6 sin(3.2t).
+The dam starts at 0.45 by 0.70 m. Other cases start at 0.30 m depth.
+This separate CPU benchmark uses the repository's Torch kernels, Tait
+pressure with no tension, artificial viscosity, short-range contact and
+inelastic impacts including the lid. Every 90 steps the same slip projector
+uses an SPH divergence with reference volumes and a heuristic density
+cutoff (92% of reference) for interior rows. Set project_every=0 to
+disable correction. This is not a FIRM pressure solve or activation.
+
+Monitor wall adhesion, residual motion, density errors and timestep
+sensitivity. The initially still reservoir settles by about 4.34 mm
+(center of mass), with final RMS speed 0.0129 m/s at default settings.
+These are numerical regressions without experimental calibration.

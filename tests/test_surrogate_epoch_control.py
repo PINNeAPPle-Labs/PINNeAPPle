@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from unittest.mock import Mock, create_autospec
 
 import pytest
@@ -234,3 +235,89 @@ def test_control_rejects_a_soft_deadline_or_incomplete_callbacks():
 def test_control_is_restricted_to_one_fixed_length_fit(budget, seeds):
     with pytest.raises(EpochControlError, match="one fit"):
         search(GRID, [{}], [{}], budget=budget, seeds=seeds, epoch_control=Mock())
+
+
+@pytest.mark.parametrize("bad_loss", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_controlled_loss_refuses_before_backward_or_checkpoint(bad_loss):
+    model = torch.nn.Linear(1, 1, bias=False)
+    initial = model.weight.detach().clone()
+    backward = Mock()
+    model.weight.register_hook(backward)
+    surrogate = Surrogate("linear", GRID, model)
+    control = Mock()
+    control.restore.return_value = []
+    batch = {"input": torch.ones(1, 1)}
+
+    with pytest.raises(EpochControlError, match="finite Adam losses"):
+        surrogate.train(
+            [batch],
+            loss_fn=lambda out, row: out.sum() + bad_loss,
+            epoch_control=control,
+        )
+
+    control.restore.assert_called_once()
+    control.after_epoch.assert_not_called()
+    backward.assert_not_called()
+    assert torch.equal(model.weight, initial)
+
+
+@pytest.mark.parametrize("bad_loss", [float("nan"), float("inf"), -float("inf")])
+def test_nonfinite_controlled_loss_is_never_scored(monkeypatch, bad_loss):
+    score = Mock(return_value={"loss": 1.0})
+    monkeypatch.setattr(Surrogate, "evaluate", score)
+    control = Mock()
+    control.restore.return_value = []
+    batch = {"x": torch.ones(1, 2, 8, 8), "y": torch.zeros(1, 1, 8, 8)}
+
+    def loss(out, row):
+        normal = torch.nn.functional.mse_loss(out, row["y"])
+        return normal + bad_loss if torch.is_grad_enabled() else normal
+
+    with pytest.raises(EpochControlError, match="finite Adam losses"):
+        search(
+            GRID,
+            [batch],
+            [batch],
+            budget=Budget(max_trials=1, epochs_per_trial=1),
+            architectures=["fno2d"],
+            loss_fn=loss,
+            epoch_control=control,
+        )
+
+    control.after_epoch.assert_not_called()
+    score.assert_not_called()
+
+
+def test_nonfinite_epoch_mean_from_finite_batches_refuses_checkpoint():
+    model = torch.nn.Linear(1, 1, bias=False).double()
+    surrogate = Surrogate("linear", GRID, model)
+    control = Mock()
+    control.restore.return_value = []
+    batch = {"input": torch.ones(1, 1, dtype=torch.float64)}
+
+    with pytest.raises(EpochControlError, match="finite epoch losses"):
+        surrogate.train(
+            [batch, batch],
+            loss_fn=lambda out, row: out.sum() * 0 + 1e308,
+            epoch_control=control,
+        )
+
+    control.after_epoch.assert_not_called()
+
+
+@pytest.mark.parametrize("bad_loss", [float("nan"), float("inf"), -float("inf")])
+def test_uncontrolled_nonfinite_loss_keeps_existing_behavior(bad_loss):
+    model = torch.nn.Linear(1, 1, bias=False)
+    initial = model.weight.detach().clone()
+    surrogate = Surrogate("linear", GRID, model)
+    batch = {"input": torch.ones(1, 1)}
+
+    history = surrogate.train([batch], loss_fn=lambda out, row: out.sum() + bad_loss)
+
+    assert len(history) == 1
+    if math.isnan(bad_loss):
+        assert math.isnan(history[0])
+    else:
+        assert history[0] == bad_loss
+    assert torch.isfinite(model.weight).all()
+    assert not torch.equal(model.weight, initial)

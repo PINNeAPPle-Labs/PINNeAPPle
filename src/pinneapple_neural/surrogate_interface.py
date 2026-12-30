@@ -237,6 +237,7 @@ class Surrogate:
         With ``epoch_control``, ``epochs`` is the total target, including restored epochs.
         The loop calls ``restore`` once before the first step and ``after_epoch`` only for
         newly completed epochs, including the last. A fully restored history needs no steps.
+        Non-finite newly computed losses are rejected without checkpointing the epoch.
         Only a fixed-length Adam fit supports this contract.
         """
         import time
@@ -295,6 +296,9 @@ class Surrogate:
                 if epoch_control is not None:
                     if not getattr(loss, "requires_grad", False):
                         raise EpochControlError("epoch_control requires a differentiable Adam loss")
+                    batch_loss = float(loss.detach())
+                    if not math.isfinite(batch_loss):
+                        raise EpochControlError("epoch_control requires finite Adam losses")
                 elif not loss.requires_grad:
                     return self._fit_instead(rows, "the loss does not depend on a trainable parameter")
                 loss.backward()
@@ -303,8 +307,11 @@ class Surrogate:
                 ):
                     raise EpochControlError("epoch_control requires a loss connected to Adam parameters")
                 optimizer.step()
-                total += float(loss.detach())
-            history.append(total / len(rows))
+                total += batch_loss if epoch_control is not None else float(loss.detach())
+            mean_loss = total / len(rows)
+            if epoch_control is not None and not math.isfinite(mean_loss):
+                raise EpochControlError("epoch_control requires finite epoch losses")
+            history.append(mean_loss)
             if epoch_control is not None:
                 epoch_control.after_epoch(tuple(history))
             if budget_seconds is not None and time.perf_counter() - started >= budget_seconds:

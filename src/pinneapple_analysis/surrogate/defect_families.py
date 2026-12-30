@@ -231,7 +231,7 @@ def _solve_linear_operator_system(
     *,
     config: DefectConfig,
     row_weights: np.ndarray | None = None,
-    mg_2d_spec: tuple[int, int, Literal["dirichlet", "periodic"], np.ndarray | None] | None = None,
+    mg_2d_spec: tuple[int, int, Literal["dirichlet", "interior", "periodic"], np.ndarray | None] | None = None,
 ) -> tuple[np.ndarray, int, bool, str, str]:
     """Solve ``A x = rhs`` (Newton) or ``(A^T W A + reg I) x = A^T W rhs`` (constrained_qp)."""
     n = mat_csc.shape[0]
@@ -870,16 +870,32 @@ class Elliptic2DProblem:
         u_arr = np.asarray(u, dtype=float)
         rhs = -defect.pde_defect.copy()
         mask = self._boundary_mask
+        ny, nx = self.shape
+
+        if self.boundary_kind == "dirichlet" and not config.enforce_bc:
+            # Eliminate fixed Dirichlet boundary DOFs from the solve so boundary values
+            # stay strictly unchanged (zero drift even under regularized constrained_qp).
+            jac_full = self.build_jacobian(u_arr, enforce_bc=False)
+            int_idx = np.flatnonzero(~mask.ravel())
+            j_ii = jac_full[int_idx, :][:, int_idx].tocsc()
+            rhs_i = rhs.ravel()[int_idx]
+            sol_i, lin_iters, ok, solver_used, precond_used = _solve_linear_operator_system(
+                j_ii,
+                rhs_i,
+                config=config,
+                row_weights=np.ones(int_idx.size, dtype=float),
+                mg_2d_spec=(ny - 2, nx - 2, "interior", None),
+            )
+            sol_flat = np.zeros(u_arr.size, dtype=float)
+            sol_flat[int_idx] = sol_i
+            return sol_flat.reshape(self.shape), lin_iters, ok, solver_used, precond_used
+
         row_weights = np.ones(u_arr.size, dtype=float)
         if self.boundary_kind == "dirichlet":
-            if config.enforce_bc:
-                rhs[mask] = self._bc_grid[mask] - u_arr[mask]
-                row_weights[mask.ravel()] = max(config.bc_weight, 1.0)
-            else:
-                rhs[mask] = 0.0
+            rhs[mask] = self._bc_grid[mask] - u_arr[mask]
+            row_weights[mask.ravel()] = max(config.bc_weight, 1.0)
 
         jac = self.build_jacobian(u_arr, enforce_bc=config.enforce_bc)
-        ny, nx = self.shape
         bnd_mask = mask.ravel() if self.boundary_kind == "dirichlet" else None
         sol_flat, lin_iters, ok, solver_used, precond_used = _solve_linear_operator_system(
             jac,
@@ -1065,11 +1081,14 @@ class Burgers1DProblem:
     ) -> tuple[np.ndarray, int, bool, str, str]:
         nt, nx = self.shape
         delta = np.zeros((nt, nx), dtype=float)
+        is_dir = self.boundary.kind == "dirichlet" and config.enforce_bc
         if config.enforce_ic:
             delta[0] = -defect.ic_defect
+        if is_dir:
+            delta[0, 0] = -float(defect.bc_defect[0, 0])
+            delta[0, -1] = -float(defect.bc_defect[0, 1])
 
         eye = sparse.eye(nx, format="csc")
-        is_dir = self.boundary.kind == "dirichlet" and config.enforce_bc
         row_weights = np.ones(nx, dtype=float)
         if is_dir:
             row_weights[0] = max(config.bc_weight, 1.0)
@@ -1412,6 +1431,14 @@ class FrozenMultiFamilyCorrector:
         self.config = config or DefectConfig()
         self.name = name
 
+    @staticmethod
+    def _to_float64_numpy(obj: Any) -> np.ndarray:
+        if hasattr(obj, "detach"):
+            import torch
+
+            return obj.detach().to(device="cpu", dtype=torch.float64).numpy()
+        return np.asarray(obj, dtype=float)
+
     def _eval_coords(self, pts: np.ndarray) -> np.ndarray:
         try:
             import torch
@@ -1434,21 +1461,19 @@ class FrozenMultiFamilyCorrector:
                             pred_t: Any = as_tensor(pred)
                         except (ImportError, TypeError):
                             pred_t = pred[0] if isinstance(pred, tuple | list) else pred
-                        if hasattr(pred_t, "detach"):
-                            return pred_t.detach().cpu().numpy().astype(float)
-                        return np.asarray(pred_t, dtype=float)
+                        return self._to_float64_numpy(pred_t)
                 finally:
                     if was_training:
                         self.surrogate.train()
         except ImportError:
             pass
-        return np.asarray(self.surrogate(pts), dtype=float)
+        return self._to_float64_numpy(self.surrogate(pts))
 
     def predict_raw(self, problem: DefectProblemProtocol) -> tuple[np.ndarray, float]:
         """Run only the frozen surrogate and return ``(u_hat, elapsed_seconds)``."""
         t0 = time.perf_counter()
         if self.mode == "problem":
-            out = np.asarray(self.surrogate(problem), dtype=float)
+            out = self._to_float64_numpy(self.surrogate(problem))
         elif isinstance(problem, Elliptic2DProblem):
             X, Y = np.meshgrid(problem.x, problem.y, indexing="xy")
             pts = np.stack([X.ravel(), Y.ravel()], axis=1)

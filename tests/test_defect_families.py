@@ -564,5 +564,122 @@ def test_elliptic_2d_dirichlet_enforce_bc_false_corrects_interior(
     assert res.converged
     assert not res.fallback_triggered
     assert res.final_defect.pde_rms < 1e-6 * res.initial_defect.pde_rms
-    # Surrogate's boundary values remain preserved (within regularization tolerance)
-    np.testing.assert_allclose(res.u_corrected[prob._boundary_mask], u_hat[prob._boundary_mask], atol=1e-6)
+    # Surrogate's boundary values remain strictly preserved (zero drift)
+    np.testing.assert_array_equal(res.u_corrected[prob._boundary_mask], u_hat[prob._boundary_mask])
+
+
+@pytest.mark.parametrize("regularization", [0.01, 1.0])
+@pytest.mark.parametrize(
+    ("linear_solver", "preconditioner"),
+    [
+        ("sparse", "none"),
+        ("matrix_free", "multigrid"),
+    ],
+)
+def test_elliptic_2d_enforce_bc_false_zero_boundary_drift_under_qp_regularization(
+    regularization: float, linear_solver: str, preconditioner: str
+) -> None:
+    """Enforce_bc=False eliminates boundary DOFs so constrained_qp has 0.0 boundary drift even at reg=1.0."""
+    nx, ny = 17, 17
+    x = np.linspace(0.0, 1.0, nx)
+    y = np.linspace(0.0, 1.0, ny)
+    X, Y = np.meshgrid(x, y, indexing="xy")
+    u_star = np.sin(np.pi * X) * np.sin(np.pi * Y)
+    forcing = 2.0 * (np.pi**2) * u_star
+
+    prob = Elliptic2DProblem(
+        x=x,
+        y=y,
+        forcing=forcing,
+        diffusivity=1.0,
+        boundary_kind="dirichlet",
+        boundary_values=0.0,
+    )
+    u_hat = np.zeros_like(u_star)
+    cfg = DefectConfig(
+        formulation="constrained_qp",
+        linear_solver=linear_solver,
+        preconditioner=preconditioner,
+        enforce_bc=False,
+        regularization=regularization,
+        max_iter=8,
+        krylov_maxiter=400,
+    )
+    res = run_defect_correction(prob, u_hat, cfg)
+    assert res.converged
+    assert not res.fallback_triggered
+    assert res.final_defect.pde_rms < 1e-6
+    boundary_drift = float(np.max(np.abs(res.u_corrected[prob._boundary_mask] - u_hat[prob._boundary_mask])))
+    assert boundary_drift == 0.0
+
+
+@pytest.mark.parametrize("formulation", ["newton", "constrained_qp"])
+def test_burgers_1d_initial_time_dirichlet_enforced_when_ic_disabled(formulation: str) -> None:
+    """Burgers Dirichlet BCs at t[0] are repaired even when enforce_ic=False."""
+    x = np.linspace(0.0, 1.0, 9)
+    t = np.linspace(0.0, 0.2, 5)
+    u0 = np.zeros_like(x)
+    prob = Burgers1DProblem(
+        x=x,
+        t=t,
+        u0=u0,
+        viscosity=0.05,
+        boundary=BoundarySpec("dirichlet", left=0.0, right=0.0),
+    )
+    u_hat = np.zeros((len(t), len(x)))
+    u_hat[0, 0] = 0.25
+    u_hat[0, -1] = -0.5
+
+    cfg = DefectConfig(
+        formulation=formulation,
+        linear_solver="sparse",
+        enforce_ic=False,
+        enforce_bc=True,
+        max_iter=8,
+        regularization=1e-12,
+    )
+    res = run_defect_correction(prob, u_hat, cfg)
+    assert res.converged
+    assert not res.fallback_triggered
+    assert res.final_defect.bc_rms < 1e-10
+    assert res.final_defect.pde_rms < 1e-8
+    assert abs(res.u_corrected[0, 0]) < 1e-10
+    assert abs(res.u_corrected[0, -1]) < 1e-10
+
+
+def test_frozen_corrector_supports_bfloat16_and_cpu_autocast() -> None:
+    """FrozenMultiFamilyCorrector casts BF16 outputs before NumPy while preserving model state."""
+    import torch
+    import torch.nn as nn
+
+    nx, ny = 9, 9
+    x = np.linspace(0.0, 1.0, nx)
+    y = np.linspace(0.0, 1.0, ny)
+    X, Y = np.meshgrid(x, y, indexing="xy")
+    u_star = np.sin(np.pi * X) * np.sin(np.pi * Y)
+    prob = Elliptic2DProblem(x=x, y=y, forcing=2.0 * (np.pi**2) * u_star, boundary_values=0.0)
+
+    # 1. Native bfloat16 module in training mode
+    torch.manual_seed(0)
+    bf16_net = nn.Linear(2, 1).to(dtype=torch.bfloat16)
+    bf16_net.train()
+    corr_bf16 = FrozenMultiFamilyCorrector(bf16_net, mode="coords", name="bf16_linear")
+    u_raw, _ = corr_bf16.predict_raw(prob)
+    assert u_raw.shape == prob.shape and u_raw.dtype == np.float64 and np.all(np.isfinite(u_raw))
+    assert bf16_net.training is True
+    assert bf16_net.weight.dtype == torch.bfloat16
+    assert bf16_net.weight.device.type == "cpu"
+    comp_bf16, res_bf16 = corr_bf16.evaluate(prob, u_star, case_name="bf16_elliptic")
+    assert res_bf16.converged and comp_bf16.win
+
+    # 2. FP32 module executed under CPU bfloat16 autocast
+    torch.manual_seed(1)
+    fp32_net = nn.Sequential(nn.Linear(2, 8), nn.Tanh(), nn.Linear(8, 1))
+    fp32_net.train()
+    corr_auto = FrozenMultiFamilyCorrector(fp32_net, mode="coords", name="fp32_autocast")
+    with torch.autocast(device_type="cpu", dtype=torch.bfloat16):
+        u_auto, _ = corr_auto.predict_raw(prob)
+    assert u_auto.shape == prob.shape and u_auto.dtype == np.float64 and np.all(np.isfinite(u_auto))
+    assert fp32_net.training is True
+    assert next(fp32_net.parameters()).dtype == torch.float32
+    assert next(fp32_net.parameters()).device.type == "cpu"

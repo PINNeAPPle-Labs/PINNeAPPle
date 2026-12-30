@@ -270,8 +270,22 @@ Keep the directory writable only by trusted workers. Each `<id>.pt` stores the
 model, Adam state, loss history, Python and CPU Torch RNG states and, when
 supplied, a `scheduler(optimizer)` stepped once per epoch. Keep data order fixed.
 Use a new recipe version and ID when the dataset, split, model, loss or schedule
-changes. The adapter checks the recipe, specification and job owner on reuse.
-It relies on your version label for data identity.
+changes. The adapter checks the recipe, specification and job owner on reuse
+of an existing checkpoint. An ID is bound only when its first complete
+checkpoint is published; a failure or cancellation before that point leaves
+the ID unbound. This local checkpoint directory is not a permanent job-ID
+reservation or authorization store. It relies on your version label for data
+identity.
+
+Exact replay is supported for deterministic CPU recipes with matching runtime
+and data order. All stochastic operations during training and validation must
+use the captured Python and CPU Torch global RNGs, or have their mutable state
+included in the saved model, Adam or scheduler state. Recipe-local RNGs (e.g.,
+NumPy generators or independent Torch generators) and other mutable state
+that advances across epochs are not checkpointed. A recipe may still use
+an explicitly seeded local generator in `prepare` to construct identical,
+fixed batches at each invocation. For other stochastic recipes the adapter can
+resume the saved weights and training history, but exact replay is not assured.
 
 ## Arena analytical PDE problems
 

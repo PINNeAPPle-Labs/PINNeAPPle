@@ -521,3 +521,78 @@ def test_benchmark_module_avoids_pinneapple_tools_initializer():
     )
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
     assert proc.returncode == 0, proc.stderr
+
+
+@needs_compiler
+@pytest.mark.parametrize("use_override", [False, True])
+def test_benchmark_disabled_report_is_reference_only_even_with_host_compiler(
+    library, monkeypatch, tmp_path, use_override
+):
+    import json
+
+    import benchmarks.native_backend as bench
+
+    monkeypatch.setenv("PINNEAPPLE_NATIVE", "0")
+    monkeypatch.delenv("PINNEAPPLE_NATIVE_LIBRARY", raising=False)
+    if use_override:
+        monkeypatch.setenv("PINNEAPPLE_NATIVE_LIBRARY", str(library.path))
+    clear_cache()
+    monkeypatch.setattr(bench, "OUT", tmp_path)
+    assert bench.main(["--sizes", "9", "--reps", "1"]) == 0
+    report = json.loads((tmp_path / "native_backend.json").read_text(encoding="utf-8"))
+    markdown = (tmp_path / "native_backend.md").read_text(encoding="utf-8")
+    assert report["status"]["compiler_version"]
+    assert report["status"]["available"] is False
+    assert report["native"]["native"] is False
+    assert "PINNEAPPLE_NATIVE=0" in report["native"]["reason"]
+    assert all("native_ms" not in row and "speedup" not in row for row in report["rows"])
+    assert "**Native backend not available:** PINNEAPPLE_NATIVE=0" in markdown
+    assert "The table below is the reference alone; there is no speedup to report." in markdown
+    assert f"Host compiler: `{report['status']['compiler_version']}`" in markdown
+    assert "Binary compiler:" not in markdown
+    assert "No native timings were taken." in markdown
+    assert "the two backends timed back to back" not in markdown
+
+
+@needs_compiler
+@pytest.mark.parametrize("manifest_library", [None, 123, "", "  ", "wrong.so", "missing"])
+def test_benchmark_cli_rejects_unbound_override_manifest(library, tmp_path, monkeypatch, manifest_library):
+    import json
+    import shutil
+
+    import benchmarks.native_backend as bench
+
+    override_dir = tmp_path / "override"
+    override_dir.mkdir()
+    copied_lib = override_dir / library.path.name
+    shutil.copy2(library.path, copied_lib)
+    manifest = {"compiler_version": "OTHER-CC"}
+    if manifest_library != "missing":
+        manifest["library"] = manifest_library
+    (override_dir / "build.json").write_text(json.dumps(manifest), encoding="utf-8")
+    monkeypatch.setenv("PINNEAPPLE_NATIVE_LIBRARY", str(copied_lib))
+    monkeypatch.setattr(build_module, "compiler", lambda: "/usr/bin/host-candidate")
+    monkeypatch.setattr(build_module, "_compiler_version", lambda cc: "host-candidate (Fake) 99.0")
+    monkeypatch.setattr(bench, "OUT", tmp_path)
+    clear_cache()
+    assert bench.main(["--sizes", "9", "--reps", "1"]) == 0
+    report = json.loads((tmp_path / "native_backend.json").read_text(encoding="utf-8"))
+    markdown = (tmp_path / "native_backend.md").read_text(encoding="utf-8")
+    assert report["native"]["native"] is True
+    assert report["native"]["compiler_version"] == "unknown"
+    assert "externally supplied library" in report["status"]["reason"]
+    assert "built with" not in report["status"]["reason"]
+    assert "Binary compiler: `unknown`" in markdown
+    assert "Host compiler: `host-candidate (Fake) 99.0`" in markdown
+    assert "OTHER-CC" not in markdown
+    assert all(row["max_abs_difference"] == 0 for row in report["rows"])
+
+
+def test_missing_external_override_status_does_not_claim_build_failure(monkeypatch, tmp_path):
+    monkeypatch.setenv("PINNEAPPLE_NATIVE_LIBRARY", str(tmp_path / "absent.so"))
+    monkeypatch.delenv("PINNEAPPLE_NATIVE", raising=False)
+    info = status()
+    assert info["available"] is False
+    assert info["library"] is None
+    assert "externally supplied library not found" in info["reason"]
+    assert "did not build" not in info["reason"]

@@ -19,6 +19,7 @@ class Operators:
     lap: csr_matrix
     gradient: tuple[csr_matrix, ...]
     surface: np.ndarray
+    mixed: bool = False
 
     def grad(self, p):
         return np.column_stack([g @ p for g in self.gradient])
@@ -29,7 +30,17 @@ class Operators:
             raise ValueError("expected finite velocity per site and dimension")
         return sum(g @ v[:, k] for k, g in enumerate(self.gradient))
 
-    mixed: bool = False
+
+
+    def hodge_walls(self, velocity, fixed):
+        """Project onto zero discrete divergence and zero wall-normal velocity.
+
+        fixed[i,k] marks sampled wall components (all incident axes at
+        corners). Uses the discrete adjoint, not the scalar LDD Laplacian.
+        """
+        from .projection import slip_project
+
+        return slip_project(self.gradient, velocity, fixed)
 
     def poisson(self, source, target=0.0):
         """Solve Laplace(p)=source with prescribed values on exposed sites."""
@@ -70,6 +81,11 @@ def _exposed(z):
 
 
 def ldd_sum(points, h, *, surface=None, walls=()):
+    """Compatibility entry point for the LDD sum method."""
+    return ldd(points, h, surface=surface, walls=walls)
+
+
+def ldd(points, h, *, surface=None, walls=(), method="sum"):
     """Build sparse operators with poly6 support on distinct 2D or 3D sites.
 
     A site is exposed if it is not strictly inside its neighbors' convex
@@ -79,6 +95,8 @@ def ldd_sum(points, h, *, surface=None, walls=()):
     returned differential operators alone do not impose wall data.
     Supply a boolean surface mask instead for known boundary samples.
     """
+    if method not in ("sum", "inversion", "trace"):
+        raise ValueError("unknown LDD normalization")
     x = np.asarray(points, float)
     if x.ndim != 2 or x.shape[1] not in (2, 3) or not len(x) or not np.isfinite(x).all():
         raise ValueError("expected finite 2D or 3D sites")
@@ -114,11 +132,25 @@ def ldd_sum(points, h, *, surface=None, walls=()):
             covered = [normal for normal, dist in planes if 2 * dist[i] < h]
             mask[i] = _exposed(np.vstack([z, *covered]))
         grad = np.linalg.solve(moment, (w[:, None] * z).T)
-        a = w - (w @ z) @ grad
-        scale = a @ r2
-        if abs(scale) <= eps * (w @ r2):
-            raise ValueError(f"degenerate sum normalization at site {i}")
-        block = np.vstack((2 * dim * a / (h*h * scale), grad / h))
+        if method == "inversion":
+            # Full inversion, Halada et al. (90-93): remove the linear
+            # fit from both the squared offsets and field differences.
+            q = z*z - z @ (grad @ (z*z))
+            second = q.T @ (w[:, None]*q)
+            if np.linalg.cond(second) >= 1/eps:
+                raise ValueError(f"singular inversion at site {i}")
+            a = 2*w*(q @ np.linalg.solve(second, np.ones(dim)))
+            lap = (a - (a @ z) @ grad)/h**2
+        else:
+            # Independent trace variant: correct the naive radial weights
+            # then normalize the trace of the corrected second moment.
+            weights = w if method == "sum" else w/r2
+            a = weights - (weights @ z) @ grad
+            scale = a @ r2
+            if abs(scale) <= eps * (weights @ r2):
+                raise ValueError(f"degenerate {method} normalization at site {i}")
+            lap = 2 * dim * a / (h*h * scale)
+        block = np.vstack((lap, grad / h))
         blocks.append(np.column_stack((block, -block.sum(axis=1))))
         rows.extend([i] * (len(ids) + 1))
         cols.extend([*ids, i])

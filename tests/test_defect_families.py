@@ -517,3 +517,52 @@ def test_elliptic_2d_multigrid_vcycle_parity_and_acceleration(formulation: str) 
     mg_lin_iters = sum(rec.linear_iters for rec in res_mg.history)
     jac_lin_iters = sum(rec.linear_iters for rec in res_jac.history)
     assert mg_lin_iters < jac_lin_iters
+
+
+@pytest.mark.parametrize(
+    ("formulation", "linear_solver", "preconditioner"),
+    [
+        ("newton", "sparse", "none"),
+        ("newton", "matrix_free", "multigrid"),
+        ("constrained_qp", "sparse", "none"),
+    ],
+)
+def test_elliptic_2d_dirichlet_enforce_bc_false_corrects_interior(
+    formulation: str, linear_solver: str, preconditioner: str
+) -> None:
+    """Dirichlet elliptic solve with enforce_bc=False stays non-singular and fixes interior PDE."""
+    nx, ny = 17, 17
+    x = np.linspace(0.0, 1.0, nx)
+    y = np.linspace(0.0, 1.0, ny)
+    X, Y = np.meshgrid(x, y, indexing="xy")
+    u_star = np.sin(np.pi * X) * np.sin(np.pi * Y)
+    forcing = 2.0 * (np.pi**2) * u_star + u_star**3
+
+    prob = Elliptic2DProblem(
+        x=x,
+        y=y,
+        forcing=forcing,
+        diffusivity=1.0,
+        reaction=lambda u: u**3,
+        reaction_prime=lambda u: 3.0 * u**2,
+        boundary_kind="dirichlet",
+        boundary_values=0.0,
+    )
+    rng = np.random.default_rng(123)
+    u_hat = u_star + 0.2 * rng.standard_normal(u_star.shape)
+    u_hat[0, :] = 0.25  # non-zero boundary that should remain untouched when enforce_bc=False
+
+    cfg = DefectConfig(
+        formulation=formulation,
+        linear_solver=linear_solver,
+        preconditioner=preconditioner,
+        enforce_bc=False,
+        max_iter=8,
+        regularization=1e-12,
+    )
+    res = run_defect_correction(prob, u_hat, cfg)
+    assert res.converged
+    assert not res.fallback_triggered
+    assert res.final_defect.pde_rms < 1e-6 * res.initial_defect.pde_rms
+    # Surrogate's boundary values remain preserved (within regularization tolerance)
+    np.testing.assert_allclose(res.u_corrected[prob._boundary_mask], u_hat[prob._boundary_mask], atol=1e-6)

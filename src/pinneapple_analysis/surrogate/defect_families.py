@@ -846,15 +846,19 @@ class Elliptic2DProblem:
         )
 
     def build_jacobian(self, u: np.ndarray, *, enforce_bc: bool = True) -> sparse.csc_matrix:
-        """Assemble exact sparse Jacobian ``J(u)`` (identity rows on Dirichlet boundary)."""
+        """Assemble exact sparse Jacobian ``J(u)`` (identity rows on Dirichlet boundary).
+
+        Dirichlet boundary rows always retain identity entries so the linear system stays
+        non-singular when ``enforce_bc=False``; pairing with zero boundary RHS keeps the
+        surrogate's boundary values fixed while correcting the interior PDE defect.
+        """
+        del enforce_bc
         u_arr = np.asarray(u, dtype=float)
         cp = self._cp_fn(u_arr).ravel()
         mask_flat = self._boundary_mask.ravel()
         diag_vals = cp.copy()
-        if self.boundary_kind == "dirichlet" and enforce_bc:
+        if self.boundary_kind == "dirichlet":
             diag_vals[mask_flat] = 1.0
-        elif self.boundary_kind == "dirichlet":
-            diag_vals[mask_flat] = 0.0
         return (self._div_grad_csc + sparse.diags(diag_vals, offsets=0, format="csc")).tocsc()
 
     def solve_linear_defect(
@@ -867,13 +871,16 @@ class Elliptic2DProblem:
         rhs = -defect.pde_defect.copy()
         mask = self._boundary_mask
         row_weights = np.ones(u_arr.size, dtype=float)
-        if self.boundary_kind == "dirichlet" and config.enforce_bc:
-            rhs[mask] = self._bc_grid[mask] - u_arr[mask]
-            row_weights[mask.ravel()] = max(config.bc_weight, 1.0)
+        if self.boundary_kind == "dirichlet":
+            if config.enforce_bc:
+                rhs[mask] = self._bc_grid[mask] - u_arr[mask]
+                row_weights[mask.ravel()] = max(config.bc_weight, 1.0)
+            else:
+                rhs[mask] = 0.0
 
         jac = self.build_jacobian(u_arr, enforce_bc=config.enforce_bc)
         ny, nx = self.shape
-        bnd_mask = mask.ravel() if (self.boundary_kind == "dirichlet" and config.enforce_bc) else None
+        bnd_mask = mask.ravel() if self.boundary_kind == "dirichlet" else None
         sol_flat, lin_iters, ok, solver_used, precond_used = _solve_linear_operator_system(
             jac,
             rhs.ravel(),

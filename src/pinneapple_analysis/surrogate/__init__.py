@@ -51,6 +51,16 @@ from .defect_families import (
     FrozenMultiFamilyCorrector,
     run_defect_correction,
 )
+from .defect_integration import (
+    ConservationDiagnostics,
+    GraphEllipticProblem,
+    ProfiledDefectResult,
+    defect_correction_to_trust_report,
+    measure_conservation_drift,
+    problem_from_pde_declaration,
+    problem_from_physical_problem,
+    run_defect_correction_profiled,
+)
 from .geometry import (
     FAMILIES,
     GeometryEvaluation,
@@ -89,7 +99,12 @@ __all__ = ["SurrogateData", "read_table", "from_table", "from_arrays", "field_co
            # Pass 2 PDE families (#3662)
            "BUILTIN_COUPLED_REACTIONS", "Burgers1DProblem",
            "CoupledReactionDiffusion1DProblem", "DefectProblemProtocol",
-           "Elliptic2DProblem", "FrozenMultiFamilyCorrector", "run_defect_correction"]
+           "Elliptic2DProblem", "FrozenMultiFamilyCorrector", "run_defect_correction",
+           # Pass 3 graph/FEM family, profiling & native PINNeAPPle bridges (#3662)
+           "ConservationDiagnostics", "GraphEllipticProblem", "ProfiledDefectResult",
+           "defect_correction_to_trust_report", "measure_conservation_drift",
+           "problem_from_pde_declaration", "problem_from_physical_problem",
+           "run_defect_correction_profiled"]
 
 
 def __getattr__(name: str):

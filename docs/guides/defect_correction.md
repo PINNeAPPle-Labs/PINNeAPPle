@@ -114,8 +114,35 @@ over repeated runs. It also tests explicit failure modes:
   $\partial_t u + \tfrac{1}{2}(u^2)_x - \nu\,\partial_{xx} u - f(x, t) = 0$ with exact nonlinear convection Fréchet derivative and periodic or Dirichlet BCs.
 - **Coupled 2-species 1-D nonlinear reaction–diffusion** (`CoupledReactionDiffusion1DProblem`):
   built-in FitzHugh–Nagumo (`"fitzhugh_nagumo"`), Gray–Scott (`"gray_scott"`), or custom coupled reactions solved with fully coupled $2 N_x \times 2 N_x$ block Jacobians and periodic or Neumann BCs.
+- **Unstructured 2-D P1 FEM & weighted graph-Laplacian elliptic** (`GraphEllipticProblem`):
+  semilinear elliptic PDEs over arbitrary 2-D triangular meshes (`from_structured_triangulation`, `from_delaunay` with automatic boundary detection) or weighted undirected graphs, directly compatible with frozen GNN / MeshGraphNet surrogates.
 
 Any custom PDE family implementing `DefectProblemProtocol` can reuse `run_defect_correction` directly.
+
+### Constraint Precedence (`enforce_bc=False` vs. `enforce_bounds=True`)
+
+When `enforce_bc=False` on Dirichlet elliptic problems (`Elliptic2DProblem`, `GraphEllipticProblem`),
+boundary degrees of freedom are eliminated from the linear defect solve so in-bounds frozen boundary
+values experience **zero drift** (`0.0`) under both Newton and regularized `constrained_qp`. If
+admissibility box bounds are also enabled (`enforce_bounds=True` with `problem.bounds` set) and the
+initial surrogate prediction already places a boundary value *outside* `problem.bounds`, **global
+admissibility projection takes precedence**: the initial state is clipped into `problem.bounds`
+before the first Newton/QP step, and every subsequent interior defect step preserves that projected
+boundary value exactly.
+
+## Native PINNeAPPle Integrations (TrustReport, Conservation, Memory & PhysicalProblem)
+
+`pinneapple_analysis.surrogate.defect_integration` connects defect correction directly to PINNeAPPle's PDE definitions and audit layer:
+
+- **`run_defect_correction_profiled` & `measure_conservation_drift`**: profile `tracemalloc` peak memory and discrete conservation-law drift (e.g., total mass on periodic viscous Burgers or pure diffusion) alongside residuals and reference error.
+- **`defect_correction_to_trust_report`**: translates defect-correction diagnostics into a native `pinneapple_analysis.trust.TrustReport` (`APPROVED` / `REVIEW` / `REJECT`) using the `supports` / `contradicts` / `not_run` check vocabulary; residual-only error degradation and PDE residual degradation both emit critical `contradicts` checks (`REJECT`).
+- **`problem_from_pde_declaration` & `problem_from_physical_problem`**: construct defect-correction problems directly from `PDEDeclaration` specs or native `pp.PhysicalProblem.from_preset(...)` instances (`burgers_1d`, `poisson_2d`, `laplace_2d`, and 1-D parabolic specs).
+
+Run the unstructured GNN, conservation/memory profiling, and `TrustReport` audit benchmark:
+
+```bash
+python benchmarks/graph_and_audit_defect_correction.py
+```
 
 ## Multi-Family Benchmark
 

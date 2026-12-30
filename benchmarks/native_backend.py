@@ -17,15 +17,30 @@ import argparse
 import json
 import platform
 import statistics
+import subprocess
+import sys
 import time
 from pathlib import Path
 
 import numpy as np
 
 from pinneapple_core.native import NativeKernels, native_status, status
-from pinneapple_tools.benchmark_suite.crossframework.records import cpu_model as _cpu_model
 
 OUT = Path(__file__).resolve().parent / "_out"
+_ARCHITECTURE_NAMES = frozenset(
+    {
+        "x86_64",
+        "amd64",
+        "arm64",
+        "aarch64",
+        "i386",
+        "i686",
+        "ppc64le",
+        "s390x",
+        "riscv64",
+        "unknown",
+    }
+)
 
 
 def _grid(n: int) -> tuple:
@@ -68,26 +83,86 @@ def _pairs(call, native, reference, reps: int) -> list:
     return samples
 
 
+def _read_proc_cpuinfo() -> str:
+    try:
+        return Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return ""
+
+
+def _is_architecture_token(value: str, arch: str) -> bool:
+    lowered = value.strip().lower()
+    return not lowered or lowered in _ARCHITECTURE_NAMES or (bool(arch) and lowered == arch.lower())
+
+
 def _detect_cpu_model() -> str:
-    model = _cpu_model()
-    if model and model != "unknown":
-        return model
-    return platform.machine() or "unknown"
+    arch = (platform.machine() or "").strip()
+    if sys.platform.startswith("linux"):
+        info = _read_proc_cpuinfo()
+        model_name = ""
+        board_model = ""
+        hardware = ""
+        for line in info.splitlines():
+            if ":" not in line:
+                continue
+            key, val = line.split(":", 1)
+            key_clean = key.strip()
+            val_clean = val.strip()
+            if not val_clean:
+                continue
+            if key_clean.lower() == "model name" and not model_name:
+                model_name = val_clean
+            elif key_clean == "Model" and not board_model and not val_clean.isdigit():
+                board_model = val_clean
+            elif key_clean.lower() == "hardware" and not hardware:
+                hardware = val_clean
+        for candidate in (model_name, board_model, hardware):
+            if candidate and not _is_architecture_token(candidate, arch):
+                return candidate
+    elif sys.platform == "darwin":
+        try:
+            proc = subprocess.run(
+                ["sysctl", "-n", "machdep.cpu.brand_string"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=5,
+            )
+            if proc.returncode == 0:
+                candidate = proc.stdout.strip()
+                if candidate and not _is_architecture_token(candidate, arch):
+                    return candidate
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    proc_name = (platform.processor() or "").strip()
+    if proc_name and not _is_architecture_token(proc_name, arch):
+        return proc_name
+    return "unknown"
 
 
-def _native_compiler_version(native_info: dict, build_status: dict) -> str | None:
+def _native_compiler_version(native_info: dict) -> str:
+    """Return verified compiler metadata from the loaded library's sibling manifest."""
     lib_path = native_info.get("library")
-    if lib_path:
+    if isinstance(lib_path, str) and lib_path:
         metadata_path = Path(lib_path).parent / "build.json"
         if metadata_path.is_file():
             try:
-                version = json.loads(metadata_path.read_text(encoding="utf-8")).get("compiler_version")
-                if isinstance(version, str) and version:
-                    return version
-            except (OSError, json.JSONDecodeError):
-                pass
-    version = build_status.get("compiler_version")
-    return version if isinstance(version, str) and version else None
+                data = json.loads(metadata_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                return "unknown"
+            if not isinstance(data, dict):
+                return "unknown"
+            manifest_lib = data.get("library")
+            if isinstance(manifest_lib, str) and manifest_lib.strip():
+                if manifest_lib.strip() != Path(lib_path).name:
+                    return "unknown"
+            version = data.get("compiler_version")
+            if isinstance(version, str):
+                cleaned = version.strip()
+                if cleaned:
+                    return cleaned
+    return "unknown"
 
 
 def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: int = 200) -> dict:
@@ -126,13 +201,15 @@ def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: in
             rows.append(row)
     build_status = status()
     native_info = native.describe()
-    if native_info["native"] and not native_info.get("compiler_version"):
-        compiler_version = _native_compiler_version(native_info, build_status)
-        if compiler_version:
-            native_info["compiler_version"] = compiler_version
+    if native_info["native"]:
+        compiler_version = native_info.get("compiler_version")
+        if not isinstance(compiler_version, str) or not compiler_version.strip():
+            compiler_version = _native_compiler_version(native_info)
+        native_info["compiler_version"] = compiler_version
     return {
         "machine": {
             "platform": platform.platform(),
+            "architecture": platform.machine() or "unknown",
             "processor": platform.processor() or platform.machine(),
             "cpu_model": _detect_cpu_model(),
             "python": platform.python_version(),
@@ -149,21 +226,33 @@ def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: in
 
 def to_markdown(report: dict) -> str:
     machine = report["machine"]
-    cpu = machine.get("cpu_model") or machine["processor"]
+    arch = machine.get("architecture") or "unknown"
+    cpu_model = machine.get("cpu_model")
+    if cpu_model and cpu_model != "unknown":
+        cpu_desc = f"{cpu_model} ({arch})" if arch != "unknown" else cpu_model
+    else:
+        cpu_desc = f"CPU unknown (arch: {arch})"
     lines = [
         "# Native backend vs the NumPy reference",
         "",
-        f"Machine: {machine['platform']} · {cpu} · "
+        f"Machine: {machine['platform']} · {cpu_desc} · "
         f"Python {machine['python']} · NumPy {machine['numpy']}",
         "",
     ]
     native = report["native"]
+    host_compiler = report.get("status", {}).get("compiler_version")
     if native["native"]:
-        lines += [f"Library: `{native['library']}`", f"Build: `{native['build']}`"]
-        compiler_version = native.get("compiler_version") or report.get("status", {}).get("compiler_version")
-        if compiler_version:
-            lines.append(f"Compiler: `{compiler_version}`")
+        binary_compiler = native.get("compiler_version") or "unknown"
+        lines += [
+            f"Library: `{native['library']}`",
+            f"Build: `{native['build']}`",
+            f"Binary compiler: `{binary_compiler}`",
+        ]
+        if host_compiler:
+            lines.append(f"Host compiler: `{host_compiler}`")
         lines.append("")
+    elif host_compiler:
+        lines += [f"Host compiler: `{host_compiler}`", ""]
     else:
         lines += [f"**Native backend not available:** {native['reason']}", ""]
         lines += ["The table below is the reference alone; there is no speedup to report.", ""]
@@ -206,7 +295,7 @@ def main(argv=None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "native_backend.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     markdown = to_markdown(report)
-    (OUT / "native_backend.md").write_text(markdown + "\n", encoding="utf-8")
+    (OUT / "native_backend.md").write_text(markdown.rstrip("\n") + "\n", encoding="utf-8")
     print(markdown)
     if not report["status"]["available"]:
         print(f"native backend unavailable: {native_status()['reason']}")

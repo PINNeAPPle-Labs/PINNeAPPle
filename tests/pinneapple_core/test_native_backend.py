@@ -386,9 +386,138 @@ def test_benchmark_report_records_cpu_model_and_compiler_version(library):
 
     report = bench.run(sizes=(9,), reps=1)
     assert isinstance(report["machine"]["cpu_model"], str) and report["machine"]["cpu_model"]
+    assert isinstance(report["machine"]["architecture"], str) and report["machine"]["architecture"]
     assert report["status"]["compiler_version"] == report["native"]["compiler_version"]
     assert isinstance(report["native"]["compiler_version"], str) and report["native"]["compiler_version"]
 
     markdown = bench.to_markdown(report)
-    assert report["machine"]["cpu_model"] in markdown
-    assert report["native"]["compiler_version"] in markdown
+    if report["machine"]["cpu_model"] != "unknown":
+        assert report["machine"]["cpu_model"] in markdown
+    else:
+        assert f"CPU unknown (arch: {report['machine']['architecture']})" in markdown
+    assert f"Binary compiler: `{report['native']['compiler_version']}`" in markdown
+    assert f"Host compiler: `{report['status']['compiler_version']}`" in markdown
+
+
+@needs_compiler
+def test_benchmark_override_without_manifest_does_not_infer_host_compiler(library, tmp_path, monkeypatch):
+    import shutil
+
+    import benchmarks.native_backend as bench
+
+    override_dir = tmp_path / "override_no_manifest"
+    override_dir.mkdir()
+    copied_lib = override_dir / library.path.name
+    shutil.copy2(library.path, copied_lib)
+
+    monkeypatch.setenv("PINNEAPPLE_NATIVE_LIBRARY", str(copied_lib))
+    monkeypatch.setattr(build_module, "compiler", lambda: "/usr/bin/host-candidate")
+    monkeypatch.setattr(build_module, "_compiler_version", lambda cc: "host-candidate (Fake) 99.0")
+    clear_cache()
+
+    report = bench.run(sizes=(9,), reps=1)
+    assert report["status"]["compiler_version"] == "host-candidate (Fake) 99.0"
+    assert report["native"]["compiler_version"] == "unknown"
+
+    markdown = bench.to_markdown(report)
+    assert "Binary compiler: `unknown`" in markdown
+    assert "Host compiler: `host-candidate (Fake) 99.0`" in markdown
+    assert "Binary compiler: `host-candidate (Fake) 99.0`" not in markdown
+
+
+@needs_compiler
+def test_benchmark_preserves_manifest_when_host_compiler_contradicts_build(library, tmp_path, monkeypatch):
+    import json
+    import shutil
+
+    import benchmarks.native_backend as bench
+
+    override_dir = tmp_path / "override_with_manifest"
+    override_dir.mkdir()
+    copied_lib = override_dir / library.path.name
+    shutil.copy2(library.path, copied_lib)
+    (override_dir / "build.json").write_text(
+        json.dumps({"library": copied_lib.name, "compiler_version": "gcc (Verified Binary) 14.2.0"}),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setenv("PINNEAPPLE_NATIVE_LIBRARY", str(copied_lib))
+    monkeypatch.setattr(build_module, "compiler", lambda: "/usr/bin/clang")
+    monkeypatch.setattr(build_module, "_compiler_version", lambda cc: "clang (Host) 18.1.0")
+    clear_cache()
+
+    report = bench.run(sizes=(9,), reps=1)
+    assert report["native"]["compiler_version"] == "gcc (Verified Binary) 14.2.0"
+    assert report["status"]["compiler_version"] == "clang (Host) 18.1.0"
+
+    markdown = bench.to_markdown(report)
+    assert "Binary compiler: `gcc (Verified Binary) 14.2.0`" in markdown
+    assert "Host compiler: `clang (Host) 18.1.0`" in markdown
+
+
+@needs_compiler
+@pytest.mark.parametrize(
+    "raw_manifest",
+    [
+        b"[]",
+        b"null",
+        b'"not-an-object"',
+        b'{"compiler_version": 123}',
+        b'{"compiler_version": "   "}',
+        b"{not valid json",
+        b"\xff\xfe\xfd",
+    ],
+)
+def test_benchmark_handles_malformed_or_non_utf8_build_manifest(library, tmp_path, raw_manifest):
+    import shutil
+
+    import benchmarks.native_backend as bench
+
+    override_dir = tmp_path / "bad_manifest"
+    override_dir.mkdir()
+    copied_lib = override_dir / library.path.name
+    shutil.copy2(library.path, copied_lib)
+    (override_dir / "build.json").write_bytes(raw_manifest)
+
+    native_info = {"native": True, "library": str(copied_lib), "build": "test"}
+    assert bench._native_compiler_version(native_info) == "unknown"
+
+
+def test_benchmark_distinguishes_architecture_fallback_from_cpu_model(monkeypatch):
+    import benchmarks.native_backend as bench
+
+    monkeypatch.setattr(bench, "_read_proc_cpuinfo", lambda: "")
+    monkeypatch.setattr(bench.platform, "processor", lambda: "x86_64")
+    monkeypatch.setattr(bench.platform, "machine", lambda: "x86_64")
+    monkeypatch.setattr(bench.sys, "platform", "linux")
+    assert bench._detect_cpu_model() == "unknown"
+
+    report = {
+        "machine": {
+            "platform": "Linux-x86_64",
+            "processor": "x86_64",
+            "architecture": "x86_64",
+            "cpu_model": bench._detect_cpu_model(),
+            "python": "3.14.0",
+            "numpy": "2.0.0",
+        },
+        "native": {"native": True, "library": "lib.so", "build": "cc", "compiler_version": "unknown"},
+        "status": {"available": True, "compiler_version": "host-cc 1.0"},
+        "reps": 1,
+        "heat_steps": 50,
+        "jacobi_steps": 200,
+        "rows": [],
+    }
+    markdown = bench.to_markdown(report)
+    assert "CPU unknown (arch: x86_64)" in markdown
+    assert "Binary compiler: `unknown`" in markdown
+
+
+def test_benchmark_module_avoids_pinneapple_tools_initializer():
+    code = (
+        "import sys, benchmarks.native_backend as nb; "
+        "assert 'pinneapple_tools' not in sys.modules; "
+        "assert isinstance(nb._detect_cpu_model(), str)"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False)
+    assert proc.returncode == 0, proc.stderr

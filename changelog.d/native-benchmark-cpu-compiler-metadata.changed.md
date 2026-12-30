@@ -1,1 +1,1 @@
-- Record `cpu_model` and `compiler_version` in `benchmarks.native_backend` JSON/Markdown reports and `pinneapple_core.native.build.status()`.
+- Record `cpu_model`, `architecture`, and verified binary vs host `compiler_version` provenance in `benchmarks.native_backend` reports and `pinneapple_core.native.build.status()` without eager `pinneapple_tools` imports.

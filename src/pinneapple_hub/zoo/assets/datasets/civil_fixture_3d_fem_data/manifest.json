@@ -1,0 +1,1424 @@
+{
+  "id": "civil_fixture_3d_fem_data",
+  "scope": "Research-only civil industrial fixture numerical evidence. Native P2 elastic solver, nominal traction/support; no independent physical validation. No weapon, aerospace, or customer files.",
+  "count": 76,
+  "unique_native_FEM_cases": 76,
+  "specialist_33": 33,
+  "multifamily_67": 67,
+  "external_new_3": 3,
+  "deduplication": "27 original mount cases shared with multifamily corpus; 6 original heldout preserved but never used in later training; 40 further cases and 3 new external tests.",
+  "cases": [
+    {
+      "id": "angle_cycle2_00",
+      "family": "angle",
+      "splits": {
+        "cycle2": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_cycle2_00.zip",
+      "sha256": "05ce4342b03f174896b5c4fffb9e6495940bea79cd77e9ec4592a2bada7dbc58",
+      "bytes": 1054001,
+      "node_count": 14142,
+      "tet10_count": 7220,
+      "step_sha256": "ffc9b9c571395fddb1e51ff958ac84b235a181e5bd584b9679888f07d503452e",
+      "fields_sha256": "4a98b126f0c5afd5baf8a36480513cc47033d19eaa50acb9d6d9a55d35f34c58",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_cycle2_01",
+      "family": "angle",
+      "splits": {
+        "cycle2": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_cycle2_01.zip",
+      "sha256": "aba10ccd2a83a331e987cf2406e8c0d22b932f1711e4f9526fe4c6fbc831a124",
+      "bytes": 1034558,
+      "node_count": 13755,
+      "tet10_count": 7196,
+      "step_sha256": "e41d8e3ea3134c00ca89bf601d5095ca93e3eb4ebaa3a2211ede619e94bcf17a",
+      "fields_sha256": "77802c0ab157b1ef65efe26f41685ef8289c8b28e95d6c785b59cf4302c6e28f",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_cycle2_02",
+      "family": "angle",
+      "splits": {
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_cycle2_02.zip",
+      "sha256": "f263188d73dad9675e0aa33052de0ce1e2b23b8524e0ea0a050d3f603f8e9d15",
+      "bytes": 985323,
+      "node_count": 13302,
+      "tet10_count": 6985,
+      "step_sha256": "f6efda8dba18f875ac28c80bba883e0ffd2e6f745cb64f72b1a9d3668738766c",
+      "fields_sha256": "e19a985fd20177b903d5eac368ce1d8837ac819f32755d2344444037a238ee7d",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_cycle2_03",
+      "family": "angle",
+      "splits": {
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_cycle2_03.zip",
+      "sha256": "bea78b2c21a135132e9159d2eedf6f5792f38f7fd9f2b844422d83dbb9b47dc7",
+      "bytes": 953234,
+      "node_count": 12869,
+      "tet10_count": 6410,
+      "step_sha256": "2e93470713ac3354c97a34565d27d6604058184b41296fbe617472e13d0dab3a",
+      "fields_sha256": "229aca8db605fcf18ee3fe6149bda4117a2e67339073be230c2f37d1f55f13a4",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_cycle2_04",
+      "family": "angle",
+      "splits": {
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_cycle2_04.zip",
+      "sha256": "fcf2617e0ae9b3bbdf55196c783dbf6e2d9b3bf94562d4f78b8f73390e14dac2",
+      "bytes": 1156078,
+      "node_count": 15483,
+      "tet10_count": 7909,
+      "step_sha256": "dcc97a267eb5e66f47f415412cd792145966a92409b0148df9558acd312345c0",
+      "fields_sha256": "fcaf03001f964cb6c409bcc7087d575db92d6c11477962a72a624d53ff0e541a",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_00",
+      "family": "angle",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_00.zip",
+      "sha256": "f3fa7e87b430062c4d961c5a90b5c2d1b7f9b5e8dce0317a5ce1a8a27e78459c",
+      "bytes": 917147,
+      "node_count": 12492,
+      "tet10_count": 6326,
+      "step_sha256": "7e356b197d2cbbe052d38313dcc1a1025b312233a671ce9406e120276b41140c",
+      "fields_sha256": "d82e3e65f995d3a14654d29ef152b73d152bc398ce137c62b026908d4bb935d8",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_01",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_01.zip",
+      "sha256": "8e4a2dcc8e0bef5db7f1906bd579f1889ae0f509ce93f6c34dd11866db57a5d9",
+      "bytes": 1118145,
+      "node_count": 14724,
+      "tet10_count": 7714,
+      "step_sha256": "74d9787b42ed5944aa669f60ac96a15aff6c454c12c0cd796c1d01a22630121a",
+      "fields_sha256": "a725fa6840262898ad7e249cde4b8bb31a1933467a9d50f50111546593f6044a",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_02",
+      "family": "angle",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_02.zip",
+      "sha256": "356ab672bb95d7879890adf5f47f3839cac9f66b1a7777ee2895a21e6dca40d2",
+      "bytes": 919275,
+      "node_count": 12506,
+      "tet10_count": 6421,
+      "step_sha256": "47b637eeada685682149e20d8a8df424adaa17359a43619d3207e11daba8249b",
+      "fields_sha256": "14358e91a7d3c3c7044067a658a38e58b2cfaf4005c7d7e3faf759470f4b3fc2",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_03",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_03.zip",
+      "sha256": "8f80c5338463ffe62945fd148c7ef45181da7473a0a3d760f4851f1ccc89adf4",
+      "bytes": 1029543,
+      "node_count": 13662,
+      "tet10_count": 7093,
+      "step_sha256": "3c4db06385cc4d9a4763571e93157964ec568529bf7313cc53b6cff76b47f08b",
+      "fields_sha256": "ca55f779c83b6ae0ea47f3a47429949c1cd1b48eb57241a77fdf421c29db8c10",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_04",
+      "family": "angle",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_04.zip",
+      "sha256": "31bc93a1a81983a830a5d675756572d45c9211efe3b5cef1c490c6fc68ed51a2",
+      "bytes": 1073175,
+      "node_count": 14245,
+      "tet10_count": 7380,
+      "step_sha256": "4f4acc6359caf5e0c6cca88e8609d7c64aab4c73c77ad7004548f910bbe6ddcc",
+      "fields_sha256": "90e4ba543347f94b0727f5ab3187f0ccbb96cd3fd2858d211efc67a469a91894",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_05",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_05.zip",
+      "sha256": "bbe7cf294d0728d23f6066e6cd48fffedb16570bd2f2a040324fc356fafadbbc",
+      "bytes": 1275748,
+      "node_count": 16978,
+      "tet10_count": 8901,
+      "step_sha256": "aac1a0ed8e26732323bab0bff40bc92c3a7458217a8815bc025bb42ca0664d6d",
+      "fields_sha256": "67b1b72de6e6a659c0ce5556ec003d337c5eec1e5f7b09731756e53b27114930",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_06",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_06.zip",
+      "sha256": "567e24cb7f79ea0acb2c4bdd009c48df57f78f936c9fb5f3a9403ec1689db4c1",
+      "bytes": 1238377,
+      "node_count": 16526,
+      "tet10_count": 8521,
+      "step_sha256": "e9530d67ab727a8221924a0b4a89f501ec2b9eb27d3673e6e1fdaaebd0384795",
+      "fields_sha256": "6d6acf94a6d467d8cfd4e56b50852f310bde638494b9d51e4c713d758e5261d1",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_07",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_07.zip",
+      "sha256": "45aa0538fa835418aad459e0ea7a127ab268013d08373c0aac1917796bd55298",
+      "bytes": 1058926,
+      "node_count": 14178,
+      "tet10_count": 7317,
+      "step_sha256": "e79c8c8ebb0b9ba40bf3dcd239dac94c8e6ded8ed3e52fbe0d3e0ea09217cdeb",
+      "fields_sha256": "31ff4d0afa69cdf9c9246b54bb8755bcb666948c070f74cbbb026f5d70388ae2",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_08",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_08.zip",
+      "sha256": "36ae436897332c52f9508042413690a645649c483a2f065a78407424557d1c3a",
+      "bytes": 1036156,
+      "node_count": 13832,
+      "tet10_count": 7116,
+      "step_sha256": "44c5603ab06b67ee1081bf66d1effb3f52339044ce2cccd421a1cd41dea5a51a",
+      "fields_sha256": "801a0322956e9aeea188fae7f9aff5f7ee223929b4ba8a9f956f60f8686d1e92",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_09",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_09.zip",
+      "sha256": "324ff9dbbc0e6ff1191f85ef95df239c34581230c609cce028b9468882290091",
+      "bytes": 863405,
+      "node_count": 11718,
+      "tet10_count": 5793,
+      "step_sha256": "47e7ec60c28a4d99382ffafc0f42a3dad800c369e690d91192968323917000da",
+      "fields_sha256": "c62dcf10923c82737e6e4d6701b9e0ff97fa85456847ea2fa105fbfc8094db51",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_10",
+      "family": "angle",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_10.zip",
+      "sha256": "96f2cbf2ce48d849a78e5553aa0f59057dd23a7006a5fb56660ccab534411815",
+      "bytes": 1062249,
+      "node_count": 14172,
+      "tet10_count": 7324,
+      "step_sha256": "d570d2bd81a0b8998aa8d60465963193ccf9d1f7f8035de9ba988994d081dcb3",
+      "fields_sha256": "ca82427cc4a539eb5fb83613d1faa0ab2f60fd33b4b1644408df03a822ea3abd",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_11",
+      "family": "angle",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/angle_new_11.zip",
+      "sha256": "b6c0707b8fca210d2c02a180f76f94c5781a97bf006cc2f7e9ffa026b2a8f305",
+      "bytes": 948676,
+      "node_count": 12783,
+      "tet10_count": 6506,
+      "step_sha256": "354fe4df499d4d488e0da15522bb3490af17293ee094735a463b8ba3512cfcd9",
+      "fields_sha256": "6379bbff7a9b0396b304678f8d0987d134221fb15c3e6afc283944dead101b2e",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "angle_new_external_20270101",
+      "family": "angle",
+      "splits": {
+        "specialist": null,
+        "external": "test"
+      },
+      "file": "cases/angle_new_external_20270101.zip",
+      "sha256": "9139c3ef4ea28dd57f1cce0042e7a0db5c63e5b4942a68133a23377647b784a1",
+      "bytes": 3863794,
+      "node_count": 15132,
+      "tet10_count": 7835,
+      "step_sha256": "434f1d5f32c0116d111d6e14450c1bad199e6e7feeff18a54feccda8dcec9386",
+      "fields_sha256": "4f61648f01e8bff3ca7eece63bd5a6806e88654cfdec211ca552155a3dc8a9a4",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_cycle2_00",
+      "family": "flange",
+      "splits": {
+        "cycle2": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_cycle2_00.zip",
+      "sha256": "c662bba2d43d41bb2af3791872364782f1f7dc4fe3d0ac6b1e1c4187294fa57a",
+      "bytes": 922578,
+      "node_count": 12203,
+      "tet10_count": 6565,
+      "step_sha256": "9d1f6effb4116d7b95c778b0f4aad09e1f41d2a89dcd619dd12746a430d4abca",
+      "fields_sha256": "bbefc8b6054096ff4d822b4d14c9198dbdeb1f197a5c9082d6669f3f54c5197c",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_cycle2_01",
+      "family": "flange",
+      "splits": {
+        "cycle2": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_cycle2_01.zip",
+      "sha256": "cf524ac51fd9aa34271e1cfb1d031ffe13ff7e4bb719bc5c2cf1d40992dec95b",
+      "bytes": 1065563,
+      "node_count": 13950,
+      "tet10_count": 7710,
+      "step_sha256": "ade22bb777bf3b25cc1b13942a73e3dbc4678f1e8b2813c25177a93ca0f50953",
+      "fields_sha256": "5aaf3eff2fb9e5d28b5b8a960c8b0f2ebbfd8f17d83f9dfdb70678258fd55205",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_cycle2_02",
+      "family": "flange",
+      "splits": {
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_cycle2_02.zip",
+      "sha256": "99eeb10d29d5ba2f6cf1ed10f6b42d74d3c0b0131b5f56e84105eb5f1589112d",
+      "bytes": 1266796,
+      "node_count": 16822,
+      "tet10_count": 9288,
+      "step_sha256": "b77247d608716c34ffd8d72d0dba139a14f83a99657763a4ac4c1021e249811b",
+      "fields_sha256": "eb7f828eece8ec8dd3249648546db34c347c5f67d0cd7840caa932ddbd0aba26",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_cycle2_03",
+      "family": "flange",
+      "splits": {
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_cycle2_03.zip",
+      "sha256": "e25e1efd6d8d19b6469701fb498007b9ec1ddc957d71842753375956a7c3b0b4",
+      "bytes": 1079541,
+      "node_count": 14289,
+      "tet10_count": 7790,
+      "step_sha256": "183cdceec2f28e6d56bcab9d349715bfd5f995c14264aa5a662f0ac5440f7a8b",
+      "fields_sha256": "60daa56b028511ce6d7484ddf0269130364b5cd6d7050e0e9f06d5c662af0ec7",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_cycle2_04",
+      "family": "flange",
+      "splits": {
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_cycle2_04.zip",
+      "sha256": "dff4269a82fe1dabb82d0669b8003199846e9938448a42277e169ece081f7495",
+      "bytes": 1215505,
+      "node_count": 16113,
+      "tet10_count": 8787,
+      "step_sha256": "14f318b714c519f49d6304ba44b69a69c1b5d392dd90ecc7f8b37d6eb1046400",
+      "fields_sha256": "a712f17e29381adce9f09cfdd5b207143c6db4d60c73235742366b239641365a",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_00",
+      "family": "flange",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_00.zip",
+      "sha256": "a21328f2809d597371a94d8c5ab584b34bcad298d1e0b0a165ef98006e8ef6c2",
+      "bytes": 900251,
+      "node_count": 11902,
+      "tet10_count": 6423,
+      "step_sha256": "af6a235defd7becfa13da344b18e1c9118d126f285ff605b6ac13f335ad1a4f2",
+      "fields_sha256": "d00a79a50d7002bba821da5915e40ddae53bc0d30484825621a1166bd63fca6f",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_01",
+      "family": "flange",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_01.zip",
+      "sha256": "ed4927f7fd1f35eb580a407ed02398fa97f0daee61ecf82a063a20efe933db46",
+      "bytes": 1025858,
+      "node_count": 13414,
+      "tet10_count": 7545,
+      "step_sha256": "3a90d995a577b74da7454b5c9f58f0dae0d6f0a4e8716fd478072932ef4d2525",
+      "fields_sha256": "ce3b69d55593de7f4dbd161452f42785e7aaab00fe25949147daa5ba9a18901f",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_02",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_02.zip",
+      "sha256": "0ef9d725ecdaaa7d47a43509de54cec483be889b2e08043d02be9e265267d649",
+      "bytes": 838223,
+      "node_count": 11094,
+      "tet10_count": 5774,
+      "step_sha256": "3a51b1a20f89c2dfa8162b816e2317d040f78042bc43efddfc307f25a67efca4",
+      "fields_sha256": "184ef9b35c1e29aca1609a642974a7f60e73cdc7f822c324ad8d58b3bf0123a2",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_03",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_03.zip",
+      "sha256": "38174a8e88726494828fc1e020775c0140ea11c3945ac59a6d45150b43f7ce8a",
+      "bytes": 1076053,
+      "node_count": 14144,
+      "tet10_count": 7864,
+      "step_sha256": "0518da974da76f4957fc7d3c61e882877a3b65b9097f504abcebdd34a1c56873",
+      "fields_sha256": "177cad73b98798877416db275ceee0883b5dd610e666246c90bbeb1284e3ab34",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_04",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_04.zip",
+      "sha256": "afde7d5db63e9bcad943f14e17608b8336039474dd7ab82f0e3b44adde0fdfcd",
+      "bytes": 1073621,
+      "node_count": 14347,
+      "tet10_count": 7464,
+      "step_sha256": "a2ca7fdcbb5350e40e8a8b4bdb001bd09eb38acae6dfee8700cca2a3fbcfbed0",
+      "fields_sha256": "996aa5c1ff8db80025177a4954ad256c77d7c6d7606a57cb35025e818ff762b8",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_05",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_05.zip",
+      "sha256": "39bce00f48b4fd8c6778c019fc5d95ca00a3c21e2added0547a81741be8815e2",
+      "bytes": 1292855,
+      "node_count": 17161,
+      "tet10_count": 9555,
+      "step_sha256": "b025e59481df4550c955c5ae1d9dcf65c80a7793a1f81bf234a8b38b96f1c15e",
+      "fields_sha256": "3425353d895a7ea9468dca6310d1106daeab37f03ecb076522ec3df600f19d3e",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_06",
+      "family": "flange",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_06.zip",
+      "sha256": "cc44828070458b8633ba3aefbefa204d555f64e28800a18f03a021fb7219b158",
+      "bytes": 1228410,
+      "node_count": 16247,
+      "tet10_count": 9067,
+      "step_sha256": "e618059dcdd76db86300ac61250db2f7cf54f652589ab5853bdea0ac0815d65e",
+      "fields_sha256": "2dc7f1d8f93c66e456765642a5e04c697c4268131286af77c2cd93b08c4a663b",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_07",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_07.zip",
+      "sha256": "7708a95151f0d4b406b063fdfd6c09436587c462b656555b226db8bff8ce5ad9",
+      "bytes": 1034842,
+      "node_count": 13760,
+      "tet10_count": 7337,
+      "step_sha256": "0cb5d70171680fbdb02b29b62f7ae4417734a78e34f9e733615fdead2525bd59",
+      "fields_sha256": "945bc2196f13d6a54ae015c53c4238726080bca6c0947c118f7df3365cc26638",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_08",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_08.zip",
+      "sha256": "7f5e2ccf16fe4dfcd476df9cff6f39ff1ceb23e6c4d865528aeacf265adf569d",
+      "bytes": 1255078,
+      "node_count": 16690,
+      "tet10_count": 9138,
+      "step_sha256": "fc60d384cefe94de3aee9e8c925932c15d93c2f8a7477dc378b3d35a8675470f",
+      "fields_sha256": "83eed79ea6e69fc3bfe89e31130e5fcf3e461cc12db91ac529056f050950139c",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_09",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_09.zip",
+      "sha256": "f61c6180043b5c5ebedec03e49ad635a7ab5590cb80851f8af99142726ffa779",
+      "bytes": 1122351,
+      "node_count": 14797,
+      "tet10_count": 8134,
+      "step_sha256": "04c7fc9989916ebc5882c338429260fa659cbbbd2a68a205417f8d4f4ec16b05",
+      "fields_sha256": "a99f8d5b55ca87c1916c6a47ac27679a777a07cfc82c12d64326475aa65bd455",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_10",
+      "family": "flange",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_10.zip",
+      "sha256": "8af8fb7f5dc3d070754aebdb65c69c616ea4e8387b7795ab6a284417ca4baf59",
+      "bytes": 949620,
+      "node_count": 12684,
+      "tet10_count": 6696,
+      "step_sha256": "5137c734b4ce92ba977f5504880e0be20c7b348d7adfc2b78600ba8a933db44b",
+      "fields_sha256": "5e39fe1f4c142211596201be324d3dd33de093ed210458e1b0aba14c5dfbb5f2",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_11",
+      "family": "flange",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/flange_new_11.zip",
+      "sha256": "18b0407d712397be6c0ceff36b0035afd35f51ad931020e20f5ccf949cc2bd7b",
+      "bytes": 1157771,
+      "node_count": 15283,
+      "tet10_count": 8544,
+      "step_sha256": "c7217b6be47fb1205e468f27b60d4b2c144c7ef4839fbe7e06bfbc5daf3b29a8",
+      "fields_sha256": "2c029fd7415574b00745480c1edc746cd42542fec86508e4600d9d51db935582",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "flange_new_external_20270101",
+      "family": "flange",
+      "splits": {
+        "specialist": null,
+        "external": "test"
+      },
+      "file": "cases/flange_new_external_20270101.zip",
+      "sha256": "e6af8797cb2fb8a927dc92830f21834ea5b91fc58b03af695700e002e9fcb92b",
+      "bytes": 3922442,
+      "node_count": 15438,
+      "tet10_count": 8399,
+      "step_sha256": "5d421321fe55409ec7c5a959d7880605896ceadad439328f68aa2ab7f8eb71f0",
+      "fields_sha256": "0bfa76f5878a8031fffb7ad02ab60a4c6e419358f3b37a81dfbe0457aa69953c",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_cycle2_00",
+      "family": "mount",
+      "splits": {
+        "cycle2": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/mount_cycle2_00.zip",
+      "sha256": "9d62534c63529c5f47e404742c1836495358d61d5ec1ec3e0a3896fdaa79828a",
+      "bytes": 900926,
+      "node_count": 12159,
+      "tet10_count": 6435,
+      "step_sha256": "ada58ef6876a6fb4c35dd0e4252a7296562ec1a6e8cc221d276a9d5b17a586dc",
+      "fields_sha256": "08e2642c79ac63c559598e74556b072b90ed4fcf2270150e3e8434c582fe3680",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_cycle2_01",
+      "family": "mount",
+      "splits": {
+        "cycle2": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/mount_cycle2_01.zip",
+      "sha256": "88a9a7c4e136cb242b7c83c7039e8f6a2cc35fdebda6901f416a8f771b585613",
+      "bytes": 865097,
+      "node_count": 11680,
+      "tet10_count": 6047,
+      "step_sha256": "470adb1eeb044bd65a1108e7f96a25e95552d2cb00be073a7f13136a2ee6e409",
+      "fields_sha256": "d8904ba220b746be137515c4e84dc76b8e0f95987aa44c3914f40b37e9a58ba6",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_new_00",
+      "family": "mount",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/mount_new_00.zip",
+      "sha256": "87845de8c9ae8b55031b4fccf60c450cb797afb0beb03c8d933d04ead70d2248",
+      "bytes": 798246,
+      "node_count": 10704,
+      "tet10_count": 5663,
+      "step_sha256": "5a439cfb583b1512eabf3403079b16efd2f94d7abad6d065e6e4a4d4930fc52f",
+      "fields_sha256": "c2d8806daca421912ccd648fbb384bf717340830bb33b2eafc234ce7f8ca6bfe",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_new_01",
+      "family": "mount",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/mount_new_01.zip",
+      "sha256": "1909d63d7fefc776cb89691171e6ca74467ce5a71a8b228fef70b2f24d9fe0b3",
+      "bytes": 874411,
+      "node_count": 11929,
+      "tet10_count": 6132,
+      "step_sha256": "1a3c1054afde14664ff81dd34d5840938e165a5b82b78ae9d457244b68c67b49",
+      "fields_sha256": "37a81ac578b807ab9c9e7ac68737ae2ad4813d96586945ceb7a6edf02ba01ffa",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_new_02",
+      "family": "mount",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/mount_new_02.zip",
+      "sha256": "a5cf203964adfb3f5ab66db20c42f719104ecff9ffb4641291ce7d4b08bff260",
+      "bytes": 871932,
+      "node_count": 11754,
+      "tet10_count": 6132,
+      "step_sha256": "397d5e0a44c045a2f3488fc322024d77bc10c5eed6c87bed81d037dc84bbe6b1",
+      "fields_sha256": "cc8930f3b2401e0e94aced2b584aa013c23e3a2c53263d8b809c7253837d5c97",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_new_03",
+      "family": "mount",
+      "splits": {
+        "cycle1": "test",
+        "specialist": null,
+        "external": null
+      },
+      "file": "cases/mount_new_03.zip",
+      "sha256": "1e26c2893bd78a17abecc85a4cba27ace83746400fd6178717e13e0f70dbb41a",
+      "bytes": 747304,
+      "node_count": 10095,
+      "tet10_count": 5038,
+      "step_sha256": "24ed36164b00ddacdd11dd57b448070c1a324149845895a35d30143b2bbe7df4",
+      "fields_sha256": "23720cf4a618f71583184b0964290edbea525916d891a5b48e4da54b82f7d24c",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_new_external_20270101",
+      "family": "mount",
+      "splits": {
+        "specialist": null,
+        "external": "test"
+      },
+      "file": "cases/mount_new_external_20270101.zip",
+      "sha256": "cf1f63be2d7519251d340c6fec4363c007a0a772588ca03d8f7434b41a49d759",
+      "bytes": 2850784,
+      "node_count": 10833,
+      "tet10_count": 5683,
+      "step_sha256": "01a37a2b59f14de66508cb71f0538eb950b6f4cdd9488e8ea4a9e854cdcc61ce",
+      "fields_sha256": "500b095a243cea6f04c74d5cbd1048cec2ec82d2283ea7fa6a5d0ca47eb292ae",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_00",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_00.zip",
+      "sha256": "107402bcf4a22a6c6c18bb4072381b54e2e3fa6f52c2c6bee0ebae179444de41",
+      "bytes": 659201,
+      "node_count": 9621,
+      "tet10_count": 4944,
+      "step_sha256": "5fcb6cb46d58fd2acde87da08da97d95dd91cbfafb097930a51174532627c80f",
+      "fields_sha256": "09caa5d802556e8deddd8210c7a85f1c1d1bfee3874b762c2c184bf4c7e22944",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_01",
+      "family": "mount",
+      "splits": {
+        "specialist": "test",
+        "external": null
+      },
+      "file": "cases/mount_prior_01.zip",
+      "sha256": "083052cb77ac654a1e7d509b72f95c7d456baed40eb36656a28de30219956c45",
+      "bytes": 948172,
+      "node_count": 11430,
+      "tet10_count": 6027,
+      "step_sha256": "ff8fc390b25d1fd2bab2ac5201a8903145d4d1830d67b11a2c7454d230629efe",
+      "fields_sha256": "7931dba621e56c1d4a3c80c4446c8e271a5cca2e9a11e9389e2adf3072e9e399",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_02",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_02.zip",
+      "sha256": "21a85fbff7b7c6076381f53bd74b8165fb36bf955cd06881ddcd4ff93dddac41",
+      "bytes": 821225,
+      "node_count": 12064,
+      "tet10_count": 6413,
+      "step_sha256": "3cc8903f235a753a0c3d7c1adc3a0ed2356b274fd2bf0feb8b1b75b75a4e0e21",
+      "fields_sha256": "4707ffac900efbb2d5ba2bed4ed8f2140e64c672619ec4235280d2b81bb4a6e7",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_03",
+      "family": "mount",
+      "splits": {
+        "specialist": "test",
+        "external": null
+      },
+      "file": "cases/mount_prior_03.zip",
+      "sha256": "4dee1a971ab2652e1b235127c8823e24879d6cd803cba9b6bcaff19157ec8a3f",
+      "bytes": 959676,
+      "node_count": 11569,
+      "tet10_count": 5949,
+      "step_sha256": "e6be60c7a0e169683d2fd81593d002726d7f00e20b4ac0585798df3e458c901e",
+      "fields_sha256": "c8c53ddc8c27ea2568266cec215bbf35980cc22308a06f0e14b5f42781608843",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_04",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_04.zip",
+      "sha256": "0df5f444aba491df8b62941426e47e6b6a6fdc8b0f9214b96435c6594d5af65b",
+      "bytes": 613142,
+      "node_count": 8953,
+      "tet10_count": 4484,
+      "step_sha256": "20dd88565378298f50b8fa3bcdae399e1a73917eea29f8c25b6ca8cfad8ad6a1",
+      "fields_sha256": "4ce5788d3d915ffca9bc9cebf47a11bf8d97950f8f4fb1bbb47a082c12b9ed04",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_05",
+      "family": "mount",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": "validation",
+        "external": null
+      },
+      "file": "cases/mount_prior_05.zip",
+      "sha256": "72d6ab063f9e15914ffa1c96bf1857cd987b8fe5055d614ccac44d9f9094b4dd",
+      "bytes": 662138,
+      "node_count": 9739,
+      "tet10_count": 5066,
+      "step_sha256": "c9a1b26de1c9d2104da02a80b3f7a9de91378a7fda180ef8a525166222ac7c48",
+      "fields_sha256": "c18b21f1cef8ee8bf51a72b42753446c17d24c5ec0577099ea443d329d70aaff",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_06",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_06.zip",
+      "sha256": "dffbe3954ddce87eb6f7b3b1793e8972dd2306bda689790ac51b20c39325c61e",
+      "bytes": 723820,
+      "node_count": 10862,
+      "tet10_count": 5405,
+      "step_sha256": "fe822a102e365765e780fc7fc60c35991b159a67221c2c8899f5fc2f4bd52c95",
+      "fields_sha256": "f98adfecead1c7c3b0852c40c7c8b7322f046c0d51ff59cf9b92394422ad9df6",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_07",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_07.zip",
+      "sha256": "a7f8efb8badbf0197cff0ad73f9b1561a24443b5a77d7801f02fd4ba11544e0c",
+      "bytes": 847099,
+      "node_count": 12217,
+      "tet10_count": 6520,
+      "step_sha256": "b5acbbf8fc00f508037c4ec97c223cb9c5af7de4ae1aa8502a5066c895e402f2",
+      "fields_sha256": "76411b84c32f36c30bda3924fc139810027e18a10bd5e5ee123a19ffabf515a4",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_08",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_08.zip",
+      "sha256": "6b9b98b1eb4840b15eaf015e97787a4a53933523b30d3f7af01c7000cb0af737",
+      "bytes": 779367,
+      "node_count": 11507,
+      "tet10_count": 6009,
+      "step_sha256": "a8db9da839973b4d7c14fd6c1c82bb4ddd67d0a78818fe4ae9fe0fd17fe20dc6",
+      "fields_sha256": "9d36e9d74068d0feaf9869e86e15b19c718a43bc6a9dfe9bd265cfaf3675ce35",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_09",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_09.zip",
+      "sha256": "5fdd41f6980cd0726508f61ff2e32c4ebeed8fd0aba265333b7a97b2d0a69b7a",
+      "bytes": 791062,
+      "node_count": 11783,
+      "tet10_count": 6128,
+      "step_sha256": "0b4c8605bab3ef2fd8a6ae0e901962b73a6f9e3d053d8753c40b4ffdabd91aea",
+      "fields_sha256": "1ddfb33bb4fcf97a2588187119316a681261c0a8e8c0d0d49ea4ebd3b8d4b581",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_10",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_10.zip",
+      "sha256": "5742ab645e9634c39c4c9f557de8e45446e2221b55b2c8a99976506d725460bd",
+      "bytes": 772939,
+      "node_count": 11268,
+      "tet10_count": 5886,
+      "step_sha256": "8c730d772797b8938d244899a887592de1e6966452be8b31b113585c55f2e69a",
+      "fields_sha256": "810ccda33af92e0eb968720e82db5fb36b3633dd1a1d564cc2629b1f17cc94de",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_11",
+      "family": "mount",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": "validation",
+        "external": null
+      },
+      "file": "cases/mount_prior_11.zip",
+      "sha256": "c2d3dbb2600a043190b62afc651798c814aac931c3132822c3d2b488cb839d5d",
+      "bytes": 715687,
+      "node_count": 10654,
+      "tet10_count": 5434,
+      "step_sha256": "136ec3300dc00e38a9f71d4ecc6275f0990cd777d20b1560c455bdd960ecda5c",
+      "fields_sha256": "96aa4c69a859e9d883328e9509fdc991c37928fdd2fe7b698698179ed0083907",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_12",
+      "family": "mount",
+      "splits": {
+        "specialist": "test",
+        "external": null
+      },
+      "file": "cases/mount_prior_12.zip",
+      "sha256": "6a6b45dc5550c5f7eafe503d111ded99060131a9957f63f542a9b65b93956e9a",
+      "bytes": 875460,
+      "node_count": 10671,
+      "tet10_count": 5451,
+      "step_sha256": "3218a6e6a14764898c3df6117d6ff7c3f177a1aaed21b8a2aefb916d5d56fa34",
+      "fields_sha256": "ae3ae8d885049bcbd76a63565190b684061b26369120075ec9b5816f67d7ba12",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_13",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_13.zip",
+      "sha256": "0e7995bda39f8ebff2a0b788fb1c00fbaced7775bdbfac24ef5d16e23752a6a8",
+      "bytes": 707513,
+      "node_count": 10523,
+      "tet10_count": 5382,
+      "step_sha256": "0de838df816bb79b37b9a04ae6ceec081ecb94b7ed87ff022f8c36888774f135",
+      "fields_sha256": "6b0669a5e422a27346d0016941ded1c6a1cd36c5984b98b08c993a9d38a8bc66",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_14",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_14.zip",
+      "sha256": "dad239340d7f8a086f0c97903a33dadc7959eec90e00806af07a592e5f6d0d7e",
+      "bytes": 787670,
+      "node_count": 11708,
+      "tet10_count": 6043,
+      "step_sha256": "84e98da03c0bbcf4b20afab0eb94658fe89e9874097ab6348e985746eeff3eb6",
+      "fields_sha256": "09e4cf4d6906b76b81128a6d0a6a56b07e8fd2704626cddbe0f2dc18e5a5cb3b",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_15",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_15.zip",
+      "sha256": "87acc85538b8f29d932fba793feada8c0008f351fe6d09981cfad0e4387e5633",
+      "bytes": 746872,
+      "node_count": 10942,
+      "tet10_count": 5639,
+      "step_sha256": "6bceaa362ecda0221e720fff1cd2cf222532e2bf8e5b289cb697744bca2f67c6",
+      "fields_sha256": "c5aa8550e4477b0fa62447b93a0a8396ab6a97aa2edbfd3eddd5b54cdb62886b",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_16",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_16.zip",
+      "sha256": "b9de5dd7a1549d2124eef656e35c6f834f025ff5747bd2f8fcb6aeed1da49905",
+      "bytes": 765356,
+      "node_count": 11307,
+      "tet10_count": 5957,
+      "step_sha256": "918e7aea229b133b266da81f379215aa3785206cf601ead8f7550c7156a06dc9",
+      "fields_sha256": "2dca700979f916c60e7573bf3efcea5474ea372ac8a05aae367e8a1913026d62",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_17",
+      "family": "mount",
+      "splits": {
+        "specialist": "test",
+        "external": null
+      },
+      "file": "cases/mount_prior_17.zip",
+      "sha256": "31d38cd649f66cb6e00f730ddb69c6f16f79d7a3b1ba11c0ddf0167c33acd3fd",
+      "bytes": 1012547,
+      "node_count": 12247,
+      "tet10_count": 6396,
+      "step_sha256": "eb8fa55a800c9068cf113c8d8986a6cfa7103808f4212a4d51c1037c018ac8b7",
+      "fields_sha256": "51fbdd08f59a531b0302e42899a910a3c1847a4469f7240fb1ab700458ebfe76",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_18",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_18.zip",
+      "sha256": "8982d4b3fc2c43252589717afb558dc627e400816e25b5e86ae3f5bc368cb4ff",
+      "bytes": 733278,
+      "node_count": 10959,
+      "tet10_count": 5525,
+      "step_sha256": "fc504d5c082e55610a63e706d95ed5a592082dc0587ba38a1e9c3604a06f23a6",
+      "fields_sha256": "8d940c9d0401b12f06d54fe7fa1c0ef56f2cbfab722e8c1a236801a5d552d122",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_19",
+      "family": "mount",
+      "splits": {
+        "specialist": "test",
+        "external": null
+      },
+      "file": "cases/mount_prior_19.zip",
+      "sha256": "18173693140d94dea828d8f92bad837eab4d763f345ebb27d30715e20b3e4a13",
+      "bytes": 910423,
+      "node_count": 10927,
+      "tet10_count": 5705,
+      "step_sha256": "f494f2b14a3db8fac74e7a416f471da5dbfdfb35eba303f1a013fb4244ce3d1c",
+      "fields_sha256": "91122b0f23bdee981f91e432abd740ede9e7da4441ad1302442b3c6cc197ba7e",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_21",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_21.zip",
+      "sha256": "8f181f1e031bbd9736e6a1f8acb99ef31bee56f6f7116a30ef29c3b12680fe5f",
+      "bytes": 761046,
+      "node_count": 11386,
+      "tet10_count": 5770,
+      "step_sha256": "d20376dd04cc7206e47ed993b87e2501671b4404ec19791c4f63b261ab035bc6",
+      "fields_sha256": "38e1e2e2462a6038aacc45ff69725c66fdb24703ed94c20ec96a0418e6f6dbb7",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_22",
+      "family": "mount",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": "validation",
+        "external": null
+      },
+      "file": "cases/mount_prior_22.zip",
+      "sha256": "c4ad0d0708850283e62bab78b319b41bd4e92467ee20cac1f5c80948ded1327c",
+      "bytes": 793311,
+      "node_count": 11772,
+      "tet10_count": 6187,
+      "step_sha256": "b576221e0b5991b01e106d9f0d830fb6eab67c749a88510cf5daa159d9987d55",
+      "fields_sha256": "26351436fbf327374ca22527a6fbc1de12791edbb8ce0f3dccbbea7f157a1510",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_23",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_23.zip",
+      "sha256": "335d2db0490dd0814530acc4cfb031fe0baa35007f348983ba95083891ea3406",
+      "bytes": 695671,
+      "node_count": 10205,
+      "tet10_count": 5147,
+      "step_sha256": "40135f462c06bedc744e11703dbca37edd8f5bfa1b926b579429b9f56543d3dc",
+      "fields_sha256": "bd2dadcba5e5aa60b88edfce1b93bf2b471cade639d6fbcf49621960b5a4dc9e",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_24",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_24.zip",
+      "sha256": "2b6c784ca7a70b0abd585cdfece106b638f51d92f7032861169628c551ff58ed",
+      "bytes": 877255,
+      "node_count": 12720,
+      "tet10_count": 6781,
+      "step_sha256": "23e0e48f1150ded5e2a3aaf388322159de4e5c2368dc11b4b6b875caf3526832",
+      "fields_sha256": "88d5a228422a9fdf0cd34c5cd6a37e8805ec647b9c0f7f4c3e95995cfefae62f",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_25",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_25.zip",
+      "sha256": "fb9acd408841d1b02c4ee23e7f8e4659f73194551689f48d60727d086945eb2b",
+      "bytes": 774969,
+      "node_count": 11559,
+      "tet10_count": 5801,
+      "step_sha256": "09183c84dd04cdc2185b8233fec5bbac7f90a67aaaaee6ff0afe183cb6402b1a",
+      "fields_sha256": "6ced6af33771bc011e8b915d01a46f44fbe24f6f4f197519c6fe6404d75c0e7d",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_26",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_26.zip",
+      "sha256": "54aaa285dbca11125ee8b5db4b439d70327e5e5688e4f63c25eb0d35342cc29c",
+      "bytes": 718225,
+      "node_count": 10746,
+      "tet10_count": 5361,
+      "step_sha256": "a681f74a15b52dda24d6711e383f5caf46f54218e46950390f08114c2f3c2c4c",
+      "fields_sha256": "fe41af2a290b71e067b96712b3280e9e6f3541062d563927bfa212e336efe930",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_27",
+      "family": "mount",
+      "splits": {
+        "specialist": "test",
+        "external": null
+      },
+      "file": "cases/mount_prior_27.zip",
+      "sha256": "b42b6aef6cf752d0d4bdc4d53cb0681db773d05f7a83a444bd8132ff37f7c4f8",
+      "bytes": 911295,
+      "node_count": 11092,
+      "tet10_count": 5598,
+      "step_sha256": "5c3e48fdb165e69e5ec87f5c27261bcf7401b4fa9e03cd00efda5131a003e1a5",
+      "fields_sha256": "ce5fd88af2c08953c387db93ebff42249fee1631ea37c2f84979ef7e9a03f959",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_28",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_28.zip",
+      "sha256": "faf97c229afcf82bdd36d65c5eb288cffa280bdc4e88d5ddecdc54bf6949da32",
+      "bytes": 667720,
+      "node_count": 9805,
+      "tet10_count": 4937,
+      "step_sha256": "766771785185b7a34f96dac6ebe006f03ca43353cf6632f87a385e0691bcffae",
+      "fields_sha256": "f2b9179628584220bcec98273a8213ec200e63cad13a53e7cb5b75c97dbd4a6e",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_29",
+      "family": "mount",
+      "splits": {
+        "cycle1": "validation",
+        "cycle2": "validation",
+        "specialist": "validation",
+        "external": null
+      },
+      "file": "cases/mount_prior_29.zip",
+      "sha256": "11da8329b3108017e5a6c779060cc69b5b36df3c1c82935d9f522df80020f3d5",
+      "bytes": 720156,
+      "node_count": 10825,
+      "tet10_count": 5421,
+      "step_sha256": "6f61f0f60a6ff166a8d65ea761dc17cc5a97439b98375a03ec9403b804e467d0",
+      "fields_sha256": "1f4ec60ad3324b4aaaac398177f6b8b280e060aab8e1fe7441069323af6b543c",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_30",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_30.zip",
+      "sha256": "fea01821b21215bf100d15fb506a40d7a5c3d4da239da53cb3957efe3cad2c90",
+      "bytes": 636658,
+      "node_count": 9565,
+      "tet10_count": 4796,
+      "step_sha256": "7cea4e4b8f7b9b0193e52823d0329c12081f0739a315fbfd833170bc163c747f",
+      "fields_sha256": "4286a7afad02c08816017ca66b351382316eb5b08606329caee14b8f1cf52c28",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_31",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_31.zip",
+      "sha256": "0dc26f596d0cc7e48f66f960ffcbb26c791f29789f21d0d033c368b26071afee",
+      "bytes": 741009,
+      "node_count": 10885,
+      "tet10_count": 5786,
+      "step_sha256": "8d1d2b625ea9a62b0108cc2d31e1be91110c70f976f6ada358c5c82085a4b8a7",
+      "fields_sha256": "7b0c3137bf5e36e0c4dd6c0566c4a9d411955703367bf8af1df699ec43d75823",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_32",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_32.zip",
+      "sha256": "b9b72524ef5819c9ab8d7111e89b1faac91449225e80f46838948e4f7bdf2c1b",
+      "bytes": 839522,
+      "node_count": 12366,
+      "tet10_count": 6560,
+      "step_sha256": "6487dccf5c875895fbaa4aea8570ba7f57655421a341b6f5c489b99738d479af",
+      "fields_sha256": "12f9901cc300b27a60448e0a6c7501ce5bf6df954580291a976e5ff472c861f3",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    },
+    {
+      "id": "mount_prior_34",
+      "family": "mount",
+      "splits": {
+        "cycle1": "train",
+        "cycle2": "train",
+        "specialist": "train",
+        "external": null
+      },
+      "file": "cases/mount_prior_34.zip",
+      "sha256": "dc6b366f5a3874cf44018385e814c5d62cd5eec8d1ad51f52c351b4d500d14a3",
+      "bytes": 855202,
+      "node_count": 12699,
+      "tet10_count": 6672,
+      "step_sha256": "6ffa82716f386a87d32c9d5ee8b75aaf32d3ea2d4f733ca96b771814897d15cc",
+      "fields_sha256": "8e0c1fbbf5ae898bcd8e4f9f154d4069fd7582bf6a4170d87d2720da5bc695ab",
+      "units": "mm,N,MPa",
+      "source": "generated civil CAD and native P2 FEM"
+    }
+  ],
+  "ood": {
+    "id": "unseen_civil_clevis",
+    "file": "ood/unseen_civil_clevis.zip",
+    "sha256": "8d6d32fe2d021c1262cdcc21c5477233edada0032b54cd12f6244040fe6e7021",
+    "prediction": "REFUSE; no stress field"
+  }
+}

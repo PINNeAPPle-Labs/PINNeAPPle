@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "id": "mount_new_external_20270101",
+      "model": "mlp",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "mount_new_external_20270101",
+      "model": "deeponet",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "mount_new_external_20270101",
+      "model": "fno",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "angle_new_external_20270101",
+      "model": "mlp",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "angle_new_external_20270101",
+      "model": "deeponet",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "angle_new_external_20270101",
+      "model": "fno",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "flange_new_external_20270101",
+      "model": "mlp",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "flange_new_external_20270101",
+      "model": "deeponet",
+      "maximum_absolute_difference_mpa": 0.0
+    },
+    {
+      "id": "flange_new_external_20270101",
+      "model": "fno",
+      "maximum_absolute_difference_mpa": 0.0
+    }
+  ],
+  "unknown_family_refusal": "unknown topology; require new CAD/FEM data",
+  "no_target_inputs": true
+}

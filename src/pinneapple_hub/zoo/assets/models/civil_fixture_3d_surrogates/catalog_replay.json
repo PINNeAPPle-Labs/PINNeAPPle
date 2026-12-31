@@ -1,0 +1,223 @@
+{
+  "45_reference_arrays_identical": [
+    {
+      "reference": "mount_prior_00",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_02",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_04",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_06",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_07",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_08",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_09",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_10",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_13",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_14",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_15",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_16",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_18",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_21",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_23",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_24",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_25",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_26",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_28",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_30",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_31",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_32",
+      "arrays_identical": true
+    },
+    {
+      "reference": "mount_prior_34",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_01",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_03",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_05",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_06",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_07",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_08",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_09",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_new_10",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_02",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_03",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_04",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_05",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_07",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_08",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_09",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_new_10",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_cycle2_02",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_cycle2_03",
+      "arrays_identical": true
+    },
+    {
+      "reference": "angle_cycle2_04",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_cycle2_02",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_cycle2_03",
+      "arrays_identical": true
+    },
+    {
+      "reference": "flange_cycle2_04",
+      "arrays_identical": true
+    }
+  ],
+  "raw_operator_replay": [
+    {
+      "model": "full_deeponet",
+      "id": "flange_new_00",
+      "max_abs_mpa": 0.0
+    },
+    {
+      "model": "full_fno",
+      "id": "flange_new_00",
+      "max_abs_mpa": 0.0
+    }
+  ],
+  "specialist_original_heldout_replay": [
+    {
+      "case": "mount_prior_01",
+      "max_abs_mpa": 0.0
+    },
+    {
+      "case": "mount_prior_03",
+      "max_abs_mpa": 0.0
+    },
+    {
+      "case": "mount_prior_12",
+      "max_abs_mpa": 0.0
+    },
+    {
+      "case": "mount_prior_17",
+      "max_abs_mpa": 0.0
+    },
+    {
+      "case": "mount_prior_19",
+      "max_abs_mpa": 0.0
+    },
+    {
+      "case": "mount_prior_27",
+      "max_abs_mpa": 0.0
+    }
+  ],
+  "ood_diagnostic_models": "weights cataloged, original excluded-flange predictions intentionally cannot be requested under current guard; no invented validation"
+}

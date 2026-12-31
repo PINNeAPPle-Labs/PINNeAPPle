@@ -1,0 +1,166 @@
+{
+  "modelo": "Industrial equipment fixture geometry-conditioned stress surrogate",
+  "decisao": "REVIEW",
+  "score": 0.9230769230769231,
+  "cobertura": 0.8666666666666667,
+  "motivos": [
+    "Mesh refinement peak nodal stress case01: falhou \u2014 Sharp rib roots and clamp idealizations may have singular response; no contact/preload.",
+    "Independent physical experiment: n\u00e3o executada \u2014 No measured fixture stress/displacement supplied",
+    "Manufacturing, fatigue, bolt contact and preload: n\u00e3o executada \u2014 Nominal clamped washer / bore traction only",
+    "cobertura 87% abaixo do m\u00ednimo de 100%"
+  ],
+  "checagens": [
+    {
+      "name": "Native FEM free-DOF equilibrium",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 3.63929691612762e-12,
+      "limit": 1e-07,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Native load/reaction force balance",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 4.656389090028072e-13,
+      "limit": 1e-07,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "CAD versus mesh volume agreement",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 0.00033604065053809823,
+      "limit": 0.005,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Held-out geometry mean stress relative L2",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 0.24286217325952042,
+      "limit": 0.25,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Held-out worst shape stress relative L2",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 0.2918183330337306,
+      "limit": 0.4,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Held-out mean peak stress relative error",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 0.13522256241550853,
+      "limit": 0.2,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Held-out worst peak stress relative error",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 0.21709356995205714,
+      "limit": 0.35,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Relative L2 versus nearest geometry interpolation",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 0.24286217325952042,
+      "limit": 0.29455831416665107,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Guarded inference replay / OOD and CAD hash rejection",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "actual automated replay",
+      "reason": ""
+    },
+    {
+      "name": "Mesh refinement displacement preview",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 0.022489922973098816,
+      "limit": 0.05,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Mesh refinement peak nodal stress preview",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 0.033615987101543475,
+      "limit": 0.15,
+      "source": "measured numerical research study",
+      "reason": "Sharp rib roots and clamp idealizations may have singular response; no contact/preload."
+    },
+    {
+      "name": "Mesh refinement displacement case01",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 0.019702160524574415,
+      "limit": 0.05,
+      "source": "measured numerical research study",
+      "reason": ""
+    },
+    {
+      "name": "Mesh refinement peak nodal stress case01",
+      "status": "contradicts",
+      "critical": false,
+      "weight": 1.0,
+      "value": 0.16306019584429302,
+      "limit": 0.15,
+      "source": "measured numerical research study",
+      "reason": "Sharp rib roots and clamp idealizations may have singular response; no contact/preload."
+    },
+    {
+      "name": "Independent physical experiment",
+      "status": "not_run",
+      "critical": true,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": "No measured fixture stress/displacement supplied"
+    },
+    {
+      "name": "Manufacturing, fatigue, bolt contact and preload",
+      "status": "not_run",
+      "critical": false,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": "Nominal clamped washer / bore traction only"
+    }
+  ],
+  "min_coverage": 1.0,
+  "min_score": 0.8
+}

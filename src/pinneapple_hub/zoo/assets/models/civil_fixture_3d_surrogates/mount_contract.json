@@ -1,0 +1,20 @@
+{
+  "source_sha256": "2289f8f8e3da5618c404dc252a9717408edc03fda543151108340f5ae78b024a",
+  "weights_sha256": "8b883f81aa187c5dc0b1d894a82160e1b52cfc6c6c994c720a7f71c3db3d1919",
+  "names": [
+    "length_mm",
+    "width_mm",
+    "base_t_mm",
+    "web_t_mm",
+    "height_mm",
+    "boss_width_mm",
+    "boss_od_mm",
+    "force_N",
+    "lateral_ratio"
+  ],
+  "activation": "relu",
+  "layers": 4,
+  "distance_limit": 0.9120882313417236,
+  "nominal_geometry_conformal_80_halfwidth_mpa": 18.15870886087835,
+  "scope": "same exact civil mount design family; numerical REVIEW, no industrial approval"
+}

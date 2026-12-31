@@ -166,12 +166,12 @@ def library_path() -> Path | None:
     This is the quiet form of :func:`build`: it never raises, so the dispatcher can fall back. Use
     :func:`status` when the reason matters — and it does, so a report can print it.
     """
+    if not enabled():
+        return None
     override = os.environ.get("PINNEAPPLE_NATIVE_LIBRARY")
     if override:
         path = Path(override).expanduser()
         return path if path.exists() else None
-    if not enabled():
-        return None
     try:
         return build()
     except (CompilerNotFound, BuildFailed):
@@ -183,16 +183,33 @@ def library_path() -> Path | None:
 def status() -> dict:
     """Why the native backend is or is not usable, as the sentence a report prints.
 
-    Keys: ``enabled``, ``compiler``, ``library``, ``available``, ``reason``. ``available`` is ``True`` only
-    when a library exists *and* the opt-out is not set — a built file left in the cache does not make a
-    ``PINNEAPPLE_NATIVE=0`` run use it.
+    Keys: ``enabled``, ``compiler``, ``compiler_version``, ``library``, ``available``, ``reason``.
+    ``available`` is ``True`` only when a library exists *and* the opt-out is not set — a built file left
+    in the cache does not make a ``PINNEAPPLE_NATIVE=0`` run use it.
     """
-    info = {"enabled": enabled(), "compiler": compiler(), "library": None, "available": False, "reason": ""}
+    cc = compiler()
+    info = {
+        "enabled": enabled(),
+        "compiler": cc,
+        "compiler_version": _compiler_version(cc) if cc else None,
+        "library": None,
+        "available": False,
+        "reason": "",
+    }
     if not info["enabled"]:
         info["reason"] = "PINNEAPPLE_NATIVE=0: the native backend is switched off for this process"
         return info
+    override = os.environ.get("PINNEAPPLE_NATIVE_LIBRARY")
     path = library_path()
     info["library"] = str(path) if path else None
+    if override:
+        info["available"] = path is not None
+        info["reason"] = (
+            "using externally supplied library (PINNEAPPLE_NATIVE_LIBRARY)"
+            if path is not None
+            else "externally supplied library not found (PINNEAPPLE_NATIVE_LIBRARY)"
+        )
+        return info
     if path is None:
         info["reason"] = (
             "no C compiler found (looked for " + ", ".join(CANDIDATES) + f"); set {CC_ENV} to name one"

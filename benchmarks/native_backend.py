@@ -17,6 +17,8 @@ import argparse
 import json
 import platform
 import statistics
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -25,6 +27,20 @@ import numpy as np
 from pinneapple_core.native import NativeKernels, native_status, status
 
 OUT = Path(__file__).resolve().parent / "_out"
+_ARCHITECTURE_NAMES = frozenset(
+    {
+        "x86_64",
+        "amd64",
+        "arm64",
+        "aarch64",
+        "i386",
+        "i686",
+        "ppc64le",
+        "s390x",
+        "riscv64",
+        "unknown",
+    }
+)
 
 
 def _grid(n: int) -> tuple:
@@ -67,6 +83,87 @@ def _pairs(call, native, reference, reps: int) -> list:
     return samples
 
 
+def _read_proc_cpuinfo() -> str:
+    try:
+        return Path("/proc/cpuinfo").read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return ""
+
+
+def _is_architecture_token(value: str, arch: str) -> bool:
+    lowered = value.strip().lower()
+    return not lowered or lowered in _ARCHITECTURE_NAMES or (bool(arch) and lowered == arch.lower())
+
+
+def _detect_cpu_model() -> str:
+    arch = (platform.machine() or "").strip()
+    if sys.platform.startswith("linux"):
+        info = _read_proc_cpuinfo()
+        model_name = ""
+        board_model = ""
+        hardware = ""
+        for line in info.splitlines():
+            if ":" not in line:
+                continue
+            key, val = line.split(":", 1)
+            key_clean = key.strip()
+            val_clean = val.strip()
+            if not val_clean:
+                continue
+            if key_clean.lower() == "model name" and not model_name:
+                model_name = val_clean
+            elif key_clean == "Model" and not board_model and not val_clean.isdigit():
+                board_model = val_clean
+            elif key_clean.lower() == "hardware" and not hardware:
+                hardware = val_clean
+        for candidate in (model_name, board_model, hardware):
+            if candidate and not _is_architecture_token(candidate, arch):
+                return candidate
+    elif sys.platform == "darwin":
+        try:
+            proc = subprocess.run(
+                ["sysctl", "-n", "machdep.cpu.brand_string"],
+                capture_output=True,
+                text=True,
+                check=False,
+                timeout=5,
+            )
+            if proc.returncode == 0:
+                candidate = proc.stdout.strip()
+                if candidate and not _is_architecture_token(candidate, arch):
+                    return candidate
+        except (OSError, subprocess.SubprocessError):
+            pass
+
+    proc_name = (platform.processor() or "").strip()
+    if proc_name and not _is_architecture_token(proc_name, arch):
+        return proc_name
+    return "unknown"
+
+
+def _native_compiler_version(native_info: dict) -> str:
+    """Read compiler metadata only from a sibling manifest naming the loaded library."""
+    lib_path = native_info.get("library")
+    if isinstance(lib_path, str) and lib_path:
+        metadata_path = Path(lib_path).parent / "build.json"
+        if metadata_path.is_file():
+            try:
+                data = json.loads(metadata_path.read_text(encoding="utf-8"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                return "unknown"
+            if not isinstance(data, dict):
+                return "unknown"
+            manifest_lib = data.get("library")
+            if not isinstance(manifest_lib, str) or manifest_lib != Path(lib_path).name:
+                return "unknown"
+            version = data.get("compiler_version")
+            if isinstance(version, str):
+                cleaned = version.strip()
+                if cleaned:
+                    return cleaned
+    return "unknown"
+
+
 def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: int = 200) -> dict:
     native = NativeKernels()
     reference = NativeKernels(force_reference=True)
@@ -101,15 +198,24 @@ def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: in
             )
             row["numpy_spread"] = float(max(row["numpy_ms"])) / float(min(row["numpy_ms"]))
             rows.append(row)
+    build_status = status()
+    native_info = native.describe()
+    if native_info["native"]:
+        compiler_version = native_info.get("compiler_version")
+        if not isinstance(compiler_version, str) or not compiler_version.strip():
+            compiler_version = _native_compiler_version(native_info)
+        native_info["compiler_version"] = compiler_version
     return {
         "machine": {
             "platform": platform.platform(),
+            "architecture": platform.machine() or "unknown",
             "processor": platform.processor() or platform.machine(),
+            "cpu_model": _detect_cpu_model(),
             "python": platform.python_version(),
             "numpy": np.__version__,
         },
-        "native": native.describe(),
-        "status": status(),
+        "native": native_info,
+        "status": build_status,
         "reps": reps,
         "heat_steps": heat_steps,
         "jacobi_steps": jacobi_steps,
@@ -118,18 +224,36 @@ def run(sizes=(129, 513), reps: int = 11, heat_steps: int = 50, jacobi_steps: in
 
 
 def to_markdown(report: dict) -> str:
+    machine = report["machine"]
+    arch = machine.get("architecture") or "unknown"
+    cpu_model = machine.get("cpu_model")
+    if cpu_model and cpu_model != "unknown":
+        cpu_desc = f"{cpu_model} ({arch})" if arch != "unknown" else cpu_model
+    else:
+        cpu_desc = f"CPU unknown (arch: {arch})"
     lines = [
         "# Native backend vs the NumPy reference",
         "",
-        f"Machine: {report['machine']['platform']} · {report['machine']['processor']} · "
-        f"Python {report['machine']['python']} · NumPy {report['machine']['numpy']}",
+        f"Machine: {machine['platform']} · {cpu_desc} · "
+        f"Python {machine['python']} · NumPy {machine['numpy']}",
         "",
     ]
     native = report["native"]
+    host_compiler = report.get("status", {}).get("compiler_version")
     if native["native"]:
-        lines += [f"Library: `{native['library']}`", f"Build: `{native['build']}`", ""]
+        binary_compiler = native.get("compiler_version") or "unknown"
+        lines += [
+            f"Library: `{native['library']}`",
+            f"Build: `{native['build']}`",
+            f"Binary compiler: `{binary_compiler}`",
+        ]
+        if host_compiler:
+            lines.append(f"Host compiler: `{host_compiler}`")
+        lines.append("")
     else:
         lines += [f"**Native backend not available:** {native['reason']}", ""]
+        if host_compiler:
+            lines += [f"Host compiler: `{host_compiler}`", ""]
         lines += ["The table below is the reference alone; there is no speedup to report.", ""]
     header = ("| grid | operation | C median (ms) | NumPy median (ms) | speedup (median of paired ratios) | "
               "ratio range | max abs difference |")
@@ -147,17 +271,25 @@ def to_markdown(report: dict) -> str:
                 difference=f"{row['max_abs_difference']:.1e}" if has_native else "—",
             )
         )
-    lines += [
-        "",
-        f"{report['reps']} pairs per row, the two backends timed back to back and the order alternated, on the "
-        f"kernels as written — the heat and Jacobi rows carry {report['heat_steps']} and "
-        f"{report['jacobi_steps']} steps respectively. The speedup is the median of the per-pair ratios and the "
-        "range is the smallest and largest of those same ratios: on a host that is also running other work the "
-        "range is wide for both backends, and a paired ratio is the only comparison that survives it. The "
-        "difference column is the two backends' agreement, so a fast row that disagreed would be visible rather "
-        "than reported as a win.",
-        "",
-    ]
+    if native["native"]:
+        lines += [
+            "",
+            f"{report['reps']} pairs per row, the two backends timed back to back and the order alternated, on the "
+            f"kernels as written — the heat and Jacobi rows carry {report['heat_steps']} and "
+            f"{report['jacobi_steps']} steps respectively. The speedup is the median of the per-pair ratios and the "
+            "range is the smallest and largest of those same ratios: on a host that is also running other work the "
+            "range is wide for both backends, and a paired ratio is the only comparison that survives it. The "
+            "difference column is the two backends' agreement, so a fast row that disagreed would be visible rather "
+            "than reported as a win.",
+            "",
+        ]
+    else:
+        lines += [
+            "",
+            f"{report['reps']} NumPy reference timings per row; the heat and Jacobi rows carry "
+            f"{report['heat_steps']} and {report['jacobi_steps']} steps respectively. No native timings were taken.",
+            "",
+        ]
     return "\n".join(lines)
 
 
@@ -170,7 +302,7 @@ def main(argv=None) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "native_backend.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     markdown = to_markdown(report)
-    (OUT / "native_backend.md").write_text(markdown + "\n", encoding="utf-8")
+    (OUT / "native_backend.md").write_text(markdown.rstrip("\n") + "\n", encoding="utf-8")
     print(markdown)
     if not report["status"]["available"]:
         print(f"native backend unavailable: {native_status()['reason']}")

@@ -177,43 +177,78 @@ function valveMesh(system=false){
      vertices[i+12]=0
    }
    const water=[.03,.54,.72],oil=[.77,.38,.095]
+   // Offsets are local to separator inspection. Keep the PCV assembled.
+   for(let i=0;i<vertices.length;i+=13){
+     vertices[i+9]=0;vertices[i+10]=40
+   }
+   let start=vertices.length
+   function group(dx,dy,flag){
+     for(let i=start;i<vertices.length;i+=13){
+       vertices[i+9]=dx;vertices[i+10]=dy
+       if(flag!==undefined)vertices[i+12]=flag
+     }
+     start=vertices.length
+   }
    ring(83,77,332,steel,0,-43,0,0,0,true,1)
+   group(0,0)
    for(const s of [-1,1]){
      const cap=[[77,0],[75,10],[66,21],[45,32],[0,38],[0,44],[47,38],[69,26],[80,12],[83,0],[77,0]]
      turn(cap.map(([r,h])=>[r,h*s]),steel,166*s,-43,0,0,0,true,1)
+     group(s*51,0)
      ring(85,77,5,blue,164*s,-43,0,0,0,true,1)
+     group(s*19,0)
      box(103*s,-136,0,26,39,95,blue)
      box(103*s,-156,0,51,6,113,steel)
+     for(const z of [-43,43])for(const x of [-17,17]){
+       ring(4,0,7,steel,103*s+x,-150,z,0,0,false,0,0,6)
+     }
+     group(0,-37)
    }
-   // Mark liquid slices for clipping at the two modelled heights.
    for(let j=0;j<58;j++){
      const y=-76+2*j
      const depth=Math.sqrt(77*77-y*y)
      const extra=depth*.51
-     const firstLiquid=vertices.length
      box(-13-extra/2,y-43,-depth/2,304+extra,2,depth,y<-38?water:oil)
-     for(let i=firstLiquid+12;i<vertices.length;i+=13)vertices[i]=2
-     if(y<=-24)box(153+extra/2,y-43,-depth/2,25+extra,2,depth,oil)
+     group(0,0,2)
+     if(y<=-24){
+       box(153+extra/2,y-43,-depth/2,25+extra,2,depth,oil)
+       group(0,0,3)
+     }
    }
-   box(139,-77,-26,4,81,52,steel)
-   for(let i=0;i<12;i++)box(-64+i*8,-13,-25,3,57,49,steel)
-   box(-20,18,-25,98,4,50,blue)
-   box(72,16,-18,54,9,35,gold)
+   box(139,-77,-26,4,81,52,blue)
+   box(139,-37,-26,8,3,56,steel)
+   group(0,101)
+   for(let i=0;i<12;i++){
+     box(-64+i*8,-13,-25,3,57,49,steel)
+     group((i-5.5)*1.6,117)
+   }
+   for(const y of [-43,18])for(const z of [-50,0])box(-20,y,z,101,4,4,blue)
+   for(const x of [-69,29])for(const z of [-50,0])box(x,-13,z,4,62,4,blue)
+   group(0,117)
+   for(let i=0;i<9;i++)box(48+i*6,16,-18,3,9,35,gold)
+   box(72,10,-18,56,3,37,steel)
+   group(0,57)
    box(-131,-28,-18,5,45,36,blue)
+   for(const z of [-35,0])box(-140,-29,z,21,45,3,gold)
+   group(0,93)
    ring(13,9,54,blue,-227,-43,0,0,0,true)
    ring(20,10,7,steel,-249,-43,0,0,0,true)
+   group(-45,0)
    for(const x of [-49,151]){
      ring(10,7,58,blue,x,-148,0)
      ring(16,7,6,steel,x,-176,0)
    }
+   group(0,-30)
    ring(10,7,68,blue,72,68,0)
    ring(17,7,6,steel,72,53,0)
    ring(10,7,48,blue,96,99,0,0,0,true)
    ring(10,7,43,blue,231,99,0,0,0,true)
    ring(12,0,20,blue,72,99,0)
+   group(0,40)
    ring(5,0,25,steel,-92,48,0)
    ring(13,0,16,blue,-92,67,0,0,0,'front')
    ring(10,0,2,steel,-92,67,9,0,0,'front')
+   group(-49,91)
  }
  return new Float32Array(vertices)
 }
@@ -228,11 +263,12 @@ void main(){
  mat3 rot=mat3(c,-.18*s,.984*s,0.,.984,.18,-s,-.18*c,.984*c);
  vec3 p=pos+vec3(motion.xy*state.y,0.);
  p.y+=motion.z*state.z;
- fillHeight=shell>1.5?(pos.y+120.)/154.:-1.;
+ fillHeight=shell>1.5 && shell<2.5?(pos.y+120.)/154.:-1.;
  plane=shell*p.z;
  N=rot*normal;
  tint=metal;
  vec3 q=rot*p*(1.-.115*state.y);
+ if(shell>1.5 && state.y>.01)q.x=700.;
  gl_Position=vec4(q.x/280.,q.y/225.,-q.z/450.,1.);
 }`
 const fragmentSource=`
@@ -324,6 +360,19 @@ function drawValve(pct){
    c.fillText(text,right?548:12,row-6)
  }
  if(system){
+   if(e>.01){
+     label('PT-332',-92-49*e,67+91*e,9,37,false)
+     label('Defletor',-131,-28+93*e,0,100,false)
+     label('Placas',-20,-13+117*e,0,63,true)
+     label('PCV-332',165,131+40*e,0,26,true)
+     label('Demister',72,16+57*e,0,112,true)
+     label('Vertedouro',139,-37+101*e,0,157,true)
+     label('Tampo',-195-51*e,-43,0,352,false)
+     label('Berço',103,-136-37*e,0,408,true)
+     c.textAlign='center';c.fillStyle=teal;c.font='13px sans-serif'
+     c.fillText('Inspeção de montagem · líquidos ocultos',280,439)
+     return
+   }
    label('PT-332',-92,67,10,76,false)
    label('PCV-332',165,131,0,38,true)
    label('Entrada',-245,-43,0,177,false)
@@ -513,6 +562,8 @@ function drawDiagram(r){
  text('Fluxo esquemático   /   '+r.t+' s   /   '+(fault?'Cenário de falha':'Normal'),280,440,ink,13)
 }
 function showDiagram(){
+ cancelAnimationFrame(frame)
+ spread=target=0
  diagram=true
  $('hint').textContent="TOQUE EM UM EQUIPAMENTO PARA INSPECIONAR"
  $('gpu').hidden=true
@@ -572,7 +623,7 @@ function selectSystem(active){
  $('heading').textContent=system?'Separador trifásico':'Válvula de controle de gás'
  $('system').textContent=system?'Ver válvula':'Separador'
  $('system').setAttribute('aria-pressed',system)
- $('explode').hidden=system
+ $('explode').hidden=false
  $('explode').setAttribute('aria-pressed',false)
  $('assembly').setAttribute('aria-label',$('heading').textContent)
  update()

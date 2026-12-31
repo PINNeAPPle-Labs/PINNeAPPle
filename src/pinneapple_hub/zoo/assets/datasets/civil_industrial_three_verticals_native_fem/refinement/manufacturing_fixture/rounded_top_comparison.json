@@ -1,0 +1,48 @@
+{
+  "status": "REVIEW",
+  "scope": "Separate 1.5 mm top fillet geometry; vertical seams remain sharp; same nominal loading/material; not original case or design qualification. The full multi-seam fillet attempt failed volume meshing at both levels.",
+  "levels": [
+    {
+      "surface_peak_MPa": 13.979176592257746,
+      "surface_peak_xyz_m": [
+        0.1103558864991136,
+        0.05915264015328758,
+        0.037221872629697256
+      ],
+      "gauss_peak_MPa": 15.980871905554846,
+      "element_node_peak_MPa": 18.495138543385877,
+      "weighted_p99_MPa": 2.7772286143382727,
+      "displacement_mm": 0.0030930067252622033,
+      "tetrahedra": 13564,
+      "force_balance": 9.774053778961736e-15,
+      "min_p2_J": 4.6650658133595104e-11,
+      "local_h_mm": 1.7
+    },
+    {
+      "surface_peak_MPa": 16.298258694723344,
+      "surface_peak_xyz_m": [
+        0.11027569525667955,
+        0.05915264015328758,
+        0.03732554035787285
+      ],
+      "gauss_peak_MPa": 18.074019328713796,
+      "element_node_peak_MPa": 29.01158567460868,
+      "weighted_p99_MPa": 2.7676421094895707,
+      "displacement_mm": 0.0030966060816927255,
+      "tetrahedra": 20168,
+      "force_balance": 2.301489189630405e-14,
+      "min_p2_J": 1.1461204133370835e-11,
+      "local_h_mm": 1.1
+    }
+  ],
+  "relative_change": {
+    "surface_peak_MPa": 0.14229017626382473,
+    "gauss_peak_MPa": 0.1158097368986218,
+    "element_node_peak_MPa": 0.3624912905200812,
+    "weighted_p99_MPa": 0.003463780528498341,
+    "displacement_mm": 0.0011623552804477684
+  },
+  "common_physical_points": 1496,
+  "common_rel_L2": 0.029286426787104042,
+  "original_locked_case_preserved": true
+}

@@ -2,7 +2,7 @@
   "source_commit": "87eb6da50e2636f6d14485bc57d19c6045f6b37a",
   "solver": "pinneapple_simulation.numerical_solvers.tet_fem.solve_elasticity",
   "dataset_name": "civil_industrial_three_verticals_native_fem",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "tier": "experimental",
   "license": "Apache-2.0",
   "training": "no new neural model trained; frozen geometry IDs for future model work only (4/1/1 per family is a pilot, more data needed)",
@@ -409,6 +409,337 @@
         ],
         "min_coverage": 0.6,
         "min_score": 0.8
+      },
+      "local_peak_refinement": {
+        "scope": "Unchanged CAD, BC, native TET10 small strain linear elasticity; mesh-sensitive peaks not masked",
+        "thresholds": {
+          "common_rel_L2": 0.05,
+          "peak_relative_change": 0.1
+        },
+        "probe_offsets_above_web_m": [
+          0.0005,
+          0.001,
+          0.002,
+          0.004,
+          0.008
+        ],
+        "probes_xyz_m": [
+          [
+            0.10959193199227547,
+            0.05915264015328758,
+            0.03732890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.05915264015328758,
+            0.03782890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.05915264015328758,
+            0.03882890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.05915264015328758,
+            0.04082890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.05915264015328758,
+            0.04482890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.049505222842600755,
+            0.03732890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.049505222842600755,
+            0.03782890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.049505222842600755,
+            0.03882890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.049505222842600755,
+            0.04082890683710616
+          ],
+          [
+            0.10959193199227547,
+            0.049505222842600755,
+            0.04482890683710616
+          ]
+        ],
+        "sample_count": 1500,
+        "levels": [
+          {
+            "level": "cases/manufacturing_fixture/case_04",
+            "h_global_m": 0.01066,
+            "h_local_m": null,
+            "tets": 5154,
+            "nodes": 9445,
+            "p2_min_J": 2.906074867751555e-09,
+            "CAD_volume_error": 6.520017941235423e-05,
+            "force_balance_relative": 4.201232950193915e-15,
+            "relative_expected_load_error": 2.238502829573193e-16,
+            "roi_surface_peak_MPa": 5.584139958827807,
+            "roi_surface_peak_xyz_m": [
+              0.11044310741149058,
+              0.057871132509480144,
+              0.038385253098729574
+            ],
+            "roi_centroid_peak_MPa": 4.363979202024609,
+            "roi_gauss_peak_MPa": 7.483761651938441,
+            "roi_element_node_peak_MPa": 8.196389302817579,
+            "roi_volume_weight_averaged_nodal_peak_MPa": 5.325544127883405,
+            "roi_volume_weighted_centroid_p99_MPa": 2.632449416888913,
+            "displacement_mm": 0.0030384955079702796,
+            "probe_MPa": [
+              5.144294626146031,
+              4.939259542081074,
+              4.752201412620554,
+              4.02872291660547,
+              3.233764986844104,
+              5.046478452279042,
+              4.859867385221211,
+              4.729415676149537,
+              4.043348292356188,
+              3.2439931151804853
+            ],
+            "located_probes": 10
+          },
+          {
+            "level": "refinement/manufacturing_fixture",
+            "h_global_m": 0.008101599999999999,
+            "h_local_m": null,
+            "tets": 7885,
+            "nodes": 14224,
+            "p2_min_J": 1.2388317939946713e-08,
+            "CAD_volume_error": 3.039372667656255e-05,
+            "force_balance_relative": 3.624426574326617e-15,
+            "relative_expected_load_error": 2.0021777979005143e-16,
+            "roi_surface_peak_MPa": 7.764415117411421,
+            "roi_surface_peak_xyz_m": [
+              0.11058891507316995,
+              0.05675844732273932,
+              0.037794692611304866
+            ],
+            "roi_centroid_peak_MPa": 6.398355040976151,
+            "roi_gauss_peak_MPa": 9.495942282752361,
+            "roi_element_node_peak_MPa": 10.648608273877263,
+            "roi_volume_weight_averaged_nodal_peak_MPa": 7.111571638058051,
+            "roi_volume_weighted_centroid_p99_MPa": 2.7085143467419512,
+            "displacement_mm": 0.0030906821955293475,
+            "probe_MPa": [
+              5.443723062173101,
+              5.2551001161754165,
+              4.923339538940839,
+              4.45856255765765,
+              3.1657847701643007,
+              4.78503130549772,
+              5.684646726153321,
+              5.087827485355928,
+              4.193455393114996,
+              3.140629483087537
+            ],
+            "located_probes": 10,
+            "common_physical_points": 1488,
+            "common_rel_L2_vs_previous": 0.07154696732901812,
+            "roi_surface_peak_MPa_relative_change": 0.28080352809761877,
+            "roi_gauss_peak_MPa_relative_change": 0.21189899547606533,
+            "roi_element_node_peak_MPa_relative_change": 0.23028539579912702,
+            "roi_volume_weight_averaged_nodal_peak_MPa_relative_change": 0.2511438541400048,
+            "roi_volume_weighted_centroid_p99_MPa_relative_change": 0.02808363557111525,
+            "displacement_mm_relative_change": 0.016885167822998957
+          },
+          {
+            "level": "refinement/manufacturing_fixture/local/level_0",
+            "h_global_m": 0.0081016,
+            "h_local_m": 0.003,
+            "tets": 9088,
+            "nodes": 16334,
+            "p2_min_J": 6.6422391278015165e-09,
+            "CAD_volume_error": 3.1080625097096597e-05,
+            "force_balance_relative": 7.572923406802976e-15,
+            "relative_expected_load_error": 2.0021777979005143e-16,
+            "roi_surface_peak_MPa": 9.774424935093721,
+            "roi_surface_peak_xyz_m": [
+              0.11062006597675805,
+              0.05644498297845499,
+              0.03747553916475352
+            ],
+            "roi_centroid_peak_MPa": 7.496604612707323,
+            "roi_gauss_peak_MPa": 12.496306648369421,
+            "roi_element_node_peak_MPa": 13.119603418126333,
+            "roi_volume_weight_averaged_nodal_peak_MPa": 8.451684184280193,
+            "roi_volume_weighted_centroid_p99_MPa": 2.7489098919174664,
+            "displacement_mm": 0.003108988699814992,
+            "probe_MPa": [
+              6.38650896839936,
+              5.828036422855698,
+              4.486635223527804,
+              3.911059904359005,
+              3.0943560284468608,
+              5.19613822146871,
+              6.158274207689433,
+              4.53669484072182,
+              4.012975477488576,
+              3.122647834300237
+            ],
+            "located_probes": 10,
+            "common_physical_points": 1488,
+            "common_rel_L2_vs_previous": 0.05461743530270218,
+            "roi_surface_peak_MPa_relative_change": 0.20563970065038184,
+            "roi_gauss_peak_MPa_relative_change": 0.24010009117442407,
+            "roi_element_node_peak_MPa_relative_change": 0.18834373764950002,
+            "roi_volume_weight_averaged_nodal_peak_MPa_relative_change": 0.15856159754699536,
+            "roi_volume_weighted_centroid_p99_MPa_relative_change": 0.014695114341248103,
+            "displacement_mm_relative_change": 0.005888250506260739
+          },
+          {
+            "level": "refinement/manufacturing_fixture/local/level_1",
+            "h_global_m": 0.0081016,
+            "h_local_m": 0.002,
+            "tets": 10273,
+            "nodes": 18427,
+            "p2_min_J": 2.0859823574207603e-09,
+            "CAD_volume_error": 3.117967551131204e-05,
+            "force_balance_relative": 1.4112958381210341e-14,
+            "relative_expected_load_error": 2.0637976355025976e-16,
+            "roi_surface_peak_MPa": 10.789400871983133,
+            "roi_surface_peak_xyz_m": [
+              0.11067411797861063,
+              0.05291471844921805,
+              0.037342872330606236
+            ],
+            "roi_centroid_peak_MPa": 9.26056258475485,
+            "roi_gauss_peak_MPa": 16.31543030663326,
+            "roi_element_node_peak_MPa": 18.247572346404727,
+            "roi_volume_weight_averaged_nodal_peak_MPa": 10.46252903963515,
+            "roi_volume_weighted_centroid_p99_MPa": 2.7820378358236386,
+            "displacement_mm": 0.003114535949054843,
+            "probe_MPa": [
+              6.385795884774353,
+              5.037088034845851,
+              4.898529175717325,
+              3.7543917817153667,
+              3.109474086653267,
+              7.670011257503054,
+              5.745700449437047,
+              4.474245918183152,
+              3.7339759469608027,
+              3.123054336290806
+            ],
+            "located_probes": 10,
+            "common_physical_points": 1488,
+            "common_rel_L2_vs_previous": 0.048683097728894086,
+            "roi_surface_peak_MPa_relative_change": 0.09407157532954427,
+            "roi_gauss_peak_MPa_relative_change": 0.2340804739125466,
+            "roi_element_node_peak_MPa_relative_change": 0.28102198094798864,
+            "roi_volume_weight_averaged_nodal_peak_MPa_relative_change": 0.19219491269627859,
+            "roi_volume_weighted_centroid_p99_MPa_relative_change": 0.011907797758747778,
+            "displacement_mm_relative_change": 0.001781083708966091
+          },
+          {
+            "level": "refinement/manufacturing_fixture/local/level_2",
+            "h_global_m": 0.0081016,
+            "h_local_m": 0.0013,
+            "tets": 12434,
+            "nodes": 22046,
+            "p2_min_J": 3.8198631552059973e-10,
+            "CAD_volume_error": 3.136966904343756e-05,
+            "force_balance_relative": 8.758743565267667e-15,
+            "relative_expected_load_error": 2.0021777979005143e-16,
+            "roi_surface_peak_MPa": 13.398081512111498,
+            "roi_surface_peak_xyz_m": [
+              0.11047671675127585,
+              0.05764878913292175,
+              0.03712060376070453
+            ],
+            "roi_centroid_peak_MPa": 11.320360682188856,
+            "roi_gauss_peak_MPa": 19.835599627974524,
+            "roi_element_node_peak_MPa": 22.17958506072866,
+            "roi_volume_weight_averaged_nodal_peak_MPa": 12.614412883108681,
+            "roi_volume_weighted_centroid_p99_MPa": 2.773056931295158,
+            "displacement_mm": 0.003121888665080053,
+            "probe_MPa": [
+              6.076136504211578,
+              5.944009053577037,
+              4.548752097088572,
+              3.744790202673486,
+              3.133688629808166,
+              6.905244364344686,
+              6.121640431940494,
+              4.541384860897431,
+              3.740901698323147,
+              3.1138648856621702
+            ],
+            "located_probes": 10,
+            "common_physical_points": 1488,
+            "common_rel_L2_vs_previous": 0.04115885220110559,
+            "roi_surface_peak_MPa_relative_change": 0.19470553584632164,
+            "roi_gauss_peak_MPa_relative_change": 0.17746725016453258,
+            "roi_element_node_peak_MPa_relative_change": 0.17728071573737345,
+            "roi_volume_weight_averaged_nodal_peak_MPa_relative_change": 0.1705892984012763,
+            "roi_volume_weighted_centroid_p99_MPa_relative_change": 0.0032386296967535514,
+            "displacement_mm_relative_change": 0.002355214043170072
+          }
+        ],
+        "status": "REVIEW"
+      },
+      "peak_resolution_status": "REVIEW: sharp junction surface, integration-point and element-side nodal maxima still increase; fixed-location field substantially more stable.",
+      "rounded_variant_comparison": {
+        "status": "REVIEW",
+        "scope": "Separate 1.5 mm top fillet geometry; vertical seams remain sharp; same nominal loading/material; not original case or design qualification. The full multi-seam fillet attempt failed volume meshing at both levels.",
+        "levels": [
+          {
+            "surface_peak_MPa": 13.979176592257746,
+            "surface_peak_xyz_m": [
+              0.1103558864991136,
+              0.05915264015328758,
+              0.037221872629697256
+            ],
+            "gauss_peak_MPa": 15.980871905554846,
+            "element_node_peak_MPa": 18.495138543385877,
+            "weighted_p99_MPa": 2.7772286143382727,
+            "displacement_mm": 0.0030930067252622033,
+            "tetrahedra": 13564,
+            "force_balance": 9.774053778961736e-15,
+            "min_p2_J": 4.6650658133595104e-11,
+            "local_h_mm": 1.7
+          },
+          {
+            "surface_peak_MPa": 16.298258694723344,
+            "surface_peak_xyz_m": [
+              0.11027569525667955,
+              0.05915264015328758,
+              0.03732554035787285
+            ],
+            "gauss_peak_MPa": 18.074019328713796,
+            "element_node_peak_MPa": 29.01158567460868,
+            "weighted_p99_MPa": 2.7676421094895707,
+            "displacement_mm": 0.0030966060816927255,
+            "tetrahedra": 20168,
+            "force_balance": 2.301489189630405e-14,
+            "min_p2_J": 1.1461204133370835e-11,
+            "local_h_mm": 1.1
+          }
+        ],
+        "relative_change": {
+          "surface_peak_MPa": 0.14229017626382473,
+          "gauss_peak_MPa": 0.1158097368986218,
+          "element_node_peak_MPa": 0.3624912905200812,
+          "weighted_p99_MPa": 0.003463780528498341,
+          "displacement_mm": 0.0011623552804477684
+        },
+        "common_physical_points": 1496,
+        "common_rel_L2": 0.029286426787104042,
+        "original_locked_case_preserved": true
       }
     },
     "mining_conveyor_channel": {
@@ -1081,6 +1412,41 @@
       "sha256": "cca222cc350542eb770f4b0326018c0efb8d0278677ee1fac7d1fb8b762af630"
     },
     {
+      "path": "refinement/manufacturing_fixture/local/level_0/fields.npz",
+      "size": 1775130,
+      "sha256": "fe805d87e52de68f2b3f938d7baecefa7e7e943fb94648bd9d9dd55301d3cd1e"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/local/level_0/report.json",
+      "size": 2520,
+      "sha256": "d30a791aca1a90078d896ee3a27cb4c3c76fd47fee16ec6da5a6f7d76dec7743"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/local/level_1/fields.npz",
+      "size": 2025888,
+      "sha256": "b768f732549785457e96185cf83aab407e9710617e5d51551e6df78da7db58a3"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/local/level_1/report.json",
+      "size": 2522,
+      "sha256": "1a783e4deda67647a467356bd36a057cfd613219fe9dffaaf1d7356a9913dba9"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/local/level_2/fields.npz",
+      "size": 2458590,
+      "sha256": "13c7ca0bd838e44461f71501ebec3c535c890e1b4fb2da76a7ba68f3ecc8775e"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/local/level_2/report.json",
+      "size": 2524,
+      "sha256": "a17cf124e91a6ecdf6e070b0a7ddc2871551d429e81d9e6bd9b835f5914213f1"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/local/local_peak_audit.json",
+      "size": 9552,
+      "sha256": "3d9277084b6ad421a49b19b74ad489fe3dcb5684020b0728725a316730c0a843"
+    },
+    {
       "path": "refinement/manufacturing_fixture/part.step",
       "size": 105925,
       "sha256": "780b11cec604774716903b7726f086246c031182b787688751c8487a766820f8"
@@ -1089,6 +1455,71 @@
       "path": "refinement/manufacturing_fixture/report.json",
       "size": 2802,
       "sha256": "31da785d80d8659436d303b543027841cd94bffa34a35461aac77d863f1d32ae"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_comparison.json",
+      "size": 1664,
+      "sha256": "aeae70b92b404fb57700a8dd689cf0ef37e4f422fd31635f786157efcd5fe4a2"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_0/failure.json",
+      "size": 106,
+      "sha256": "d32e0fa8db232f2ac6189fc38e5ae9bb5cd46c9dd4e6821e44685a1ff9d1129a"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_0/fields.npz",
+      "size": 2682756,
+      "sha256": "10a4430c3269e2a248ea34877dcef2182e48cdb761aa38aab2dbc13f08ecf266"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_0/part.step",
+      "size": 192289,
+      "sha256": "6732fcbb4defe721e18c977e70ecd18389f0881094f289b5e80b37190bf5451b"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_0/report.json",
+      "size": 2582,
+      "sha256": "f4f39fa6afb096dd9f50f9df0188aa330b595469c2d587c36769cf7855ac8dc2"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_0/step_audit.json",
+      "size": 233,
+      "sha256": "a6134927b9d8da9dc7a090ec144f02e631f20ba68a85bc449b695c549b320b26"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_1/failure.json",
+      "size": 106,
+      "sha256": "01e737142e19ba9dbc5df0ba2ac156a3722ec592c2828f1d1538916f36748ec5"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_1/fields.npz",
+      "size": 3944411,
+      "sha256": "ab1f7f6d376a9f00a9b0b30b880de783a20b4a3c8dbfd72593e8c5347a0be588"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_1/part.step",
+      "size": 192289,
+      "sha256": "6732fcbb4defe721e18c977e70ecd18389f0881094f289b5e80b37190bf5451b"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_1/report.json",
+      "size": 2584,
+      "sha256": "39ebdef892370dc6cf61dd12a7d438225d512567262745636029a6c7dfee3ed1"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_top_variant/level_1/step_audit.json",
+      "size": 233,
+      "sha256": "a6134927b9d8da9dc7a090ec144f02e631f20ba68a85bc449b695c549b320b26"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_variant/level_0/failure.json",
+      "size": 124,
+      "sha256": "59256998f6805d984cce30b0ca864a02abba549253804c11b4b1c2396ef5ac22"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/rounded_variant/level_1/failure.json",
+      "size": 124,
+      "sha256": "5aee2e6e8a090b29d2fa0c77124c2fde294f5cdb428db5b26580eed4c92b207e"
     },
     {
       "path": "refinement/manufacturing_fixture/step_audit.json",

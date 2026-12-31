@@ -1,0 +1,89 @@
+{
+  "sector": "manufacturing_fixture",
+  "source": "native PINNeAPPle TET10",
+  "parameters": {
+    "length_m": 0.17545002997350015,
+    "width_m": 0.10865786299588834,
+    "base_m": 0.013866727865016595,
+    "boss_outer_radius_m": 0.022992637730248996,
+    "bore_radius_m": 0.010677563018748218,
+    "boss_height_m": 0.04783787285851992,
+    "rib_m": 0.009647417310686832,
+    "mount_radius_m": 0.005739756989659344,
+    "E_Pa": 80354756458.54123,
+    "nu": 0.30431258804047107,
+    "Fz_N": 2187.091350842554,
+    "Fx_N": 612.5925753669362
+  },
+  "parameter_order": [
+    "length_m",
+    "width_m",
+    "base_m",
+    "boss_outer_radius_m",
+    "bore_radius_m",
+    "boss_height_m",
+    "rib_m",
+    "mount_radius_m",
+    "E_Pa",
+    "nu",
+    "Fz_N",
+    "Fx_N"
+  ],
+  "boundary_conditions": "Rigid foundation underside; boss annular top loaded by distributed downward force plus tangential shear (no screw contact); mounting holes free.",
+  "target_h_m": 0.0081016,
+  "order": 2,
+  "high_order_optimize": true,
+  "nodes": 33857,
+  "tetrahedra": 20168,
+  "face_count": 6682,
+  "bc_face_counts": [
+    1069,
+    63
+  ],
+  "expected_net_load_N": [
+    612.5925753669362,
+    0.0,
+    -2187.091350842554
+  ],
+  "expected_net_load_relative_error": 0.0,
+  "balance": {
+    "applied_N": [
+      612.5925753669362,
+      0.0,
+      -2187.091350842554
+    ],
+    "reaction_N": [
+      -612.5925753667752,
+      -2.1861179533289032e-11,
+      2187.0913508424865
+    ],
+    "imbalance": 2.301489189630405e-14
+  },
+  "pressure_surface_area_m2": null,
+  "pressure_surface_analytic_m2": null,
+  "pressure_surface_relative_error": null,
+  "mesh_volume_m3": 0.0003306076583566755,
+  "CAD_volume_m3": 0.0003305988956075921,
+  "CAD_volume_relative_error": 2.6505681657878348e-05,
+  "min_sampled_p2_jacobian": 1.1461204133370835e-11,
+  "info": {
+    "assembly_s": 4.436958827999661,
+    "dofs": 94842,
+    "meshing_s": 2.945882688999518,
+    "solve_solver": "direct",
+    "solve_residual": 2.4587247240104043e-13,
+    "solve_seconds": 47.98768824599938
+  },
+  "max_displacement_mm": 0.0030966060816927255,
+  "peak_all_cell_MPa": 13.602098299112832,
+  "peak_all_surface_MPa": 16.298258694723344,
+  "roi_p99_cell_MPa": 6.35899621410416,
+  "roi_peak_cell_MPa": 13.602098299112832,
+  "roi_peak_surface_MPa": 16.298258694723344,
+  "elapsed_s": 56.503461936999884,
+  "variant": "different CAD: 1.5 mm fillet at 5 circular top junction segments; vertical seams unchanged",
+  "fillet_radius_m": 0.0015,
+  "target_local_h_m": 0.0011,
+  "same_original_geometry": false,
+  "unchanged_boundary_conditions": true
+}

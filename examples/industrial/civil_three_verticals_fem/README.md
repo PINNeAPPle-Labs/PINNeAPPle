@@ -46,3 +46,42 @@ Each `cases/<sector>/case_<ID>/`:
 
 `catalog.json` hash-bound all cases/refinements, numeric and industrial-scope TrustReports. Panel under `visual/PINNeAPPle_3Verticais_FEM.png`. All outputs strictly numerical research/civil engineering examples.
 
+
+## Locked fixture local-peak resolution (0.1.1)
+The original sharp-corner CAD and conditions are **unchanged**. Three additional targeted P2 meshes use 3.0, 2.0 and 1.3 mm sizes at the eight web/boss reentrant corner positions while retaining 8.10 mm global sizing. The actual meshes and all fields are available separately through the catalog. They do not alter the frozen primary split.
+
+Five levels (original global 10.66 mm, original 8.10 mm, plus three local levels):
+| Metric | Original | Uniform fine | Local 3 mm | Local 2 mm | Local 1.3 mm |
+|---|---:|---:|---:|---:|---:|
+| Surface centroid peak (MPa) | 5.584 | 7.764 | 9.774 | 10.789 | 13.398 |
+| Last two levels: relative L2 at common locations | | | | | 4.116% |
+| Last two levels: volume-weighted p99 change | | | | | 0.324% |
+| Last two levels: displacement change | | | | | 0.236% |
+| Last two levels: Gauss maximum change | | | | | 17.747% |
+| Last two levels: element-side nodal maximum change | | | | | 17.728% |
+
+The local max is mesh-sensitive (possible linear-elastic sharp reentrant singularity). Numerical status **REVIEW**, NOT a converged peak. No gate or ROI was relaxed. All ten fixed physical probes located; 1,488 common volume-sampled points; positive sampled P2 Jacobians and force balance <1.42e-14. Density-independent percentile and fixed-location measurements are separately reported; neither replaces the maximum. Do not use this for safety factors or qualification.
+
+A distinct rounded-CAD research variant with a 1.5 mm top junction fillet was also attempted. Filleting the top and vertical seams together failed Gmsh's 1D closed-loop check at both sizes; failure records retained. Top-only fillet solved twice, but still has sharp vertical junction seams, and is **REVIEW**. This is not the original CAD and must not be substituted in its split. The physical STEP export is recovered via independent geometrical selection of the same five top circular arcs; the geometry tags differ between metre and millimetre reconstruction. Original export failures retained.
+
+Reproduce with one CPU:
+```bash
+for i in 0 1 2; do python refine_local_fixture.py "$i"; done
+python evaluate_local_fixture.py
+python plot_local_fixture.py
+# multi-seam failures are expected and recorded:
+for i in 0 1; do python refine_rounded_fixture.py "$i" || true; done
+# top-only runs solve; the initial STEP export tag failure is retained and corrected by next script:
+for i in 0 1; do python refine_rounded_fixture_top.py "$i" || true; done
+python export_rounded_top.py
+python compare_rounded_top.py
+```
+
+The refined local NPZs refer to the exact original case 04 physical STEP; duplicate raw invalid-unit STEP files are not published. The corrected distinct rounded physical STEP files are published only after unit/volume audit; failed unscaled CAD exports are not offered as physical CAD.
+
+```python
+from pinneapple_hub.zoo.civil_industrial_geometry import local_fixture_refinement_report, load_local_fixture_refinement
+report = local_fixture_refinement_report()
+fine = load_local_fixture_refinement(2)
+assert report["status"] == "REVIEW"
+```

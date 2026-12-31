@@ -1,0 +1,87 @@
+{
+  "sector": "manufacturing_fixture",
+  "source": "native PINNeAPPle TET10",
+  "parameters": {
+    "length_m": 0.17545002997350015,
+    "width_m": 0.10865786299588834,
+    "base_m": 0.013866727865016595,
+    "boss_outer_radius_m": 0.022992637730248996,
+    "bore_radius_m": 0.010677563018748218,
+    "boss_height_m": 0.04783787285851992,
+    "rib_m": 0.009647417310686832,
+    "mount_radius_m": 0.005739756989659344,
+    "E_Pa": 80354756458.54123,
+    "nu": 0.30431258804047107,
+    "Fz_N": 2187.091350842554,
+    "Fx_N": 612.5925753669362
+  },
+  "parameter_order": [
+    "length_m",
+    "width_m",
+    "base_m",
+    "boss_outer_radius_m",
+    "bore_radius_m",
+    "boss_height_m",
+    "rib_m",
+    "mount_radius_m",
+    "E_Pa",
+    "nu",
+    "Fz_N",
+    "Fx_N"
+  ],
+  "boundary_conditions": "Rigid foundation underside; boss annular top loaded by distributed downward force plus tangential shear (no screw contact); mounting holes free.",
+  "target_h_m": 0.0081016,
+  "order": 2,
+  "high_order_optimize": true,
+  "nodes": 22046,
+  "tetrahedra": 12434,
+  "face_count": 5244,
+  "bc_face_counts": [
+    1069,
+    63
+  ],
+  "expected_net_load_N": [
+    612.5925753669362,
+    0.0,
+    -2187.091350842554
+  ],
+  "expected_net_load_relative_error": 2.0021777979005143e-16,
+  "balance": {
+    "applied_N": [
+      612.5925753669362,
+      0.0,
+      -2187.0913508425547
+    ],
+    "reaction_N": [
+      -612.5925753668748,
+      9.833911462919787e-12,
+      2187.091350842507
+    ],
+    "imbalance": 8.758743565267667e-15
+  },
+  "pressure_surface_area_m2": null,
+  "pressure_surface_analytic_m2": null,
+  "pressure_surface_relative_error": null,
+  "mesh_volume_m3": 0.0003305903334586826,
+  "CAD_volume_m3": 0.0003305799632746423,
+  "CAD_volume_relative_error": 3.136966904343756e-05,
+  "min_sampled_p2_jacobian": 3.8198631552059973e-10,
+  "info": {
+    "assembly_s": 2.7324931550001565,
+    "dofs": 59409,
+    "meshing_s": 2.3099459459999707,
+    "solve_solver": "direct",
+    "solve_residual": 2.1630353056475444e-13,
+    "solve_seconds": 25.559319760999642
+  },
+  "max_displacement_mm": 0.003121888665080053,
+  "peak_all_cell_MPa": 11.320360682188856,
+  "peak_all_surface_MPa": 13.398081512111498,
+  "roi_p99_cell_MPa": 5.17593292232248,
+  "roi_peak_cell_MPa": 11.320360682188856,
+  "roi_peak_surface_MPa": 13.398081512111498,
+  "elapsed_s": 31.414641188999667,
+  "target_local_h_m": 0.0013,
+  "same_geometry": true,
+  "mesh_control": "eight CAD reentrant web-boss corners; transition 0.65, 2 mm core; unchanged loading/CAD"
+}

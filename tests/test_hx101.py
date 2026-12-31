@@ -84,3 +84,27 @@ class TestCounterflow(unittest.TestCase):
         for r in rows:
             self.assertGreater(r["dp"], 0)
             self.assertTrue(0 < r["kw"] < 4.18 * 65)
+
+    def test_radial_poiseuille(self):
+        from pinneapple_systems.digital_twin.hx101_flow import solve
+
+        result = solve(.017, 3, .1/19, 64)
+        reference = 128 * .000547 * 3 * (.1/19) / (988 * math.pi * .017**4)
+        self.assertAlmostEqual(result["dp"], reference, places=8)
+        self.assertEqual(result["velocity"][0], 0)
+        for radius, v in zip(result["radius_fraction"], result["velocity"]):
+            self.assertAlmostEqual(v, result["velocity"][-1]*(1-radius**2))
+
+    def test_pressure_surrogate(self):
+        from pinneapple_systems.digital_twin.hx101_flow import evaluate, predict
+
+        data = evaluate(simulate(), 17)
+        self.assertEqual(data["status"], "unvalidated")
+        self.assertTrue(all(data["checks"].values()))
+        self.assertFalse({x["flow"] for x in data["train"]} & {x["flow"] for x in data["held"]})
+        self.assertEqual(len(data["held"]), 12)
+        with self.assertRaises(ValueError):
+            predict(data["model"], 2)
+        with self.assertRaises(ValueError):
+            evaluate(simulate(), 20)
+        self.assertNotIn("model", evaluate(simulate(tubes=37)))

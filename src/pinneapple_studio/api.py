@@ -64,9 +64,11 @@ def router(queue=None) -> APIRouter:
             jobs["q"] = make()
         return jobs["q"]
 
-    from .pcv332 import replay
+    from .pcv332 import options, plan, replay
 
     r.add_api_route("/pcv332", replay, methods=["GET"], response_class=HTMLResponse)
+    r.add_api_route("/pcv332/options", options, methods=["GET"])
+    r.add_api_route("/pcv332/plan", plan, methods=["POST"])
 
     @r.get("/summary")
     def summary() -> dict[str, Any]:

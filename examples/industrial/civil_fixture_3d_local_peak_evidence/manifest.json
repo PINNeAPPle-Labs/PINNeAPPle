@@ -1,0 +1,100 @@
+{
+  "scope": "Civil mount, wall angle, ribbed flange only. Nine actual fixed-CAD local P2 stress solves. Previous peak nonconvergence retained, not new model training or validation. Outside wheel package.",
+  "artifacts": [
+    {
+      "path": "src/pinneapple_hub/zoo/assets/models/civil_fixture_3d_surrogates/cycle1_historical_predictions.zip",
+      "bytes": 1503487,
+      "sha256": "1cffa6cd68ef937ecce2a48810ea4616565cd5cf769a450f1af676ea5a2823d9"
+    },
+    {
+      "path": "src/pinneapple_hub/zoo/assets/models/civil_fixture_3d_surrogates/cycle2_historical_predictions.zip",
+      "bytes": 1846975,
+      "sha256": "d6296a9482c90f56e19dafdf1dd878836ccd1256068e8ac6d0c0f8d64f50f3a8"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/mount/frozen_geometry_and_probes.zip",
+      "bytes": 1171863,
+      "sha256": "a65b1ba7e1bfe2a919ebe4a2327ef111c7f74eafd455fb4a2cd1176f5af4ee98"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/mount/fields_1.3.npz",
+      "bytes": 4455960,
+      "sha256": "bdb478ea942ad15bfde6110da606e2df4d3c276a7da0d4b2019c1c1a5047577e"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/mount/fields_2.npz",
+      "bytes": 3886805,
+      "sha256": "293707a6731c21b38bb487ea4637b532e276a5f192320eba49705d234b2fc721"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/mount/fields_3.npz",
+      "bytes": 3652639,
+      "sha256": "8b9e8c5cf7a32cbb1b8ca9681dc315bf3d499e6f00ac8c06d4127aa1623aaf4b"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/angle/frozen_geometry_and_probes.zip",
+      "bytes": 2452015,
+      "sha256": "6920b8b07e259b2d4d0ba8c92a52aed33ffb423545e1f3be56a294101510f7e8"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/angle/fields_1.3.npz",
+      "bytes": 5159200,
+      "sha256": "d4d3661ec34ce018d761019f84d3ea751f8bf971d034da70a5388d70dec07e33"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/angle/fields_2.npz",
+      "bytes": 4729460,
+      "sha256": "70faeb588844155043010ad96168094790a454221d8832374ab2f41e721c35d8"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/angle/fields_3.npz",
+      "bytes": 4537413,
+      "sha256": "13359586a0a10b1e1ac9f53bd38e05484741fbd6d0cace3e793477e8c6a47dd6"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/flange/frozen_geometry_and_probes.zip",
+      "bytes": 2822831,
+      "sha256": "97d5ffc913d00a7d0f086aa2c2a7b45af3d5df7ef295074bb5fefaf2463d20a6"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/flange/fields_1.3.npz",
+      "bytes": 5988630,
+      "sha256": "dab254fcb780d1b233c63e2e85710c97d8e308877ddfb57efb5dbf0965040a85"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/flange/fields_2.npz",
+      "bytes": 5653258,
+      "sha256": "72f08e335f8b798ba5af07b9cdb05f105bc48e6d47fad77d5671d94a05b3f11b"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/flange/fields_3.npz",
+      "bytes": 5509761,
+      "sha256": "7237c0ee532a18929c1b929be5e0140dfdee0542c23656fad30197350aec6a69"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/local_families.py",
+      "bytes": 14442,
+      "sha256": "332faabc0ce28265512ea32a503753fd8a608704c4e51039cc1e20e250bb93e8"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/evaluate_common_probes.py",
+      "bytes": 2657,
+      "sha256": "b75c44636d0ff5be00a1036cd49f361f1e25d107536afc069e07d3ccc03124d0"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/run_local.py",
+      "bytes": 2310,
+      "sha256": "b5f82d5828f094775098e9a7183dc63b2726cfd1f28eedfc84bfa667498ee5d0"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/fixture_local_summary.json",
+      "bytes": 17730,
+      "sha256": "5e1903096cdda7580cac8350ce35a1b002baae20997aee2adabbd707c54a5c61"
+    },
+    {
+      "path": "examples/industrial/civil_fixture_3d_local_peak_evidence/test_probes.py",
+      "bytes": 648,
+      "sha256": "9f46233df433a51c8a00b7b41c1f2d86a983f7252d2ad02852a2c8ebb0ab17fb"
+    }
+  ]
+}

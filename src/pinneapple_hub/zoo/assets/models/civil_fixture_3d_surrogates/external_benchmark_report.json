@@ -1,0 +1,388 @@
+{
+  "scope": "new independent civil industrial geometry tests; frozen research models, geometry/BC-only inference before FEM; no training or tuning; same native nodes and units",
+  "lock_sha256": "20c8dea45a5d95f822341b5bd91f8b6a94426fddffd497d48665ebd81cdc00b5",
+  "model_sha256": {
+    "deeponet": "385b5a5f29f12a9b359c3e44dab18b35a4afa9ee5a39e32e89175cb38c2b3689",
+    "fno": "fddc64d764dc5e2ff19fc99f073a696626837f7c14e549fccc212c3a313f18f9",
+    "mlp": "1d047e00e28e8ad54d0dccda542bfdbc286062032d25b28ecd8209dcb78fd1d4"
+  },
+  "cases": [
+    {
+      "id": "mount_new_external_20270101",
+      "family": "mount",
+      "params": [
+        141.51564,
+        94.69621,
+        10.89053,
+        13.61331,
+        55.71048,
+        24.87944,
+        44.6081,
+        3877.8934,
+        0.16416
+      ],
+      "nearest_prior_geometry_distance": 0.5529912790055163,
+      "guard_distance": 0.823630415351858,
+      "guard_limit": 0.9120882313417236,
+      "mesh_size_mm": 7.0,
+      "mesh_opt": "0",
+      "attempt": 0,
+      "CAD_and_mesh_seconds": 0.42298489099994185,
+      "geometry_preprocess_seconds": 1.0596196199994665,
+      "template_seconds": 0.07338563699977385,
+      "FEM_reference_seconds": 2.091403759000059,
+      "nodes": 10833,
+      "mesh_correspondence_max_mm": 0.0,
+      "prediction_sha256_before_FEM": "34999d774a91a19f4f89b2d270ce459cf13d1d0cc711557dfb3c343ff03c17fe",
+      "FEM_force_balance": 3.941214243067724e-14,
+      "FEM_residual": 8.604286244770643e-13,
+      "models": {
+        "template": {
+          "mae_mpa": 0.6914010906166174,
+          "rmse_mpa": 1.135094099206235,
+          "relative_l2": 0.23877983283869822,
+          "p99_true_mpa": 14.502742054745843,
+          "p99_pred_mpa": 11.97689437866211,
+          "p99_relative_error": 0.17416345588641158,
+          "peak_true_mpa": 35.63567237447063,
+          "peak_pred_mpa": 21.702939987182617,
+          "peak_relative_error": 0.3909771153151978,
+          "max_abs_error_mpa": 16.270710750325122,
+          "hotspot_top5pct_mae_mpa": 2.652122420367952,
+          "inference_seconds": 0.07338563699977385,
+          "conformal_nominal_80_halfwidth_mpa": null,
+          "actual_all_nodes_covered": null,
+          "disposition": "REJECT"
+        },
+        "mlp": {
+          "mae_mpa": 1.3675433580471854,
+          "rmse_mpa": 2.210678375543788,
+          "relative_l2": 0.4650411039416062,
+          "p99_true_mpa": 14.502742054745843,
+          "p99_pred_mpa": 16.133697509765625,
+          "p99_relative_error": 0.11245841985351122,
+          "peak_true_mpa": 35.63567237447063,
+          "peak_pred_mpa": 21.5213623046875,
+          "peak_relative_error": 0.3960725062646667,
+          "max_abs_error_mpa": 19.017191692097583,
+          "hotspot_top5pct_mae_mpa": 3.627620127749557,
+          "inference_seconds": 0.02825005799968494,
+          "conformal_nominal_80_halfwidth_mpa": 122.93657684326172,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        },
+        "deeponet": {
+          "mae_mpa": 0.6271566607836789,
+          "rmse_mpa": 1.0029187955482528,
+          "relative_l2": 0.21097526849911838,
+          "p99_true_mpa": 14.502742054745843,
+          "p99_pred_mpa": 13.857343673706055,
+          "p99_relative_error": 0.04450181755998271,
+          "peak_true_mpa": 35.63567237447063,
+          "peak_pred_mpa": 26.05510711669922,
+          "peak_relative_error": 0.26884760745064323,
+          "max_abs_error_mpa": 13.61126181249843,
+          "hotspot_top5pct_mae_mpa": 1.9321971196782466,
+          "inference_seconds": 0.00552823999987595,
+          "conformal_nominal_80_halfwidth_mpa": 117.24563598632812,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        },
+        "fno": {
+          "mae_mpa": 0.6751403127886745,
+          "rmse_mpa": 1.1384945445738215,
+          "relative_l2": 0.23949515483448447,
+          "p99_true_mpa": 14.502742054745843,
+          "p99_pred_mpa": 12.443931579589844,
+          "p99_relative_error": 0.14196008364378782,
+          "peak_true_mpa": 35.63567237447063,
+          "peak_pred_mpa": 21.03107452392578,
+          "peak_relative_error": 0.40983084862480584,
+          "max_abs_error_mpa": 16.927138133747974,
+          "hotspot_top5pct_mae_mpa": 2.6926062540876954,
+          "inference_seconds": 0.036259430999962206,
+          "conformal_nominal_80_halfwidth_mpa": 120.4825668334961,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        }
+      }
+    },
+    {
+      "id": "angle_new_external_20270101",
+      "family": "angle",
+      "params": [
+        130.33321,
+        103.45221,
+        125.31845,
+        11.99834,
+        9.35056,
+        6.0748,
+        0.62033,
+        2174.83782,
+        0.16267
+      ],
+      "nearest_prior_geometry_distance": 0.5008191178901821,
+      "guard_distance": 0.6526499025486909,
+      "guard_limit": 0.7376663151246876,
+      "mesh_size_mm": 7.0,
+      "mesh_opt": "1",
+      "attempt": 0,
+      "CAD_and_mesh_seconds": 0.5480947469995954,
+      "geometry_preprocess_seconds": 1.2257870160001403,
+      "template_seconds": 0.10373389800042787,
+      "FEM_reference_seconds": 2.4010495989996343,
+      "nodes": 15132,
+      "mesh_correspondence_max_mm": 0.0,
+      "prediction_sha256_before_FEM": "e7b38bfcafc0cbd81d38e6b19fa2127cb906c2f9b95d4735c85950dd8815bb08",
+      "FEM_force_balance": 3.1528877110208884e-13,
+      "FEM_residual": 9.868344743353142e-12,
+      "models": {
+        "template": {
+          "mae_mpa": 1.6243089003470144,
+          "rmse_mpa": 2.7012826796545633,
+          "relative_l2": 0.3056903938827064,
+          "p99_true_mpa": 30.818213056760335,
+          "p99_pred_mpa": 29.408082962036133,
+          "p99_relative_error": 0.045756387371553776,
+          "peak_true_mpa": 72.11745224436119,
+          "peak_pred_mpa": 33.079505920410156,
+          "peak_relative_error": 0.541310669041326,
+          "max_abs_error_mpa": 48.047631840308455,
+          "hotspot_top5pct_mae_mpa": 3.510643890476839,
+          "inference_seconds": 0.10373389800042787,
+          "conformal_nominal_80_halfwidth_mpa": null,
+          "actual_all_nodes_covered": null,
+          "disposition": "REJECT"
+        },
+        "mlp": {
+          "mae_mpa": 2.3645103433123413,
+          "rmse_mpa": 3.986789543425971,
+          "relative_l2": 0.4511646541239399,
+          "p99_true_mpa": 30.818213056760335,
+          "p99_pred_mpa": 30.927993774414062,
+          "p99_relative_error": 0.003562202566759322,
+          "peak_true_mpa": 72.11745224436119,
+          "peak_pred_mpa": 40.5101318359375,
+          "peak_relative_error": 0.43827561047672814,
+          "max_abs_error_mpa": 57.02446709116295,
+          "hotspot_top5pct_mae_mpa": 7.622096088537317,
+          "inference_seconds": 0.011656683000182966,
+          "conformal_nominal_80_halfwidth_mpa": 122.93657684326172,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        },
+        "deeponet": {
+          "mae_mpa": 1.618683871460374,
+          "rmse_mpa": 2.7107888448050557,
+          "relative_l2": 0.30676615814501595,
+          "p99_true_mpa": 30.818213056760335,
+          "p99_pred_mpa": 29.86812400817871,
+          "p99_relative_error": 0.030828816934705794,
+          "peak_true_mpa": 72.11745224436119,
+          "peak_pred_mpa": 34.44575881958008,
+          "peak_relative_error": 0.5223658386757088,
+          "max_abs_error_mpa": 47.17285118540123,
+          "hotspot_top5pct_mae_mpa": 3.355824475966842,
+          "inference_seconds": 0.0053361560003395425,
+          "conformal_nominal_80_halfwidth_mpa": 117.24563598632812,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        },
+        "fno": {
+          "mae_mpa": 1.5665389785973827,
+          "rmse_mpa": 2.6600067643857623,
+          "relative_l2": 0.301019408912706,
+          "p99_true_mpa": 30.818213056760335,
+          "p99_pred_mpa": 29.632938385009766,
+          "p99_relative_error": 0.038460201101457626,
+          "peak_true_mpa": 72.11745224436119,
+          "peak_pred_mpa": 32.030303955078125,
+          "peak_relative_error": 0.5558591858382996,
+          "max_abs_error_mpa": 52.074046711524275,
+          "hotspot_top5pct_mae_mpa": 4.777452134283418,
+          "inference_seconds": 0.025683996000225306,
+          "conformal_nominal_80_halfwidth_mpa": 120.4825668334961,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        }
+      }
+    },
+    {
+      "id": "flange_new_external_20270101",
+      "family": "flange",
+      "params": [
+        135.95341,
+        10.98535,
+        68.91399,
+        59.80458,
+        26.15389,
+        7.20713,
+        11.14091,
+        2490.42391,
+        0.14368
+      ],
+      "nearest_prior_geometry_distance": 0.5816428320166649,
+      "guard_distance": 0.5955928194130334,
+      "guard_limit": 0.9039292888872597,
+      "mesh_size_mm": 7.0,
+      "mesh_opt": "0",
+      "attempt": 0,
+      "CAD_and_mesh_seconds": 0.4481619399994088,
+      "geometry_preprocess_seconds": 1.1863325959993745,
+      "template_seconds": 0.10388858300029824,
+      "FEM_reference_seconds": 2.6582361150003635,
+      "nodes": 15438,
+      "mesh_correspondence_max_mm": 0.0,
+      "prediction_sha256_before_FEM": "4b484fab34b368eceb91d41987943ea833b4b43c53dd00773b44169a5767ca73",
+      "FEM_force_balance": 1.3580593848757964e-13,
+      "FEM_residual": 2.9397051708553508e-12,
+      "models": {
+        "template": {
+          "mae_mpa": 0.3690584812414387,
+          "rmse_mpa": 0.5553978182230136,
+          "relative_l2": 0.15542455790865348,
+          "p99_true_mpa": 9.741579008063388,
+          "p99_pred_mpa": 9.560636520385742,
+          "p99_relative_error": 0.018574246282648265,
+          "peak_true_mpa": 20.602783247826046,
+          "peak_pred_mpa": 18.402807235717773,
+          "peak_relative_error": 0.10678052502156032,
+          "max_abs_error_mpa": 5.002770468590207,
+          "hotspot_top5pct_mae_mpa": 0.9304982602082185,
+          "inference_seconds": 0.10388858300029824,
+          "conformal_nominal_80_halfwidth_mpa": null,
+          "actual_all_nodes_covered": null,
+          "disposition": "REVIEW"
+        },
+        "mlp": {
+          "mae_mpa": 0.9865213336687049,
+          "rmse_mpa": 1.4240153956115726,
+          "relative_l2": 0.3985016794379514,
+          "p99_true_mpa": 9.741579008063388,
+          "p99_pred_mpa": 9.200103759765625,
+          "p99_relative_error": 0.055583930269370925,
+          "peak_true_mpa": 20.602783247826046,
+          "peak_pred_mpa": 12.329340934753418,
+          "peak_relative_error": 0.401569157601346,
+          "max_abs_error_mpa": 11.178158804771847,
+          "hotspot_top5pct_mae_mpa": 2.5902513905858013,
+          "inference_seconds": 0.011997947999589087,
+          "conformal_nominal_80_halfwidth_mpa": 122.93657684326172,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        },
+        "deeponet": {
+          "mae_mpa": 0.3400274918132852,
+          "rmse_mpa": 0.5260276849855454,
+          "relative_l2": 0.14720551234459833,
+          "p99_true_mpa": 9.741579008063388,
+          "p99_pred_mpa": 9.511516571044922,
+          "p99_relative_error": 0.02361654479505188,
+          "peak_true_mpa": 20.602783247826046,
+          "peak_pred_mpa": 18.520580291748047,
+          "peak_relative_error": 0.1010641587125229,
+          "max_abs_error_mpa": 4.877571150658078,
+          "hotspot_top5pct_mae_mpa": 0.8943526593712061,
+          "inference_seconds": 0.004601535999427142,
+          "conformal_nominal_80_halfwidth_mpa": 117.24563598632812,
+          "actual_all_nodes_covered": true,
+          "disposition": "REVIEW"
+        },
+        "fno": {
+          "mae_mpa": 0.35360608821914435,
+          "rmse_mpa": 0.5980935897785855,
+          "relative_l2": 0.16737269886431172,
+          "p99_true_mpa": 9.741579008063388,
+          "p99_pred_mpa": 8.347044944763184,
+          "p99_relative_error": 0.1431527745292532,
+          "peak_true_mpa": 20.602783247826046,
+          "peak_pred_mpa": 16.19081687927246,
+          "peak_relative_error": 0.21414419185423042,
+          "max_abs_error_mpa": 6.698664709923214,
+          "hotspot_top5pct_mae_mpa": 1.220918074147503,
+          "inference_seconds": 0.0251320659999692,
+          "conformal_nominal_80_halfwidth_mpa": 120.4825668334961,
+          "actual_all_nodes_covered": true,
+          "disposition": "REJECT"
+        }
+      }
+    }
+  ],
+  "ood": {
+    "family": "unseen_civil_clevis",
+    "status": "REFUSE",
+    "reason": "unknown topology; require new CAD/FEM data",
+    "geometry_valid": true,
+    "volume_mm3": 133912.00051334893,
+    "step_sha256": "4a5808dc77495ec8d4f62b32ff7af99fa6477e3324099e6d8dfbd4f2c9944117",
+    "stress_prediction_generated": false
+  },
+  "mlp_original_guard": {
+    "mount_new_external_20270101": {
+      "distance": 0.823630415351858,
+      "limit": 0.9120882313417236,
+      "status": "research_screen"
+    },
+    "angle_new_external_20270101": {
+      "distance": 0.6526499025486909,
+      "limit": 0.7376663151246876,
+      "status": "research_screen"
+    },
+    "flange_new_external_20270101": {
+      "distance": 0.5955928194130334,
+      "limit": 0.9722574312416914,
+      "status": "research_screen"
+    }
+  },
+  "portable_replay": {
+    "checks": [
+      {
+        "id": "mount_new_external_20270101",
+        "model": "mlp",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "mount_new_external_20270101",
+        "model": "deeponet",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "mount_new_external_20270101",
+        "model": "fno",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "angle_new_external_20270101",
+        "model": "mlp",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "angle_new_external_20270101",
+        "model": "deeponet",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "angle_new_external_20270101",
+        "model": "fno",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "flange_new_external_20270101",
+        "model": "mlp",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "flange_new_external_20270101",
+        "model": "deeponet",
+        "maximum_absolute_difference_mpa": 0.0
+      },
+      {
+        "id": "flange_new_external_20270101",
+        "model": "fno",
+        "maximum_absolute_difference_mpa": 0.0
+      }
+    ],
+    "unknown_family_refusal": "unknown topology; require new CAD/FEM data",
+    "no_target_inputs": true
+  }
+}

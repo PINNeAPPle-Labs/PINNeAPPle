@@ -1,0 +1,52 @@
+{
+  "checks": {
+    "family_excluded_rejected": true,
+    "outside_bounds_rejected": true,
+    "cycle1_void_mask_enforced": true,
+    "cycle2_void_mask_enforced": true,
+    "deeponet_checkpoint_replay": true,
+    "fno_checkpoint_replay": true
+  },
+  "known_family_validation_distance_limits": {
+    "mount": 0.9120882313417236,
+    "angle": 0.7376663151246876,
+    "flange": 0.9039292888872597
+  },
+  "fresh_test_query_guard": [
+    {
+      "id": "mount_cycle2_00",
+      "disposition": "research_screen",
+      "nearest_distance": 0.6770608549579766
+    },
+    {
+      "id": "mount_cycle2_01",
+      "disposition": "research_screen",
+      "nearest_distance": 0.8372280146823976
+    },
+    {
+      "id": "angle_cycle2_00",
+      "disposition": "REFUSE",
+      "reason": "outside observed validation reference distance; run FEM"
+    },
+    {
+      "id": "angle_cycle2_01",
+      "disposition": "research_screen",
+      "nearest_distance": 0.7336040856415477
+    },
+    {
+      "id": "flange_cycle2_00",
+      "disposition": "research_screen",
+      "nearest_distance": 0.6481480957076597
+    },
+    {
+      "id": "flange_cycle2_01",
+      "disposition": "REFUSE",
+      "reason": "outside observed validation reference distance; run FEM"
+    }
+  ],
+  "explicit_ood_diagnostic_not_deployable": {
+    "deeponet_l2": 0.6348083317279816,
+    "fno_l2": 2.6700013875961304
+  },
+  "scope": "research numerical only; no certified critical use"
+}

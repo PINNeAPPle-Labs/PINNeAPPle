@@ -1,0 +1,89 @@
+{
+  "authors": "Jeetram Yogi and Devang Vipin Khakhar",
+  "doi": "10.1017/jfm.2025.11066",
+  "license": "CC-BY-4.0",
+  "figure": "19(a), GS1.5 blue square markers; measured, not fitted curves",
+  "figure_url": "https://static.cambridge.org/binary/version/id/urn%3Acambridge.org%3Aid%3Abinary%3A20260113120216174-0665%3AS0022112025110665_fig19.png?pub-status=live",
+  "figure_sha256": "e387f09253586f7152c6b96641e008e8bf0332257f8c7c3cd5e45267168a182b",
+  "image_size_px": [
+    2853,
+    1638
+  ],
+  "digitization": {
+    "axis_zero_y_px": 1372,
+    "axis_200_y_px": 128,
+    "pixel_bound": 4,
+    "method": "Blue mask B>235,R<25,G<25. For each marker count 40+ blue pixels per row within center x±22, search within visually selected y±40. Average first/last blue rows; axis linear. Digitization bound ±4px is not experimental uncertainty.",
+    "density_kg_m3": 2470
+  },
+  "exact_25mm_kg_s": 0.229,
+  "exact_source": "JFM Figure 22 caption",
+  "rows": [
+    {
+      "opening_mm": 10,
+      "center_px": [
+        522,
+        1265.5
+      ],
+      "scaled_flux_cm3_s": 17.122186495176848,
+      "mass_flow_kg_s": 0.04229180064308682,
+      "digitization_half_width_kg_s": 0.0015884244372990355,
+      "classification": "proposed_holdout"
+    },
+    {
+      "opening_mm": 15,
+      "center_px": [
+        677,
+        1115
+      ],
+      "scaled_flux_cm3_s": 41.31832797427653,
+      "mass_flow_kg_s": 0.10205627009646302,
+      "digitization_half_width_kg_s": 0.0015884244372990355,
+      "classification": "proposed_holdout"
+    },
+    {
+      "opening_mm": 20,
+      "center_px": [
+        832,
+        969
+      ],
+      "scaled_flux_cm3_s": 64.79099678456592,
+      "mass_flow_kg_s": 0.1600337620578778,
+      "digitization_half_width_kg_s": 0.0015884244372990355,
+      "classification": "proposed_holdout"
+    },
+    {
+      "opening_mm": 25,
+      "center_px": [
+        987,
+        795.5
+      ],
+      "scaled_flux_cm3_s": 92.68488745980707,
+      "mass_flow_kg_s": 0.22893167202572345,
+      "digitization_half_width_kg_s": 0.0015884244372990355,
+      "classification": "author_calibration"
+    },
+    {
+      "opening_mm": 30,
+      "center_px": [
+        1143,
+        649.5
+      ],
+      "scaled_flux_cm3_s": 116.15755627009646,
+      "mass_flow_kg_s": 0.2869091639871383,
+      "digitization_half_width_kg_s": 0.0015884244372990355,
+      "classification": "proposed_holdout"
+    },
+    {
+      "opening_mm": 35,
+      "center_px": [
+        1298,
+        418.5
+      ],
+      "scaled_flux_cm3_s": 153.29581993569133,
+      "mass_flow_kg_s": 0.3786406752411576,
+      "digitization_half_width_kg_s": 0.0015884244372990355,
+      "classification": "proposed_holdout"
+    }
+  ]
+}

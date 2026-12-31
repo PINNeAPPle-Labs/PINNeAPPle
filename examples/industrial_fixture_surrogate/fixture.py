@@ -1,0 +1,84 @@
+"""Civil industrial equipment mounting bracket family: genuine CAD + native P2 FEM.
+Units mm, N, MPa. No contact or bolt preload: clamped washer patches and distributed
+nominal lug bore traction. Research reference, not an industrial qualification.
+"""
+from pathlib import Path
+import time,json,argparse
+import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.linalg import spsolve
+import gmsh,cadquery as cq
+from pinneapple_design.generative.ir import GeometrySpec
+from pinneapple_design.generative.compile import compile_spec,export_build
+from pinneapple_design.generative.gate import geometry_gate
+from pinneapple_simulation.numerical_solvers.tet_fem import TetMesh,dshape,_Bmat,_scatter
+
+BOUNDS=np.array([[120,150],[90,115],[8,12],[10,16],[52,72],[22,34],[40,49],[1800,4500],[0.,.22]],float)
+NAMES=['length_mm','width_mm','base_t_mm','web_t_mm','height_mm','boss_width_mm','boss_od_mm','force_N','lateral_ratio']
+
+def translation(p,xyz):return {'op':'translate','part':p,'x':float(xyz[0]),'y':float(xyz[1]),'z':float(xyz[2])}
+def rotation(p,axis,ang):return {'op':'rotate','part':p,'axis':axis,'angle':ang}
+def box(center,extent):return translation({'op':'box','length':float(extent[0]),'width':float(extent[1]),'height':float(extent[2])},center)
+def cylinder(center,d,h,along='z'):
+    p={'op':'cylinder','diameter':float(d),'height':float(h)}
+    if along=='y':p=rotation(p,'x',90.)
+    return translation(p,center)
+def prism_xz(points,t,center_y):return translation(rotation({'op':'prism','points':[[float(x),float(z)] for x,z in points],'height':float(t)},'x',90.),(0,center_y+t/2,0))
+# y-z plane via rotation local x->y, local y->z, local z->x (cyclic)
+def prism_yz(points,t,center_x):return translation(rotation(rotation({'op':'prism','points':[[float(y),float(z)] for y,z in points],'height':float(t)},'x',90.),'z',90.),(center_x-t/2,0,0))
+
+def geometry(params):
+    L,W,tb,tw,H,bw,OD,F,lr=map(float,params);x0=L*.12;z0=H;hole=18.;rd=OD/2;mount=11.
+    parts=[box((0,0,tb/2),(L,W,tb)),prism_xz([(-L/2+10,tb-1),(x0+rd,tb-1),(x0+rd,z0),(x0-rd,z0),(-L/2+10,tb+8)],tw,0),cylinder((x0,bw/2,z0),OD,bw,'y')]
+    # Rounded cylindrical bearing boss, plus two transverse buttressing ribs.
+    for sign in (-1,1):
+        points=[(sign*(tw/2-1),tb-1),(sign*(W/2-13),tb-1),(sign*(tw/2-1),z0-rd+7)]
+        parts.append(prism_yz(points,max(5.,tw*.50),x0-10.))
+    holes=[(x,y) for x in (-L/2+17,L/2-17) for y in (-W/2+15,W/2-15)]
+    cuts=[cylinder((x,y,-1),mount,tb+2) for x,y in holes]+[cylinder((x0,bw/2+2,z0),hole,bw+4,'y')]
+    spec={'part':{'op':'cut','parts':[{'op':'union','parts':parts},{'op':'union','parts':cuts}]},'constraints':['n_solids == 1']}
+    return spec,{'lug_x':x0,'lug_z':z0,'lug_r':hole/2,'boss_width':bw,'mount_xy':holes,'mount_r':mount/2,'base_t':tb,'force_N':F,'lateral_ratio':lr}
+
+def build(params,out):
+    out.mkdir(parents=True,exist_ok=True);spec,meta=geometry(params);(out/'spec.json').write_text(json.dumps(spec,indent=2));s=GeometrySpec.from_dict(spec);b=compile_spec(s);g=geometry_gate(b,s);shape=next(iter(b.components.values())).shape
+    if not g.approved or not shape.isValid() or len(shape.Solids())!=1:raise RuntimeError('CAD invalid or disconnected')
+    vol=float(shape.Volume());cq.exporters.export(shape,str(out/'design.step'));cq.exporters.export(shape,str(out/'design.stl'),tolerance=.15,angularTolerance=.18)
+    return meta,vol
+
+def native_fem(step,meta,size=7.):
+    gmsh.initialize(interruptible=False)
+    try:
+        gmsh.option.setNumber('General.Terminal',0);gmsh.option.setNumber('General.NumThreads',1);gmsh.option.setString('Geometry.OCCTargetUnit','MM');gmsh.model.add('fixture');gmsh.model.occ.importShapes(str(step));gmsh.model.occ.synchronize();gmsh.option.setNumber('Mesh.CharacteristicLengthMin',size*.55);gmsh.option.setNumber('Mesh.CharacteristicLengthMax',size);gmsh.option.setNumber('Mesh.ElementOrder',2);gmsh.option.setNumber('Mesh.HighOrderOptimize',1);gmsh.model.mesh.generate(3);gmsh.model.mesh.setOrder(2)
+        tags,xyz,_=gmsh.model.mesh.getNodes();nodes=np.array(xyz).reshape(-1,3);et,_,en=gmsh.model.mesh.getElements(3);j=list(et).index(11);raw=np.array(en[j]).reshape(-1,10);idx=np.argsort(tags);conn=idx[np.searchsorted(np.array(tags)[idx],raw)];m=TetMesh(nodes,conn,2)
+    finally:gmsh.finalize()
+    # Exact conforming native PINNeAPPle P2 derivatives and sparse assembly.
+    a,b=.5854101966249685,.1381966011250105;lam=np.array([np.roll([a,b,b,b],i) for i in range(4)]);der=dshape(2,lam);E=70000.;nu=.33;l=E*nu/((1+nu)*(1-2*nu));mu=E/(2*(1+nu));D=np.zeros((6,6));D[:3,:3]=l;D[np.arange(3),np.arange(3)]+=2*mu;D[3:,3:]=np.eye(3)*mu
+    K=sp.csr_matrix((3*len(nodes),3*len(nodes)));volume=0.;dmin=np.inf
+    for i in range(0,len(conn),600):
+        ix=conn[i:i+600];X=nodes[ix];J=np.einsum('mbi,qbj->mqij',X,der,optimize=True);det=np.linalg.det(J);dmin=min(dmin,det.min());
+        if np.any(det<=0):raise RuntimeError('inverted tetrahedra')
+        G=np.einsum('qbj,mqji->mqbi',der,np.linalg.inv(J),optimize=True);B=_Bmat(G);DB=np.einsum('vw,mqwj->mqvj',D,B,optimize=True)*det[...,None,None]/24;Ke=np.einsum('mqvi,mqvj->mij',B,DB,optimize=True);dof=(ix[:,:,None]*3+np.arange(3)).reshape(len(ix),-1);K+=_scatter(dof,Ke,3*len(nodes));volume+=det.sum()/24
+    ti,fi=m.boundary_faces();faces=m.face_nodes(ti,fi);tri=faces[:,[0,1,2]];X=nodes[faces];area=np.linalg.norm(np.cross(X[:,1]-X[:,0],X[:,2]-X[:,0]),axis=1)/2
+    # Clamp nominal washer-bearing patches under four mounting holes, not entire base.
+    fixed=np.zeros(len(nodes),bool)
+    for x,y in meta['mount_xy']:
+        r=np.hypot(nodes[:,0]-x,nodes[:,1]-y);fixed|=(abs(nodes[:,2])<.03)&(r<meta['mount_r']+4.5)
+    if fixed.sum()<12:raise RuntimeError('mount clamp region underresolved')
+    r=np.hypot(X[:,:,0]-meta['lug_x'],X[:,:,2]-meta['lug_z']);sel=(np.max(abs(r-meta['lug_r']),axis=1)<.22)&(X[:,:,2].mean(1)<meta['lug_z']-.1)
+    if sel.sum()<6:raise RuntimeError('bore bearing region underresolved')
+    # P2 constant face traction: corner shape-function area integrals vanish; midside integrals A/3.
+    w=np.zeros(len(nodes));np.add.at(w,faces[sel,3:].ravel(),np.repeat(area[sel]/3,3));w/=w.sum();R=np.array([0.,meta['force_N']*meta['lateral_ratio'],-meta['force_N']]);force=(w[:,None]*R).ravel()
+    fix=(np.flatnonzero(fixed)[:,None]*3+np.arange(3)).ravel();free=np.setdiff1d(np.arange(len(force)),fix);u=np.zeros(len(force));u[free]=spsolve(K[free][:,free].tocsc(),force[free]);res=K@u-force;err=np.linalg.norm(res[free])/max(np.linalg.norm(force[free]),1e-30);react=res.reshape(-1,3)[fixed].sum(0);balance=np.linalg.norm(react+R)/np.linalg.norm(R)
+    if not np.isfinite(u).all() or err>1e-7 or balance>1e-7:raise RuntimeError('invalid static equilibrium')
+    stress_acc=np.zeros((len(nodes),6));cnt=np.zeros(len(nodes));max_cell=0.
+    for i in range(0,len(conn),600):
+        ix=conn[i:i+600];XX=nodes[ix];J=np.einsum('mbi,qbj->mqij',XX,der,optimize=True);G=np.einsum('qbj,mqji->mqbi',der,np.linalg.inv(J),optimize=True);B=_Bmat(G);eps=np.einsum('mqvi,mi->mqv',B,u.reshape(-1,3)[ix].reshape(len(ix),-1));sig=np.einsum('vw,mqw->mqv',D,eps);vm=lambda s:np.sqrt(.5*((s[...,0]-s[...,1])**2+(s[...,1]-s[...,2])**2+(s[...,2]-s[...,0])**2)+3*(s[...,3:]**2).sum(-1));max_cell=max(max_cell,float(vm(sig).max()));avg=sig.mean(1);np.add.at(stress_acc,ix.ravel(),np.repeat(avg,10,axis=0));np.add.at(cnt,ix.ravel(),1.)
+    if np.any(cnt==0):raise RuntimeError('unused nodes')
+    nodal=vm(stress_acc/cnt[:,None]);U=u.reshape(-1,3);tri=np.concatenate([faces[:,[0,3,5]],faces[:,[3,1,4]],faces[:,[5,4,2]],faces[:,[3,4,5]]]);report={'nodes':len(nodes),'tet10':len(conn),'mesh_size_mm':size,'volume_mm3':float(volume),'min_jacobian':float(dmin),'clamped_nodes':int(fixed.sum()),'loaded_faces':int(sel.sum()),'force_N':R.tolist(),'reaction_N':react.tolist(),'relative_free_residual':float(err),'force_balance_relative':float(balance),'peak_nodal_von_mises_mpa':float(nodal.max()),'peak_gauss_von_mises_mpa':max_cell,'peak_displacement_mm':float(np.linalg.norm(U,axis=1).max()),'load_weighted_displacement_mm':(w@U).tolist()}
+    return report,{'nodes':nodes,'elements':conn,'triangles':tri,'von_mises':nodal,'displacement':U,'fixed':fixed,'loaded':w>0}
+
+def run(params,out,size):
+    t=time.monotonic();meta,vol=build(params,out);r,arrays=native_fem(out/'design.step',meta,size);r.update({'params':dict(zip(NAMES,map(float,params))),'geometry_meta':meta,'cad_volume_mm3':vol,'relative_volume_error':abs(r['volume_mm3']-vol)/vol,'elapsed_s':time.monotonic()-t});(out/'report.json').write_text(json.dumps(r,indent=2));np.savez_compressed(out/'fields.npz',**arrays);return r
+
+if __name__=='__main__':
+    p=argparse.ArgumentParser();p.add_argument('--out',type=Path,default=Path('preview'));p.add_argument('--size',type=float,default=7);p.add_argument('--params',type=float,nargs=9,default=BOUNDS.mean(1));a=p.parse_args(); print(json.dumps(run(a.params,a.out,a.size),indent=2))

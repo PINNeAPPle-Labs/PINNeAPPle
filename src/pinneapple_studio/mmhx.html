@@ -10,9 +10,11 @@ input{accent-color:#71e3d1}a,summary{color:#71e3d1}p{color:#b2ccda}summary{curso
 <label for="slice">Corte na altura</label><input id="slice" type="range" min="1" max="6" value="3"><output id="height"></output></nav>
 <canvas id="field" width="1800" height="1400" aria-label="Campo de velocidade, vazão e eficiência das aletas"></canvas>
 <p id="status"></p>
+<canvas id="thermal" width="1800" height="1340" aria-label="Temperaturas e teste dos operadores"></canvas>
+<p>O estudo conjugado resolve o fluido e as aletas entre duas placas isotérmicas. A temperatura não altera a velocidade. O parâmetro h afeta apenas o estudo de aleta isolada. Os erros dos operadores são globais para o déficit térmico 1 − θ, sem recorte de predições. As duas malhas não demonstram independência de grade.</p>
 <details open><summary>O que é possível comparar</summary>
 <p>O mapa mostra a componente axial da velocidade em unidades de rede. Uma força constante impulsiona o fluido. O eixo horizontal e a direção transversal são periódicos. As paredes e aletas têm condição de não deslizamento. A célula sintética de 24 × 12 × 8 nós usa passo de 0,2 mm e seis camadas internas. A grade é grosseira e não há conversão para L/min.</p>
-<p>O cálculo térmico é independente. Usa meia aleta reta de 6 mm, ponta isolada, convecção prescrita e condutividades ilustrativas de 16 e 320 W/(m·K). A rede de 18 neurônios ajusta os pesos de saída em 65 pontos pela equação diferencial. O erro compara a temperatura normalizada com a solução analítica em 128 outros pontos.</p>
+<p>O cálculo de aleta isolada é independente. Usa meia aleta reta de 6 mm, ponta isolada, convecção prescrita e condutividades ilustrativas de 16 e 320 W/(m·K). A rede de 18 neurônios ajusta os pesos de saída em 65 pontos pela equação diferencial. O erro compara a temperatura normalizada com a solução analítica em 128 outros pontos.</p>
 <p>O experimento de Meyer e colaboradores compara trocadores com aletas de CuCrZr ou 316L em sete vazões de ar. A eficiência de uma aleta não mede a efetividade do trocador inteiro. Nenhuma medição foi importada. Referência do desenho experimental: <a href="https://zenodo.org/records/22141959">Zenodo 22141959</a>.</p></details>
 <script>
 const data=__MMHX__, $=id=>document.getElementById(id),ctx=$('field').getContext('2d')
@@ -28,7 +30,49 @@ function color(v){
  const j=Math.min(2,Math.floor(3*v)),r=3*v-j
  return 'rgb('+stops[j].map((a,i)=>Math.round(a*(1-r)+stops[j+1][i]*r)).join(',')+')'
 }
+function heatPanel(){
+ const c=$('thermal').getContext('2d')
+ c.setTransform(2,0,0,2,0,0)
+ const w=Number($('wall').value),z=Number($('slice').value)-1
+ const d=data.cases.find(v=>v.inputs.thickness_mm===w)
+ const m=data.benchmark
+ const rect=(x,y,l,h,col)=>{c.fillStyle=col;c.fillRect(x,y,l,h)}
+ const txt=(s,x,y,size=15,col=ink)=>{c.fillStyle=col;c.font=size+'px DejaVu Sans, sans-serif';c.fillText(s,x,y)}
+ rect(0,0,900,670,bg)
+ txt('PINNeAPPle    /    MMHX                                      CÉLULA SINTÉTICA',24,30,15,teal)
+ txt('Transferência de calor conjugada',24,75,29)
+ txt(fmt(w)+' mm    •    corte '+(z+1)+'/6',674,74,16,gold)
+ txt('Déficit térmico normalizado   ·   entrada à esquerda   ·   escala logarítmica',25,108,16,muted)
+ const peak=Math.max(...d.thermal.flatMap(t=>t.theta.flat(2).map(v=>1-v)))
+ d.thermal.forEach((t,i)=>{
+   const x=26+i*439
+   txt(i?'CuCrZr':'316L',x,147,18)
+   t.theta[z].forEach((row,j)=>row.forEach((v,k)=>{
+     rect(x+16.5*k,163+16.5*j,17,17,color(Math.max(0,1+Math.log10(Math.max(1e-6,(1-v)/peak))/6)))
+   }))
+   txt('Balanço de energia   '+t.imbalance.toExponential(1),x,389,14,muted)
+ })
+ txt('Azul ≤ '+(peak*1e-6).toExponential(1)+'     •     Amarelo '+fmt(peak,4)+'     •     Fluxo LBM → energia por volumes finitos',26,423,14,muted)
+
+ rect(26,442,840,1,'#395162')
+ txt('Malha térmica',26,478,20)
+ txt('Operadores 3D   /   erro L2 relativo',450,478,20)
+ if(m){
+   const a=m.mesh.filter(t=>t.width===Math.round(w*5)&&t.k===16)
+   a.forEach((v,i)=>txt(v.cells+' células     '+fmt(v.w_per_k*1e6,3)+' µW/K',26,518+33*i))
+   txt('Variação   '+fmt(100*Math.abs(a[1].w_per_k/a[0].w_per_k-1),2)+'%   ·   316L',26,591,16,gold)
+   ;['mean','DeepONet','FNO'].forEach((key,i)=>{
+     const err=m.metrics[key].relative_l2
+     txt(i?key:'Média',450,516+i*36)
+     rect(553,502+i*36,err*465,14,i===2?teal:'#527f9b')
+     txt(fmt(100*err,2)+'%',781,516+i*36)
+   })
+   txt('42 casos de treino   •   6 de teste   •   3 geometrias inéditas   •   Sem validação experimental',25,640,15,muted)
+ }else txt('Execute o estudo offline para carregar o refinamento e os erros de teste.',26,540)
+}
+
 function draw(){
+ heatPanel()
  const i=data.cases.findIndex(d=>d.inputs.thickness_mm===Number($('wall').value))
  const d=data.cases[i],z=Number($('slice').value),f=d.flow
  $('height').textContent=z+' / 6'

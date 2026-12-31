@@ -64,6 +64,10 @@ def router(queue=None) -> APIRouter:
             jobs["q"] = make()
         return jobs["q"]
 
+    from .equipment import register
+
+    register(r)
+
     @r.get("/summary")
     def summary() -> dict[str, Any]:
         c = st.cat()

@@ -1,0 +1,188 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PINNeAPPle Studio · MMHX</title>
+<style>
+body{background:#071d2a;color:#e2eff6;font:16px/1.5 system-ui;margin:auto;max-width:1080px;padding:2vw}
+canvas{width:100%;display:block}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+select,button{background:#10354a;color:#d9faf9;border:1px solid #487789;padding:10px;border-radius:6px}
+input{accent-color:#71e3d1}a,summary{color:#71e3d1}p{color:#b2ccda}summary{cursor:pointer}
+</style>
+<section id="gallery" hidden><nav><label>Teste <select id="pick"></select></label><label>Erro <select id="operator"><option>FNO</option><option>DeepONet</option></select></label><label>Corte <input id="depth" type="range" min="1" max="6" value="6"></label><button id="save">Salvar PNG</button></nav>
+<canvas width="2000" height="1440" id="comparison"></canvas>
+<p>O corte revela as camadas do volume. O erro L2 considera o volume inteiro. L e Δ estão em células. Os controles abaixo pertencem ao estudo original.</p></section>
+<nav><label for="wall">Espessura</label><select id="wall"><option value="0.2">0,2 mm</option><option value="0.4">0,4 mm</option><option value="0.6">0,6 mm</option></select>
+<label for="slice">Corte na altura</label><input id="slice" type="range" min="1" max="6" value="3"><output id="height"></output></nav>
+<canvas id="field" width="1800" height="1400" aria-label="Campo de velocidade, vazão e eficiência das aletas"></canvas>
+<p id="status"></p>
+<canvas id="thermal" width="1800" height="1340" aria-label="Temperaturas e teste dos operadores"></canvas>
+<p>O estudo conjugado resolve o fluido e as aletas entre duas placas isotérmicas. A temperatura não altera a velocidade. O parâmetro h afeta apenas o estudo de aleta isolada. Os erros dos operadores são globais para o déficit térmico 1 − θ, sem recorte de predições. As duas malhas não demonstram independência de grade.</p>
+<details open><summary>O que é possível comparar</summary>
+<p>O mapa mostra a componente axial da velocidade em unidades de rede. Uma força constante impulsiona o fluido. O eixo horizontal e a direção transversal são periódicos. As paredes e aletas têm condição de não deslizamento. A célula sintética de 24 × 12 × 8 nós usa passo de 0,2 mm e seis camadas internas. A grade é grosseira e não há conversão para L/min.</p>
+<p>O cálculo de aleta isolada é independente. Usa meia aleta reta de 6 mm, ponta isolada, convecção prescrita e condutividades ilustrativas de 16 e 320 W/(m·K). A rede de 18 neurônios ajusta os pesos de saída em 65 pontos pela equação diferencial. O erro compara a temperatura normalizada com a solução analítica em 128 outros pontos.</p>
+<p>O experimento de Meyer e colaboradores compara trocadores com aletas de CuCrZr ou 316L em sete vazões de ar. A eficiência de uma aleta não mede a efetividade do trocador inteiro. Nenhuma medição foi importada. Referência do desenho experimental: <a href="https://zenodo.org/records/22141959">Zenodo 22141959</a>.</p></details>
+<script>
+const data=__MMHX__, $=id=>document.getElementById(id),ctx=$('field').getContext('2d')
+const teal='#70ead2',gold='#ffc274',ink='#e9f6fa',muted='#9db9c8',bg='#071d2a'
+const fmt=(v,n=1)=>v.toFixed(n).replace('.',',')
+function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function label(s,x,y,size=15,color=ink){
+ ctx.font=size+'px DejaVu Sans, sans-serif';ctx.fillStyle=color;ctx.fillText(s,x,y)
+}
+const peak=Math.max(...data.cases.flatMap(s=>s.flow.slices.flat(2)))
+function color(v){
+ const stops=[[16,48,89],[32,129,161],[68,207,179],[255,221,123]]
+ const j=Math.min(2,Math.floor(3*v)),r=3*v-j
+ return 'rgb('+stops[j].map((a,i)=>Math.round(a*(1-r)+stops[j+1][i]*r)).join(',')+')'
+}
+function heatPanel(){
+ const c=$('thermal').getContext('2d')
+ c.setTransform(2,0,0,2,0,0)
+ const w=Number($('wall').value),z=Number($('slice').value)-1
+ const d=data.cases.find(v=>v.inputs.thickness_mm===w)
+ const m=data.benchmark
+ const rect=(x,y,l,h,col)=>{c.fillStyle=col;c.fillRect(x,y,l,h)}
+ const txt=(s,x,y,size=15,col=ink)=>{c.fillStyle=col;c.font=size+'px DejaVu Sans, sans-serif';c.fillText(s,x,y)}
+ rect(0,0,900,670,bg)
+ txt('PINNeAPPle    /    MMHX                                      CÉLULA SINTÉTICA',24,30,15,teal)
+ txt('Transferência de calor conjugada',24,75,29)
+ txt(fmt(w)+' mm    •    corte '+(z+1)+'/6',674,74,16,gold)
+ txt('Déficit térmico normalizado   ·   entrada à esquerda   ·   escala logarítmica',25,108,16,muted)
+ const peak=Math.max(...d.thermal.flatMap(t=>t.theta.flat(2).map(v=>1-v)))
+ d.thermal.forEach((t,i)=>{
+   const x=26+i*439
+   txt(i?'CuCrZr':'316L',x,147,18)
+   t.theta[z].forEach((row,j)=>row.forEach((v,k)=>{
+     rect(x+16.5*k,163+16.5*j,17,17,color(Math.max(0,1+Math.log10(Math.max(1e-6,(1-v)/peak))/6)))
+   }))
+   txt('Balanço de energia   '+t.imbalance.toExponential(1),x,389,14,muted)
+ })
+ txt('Azul ≤ '+(peak*1e-6).toExponential(1)+'     •     Amarelo '+fmt(peak,4)+'     •     Fluxo LBM → energia por volumes finitos',26,423,14,muted)
+
+ rect(26,442,840,1,'#395162')
+ txt('Malha térmica',26,478,20)
+ txt('Operadores 3D   /   erro L2 relativo',450,478,20)
+ if(m){
+   const a=m.mesh.filter(t=>t.width===Math.round(w*5)&&t.k===16)
+   a.forEach((v,i)=>txt(v.cells+' células     '+fmt(v.w_per_k*1e6,3)+' µW/K',26,518+33*i))
+   txt('Variação   '+fmt(100*Math.abs(a[1].w_per_k/a[0].w_per_k-1),2)+'%   ·   316L',26,591,16,gold)
+   if(m.blind){
+     txt('Global / pior caso',450,507,14,muted)
+     txt('Anterior (6)',590,507,14,gold)
+     txt('Novo (12)',750,507,14,teal)
+     ;['mean','DeepONet','FNO'].forEach((key,i)=>{
+       txt(i?key:'Média do grupo',450,535+i*30)
+       ;[m.original,m.blind].forEach((set,j)=>{
+         const v=set.scores[key]
+         txt([v.relative_l2,v.worst].map(x=>fmt(100*x,2)+'%').join(' / '),590+j*160,535+i*30,14,j?teal:gold)
+       })
+     })
+     txt(m.train+' no treino   •   '+m.validation.cases.length+' na validação   •   Interpolação de aletas   •   Sem validação experimental',25,640,15,muted)
+   }else{
+   ;['mean','DeepONet','FNO'].forEach((key,i)=>{
+     const err=m.metrics[key].relative_l2
+     txt(i?key:'Média',450,516+i*36)
+     rect(553,502+i*36,err*465,14,i===2?teal:'#527f9b')
+     txt(fmt(100*err,2)+'%',781,516+i*36)
+   })
+   txt('42 casos de treino   •   6 de teste   •   3 geometrias inéditas   •   Sem validação experimental',25,640,15,muted)
+   }
+ }else txt('Execute o estudo offline para carregar o refinamento e os erros de teste.',26,540)
+}
+
+function draw(){
+ heatPanel()
+ const i=data.cases.findIndex(d=>d.inputs.thickness_mm===Number($('wall').value))
+ const d=data.cases[i],z=Number($('slice').value),f=d.flow
+ $('height').textContent=z+' / 6'
+ ctx.setTransform(2,0,0,2,0,0);box(0,0,900,700,bg)
+ label('PINNeAPPle  /  STUDIO      •      MMHX',26,30,14,teal)
+ label('ESTUDO SINTÉTICO',712,30,14,gold)
+ label('Escoamento entre aletas alternadas',26,77,30)
+ label('LBM  3D    /    24 × 12 × 8 nós    /    corte '+z+' de 6    /    fluxo →',26,109,15,muted)
+ const field=f.slices[z-1]
+ field.forEach((row,y)=>row.forEach((u,x)=>{
+   box(26+21*x,135+21*y,21,21,u===-1?'#b6c5d1':color(Math.max(0,u/peak)))
+ }))
+ for(let x=0;x<300;x++)box(26+x,404,1,9,color(x/299))
+ label('0',26,436,13,muted);label(fmt(peak,4)+'  u.r.',235,436,13,muted)
+ box(399,403,13,13,'#b6c5d1');label('Aleta',422,415,14)
+ label('Vazão relativa',572,153,21)
+ label('Mesma força motriz',572,180,15,muted)
+ data.cases.forEach((s,j)=>{
+   const ratio=s.flow.flux/data.cases[0].flow.flux,y=218+j*53
+   label(fmt(s.inputs.thickness_mm)+' mm',572,y)
+   box(646,y-13,145,13,'#183f52');box(646,y-13,145*ratio,13,i===j?teal:'#43889c')
+   label(fmt(100*ratio)+'%',805,y,15,i===j?teal:ink)
+ })
+ label(f.steps+' passos  ·  Mach máx. '+fmt(f.mach,3),572,371,15,muted)
+ label('Desvio de massa   '+f.drift.toExponential(1),572,401,15,muted)
+ box(26,457,846,1,'#325160')
+ label('Eficiência da aleta isolada',26,501,24)
+ label('h imposto   '+fmt(d.inputs.h,1)+' W/(m²·K)',550,499,17,muted)
+ d.materials.forEach((m,j)=>{
+   const y=552+j*48,col=j?gold:teal
+   label(j?'CuCrZr':'316L',26,y,17)
+   box(130,y-15,355,15,'#173d50');box(130,y-15,355*m.efficiency,15,col)
+   label(fmt(m.efficiency*100,2)+'%',505,y,17,col)
+   label('Erro L2   '+fmt(m.relative_l2*100,6)+'%',635,y,15,muted)
+ })
+ box(26,635,846,1,'#325160')
+ label('Espessura   '+fmt(d.inputs.thickness_mm)+' mm',26,669,16)
+ label('Sem validação experimental',595,669,16,gold)
+ $('status').textContent=Object.values(d.checks).every(Boolean)?'Verificações aprovadas para convergência iterativa, massa, baixo Mach e erro da rede.':'Há verificações numéricas pendentes ou reprovadas.'
+}
+$('wall').value=String(data.selected)
+$('wall').onchange=$('slice').oninput=draw
+draw()
+const rows=data.benchmark?.gallery
+if(rows?.length){
+ $('gallery').hidden=false
+ const pick=$('pick'),cv=$('comparison'),g=cv.getContext('2d')
+ pick.innerHTML=rows.map(({case:[w,l,o,k]},i)=>`<option value="${i}">${fmt(w/5)} mm · L ${l} · Δ ${o} · ${k===16?'316L':'CuCrZr'}</option>`).join('')
+ pick.value='0'
+ function render(){
+  const row=rows[+pick.value],ref=row.reference,[w,l,o,k]=row.case
+  const depth=+$('depth').value,peak=Math.max(...ref)
+  const diff=a=>a.map((v,i)=>Math.abs(v-ref[i]))
+  const errors=[diff(row.FNO),diff(row.DeepONet)],max=Math.max(...errors.flat(),1e-15)
+  const norm=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0))
+  const text=(s,x,y,size=16,col=ink)=>{g.fillStyle=col;g.font=size+'px DejaVu Sans, sans-serif';g.fillText(s,x,y)}
+  g.setTransform(2,0,0,2,0,0);g.fillStyle=bg;g.fillRect(0,0,1000,720)
+  text('PINNeAPPle    /    MMHX     +     ESTUDO TÉRMICO 3D',30,36,15,teal)
+  text('Aletas deslocadas',30,79,32)
+  text((row.split==='blind'?'TESTE NOVO':'TESTE ANTERIOR')+'    /    '+(k===16?'316L':'CuCrZr'),710,36,16,gold)
+  text(fmt(w/5)+' mm   ·   comprimento '+l+'   ·   deslocamento '+o+'   ·   corte '+depth+'/6',440,78,16)
+  function block(a,X,Y,error){
+   const p=(x,y,z)=>[X+(x-y)*11,Y+(x+y)*4.1-z*10]
+   function face(points,t,b){
+    g.beginPath();for(const pt of points)g.lineTo(...pt);g.closePath()
+    g.fillStyle=t<0?'#ff62ae':error?'hsl('+(42-38*t)+',90%,'+(7+55*t)*b+'%)':'hsl('+(212-168*t)+',74%,'+(19+43*t)*b+'%)'
+    g.fill();g.strokeStyle='#061d3050';g.lineWidth=.55;g.stroke()
+   }
+   for(let z=0;z<depth;z++)for(let y=0;y<12;y++)for(let x=0;x<24;x++){
+    const v=a[(z*12+y)*24+x],t=!error&&(v<0||v>1)?-1:error?Math.min(1,v/max):Math.min(1,Math.log1p(Math.max(0,v)*1e6/peak)/Math.log1p(1e6))
+    const A=p(x+1,y,z+1),B=p(x+1,y+1,z+1),C=p(x,y+1,z+1)
+    if(y===11)face([C,B,p(x+1,y+1,z),p(x,y+1,z)],t,.73)
+    if(x===23)face([A,B,p(x+1,y+1,z),p(x+1,y,z)],t,.55)
+    if(z===depth-1)face([p(x,y,z+1),A,B,C],t,1)
+   }
+  }
+  text('Referência numérica',32,134,21)
+  block(ref,178,218,false)
+  text('Déficit 1 − θ   /   escala logarítmica',32,393,15,muted)
+  text('0  →  '+fmt(peak,5),32,421,17,teal)
+  ;['FNO','DeepONet'].forEach((name,i)=>{
+   const x=530,y=135+275*i
+   text(name,x,y,22);text(row[name].filter(v=>v<0||v>1).length+' fora',x+140,y,15,'#ff89bb');text('L2   '+fmt(100*norm(errors[i])/norm(ref),2)+'%',808,y,19,teal)
+   block(row[name],676,y+82,false)
+  })
+  const id=$('operator').value==='FNO'?0:1
+  text('Erro absoluto   /   '+$('operator').value,32,463,18,gold)
+  block(errors[id],178,534,true)
+  text('0  →  '+max.toExponential(2)+'   ·   escala linear comum',32,704,14,gold)
+  text('Rosa · fora de [0, 1]   /   1.728 células   /   dados sintéticos',530,704,14,muted)
+ }
+ pick.onchange=$('operator').onchange=$('depth').oninput=render
+ $('save').onclick=()=>{const a=document.createElement('a');a.download='MMHX-'+pick.value+'.png';a.href=cv.toDataURL();a.click()}
+ render()
+}
+</script></html>

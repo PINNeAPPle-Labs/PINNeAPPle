@@ -24,6 +24,87 @@ function compatibleFn(cat: Catalog) {
   return (s: string, t: string) => s === t || t === "any" || s === "any" || conv.has(`${s}>${t}`);
 }
 
+type Study = { id: string; name: string; example: string; step: boolean };
+
+function EquipmentStudy() {
+  const [studies, setStudies] = useState<Study[]>([]);
+  const [selected, setSelected] = useState(0);
+  const [opened, setOpened] = useState(false);
+  const [model, setModel] = useState<string | null>(null);
+  const [text, setText] = useState("");
+  const [mode, setMode] = useState("local");
+  const [query, setQuery] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const root = "/api/studio/";
+  useEffect(() => {
+    // Standalone Flow Studio may be served without the additional Studio router.
+    fetch(root + "equipment").then(r => r.ok ? r.json() : null)
+      .then(o => {
+        if (typeof o?.model === "string" && o.studies?.length) {
+          setStudies(o.studies);
+          setText(o.studies[0].example);
+          setModel(o.model);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
+  const study = studies[selected];
+  if (model === null || !study) return null;
+  const endpoint = root + study.id;
+  async function configure() {
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(endpoint + "/plan", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, mode }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail || "Cenário inválido");
+      setQuery("?" + new URLSearchParams(result).toString());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Falha ao configurar o cenário.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <>
+    <button className="btn" data-testid="open-pcv332" onClick={() => { setOpened(true); dialog.current?.showModal(); }}>Equipamentos</button>
+    <dialog ref={dialog} onClose={() => setOpened(false)} aria-label="Estudos de equipamentos" className="m-auto rounded-lg p-0 backdrop:bg-slate-900/60 w-[96vw] h-[94vh]">
+      <div className="flex flex-col h-full">
+        <form className="flex flex-wrap items-center gap-2 p-3" onSubmit={e => { e.preventDefault(); void configure(); }}>
+          <select aria-label="Equipamento" disabled={busy} value={selected} onChange={e => {
+            const next = Number(e.target.value);
+            setSelected(next);
+            setText(studies[next].example);
+            setQuery("");
+            setError("");
+          }}>
+            {studies.map((s, i) => <option key={s.id} value={i}>{s.name}</option>)}
+          </select>
+          <label htmlFor="valve-case">Cenário</label>
+          <input id="valve-case" className="flex-1 min-w-48 border rounded p-2" value={text}
+            maxLength={1000} required onChange={e => setText(e.target.value)} />
+          <select aria-label="Interpretação" value={mode} onChange={e => setMode(e.target.value)}>
+            <option value="local">Comandos simples</option>
+            {model && <option value="ollama">Ollama · {model}</option>}
+          </select>
+          <button className="btn-primary" disabled={busy}>{busy ? "Calculando…" : "Simular"}</button>
+          {study.id === "hx101" && <a className="btn" download="HX101-report.json"
+            href={endpoint + query + (query ? "&" : "?") + "report=true"}>Evidências</a>}
+          {study.step && <a className="btn" download="HX101.step" title="Exportar o último caso simulado"
+            href={endpoint + query + (query ? "&" : "?") + "step=true"}>STEP</a>}
+          <button type="button" className="btn" onClick={() => dialog.current?.close()}>Fechar</button>
+        </form>
+        {error && <p role="alert" className="px-3 text-red-700">{error}</p>}
+        {opened && <iframe className="flex-1 w-full border-0" title={study.name} sandbox="allow-scripts" src={endpoint + query} />}
+      </div>
+    </dialog>
+  </>;
+}
+
 function Studio() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [added, setAdded] = useState({ type: "", n: 0 });
@@ -309,6 +390,7 @@ function Studio() {
         {info?.hub_url && !EMBED && <a className="btn" href={info.hub_url} target="_blank" rel="noopener" data-testid="open-hub" title="Ready-made tools, models, geometries, datasets, flows and examples">🍍 Hub</a>}
         {info?.hub_url && !EMBED && nodes.length > 0 && <a className="btn" href={`${info.hub_url.replace(/\/$/, "")}/create?flow=${toB64url(toDoc())}`} target="_blank" rel="noopener" data-testid="publish-hub" title="Publish this flow to the Hub as a tool: choose its parameters, validate, save">Publish to Hub</a>}
         <button className="btn-primary" onClick={() => setShowPlanner(true)} data-testid="open-planner">✨ Plan from text</button>
+        <EquipmentStudy />
         <button className="btn" onClick={openLists} data-testid="open-lists">Open…</button>
         <button className="btn" onClick={save} data-testid="save">Save</button>
         <button className="btn" onClick={exportJson} title="Download the flow as JSON">Export</button>

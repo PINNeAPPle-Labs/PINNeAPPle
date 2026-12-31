@@ -1,0 +1,292 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PINNeAPPle Studio • HX-101</title>
+<style>
+body{background:#061824;color:#dceef7;font:16px system-ui;max-width:1050px;margin:0 auto;padding:2vw}
+#cad{touch-action:none;cursor:grab}canvas{width:100%;display:block}[hidden]{display:none!important}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{border:1px solid #537687;color:white;background:#102e40;padding:12px;border-radius:6px;cursor:pointer}
+[aria-pressed=true]{background:#7ee2cf;color:#072537}
+input{flex:1;min-width:105px;accent-color:#7ee2cf}p{line-height:1.5;color:#aac3d0}
+</style>
+<section id="mechanical" hidden>
+<canvas id="cad" width="1800" height="860" aria-label="Modelo paramétrico do trocador"></canvas>
+<nav><button id="explode" aria-pressed="true">Vista explodida</button>
+<button id="cut" aria-pressed="true">Corte</button><button id="end">Vista axial</button>
+<button id="reset">Vista oblíqua</button></nav></section>
+<canvas width="1800" height="1390" id="view" aria-label="Corte longitudinal e temperaturas da água em contracorrente"></canvas>
+<nav><button id="operating" aria-pressed="true">Em operação</button><button id="clean" aria-pressed="false">Limpo</button>
+<label for="station">Posição</label><input id="station" type="range" min="0" max="100" value="50"><output id="readout"></output></nav>
+<p id="summary"></p>
+<canvas width="1800" height="1000" id="comparison" aria-label="Perda de carga, materiais e triagem de geometrias"></canvas>
+<nav><label for="duty">Potência mínima (kW)</label><input id="duty" type="number" min="0" value="80">
+<label for="limit">Δp máxima nos tubos (Pa)</label><input id="limit" type="number" min="0" value="500"></nav>
+<p id="choice" aria-live="polite"></p>
+<canvas id="verification" width="1800" height="1160" aria-label="Perfil radial e verificação do modelo"></canvas>
+<nav id="predictor" hidden><label for="probe">Vazão total</label><input id="probe" type="range" step="any"><output id="estimate"></output></nav>
+<p>O modelo substituto estima apenas a perda de carga nos tubos. A referência é o cálculo radial de escoamento desenvolvido. A correlação da triagem é independente. O conjunto de Hannover (Zenodo 22141959) usa outra geometria e não valida este caso.</p>
+<details><summary>Hipóteses e limites</summary><p>Água em ambos os circuitos, sem mudança de fase. Regime permanente, sem perdas para o ambiente. Método ε–NTU, calor específico constante de 4,18 kJ/(kg·K) e propriedades de referência fixas (ρ = 988 kg/m³, μ = 0,547 mPa·s, k = 0,643 W/mK). Parede de 1,5 mm. Coeficiente externo assumido de 1800 W/m²K. Materiais com condutividades ilustrativas. Área externa igual a π × diâmetro × comprimento × número de tubos. Tubos lisos em paralelo com vazão uniforme. Darcy–Weisbach e Gnielinski em turbulência. No regime laminar, Nu = 3,66. Entre Re 2300 e 4000 há interpolação. Δp apenas no comprimento útil reto. Não há cálculo da perda de carga no casco, bocais, cabeçotes ou depósitos. O modelo legado de U fixo usa 1396 W/m²K. A redução de UA é prescrita. O desenho é esquemático e as setas indicam sentido, sem escala de velocidade. Sem validação experimental.</p></details>
+<script>
+const study=__HX__
+const $=id=>document.getElementById(id), c=$('view').getContext('2d')
+const hot='#ffad69',cold='#65d5ef',mint='#80e1ce',ink='#e8f4fc',sub='#99b9ca'
+const fmt=(x,n=1)=>x.toFixed(n).replace('.',',')
+const p=study.inputs
+let mode='operating'
+function draw(){
+ const r=study[mode],i=Number($('station').value),x=125+i*6.5
+ const txt=(t,a,b,color=ink,size=16,align='left',weight=400)=>{
+   c.font=weight+' '+size+'px DejaVu Sans, sans-serif';c.fillStyle=color;c.textAlign=align;c.fillText(t,a,b)
+ }
+ function rect(a,b,w,h,color){c.fillStyle=color;c.fillRect(a,b,w,h)}
+ function line(points,color,width=1){
+   c.strokeStyle=color;c.lineWidth=width;c.beginPath()
+   for(const point of points)c.lineTo(...point)
+   c.stroke()
+ }
+ c.setTransform(2,0,0,2,0,0)
+ rect(0,0,900,695,'#061824')
+ txt('PINNeAPPle   /   STUDIO                                     HX-101     •     ESTUDO TÉRMICO',28,32,mint,14)
+ txt('Trocador em contracorrente',28,81,ink,32,'left',600)
+ txt(mode==='clean'?'LIMPO':'PERDA DE UA   '+fmt(p.loss_pct)+'%',872,80,mint,16,'right')
+ line([[28,101],[872,101]],'#294b5b')
+ const kpis=[['Potência térmica',fmt(r.kw)+' kW'],['Efetividade',fmt(100*r.effectiveness)+'%'],['UA',fmt(r.ua,2)+' kW/K'],['Déficit térmico',fmt(study.clean.kw-r.kw)+' kW']]
+ kpis.forEach(([title,value],j)=>{
+   txt(title,30+j*216,131,sub,15)
+   txt(value,30+j*216,166,j===3?hot:ink,24,'left',600)
+ })
+ txt('Quente   →   '+fmt(p.hot_kg_s,2)+' kg/s',125,210,hot)
+ txt(fmt(p.cold_kg_s,2)+' kg/s   ←   Fria',775,210,cold,16,'right')
+ function metal(y,h){
+   const g=c.createLinearGradient(0,y,0,y+h)
+   ;['#39576b','#c1d6dd','#7497a6','#253f52'].forEach((v,k)=>g.addColorStop(k/3,v))
+   rect(113,y,674,h,g)
+ }
+ rect(125,233,650,120,'#124967')
+ for(let j=0;j<=100;j++){
+   const [a,b]=r.profile[j]
+   const t=(a-p.cold_c)/(p.hot_c-p.cold_c),u=(b-p.cold_c)/(p.hot_c-p.cold_c)
+   rect(125+6.5*j,233,6.6,120,'rgb(18,'+(70+u*80)+','+(98+u*80)+')')
+   rect(125+6.5*j,274,6.6,38,'rgb('+(100+t*116)+','+(46+t*54)+',30)')
+ }
+ for(const y of [225,265,312,353])metal(y,10)
+ for(const a of [115,775])for(const y of [218,343])rect(a,y,12,27,'#86a5b4')
+ for(let a=173;a<770;a+=85){
+   for(const y of [251,338])line([[a+7,y-5],[a,y],[a+7,y+5]],cold,2)
+   line([[a,286],[a+10,293],[a,300]],'#ffdebb',2)
+ }
+ txt(fmt(p.hot_c)+' °C',105,299,hot,17,'right')
+ txt(fmt(r.hot_out)+' °C',797,299,hot,17)
+ txt(fmt(r.cold_out)+' °C',105,255,cold,17,'right')
+ txt(fmt(p.cold_c)+' °C',797,255,cold,17)
+ line([[x,220],[x,370]],mint,2)
+ txt('Perfil térmico  /  °C',28,409,ink,20,'left',600)
+ txt('x = '+i+'%',445,409,mint)
+ txt(fmt(r.profile[i][0])+' °C',585,409,hot,18)
+ txt(fmt(r.profile[i][1])+' °C',775,409,cold,18,'right')
+ const y=t=>618-166*(t-p.cold_c)/(p.hot_c-p.cold_c)
+ for(let j=0;j<=4;j++){
+   const t=p.cold_c+j*(p.hot_c-p.cold_c)/4
+   line([[125,y(t)],[775,y(t)]],'#234555')
+   txt(fmt(t),105,y(t)+5,sub,14,'right')
+   txt(j*25+'%',125+j*162.5,644,sub,14,'center')
+ }
+ line([[x,445],[x,622]],mint)
+ for(const j of [0,1]){
+   const color=j===0?hot:cold
+   line(r.profile.map((pair,k)=>[125+k*6.5,y(pair[j])]),color,3)
+   c.beginPath();c.arc(x,y(r.profile[i][j]),6,0,Math.PI*2);c.fillStyle=color;c.fill()
+ }
+ txt('Distância a partir da entrada quente',450,674,sub,14,'center')
+ $('readout').textContent=i+'%'
+ $('summary').textContent='Com o trocador limpo, a potência é de '+fmt(study.clean.kw)+' kW. No cenário especificado, a potência é de '+fmt(study.operating.kw)+' kW. Modelo sintético.'
+}
+for(const key of ['clean','operating'])$(key).onclick=()=>{
+ mode=key
+ for(const k of ['clean','operating'])$(k).setAttribute('aria-pressed',String(k===mode))
+ draw()
+}
+$('station').oninput=draw
+draw()
+// Orthographic CPU renderer for the tessellated STEP solids. The depth
+// buffer keeps hidden tube walls occluded even without browser WebGL.
+if(study.parts){
+ const canvas=$('cad'), ctx=canvas.getContext('2d')
+ const W=canvas.width,H=canvas.height
+ let yaw=.72, cut=true, exploded=true, drag=null
+ const drawCAD=()=>{
+   const frame=ctx.createImageData(W,H),depth=new Float32Array(W*H).fill(-Infinity)
+   const ca=Math.cos(yaw),sa=Math.sin(yaw),span=p.length_m*1000
+   const projected=study.parts.map(part=>{
+     const offset=exploded?part.shift*(span*.09+80):0
+     const points=part.points.map(([x,y,z])=>{
+       const d=(x+offset)*sa+y*ca
+       if(yaw===Math.PI/2)return [-y,-z,d,y]
+       return [(x+offset)*ca-y*sa, .14*d-.99015*z,.99015*d+.14*z,y]
+     })
+     return {...part,points}
+   })
+   let width=1,height=1
+   for(const part of projected)for(const [x,y] of part.points){
+     width=Math.max(width,Math.abs(x));height=Math.max(height,Math.abs(y))
+   }
+   const scale=Math.min(805/width,265/height)
+   for(const part of projected){
+     for(const pt of part.points){pt[0]=900+pt[0]*scale;pt[1]=435+pt[1]*scale}
+     for(const [i,j,k] of part.triangles){
+       const a=part.points[i],b=part.points[j],d=part.points[k]
+       if(cut&&part.shell&&a[3]+b[3]+d[3]>0)continue
+       const u=b[0]-a[0],v=b[1]-a[1],w=b[2]-a[2],s=d[0]-a[0],t=d[1]-a[1],q=d[2]-a[2]
+       const det=u*t-v*s
+       if(Math.abs(det)<1e-6)continue
+       const nx=(v*q-w*t)*scale/det,ny=(w*s-u*q)*scale/det
+       const norm=Math.hypot(nx,ny,1)
+       const light=.38+.74*Math.max(0,(-.4*nx-.76*ny+.52)/norm)
+       const shine=108*Math.pow(Math.max(0,(-.22*nx-.43*ny+.875)/norm),30)
+       const rgb=part.color.map(c=>c*light+shine)
+       const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],d[0]))),x1=Math.min(W-1,Math.ceil(Math.max(a[0],b[0],d[0])))
+       const y0=Math.max(0,Math.floor(Math.min(a[1],b[1],d[1]))),y1=Math.min(H-1,Math.ceil(Math.max(a[1],b[1],d[1])))
+       // Clip each scanline to the triangle instead of walking the whole
+       // bounding rectangle of a long, narrow tube.
+       for(let y=y0;y<=y1;y++){
+         let left=x1,right=x0
+         for(let j=0;j<3;j++){
+           const f=j===0?a:j===1?b:d,g=j===0?b:j===1?d:a
+           if(y<Math.min(f[1],g[1])||y>Math.max(f[1],g[1])||f[1]===g[1])continue
+           const ix=f[0]+(g[0]-f[0])*(y-f[1])/(g[1]-f[1])
+           left=Math.min(left,ix);right=Math.max(right,ix)
+         }
+         for(let x=Math.max(x0,Math.floor(left));x<=Math.min(x1,Math.ceil(right));x++){
+         const dx=x-a[0],dy=y-a[1],l=(dx*t-dy*s)/det,m=(dy*u-dx*v)/det
+         if(l<0||m<0||l+m>1)continue
+         const idx=x+y*W,z=a[2]+l*w+m*q
+         if(z<=depth[idx])continue
+         depth[idx]=z
+         const off=idx*4
+         frame.data[off]=rgb[0];frame.data[off+1]=rgb[1];frame.data[off+2]=rgb[2];frame.data[off+3]=255
+         }
+       }
+     }
+   }
+   ctx.putImageData(frame,0,0)
+   ctx.save();ctx.scale(2,2)
+   function label(text,x,y,size,color){
+     ctx.fillStyle=color;ctx.font=size+'px DejaVu Sans, sans-serif';ctx.fillText(text,x,y)
+   }
+   label('PINNeAPPle    /    HX-101                                      CAD    •    '+study.parts.length+' SÓLIDOS',28,30,14,mint)
+   label(exploded?'Vista explodida':'Conjunto montado',28,74,30,ink)
+   label(cut?'Casco em corte':'Casco fechado',680,70,17,sub)
+   label(p.tubes+' tubos    •    Ø '+fmt(p.diameter_mm)+' mm    •    '+fmt(p.length_m,2)+' m',28,378,18,ink)
+   label('Área externa    '+fmt(study.area_m2,3)+' m²',617,378,17,mint)
+   label('Modelo conceitual     /     Arraste para girar',28,413,14,sub)
+   ctx.restore()
+ }
+ $('mechanical').hidden=false
+ $('explode').onclick=()=>{$('explode').setAttribute('aria-pressed',String(exploded=!exploded));drawCAD()}
+ $('cut').onclick=()=>{$('cut').setAttribute('aria-pressed',String(cut=!cut));drawCAD()}
+ canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)}
+ let pending=false
+ canvas.onpointermove=e=>{
+   if(!canvas.hasPointerCapture(e.pointerId)||drag===null)return
+   yaw+=(e.clientX-drag)*.012;drag=e.clientX
+   if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;drawCAD()})}
+ }
+ $('end').onclick=()=>{yaw=Math.PI/2;drawCAD()}
+ $('reset').onclick=()=>{yaw=.72;drawCAD()}
+ drawCAD()
+}
+function compare(){
+ const ctx=$('comparison').getContext('2d'),f=study.flow
+ const names={inox:'Aço inox',cobre:'Cobre',titanio:'Titânio',fixed:'U fixo'}
+ ctx.setTransform(2,0,0,2,0,0)
+ const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ function label(t,x,y,color=ink,size=16){
+   ctx.fillStyle=color;ctx.font=size+'px DejaVu Sans, sans-serif';ctx.fillText(t,x,y)
+ }
+ box(0,0,900,500,'#061824')
+ label('HX-101    /    '+names[p.material]+'    /    '+p.tubes+' tubos    /    Ø '+fmt(p.diameter_mm)+' mm    /    '+fmt(p.length_m)+' m',27,30,mint)
+ label('Circuito quente',27,73,ink,25)
+ label('Re '+Math.round(f.re)+'   ·   '+f.regime,585,72,f.regime==='transição'?hot:mint,18)
+ const cells=[['Velocidade',fmt(f.velocity_m_s,3)+' m/s'],['Δp nos tubos',fmt(f.dp_pa)+' Pa'],['h interno',fmt(f.h_inner,0)+' W/m²K'],['U limpo',fmt(study.u_kw_m2k*1000,0)+' W/m²K']]
+ cells.forEach(([key,value],i)=>{label(key,27+215*i,110,sub);label(value,27+215*i,142,ink,22)})
+ box(27,166,845,1,'#2a4c5c')
+ label('Potência em operação',27,202,ink,22)
+ label('Mesma geometria e vazões',600,202,sub,15)
+ const max=Math.max(...Object.values(study.materials).map(v=>v.kw))
+ Object.entries(study.materials).forEach(([key,m],j)=>{
+   const y=240+35*j
+   label(names[key],27,y)
+   label(m.k+' W/mK',147,y,sub,14)
+   box(260,y-13,460,13,'#153445')
+   box(260,y-13,460*m.kw/max,13,key===p.material?mint:'#48899d')
+   label(fmt(m.kw,2)+' kW',745,y)
+ })
+ box(27,337,845,1,'#2a4c5c')
+ label('Menor área entre 27 opções',27,375,ink,22)
+ const min=$('duty').valueAsNumber,limit=$('limit').valueAsNumber
+ const rows=study.grid.filter(r=>r.kw>=min&&r.dp<=limit&&r.regime!=='transição')
+ const valid=Number.isFinite(min)&&Number.isFinite(limit)&&min>=0&&limit>=0
+ const best=rows[0]
+ const title=!valid?'Informe limites não negativos.':!best?'Nenhuma opção atende aos limites.':
+   best.tubes+' tubos   ×   Ø '+best.diameter+' mm   ×   '+best.length+' m      /      '+fmt(best.area,3)+' m²      /      '+fmt(best.kw)+' kW      /      '+fmt(best.dp)+' Pa'
+ label(title,27,417,best&&valid?mint:hot,19)
+ label('Triagem sintética   •   Sem perdas locais ou do casco   •   Transição excluída',27,460,sub,15)
+ $('choice').textContent=valid?rows.length+' opções atendem a '+fmt(min)+' kW e '+fmt(limit)+' Pa. A triagem não altera o CAD atual.':title
+}
+$('duty').oninput=$('limit').oninput=compare
+compare()
+function verification(){
+ const a=study.verification
+ const ctx=$('verification').getContext('2d')
+ ctx.setTransform(2,0,0,2,0,0)
+ function text(s,x,y,color=ink,size=15){
+   ctx.fillStyle=color;ctx.font=size+'px DejaVu Sans, sans-serif';ctx.fillText(s,x,y)
+ }
+ function line(points,color,w=1){
+   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath()
+   for(const [x,y] of points)ctx.lineTo(x,y)
+   ctx.stroke()
+ }
+ ctx.fillStyle='#061824';ctx.fillRect(0,0,900,580)
+ text('PINNeAPPle    /    HX-101                                      VERIPHYSICS',25,32,mint)
+ text('Escoamento em um tubo',25,78,ink,28)
+ if(a.reason){text(a.reason,25,128,hot);return}
+ const f=a.fine
+ text((a.cad?'Diâmetro lido do CAD':'Diâmetro nominal')+'   '+fmt(a.bore_mm,2)+' mm    ·    Re '+Math.round(f.re)+'    ·    '+p.tubes+' tubos em paralelo',25,110,sub)
+ line([[25,130],[870,130]],'#385569')
+ text('Perfil axial de velocidade',25,164,ink,19)
+ text('Refinamento radial',528,164,ink,19)
+ const max=f.velocity.at(-1)
+ for(let j=0;j<=4;j++){
+   const y=350-38*j
+   text(fmt(max*j/4,2),25,y+4,sub,13)
+   line([[76,y],[465,y]],'#264552')
+ }
+ line(f.velocity.map((v,i)=>[76+389*f.radius_fraction[i],350-152*v/max]),cold,3)
+ text('Eixo',76,375,sub,14);text('Parede',408,375,sub,14);text('m/s',25,184,sub,13)
+ a.mesh.forEach((m,i)=>{
+   text(m.cells+' células',528,205+34*i,sub)
+   text(fmt(m.dp,3)+' Pa',715,205+34*i,i===3?mint:ink,17)
+ })
+ text('Mudança final   '+fmt(a.change*100,3)+'%',528,351,mint)
+ text('Correlação   '+fmt(study.flow.dp_pa,2)+' Pa   ·   Δ '+fmt(a.correlation_difference_pct)+'%',528,378,sub)
+ line([[25,398],[870,398]],'#385569')
+ text('Modelo substituto   /   Δp',25,437,ink,20)
+ text('13 vazões de treino  ·  12 de teste',25,470,sub)
+ text('Erro L2 relativo   '+fmt(a.error*100,5)+'%',25,507,mint,18)
+ text('Faixa   '+fmt(a.model.low,3)+' a '+fmt(a.model.high,3)+' kg/s',25,542,sub)
+ text(Object.values(a.checks).every(Boolean)?'3 verificações numéricas aprovadas':'Verificações com falhas',467,437,ink,18)
+ text('Malha   /   balanço de massa   /   ajuste',467,470,sub)
+ text('Sem validação experimental',467,507,hot,18)
+ text('Tubo reto   ·   regime permanente',467,542,sub)
+ $('probe').min=a.model.low;$('probe').max=a.model.high
+ $('probe').value=(a.model.low+a.model.high)/2
+ $('probe').oninput=()=>{
+   const q=Number($('probe').value)
+   const [b0,b1,b2]=a.model.coefficients,l=Math.log(q)
+   $('estimate').textContent=fmt(q,4)+' kg/s    →    '+fmt(Math.exp(b0+b1*l+b2*l),3)+' Pa'
+ }
+ $('probe').oninput()
+ $('predictor').hidden=false
+}
+verification()
+</script></html>

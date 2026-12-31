@@ -115,3 +115,11 @@ class TestStudioValve(unittest.TestCase):
             result = self.client.post(url, json={"text": "19 tubos, " + text})
             self.assertEqual(result.json()["material"], key)
         self.assertEqual(self.client.post(url, json={"text": "inox, cobre"}).status_code, 422)
+
+    def test_flow_report(self):
+        response = self.client.get("/api/studio/hx101?report=true")
+        self.assertEqual(response.status_code, 200)
+        case = response.json()["verification"]
+        self.assertEqual(case["status"], "unvalidated")
+        self.assertEqual([r["cells"] for r in case["mesh"]], [32, 64, 128, 256])
+        self.assertTrue(case["fine"]["dp"] > 0)

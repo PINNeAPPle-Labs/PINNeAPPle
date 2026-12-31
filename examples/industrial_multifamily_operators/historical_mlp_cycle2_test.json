@@ -1,0 +1,35 @@
+{
+  "scope": "frozen previous checkpoint, new mount test only; other topology structurally incompatible, no prediction asserted",
+  "test": [
+    {
+      "id": "mount_cycle2_00",
+      "mae_mpa": 0.45835682528144783,
+      "rmse_mpa": 0.7332947075657337,
+      "relative_l2": 0.20068104570284973,
+      "p99_true_mpa": 11.522525479628435,
+      "p99_pred_mpa": 11.526501642277198,
+      "p99_relative_error": 0.0003450773578928781,
+      "peak_true_mpa": 26.372859659847713,
+      "peak_pred_mpa": 20.11337946967721,
+      "peak_relative_error": 0.23734552380379398,
+      "max_abs_error_mpa": 10.44186531802864,
+      "hotspot_top5pct_mae_mpa": 1.3945991608617123
+    },
+    {
+      "id": "mount_cycle2_01",
+      "mae_mpa": 0.901408969597979,
+      "rmse_mpa": 1.4593519944038638,
+      "relative_l2": 0.27066019362531085,
+      "p99_true_mpa": 16.0334385304603,
+      "p99_pred_mpa": 13.679689643650834,
+      "p99_relative_error": 0.14680250168033634,
+      "peak_true_mpa": 33.880786684365546,
+      "peak_pred_mpa": 23.451664713113377,
+      "peak_relative_error": 0.3078181763726501,
+      "max_abs_error_mpa": 18.64055630469315,
+      "hotspot_top5pct_mae_mpa": 3.1720436820844937
+    }
+  ],
+  "mean_relative_l2": 0.2356706196640803,
+  "mean_mae_mpa": 0.6798828974397134
+}

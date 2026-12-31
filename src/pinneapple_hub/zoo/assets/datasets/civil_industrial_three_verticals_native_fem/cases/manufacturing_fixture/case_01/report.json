@@ -1,0 +1,100 @@
+{
+  "sector": "manufacturing_fixture",
+  "source": "native PINNeAPPle TET10",
+  "parameters": {
+    "length_m": 0.14237423253279557,
+    "width_m": 0.10052331886919098,
+    "base_m": 0.011704390534115112,
+    "boss_outer_radius_m": 0.021772761278215223,
+    "bore_radius_m": 0.00837117934415347,
+    "boss_height_m": 0.04684045685973956,
+    "rib_m": 0.010086184414003708,
+    "mount_radius_m": 0.005122778533625978,
+    "E_Pa": 119190329934.71729,
+    "nu": 0.28645474031870133,
+    "Fz_N": 2713.1858890222934,
+    "Fx_N": 419.9118785234286
+  },
+  "parameter_order": [
+    "length_m",
+    "width_m",
+    "base_m",
+    "boss_outer_radius_m",
+    "bore_radius_m",
+    "boss_height_m",
+    "rib_m",
+    "mount_radius_m",
+    "E_Pa",
+    "nu",
+    "Fz_N",
+    "Fx_N"
+  ],
+  "boundary_conditions": "Rigid foundation underside; boss annular top loaded by distributed downward force plus tangential shear (no screw contact); mounting holes free.",
+  "target_h_m": 0.00884,
+  "order": 2,
+  "nodes": 10686,
+  "tetrahedra": 5885,
+  "face_count": 2730,
+  "bc_face_counts": [
+    849,
+    51
+  ],
+  "expected_net_load_N": [
+    419.9118785234286,
+    0.0,
+    -2713.1858890222934
+  ],
+  "expected_net_load_relative_error": 1.6692344514073025e-16,
+  "balance": {
+    "applied_N": [
+      419.9118785234285,
+      0.0,
+      -2713.185889022293
+    ],
+    "reaction_N": [
+      -419.91187852345496,
+      2.8195223933380476e-12,
+      2713.1858890223275
+    ],
+    "imbalance": 4.5328681228658956e-15
+  },
+  "pressure_surface_area_m2": null,
+  "pressure_surface_analytic_m2": null,
+  "pressure_surface_relative_error": null,
+  "mesh_volume_m3": 0.0002316975177330864,
+  "CAD_volume_m3": 0.00023168327213766998,
+  "CAD_volume_relative_error": 6.148737146618578e-05,
+  "min_sampled_p2_jacobian": 6.519325403815996e-10,
+  "info": {
+    "assembly_s": 1.6519541160005247,
+    "dofs": 26697,
+    "meshing_s": 0.6432794160000412,
+    "solve_solver": "direct",
+    "solve_residual": 9.766787541828491e-14,
+    "solve_seconds": 3.6007786020009007
+  },
+  "max_displacement_mm": 0.0017780977868235462,
+  "peak_all_cell_MPa": 5.474931512859319,
+  "peak_all_surface_MPa": 6.269350490778126,
+  "roi_p99_cell_MPa": 2.8755804507196645,
+  "roi_peak_cell_MPa": 5.474931512859319,
+  "roi_peak_surface_MPa": 6.269350490778126,
+  "elapsed_s": 6.285763978999967,
+  "case_id": 1,
+  "attempt": 2,
+  "STEP_unit_audit": {
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 231683.27213765663,
+    "expected_volume_mm3": 231683.27213766993,
+    "relative_volume_error": 5.740790172725099e-14,
+    "imported_extent_mm": [
+      142.37423273278998,
+      100.52331906919,
+      58.544847593855
+    ],
+    "bounding_extent_relative_error": 7.024137694852149e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 5.76591398092083e-14
+  }
+}

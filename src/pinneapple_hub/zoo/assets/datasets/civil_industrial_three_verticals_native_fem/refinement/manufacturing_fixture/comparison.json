@@ -1,0 +1,26 @@
+{
+  "sector": "manufacturing_fixture",
+  "case_id": 4,
+  "original_h_m": 0.01066,
+  "fine_h_m": 0.008101599999999999,
+  "original_tets": 5154,
+  "fine_tets": 7885,
+  "sampled_queries": 1500,
+  "common_located_queries": 1497,
+  "common_rel_L2": 0.07114452418210465,
+  "relative_change": {
+    "roi_peak_surface_MPa": 0.28080352809761877,
+    "roi_p99_cell_MPa": 0.07336162610746935,
+    "max_displacement_mm": 0.016885167822998957
+  },
+  "original_values": {
+    "roi_peak_surface_MPa": 5.584139958827807,
+    "roi_p99_cell_MPa": 2.625134677929805,
+    "max_displacement_mm": 0.0030384955079702796
+  },
+  "fine_values": {
+    "roi_peak_surface_MPa": 7.764415117411421,
+    "roi_p99_cell_MPa": 2.8329656443024254,
+    "max_displacement_mm": 0.0030906821955293475
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "sector": "petroleum_elbow",
+  "case_id": 4,
+  "original_h_m": 0.0135,
+  "fine_h_m": 0.01026,
+  "original_tets": 1612,
+  "fine_tets": 2665,
+  "sampled_queries": 1098,
+  "common_located_queries": 1071,
+  "common_rel_L2": 0.011529367870293255,
+  "relative_change": {
+    "roi_peak_surface_MPa": 0.0024084963875221485,
+    "roi_p99_cell_MPa": 0.00012886814932116898,
+    "max_displacement_mm": 0.001472982519751685
+  },
+  "original_values": {
+    "roi_peak_surface_MPa": 9.700331040947091,
+    "roi_p99_cell_MPa": 8.6420289404185,
+    "max_displacement_mm": 0.0034308038116901587
+  },
+  "fine_values": {
+    "roi_peak_surface_MPa": 9.72375065928314,
+    "roi_p99_cell_MPa": 8.64091540164225,
+    "max_displacement_mm": 0.003435864780451995
+  }
+}

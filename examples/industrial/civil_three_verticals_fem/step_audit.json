@@ -1,0 +1,308 @@
+[
+  {
+    "sector": "petroleum_elbow",
+    "case": "case_00",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 145830.2543576024,
+    "expected_volume_mm3": 145830.25435759986,
+    "relative_volume_error": 1.7362880294557182e-14,
+    "imported_extent_mm": [
+      153.5203704202104,
+      153.52037042019452,
+      57.980922484426
+    ],
+    "bounding_extent_relative_error": 6.664793321524674e-14,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 1.5566720264085723e-14
+  },
+  {
+    "sector": "petroleum_elbow",
+    "case": "case_01",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 217601.84294147638,
+    "expected_volume_mm3": 217601.84294147702,
+    "relative_volume_error": 2.9424579378233616e-15,
+    "imported_extent_mm": [
+      170.1060664187722,
+      170.1060664187546,
+      66.986164591774
+    ],
+    "bounding_extent_relative_error": 7.886283619142769e-14,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.674961761657602e-15
+  },
+  {
+    "sector": "petroleum_elbow",
+    "case": "case_02",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 173814.99031717452,
+    "expected_volume_mm3": 173814.99031716638,
+    "relative_volume_error": 4.6883600275301544e-14,
+    "imported_extent_mm": [
+      173.8542802450018,
+      173.8542802449838,
+      56.308188043532
+    ],
+    "bounding_extent_relative_error": 7.356603027350799e-14,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 4.7553365993520173e-14
+  },
+  {
+    "sector": "petroleum_elbow",
+    "case": "case_03",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 144918.50840434904,
+    "expected_volume_mm3": 144918.50840434502,
+    "relative_volume_error": 2.771439374619475e-14,
+    "imported_extent_mm": [
+      146.51368005491474,
+      146.5136800548996,
+      72.19730760223601
+    ],
+    "bounding_extent_relative_error": 1.016490455768443e-13,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.751356480600493e-14
+  },
+  {
+    "sector": "petroleum_elbow",
+    "case": "case_04",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 203689.54581403232,
+    "expected_volume_mm3": 203689.54581403197,
+    "relative_volume_error": 1.7145993628934943e-15,
+    "imported_extent_mm": [
+      149.9659122140165,
+      149.96591221400098,
+      66.001151080788
+    ],
+    "bounding_extent_relative_error": 6.784856522303957e-14,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.143249203616869e-15
+  },
+  {
+    "sector": "petroleum_elbow",
+    "case": "case_05",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 181551.47335970687,
+    "expected_volume_mm3": 181551.47335968143,
+    "relative_volume_error": 1.4010763641003972e-13,
+    "imported_extent_mm": [
+      137.57948290660852,
+      137.57948290659428,
+      72.388890511014
+    ],
+    "bounding_extent_relative_error": 1.0453146550600338e-13,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 1.3978702396974208e-13
+  },
+  {
+    "sector": "manufacturing_fixture",
+    "case": "case_00",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 250819.49866595445,
+    "expected_volume_mm3": 250819.49866597756,
+    "relative_volume_error": 9.213175811909518e-14,
+    "imported_extent_mm": [
+      154.84029320962,
+      116.87875440785999,
+      49.655212374301
+    ],
+    "bounding_extent_relative_error": 6.458714771374412e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 9.22477930789429e-14
+  },
+  {
+    "sector": "manufacturing_fixture",
+    "case": "case_01",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 231683.27213765663,
+    "expected_volume_mm3": 231683.27213766993,
+    "relative_volume_error": 5.740790172725099e-14,
+    "imported_extent_mm": [
+      142.37423273278998,
+      100.52331906919,
+      58.544847593855
+    ],
+    "bounding_extent_relative_error": 7.024137694852149e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 5.76591398092083e-14
+  },
+  {
+    "sector": "manufacturing_fixture",
+    "case": "case_02",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 304519.4792600831,
+    "expected_volume_mm3": 304519.4792601009,
+    "relative_volume_error": 5.849065643616037e-14,
+    "imported_extent_mm": [
+      161.47744355284,
+      113.22591311203999,
+      62.647897147743
+    ],
+    "bounding_extent_relative_error": 6.193363305941217e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 5.849065643616037e-14
+  },
+  {
+    "sector": "manufacturing_fixture",
+    "case": "case_03",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 244895.4877320052,
+    "expected_volume_mm3": 244895.48773201316,
+    "relative_volume_error": 3.2562664257299015e-14,
+    "imported_extent_mm": [
+      172.46719016442998,
+      97.36742638990799,
+      48.600365143821
+    ],
+    "bounding_extent_relative_error": 5.798232358534241e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 3.2562664257299015e-14
+  },
+  {
+    "sector": "manufacturing_fixture",
+    "case": "case_04",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 330579.963274628,
+    "expected_volume_mm3": 330579.96327464236,
+    "relative_volume_error": 4.3491118164599545e-14,
+    "imported_extent_mm": [
+      175.45003017349998,
+      108.65786319587998,
+      61.704600923537
+    ],
+    "bounding_extent_relative_error": 5.700105272179872e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 4.331504076312344e-14
+  },
+  {
+    "sector": "manufacturing_fixture",
+    "case": "case_05",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 236375.5671339477,
+    "expected_volume_mm3": 236375.5671339538,
+    "relative_volume_error": 2.5733203474495668e-14,
+    "imported_extent_mm": [
+      148.87731378805998,
+      92.55636853697499,
+      56.07256096070101
+    ],
+    "bounding_extent_relative_error": 6.717178337328877e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.5117576597115406e-14
+  },
+  {
+    "sector": "mining_conveyor_channel",
+    "case": "case_00",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 332036.3149624687,
+    "expected_volume_mm3": 332036.31496247876,
+    "relative_volume_error": 3.032778308953283e-14,
+    "imported_extent_mm": [
+      223.7667581874,
+      90.288419469078,
+      63.933234910419
+    ],
+    "bounding_extent_relative_error": 4.4692436016343665e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.910064735758645e-14
+  },
+  {
+    "sector": "mining_conveyor_channel",
+    "case": "case_01",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 359287.4643733751,
+    "expected_volume_mm3": 359287.4643734778,
+    "relative_volume_error": 2.857831793001908e-13,
+    "imported_extent_mm": [
+      247.95023951139999,
+      102.82001516281998,
+      47.482284935929
+    ],
+    "bounding_extent_relative_error": 4.033389720902134e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.852971534850545e-13
+  },
+  {
+    "sector": "mining_conveyor_channel",
+    "case": "case_02",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 329997.22131924133,
+    "expected_volume_mm3": 329997.22131923883,
+    "relative_volume_error": 7.584698468893374e-15,
+    "imported_extent_mm": [
+      259.98665938276,
+      90.73318912042599,
+      54.539317605772005
+    ],
+    "bounding_extent_relative_error": 3.846393607610506e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 8.113863478351055e-15
+  },
+  {
+    "sector": "mining_conveyor_channel",
+    "case": "case_03",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 313845.5273192678,
+    "expected_volume_mm3": 313845.5273192696,
+    "relative_volume_error": 5.749444651100178e-15,
+    "imported_extent_mm": [
+      230.85628130369,
+      80.67013770414098,
+      46.938131526359
+    ],
+    "bounding_extent_relative_error": 4.332004398539167e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 5.378512738125976e-15
+  },
+  {
+    "sector": "mining_conveyor_channel",
+    "case": "case_04",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 443966.7653397181,
+    "expected_volume_mm3": 443966.76533973124,
+    "relative_volume_error": 2.9630441720963614e-14,
+    "imported_extent_mm": [
+      273.61828610843,
+      83.486976699917,
+      52.148611659462006
+    ],
+    "bounding_extent_relative_error": 3.6548561195461076e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.9761549870171414e-14
+  },
+  {
+    "sector": "mining_conveyor_channel",
+    "case": "case_05",
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 373651.48875603644,
+    "expected_volume_mm3": 373651.48875603604,
+    "relative_volume_error": 1.0904643462033838e-15,
+    "imported_extent_mm": [
+      280.50892268216006,
+      99.71564996290898,
+      58.706678864702
+    ],
+    "bounding_extent_relative_error": 3.5651990401415313e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 1.7135868297481756e-15
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "length_unit": "mm",
+  "scale_from_native_metres": 1000.0,
+  "imported_volume_mm3": 244895.4877320052,
+  "expected_volume_mm3": 244895.48773201316,
+  "relative_volume_error": 3.2562664257299015e-14,
+  "imported_extent_mm": [
+    172.46719016442998,
+    97.36742638990799,
+    48.600365143821
+  ],
+  "bounding_extent_relative_error": 5.798232358534241e-10,
+  "connected_solids": 1,
+  "relative_volume_vs_native_FEM_CAD": 3.2562664257299015e-14
+}

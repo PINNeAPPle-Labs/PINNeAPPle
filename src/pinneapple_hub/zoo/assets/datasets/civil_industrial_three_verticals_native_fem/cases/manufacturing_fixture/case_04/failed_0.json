@@ -1,0 +1,4 @@
+{
+  "h": 0.013,
+  "error": "RuntimeError('Invalid P2 Jacobian min -4.8499996030018635e-09')"
+}

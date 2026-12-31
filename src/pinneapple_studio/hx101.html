@@ -1,0 +1,98 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PINNeAPPle Studio • HX-101</title>
+<style>
+body{background:#061824;color:#dceef7;font:16px system-ui;max-width:1050px;margin:0 auto;padding:2vw}
+canvas{width:100%;display:block}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{border:1px solid #537687;color:white;background:#102e40;padding:12px;border-radius:6px;cursor:pointer}
+[aria-pressed=true]{background:#7ee2cf;color:#072537}
+input{flex:1;min-width:105px;accent-color:#7ee2cf}p{line-height:1.5;color:#aac3d0}
+</style>
+<canvas width="1800" height="1390" id="view" aria-label="Corte longitudinal e temperaturas da água em contracorrente"></canvas>
+<nav><button id="operating" aria-pressed="true">Em operação</button><button id="clean" aria-pressed="false">Limpo</button>
+<label for="station">Posição</label><input id="station" type="range" min="0" max="100" value="50"><output id="readout"></output></nav>
+<p id="summary"></p>
+<details><summary>Hipóteses e limites</summary><p>Água em ambos os circuitos, sem mudança de fase. Regime permanente, sem perdas para o ambiente. Método ε–NTU, calor específico constante de 4,18 kJ/(kg·K) e UA limpo de 5 kW/K. A redução de UA é prescrita. O desenho é esquemático e as setas indicam sentido, sem escala de velocidade. Sem validação experimental.</p></details>
+<script>
+const study=__HX__
+const $=id=>document.getElementById(id), c=$('view').getContext('2d')
+const hot='#ffad69',cold='#65d5ef',mint='#80e1ce',ink='#e8f4fc',sub='#99b9ca'
+const fmt=(x,n=1)=>x.toFixed(n).replace('.',',')
+const p=study.inputs
+let mode='operating'
+function draw(){
+ const r=study[mode],i=Number($('station').value),x=125+i*6.5
+ const txt=(t,a,b,color=ink,size=16,align='left',weight=400)=>{
+   c.font=weight+' '+size+'px DejaVu Sans, sans-serif';c.fillStyle=color;c.textAlign=align;c.fillText(t,a,b)
+ }
+ function rect(a,b,w,h,color){c.fillStyle=color;c.fillRect(a,b,w,h)}
+ function line(points,color,width=1){
+   c.strokeStyle=color;c.lineWidth=width;c.beginPath()
+   for(const point of points)c.lineTo(...point)
+   c.stroke()
+ }
+ c.setTransform(2,0,0,2,0,0)
+ rect(0,0,900,695,'#061824')
+ txt('PINNeAPPle   /   STUDIO                                     HX-101     •     ESTUDO TÉRMICO',28,32,mint,14)
+ txt('Trocador em contracorrente',28,81,ink,32,'left',600)
+ txt(mode==='clean'?'LIMPO':'PERDA DE UA   '+fmt(p.loss_pct)+'%',872,80,mint,16,'right')
+ line([[28,101],[872,101]],'#294b5b')
+ const kpis=[['Potência térmica',fmt(r.kw)+' kW'],['Efetividade',fmt(100*r.effectiveness)+'%'],['UA',fmt(r.ua,2)+' kW/K'],['Déficit térmico',fmt(study.clean.kw-r.kw)+' kW']]
+ kpis.forEach(([title,value],j)=>{
+   txt(title,30+j*216,131,sub,15)
+   txt(value,30+j*216,166,j===3?hot:ink,24,'left',600)
+ })
+ txt('Quente   →   '+fmt(p.hot_kg_s,2)+' kg/s',125,210,hot)
+ txt(fmt(p.cold_kg_s,2)+' kg/s   ←   Fria',775,210,cold,16,'right')
+ function metal(y,h){
+   const g=c.createLinearGradient(0,y,0,y+h)
+   ;['#39576b','#c1d6dd','#7497a6','#253f52'].forEach((v,k)=>g.addColorStop(k/3,v))
+   rect(113,y,674,h,g)
+ }
+ rect(125,233,650,120,'#124967')
+ for(let j=0;j<=100;j++){
+   const [a,b]=r.profile[j]
+   const t=(a-p.cold_c)/(p.hot_c-p.cold_c),u=(b-p.cold_c)/(p.hot_c-p.cold_c)
+   rect(125+6.5*j,233,6.6,120,'rgb(18,'+(70+u*80)+','+(98+u*80)+')')
+   rect(125+6.5*j,274,6.6,38,'rgb('+(100+t*116)+','+(46+t*54)+',30)')
+ }
+ for(const y of [225,265,312,353])metal(y,10)
+ for(const a of [115,775])for(const y of [218,343])rect(a,y,12,27,'#86a5b4')
+ for(let a=173;a<770;a+=85){
+   for(const y of [251,338])line([[a+7,y-5],[a,y],[a+7,y+5]],cold,2)
+   line([[a,286],[a+10,293],[a,300]],'#ffdebb',2)
+ }
+ txt(fmt(p.hot_c)+' °C',105,299,hot,17,'right')
+ txt(fmt(r.hot_out)+' °C',797,299,hot,17)
+ txt(fmt(r.cold_out)+' °C',105,255,cold,17,'right')
+ txt(fmt(p.cold_c)+' °C',797,255,cold,17)
+ line([[x,220],[x,370]],mint,2)
+ txt('Perfil térmico  /  °C',28,409,ink,20,'left',600)
+ txt('x = '+i+'%',445,409,mint)
+ txt(fmt(r.profile[i][0])+' °C',585,409,hot,18)
+ txt(fmt(r.profile[i][1])+' °C',775,409,cold,18,'right')
+ const y=t=>618-166*(t-p.cold_c)/(p.hot_c-p.cold_c)
+ for(let j=0;j<=4;j++){
+   const t=p.cold_c+j*(p.hot_c-p.cold_c)/4
+   line([[125,y(t)],[775,y(t)]],'#234555')
+   txt(fmt(t),105,y(t)+5,sub,14,'right')
+   txt(j*25+'%',125+j*162.5,644,sub,14,'center')
+ }
+ line([[x,445],[x,622]],mint)
+ for(const j of [0,1]){
+   const color=j===0?hot:cold
+   line(r.profile.map((pair,k)=>[125+k*6.5,y(pair[j])]),color,3)
+   c.beginPath();c.arc(x,y(r.profile[i][j]),6,0,Math.PI*2);c.fillStyle=color;c.fill()
+ }
+ txt('Distância a partir da entrada quente',450,674,sub,14,'center')
+ $('readout').textContent=i+'%'
+ $('summary').textContent='Com o trocador limpo, a potência é de '+fmt(study.clean.kw)+' kW. No cenário especificado, a potência é de '+fmt(study.operating.kw)+' kW. Modelo sintético.'
+}
+for(const key of ['clean','operating'])$(key).onclick=()=>{
+ mode=key
+ for(const k of ['clean','operating'])$(k).setAttribute('aria-pressed',String(k===mode))
+ draw()
+}
+$('station').oninput=draw
+draw()
+</script></html>

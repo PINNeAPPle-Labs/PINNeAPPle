@@ -10,7 +10,7 @@ import numpy as np
 
 
 @lru_cache(maxsize=4)
-def cell(thickness=1, *, fins=True):
+def cell(thickness=1, *, fins=True, scale=1, strip=10, offset=6):
     """Periodic D3Q19 BGK flow with Guo forcing and halfway bounce-back.
 
     x and y repeat. Two staggered rows occupy the full height between
@@ -18,15 +18,17 @@ def cell(thickness=1, *, fins=True):
     """
     if thickness not in (1, 2, 3):
         raise ValueError("Invalid lattice thickness")
-    shape = (24, 12, 8)
+    if scale not in (1, 2) or strip not in range(5, 12) or offset not in range(1, 12):
+        raise ValueError("Unsupported mesh or stagger")
+    shape = (24*scale, 12*scale, 6*scale+2)
     x, y, z = np.indices(shape)
-    wall = (z == 0) | (z == 7)
+    wall = (z == 0) | (z == shape[2]-1)
     if fins:
-        wall |= ((x % 12) < 10) & ((y - (x // 12)*6) % 12 < thickness)
+        wall |= ((x//scale % 12) < strip) & ((y//scale - (x // (12*scale))*offset) % 12 < thickness)
     fluid = ~wall
     c = np.array([i for i in product((-1, 0, 1), repeat=3) if sum(abs(v) for v in i) <= 2])
     w = np.array([1/3, 1/18, 1/36])[np.sum(c*c, axis=1)][:, None]
-    omega, force = 1.25, 0.0003
+    omega, force = 1.25, 0.0003 / scale**3
     idx = np.arange(wall.size).reshape(shape)
     sites = idx[fluid]
     # Pull populations from upstream, or from the opposite local direction.
@@ -38,14 +40,14 @@ def cell(thickness=1, *, fins=True):
     f = np.broadcast_to(w, pull.shape).copy()
     post = np.zeros((19, wall.size))
     old = np.zeros((3, len(sites)))
-    for step in range(1001):
+    for step in range(2400*scale**2+1):
         rho = f.sum(axis=0)
         u = c.T @ f
         u[0] += force/2
         u /= rho
         if step % 25 == 0:
             delta = float(np.linalg.norm(u-old) / np.linalg.norm(u))
-            if delta < 1e-7 or step == 1000:
+            if delta < 1e-7 or step == 2400*scale**2:
                 break
             old = u.copy()
         cu = c @ u

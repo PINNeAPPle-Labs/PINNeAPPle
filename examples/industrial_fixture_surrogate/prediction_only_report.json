@@ -1,0 +1,54 @@
+{
+  "params": {
+    "length_mm": 131.51755,
+    "width_mm": 91.34450000000001,
+    "base_t_mm": 9.61475,
+    "web_t_mm": 15.43825,
+    "height_mm": 57.35838,
+    "boss_width_mm": 27.40316,
+    "boss_od_mm": 42.27371,
+    "force_N": 4061.69851,
+    "lateral_ratio": 0.01434
+  },
+  "geometry_meta": {
+    "lug_x": 15.782105999999999,
+    "lug_z": 57.35838,
+    "lug_r": 9.0,
+    "boss_width": 27.40316,
+    "mount_xy": [
+      [
+        -48.758775,
+        -30.672250000000005
+      ],
+      [
+        -48.758775,
+        30.672250000000005
+      ],
+      [
+        48.758775,
+        -30.672250000000005
+      ],
+      [
+        48.758775,
+        30.672250000000005
+      ]
+    ],
+    "mount_r": 5.5,
+    "base_t": 9.61475,
+    "force_N": 4061.69851,
+    "lateral_ratio": 0.01434
+  },
+  "status": "SURROGATE_ONLY_RESEARCH",
+  "actual_fem_run": false,
+  "nodes": 9751,
+  "tet10": 5006,
+  "cad_volume_mm3": 191322.45106339845,
+  "predicted_peak_mpa": 32.14004776132505,
+  "nearest_train_design_distance": 0.016000000000000226,
+  "distance_guard_limit": 0.9120882313417236,
+  "interval_halfwidth_mpa": 18.15870886087835,
+  "cad_seconds": 0.15517988300007346,
+  "mesh_seconds": 1.634314293999978,
+  "field_inference_and_postprocess_seconds": 0.08103539600006116,
+  "warning": "No actual mechanics solve, stress verification, or approval for this design."
+}

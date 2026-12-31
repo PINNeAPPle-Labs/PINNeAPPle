@@ -1,0 +1,146 @@
+{
+  "scope": "nominal traction FEM refinement; stress near sharp rib root/washer clamp may be singular; no physical validation",
+  "rows": [
+    {
+      "nodes": 11015,
+      "tet10": 5685,
+      "mesh_size_mm": 7.0,
+      "volume_mm3": 218116.06027084842,
+      "min_jacobian": 11.114735449230439,
+      "clamped_nodes": 216,
+      "loaded_faces": 48,
+      "force_N": [
+        0.0,
+        346.5,
+        -3150.0
+      ],
+      "reaction_N": [
+        -3.3516300845803926e-11,
+        -346.500000000051,
+        3149.9999999994916
+      ],
+      "relative_free_residual": 1.6628726186790467e-12,
+      "force_balance_relative": 1.6158283972159273e-13,
+      "peak_nodal_von_mises_mpa": 30.184875709073136,
+      "peak_gauss_von_mises_mpa": 47.28290520595414,
+      "peak_displacement_mm": 0.03213670310498411,
+      "load_weighted_displacement_mm": [
+        0.008394065137048507,
+        0.01059791045513211,
+        -0.018228279845568095
+      ],
+      "params": {
+        "length_mm": 135.0,
+        "width_mm": 102.5,
+        "base_t_mm": 10.0,
+        "web_t_mm": 13.0,
+        "height_mm": 62.0,
+        "boss_width_mm": 28.0,
+        "boss_od_mm": 44.5,
+        "force_N": 3150.0,
+        "lateral_ratio": 0.11
+      },
+      "geometry_meta": {
+        "lug_x": 16.2,
+        "lug_z": 62.0,
+        "lug_r": 9.0,
+        "boss_width": 28.0,
+        "mount_xy": [
+          [
+            -50.5,
+            -36.25
+          ],
+          [
+            -50.5,
+            36.25
+          ],
+          [
+            50.5,
+            -36.25
+          ],
+          [
+            50.5,
+            36.25
+          ]
+        ],
+        "mount_r": 5.5,
+        "base_t": 10.0,
+        "force_N": 3150.0,
+        "lateral_ratio": 0.11
+      },
+      "cad_volume_mm3": 218111.41891341432,
+      "relative_volume_error": 2.127975443569569e-05,
+      "elapsed_s": 7.132525122000061
+    },
+    {
+      "nodes": 17184,
+      "tet10": 9284,
+      "mesh_size_mm": 5.5,
+      "volume_mm3": 218115.05900073546,
+      "min_jacobian": 4.890850233552846,
+      "clamped_nodes": 228,
+      "loaded_faces": 78,
+      "force_N": [
+        0.0,
+        346.5,
+        -3150.0
+      ],
+      "reaction_N": [
+        2.837863277704855e-11,
+        -346.49999999992673,
+        3149.999999999129
+      ],
+      "relative_free_residual": 2.8036869897274593e-12,
+      "force_balance_relative": 2.759163116087174e-13,
+      "peak_nodal_von_mises_mpa": 33.345552447877175,
+      "peak_gauss_von_mises_mpa": 55.45026756707292,
+      "peak_displacement_mm": 0.032216238080642834,
+      "load_weighted_displacement_mm": [
+        0.008388374179360272,
+        0.010689005623059007,
+        -0.01824181404726568
+      ],
+      "cad_volume_mm3": 218111.41891341432,
+      "relative_volume_error": 1.6689118521500915e-05,
+      "elapsed_s": 15.981722162000096,
+      "relative_previous_mesh_peak_nodal_change": 0.0947855562970363,
+      "relative_previous_mesh_peak_gauss_change": 0.14729166728076654,
+      "relative_previous_mesh_load_displacement_change": 0.004056558897117949
+    },
+    {
+      "nodes": 26173,
+      "tet10": 14588,
+      "mesh_size_mm": 4.5,
+      "volume_mm3": 218113.48063749584,
+      "min_jacobian": 2.9817542321802546,
+      "clamped_nodes": 307,
+      "loaded_faces": 110,
+      "force_N": [
+        0.0,
+        346.5,
+        -3150.0
+      ],
+      "reaction_N": [
+        4.692888300183995e-10,
+        -346.4999999999262,
+        3149.999999997991
+      ],
+      "relative_free_residual": 3.961029498811474e-12,
+      "force_balance_relative": 6.514591348221211e-13,
+      "peak_nodal_von_mises_mpa": 34.50548850437262,
+      "peak_gauss_von_mises_mpa": 58.10043475435248,
+      "peak_displacement_mm": 0.0329470663176901,
+      "load_weighted_displacement_mm": [
+        0.008580293740483193,
+        0.010876343746948226,
+        -0.01869108608974013
+      ],
+      "cad_volume_mm3": 218111.41891341432,
+      "relative_volume_error": 9.45261872024005e-06,
+      "elapsed_s": 31.544944449000013,
+      "relative_previous_mesh_peak_nodal_change": 0.033615987101543475,
+      "relative_previous_mesh_peak_gauss_change": 0.045613551748526715,
+      "relative_previous_mesh_load_displacement_change": 0.022489922973098816
+    }
+  ]
+}

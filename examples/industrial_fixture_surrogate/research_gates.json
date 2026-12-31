@@ -1,0 +1,14 @@
+{
+  "scope": "predeclared research-screen thresholds, not industrial certification. Field is nodal-averaged von Mises against numerical P2 FE reference.",
+  "max_free_residual": 1e-7,
+  "max_force_balance_relative": 1e-7,
+  "max_cad_mesh_volume_relative": 0.005,
+  "mean_test_relative_l2": 0.25,
+  "max_individual_test_relative_l2": 0.4,
+  "mean_test_peak_relative_error": 0.2,
+  "max_individual_test_peak_relative_error": 0.35,
+  "prefer_relative_l2_better_than_nearest_geometry_baseline": true,
+  "mesh_displacement_relative_change_limit": 0.05,
+  "mesh_peak_relative_change_limit": 0.15,
+  "physical_test": "required before industrial qualification"
+}

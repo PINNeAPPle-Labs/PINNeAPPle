@@ -1,0 +1,359 @@
+{
+  "scope": "geometry-disjoint held-out nodal-averaged von Mises for same civil bracket family. Numerical FEA reference only; not external physical validation.",
+  "train_count": 23,
+  "validation_count": 4,
+  "test_count": 6,
+  "training_nodes": 54271,
+  "feature_count": 17,
+  "history": [
+    {
+      "epoch": 1,
+      "whole_geometry_val_mae_mpa": 1.0214847276648613
+    },
+    {
+      "epoch": 5,
+      "whole_geometry_val_mae_mpa": 0.8029922601124605
+    },
+    {
+      "epoch": 10,
+      "whole_geometry_val_mae_mpa": 0.7223058320627102
+    },
+    {
+      "epoch": 15,
+      "whole_geometry_val_mae_mpa": 0.6758197762219105
+    },
+    {
+      "epoch": 20,
+      "whole_geometry_val_mae_mpa": 0.6542105916954992
+    },
+    {
+      "epoch": 25,
+      "whole_geometry_val_mae_mpa": 0.6340242647851795
+    },
+    {
+      "epoch": 30,
+      "whole_geometry_val_mae_mpa": 0.6163787892877125
+    },
+    {
+      "epoch": 35,
+      "whole_geometry_val_mae_mpa": 0.6019944320397004
+    },
+    {
+      "epoch": 40,
+      "whole_geometry_val_mae_mpa": 0.5953145709132657
+    },
+    {
+      "epoch": 45,
+      "whole_geometry_val_mae_mpa": 0.5780775504932789
+    },
+    {
+      "epoch": 50,
+      "whole_geometry_val_mae_mpa": 0.568041006478354
+    },
+    {
+      "epoch": 55,
+      "whole_geometry_val_mae_mpa": 0.5598391583810971
+    },
+    {
+      "epoch": 60,
+      "whole_geometry_val_mae_mpa": 0.5597321272067478
+    }
+  ],
+  "best_validation_mae_mpa": 0.5597321272067478,
+  "validation_metrics": [
+    {
+      "id": 5,
+      "model": {
+        "mae_mpa": 0.4506492973721567,
+        "rmse_mpa": 0.7308368058037338,
+        "relative_l2": 0.22197493008121374,
+        "r2": 0.883859591757659,
+        "peak_true_mpa": 24.797710058568146,
+        "peak_pred_mpa": 18.198205144416395,
+        "peak_relative_error": 0.2661336429277057,
+        "max_abs_error_mpa": 9.939666785917115,
+        "hotspot_top5pct_mae_mpa": 1.3236925780854867
+      },
+      "baseline": {
+        "mae_mpa": 0.39922090807927707,
+        "rmse_mpa": 0.7164459582960506,
+        "relative_l2": 0.21760403996736083,
+        "r2": 0.8883883828527632,
+        "peak_true_mpa": 24.797710058568146,
+        "peak_pred_mpa": 22.68953424331572,
+        "peak_relative_error": 0.08501493929371942,
+        "max_abs_error_mpa": 8.937138535281703,
+        "hotspot_top5pct_mae_mpa": 1.6451935957953092
+      }
+    },
+    {
+      "id": 11,
+      "model": {
+        "mae_mpa": 0.47040019148411244,
+        "rmse_mpa": 0.7643418140050272,
+        "relative_l2": 0.26665734801830276,
+        "r2": 0.8441411557963153,
+        "peak_true_mpa": 22.7816100198116,
+        "peak_pred_mpa": 18.153917122175606,
+        "peak_relative_error": 0.2031328292254852,
+        "max_abs_error_mpa": 10.665788606821827,
+        "hotspot_top5pct_mae_mpa": 1.1322089634107984
+      },
+      "baseline": {
+        "mae_mpa": 0.48534195026128374,
+        "rmse_mpa": 0.7640004417538808,
+        "relative_l2": 0.2665382528471244,
+        "r2": 0.8442803448399072,
+        "peak_true_mpa": 22.7816100198116,
+        "peak_pred_mpa": 20.268516603620675,
+        "peak_relative_error": 0.11031237098718917,
+        "max_abs_error_mpa": 8.0450709319672,
+        "hotspot_top5pct_mae_mpa": 1.2499475604075865
+      }
+    },
+    {
+      "id": 22,
+      "model": {
+        "mae_mpa": 0.5964885856250219,
+        "rmse_mpa": 0.9255133209701858,
+        "relative_l2": 0.22153649944485757,
+        "r2": 0.876323077722684,
+        "peak_true_mpa": 27.15808405044688,
+        "peak_pred_mpa": 19.844584997404443,
+        "peak_relative_error": 0.2692936305616189,
+        "max_abs_error_mpa": 12.433565312171043,
+        "hotspot_top5pct_mae_mpa": 1.8456672576657853
+      },
+      "baseline": {
+        "mae_mpa": 0.6575123678571861,
+        "rmse_mpa": 1.0907784041386104,
+        "relative_l2": 0.2610953552452437,
+        "r2": 0.8282105919615448,
+        "peak_true_mpa": 27.15808405044688,
+        "peak_pred_mpa": 21.93464517791753,
+        "peak_relative_error": 0.19233458674134266,
+        "max_abs_error_mpa": 14.328951831052429,
+        "hotspot_top5pct_mae_mpa": 2.590744790475613
+      }
+    },
+    {
+      "id": 29,
+      "model": {
+        "mae_mpa": 0.7213904343457002,
+        "rmse_mpa": 1.207811886759982,
+        "relative_l2": 0.26103779515633607,
+        "r2": 0.8370381968715936,
+        "peak_true_mpa": 31.75578397185626,
+        "peak_pred_mpa": 19.819105948763358,
+        "peak_relative_error": 0.37588988619118485,
+        "max_abs_error_mpa": 18.15870886087835,
+        "hotspot_top5pct_mae_mpa": 2.7080893252781326
+      },
+      "baseline": {
+        "mae_mpa": 0.7453199499984607,
+        "rmse_mpa": 1.228694015290332,
+        "relative_l2": 0.26555093569542815,
+        "r2": 0.8313545190142178,
+        "peak_true_mpa": 31.75578397185626,
+        "peak_pred_mpa": 28.213892603933555,
+        "peak_relative_error": 0.11153531498582199,
+        "max_abs_error_mpa": 19.595829199196526,
+        "hotspot_top5pct_mae_mpa": 2.660184466712891
+      }
+    }
+  ],
+  "test": [
+    {
+      "id": 1,
+      "path": "dataset/case01",
+      "model": {
+        "mae_mpa": 0.310374822853486,
+        "rmse_mpa": 0.4741872211193765,
+        "relative_l2": 0.2184559350141288,
+        "r2": 0.8697768519475021,
+        "peak_true_mpa": 12.943888046969654,
+        "peak_pred_mpa": 12.356670935251177,
+        "peak_relative_error": 0.045366362068926636,
+        "max_abs_error_mpa": 4.792298356341018,
+        "hotspot_top5pct_mae_mpa": 0.9009180073794838,
+        "uncertainty_max_error_band_mpa": 18.15870886087835,
+        "empirical_node_coverage": 1.0,
+        "all_nodes_covered": true
+      },
+      "baseline": {
+        "mae_mpa": 0.3296559194462024,
+        "rmse_mpa": 0.5681711116006481,
+        "relative_l2": 0.26175389361977175,
+        "r2": 0.8130408199007502,
+        "peak_true_mpa": 12.943888046969654,
+        "peak_pred_mpa": 13.013228691157437,
+        "peak_relative_error": 0.0053570182263756715,
+        "max_abs_error_mpa": 5.263911292532078,
+        "hotspot_top5pct_mae_mpa": 1.1079756057770338
+      }
+    },
+    {
+      "id": 3,
+      "path": "dataset/case03",
+      "model": {
+        "mae_mpa": 0.5850326990752441,
+        "rmse_mpa": 0.8784889402580928,
+        "relative_l2": 0.2918183330337306,
+        "r2": 0.7802773570731114,
+        "peak_true_mpa": 16.72572002530846,
+        "peak_pred_mpa": 15.098562580748272,
+        "peak_relative_error": 0.09728474720957062,
+        "max_abs_error_mpa": 9.193989051300537,
+        "hotspot_top5pct_mae_mpa": 1.7697742694165477,
+        "uncertainty_max_error_band_mpa": 18.15870886087835,
+        "empirical_node_coverage": 1.0,
+        "all_nodes_covered": true
+      },
+      "baseline": {
+        "mae_mpa": 0.5768905851431204,
+        "rmse_mpa": 0.9608059550669824,
+        "relative_l2": 0.3191625748801741,
+        "r2": 0.737170814030299,
+        "peak_true_mpa": 16.72572002530846,
+        "peak_pred_mpa": 12.964960342527762,
+        "peak_relative_error": 0.22484889601703947,
+        "max_abs_error_mpa": 11.25613499081862,
+        "hotspot_top5pct_mae_mpa": 2.1435910665426636
+      }
+    },
+    {
+      "id": 12,
+      "path": "dataset/case12",
+      "model": {
+        "mae_mpa": 0.512510513328905,
+        "rmse_mpa": 0.8339799224826351,
+        "relative_l2": 0.2488017076287227,
+        "r2": 0.860956113587905,
+        "peak_true_mpa": 27.65843638789958,
+        "peak_pred_mpa": 21.65396769315858,
+        "peak_relative_error": 0.21709356995205714,
+        "max_abs_error_mpa": 8.803361434652137,
+        "hotspot_top5pct_mae_mpa": 1.5218386511091695,
+        "uncertainty_max_error_band_mpa": 18.15870886087835,
+        "empirical_node_coverage": 1.0,
+        "all_nodes_covered": true
+      },
+      "baseline": {
+        "mae_mpa": 0.5393077495659818,
+        "rmse_mpa": 0.9311675041371009,
+        "relative_l2": 0.2777957344920498,
+        "r2": 0.8266609825268005,
+        "peak_true_mpa": 27.65843638789958,
+        "peak_pred_mpa": 20.71828962438655,
+        "peak_relative_error": 0.2509233228581681,
+        "max_abs_error_mpa": 10.210254231418867,
+        "hotspot_top5pct_mae_mpa": 1.9480075541202588
+      }
+    },
+    {
+      "id": 17,
+      "path": "dataset/case17",
+      "model": {
+        "mae_mpa": 0.44534799894256016,
+        "rmse_mpa": 0.7054535075283552,
+        "relative_l2": 0.23163340291289994,
+        "r2": 0.8661128486108419,
+        "peak_true_mpa": 18.53192114476205,
+        "peak_pred_mpa": 15.776020802308494,
+        "peak_relative_error": 0.14871099013026493,
+        "max_abs_error_mpa": 7.415213206567151,
+        "hotspot_top5pct_mae_mpa": 1.4451306639944896,
+        "uncertainty_max_error_band_mpa": 18.15870886087835,
+        "empirical_node_coverage": 1.0,
+        "all_nodes_covered": true
+      },
+      "baseline": {
+        "mae_mpa": 0.42042853589753676,
+        "rmse_mpa": 0.7732340948194626,
+        "relative_l2": 0.25388894196420014,
+        "r2": 0.839148876676274,
+        "peak_true_mpa": 18.53192114476205,
+        "peak_pred_mpa": 15.207110194100446,
+        "peak_relative_error": 0.17940994485622155,
+        "max_abs_error_mpa": 11.295644814605584,
+        "hotspot_top5pct_mae_mpa": 1.6708614956629522
+      }
+    },
+    {
+      "id": 19,
+      "path": "dataset/case19",
+      "model": {
+        "mae_mpa": 0.4744326425714974,
+        "rmse_mpa": 0.7560593671874425,
+        "relative_l2": 0.2325595388243375,
+        "r2": 0.8644125777854965,
+        "peak_true_mpa": 22.6978901434686,
+        "peak_pred_mpa": 18.650461208002728,
+        "peak_relative_error": 0.17831740791249426,
+        "max_abs_error_mpa": 8.163666352576097,
+        "hotspot_top5pct_mae_mpa": 1.4997374920176378,
+        "uncertainty_max_error_band_mpa": 18.15870886087835,
+        "empirical_node_coverage": 1.0,
+        "all_nodes_covered": true
+      },
+      "baseline": {
+        "mae_mpa": 0.7006222783421017,
+        "rmse_mpa": 1.2096487675391319,
+        "relative_l2": 0.3720810451232528,
+        "r2": 0.6529227228707223,
+        "peak_true_mpa": 22.6978901434686,
+        "peak_pred_mpa": 26.337998500212958,
+        "peak_relative_error": 0.16037210215293118,
+        "max_abs_error_mpa": 15.61101437617143,
+        "hotspot_top5pct_mae_mpa": 1.667621471990157
+      }
+    },
+    {
+      "id": 27,
+      "path": "dataset/case27",
+      "model": {
+        "mae_mpa": 0.7851613468652667,
+        "rmse_mpa": 1.2869265242229981,
+        "relative_l2": 0.2339041221433031,
+        "r2": 0.870274621166291,
+        "peak_true_mpa": 39.185800785248226,
+        "peak_pred_mpa": 34.30472742104271,
+        "peak_relative_error": 0.1245622972197375,
+        "max_abs_error_mpa": 15.999428515306908,
+        "hotspot_top5pct_mae_mpa": 2.3441612246846684,
+        "uncertainty_max_error_band_mpa": 18.15870886087835,
+        "empirical_node_coverage": 1.0,
+        "all_nodes_covered": true
+      },
+      "baseline": {
+        "mae_mpa": 0.9097834066738221,
+        "rmse_mpa": 1.5552207921810104,
+        "relative_l2": 0.2826676949204579,
+        "r2": 0.8105469718531708,
+        "peak_true_mpa": 39.185800785248226,
+        "peak_pred_mpa": 37.449547955321044,
+        "peak_relative_error": 0.04430821356548126,
+        "max_abs_error_mpa": 20.880061310700963,
+        "hotspot_top5pct_mae_mpa": 3.067674465490288
+      }
+    }
+  ],
+  "mean_test_geometry_mae_mpa": 0.5188100039394933,
+  "mean_baseline_geometry_mae_mpa": 0.5794480791781276,
+  "mean_test_relative_l2": 0.24286217325952042,
+  "mean_baseline_relative_l2": 0.29455831416665107,
+  "mean_test_peak_relative_error": 0.13522256241550853,
+  "geometry_conformal_nominal_coverage": 0.8,
+  "calibration_geometry_count": 4,
+  "calibration_max_scores_mpa": [
+    9.939666785917115,
+    10.665788606821827,
+    12.433565312171043,
+    18.15870886087835
+  ],
+  "geometry_level_interval_halfwidth_mpa": 18.15870886087835,
+  "test_all_node_coverage_fraction": 1.0,
+  "ood_policy": "reject parameters outside training DOE design bounds; require CAD/FEA for novel topology or outside range; query geometry known by matching CAD hash; no extrapolation.",
+  "seconds": 20.79992722599991,
+  "validated_nearest_design_distance_limit": 0.9120882313417236
+}

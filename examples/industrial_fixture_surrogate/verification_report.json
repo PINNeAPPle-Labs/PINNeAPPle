@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "exact_prediction_replay": true,
+    "invalid_parameter_envelope_rejected": true,
+    "unrecognized_hash_rejected": true
+  },
+  "successful_cases": 33,
+  "failed_cases": [
+    {
+      "id": 20,
+      "split": "train",
+      "status": "FAILED",
+      "rc": 124
+    },
+    {
+      "id": 33,
+      "split": "train",
+      "status": "FAILED",
+      "rc": 124
+    },
+    {
+      "id": 35,
+      "split": "train",
+      "status": "NOT_RUN_BUDGET_OR_INTERRUPTED",
+      "rc": 124
+    }
+  ],
+  "max_relative_free_residual": 3.63929691612762e-12,
+  "max_force_balance_relative": 4.656389090028072e-13,
+  "max_relative_volume_error": 0.00033604065053809823,
+  "physical_experimental_test": "NOT_RUN",
+  "mesh_convergence": "REVIEW separate tracked refinement",
+  "industrial_certification": "NOT_RUN",
+  "scope": "geometry-disjoint numerical FEM reference only"
+}

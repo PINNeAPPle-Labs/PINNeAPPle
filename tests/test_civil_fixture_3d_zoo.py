@@ -33,3 +33,10 @@ def test_model_weights_are_numeric_only():
             assert all(z[n].dtype.kind in 'fciub' for n in z.files)
     q=c._json(c.MODELS/'mount_contract.json')
     with np.load(c._checked(c.MODELS,'mount_weights.npz',q['weights_sha256']),allow_pickle=False) as z:assert all(z[n].dtype.kind in 'fciub' for n in z.files)
+
+
+def test_historical_prediction_archive():
+    for cycle in ('cycle1','cycle2'):
+        names=c.load_historical_predictions(cycle);assert names
+        arr=c.load_historical_predictions(cycle,names[0]);assert np.isfinite(arr['predicted_mpa']).all()
+        with pytest.raises(ValueError):c.load_historical_predictions(cycle,'../unknown.npz')

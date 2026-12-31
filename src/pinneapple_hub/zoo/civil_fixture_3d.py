@@ -120,3 +120,17 @@ def predict_case(case_id,model='deeponet',*,diagnostic=False):
         half=b['geometry_conformal_80_halfwidth_mpa'];status='REJECT';weights_sha=b['portable_weights_sha256']
     if not np.isfinite(pred).all() or len(pred)!=len(mesh['nodes']):raise ValueError('invalid prediction field')
     return {'case_id':case_id,'model':model,'nodes_mm':mesh['nodes'],'predicted_von_mises_mpa':pred,'grid_prediction_or_residual':grid,'geometry_guard':guard,'nominal_geometry_conformal_80_halfwidth_mpa':half,'weights_sha256':weights_sha,'status':status,'production_qualified':False,'scope':SCOPE}
+
+
+def load_historical_predictions(cycle: str, member: str | None = None):
+    """List or read previously frozen model prediction fields, not recomputed or approved."""
+    files={
+        "cycle1": ("cycle1_historical_predictions.zip", "1cffa6cd68ef937ecce2a48810ea4616565cd5cf769a450f1af676ea5a2823d9"),
+        "cycle2": ("cycle2_historical_predictions.zip", "d6296a9482c90f56e19dafdf1dd878836ccd1256068e8ac6d0c0f8d64f50f3a8"),
+    }
+    if cycle not in files:raise ValueError("unknown cycle")
+    with zipfile.ZipFile(_checked(MODELS,*files[cycle])) as z:
+        names=[n for n in z.namelist() if n.endswith(".npz") and "/" not in n]
+        if member is None:return names
+        if member not in names:raise ValueError("unknown historical prediction")
+        return _npz_bytes(z.read(member))

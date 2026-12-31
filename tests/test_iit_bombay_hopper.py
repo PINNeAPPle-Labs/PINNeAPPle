@@ -102,9 +102,24 @@ def test_real_lammps(tmp_path):
     )
     assert r["particle_count"] == 600
     assert r["mass_relative_defect"] < 1e-12
+    assert r["target_mass_relative_defect"] < 1e-9
     assert r["net_crossing_mass_kg"] > 0
     assert r["mass_flow_rel_error"] is None
     assert r["qualification"] == "unvalidated" and r["status"] == "REVIEW"
     with np.load(tmp_path / "smoke" / "hopper-fields.npz") as archive:
         assert archive["position_m"].shape[1:] == (600, 3)
         assert np.isfinite(archive["position_m"]).all()
+
+
+@pytest.mark.parametrize(
+    "diameter,mass,image",
+    [(-0.001, 0.001, 0), (0.001, -0.001, 0), (0.001, 0.001, 0.2), (0.001, 0.001, 0)],
+)
+def test_invalid_particle_properties(tmp_path, diameter, mass, image):
+    f = tmp_path / "dump"
+    f.write_text(
+        "ITEM: TIMESTEP\n0\nITEM: NUMBER OF ATOMS\n1\nITEM: BOX BOUNDS f p f\n-1 1\n0 1\n-1 1\nITEM: ATOMS id x y z vx vy vz diameter mass iy\n"
+        f"1 0 0 0 0 0 0 {diameter} {mass} {image}\n"
+    )
+    with pytest.raises(ValueError):
+        list(h.read_dump(f))

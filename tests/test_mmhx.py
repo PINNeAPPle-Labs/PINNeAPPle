@@ -46,3 +46,20 @@ class TestFin(unittest.TestCase):
         wall = np.fromstring(fields[1].text, sep=" ").reshape(8, 12, 24).astype(bool)
         self.assertTrue(np.all(velocity[wall] == 0))
         self.assertAlmostEqual(velocity[..., 0][~wall].mean(), case["flow"]["mean"])
+
+    def test_conjugate_energy(self):
+        from pinneapple_systems.digital_twin.mmhx_cht import study
+
+        for k in [16, 320]:
+            case = study(conductivity=k)
+            self.assertEqual(case["theta"].shape, (6, 12, 24))
+            self.assertTrue(np.all((case["theta"] >= 0) & (case["theta"] <= 1+1e-8)))
+            self.assertLess(case["imbalance"], 1e-7)
+            self.assertGreater(case["w_per_k"], 0)
+            self.assertLess(case["fluid_mean"], 1)
+
+    def test_periodic_geometry(self):
+        # A different strip length and offset must change the solid mask.
+        self.assertNotEqual(cell()["solid"], cell(strip=6, offset=4)["solid"])
+        with self.assertRaises(ValueError):
+            cell(scale=0)

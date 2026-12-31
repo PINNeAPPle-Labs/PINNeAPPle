@@ -23,6 +23,10 @@ def replay(
     from pinneapple_systems.digital_twin.pcv332 import simulate
 
     page = render(simulate(stuck_pct, step_pct, liquid_pct))
+    return study_page(page)
+
+
+def study_page(page: str) -> HTMLResponse:
     nonce = secrets.token_urlsafe(24)
     for tag in ("script", "style"):
         page = page.replace(f"<{tag}>", f'<{tag} nonce="{nonce}">')
@@ -60,36 +64,45 @@ def _local(text: str) -> dict:
     return {"stuck_pct": 52, "step_pct": 18, "liquid_pct": 30, **spec}
 
 
+def read_request(request: dict) -> tuple[str, str]:
+    from fastapi import HTTPException
+
+    text = request.get("text")
+    if not isinstance(text, str) or not text.strip() or len(text) > 1000:
+        raise HTTPException(422, "Informe um cenário de até 1000 caracteres.")
+    mode = request.get("mode", "local")
+    if mode not in ("local", "ollama"):
+        raise HTTPException(422, "Modo inválido.")
+    return text, mode
+
+
+def complete(prompt: str) -> str:
+    from fastapi import HTTPException
+
+    model = options()["model"]
+    if not model:
+        raise HTTPException(503, "Ollama não configurado.")
+    try:
+        from pinneapple_llm._dispatch import call_llm
+
+        return call_llm(prompt, provider="ollama", model=model, json_mode=True,
+                        temperature=0, max_tokens=160, module="studio.equipment")
+    except Exception as exc:
+        raise HTTPException(503, "O modelo local não respondeu.") from exc
+
+
 def plan(request: dict) -> dict:
     """Convert text into bounded inputs. No model-selected code or URLs."""
     from fastapi import HTTPException
 
     from pinneapple_systems.digital_twin.pcv332 import from_prompt, simulate
 
-    text = request.get("text")
-    if not isinstance(text, str) or not text.strip() or len(text) > 1000:
-        raise HTTPException(422, "Informe um cenário de até 1000 caracteres.")
-    mode = request.get("mode", "local")
+    text, mode = read_request(request)
     try:
         if mode == "local":
             result = simulate(**_local(text))
         elif mode == "ollama":
-            model = options()["model"]
-            if not model:
-                raise HTTPException(503, "Ollama não configurado.")
-
-            def complete(prompt):
-                try:
-                    from pinneapple_llm._dispatch import call_llm
-
-                    return call_llm(prompt, provider="ollama", model=model, json_mode=True,
-                                    temperature=0, max_tokens=120, module="studio.pcv332")
-                except Exception as exc:
-                    raise HTTPException(503, "O modelo local não respondeu.") from exc
-
             result = from_prompt(text, llm=complete)
-        else:
-            raise HTTPException(422, "Modo inválido.")
     except (ValueError, TypeError) as exc:
         raise HTTPException(422, "Confira os percentuais. Exemplo: trava 52%, gás 18%, líquidos 30%.") from exc
     return {"stuck_pct": result["lock"], "step_pct": result["step"], "liquid_pct": result["liquid"]}

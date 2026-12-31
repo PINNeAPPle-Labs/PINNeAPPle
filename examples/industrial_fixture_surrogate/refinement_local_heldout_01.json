@@ -1,0 +1,177 @@
+{
+  "scope": "fixed CAD and nominal loading, local Ball sizing centered on prior mesh peak; 4.5mm far-field, 7mm core and transition. 50 common interior P2 probes within 2–6mm of frozen peak. Sampling quantiles of Gauss/nodal values are mesh-dependent descriptive statistics, not volume-weighted integrals.",
+  "mount": {
+    "baseline_mesh_size_mm": 5.5,
+    "baseline_peak_nodal_mpa": 15.465733596010844,
+    "baseline_gauss_mpa": 25.23804850978417,
+    "center_mm": [
+      36.9419346,
+      4.783578168053683,
+      12.696994338245272
+    ],
+    "local_levels": [
+      {
+        "nodes": 26279,
+        "tet10": 14768,
+        "mesh_size_mm": 4.5,
+        "mesh_strategy": "optimized Delaunay",
+        "volume_mm3": 214624.1006478171,
+        "min_jacobian": 2.39132433573718,
+        "clamped_nodes": 280,
+        "loaded_faces": 110,
+        "force_N": [
+          0,
+          78.01548213660001,
+          -1916.37146
+        ],
+        "reaction_N": [
+          3.582378838018485e-11,
+          -78.01548213660323,
+          1916.371459999754
+        ],
+        "relative_free_residual": 1.3049470879082958e-12,
+        "force_balance_relative": 1.2963448768120762e-13,
+        "peak_nodal_von_mises_mpa": 20.69818739822681,
+        "peak_gauss_von_mises_mpa": 34.27378216622796,
+        "peak_displacement_mm": 0.012675585287976836,
+        "load_weighted_displacement_mm": [
+          0.003804176218528772,
+          0.001588971249825455,
+          -0.009113464526085477
+        ],
+        "elapsed_s": 6.088586720999956,
+        "center_mm": [
+          36.9419346,
+          4.783578168053683,
+          12.696994338245272
+        ],
+        "local_size_mm": 3,
+        "step_sha256": "ff8fc390b25d1fd2bab2ac5201a8903145d4d1830d67b11a2c7454d230629efe",
+        "nodal_peak_xyz": [
+          35.926000594485856,
+          6.113674999999998,
+          12.150910869230096
+        ],
+        "gauss_peak_xyz": [
+          36.66113734694126,
+          5.822055259730783,
+          12.097303254214472
+        ],
+        "nodal_annulus_max": 15.329293512041158,
+        "nodal_annulus_p95": 10.981827763906347,
+        "gauss_annulus_max": 21.359187604188506,
+        "gauss_annulus_p95": 13.632234008514953
+      },
+      {
+        "nodes": 27742,
+        "tet10": 15763,
+        "mesh_size_mm": 4.5,
+        "mesh_strategy": "optimized Delaunay",
+        "volume_mm3": 214624.10075437644,
+        "min_jacobian": 2.3872834703010817,
+        "clamped_nodes": 280,
+        "loaded_faces": 110,
+        "force_N": [
+          0,
+          78.01548213660001,
+          -1916.37146
+        ],
+        "reaction_N": [
+          3.113953539468639e-12,
+          -78.0154821366064,
+          1916.3714600000071
+        ],
+        "relative_free_residual": 1.3837881307173878e-12,
+        "force_balance_relative": 5.216280397749182e-15,
+        "peak_nodal_von_mises_mpa": 26.9024325119205,
+        "peak_gauss_von_mises_mpa": 43.0935471345674,
+        "peak_displacement_mm": 0.012956450833582758,
+        "load_weighted_displacement_mm": [
+          0.003963319813796444,
+          0.0016641370651417169,
+          -0.0092371791055197
+        ],
+        "elapsed_s": 6.707706165999298,
+        "center_mm": [
+          36.9419346,
+          4.783578168053683,
+          12.696994338245272
+        ],
+        "local_size_mm": 2,
+        "step_sha256": "ff8fc390b25d1fd2bab2ac5201a8903145d4d1830d67b11a2c7454d230629efe",
+        "nodal_peak_xyz": [
+          36.9419346,
+          5.431822078162103,
+          11.80833818589479
+        ],
+        "gauss_peak_xyz": [
+          36.7476009212112,
+          5.666227457311793,
+          11.501570133205842
+        ],
+        "nodal_annulus_max": 19.134559392110226,
+        "nodal_annulus_p95": 11.447746214425639,
+        "gauss_annulus_max": 26.62904593692841,
+        "gauss_annulus_p95": 12.310011044269975
+      },
+      {
+        "nodes": 31290,
+        "tet10": 18163,
+        "mesh_size_mm": 4.5,
+        "mesh_strategy": "optimized Delaunay",
+        "volume_mm3": 214624.1012035199,
+        "min_jacobian": 0.7939948392508422,
+        "clamped_nodes": 280,
+        "loaded_faces": 110,
+        "force_N": [
+          0,
+          78.01548213660001,
+          -1916.37146
+        ],
+        "reaction_N": [
+          -2.8823166076108464e-11,
+          -78.01548213658597,
+          1916.371460000119
+        ],
+        "relative_free_residual": 1.3668280992723873e-12,
+        "force_balance_relative": 6.421545087016594e-14,
+        "peak_nodal_von_mises_mpa": 34.37302334297485,
+        "peak_gauss_von_mises_mpa": 56.48157123036646,
+        "peak_displacement_mm": 0.012972079662016333,
+        "load_weighted_displacement_mm": [
+          0.003968349863441313,
+          0.001679537359342538,
+          -0.009239666306566195
+        ],
+        "elapsed_s": 9.090524506000293,
+        "center_mm": [
+          36.9419346,
+          4.783578168053683,
+          12.696994338245272
+        ],
+        "local_size_mm": 1.3,
+        "step_sha256": "ff8fc390b25d1fd2bab2ac5201a8903145d4d1830d67b11a2c7454d230629efe",
+        "nodal_peak_xyz": [
+          36.50034486195253,
+          6.113674999999998,
+          11.56159044112783
+        ],
+        "gauss_peak_xyz": [
+          36.81988219822031,
+          5.993620735178158,
+          11.536551366654408
+        ],
+        "nodal_annulus_max": 26.112934037417027,
+        "nodal_annulus_p95": 11.893904392803337,
+        "gauss_annulus_max": 32.8155177841428,
+        "gauss_annulus_p95": 11.720317567781153
+      }
+    ],
+    "common_interior_count": 50,
+    "common_interior_relative_l2_change": [
+      0.12251537279776929,
+      0.06714996112006323
+    ],
+    "classification": "REVIEW: local concentration remains unresolved; peak not converged, no change to previous surrogate weights, tests, or VeriPhysics outcomes"
+  }
+}

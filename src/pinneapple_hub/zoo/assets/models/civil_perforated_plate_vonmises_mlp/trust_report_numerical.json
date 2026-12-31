@@ -1,0 +1,134 @@
+{
+  "modelo": "civil_perforated_plate_vonmises_mlp",
+  "decisao": "APPROVED",
+  "score": 1.0,
+  "cobertura": 0.8333333333333334,
+  "motivos": [
+    "independent_material_experiment: n\u00e3o executada \u2014 FEM-only labels, no measured stress.",
+    "outside_design_domain: n\u00e3o executada \u2014 Only bounded interpolation family tested; no new topology."
+  ],
+  "checagens": [
+    {
+      "name": "finite_solution_and_prediction",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "geometry_split_no_overlap",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "FEM_force_balance",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 1.0677118055814221e-13,
+      "limit": 1e-08,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "test_mean_centroid_rel_L2",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 0.033375455073702355,
+      "limit": 0.15,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "test_max_centroid_rel_L2",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 0.05175820688069537,
+      "limit": 0.25,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "test_mean_surface_peak_rel_error",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 0.02251760274052254,
+      "limit": 0.2,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "test_90_percent_group_conformal",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 1.0,
+      "limit": 0.8,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "independent_material_experiment",
+      "status": "not_run",
+      "critical": false,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": "FEM-only labels, no measured stress."
+    },
+    {
+      "name": "outside_design_domain",
+      "status": "not_run",
+      "critical": false,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": "Only bounded interpolation family tested; no new topology."
+    },
+    {
+      "name": "analytic_affine_patch",
+      "status": "supports",
+      "critical": true,
+      "weight": 1.0,
+      "value": 6.575537837292458e-15,
+      "limit": 1e-08,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "three_mesh_levels_common_point_rel_L2",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 0.025671400670627745,
+      "limit": 0.05,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "CAD_volume_relative_error",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": 4.552036144602353e-05,
+      "limit": 0.002,
+      "source": "",
+      "reason": ""
+    }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+}

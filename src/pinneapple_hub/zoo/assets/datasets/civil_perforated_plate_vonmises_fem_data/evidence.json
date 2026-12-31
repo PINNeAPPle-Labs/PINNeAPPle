@@ -1,0 +1,922 @@
+{
+  "schema": "pinneapple.campaign_evidence/1",
+  "name": "civil_perforated_plate_vonmises_fem_data",
+  "version": "0.1.0",
+  "tier": "experimental",
+  "license": "apache-2.0",
+  "members": [
+    {
+      "name": "dataset/case_000.json",
+      "sha256": "22155ad75bba1eebdb240f895ce96cc7ef51713d0aaf607119cc55ffe53fb730",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_000.npz",
+      "sha256": "0789cbb1574911b4bc879e344d1b2dc9049e2964a1f101d443655160507c9684",
+      "size": 410830
+    },
+    {
+      "name": "dataset/case_001.json",
+      "sha256": "5c0540da3884cd11e5e9fcc7c3ce240b07d950cc409421e19d9439e83111abe2",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_001.npz",
+      "sha256": "dc5d5c0eb8c23232e9a3dbf90bca4261e00d107ea90ea3756cc42cd82ee1ebbb",
+      "size": 586443
+    },
+    {
+      "name": "dataset/case_002.json",
+      "sha256": "e1d1a46f39f309d9a28b5c8535828c3cf8a272c1a0cb81e4ce5986d45d436cde",
+      "size": 1283
+    },
+    {
+      "name": "dataset/case_002.npz",
+      "sha256": "3de1e059e78e6ef9cba037a1bfa9d38f8faaef4c2d521e8c3ebd0ab47b3f7744",
+      "size": 405965
+    },
+    {
+      "name": "dataset/case_003.json",
+      "sha256": "465508af5f54456e0ab76395bf0b0cef6336825d3ad50507c228b98c315a6ca5",
+      "size": 1292
+    },
+    {
+      "name": "dataset/case_003.npz",
+      "sha256": "7c93bb705b1e9f1a34d26c3b6ae059086fcdbb3c252107e4541abf1c6095c164",
+      "size": 345040
+    },
+    {
+      "name": "dataset/case_004.json",
+      "sha256": "9cd8d1d852036359d88494665b25c9f549d83f22073b3caa0d9d595a882c80c0",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_004.npz",
+      "sha256": "20981cc113e4798e2fa51a110ea3039c8da340ebd41926fc441b1b94b583743f",
+      "size": 462313
+    },
+    {
+      "name": "dataset/case_005.json",
+      "sha256": "b4431e80b86aee7857327f7afd6ac284e6e68fb5fcc3acfda908ba32e771f556",
+      "size": 1283
+    },
+    {
+      "name": "dataset/case_005.npz",
+      "sha256": "77561636daa9324dfc769bbdba4dfddf0747689fcf926206c6b4fc07cf7591a9",
+      "size": 353516
+    },
+    {
+      "name": "dataset/case_006.json",
+      "sha256": "51de72a568a1dfaad35f0fa3f369ca8af51cbc896c01632b1c8368a4cbc6182f",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_006.npz",
+      "sha256": "9f2d075efa1ee97131d49f47382025d8f1db35a43b5b896796b19ab897117051",
+      "size": 378125
+    },
+    {
+      "name": "dataset/case_007.json",
+      "sha256": "be7c3c6ea7c205bae0244cbcead114543de61bfc05c0e7a91c31af2bce6512c0",
+      "size": 1285
+    },
+    {
+      "name": "dataset/case_007.npz",
+      "sha256": "2e5e4dc0550c75bf68767449742541ea5b26e16c930ad8c52970e907816b16a7",
+      "size": 414394
+    },
+    {
+      "name": "dataset/case_008.json",
+      "sha256": "22ad25fcf4964d27367adbc240774bc10e85cead3d7422fe2bb9a614ed50ea47",
+      "size": 1280
+    },
+    {
+      "name": "dataset/case_008.npz",
+      "sha256": "6acf33eb2e16b443262f934b5b11e5ebda8237b01a38e6ece3c8cbe404398771",
+      "size": 391081
+    },
+    {
+      "name": "dataset/case_009.json",
+      "sha256": "88e97fe4220b0b45896d2d9f991611dc73ed12a5f5fb76ce17a9ef52ceb4894a",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_009.npz",
+      "sha256": "5c916d37f18c4b154743b4af16449a43af778837b1aeea1ea0fd852f6957f32d",
+      "size": 401226
+    },
+    {
+      "name": "dataset/case_010.json",
+      "sha256": "d5b41e39ceaa1e9009e7e75d29d75326929fcc553825b65127c1600b07067f8f",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_010.npz",
+      "sha256": "6c9f685df889f7b693a58108b4c472e60559384f49bf1fdc37c5f1f485eed042",
+      "size": 340261
+    },
+    {
+      "name": "dataset/case_011.json",
+      "sha256": "66cc8aecbbbe080359c0b2bdaf568259efd4c8ce9271879d12ce8b442c2160f9",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_011.npz",
+      "sha256": "275b8667e7cb559d7353379669cad36256ef2387c4d07f3ead99a4526e4fab9a",
+      "size": 331644
+    },
+    {
+      "name": "dataset/case_012.json",
+      "sha256": "ae3fb0386ffe92cd53db5218e5978413bfb469f62f3649e8a87866c43409edef",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_012.npz",
+      "sha256": "f5b71f9f5c9013b915e3dfbb9602047e1fd23b9f8498e93f3feb391c27240bce",
+      "size": 374696
+    },
+    {
+      "name": "dataset/case_013.json",
+      "sha256": "fe3814ab3f17d60e9326bb2ffccae67a70d90f63ab35ba8136eade85b9d50a7e",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_013.npz",
+      "sha256": "beb2f3507eb0e041fb9f65cd8f410c70f0f90cd93dc47a40195929fc8603e72b",
+      "size": 412386
+    },
+    {
+      "name": "dataset/case_014.json",
+      "sha256": "91b501bd5e23f8d5b9f9513222cc956714abba09172a1a8cc4b7d39849cbe135",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_014.npz",
+      "sha256": "3121b0d2c74d6ed570e61624a189e4acca33bd1013822aa79a0d5cbc923756cb",
+      "size": 347158
+    },
+    {
+      "name": "dataset/case_015.json",
+      "sha256": "4e04375eabb2c0c46db57067a138823a4ca16c7354d4db82b4c8f84b3a58112a",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_015.npz",
+      "sha256": "3aa155e2f43f0e23c0e829c0b34fe5a63d423815ff7f1114b6d8398f55a2edc4",
+      "size": 378180
+    },
+    {
+      "name": "dataset/case_016.json",
+      "sha256": "0ea6507088564445cb488c25d25019a79d0a01d857b18397ad309cf61a118b35",
+      "size": 1294
+    },
+    {
+      "name": "dataset/case_016.npz",
+      "sha256": "f6efc492f8736843dc2b8541d6b245c46f47c770681919a92a543cdbf1d8fb6e",
+      "size": 391467
+    },
+    {
+      "name": "dataset/case_017.json",
+      "sha256": "c5dedf42169adf70f5345119273049bfcb809fd70f2c788d519c285b9ff98387",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_017.npz",
+      "sha256": "4333ab1141a1b05170fc07a92ba0b1b1a8d5c1c016889c393a836ab46ae51cec",
+      "size": 360600
+    },
+    {
+      "name": "dataset/case_018.json",
+      "sha256": "b35ff940d9d704a72273ea2376a28e1bd227bdad419125482b7edaec4e193923",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_018.npz",
+      "sha256": "9e6d45b3feb5f5e4304f4de97139ff8f3d69960a0d0339766de46b859f917ef6",
+      "size": 327529
+    },
+    {
+      "name": "dataset/case_019.json",
+      "sha256": "e2afaed64f68b939ad2aa58e303a78356e8ee929b3023492e27fa3b7e2eb3641",
+      "size": 1291
+    },
+    {
+      "name": "dataset/case_019.npz",
+      "sha256": "c7fe775fa8e963a7d11ba6c8209b973a19927ce3228bff403c47fdcb8aa65ef4",
+      "size": 321479
+    },
+    {
+      "name": "dataset/case_020.json",
+      "sha256": "3f0cbfc2a299e335efaf6d0f8c49892ab57ab27555d323ee656b093827f3ce0d",
+      "size": 1281
+    },
+    {
+      "name": "dataset/case_020.npz",
+      "sha256": "03c4ac977fc7270ce4c2ab40a3b2abbca2560abed768d70dc78ec5f27e4c3f20",
+      "size": 302183
+    },
+    {
+      "name": "dataset/case_021.json",
+      "sha256": "b628633980d371bafa1053d981145b33f0e72cb2af1d6f284490e90e59708c79",
+      "size": 1280
+    },
+    {
+      "name": "dataset/case_021.npz",
+      "sha256": "46ef2fee72ee8c14e8621136e5fb9d030be372d2338ba6a2e27baa11c1d15e9a",
+      "size": 363877
+    },
+    {
+      "name": "dataset/case_022.json",
+      "sha256": "e5b47a49100d2b915519534798d729cd82cff2918296ce3ae595d218ded9bc94",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_022.npz",
+      "sha256": "7bb1f6b4a79588511cebe026038967edbe8846e1340b5e16cc861fde16db979d",
+      "size": 342056
+    },
+    {
+      "name": "dataset/case_023.json",
+      "sha256": "94586ac6016ee29b9509d3d6fa557e468bce7894261fe0239e355586e711a469",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_023.npz",
+      "sha256": "74db3a24224528836ec0f8c770dfe91e4b92b58e4c011737ccd4bcbbe178507f",
+      "size": 437380
+    },
+    {
+      "name": "dataset/case_024.json",
+      "sha256": "70751bd5c91491d521464d7181c0a5dc3b68f4398bfe48c5e06194abdb19958c",
+      "size": 1283
+    },
+    {
+      "name": "dataset/case_024.npz",
+      "sha256": "d046427d4e5f699b94e19c651ee19bb3fbcd35fe300eff700d7cce8cca71983e",
+      "size": 389277
+    },
+    {
+      "name": "dataset/case_025.json",
+      "sha256": "8307914634edd0788fa2ab0add8ae32a5ed87345886c2d111135ff22ca624b68",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_025.npz",
+      "sha256": "378fce5c8406a849624b04e36bf2639e8cb0037dda178995c109679688ca1e41",
+      "size": 276681
+    },
+    {
+      "name": "dataset/case_026.json",
+      "sha256": "389669cec845278314b6365feafa84a2486e3d0f0639044cb472a37b3e135288",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_026.npz",
+      "sha256": "932f83a0716ed23fd5bd431240ff90aa04cfea196f233f8aaeeb4d3ab24de9ee",
+      "size": 387494
+    },
+    {
+      "name": "dataset/case_027.json",
+      "sha256": "1c38aa55cd7e459a0a7e8140c4c93de114b387c57fc4ae17dc396bec160c4af2",
+      "size": 1281
+    },
+    {
+      "name": "dataset/case_027.npz",
+      "sha256": "9d0e16d50b3a44b10e4ce5f67f6a08d92fca9380b3761ec4ef70d6917d09cf5e",
+      "size": 407888
+    },
+    {
+      "name": "dataset/case_028.json",
+      "sha256": "536f338cdc205ffe7bc5c828f84dcbb5c8ac0eea169f6b2bc017e21579aee6d5",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_028.npz",
+      "sha256": "f7c2a78f621cd654b35a518c03547d348ba0457931787f0dbaf2b9aa838d7a4e",
+      "size": 405597
+    },
+    {
+      "name": "dataset/case_029.json",
+      "sha256": "9851a4d9bc7143a56a3353af2d13b0f2ad45eebb108f27722a0cabd741ff3037",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_029.npz",
+      "sha256": "d16ccbe6dd2f31c2953374f2aa8a422c6cb0e7571516fa0b8af37ae381bf8aab",
+      "size": 458468
+    },
+    {
+      "name": "dataset/case_030.json",
+      "sha256": "797904c87924abb0afdf266e8f115c09f0319676e60648e487728785e59d1df1",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_030.npz",
+      "sha256": "8a983a172658d42d7e2dc35421d11c8f10874bfea632897ada912b3e591a343a",
+      "size": 431937
+    },
+    {
+      "name": "dataset/case_031.json",
+      "sha256": "c5449839b4962e848cca8ce51e3c58d6a4ec3c684e46b0c107ee85eb9dab2117",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_031.npz",
+      "sha256": "cc1a9b433141025356ed3cb3b44a58355fa653acfda59333bfe86133e3bb03f5",
+      "size": 273832
+    },
+    {
+      "name": "dataset/case_032.json",
+      "sha256": "2c62fef3b5543e1ca37a802752b14869e318f0c874db2c1a16b9759831465727",
+      "size": 1281
+    },
+    {
+      "name": "dataset/case_032.npz",
+      "sha256": "50bdbbc3c31c24a39aa8f9af68a60d7a51444e29ee2a4f733314a77b8c80a781",
+      "size": 364042
+    },
+    {
+      "name": "dataset/case_033.json",
+      "sha256": "bdc5ad63753af17c5ac41cb26c820051d11f45ca42c8653dab974bd3e729abae",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_033.npz",
+      "sha256": "f92bbe0ead3f023ac0280b62499e653328140c5fcf0acb234832301bf5ace785",
+      "size": 515654
+    },
+    {
+      "name": "dataset/case_034.json",
+      "sha256": "e7ad6e613a409c6706ce30ac862bd710e8681c4516146424bd437e32f4cfbbec",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_034.npz",
+      "sha256": "5f623bc34e6bd9ca4307c32abf1ca650468fe165d83f29a6f4fb88c60a31cfbb",
+      "size": 355076
+    },
+    {
+      "name": "dataset/case_035.json",
+      "sha256": "0a43f9279c1769c34fc3ad1cfb6fc5d4821784691afe22b6363cdc0cf8d803fe",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_035.npz",
+      "sha256": "26df11f76b9b9c31700ff3b1f9666183ff3d6f381d0e7e2bb984e6f9d81dbc38",
+      "size": 481539
+    },
+    {
+      "name": "dataset/case_036.json",
+      "sha256": "25d5438e5c3dbd5157c8a75745ca573fb2d3313d7a949d9e20951bc9e25813b9",
+      "size": 1282
+    },
+    {
+      "name": "dataset/case_036.npz",
+      "sha256": "9f116fc08e943c75a2b2d075d8708742402f4b5ac30b13d70b6515edc207219a",
+      "size": 291416
+    },
+    {
+      "name": "dataset/case_037.json",
+      "sha256": "efe4e75b58240534a55f9c1e3ff2f78a53362868101e8dc326fea9410394f403",
+      "size": 1292
+    },
+    {
+      "name": "dataset/case_037.npz",
+      "sha256": "643ad56ca0d6c8a95f22be2966761071ad5606186aa08b5424608449f97258dd",
+      "size": 376717
+    },
+    {
+      "name": "dataset/case_038.json",
+      "sha256": "3a1b0902375272708d637071346a832f085ab78fe81a9e876b4097861e3ed19e",
+      "size": 1290
+    },
+    {
+      "name": "dataset/case_038.npz",
+      "sha256": "f58aa77727a1b2f94a3369db0768e1c75116aa56b695c2ec8cd0da6d800e447c",
+      "size": 408026
+    },
+    {
+      "name": "dataset/case_039.json",
+      "sha256": "34b2e56628516fcd882c646db9a58f7eeacd4d2e45ed74a43a8e001a4047dd80",
+      "size": 1285
+    },
+    {
+      "name": "dataset/case_039.npz",
+      "sha256": "cfa9e9ee533306a3e3a806ed5dd287ee493eb502f62b3991f625c4432e650e88",
+      "size": 482984
+    },
+    {
+      "name": "dataset/case_040.json",
+      "sha256": "441460211e8b805ae180feb7fbfa217855fb2551a2e39423257868783b1fae2d",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_040.npz",
+      "sha256": "572d419fa1e880fadb050d8352a22a1a6f9dc15a76092b07f676a9db8af015e4",
+      "size": 433442
+    },
+    {
+      "name": "dataset/case_041.json",
+      "sha256": "c1abe572a46a765c3b65e0cd925a17204f6fddeca00402518a31fd2eabd0e93c",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_041.npz",
+      "sha256": "b5eee273e44ce4f37c0b492b2a7da1a4b1e5beaa2961f871c7bbccba79f58046",
+      "size": 522081
+    },
+    {
+      "name": "dataset/case_042.json",
+      "sha256": "1660f4765f26aedc95b308ad6d2298fdcffc35678765ceb82a9e52c1be1346d6",
+      "size": 1292
+    },
+    {
+      "name": "dataset/case_042.npz",
+      "sha256": "71c3993b37ddfce74b517e94cc311862c953cf3c57d4eb5a2e1dfd1f1770127b",
+      "size": 421066
+    },
+    {
+      "name": "dataset/case_043.json",
+      "sha256": "3a3d3b168d5603d92a53aaeb90a1fec040b69c75f3b1c004e2e171d2b0ee6235",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_043.npz",
+      "sha256": "7fc7f3aeef8753e087b97751ee2e3fa585ae3f360b3ce58053248d254fceda50",
+      "size": 428263
+    },
+    {
+      "name": "dataset/case_044.json",
+      "sha256": "b888a1d1fa71c93591fd8bce77035a3232cf76a93decf0e5c8312d14c8b0a0fd",
+      "size": 1291
+    },
+    {
+      "name": "dataset/case_044.npz",
+      "sha256": "2b6404d03512c0f06ee13e4bf2103771e864d7e5ef0f8d3e2885423289e70114",
+      "size": 335872
+    },
+    {
+      "name": "dataset/case_045.json",
+      "sha256": "2eab288d748b38d94bed12054443be91c586fb24f14611b9edf98e40b06dc0bf",
+      "size": 1283
+    },
+    {
+      "name": "dataset/case_045.npz",
+      "sha256": "1702205914d7272a3d1cdc82b3aff3f3d155bd0a5436123a4d86de82ae0861b7",
+      "size": 304122
+    },
+    {
+      "name": "dataset/case_046.json",
+      "sha256": "9a19fdac5b9a873c6a1154311c42cfa86e216ffb8b06945e341b967f5ab77cba",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_046.npz",
+      "sha256": "b45d7c38a16e325e475776ecb3c82a476c49f1f4df8567407b306b15a95bed45",
+      "size": 487936
+    },
+    {
+      "name": "dataset/case_047.json",
+      "sha256": "dba2bae469566b03178f8466a2c35ba4804f06f4c8c67279a8b03b1937fde169",
+      "size": 1285
+    },
+    {
+      "name": "dataset/case_047.npz",
+      "sha256": "6331abfe922e486d5eba2e076f22f86e1a236af858608c27b3209bafbb49ab1e",
+      "size": 468616
+    },
+    {
+      "name": "dataset/case_048.json",
+      "sha256": "9d0360f6b2df39a198475119635fabe3d3c9519f54e4e1c58b03331925a942b4",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_048.npz",
+      "sha256": "4b3a26e6d02eb681e67a6a6fe43b0591dc6477e159c8e4c945ecaa9227a843fd",
+      "size": 341710
+    },
+    {
+      "name": "dataset/case_049.json",
+      "sha256": "8d916096a0421476aedd5c7c37770f3788d3f6a119790156708cb9b421834087",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_049.npz",
+      "sha256": "ff44664bf820fc7bbd6591bec9486ebb0e1ba465f1d42caa322ac703031654b2",
+      "size": 455361
+    },
+    {
+      "name": "dataset/case_050.json",
+      "sha256": "913d380b02fa1235564391c72739b2b640e911e60d09c66781f810a98e1463b4",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_050.npz",
+      "sha256": "2a6fbf5fd0c5fcc739564f023be3b7c82e27fe79fe6f2689da222d1e9bfb025d",
+      "size": 323556
+    },
+    {
+      "name": "dataset/case_051.json",
+      "sha256": "28b4e18909670cf93a684716f88399c19fe8c9f3087e3d36c9af3a8e1542c632",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_051.npz",
+      "sha256": "287f947363be9f8667995e4e282d4b7cdd61bf81403c08e66d4f5416386c0000",
+      "size": 465260
+    },
+    {
+      "name": "dataset/case_052.json",
+      "sha256": "ec4873932d02b8f05ee9f050e002e2a1ae5d384e7ef9a91a1b1cd87068efa6bd",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_052.npz",
+      "sha256": "f4fc8b9565817151232e71f4fb959f37111f92b20e6f23f90e9b5810991b2ef3",
+      "size": 312873
+    },
+    {
+      "name": "dataset/case_053.json",
+      "sha256": "3bdfd5844a539404547011eeaa5fb62854e5c675a0838e2f359980eaf51807f1",
+      "size": 1282
+    },
+    {
+      "name": "dataset/case_053.npz",
+      "sha256": "c2f109d90e799d6cf45d3e540bfae738e4dfceb27f74457d562102acbc253458",
+      "size": 465988
+    },
+    {
+      "name": "dataset/case_054.json",
+      "sha256": "9a2ffc635dff69367da885c4b2768eb821fd8abd7711faebf903a6d72e1388f2",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_054.npz",
+      "sha256": "f9d5e628402d0cfe83695d5be5b7de6f850d475d6b6105a11c3a8c293e0cc612",
+      "size": 318083
+    },
+    {
+      "name": "dataset/case_055.json",
+      "sha256": "c4ef8637a05c4fdb5691ed742047c45c87cf289c188b1dd6de74cb81d63cf79a",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_055.npz",
+      "sha256": "5972d272a9b9f474fc60e031c63ed8067bc50ece5b4f3ded2374ff80476cc161",
+      "size": 309671
+    },
+    {
+      "name": "dataset/case_056.json",
+      "sha256": "3db344b79fb079a1b3aa2b7945cd8a8439bf1d6103079b8362f0a5d0398cfa70",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_056.npz",
+      "sha256": "5c06e9198f80a07dc3fc89eb6da59622080a2eeed920c7214c8fcedcfb52d3e6",
+      "size": 378646
+    },
+    {
+      "name": "dataset/case_057.json",
+      "sha256": "0552126ad622bedf69428222e1db5a60d91715eefc4a9e3a4e33fbdc874bef19",
+      "size": 1286
+    },
+    {
+      "name": "dataset/case_057.npz",
+      "sha256": "555ddd2bcdd3ccce6f16cd6061169867a28830bff9cf51fc816e4c5f261629bd",
+      "size": 360007
+    },
+    {
+      "name": "dataset/case_058.json",
+      "sha256": "ed8ed57ce79b240650464e2c411244caec625d671c59740f59fc9f67228507dc",
+      "size": 1290
+    },
+    {
+      "name": "dataset/case_058.npz",
+      "sha256": "b988d81d5bb72202a9956028021d487c19e1a0083b5397841073e98f85372749",
+      "size": 378690
+    },
+    {
+      "name": "dataset/case_059.json",
+      "sha256": "a89c05524f1396a9a1e5fc0cad4a34757db2949d588183644c4d663c4fe05de3",
+      "size": 1285
+    },
+    {
+      "name": "dataset/case_059.npz",
+      "sha256": "81874351aa766a378cd93b2ba48db42342b5eda2662eba1ab14c97664c3bb718",
+      "size": 403427
+    },
+    {
+      "name": "dataset/case_060.json",
+      "sha256": "0f63bc163b43dba9063a06b48bac00b788d05d426368cf7ac3ccbb64102ef907",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_060.npz",
+      "sha256": "d3b9e4fb875f393f3faaaf1caa6b3bf55cc91b0078bb4d0ad7a1e97b811d63d5",
+      "size": 369431
+    },
+    {
+      "name": "dataset/case_061.json",
+      "sha256": "40d082637690ddfa858ea0652dbd3e1321e0f140ede917e17e9e64d6ff464ffd",
+      "size": 1282
+    },
+    {
+      "name": "dataset/case_061.npz",
+      "sha256": "8977ab4ad9ab7d46552a65a95341ee6df39aa313a5ff7bf9beea24f470196df4",
+      "size": 369085
+    },
+    {
+      "name": "dataset/case_062.json",
+      "sha256": "c08ca1c7efe361cb1bd7adbb409cb9e427de61d03acf57c85bb168314240332c",
+      "size": 1285
+    },
+    {
+      "name": "dataset/case_062.npz",
+      "sha256": "f77ab7a6263413891e95aa7184c09e6fbb107b3336365b79749f90992e0a7cd6",
+      "size": 388349
+    },
+    {
+      "name": "dataset/case_063.json",
+      "sha256": "9031ec1eeabd057efe6a73d80597e07652403b0a3f574bb92c2ea983f38def0b",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_063.npz",
+      "sha256": "ae39d3b245603b8cdcaa75c210ace08dd2e88e4b62bcca54f1911b93ff559f61",
+      "size": 440887
+    },
+    {
+      "name": "dataset/case_064.json",
+      "sha256": "66cf347f95a5a8ac47f745bc3aba6b29ac1455a14184e518703ff65a31859fa2",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_064.npz",
+      "sha256": "ac76874a584b9b8963adf96d603dc2075c2f83ae5a64236ebe9be2c0558fb3a2",
+      "size": 384748
+    },
+    {
+      "name": "dataset/case_065.json",
+      "sha256": "d96bf8177a7c23ae2edfb797b85a5fea1aef0fbf57dfacdac3f2f145dbf6cf09",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_065.npz",
+      "sha256": "5b3d07a591bf9d6955619f9ca36b6dab7d7d4712f50056dabd038c49dcbba51a",
+      "size": 492961
+    },
+    {
+      "name": "dataset/case_066.json",
+      "sha256": "bb0a447a3570fd81b697bb53cc6084a46bbc4485c068ed3da041972fe8217bfd",
+      "size": 1277
+    },
+    {
+      "name": "dataset/case_066.npz",
+      "sha256": "6f9b7e03efc36a6bfc835e88898212d1951505a25bc9e84f30763173bfa28a91",
+      "size": 354169
+    },
+    {
+      "name": "dataset/case_067.json",
+      "sha256": "03285b6ef97d8be4493c75a8cd6c90a6d65ec5188eaf375ff18060e0aa965c36",
+      "size": 1287
+    },
+    {
+      "name": "dataset/case_067.npz",
+      "sha256": "5b5afad39319fe624365095973642a5bc48ac99790004bc46b7d04395db269ba",
+      "size": 453218
+    },
+    {
+      "name": "dataset/case_068.json",
+      "sha256": "414e19d99c03b887d19cb5a161bc7d24e6db06b85de169e6809db98d1f4adedd",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_068.npz",
+      "sha256": "693f69e597a4c2b8b12d1486b228ef1e8b605423c6c6b85e9e0432f536847a77",
+      "size": 313924
+    },
+    {
+      "name": "dataset/case_069.json",
+      "sha256": "97d34c4f3f60037cfc76487b74191f235f0509a064090bc33e123d92f4afc2d4",
+      "size": 1292
+    },
+    {
+      "name": "dataset/case_069.npz",
+      "sha256": "f0f5fcc3bc12e5d3dcc26d51270fb2e2b5b1a1aad86da34a04feb8581f61a371",
+      "size": 345248
+    },
+    {
+      "name": "dataset/case_070.json",
+      "sha256": "dc3079386cd56e831f68fe55a81dfc815eb753b0e0c8b1489868aaa656dea302",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_070.npz",
+      "sha256": "c61dbdd7326b2529b4acb0dd041869517c52118a0f7c82f88ec25eead5e3be68",
+      "size": 419034
+    },
+    {
+      "name": "dataset/case_071.json",
+      "sha256": "4ad051b7f150247f44ad33a9982ea38d6a1edf9fbb29c0d4493813a5064a0be5",
+      "size": 1293
+    },
+    {
+      "name": "dataset/case_071.npz",
+      "sha256": "95e1ec3e594c997e53066d5d2bb4e3794c5c9be0ad84435a4d7ee7cab0262eba",
+      "size": 466876
+    },
+    {
+      "name": "dataset/case_072.json",
+      "sha256": "89ee9d31c88d23b0efb66317776f4a473e9c9a45290ef7e3f541a3db87b4792f",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_072.npz",
+      "sha256": "0653243a0063b650a8bf235f240c495aa8cc83ef4934f73b6f0f4ee95ee928e9",
+      "size": 364479
+    },
+    {
+      "name": "dataset/case_073.json",
+      "sha256": "f983b936ea7dbe995438763c96786e531292afacec95e30f789cedb6074c6322",
+      "size": 1284
+    },
+    {
+      "name": "dataset/case_073.npz",
+      "sha256": "32e0fd74ce2dac5374fe1f83a71334b8b94e7a39a223994af945df8f41ce1b4c",
+      "size": 362170
+    },
+    {
+      "name": "dataset/case_074.json",
+      "sha256": "04d4a99b2b2f8d54d9f4b29a3a1ef2a401d49aa21ff97442e350b6171566d87d",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_074.npz",
+      "sha256": "79fdd386a701215d7f2949e71e977b8ef1143142ec7b4251b9d00c0bbf77b5c1",
+      "size": 440453
+    },
+    {
+      "name": "dataset/case_075.json",
+      "sha256": "45980df5993704a221203d211d711d88959bc9e99728e67c70c01b1c2ba64d32",
+      "size": 1288
+    },
+    {
+      "name": "dataset/case_075.npz",
+      "sha256": "7fb1121e24288a1e0caf9e443dcdf961116aecc4feccbd05e952956ec59372e7",
+      "size": 288271
+    },
+    {
+      "name": "dataset/case_076.json",
+      "sha256": "f418b163946de0751f46e3f22b0d2d7e2f77c86c3529ca246b9503d9728b615c",
+      "size": 1289
+    },
+    {
+      "name": "dataset/case_076.npz",
+      "sha256": "79007a9a0dc2044fc1e555225baac2ff13eba7e7808ba52d7f5344c524bb5420",
+      "size": 423556
+    },
+    {
+      "name": "dataset/case_077.json",
+      "sha256": "8847a195c516d85ac52a7a1bae563752c98a033350be88eee793868c301cab68",
+      "size": 1291
+    },
+    {
+      "name": "dataset/case_077.npz",
+      "sha256": "2de163ee2d5d4a5bf3c625fb7c02409dbbdcb3b6265c43994ba463e378a62fb2",
+      "size": 352239
+    },
+    {
+      "name": "dataset/case_078.json",
+      "sha256": "1cf50c987ddd178d6cb27fb4ea5eeba8b0385504ecaba285f805269c832ecf8a",
+      "size": 1285
+    },
+    {
+      "name": "dataset/case_078.npz",
+      "sha256": "8d3a30bbddeff8d2d227ddbddeb18fe3855721c8f79d19f462cefb58bf9b3ad4",
+      "size": 310829
+    },
+    {
+      "name": "dataset/case_079.json",
+      "sha256": "9fa49dd28463af34f2df3b5d9ffe7804c9a10d2b703706452e75611f796198f9",
+      "size": 1282
+    },
+    {
+      "name": "dataset/case_079.npz",
+      "sha256": "54c51a88559a9194405f5e4a7893b4bfeddc15ee0bcd7586423198eb82f67838",
+      "size": 311778
+    },
+    {
+      "name": "dataset/design.npy",
+      "sha256": "be31e6897488e5ad4dc50dad2f5bb5b5fe09638559fa05b888ab4c33d1938d6c",
+      "size": 7808
+    },
+    {
+      "name": "dataset/splits.json",
+      "sha256": "45776325e7f4fa704597112a6d6ab220541055de0def2d45d4e952edbf0b0eb3",
+      "size": 705
+    }
+  ],
+  "count": 80,
+  "source_commit": "87eb6da50e2636f6d14485bc57d19c6045f6b37a",
+  "evidence": "Computed finite-element labels using native TET10; no physical experiments.",
+  "units": {
+    "nodes": "m",
+    "center": "m",
+    "u": "m",
+    "vm": "Pa",
+    "boundary_vm": "Pa",
+    "stress_tensor": "Pa",
+    "volume": "m^3"
+  },
+  "splits": {
+    "train": [
+      22,
+      38,
+      41,
+      30,
+      1,
+      14,
+      47,
+      45,
+      60,
+      5,
+      18,
+      78,
+      13,
+      59,
+      23,
+      71,
+      76,
+      4,
+      62,
+      79,
+      42,
+      24,
+      54,
+      72,
+      26,
+      52,
+      7,
+      11,
+      66,
+      58,
+      31,
+      65,
+      12,
+      74,
+      34,
+      6,
+      15,
+      61,
+      43,
+      36,
+      77,
+      8,
+      40,
+      27,
+      50,
+      35,
+      51,
+      0,
+      21,
+      48,
+      2,
+      19
+    ],
+    "valid": [
+      17,
+      75,
+      69,
+      28,
+      25,
+      46,
+      9,
+      32
+    ],
+    "calibration": [
+      33,
+      68,
+      39,
+      49,
+      53,
+      37,
+      73,
+      57,
+      56,
+      63
+    ],
+    "test": [
+      16,
+      10,
+      64,
+      67,
+      55,
+      44,
+      20,
+      3,
+      70,
+      29
+    ]
+  },
+  "scope": "Two through holes only, tensile loading and fixed opposite face, isotropic small strain linear elastic"
+}

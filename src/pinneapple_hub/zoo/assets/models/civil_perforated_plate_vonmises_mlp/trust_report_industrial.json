@@ -1,0 +1,56 @@
+{
+  "modelo": "civil_perforated_plate_vonmises_mlp_industrial_scope",
+  "decisao": "REVIEW",
+  "score": 1.0,
+  "cobertura": 0.25,
+  "motivos": [
+    "independent_real_strain_or_stress_data: n\u00e3o executada \u2014 No independent experiments",
+    "joint_contact_or_plastic_behavior: n\u00e3o executada \u2014 Linear homogeneous small-strain model only",
+    "customer_geometry_and_mesh_qualification: n\u00e3o executada \u2014 Only two-hole coupons studied",
+    "cobertura 25% abaixo do m\u00ednimo de 60%"
+  ],
+  "checagens": [
+    {
+      "name": "numerical_research_gate",
+      "status": "supports",
+      "critical": false,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": ""
+    },
+    {
+      "name": "independent_real_strain_or_stress_data",
+      "status": "not_run",
+      "critical": true,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": "No independent experiments"
+    },
+    {
+      "name": "joint_contact_or_plastic_behavior",
+      "status": "not_run",
+      "critical": false,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": "Linear homogeneous small-strain model only"
+    },
+    {
+      "name": "customer_geometry_and_mesh_qualification",
+      "status": "not_run",
+      "critical": false,
+      "weight": 1.0,
+      "value": null,
+      "limit": null,
+      "source": "",
+      "reason": "Only two-hole coupons studied"
+    }
+  ],
+  "min_coverage": 0.6,
+  "min_score": 0.8
+}

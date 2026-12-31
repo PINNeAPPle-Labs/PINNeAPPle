@@ -1,0 +1,5 @@
+{
+  "queries": 20454,
+  "max_abs_normalized_error_vs_locked_predictions": 7.152557373726793e-07,
+  "negative_domain_tests_rejected": 30
+}

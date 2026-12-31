@@ -31,9 +31,10 @@ def build(study):
         parts.append((name, solid, color, shift, shell))
 
     blue, steel, brass = (33, 112, 142), (159, 188, 205), (218, 136, 64)
+    tube_color = {"inox": steel, "titanio": (119, 137, 153)}.get(p["material"], brass)
     shell = tube(-length / 2, length, radius + 6, radius)
     for i, (y, z) in enumerate(centers):
-        add(f"Tube-{i+1:02}", tube(-length/2-18, length+36, d/2, d/2-1.5, y, z), brass)
+        add(f"Tube-{i+1:02}", tube(-length/2-18, length+36, d/2, d/2-1.5, y, z), tube_color)
     for side, label in [(-1, "Left"), (1, "Right")]:
         x = side * length / 2
         port_x = x - side * 92

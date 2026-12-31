@@ -19,10 +19,10 @@ footer{border-top:1px solid #284552;border-bottom:none;padding-top:16px}
 </style>
 <header><b>PINNeAPPle / STUDIO</b> PCV-332 &nbsp; / &nbsp; ESTUDO 01</header>
 <main><section>
-<h1>Válvula de controle de gás</h1>
+<h1 id="heading">Válvula de controle de gás</h1>
 <small>MODELO ILUSTRATIVO • ARRASTE PARA GIRAR</small>
 <div class="stage"><canvas id="gpu" width="1120" height="900" aria-hidden="true"></canvas><canvas id="assembly" width="1120" height="900" aria-label="Conjunto mecânico da válvula"></canvas></div>
-<nav><button id="explode" aria-pressed="false">Vista explodida</button><button id="cut" aria-pressed="true">Corte</button><button id="mode">Ver normal</button></nav>
+<nav><button id="system" aria-pressed="false">Separador</button><button id="explode" aria-pressed="false">Vista explodida</button><button id="cut" aria-pressed="true">Corte</button><button id="mode">Ver normal</button></nav>
 </section>
 <section>
 <small id="scenario"></small>
@@ -36,7 +36,7 @@ footer{border-top:1px solid #284552;border-bottom:none;padding-top:16px}
 <p id="note"></p>
 </section></main>
 <footer><span>CHORDIQ &nbsp; / &nbsp; SIMULAÇÃO SINTÉTICA</span> MODELO 0D • SEM VALIDAÇÃO INDUSTRIAL</footer>
-<details><summary>Hipóteses do modelo</summary><p>Volume e temperatura constantes. Capacidade de 30 kg/bar, entrada inicial de 1 kg/s e saída proporcional à pressão manométrica e à abertura. Controle PI com alvo de 12 bar(g). Curso de 38 mm. A geometria é esquemática e o movimento foi ampliado. Sem dispositivos de alívio ou dados de campo.</p></details>
+<details><summary>Hipóteses do modelo</summary><p>Volume e temperatura constantes. Capacidade de 30 kg/bar, entrada inicial de 1 kg/s e saída proporcional à pressão manométrica e à abertura. Controle PI com alvo de 12 bar(g). Curso de 38 mm. Os níveis de óleo e água e os manômetros são ilustrativos. A pressão do gás e a vazão de saída seguem o modelo 0D. A geometria é esquemática e o movimento foi ampliado. Sem dispositivos de alívio ou dados de campo.</p></details>
 <script>
 const data=__SCENARIO__, $=id=>document.getElementById(id)
 let angle=.32, spread=0, target=0, fault=true, cut=true, timer
@@ -44,11 +44,12 @@ const teal='#75dfd3', gold='#ffb15a'
 $('scenario').textContent='AOS 15 s   /   ENTRADA +'+data.step+'%   /   TRAVA EM '+data.lock+'%'
 // Lathed profiles in display units. Each vertex carries its disassembly
 // vector, stroke weight and section flag so playback only updates uniforms.
-function valveMesh(){
+let system=false
+function valveMesh(system=false){
  const vertices=[], tau=Math.PI*2, {sin,cos}=Math
  const blue=[.095,.42,.53], steel=[.65,.75,.81], gold=[.97,.61,.21], dark=[.15,.21,.26]
  function turn(profile,color,x=0,y=0,z=0,dx=0,dy=0,horizontal=false,section=0,weight=0,n=48){
-   const orient=(r,h,a)=>horizontal?[h,r*cos(a),r*sin(a)]:[r*cos(a),h,r*sin(a)]
+   const orient=(r,h,a)=>horizontal==='front'?[r*cos(a),r*sin(a),h]:horizontal?[h,r*cos(a),r*sin(a)]:[r*cos(a),h,r*sin(a)]
    for(let j=1;j<profile.length;j++){
      const [r,h]=profile[j-1], [R,H]=profile[j]
      const length=Math.hypot(H-h,R-r)
@@ -127,6 +128,91 @@ function valveMesh(){
    ring(3.8,0,6,steel,81*cos(a),128,81*sin(a),0,84,false,0,0,6)
    ring(2,0,26,steel,81*cos(a),112,81*sin(a),0,84,false,0,0,12)
  }
+ // Pneumatic positioner, mounting arm, two dial faces and air line.
+ // Dial marks are illustrative, without a measured pressure signal.
+ function box(x,y,z,w,h,d,color,dx=0){
+   const half=[w/2,h/2,d/2]
+   for(let k=0;k<3;k++)for(const sign of [-1,1]){
+     const normal=[0,0,0];normal[k]=sign
+     for(const corner of [0,1,3,0,3,2]){
+       const p=[x,y,z]
+       p[k]+=sign*half[k]
+       for(let j=0;j<2;j++){
+         const axis=(k+j+1)%3
+         p[axis]+=(corner&(1<<j)?1:-1)*half[axis]
+       }
+       vertices.push(...p,...normal,...color,dx,0,0,0)
+     }
+   }
+ }
+ const shift=-29
+ box(-65,38,0,54,8,10,steel,shift)
+ box(-105,37,0,52,66,29,blue,shift)
+ box(-105,37,15,47,60,3,dark,shift)
+ box(-105,51,17,36,13,1,[.38,.85,.77],shift)
+ for(const y of [21,33])box(-105,y,17,30,3,1,steel,shift)
+ for(const y of [21,55]){
+   ring(4,0,17,steel,-138,y,0,shift,0,true)
+   ring(15,0,12,dark,-155,y,0,shift,0,'front')
+   ring(15,12,4,steel,-155,y,7,shift,0,'front')
+   ring(12,0,2,[.92,.94,.9],-155,y,7,shift,0,'front')
+   for(let i=0;i<11;i++){
+     const a=-2.4+.48*i
+     box(-155+10*sin(a),y+10*cos(a),8.3,1.2,1.2,1,dark,shift)
+   }
+   for(let j=0;j<10;j++)box(-155+(y===21?-.6:.6)*j,y+.61*j,9,1.4,1.4,1,[.76,.12,.03],shift)
+   ring(2,0,2,dark,-155,y,10,shift,0,'front')
+ }
+ ring(2.3,0,101,steel,-105,119,0,shift)
+ ring(2.3,0,108,steel,-53,168,0,shift,0,true)
+ ring(2.3,0,16,steel,0,161,0,shift)
+ for(const [x,y] of [[-105,72],[-105,168],[0,168]])ring(5,0,9,gold,x,y,0,shift,0,false,0,0,6)
+ if(system){
+   // The same PCV is placed on the gas discharge. Travel is scaled with it.
+   for(let i=0;i<vertices.length;i+=13){
+     vertices[i]=165+.32*vertices[i]
+     vertices[i+1]=131+.32*vertices[i+1]
+     vertices[i+2]*=.32
+     vertices[i+11]*=.32
+     vertices[i+12]=0
+   }
+   const water=[.03,.54,.72],oil=[.77,.38,.095]
+   ring(83,77,332,steel,0,-43,0,0,0,true,1)
+   for(const s of [-1,1]){
+     const cap=[[77,0],[75,10],[66,21],[45,32],[0,38],[0,44],[47,38],[69,26],[80,12],[83,0],[77,0]]
+     turn(cap.map(([r,h])=>[r,h*s]),steel,166*s,-43,0,0,0,true,1)
+     ring(85,77,5,blue,164*s,-43,0,0,0,true,1)
+     box(103*s,-136,0,26,39,95,blue)
+     box(103*s,-156,0,51,6,113,steel)
+   }
+   // Fixed liquid bands in the back half of the cutaway. No multiphase solver.
+   for(let j=0;j<39;j++){
+     const y=-76+2*j
+     const depth=Math.sqrt(77*77-y*y)
+     const extra=depth*.51
+     box(-13-extra/2,y-43,-depth/2,304+extra,2,depth,y<-38?water:oil)
+     if(y<=-24)box(153+extra/2,y-43,-depth/2,25+extra,2,depth,oil)
+   }
+   box(139,-77,-26,4,81,52,steel)
+   for(let i=0;i<12;i++)box(-64+i*8,-13,-25,3,57,49,steel)
+   box(-20,18,-25,98,4,50,blue)
+   box(72,16,-18,54,9,35,gold)
+   box(-131,-28,-18,5,45,36,blue)
+   ring(13,9,54,blue,-227,-43,0,0,0,true)
+   ring(20,10,7,steel,-249,-43,0,0,0,true)
+   for(const x of [-49,151]){
+     ring(10,7,58,blue,x,-148,0)
+     ring(16,7,6,steel,x,-176,0)
+   }
+   ring(10,7,68,blue,72,68,0)
+   ring(17,7,6,steel,72,53,0)
+   ring(10,7,48,blue,96,99,0,0,0,true)
+   ring(10,7,43,blue,231,99,0,0,0,true)
+   ring(12,0,20,blue,72,99,0)
+   ring(5,0,25,steel,-92,48,0)
+   ring(13,0,16,blue,-92,67,0,0,0,'front')
+   ring(10,0,2,steel,-92,67,9,0,0,'front')
+ }
  return new Float32Array(vertices)
 }
 const vertexSource=`
@@ -156,12 +242,24 @@ void main(){
  vec3 n=normalize(N);
  if(n.z<0.)n=-n;
  vec3 r=reflect(vec3(0.,0.,-1.),n);
- float key=max(0.,dot(n,normalize(vec3(-.6,.9,.65))));
- float strip=pow(max(0.,1.-abs(r.x+.52)),10.)+.65*pow(max(0.,1.-abs(r.x-.72)),14.);
- float rim=pow(1.-n.z,3.);
- vec3 rgb=tint*(.36+.75*key+.27*r.y)+(.45+.55*tint)*(strip*.58+rim*.46);
- rgb+=.32*pow(max(0.,r.y),6.);
- gl_FragColor=vec4(rgb,1.);
+ // GGX direct highlight, Schlick Fresnel and synthetic studio reflections.
+ vec3 l=normalize(vec3(-.6,.9,.65)),h=normalize(l+vec3(0.,0.,1.));
+ float nl=max(0.,dot(n,l)),nv=max(.01,n.z),nh=max(0.,dot(n,h));
+ float metallic=tint.r>.55?.82:.28;
+ float rough=mix(.49,.31,metallic),a2=pow(rough,4.);
+ float den=nh*nh*(a2-1.)+1.;
+ float D=a2/(3.14159*den*den);
+ float k=(rough+1.)*(rough+1.)*.125;
+ float G=nl/(nl*(1.-k)+k)*nv/(nv*(1.-k)+k);
+ vec3 base=tint*tint;
+ vec3 f0=mix(vec3(.04),base,metallic);
+ vec3 fresnel=f0+(1.-f0)*pow(1.-h.z,5.);
+ float strip=pow(max(0.,1.-abs(r.x+.52)),10.)+.68*pow(max(0.,1.-abs(r.x-.72)),15.);
+ vec3 env=vec3(.13,.2,.26)+vec3(.64,.74,.81)*smoothstep(-.3,.7,r.y)+vec3(1.6)*strip;
+ vec3 rgb=base*(.28+nl*(1.-metallic)) + env*f0 + D*G*fresnel/(4.*nv);
+ rgb+=vec3(.18,.25,.29)*pow(1.-nv,3.);
+ rgb=rgb/(.78+rgb);
+ gl_FragColor=vec4(sqrt(rgb),1.);
 }`
 function renderer(){
  const surface=$('gpu')
@@ -178,7 +276,9 @@ function renderer(){
  gl.linkProgram(program)
  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
  gl.useProgram(program)
- const mesh=valveMesh()
+ const valve=valveMesh(), plant=valveMesh(true)
+ const mesh=new Float32Array(valve.length+plant.length)
+ mesh.set(valve);mesh.set(plant,valve.length)
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
  gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW)
  for(const [i,name] of ['pos','normal','metal','motion','shell'].entries()){
@@ -191,12 +291,12 @@ function renderer(){
  return pct=>{
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    gl.uniform4f(state,angle,spread,pct*.21,+cut)
-   gl.drawArrays(gl.TRIANGLES,0,mesh.length/13)
+   gl.drawArrays(gl.TRIANGLES,system?valve.length/13:0,(system?plant:valve).length/13)
  }
 }
 let gpu=renderer()
-$('gpu').addEventListener('webglcontextlost',event=>{event.preventDefault();gpu=null;update()})
-$('gpu').addEventListener('webglcontextrestored',()=>{gpu=renderer();update()})
+$('gpu').addEventListener('webglcontextlost',event=>{event.preventDefault();gpu=null;$('system').hidden=true;selectSystem(false)})
+$('gpu').addEventListener('webglcontextrestored',()=>{gpu=renderer();$('system').hidden=!gpu;update()})
 function drawValve(pct){
  if(!gpu)return drawFallback(pct)
  gpu(pct)
@@ -211,10 +311,30 @@ function drawValve(pct){
    c.textAlign=right?'right':'left';c.font='14px sans-serif';c.fillStyle='#e5f5ff'
    c.fillText(text,right?548:12,row-6)
  }
+ if(system){
+   label('PT-332',-92,67,10,76,false)
+   label('PCV-332',165,131,0,38,true)
+   label('Entrada',-245,-43,0,177,false)
+   label('Gás',72,78,0,114,true)
+   if(cut){
+     label('Placas',-34,5,0,128,false)
+     label('Óleo',86,-59,0,355,true)
+     label('Água',-82,-97,0,380,false)
+   }
+   const row=(fault?data.stuck:data.normal)[+$('clock').value]
+   c.fillStyle=teal;c.font='bold 15px sans-serif';c.textAlign='left'
+   c.fillText(row.bar.toFixed(3)+' bar(g)',12,30)
+   c.font='12px sans-serif';c.fillText('Entrada   '+row.inlet_kg_s.toFixed(2)+' kg/s',12,48)
+   c.font='13px sans-serif';c.textAlign='center'
+   c.fillText('Gás na saída   '+row.outlet_kg_s.toFixed(3)+' kg/s   ·   Abertura   '+row.pct.toFixed(1)+'%',280,440)
+   return
+ }
+ label('Posicionador',-105-29*e,45,16,107,false)
+ label('Manômetros',-155-29*e,21,9,148,false)
  label('Diafragma',0,114+54*e,85,55,false)
  label('Atuador',40,140+68*e,26,47,true)
  label('Mola',25,54+18*e,9,138,true)
- label('Haste',0,-3-10*e,5,184,false)
+ label('Haste',0,-3-10*e,5,249,false)
  label('Castelo',34,-39+3*e,0,224,true)
  if(cut)label('Obturador',0,-99+pct*.21-10*e,21,412,true)
  label('Flange',-122-38*e,-100-34*e,39,421,false)
@@ -343,7 +463,21 @@ $('play').onclick=()=>{
 }
 $('mode').onclick=()=>{fault=!fault;$('mode').textContent=fault?'Ver normal':'Ver falha';update()}
 $('cut').onclick=()=>{$('cut').setAttribute('aria-pressed',cut=!cut);update()}
+function selectSystem(active){
+ cancelAnimationFrame(frame)
+ system=active && !!gpu
+ spread=target=0;angle=system ? .16 : .32
+ $('heading').textContent=system?'Separador trifásico':'Válvula de controle de gás'
+ $('system').textContent=system?'Ver válvula':'Separador'
+ $('system').setAttribute('aria-pressed',system)
+ $('explode').hidden=system
+ $('explode').setAttribute('aria-pressed',false)
+ $('assembly').setAttribute('aria-label',$('heading').textContent)
+ update()
+}
 let frame
+$('system').hidden=!gpu
+$('system').onclick=()=>selectSystem(!system)
 $('explode').onclick=()=>{
  $('explode').setAttribute('aria-pressed',!!(target=1-target))
  cancelAnimationFrame(frame)

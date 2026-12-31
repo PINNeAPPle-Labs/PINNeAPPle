@@ -108,3 +108,10 @@ class TestStudioValve(unittest.TestCase):
         self.assertEqual(result.json()["length_m"], 4)
         for text in ["trocador com 13 tubos", "comprimento 3 mm", "diâmetro 3 m"]:
             self.assertEqual(self.client.post(url, json={"text": text}).status_code, 422)
+
+    def test_material_selection(self):
+        url = "/api/studio/hx101/plan"
+        for text, key in [("titânio", "titanio"), ("aço inox", "inox"), ("cobre", "cobre")]:
+            result = self.client.post(url, json={"text": "19 tubos, " + text})
+            self.assertEqual(result.json()["material"], key)
+        self.assertEqual(self.client.post(url, json={"text": "inox, cobre"}).status_code, 422)

@@ -40,3 +40,28 @@ class TestValve(unittest.TestCase):
         for bad in ['{}', '{"step_pct":0,"stuck_pct":true}', '{"step_pct":51,"stuck_pct":0}']:
             with self.assertRaises(ValueError):
                 from_prompt("test", llm=lambda _, bad=bad: bad)
+
+    def test_liquid_response(self):
+        import math
+
+        rows = simulate(0, 0, 30)["stuck"]
+        for t in (15, 35, 60, 90, 120):
+            row = rows[t]
+            for name, base, tau in [("water_m3", 2, 50), ("oil_m3", 3, 100)]:
+                rise = 1 - math.exp(-(min(t, 60) - 15) / tau)
+                decay = math.exp(-max(0, t - 60) / tau)
+                self.assertAlmostEqual(row[name], base * (1 + .3 * rise * decay), delta=.0003)
+            self.assertAlmostEqual(row["gas_kg"], 390 + t - 15)
+            volume = 10 - row["water_m3"] - row["oil_m3"]
+            self.assertAlmostEqual((row["bar"] + 1) * 6 * volume, row["gas_kg"])
+        self.assertGreater(rows[60]["surface"], rows[120]["surface"])
+        self.assertAlmostEqual(rows[0]["surface"], .5)
+
+    def test_envelope(self):
+        for lock in [0, 100]:
+            for rows in [simulate(lock, 50, 50)["stuck"], simulate(lock, 0, 50)["normal"]]:
+                for r in rows:
+                    self.assertTrue(0 < r["interface"] < r["surface"] < 1)
+                    self.assertGreater(r["bar"], 0)
+        with self.assertRaises(ValueError):
+            simulate(liquid_pct=51)

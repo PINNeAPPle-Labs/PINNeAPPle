@@ -9,7 +9,7 @@ from pathlib import Path
 from fastapi import HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 
-from . import pcv332
+from . import mmhx, pcv332
 
 
 @lru_cache(maxsize=4)
@@ -118,6 +118,7 @@ STUDIES = {
                pcv332.replay, pcv332.plan),
     "hx101": ("HX-101 · Trocador", "19 tubos, inox, diâmetro 20 mm, comprimento 3 m, quente 85 °C, fria 20 °C, "
               "vazão fria 1,5 kg/s, perda de UA 30%", hx101, thermal_plan),
+    "mmhx": ("MMHX · Hannover (sintético)", "Aleta 0,2 mm, h 100 W/m²K", mmhx.replay, mmhx.plan),
 }
 
 

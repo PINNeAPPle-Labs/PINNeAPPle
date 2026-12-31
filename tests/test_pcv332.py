@@ -19,6 +19,21 @@ class TestValve(unittest.TestCase):
         self.assertGreater(data["stuck"][-1]["bar"], data["normal"][-1]["bar"])
         self.assertEqual(data["stuck"][-1]["pct"], 52)
 
+    def test_gas_flows(self):
+        rows = simulate(0, 18)["stuck"]
+        self.assertEqual(rows[14]["inlet_kg_s"], 1)
+        self.assertEqual(rows[14]["outlet_kg_s"], 1)
+        self.assertAlmostEqual(rows[15]["inlet_kg_s"], 1.18)
+        self.assertEqual(rows[15]["outlet_kg_s"], 0)
+
+    def test_linear_outlet_solution(self):
+        # With fixed 52% opening, the time constant is 30 * 12 seconds.
+        import math
+
+        for row in simulate()["stuck"][15:]:
+            exact = 12 + 2.16 * (1 - math.exp(-(row["t"] - 15) / 360))
+            self.assertAlmostEqual(row["bar"], exact, delta=0.0001)
+
     def test_model(self):
         self.assertEqual(from_prompt("test", llm=lambda _: '{"step_pct":12,"stuck_pct":42}'),
                          simulate(42, 12))

@@ -1,0 +1,38 @@
+{
+  "analytic_patch": {
+    "n_tets": 1038,
+    "analytic_MPa": 7.0,
+    "computed_range_MPa": [
+      6.999999999999696,
+      7.000000000000287
+    ],
+    "relative_L2": 6.575537837292458e-15,
+    "nodal_displacement_max_error_m": 2.625802136488331e-20
+  },
+  "common_point_refinement": [
+    {
+      "id": 16,
+      "points": 1800,
+      "located_all_levels": 1786,
+      "coarse_medium_rel_L2": 0.025310298111147562,
+      "medium_fine_rel_L2": 0.02246292055106427,
+      "abs_p99_change_MPa": 0.012750728363260628
+    },
+    {
+      "id": 10,
+      "points": 1800,
+      "located_all_levels": 1795,
+      "coarse_medium_rel_L2": 0.02539705013661248,
+      "medium_fine_rel_L2": 0.025671400670627745,
+      "abs_p99_change_MPa": 0.4628536432749592
+    },
+    {
+      "id": 64,
+      "points": 1800,
+      "located_all_levels": 1787,
+      "coarse_medium_rel_L2": 0.024893054902209416,
+      "medium_fine_rel_L2": 0.023981589331766702,
+      "abs_p99_change_MPa": 0.34581252395290324
+    }
+  ]
+}

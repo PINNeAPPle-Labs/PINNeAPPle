@@ -6,6 +6,9 @@ canvas{width:100%;display:block}nav{display:flex;align-items:center;gap:12px;fle
 select,button{background:#10354a;color:#d9faf9;border:1px solid #487789;padding:10px;border-radius:6px}
 input{accent-color:#71e3d1}a,summary{color:#71e3d1}p{color:#b2ccda}summary{cursor:pointer}
 </style>
+<section id="gallery" hidden><nav><label>Teste <select id="pick"></select></label><label>Erro <select id="operator"><option>FNO</option><option>DeepONet</option></select></label><label>Corte <input id="depth" type="range" min="1" max="6" value="6"></label><button id="save">Salvar PNG</button></nav>
+<canvas width="2000" height="1440" id="comparison"></canvas>
+<p>O corte revela as camadas do volume. O erro L2 considera o volume inteiro. L e Δ estão em células. Os controles abaixo pertencem ao estudo original.</p></section>
 <nav><label for="wall">Espessura</label><select id="wall"><option value="0.2">0,2 mm</option><option value="0.4">0,4 mm</option><option value="0.6">0,6 mm</option></select>
 <label for="slice">Corte na altura</label><input id="slice" type="range" min="1" max="6" value="3"><output id="height"></output></nav>
 <canvas id="field" width="1800" height="1400" aria-label="Campo de velocidade, vazão e eficiência das aletas"></canvas>
@@ -130,4 +133,56 @@ function draw(){
 $('wall').value=String(data.selected)
 $('wall').onchange=$('slice').oninput=draw
 draw()
+const rows=data.benchmark?.gallery
+if(rows?.length){
+ $('gallery').hidden=false
+ const pick=$('pick'),cv=$('comparison'),g=cv.getContext('2d')
+ pick.innerHTML=rows.map(({case:[w,l,o,k]},i)=>`<option value="${i}">${fmt(w/5)} mm · L ${l} · Δ ${o} · ${k===16?'316L':'CuCrZr'}</option>`).join('')
+ pick.value='0'
+ function render(){
+  const row=rows[+pick.value],ref=row.reference,[w,l,o,k]=row.case
+  const depth=+$('depth').value,peak=Math.max(...ref)
+  const diff=a=>a.map((v,i)=>Math.abs(v-ref[i]))
+  const errors=[diff(row.FNO),diff(row.DeepONet)],max=Math.max(...errors.flat(),1e-15)
+  const norm=a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0))
+  const text=(s,x,y,size=16,col=ink)=>{g.fillStyle=col;g.font=size+'px DejaVu Sans, sans-serif';g.fillText(s,x,y)}
+  g.setTransform(2,0,0,2,0,0);g.fillStyle=bg;g.fillRect(0,0,1000,720)
+  text('PINNeAPPle    /    MMHX     +     ESTUDO TÉRMICO 3D',30,36,15,teal)
+  text('Aletas deslocadas',30,79,32)
+  text((row.split==='blind'?'TESTE NOVO':'TESTE ANTERIOR')+'    /    '+(k===16?'316L':'CuCrZr'),710,36,16,gold)
+  text(fmt(w/5)+' mm   ·   comprimento '+l+'   ·   deslocamento '+o+'   ·   corte '+depth+'/6',440,78,16)
+  function block(a,X,Y,error){
+   const p=(x,y,z)=>[X+(x-y)*11,Y+(x+y)*4.1-z*10]
+   function face(points,t,b){
+    g.beginPath();for(const pt of points)g.lineTo(...pt);g.closePath()
+    g.fillStyle=t<0?'#ff62ae':error?'hsl('+(42-38*t)+',90%,'+(7+55*t)*b+'%)':'hsl('+(212-168*t)+',74%,'+(19+43*t)*b+'%)'
+    g.fill();g.strokeStyle='#061d3050';g.lineWidth=.55;g.stroke()
+   }
+   for(let z=0;z<depth;z++)for(let y=0;y<12;y++)for(let x=0;x<24;x++){
+    const v=a[(z*12+y)*24+x],t=!error&&(v<0||v>1)?-1:error?Math.min(1,v/max):Math.min(1,Math.log1p(Math.max(0,v)*1e6/peak)/Math.log1p(1e6))
+    const A=p(x+1,y,z+1),B=p(x+1,y+1,z+1),C=p(x,y+1,z+1)
+    if(y===11)face([C,B,p(x+1,y+1,z),p(x,y+1,z)],t,.73)
+    if(x===23)face([A,B,p(x+1,y+1,z),p(x+1,y,z)],t,.55)
+    if(z===depth-1)face([p(x,y,z+1),A,B,C],t,1)
+   }
+  }
+  text('Referência numérica',32,134,21)
+  block(ref,178,218,false)
+  text('Déficit 1 − θ   /   escala logarítmica',32,393,15,muted)
+  text('0  →  '+fmt(peak,5),32,421,17,teal)
+  ;['FNO','DeepONet'].forEach((name,i)=>{
+   const x=530,y=135+275*i
+   text(name,x,y,22);text(row[name].filter(v=>v<0||v>1).length+' fora',x+140,y,15,'#ff89bb');text('L2   '+fmt(100*norm(errors[i])/norm(ref),2)+'%',808,y,19,teal)
+   block(row[name],676,y+82,false)
+  })
+  const id=$('operator').value==='FNO'?0:1
+  text('Erro absoluto   /   '+$('operator').value,32,463,18,gold)
+  block(errors[id],178,534,true)
+  text('0  →  '+max.toExponential(2)+'   ·   escala linear comum',32,704,14,gold)
+  text('Rosa · fora de [0, 1]   /   1.728 células   /   dados sintéticos',530,704,14,muted)
+ }
+ pick.onchange=$('operator').onchange=$('depth').oninput=render
+ $('save').onclick=()=>{const a=document.createElement('a');a.download='MMHX-'+pick.value+'.png';a.href=cv.toDataURL();a.click()}
+ render()
+}
 </script></html>

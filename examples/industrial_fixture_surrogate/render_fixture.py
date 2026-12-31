@@ -1,11 +1,11 @@
 """Render the actual CAD and native/predicted field on the same real tetra surface."""
 from pathlib import Path
-import sys,math
+import sys,math,os
 import bpy,numpy as np
 from mathutils import Vector
 root=Path(sys.argv[sys.argv.index('--')+1]);d=np.load(root/'fields.npz');nodes=d['nodes'];faces=d['triangles'];true=d['von_mises'];pred=d['predicted'] if 'predicted' in d.files else None
 center=(nodes.max(0)+nodes.min(0))/2;scale=max(np.ptp(nodes,axis=0));bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=16;scene.cycles.device='CPU';scene.cycles.use_denoising=False;scene.render.threads_mode='FIXED';scene.render.threads=1;scene.render.resolution_x=720;scene.render.resolution_y=600;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.world.color=(.045,.06,.08);scene.view_settings.view_transform='AgX'
+scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=12 if os.environ.get('FIXTURE_RENDER_FAST') else 16;scene.cycles.device='CPU';scene.cycles.use_denoising=False;scene.render.threads_mode='FIXED';scene.render.threads=1;scene.render.resolution_x=580 if os.environ.get('FIXTURE_RENDER_FAST') else 720;scene.render.resolution_y=480 if os.environ.get('FIXTURE_RENDER_FAST') else 600;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.world.color=(.045,.06,.08);scene.view_settings.view_transform='AgX'
 def matte(name,color):
  m=bpy.data.materials.new(name);m.use_nodes=True;s=m.node_tree.nodes.get('Principled BSDF');s.inputs['Base Color'].default_value=(*color,1);s.inputs['Metallic'].default_value=.23;s.inputs['Roughness'].default_value=.36;return m
 bpy.ops.wm.stl_import(filepath=str(root/'design.stl'));cad=bpy.context.object;cad.name='Actual fixture B-Rep tessellation';

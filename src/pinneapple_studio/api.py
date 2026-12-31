@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, HTTPException, Query
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 
 from . import catalog as CAT
 from . import gallery as GAL
@@ -63,6 +63,10 @@ def router(queue=None) -> APIRouter:
             from .runner import queue as make
             jobs["q"] = make()
         return jobs["q"]
+
+    from .pcv332 import replay
+
+    r.add_api_route("/pcv332", replay, methods=["GET"], response_class=HTMLResponse)
 
     @r.get("/summary")
     def summary() -> dict[str, Any]:

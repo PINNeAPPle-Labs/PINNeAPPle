@@ -92,6 +92,8 @@ function EquipmentStudy() {
             {model && <option value="ollama">Ollama · {model}</option>}
           </select>
           <button className="btn-primary" disabled={busy}>{busy ? "Calculando…" : "Simular"}</button>
+          {study.id === "hx101" && <a className="btn" download="HX101-report.json"
+            href={endpoint + query + (query ? "&" : "?") + "report=true"}>Evidências</a>}
           {study.step && <a className="btn" download="HX101.step" title="Exportar o último caso simulado"
             href={endpoint + query + (query ? "&" : "?") + "step=true"}>STEP</a>}
           <button type="button" className="btn" onClick={() => dialog.current?.close()}>Fechar</button>

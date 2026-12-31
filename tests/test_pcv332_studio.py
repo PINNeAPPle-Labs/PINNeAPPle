@@ -96,3 +96,15 @@ class TestStudioValve(unittest.TestCase):
             case = {"mode": "ollama", "text": "incrustação de 12%"}
             self.assertEqual(self.client.post(url, json=case).json()["loss_pct"], 12)
             self.assertEqual(self.client.post(url, json=case).status_code, 422)
+
+    def test_parametric_request(self):
+        url = "/api/studio/hx101/plan"
+        result = self.client.post(url, json={
+            "text": "Trocador com 37 tubos, diâmetro 25 mm, comprimento 4 m e perda de UA 15%"
+        })
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json()["tubes"], 37)
+        self.assertEqual(result.json()["diameter_mm"], 25)
+        self.assertEqual(result.json()["length_m"], 4)
+        for text in ["trocador com 13 tubos", "comprimento 3 mm", "diâmetro 3 m"]:
+            self.assertEqual(self.client.post(url, json={"text": text}).status_code, 422)

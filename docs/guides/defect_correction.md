@@ -132,11 +132,15 @@ boundary value exactly.
 
 ## Native PINNeAPPle Integrations (TrustReport, Conservation, Memory & PhysicalProblem)
 
+The audit bridge inherits the native TrustReport policy unless the caller explicitly supplies thresholds. A lower-coverage benchmark may now return `REVIEW` even with all executed checks passing; missing evidence is not approval.
+
+The graph/FEM constructor validates finite coordinates, forcing, coefficients, integer connectivity, and non-orphan FEM nodes. Each connected component must have a Dirichlet pin; unsupported nullspace cases are refused rather than silently regularized.
+
 `pinneapple_analysis.surrogate.defect_integration` connects defect correction directly to PINNeAPPle's PDE definitions and audit layer:
 
-- **`run_defect_correction_profiled` & `measure_conservation_drift`**: profile `tracemalloc` peak memory and discrete conservation-law drift (e.g., total mass on periodic viscous Burgers or pure diffusion) alongside residuals and reference error.
+- **`run_defect_correction_profiled` & `measure_conservation_drift`**: profile `tracemalloc` peak memory and discrete conservation-law drift (e.g., total mass on periodic viscous Burgers or pure diffusion) alongside residuals and reference error. The peak is `None` when a caller's tracer is already running, preserving its global high-water mark. Custom invariants must evaluate the specified physical initial state or provide a finite `reference_initial`; the predicted initial state is not a reference.
 - **`defect_correction_to_trust_report`**: translates defect-correction diagnostics into a native `pinneapple_analysis.trust.TrustReport` (`APPROVED` / `REVIEW` / `REJECT`) using the `supports` / `contradicts` / `not_run` check vocabulary; residual-only error degradation and PDE residual degradation both emit critical `contradicts` checks (`REJECT`).
-- **`problem_from_pde_declaration` & `problem_from_physical_problem`**: construct defect-correction problems directly from `PDEDeclaration` specs or native `pp.PhysicalProblem.from_preset(...)` instances (`burgers_1d`, `poisson_2d`, `laplace_2d`, and 1-D parabolic specs).
+- **`problem_from_pde_declaration` & `problem_from_physical_problem`**: construct defect-correction problems directly from `PDEDeclaration` specs or native `pp.PhysicalProblem.from_preset(...)` instances (`burgers_1d`, `poisson_2d`, `laplace_2d`, and scalar 1-D heat/diffusion specs with explicit coefficients and initial/Dirichlet conditions). The bridge composes callable/all/generic boundary-tag selectors over the native point set, requires consistent complete coverage, and refuses unsupported PDE parameters, geometry, mixed conditions and unspecified reaction terms. Use an explicit defect problem for more general cases.
 
 Run the unstructured GNN, conservation/memory profiling, and `TrustReport` audit benchmark:
 

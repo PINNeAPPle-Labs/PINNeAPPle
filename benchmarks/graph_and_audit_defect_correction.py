@@ -177,7 +177,7 @@ def run_benchmark(n_runs: int = 7) -> dict[str, Any]:
             "pde_res": res_dir.final_defect.pde_rms,
             "median_ms": med_d,
             "p95_ms": p95_d,
-            "peak_kb": prof_dir.peak_memory_bytes / 1024.0,
+            "peak_kb": None if prof_dir.peak_memory_bytes is None else prof_dir.peak_memory_bytes / 1024.0,
             "iters": res_dir.iterations,
         }
     )
@@ -195,7 +195,7 @@ def run_benchmark(n_runs: int = 7) -> dict[str, Any]:
             "pde_res": d_gnn.pde_rms,
             "median_ms": med_g,
             "p95_ms": p95_g,
-            "peak_kb": 0.0,
+            "peak_kb": None,
             "iters": 0,
         }
     )
@@ -211,7 +211,7 @@ def run_benchmark(n_runs: int = 7) -> dict[str, Any]:
             "pde_res": res_g1.final_defect.pde_rms,
             "median_ms": med_g1,
             "p95_ms": p95_g1,
-            "peak_kb": prof_g1.peak_memory_bytes / 1024.0,
+            "peak_kb": None if prof_g1.peak_memory_bytes is None else prof_g1.peak_memory_bytes / 1024.0,
             "iters": res_g1.iterations,
         }
     )
@@ -230,7 +230,7 @@ def run_benchmark(n_runs: int = 7) -> dict[str, Any]:
             "pde_res": res_gf.final_defect.pde_rms,
             "median_ms": med_gf,
             "p95_ms": p95_gf,
-            "peak_kb": prof_gf.peak_memory_bytes / 1024.0,
+            "peak_kb": None if prof_gf.peak_memory_bytes is None else prof_gf.peak_memory_bytes / 1024.0,
             "iters": res_gf.iterations,
         }
     )
@@ -297,7 +297,7 @@ def main() -> None:
         print(
             f"| {r['case']} | {r['method']} | `{r['regime']}` | {r['rel_l2']:.3e} | "
             f"{r['pde_res']:.2e} | {r['median_ms']:.2f} | {r['p95_ms']:.2f} | "
-            f"{r['peak_kb']:.1f} | {r['iters']} |"
+            f"{'N/A' if r['peak_kb'] is None else format(r['peak_kb'], '.1f')} | {r['iters']} |"
         )
 
     cb = out["conservation_burgers"]

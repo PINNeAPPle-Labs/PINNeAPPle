@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import tracemalloc
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -327,9 +328,13 @@ def test_run_defect_correction_profiled_preserves_tracemalloc_state() -> None:
     # Case B: tracemalloc already active -> stays active afterward
     tracemalloc.start()
     try:
+        old_peak = bytearray(8_000_000)
+        del old_peak
+        before_peak = tracemalloc.get_traced_memory()[1]
         prof_b = run_defect_correction_profiled(prob, u_hat, reference=u_star)
         assert tracemalloc.is_tracing()
-        assert prof_b.peak_memory_bytes >= 0
+        assert tracemalloc.get_traced_memory()[1] >= before_peak
+        assert prof_b.peak_memory_bytes is None
     finally:
         tracemalloc.stop()
 
@@ -476,7 +481,12 @@ def test_problem_from_physical_problem_native_presets() -> None:
     assert prof_p.result.converged
     assert prof_p.comparison is not None and prof_p.comparison.win
     rep_p = defect_correction_to_trust_report(prof_p.result, comparison=prof_p.comparison, rel_l2_tol=1e-2)
-    assert rep_p.decisao == APPROVED
+    from pinneapple_analysis.trust.trust_report import TrustReport
+
+    native_policy = TrustReport(checks=rep_p.checks)
+    assert rep_p.min_coverage == native_policy.min_coverage
+    assert rep_p.min_score == native_policy.min_score
+    assert rep_p.decisao == native_policy.decisao
 
     # 3. Native laplace_2d preset
     pp_laplace = pp.PhysicalProblem.from_preset("laplace_2d")
@@ -616,3 +626,150 @@ def test_custom_conservation_fn_and_problem_aware_trust_report() -> None:
     by_name = {c.name: c for c in rep.checks}
     assert by_name["boundary_condition"].status == SUPPORTS
     assert by_name["initial_condition"].status == SUPPORTS
+
+
+@pytest.mark.parametrize(
+    "overrides,match",
+    [
+        ({"nodes": [[0, 0], [1, 0], [0, np.nan]]}, "finite coordinates"),
+        ({"forcing": [0.0, np.inf, 0.0]}, "finite values"),
+        ({"triangles": [[0.1, 1, 2]]}, "integer indices"),
+        ({"triangles": [[0, 0, 2]]}, "repeat an index"),
+        ({"triangles": [[0, 1, 3]]}, "out of range"),
+        ({"triangles": [[0, 1, 2], [2, 0, 1]]}, "duplicate triangles"),
+        ({"diffusivity": np.nan}, "finite"),
+        ({"diffusivity": [0.0, 1.0, 2.0]}, "positive"),
+        ({"boundary_values": [0.0, np.nan, 0.0]}, "finite values"),
+        ({"boundary_mask": [True, True, np.nan]}, "boolean"),
+    ],
+)
+def test_invalid_fem_inputs_refused(overrides, match) -> None:
+    kwargs = dict(nodes=np.array([[0, 0], [1, 0], [0, 1]]),
+                  triangles=np.array([[0, 1, 2]]), forcing=np.zeros(3))
+    kwargs.update(overrides)
+    with pytest.raises(ValueError, match=match):
+        GraphEllipticProblem(**kwargs)
+
+
+def test_fem_orphan_and_disconnected_graph_refused() -> None:
+    nodes = np.array([[0, 0], [1, 0], [0, 1], [3, 3]])
+    with pytest.raises(ValueError, match="orphan"):
+        GraphEllipticProblem(nodes, np.zeros(4), triangles=np.array([[0, 1, 2]]))
+    with pytest.raises(ValueError, match="Dirichlet boundary pin"):
+        GraphEllipticProblem(
+            nodes, np.zeros(4), edges=np.array([[0, 1], [2, 3]]),
+            boundary_mask=np.array([True, False, False, False]),
+        )
+
+
+@pytest.mark.parametrize(
+    "kwargs, match",
+    [
+        ({"edges": [[0.7, 1.8], [1.2, 2.9]]}, "integer indices"),
+        ({"edge_weights": [1.0, np.nan]}, "finite"),
+        ({"edge_weights": [1.0, 0.0]}, "Dirichlet boundary pin"),
+        ({"diffusivity": np.inf}, "finite"),
+    ],
+)
+def test_invalid_graph_inputs_refused(kwargs, match) -> None:
+    args = dict(nodes=np.arange(3.0)[:, None], forcing=np.zeros(3),
+                edges=np.array([[0, 1], [1, 2]]),
+                boundary_mask=np.array([True, False, False]))
+    args.update(kwargs)
+    with pytest.raises(ValueError, match=match):
+        GraphEllipticProblem(**args)
+
+
+def test_native_burgers_uses_selectors_not_names() -> None:
+    native = pp.PhysicalProblem.from_preset("burgers_1d")
+    ic, left, right = native.conditions
+    native = replace(native, conditions=(
+        ic,
+        replace(left, name="inlet", value_fn=lambda X, ctx: np.ones(len(X))),
+        replace(right, name="outlet", value_fn=lambda X, ctx: np.full(len(X), 2.0)),
+    ))
+    problem = problem_from_physical_problem(native, nx=9, nt=5)
+    np.testing.assert_array_equal(problem.boundary.left, np.ones(5))
+    np.testing.assert_array_equal(problem.boundary.right, np.full(5, 2.0))
+    with pytest.raises(ValueError, match="incomplete dirichlet"):
+        problem_from_physical_problem(replace(native, conditions=native.conditions[:-1]))
+
+
+def test_native_poisson_composes_multiple_dirichlet_conditions() -> None:
+    native = pp.PhysicalProblem.from_preset("poisson_2d")
+    bc = native.conditions[0]
+    left = replace(bc, name="inlet", selector_type="callable",
+                   selector=lambda X, ctx: np.isclose(X[:, 0], 0.0),
+                   value_fn=lambda X, ctx: np.ones(len(X)))
+    other = replace(bc, name="remaining", selector_type="callable",
+                    selector=lambda X, ctx: ~np.isclose(X[:, 0], 0.0),
+                    value_fn=lambda X, ctx: 1.0 + X[:, 0])
+    native = replace(native, conditions=(left, other))
+    problem = problem_from_physical_problem(native, nx=9, ny=9, forcing=np.zeros((9, 9)))
+    result = run_defect_correction(problem, np.zeros(problem.shape))
+    assert result.converged
+    np.testing.assert_allclose(result.u_corrected, 1.0 + np.broadcast_to(problem.x, (9, 9)), atol=1e-9)
+    conflict = replace(other, selector_type="all", value_fn=lambda X, ctx: np.full(len(X), 2.0))
+    with pytest.raises(ValueError, match="conflicting overlapping"):
+        problem_from_physical_problem(replace(native, conditions=(left, conflict)),
+                                      nx=9, ny=9, forcing=np.zeros((9, 9)))
+    mixed = replace(other, kind="neumann")
+    with pytest.raises(ValueError, match="unsupported native condition"):
+        problem_from_physical_problem(replace(native, conditions=(left, mixed)),
+                                      nx=9, ny=9, forcing=np.zeros((9, 9)))
+    with pytest.raises(ValueError, match="requires forcing"):
+        problem_from_physical_problem(native, nx=9, ny=9)
+
+
+def test_native_reaction_terms_are_not_silently_dropped() -> None:
+    native = pp.PhysicalProblem.from_preset("burgers_1d")
+    reaction = replace(native.pde, kind="reaction_diffusion", params={"D": 0.01, "r": 2.0})
+    with pytest.raises(ValueError, match="not supported"):
+        problem_from_physical_problem(replace(native, pde=reaction))
+    altered = replace(native.pde, params={"nu": 0.01, "r": 2.0})
+    with pytest.raises(ValueError, match="unsupported native PDE parameters"):
+        problem_from_physical_problem(replace(native, pde=altered))
+
+
+def test_conservation_requires_physical_reference() -> None:
+    x = np.linspace(0.0, 1.0, 9)
+    t = np.linspace(0.0, 0.1, 4)
+    prob = SemilinearParabolicProblem(
+        x=x, t=t, u0=np.ones(9), diffusion=0.1, reaction="none", boundary=BoundarySpec("periodic"))
+    u = np.full(prob.shape, 2.0)
+
+    def quantity(arr):
+        if arr.shape != prob.shape:
+            raise ValueError("requires full time grid")
+        return arr.sum(axis=1)
+
+    with pytest.raises(ValueError, match="supply reference_initial"):
+        measure_conservation_drift(prob, u, u, quantity_fn=quantity)
+    diag = measure_conservation_drift(prob, u, u, quantity_fn=quantity, reference_initial=9.0)
+    assert diag.initial_quantity == 9.0
+    assert diag.max_rel_drift_after == 1.0
+    prof = run_defect_correction_profiled(prob, u, quantity_fn=quantity, reference_initial=9.0)
+    assert prof.conservation.initial_quantity == 9.0
+    with pytest.raises(ValueError, match="1-D time series"):
+        measure_conservation_drift(prob, u, u, quantity_fn=lambda a: a[:, :2])
+    with pytest.raises(ValueError, match="finite"):
+        measure_conservation_drift(prob, u, u, quantity_fn=lambda a: np.full(len(a), np.nan))
+    with pytest.raises(ValueError, match="finite"):
+        measure_conservation_drift(prob, u, u, quantity_fn=quantity, reference_initial=np.inf)
+
+
+def test_defect_report_obeys_native_policy_defaults(monkeypatch) -> None:
+    from pinneapple_analysis.trust import trust_report
+
+    # An explicitly configured stricter native policy must reach the bridge.
+    monkeypatch.setattr(trust_report, "_policy_value", lambda key, default: 0.95)
+    x = np.linspace(0.0, 1.0, 5)
+    prob = Elliptic2DProblem(x=x, y=x, forcing=np.zeros((5, 5)), boundary_values=0.0)
+    res = run_defect_correction(prob, np.zeros(prob.shape))
+    report = defect_correction_to_trust_report(res, problem=prob)
+    assert report.min_coverage == 0.95 and report.min_score == 0.95
+    assert report.decisao == trust_report.REVIEW
+    explicit = defect_correction_to_trust_report(
+        res, problem=prob, min_coverage=0.4, min_score=0.8)
+    assert explicit.min_coverage == 0.4 and explicit.min_score == 0.8
+    assert explicit.decisao == trust_report.APPROVED

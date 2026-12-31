@@ -1,5 +1,6 @@
 """Separate Hannover-inspired study, with no synthetic-to-experimental scoring."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -39,8 +40,20 @@ def replay(thickness_mm: float = Query(.2), h: float = Query(100, ge=10, le=500)
     if thickness_mm not in (.2, .4, .6):
         raise HTTPException(422, "Espessura fora da grade.")
     payload = dict(selected=thickness_mm, cases=[simulate(t, h) for t in (.2, .4, .6)])
+    from pinneapple_systems.digital_twin.mmhx_cht import energy
+
+    folder = os.environ.get("PINNEAPPLE_MMHX_RESULTS")
+    if folder:
+        file = Path(folder) / "benchmark.json"
+        if file.is_file():
+            payload["benchmark"] = json.loads(file.read_text(encoding="utf8"))
     # The standalone report needs the slices only; leave cached 3-D fields intact.
     for case in payload["cases"]:
+        case["thermal"] = []
+        for k in (16, 320):
+            result = energy(case["flow"], k)
+            result["theta"] = result["theta"].tolist()
+            case["thermal"].append(result)
         case["flow"] = {k: v for k, v in case["flow"].items() if k not in ("velocity_xyz", "solid")}
     page = Path(__file__).with_suffix(".html").read_text(encoding="utf8")
-    return pcv332.study_page(page.replace("__MMHX__", json.dumps(payload, allow_nan=False)))
+    return pcv332.study_page(page.replace("__MMHX__", json.dumps(payload, allow_nan=False).replace("<", r"\u003c")))

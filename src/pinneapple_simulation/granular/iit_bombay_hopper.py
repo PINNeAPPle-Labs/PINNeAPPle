@@ -168,7 +168,7 @@ thermo_modify lost error flush yes
     if case.mode == "paper":
         text += f"""# Initialization not supplied by authors: expand overlap-free smaller spheres before equilibration.
 variable grow equal ramp(1.0,{1 / scale:.12g})
-fix growth all adapt 100 atom diameter v_grow scale yes
+fix growth all adapt 100 atom diameter v_grow scale yes mass yes
 run 200000
 unfix growth
 run {case.warmup_steps}
@@ -252,6 +252,17 @@ def read_dump(path):
             data = np.loadtxt((f.readline() for _ in range(count)), ndmin=2)
             if data.shape != (count, 10) or not np.isfinite(data).all():
                 raise ValueError("truncated or non-finite particle data")
+            if np.any(data[:, 7:9] <= 0) or not np.array_equal(
+                data[:, 9], np.rint(data[:, 9])
+            ):
+                raise ValueError(
+                    "nonpositive particle diameter/mass or noninteger image count"
+                )
+            density = data[:, 8] / (np.pi / 6 * data[:, 7] ** 3)
+            if not np.allclose(density, DENSITY, rtol=1e-9, atol=0):
+                raise ValueError(
+                    "particle mass and diameter disagree with declared density"
+                )
             order = np.argsort(data[:, 0])
             data = data[order]
             if not np.array_equal(data[:, 0], np.arange(1, count + 1)):
@@ -318,6 +329,14 @@ def analyze(case, folder, provenance):
     if last_step != case.steps or not np.array_equal(last[:, 7:9], initial[:, 7:9]):
         raise ValueError("final measurement snapshot mismatch")
     final_mass = float(last[:, 8].sum())
+    target_mass = float(provenance["initial_target_mass_kg"])
+    target_mass_defect = (
+        max(abs(masses[0] - target_mass), abs(final_mass - target_mass)) / target_mass
+    )
+    if target_mass_defect > 1e-9:
+        raise ValueError(
+            "measured mass does not match target packing mass; diameter growth may be incomplete"
+        )
     final_cross = float(np.dot(initial[:, 9] - last[:, 9], last[:, 8]))
     if times[-1] < last_step * DT - 1e-12:
         times.append(last_step * DT)
@@ -382,6 +401,7 @@ def analyze(case, folder, provenance):
             "particle_count": len(last),
             "initial_mass_kg": masses[0],
             "final_mass_kg": final_mass,
+            "target_mass_relative_defect": target_mass_defect,
             "net_crossing_mass_kg": final_cross,
             "net_flux_kg_s": flux,
             "reference_mass_flow_kg_s": reference,

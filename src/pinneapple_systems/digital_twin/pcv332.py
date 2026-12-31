@@ -26,12 +26,15 @@ def simulate(stuck_pct: float = 52, step_pct: float = 18) -> dict:
             error = pressure - 12
             raw = 52 + 60 * error + integral
             command = min(100, max(0, raw))
-            if tick % 10 == 0:
-                rows.append(dict(t=tick // 10, bar=pressure, pct=travel, cmd=command))
-            if (raw - command) * error <= 0:
-                integral += 0.1 * 3 * error
             inlet = 1 + (step_pct / 100 if event else 0)
             outlet = travel / 52 * pressure / 12
+            if tick % 10 == 0:
+                rows.append({
+                    "t": tick // 10, "bar": pressure, "pct": travel, "cmd": command,
+                    "inlet_kg_s": inlet, "outlet_kg_s": outlet,
+                })
+            if (raw - command) * error <= 0:
+                integral += 0.1 * 3 * error
             pressure += 0.1 * (inlet - outlet) / 30
             travel += 0.1 / 1.6 * (command - travel)
         return rows

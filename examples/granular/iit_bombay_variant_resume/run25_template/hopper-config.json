@@ -1,0 +1,43 @@
+{
+  "case": {
+    "opening_mm": 25.0,
+    "seed": 11,
+    "particles": 120000,
+    "steps": 500000,
+    "warmup_steps": 1666667,
+    "mode": "paper"
+  },
+  "sources": {
+    "jfm": "10.1017/jfm.2025.11066",
+    "pre": "10.1103/1ryw-6q89",
+    "exit_data": "10.5281/zenodo.20554446"
+  },
+  "geometry_si": {
+    "height_m": 0.385,
+    "depth_m": 0.012,
+    "half_angle_deg": 20.0,
+    "opening_m": 0.025,
+    "periodic_axis": "y",
+    "exit_y_m": 0
+  },
+  "material_si": {
+    "diameter_mean_m": 0.00186,
+    "diameter_std_m": 0.00017,
+    "density_kg_m3": 2470.0,
+    "normal_stiffness_N_m": 5686.0,
+    "tangential_stiffness_N_m": 3790.6666666666665,
+    "normal_damping_s_inv": 4044.0,
+    "glass_mu": 0.15,
+    "side_mu": 0.4,
+    "grain_mu": 0.4
+  },
+  "timestep_s": 1.2e-06,
+  "initial_diameter_scale": 0.6,
+  "data_sha256": "ec0ffd3113fd4f5e22623d2b08161d13cce1ad3c45a80666e8e734ef5476554d",
+  "initial_target_mass_kg": 1.0228007182455525,
+  "deck_sha256": "0e96d42e1c68ae9002cf64ab7f81fd752eff5890f43190b73f41dab685bd4b0f",
+  "scope": "research_only",
+  "qualification": "not_run",
+  "initialization": "seeded lattice, truncated Gaussian sizes; original particle state unavailable",
+  "known_difference": "Paper warmup and averaging configured for paper mode; initialization and unspecified tangential damping treatment inferred. PRE measurements below exit cannot be compared to periodic JFM rig."
+}

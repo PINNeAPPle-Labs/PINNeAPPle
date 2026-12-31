@@ -1,0 +1,110 @@
+{
+  "scope": "research-only native LAMMPS output data; alternative return sensitivity, not exact paper or steady experimental result",
+  "format": "gzip-compressed LAMMPS binary restart, 14 ordered binary data parts; no software",
+  "native_sha256": "b26927c64ecc28e722969ef0437cddb428cc3f4f90531e1088275e53a7fc4567",
+  "gzip_sha256": "e6327bd47e8bd837ed3b173c5d172e01f4d1e7343fac6b22c6e74d16dda957f8",
+  "gzip_bytes": 20608629,
+  "step": 1175000,
+  "phase": "warmup",
+  "native_filename": "warmup_A.restart",
+  "parts": [
+    {
+      "name": "checkpoint.restart.gz.part-00",
+      "index": 0,
+      "bytes": 1572864,
+      "sha256": "d0cd56b17ee5bceea7c0ac74bed04dec01e58897034e0c0203fdfb8269994ad5",
+      "git_blob_sha1": "b58d40e16577c440ed24cad50305dc565dcae20f"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-01",
+      "index": 1,
+      "bytes": 1572864,
+      "sha256": "e2797f689045e6df50841adfbd827547930db2d8418a95b460b0a450ec9d37c4",
+      "git_blob_sha1": "873343bd0af4deed4908de1e273961e0e0a25efa"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-02",
+      "index": 2,
+      "bytes": 1572864,
+      "sha256": "caa5d30d620b35b82ed7e46a8a9417a4a68486b054f08d1898acb8e3807836a4",
+      "git_blob_sha1": "8e04d6bd48a789511a0fbde828a920933402ec29"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-03",
+      "index": 3,
+      "bytes": 1572864,
+      "sha256": "7a5bcec40504afa4f6535ace35d47a664e0b6b6cce0fdf81344a828a989f4ba6",
+      "git_blob_sha1": "bcb70f3a10e68da6f8d0f3f4a460ab293529d768"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-04",
+      "index": 4,
+      "bytes": 1572864,
+      "sha256": "f8de3a2896d56e6f656c3048ef78434e0cc23e51a1436499aec2f18a89f7808e",
+      "git_blob_sha1": "b618d39b0f47f5802111c36ba592a9bd1d5fd2d3"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-05",
+      "index": 5,
+      "bytes": 1572864,
+      "sha256": "addec5eafed5992321451fe82be19c9fc9e9155e5a6839ddccb482377fa4e513",
+      "git_blob_sha1": "7e6c8aa95b5134b174f9bdf87cf6fa241cd24544"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-06",
+      "index": 6,
+      "bytes": 1572864,
+      "sha256": "62ba50af83fd52901a8aeb9360aca9ea17b32daf3e75046ac8558aaac447bbc2",
+      "git_blob_sha1": "e6d06a7825ff8b9dfe64a8b8714b1795f3716e6c"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-07",
+      "index": 7,
+      "bytes": 1572864,
+      "sha256": "05410ab0abc11a33e9a07799d044e155452509138e2442c60f54d37f4c3ef35e",
+      "git_blob_sha1": "4ca1bd449e4521724925b523b667a1a07f4edd66"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-08",
+      "index": 8,
+      "bytes": 1572864,
+      "sha256": "abd963b7b486e56c601c3fb12c46d1a2c4d1a17a3dcb69b6daee790f061af85b",
+      "git_blob_sha1": "cfc4b9d950b466524c672ba4c98ab281ff3c8c68"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-09",
+      "index": 9,
+      "bytes": 1572864,
+      "sha256": "e406e13e07764cfb3433493d75999e4b4785c167efae0a94c423a11820d6f61f",
+      "git_blob_sha1": "cabf9a1c76c35d81fb03c2adb9c501142b0fb6ee"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-10",
+      "index": 10,
+      "bytes": 1572864,
+      "sha256": "a6bc24950d9fede1cea3ba890a4b4ab0afe3a0d25f78a0616fc288931232a271",
+      "git_blob_sha1": "a4936ad16fff2e09ba69476ee53e6ed535480b7a"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-11",
+      "index": 11,
+      "bytes": 1572864,
+      "sha256": "4a042345e1a3799c588138844406efd8e76aa53d3f08434a9aaff79e83348c2e",
+      "git_blob_sha1": "44ad604c2916375bfbe84a45ff0ae954fed07480"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-12",
+      "index": 12,
+      "bytes": 1572864,
+      "sha256": "e570880436f43dab2de637aeafc89a7dd9ea7c0df8de424a93e09de4fe3512eb",
+      "git_blob_sha1": "d912d777482168e87cf037b93da8842aae62436a"
+    },
+    {
+      "name": "checkpoint.restart.gz.part-13",
+      "index": 13,
+      "bytes": 161397,
+      "sha256": "88d320a6129782708a6f7a5a8d3bac435ba1bae2d54889f9261d3a2ecb0d34e0",
+      "git_blob_sha1": "e63bb19d8463b0dffbf88980f9cf9d8b9ca31220"
+    }
+  ]
+}

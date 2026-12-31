@@ -1,0 +1,22 @@
+{
+  "scope": "alternate top-reflection sensitivity, not exact article reproduction",
+  "stage": "warmup",
+  "step": 1175000,
+  "particle_count": 120000,
+  "total_mass_kg": 1.0228007182455716,
+  "binary_sha256": "b26927c64ecc28e722969ef0437cddb428cc3f4f90531e1088275e53a7fc4567",
+  "min_side_center_clearance_m": 0.0006820807513330388,
+  "min_glass_center_clearance_m": 0.0006714779171699999,
+  "warmup_reflection_count": 56,
+  "collect_reflection_count": 0,
+  "warmup_particle_impulse_kg_m_s": -0.00011434833427654241,
+  "collect_particle_impulse_kg_m_s": 0,
+  "reflection_instantaneous_ke_change_J": 0.0,
+  "sample_audit": {
+    "downward_crossings": 12447,
+    "sample_count": 24,
+    "min_side_m": 0.0006744903917741023,
+    "min_glass_m": 0.0006668769174499999,
+    "sampled_reverse_wraps": 0
+  }
+}

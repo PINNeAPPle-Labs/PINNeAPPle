@@ -1,0 +1,8 @@
+{
+  "status": "verified_actual_native_data_no_time_advance",
+  "step": 1175000,
+  "particles": 120000,
+  "mass_kg": 1.0228007182455716,
+  "native_sha256": "b26927c64ecc28e722969ef0437cddb428cc3f4f90531e1088275e53a7fc4567",
+  "scope": "research-only native LAMMPS output data; alternative return sensitivity, not exact paper or steady experimental result"
+}

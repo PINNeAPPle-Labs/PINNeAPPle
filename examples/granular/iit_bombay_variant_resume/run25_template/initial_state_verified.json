@@ -1,0 +1,8 @@
+{
+  "status": "verified_new_full_warmup_initial",
+  "step": 612000,
+  "particle_count": 120000,
+  "exact_all_ten_fields": true,
+  "mass_kg": 1.0228007182455716,
+  "initial_probe_events": 0
+}

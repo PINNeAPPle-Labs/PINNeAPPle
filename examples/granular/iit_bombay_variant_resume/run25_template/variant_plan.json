@@ -1,0 +1,18 @@
+{
+  "variant": "ideal_unidirectional_top_return_reflection",
+  "scope": "explicit new boundary sensitivity variant, not exact article reproduction",
+  "warmup_start": 612000,
+  "warmup_steps": 1666667,
+  "warmup_end": 2278667,
+  "measurement_steps": 500000,
+  "dt_s": 1.2e-06,
+  "particle_count": 120000,
+  "source_checkpoint": "probe_done.restart",
+  "source_checkpoint_sha256": "b424b6a7d14f8be0f13d78b14695ed6f25d024a7117dc927b840e6353936c6a3",
+  "plugin_source_sha256": "2213f8076c36283c6e9c8f268e75ce9940a24550b1581df0ac8b5506faf58308",
+  "frozen_material_and_geometry": "unchanged from JFM 25mm GS1.5 attempted config",
+  "benchmark_2_steps_s": 40.90514914017376,
+  "benchmark_6_steps_s": 63.29354279276428,
+  "threads": 6,
+  "probe_steps_not_counted_toward_warmup": 12000
+}

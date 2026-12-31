@@ -76,4 +76,7 @@ def mesh(study):
         result.append(dict(name=name, color=rgb, shift=shift, shell=shell,
                            points=[[round(v, 3) for v in point.toTuple()] for point in points],
                            triangles=triangles))
+        if name.startswith("Tube-"):
+            result[-1]["bore_mm"] = 2 * min(edge.radius() for edge in solid.Edges()
+                                             if edge.geomType() == "CIRCLE")
     return result

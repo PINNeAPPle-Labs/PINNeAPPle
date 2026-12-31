@@ -9,7 +9,7 @@ small,header,footer{font:12px monospace;color:#91b6c6;letter-spacing:1px}
 h1{font-size:clamp(24px,3vw,42px);margin:12px 0}h2{font-size:17px}
 main{display:grid;grid-template-columns:54% 46%;align-items:center}
 section{padding:14px}canvas{display:block;width:100%}
-#assembly{touch-action:none;cursor:grab;background:radial-gradient(#12364c,transparent 72%)}
+#assembly{touch-action:none;cursor:grab;position:relative}#gpu{position:absolute;inset:0}.stage{position:relative;background:radial-gradient(#12364c,transparent 72%)}
 button{border:1px solid #406275;background:#102e40;border-radius:6px;padding:10px 15px;color:white;cursor:pointer}
 button[aria-pressed=true],#play{background:#75dfd3;color:#052733}
 input{accent-color:#75dfd3;flex:1;min-width:80px}b{color:#75dfd3}.fault{color:#ffb15a}
@@ -21,7 +21,7 @@ footer{border-top:1px solid #284552;border-bottom:none;padding-top:16px}
 <main><section>
 <h1>Válvula de controle de gás</h1>
 <small>MODELO ILUSTRATIVO • ARRASTE PARA GIRAR</small>
-<canvas id="assembly" width="1120" height="900" aria-label="Conjunto mecânico da válvula"></canvas>
+<div class="stage"><canvas id="gpu" width="1120" height="900" aria-hidden="true"></canvas><canvas id="assembly" width="1120" height="900" aria-label="Conjunto mecânico da válvula"></canvas></div>
 <nav><button id="explode" aria-pressed="false">Vista explodida</button><button id="cut" aria-pressed="true">Corte</button><button id="mode">Ver normal</button></nav>
 </section>
 <section>
@@ -31,7 +31,7 @@ footer{border-top:1px solid #284552;border-bottom:none;padding-top:16px}
 <canvas id="pressure" width="920" height="310"></canvas>
 <h2>Curso da válvula · <span id="branch"></span></h2>
 <div class="metrics"><b id="command"></b><b class="fault" id="actual"></b><span id="lift"></span></div>
-<canvas id="stroke" width="920" height="310"></canvas>
+<canvas id="stroke" width="920" height="310"></canvas></div>
 <nav><button id="play">Reproduzir</button><input id="clock" type="range" min="0" max="120" value="120" aria-label="Tempo em segundos"><output id="time"></output></nav>
 <p id="note"></p>
 </section></main>
@@ -42,7 +42,184 @@ const data=__SCENARIO__, $=id=>document.getElementById(id)
 let angle=.32, spread=0, target=0, fault=true, cut=true, timer
 const teal='#75dfd3', gold='#ffb15a'
 $('scenario').textContent='AOS 15 s   /   ENTRADA +'+data.step+'%   /   TRAVA EM '+data.lock+'%'
+// Lathed profiles in display units. Each vertex carries its disassembly
+// vector, stroke weight and section flag so playback only updates uniforms.
+function valveMesh(){
+ const vertices=[], tau=Math.PI*2, {sin,cos}=Math
+ const blue=[.095,.42,.53], steel=[.65,.75,.81], gold=[.97,.61,.21], dark=[.15,.21,.26]
+ function turn(profile,color,x=0,y=0,z=0,dx=0,dy=0,horizontal=false,section=0,weight=0,n=48){
+   const orient=(r,h,a)=>horizontal?[h,r*cos(a),r*sin(a)]:[r*cos(a),h,r*sin(a)]
+   for(let j=1;j<profile.length;j++){
+     const [r,h]=profile[j-1], [R,H]=profile[j]
+     const length=Math.hypot(H-h,R-r)
+     if(!length)continue
+     for(let i=0;i<n;i++){
+       const a=tau*i/n,b=tau*(i+1)/n
+       function emit(radius,height,t){
+         const p=orient(radius,height,t), normal=orient((H-h)/length,(r-R)/length,n===6?(a+b)/2:t)
+         vertices.push(x+p[0],y+p[1],z+p[2],...normal,...color,dx,dy,weight,section)
+       }
+       emit(r,h,a);emit(R,H,a);emit(R,H,b)
+       emit(r,h,a);emit(R,H,b);emit(r,h,b)
+     }
+   }
+ }
+ function ring(r,inner,h,...args){
+   const k=h/2,d=Math.min(1.4,k*.35,(r-inner)*.25)
+   turn([[inner,-k],[r-d,-k],[r,-k+d],[r,k-d],[r-d,k],[inner,k],[inner,-k]],...args)
+ }
+ // Cast shell, hollow branches, flange pairs, gaskets and fasteners
+ turn([[30,-55],[44,-52],[56,-40],[63,-22],[65,0],[60,21],[46,40],[42,52],[34,52],[34,38],[49,18],[54,0],[51,-22],[42,-38],[30,-43],[30,-55]],blue,0,-100,0,0,-34,false,1)
+ ring(36,0,9,steel,0,-155,0,0,-56,false,1)
+ for(const side of [-1,1]){
+   function pipe(r,b,h,color,x,dx,section=1){
+     ring(r,b,h,color,side*x,-100,0,side*dx,-34,true,section)
+   }
+   pipe(27,19,54,blue,78,0)
+   pipe(32,19,7,blue,95,0)
+   pipe(45,19,12,blue,107,0)
+   pipe(30,19,3,gold,115,17)
+   pipe(45,19,11,steel,122,38)
+   pipe(26,19,18,steel,136,38)
+   for(let i=0;i<8;i++){
+     const a=(i+.5)*tau/8,y=-100+36*cos(a),z=36*sin(a)
+     ring(2.6,0,41,steel,side*115,y,z,side*81,-34,true,1,0,16)
+     for(const end of [-1,1]){
+       ring(5,2,6,steel,side*(115+end*18),y,z,side*(81+end*9),-34,true,1,0,6)
+     }
+   }
+   ring(7,0,106,blue,side*39,19,0,side*15,30)
+   for(const h of [-26,65])ring(9,0,9,steel,side*39,h,0,side*15,30)
+ }
+ // Bonnet, packing, seat and plug
+ turn([[9,-47],[51,-47],[53,-44],[53,-36],[50,-34],[31,-34],[20,-24],[19,-9],[9,-9],[9,-47]],blue,0,0,0,0,3,false,1)
+ for(let i=0;i<10;i++){
+   const a=tau*i/10
+   ring(4.5,0,8,steel,43*cos(a),-31,43*sin(a),0,10,false,1,0,6)
+ }
+ ring(17,6,5,gold,0,-7,0,0,14,false,1)
+ ring(32,19,9,gold,0,-118,0,0,-46,false,1)
+ ring(30,23,5,steel,0,-70,0,0,-19,false,1)
+ for(let i=0;i<16;i++){
+   const a=tau*i/16
+   ring(2,0,41,steel,27*cos(a),-93,27*sin(a),0,-26,false,1,0,12)
+ }
+ turn([[0,-114],[18,-114],[21,-110],[21,-92],[17,-87],[8,-85],[0,-85]],gold,0,0,0,0,-10,false,0,1)
+ ring(5,0,169,steel,0,-4,0,0,-10,false,0,1)
+ ring(13,0,12,steel,0,0,0,0,-10,false,0,1,6)
+ ring(34,7,7,steel,0,10,0,0,7,false,0,1)
+ // Helical spring: bottom follows actuator, top stays at the yoke
+ function wire(i,j){
+   const t=i/320,a=t*tau*8,b=j*tau/10,r=27+3.5*cos(b)
+   vertices.push(r*cos(a),14+t*66+3.5*sin(b),r*sin(a),cos(b)*cos(a),sin(b),cos(b)*sin(a),...gold,0,7+23*t,1-t,0)
+ }
+ for(let i=0;i<320;i++)for(let j=0;j<10;j++){
+   wire(i,j);wire(i+1,j);wire(i,j+1)
+   wire(i,j+1);wire(i+1,j);wire(i+1,j+1)
+ }
+ ring(49,6,10,blue,0,83,0,0,30)
+ turn([[6,86],[41,86],[56,99],[87,105],[88,111],[6,111],[6,86]],blue,0,0,0,0,44)
+ ring(86,5,5,gold,0,114,0,0,54)
+ turn([[0,117],[88,117],[88,124],[83,126],[75,127],[69,137],[54,144],[33,148],[0,149]],blue,0,0,0,0,68)
+ ring(14,0,6,steel,0,151,0,0,68,false,0,0,6)
+ for(let i=0;i<18;i++){
+   const a=tau*i/18
+   ring(3.8,0,6,steel,81*cos(a),128,81*sin(a),0,84,false,0,0,6)
+   ring(2,0,26,steel,81*cos(a),112,81*sin(a),0,84,false,0,0,12)
+ }
+ return new Float32Array(vertices)
+}
+const vertexSource=`
+attribute vec3 pos, normal, metal, motion;
+attribute float shell;
+uniform mediump vec4 state;
+varying mediump vec3 N, tint;
+varying mediump float plane;
+void main(){
+ float a=state.x,c=cos(a),s=sin(a);
+ mat3 rot=mat3(c,-.18*s,.984*s,0.,.984,.18,-s,-.18*c,.984*c);
+ vec3 p=pos+vec3(motion.xy*state.y,0.);
+ p.y+=motion.z*state.z;
+ plane=shell*p.z;
+ N=rot*normal;
+ tint=metal;
+ vec3 q=rot*p*(1.-.115*state.y);
+ gl_Position=vec4(q.x/280.,q.y/225.,-q.z/450.,1.);
+}`
+const fragmentSource=`
+precision mediump float;
+varying mediump vec3 N, tint;
+varying mediump float plane;
+uniform mediump vec4 state;
+void main(){
+ if(state.w>.5 && plane>0.)discard;
+ vec3 n=normalize(N);
+ if(n.z<0.)n=-n;
+ vec3 r=reflect(vec3(0.,0.,-1.),n);
+ float key=max(0.,dot(n,normalize(vec3(-.6,.9,.65))));
+ float strip=pow(max(0.,1.-abs(r.x+.52)),10.)+.65*pow(max(0.,1.-abs(r.x-.72)),14.);
+ float rim=pow(1.-n.z,3.);
+ vec3 rgb=tint*(.36+.75*key+.27*r.y)+(.45+.55*tint)*(strip*.58+rim*.46);
+ rgb+=.32*pow(max(0.,r.y),6.);
+ gl_FragColor=vec4(rgb,1.);
+}`
+function renderer(){
+ const surface=$('gpu')
+ if(!surface)return null
+ const gl=surface.getContext('webgl',{alpha:true,antialias:true})
+ if(!gl)return null
+ const program=gl.createProgram()
+ for(const [kind,source] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource]]){
+   const shader=gl.createShader(kind)
+   gl.shaderSource(shader,source);gl.compileShader(shader)
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))return null
+   gl.attachShader(program,shader)
+ }
+ gl.linkProgram(program)
+ if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
+ gl.useProgram(program)
+ const mesh=valveMesh()
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW)
+ for(const [i,name] of ['pos','normal','metal','motion','shell'].entries()){
+   const loc=gl.getAttribLocation(program,name)
+   gl.enableVertexAttribArray(loc)
+   gl.vertexAttribPointer(loc,i===4?1:3,gl.FLOAT,false,52,i*12)
+ }
+ gl.enable(gl.DEPTH_TEST)
+ const state=gl.getUniformLocation(program,'state')
+ return pct=>{
+   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+   gl.uniform4f(state,angle,spread,pct*.21,+cut)
+   gl.drawArrays(gl.TRIANGLES,0,mesh.length/13)
+ }
+}
+let gpu=renderer()
+$('gpu').addEventListener('webglcontextlost',event=>{event.preventDefault();gpu=null;update()})
+$('gpu').addEventListener('webglcontextrestored',()=>{gpu=renderer();update()})
 function drawValve(pct){
+ if(!gpu)return drawFallback(pct)
+ gpu(pct)
+ const c=$('assembly').getContext('2d'), e=spread
+ c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,560,450)
+ function label(text,x,y,z,row,right){
+   const X=280+(1-.115*e)*(x*Math.cos(angle)-z*Math.sin(angle))
+   const Y=225+(1-.115*e)*(-.984*y+.18*(x*Math.sin(angle)+z*Math.cos(angle)))
+   c.beginPath();c.moveTo(X,Y);c.lineTo(right?437:120,row);c.lineTo(right?548:12,row)
+   c.strokeStyle='#92b8ca';c.lineWidth=.8;c.stroke()
+   c.beginPath();c.arc(X,Y,2.8,0,7);c.fillStyle=gold;c.fill()
+   c.textAlign=right?'right':'left';c.font='14px sans-serif';c.fillStyle='#e5f5ff'
+   c.fillText(text,right?548:12,row-6)
+ }
+ label('Diafragma',0,114+54*e,85,55,false)
+ label('Atuador',40,140+68*e,26,47,true)
+ label('Mola',25,54+18*e,9,138,true)
+ label('Haste',0,-3-10*e,5,184,false)
+ label('Castelo',34,-39+3*e,0,224,true)
+ if(cut)label('Obturador',0,-99+pct*.21-10*e,21,412,true)
+ label('Flange',-122-38*e,-100-34*e,39,421,false)
+}
+function drawFallback(pct){
  const c=$('assembly').getContext('2d'), faces=[]
  c.setTransform(2,0,0,2,0,0)
  c.clearRect(0,0,560,450)

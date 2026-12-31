@@ -1,0 +1,24 @@
+{
+  "status": "PASS bounded variant diagnostic only",
+  "scope": "forensic sensitivity model, NOT exact paper reproduction or validation",
+  "steps": 12000,
+  "timestep_s": 1.2e-06,
+  "native_frames": 13,
+  "particles": 120000,
+  "initial_ten_field_exact": true,
+  "mass_kg": 1.0228007182455716,
+  "max_mass_difference_kg": 0.0,
+  "sampled_reverse_wraps": 0,
+  "sampled_downward_wraps": 326,
+  "min_side_center_clearance_m": 0.0006823952706503694,
+  "min_glass_center_clearance_m": 0.00067338484098,
+  "reflection_events": 2,
+  "reflection_ids": [
+    89470,
+    25238
+  ],
+  "total_reflection_particle_impulse_kg_m_s": -6.029029833828858e-06,
+  "instantaneous_reflection_ke_change_J": 0.0,
+  "dangerous_neighbor_builds": 0,
+  "limitations": "The ideal center-plane top reflect is an external boundary impulse, not specified in the paper. It does not model finite particle radius or wall contact, nor claim global energy conservation. Granular contact histories and friction are untouched; top periodic ghost interactions remain. Lower-bound coordinates may transiently lie below zero before native neighbor remap; only ordinary downward crossings preserved. 1000-step snapshots verify no net reverse wrap between samples, and per-step plugin rejects upward escape. No steady-state or throughput claim."
+}

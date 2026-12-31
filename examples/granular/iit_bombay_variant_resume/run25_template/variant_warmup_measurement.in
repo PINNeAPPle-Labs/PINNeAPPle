@@ -1,0 +1,44 @@
+plugin load ../variant_plugin/topreturnplugin.so
+read_restart probe_done.restart
+comm_modify vel yes
+neighbor 0.0012 bin
+neigh_modify delay 0 every 1 check yes
+region left plane -0.0125 0 0 0.939692620786 0.342020143326 0 units box
+region right plane 0.0125 0 0 -0.939692620786 0.342020143326 0 units box
+fix wall_left all wall/gran/region hooke/history 5686.0 3790.6666666666665 4044.0 0 0.4 0 region left
+fix wall_right all wall/gran/region hooke/history 5686.0 3790.6666666666665 4044.0 0 0.4 0 region right
+fix glass all wall/gran hooke/history 5686.0 3790.6666666666665 4044.0 0 0.15 0 zplane -0.006 0.006
+fix grav all gravity 9.81 vector 0 -1 0
+fix integrate all nve/sphere
+fix cap all top/return/reflect reflection_warmup.csv
+timestep 1.2e-06
+thermo 1000
+thermo_style custom step atoms ke
+thermo_modify lost error flush yes
+variable side atom (0.0125+y*0.363970234266-abs(x))*0.939692620786
+variable glass atom 0.006-abs(z)
+compute cside all reduce min v_side
+compute cglass all reduce min v_glass
+variable side_min equal c_cside
+variable glass_min equal c_cglass
+thermo_style custom step atoms ke c_cside c_cglass
+thermo_modify lost error flush yes
+fix check_side all halt 1000 v_side_min < 0.0 error hard
+fix check_glass all halt 1000 v_glass_min < 0.0 error hard
+dump warmup all custom 25000 warmup_trajectory.dump id x y z vx vy vz diameter mass iy
+dump_modify warmup sort id format float %.12g first yes
+restart 25000 warmup_A.restart warmup_B.restart
+run 1666667
+write_restart warmup_done.restart
+undump warmup
+restart 0
+unfix cap
+reset_timestep 0
+fix cap all top/return/reflect reflection_measurement.csv
+dump track all custom 25000 trajectory.dump id x y z vx vy vz diameter mass iy
+dump_modify track sort id format float %.12g first yes
+restart 25000 collect_A.restart collect_B.restart
+run 500000
+write_restart collect_done.restart
+restart 0
+write_dump all custom final.dump id x y z vx vy vz diameter mass iy modify sort id format float %.12g

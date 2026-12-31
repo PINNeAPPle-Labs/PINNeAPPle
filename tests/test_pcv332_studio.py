@@ -63,3 +63,36 @@ class TestStudioValve(unittest.TestCase):
             llm.return_value = '{"stuck_pct":120,"step_pct":8}'
             response = self.client.post(self.root + "/plan", json={"mode": "ollama", "text": "teste"})
             self.assertEqual(response.status_code, 422)
+
+    def test_equipment_catalog(self):
+        items = self.client.get("/api/studio/equipment").json()["studies"]
+        self.assertTrue({"pcv332", "hx101"}.issubset({s["id"] for s in items}))
+        for study in items:
+            path = "/api/studio/" + study["id"]
+            params = self.client.post(path + "/plan", json={"text": study["example"]})
+            self.assertEqual(params.status_code, 200)
+            if study["id"] == "hx101":
+                self.assertEqual(params.json()["cold_kg_s"], 1.5)
+            page = self.client.get(path, params=params.json())
+            self.assertEqual(page.status_code, 200)
+            self.assertNotIn("__HX__", page.text)
+
+    def test_thermal_commands(self):
+        path = "/api/studio/hx101/plan"
+        for text in ["quente 23 kg/s", "quente 15 °C", "fria 25 °C e fria 20 °C", "perda de UA 99%"]:
+            self.assertEqual(self.client.post(path, json={"text": text}).status_code, 422)
+        result = self.client.post(path, json={"text": "vazão fria 2,3 kg/s e quente a 75 °C"})
+        self.assertEqual(result.json()["cold_kg_s"], 2.3)
+        self.assertEqual(result.json()["hot_c"], 75)
+
+    @patch.dict(os.environ, {"PINNEAPPLE_PCV_OLLAMA_MODEL": "test-local"})
+    def test_hx_model_rejects_extra_keys(self):
+        from types import SimpleNamespace
+        from unittest.mock import Mock
+
+        llm = Mock(side_effect=['{"loss_pct":12}', '{"loss_pct":12,"code":"invalid"}'])
+        with patch.dict("sys.modules", {"pinneapple_llm._dispatch": SimpleNamespace(call_llm=llm)}):
+            url = "/api/studio/hx101/plan"
+            case = {"mode": "ollama", "text": "incrustação de 12%"}
+            self.assertEqual(self.client.post(url, json=case).json()["loss_pct"], 12)
+            self.assertEqual(self.client.post(url, json=case).status_code, 422)

@@ -63,3 +63,34 @@ def rank_candidates(samples, objectives, constraints, candidates, bounds, *, upp
     score[np.any(np.max(np.abs(c[:,None,:]-x[None,:,:]),axis=2)<1e-10,axis=1)]=-np.inf
     order=np.argsort(-score,kind='stable')
     return CandidateRanking(order,mu,mg,pf,score)
+
+@dataclass(frozen=True)
+class ModalAllocation:
+    thickness: np.ndarray
+    relative_change: np.ndarray
+    stiffness_gain_by_mode: np.ndarray
+    volume_proxy_change: float
+
+
+def allocate_modal_material(energy_fractions, material_volumes, thickness, relative_bounds, *, volume_proxy_limit=0.):
+    """Allocate grouped material using a local first-order max-min modal energy model.
+
+    Each row contains the measured elastic strain-energy fractions of a mode, one
+    column per modifiable material group. Unassigned/frozen energy is allowed.
+    The objective maximizes the minimum predicted relative modal stiffness gain
+    over the supplied modes, subject to the linearized material-volume budget
+    and group-wise relative thickness bounds. This is a proposal, NOT a nonlinear
+    topology solution or frequency guarantee; geometry, mass, remeshing, contact,
+    mode tracking, stress, buckling and physical gates must be reevaluated.
+    """
+    from scipy.optimize import linprog
+    e=np.asarray(energy_fractions,dtype=float);v=np.asarray(material_volumes,dtype=float)
+    t=np.asarray(thickness,dtype=float);b=np.asarray(relative_bounds,dtype=float)
+    if e.ndim!=2 or not e.shape[0] or not e.shape[1] or v.shape!=(e.shape[1],) or t.shape!=v.shape or b.shape!=(len(v),2):raise ValueError('invalid modal allocation shapes')
+    if not all(np.isfinite(x).all() for x in (e,v,t,b)) or not np.isfinite(volume_proxy_limit) or np.any(e<0) or np.any(e.sum(1)>1+1e-8) or np.any(v<=0) or np.any(t<=0) or np.any(b[:,0]<=-1) or np.any(b[:,0]>b[:,1]):raise ValueError('invalid allocation inputs')
+    w=v/v.sum(); n=len(v)
+    cons=np.vstack([np.column_stack([-e,np.ones(len(e))]),np.r_[w,0.]])
+    result=linprog(np.r_[np.zeros(n),-1.],A_ub=cons,b_ub=np.r_[np.zeros(len(e)),volume_proxy_limit],bounds=[tuple(q) for q in b]+[(None,None)],method='highs')
+    if not result.success:raise ValueError('modal allocation infeasible: '+result.message)
+    delta=result.x[:n]
+    return ModalAllocation(t*(1+delta),delta,e@delta,float(w@delta))

@@ -220,7 +220,12 @@ def _build_node(cq, values: Mapping[str, float], node: Mapping[str, Any], path: 
             return _fold(parts, "union")
         if op == "cut":
             parts = [_build_node(cq, values, p, f"{path}.parts[{i}]", built) for i, p in enumerate(node["parts"])]
-            return parts[0].cut(*parts[1:])
+            # Workplane.cut accepts one tool; later positional arguments are clean/tol,
+            # not additional tools. Apply every IR cutter explicitly (including overlaps).
+            result = parts[0]
+            for cutter in parts[1:]:
+                result = result.cut(cutter)
+            return result
         if op == "intersect":
             parts = [_build_node(cq, values, p, f"{path}.parts[{i}]", built) for i, p in enumerate(node["parts"])]
             return _fold(parts, "intersect")

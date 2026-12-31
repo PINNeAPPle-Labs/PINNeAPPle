@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 from fastapi import HTTPException, Query
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
 from . import pcv332
 
@@ -30,7 +30,7 @@ def hx101(hot_c: float = Query(85), cold_c: float = Query(20),
           hot_kg_s: float = Query(1), cold_kg_s: float = Query(1.5),
           loss_pct: float = Query(30), tubes: int = Query(19),
           diameter_mm: float = Query(20), length_m: float = Query(3),
-          material: str = Query("inox"), step: bool = Query(False)) -> Response:
+          material: str = Query("inox"), step: bool = Query(False), report: bool = Query(False)) -> Response:
     from pinneapple_systems.digital_twin.hx101 import screen, simulate
 
     try:
@@ -47,6 +47,21 @@ def hx101(hot_c: float = Query(85), cold_c: float = Query(20),
         study["parts"] = geometry
     elif step:
         raise HTTPException(503, "CadQuery indisponível.")
+    from pinneapple_systems.digital_twin.hx101_flow import evaluate
+
+    bore = None
+    if "parts" in study:
+        bores = [item["bore_mm"] for item in study["parts"] if "bore_mm" in item]
+        if len(bores) != tubes or max(bores) - min(bores) > 1e-5:
+            raise HTTPException(422, "Geometria incompatível com o modelo de tubos iguais.")
+        bore = bores[0]
+    study["verification"] = evaluate(study, bore)
+    if report:
+        return JSONResponse(dict(inputs=study["inputs"], correlation=study["flow"],
+                                 verification=study["verification"],
+                                 evidence="Synthetic straight tube only. No experimental validation.",
+                                 excluded_reference="10.5281/zenodo.22141959: different exchanger geometry"),
+                            headers={"Content-Disposition": 'attachment; filename="HX101-report.json"'})
     study["grid"] = screen(study)
     page = Path(__file__).with_name("hx101.html").read_text(encoding="utf8")
     return pcv332.study_page(page.replace("__HX__", json.dumps(study, allow_nan=False)))

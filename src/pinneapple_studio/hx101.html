@@ -3,7 +3,7 @@
 <title>PINNeAPPle Studio • HX-101</title>
 <style>
 body{background:#061824;color:#dceef7;font:16px system-ui;max-width:1050px;margin:0 auto;padding:2vw}
-#cad{touch-action:none;cursor:grab}canvas{width:100%;display:block}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#cad{touch-action:none;cursor:grab}canvas{width:100%;display:block}[hidden]{display:none!important}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 button{border:1px solid #537687;color:white;background:#102e40;padding:12px;border-radius:6px;cursor:pointer}
 [aria-pressed=true]{background:#7ee2cf;color:#072537}
 input{flex:1;min-width:105px;accent-color:#7ee2cf}p{line-height:1.5;color:#aac3d0}
@@ -21,6 +21,9 @@ input{flex:1;min-width:105px;accent-color:#7ee2cf}p{line-height:1.5;color:#aac3d
 <nav><label for="duty">Potência mínima (kW)</label><input id="duty" type="number" min="0" value="80">
 <label for="limit">Δp máxima nos tubos (Pa)</label><input id="limit" type="number" min="0" value="500"></nav>
 <p id="choice" aria-live="polite"></p>
+<canvas id="verification" width="1800" height="1160" aria-label="Perfil radial e verificação do modelo"></canvas>
+<nav id="predictor" hidden><label for="probe">Vazão total</label><input id="probe" type="range" step="any"><output id="estimate"></output></nav>
+<p>O modelo substituto estima apenas a perda de carga nos tubos. A referência é o cálculo radial de escoamento desenvolvido. A correlação da triagem é independente. O conjunto de Hannover (Zenodo 22141959) usa outra geometria e não valida este caso.</p>
 <details><summary>Hipóteses e limites</summary><p>Água em ambos os circuitos, sem mudança de fase. Regime permanente, sem perdas para o ambiente. Método ε–NTU, calor específico constante de 4,18 kJ/(kg·K) e propriedades de referência fixas (ρ = 988 kg/m³, μ = 0,547 mPa·s, k = 0,643 W/mK). Parede de 1,5 mm. Coeficiente externo assumido de 1800 W/m²K. Materiais com condutividades ilustrativas. Área externa igual a π × diâmetro × comprimento × número de tubos. Tubos lisos em paralelo com vazão uniforme. Darcy–Weisbach e Gnielinski em turbulência. No regime laminar, Nu = 3,66. Entre Re 2300 e 4000 há interpolação. Δp apenas no comprimento útil reto. Não há cálculo da perda de carga no casco, bocais, cabeçotes ou depósitos. O modelo legado de U fixo usa 1396 W/m²K. A redução de UA é prescrita. O desenho é esquemático e as setas indicam sentido, sem escala de velocidade. Sem validação experimental.</p></details>
 <script>
 const study=__HX__
@@ -231,4 +234,59 @@ function compare(){
 }
 $('duty').oninput=$('limit').oninput=compare
 compare()
+function verification(){
+ const a=study.verification
+ const ctx=$('verification').getContext('2d')
+ ctx.setTransform(2,0,0,2,0,0)
+ function text(s,x,y,color=ink,size=15){
+   ctx.fillStyle=color;ctx.font=size+'px DejaVu Sans, sans-serif';ctx.fillText(s,x,y)
+ }
+ function line(points,color,w=1){
+   ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath()
+   for(const [x,y] of points)ctx.lineTo(x,y)
+   ctx.stroke()
+ }
+ ctx.fillStyle='#061824';ctx.fillRect(0,0,900,580)
+ text('PINNeAPPle    /    HX-101                                      VERIPHYSICS',25,32,mint)
+ text('Escoamento em um tubo',25,78,ink,28)
+ if(a.reason){text(a.reason,25,128,hot);return}
+ const f=a.fine
+ text((a.cad?'Diâmetro lido do CAD':'Diâmetro nominal')+'   '+fmt(a.bore_mm,2)+' mm    ·    Re '+Math.round(f.re)+'    ·    '+p.tubes+' tubos em paralelo',25,110,sub)
+ line([[25,130],[870,130]],'#385569')
+ text('Perfil axial de velocidade',25,164,ink,19)
+ text('Refinamento radial',528,164,ink,19)
+ const max=f.velocity.at(-1)
+ for(let j=0;j<=4;j++){
+   const y=350-38*j
+   text(fmt(max*j/4,2),25,y+4,sub,13)
+   line([[76,y],[465,y]],'#264552')
+ }
+ line(f.velocity.map((v,i)=>[76+389*f.radius_fraction[i],350-152*v/max]),cold,3)
+ text('Eixo',76,375,sub,14);text('Parede',408,375,sub,14);text('m/s',25,184,sub,13)
+ a.mesh.forEach((m,i)=>{
+   text(m.cells+' células',528,205+34*i,sub)
+   text(fmt(m.dp,3)+' Pa',715,205+34*i,i===3?mint:ink,17)
+ })
+ text('Mudança final   '+fmt(a.change*100,3)+'%',528,351,mint)
+ text('Correlação   '+fmt(study.flow.dp_pa,2)+' Pa   ·   Δ '+fmt(a.correlation_difference_pct)+'%',528,378,sub)
+ line([[25,398],[870,398]],'#385569')
+ text('Modelo substituto   /   Δp',25,437,ink,20)
+ text('13 vazões de treino  ·  12 de teste',25,470,sub)
+ text('Erro L2 relativo   '+fmt(a.error*100,5)+'%',25,507,mint,18)
+ text('Faixa   '+fmt(a.model.low,3)+' a '+fmt(a.model.high,3)+' kg/s',25,542,sub)
+ text(Object.values(a.checks).every(Boolean)?'3 verificações numéricas aprovadas':'Verificações com falhas',467,437,ink,18)
+ text('Malha   /   balanço de massa   /   ajuste',467,470,sub)
+ text('Sem validação experimental',467,507,hot,18)
+ text('Tubo reto   ·   regime permanente',467,542,sub)
+ $('probe').min=a.model.low;$('probe').max=a.model.high
+ $('probe').value=(a.model.low+a.model.high)/2
+ $('probe').oninput=()=>{
+   const q=Number($('probe').value)
+   const [b0,b1,b2]=a.model.coefficients,l=Math.log(q)
+   $('estimate').textContent=fmt(q,4)+' kg/s    →    '+fmt(Math.exp(b0+b1*l+b2*l),3)+' Pa'
+ }
+ $('probe').oninput()
+ $('predictor').hidden=false
+}
+verification()
 </script></html>

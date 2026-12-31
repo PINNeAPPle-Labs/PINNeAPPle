@@ -98,7 +98,7 @@ def native_fem(step,meta,size=7.,center=None,local_size=None,radius=8.):
             field.setAsBackgroundMesh(f);gmsh.option.setNumber('Mesh.CharacteristicLengthMin',local_size*.7)
         gmsh.model.mesh.generate(3);gmsh.model.mesh.setOrder(2)
         tags,xyz,_=gmsh.model.mesh.getNodes();nodes=np.array(xyz).reshape(-1,3);et,_,en=gmsh.model.mesh.getElements(3);j=list(et).index(11);raw=np.array(en[j]).reshape(-1,10);idx=np.argsort(tags);conn=idx[np.searchsorted(np.array(tags)[idx],raw)];m=TetMesh(nodes,conn,2)
-        if len(nodes)>55000:raise RuntimeError("mesh exceeds 55000-node resource cap")
+        if center is not None and len(nodes)>55000:raise RuntimeError("mesh exceeds 55000-node resource cap")
     finally:gmsh.finalize()
     # Exact conforming native PINNeAPPle P2 derivatives and sparse assembly.
     a,b=.5854101966249685,.1381966011250105;lam=np.array([np.roll([a,b,b,b],i) for i in range(4)]);der=dshape(2,lam);E=70000.;nu=.33;l=E*nu/((1+nu)*(1-2*nu));mu=E/(2*(1+nu));D=np.zeros((6,6));D[:3,:3]=l;D[np.arange(3),np.arange(3)]+=2*mu;D[3:,3:]=np.eye(3)*mu

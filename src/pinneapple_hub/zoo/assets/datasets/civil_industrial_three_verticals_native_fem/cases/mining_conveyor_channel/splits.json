@@ -1,0 +1,14 @@
+{
+  "train": [
+    0,
+    1,
+    3,
+    5
+  ],
+  "validation": [
+    2
+  ],
+  "locked_test": [
+    4
+  ]
+}

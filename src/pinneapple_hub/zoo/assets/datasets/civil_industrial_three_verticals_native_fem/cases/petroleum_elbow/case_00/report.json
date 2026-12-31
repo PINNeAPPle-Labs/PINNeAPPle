@@ -1,0 +1,89 @@
+{
+  "sector": "petroleum_elbow",
+  "source": "native PINNeAPPle TET10",
+  "parameters": {
+    "bend_radius_m": 0.11284386672778497,
+    "inner_radius_m": 0.024053446515607334,
+    "wall_m": 0.004937014626605899,
+    "E_Pa": 190576706380.23087,
+    "nu": 0.30575463963284405,
+    "pressure_Pa": 2162554.290833857
+  },
+  "parameter_order": [
+    "bend_radius_m",
+    "inner_radius_m",
+    "wall_m",
+    "E_Pa",
+    "nu",
+    "pressure_Pa"
+  ],
+  "boundary_conditions": "Rigidly clamped inlet face; equivalent closed-end pressure thrust on outlet annulus plus internal surface pressure; external surface traction-free.",
+  "target_h_m": 0.0135,
+  "order": 2,
+  "nodes": 2908,
+  "tetrahedra": 1483,
+  "face_count": 894,
+  "bc_face_counts": [
+    26,
+    26,
+    374
+  ],
+  "expected_net_load_N": [
+    0.0,
+    3930.7146614939625,
+    0.0
+  ],
+  "expected_net_load_relative_error": 0.0002196465476370456,
+  "balance": {
+    "applied_N": [
+      -0.610493300386679,
+      3930.1041681935776,
+      -1.3642420526593924e-12
+    ],
+    "reaction_N": [
+      0.6104933004741007,
+      -3930.104168193574,
+      7.413447633553005e-11
+    ],
+    "imbalance": 8.9304946844484e-16
+  },
+  "pressure_surface_area_m2": 0.026787222444635356,
+  "pressure_surface_analytic_m2": 0.026788908453068198,
+  "pressure_surface_relative_error": 6.293680967986102e-05,
+  "mesh_volume_m3": 0.00014584442000407444,
+  "CAD_volume_m3": 0.00014583025435760012,
+  "CAD_volume_relative_error": 9.71379124086791e-05,
+  "min_sampled_p2_jacobian": 6.484014575735989e-08,
+  "info": {
+    "assembly_s": 0.4529131179997421,
+    "dofs": 8490,
+    "meshing_s": 0.21648445299979358,
+    "solve_solver": "direct",
+    "solve_residual": 1.240841721781741e-13,
+    "solve_seconds": 0.6153818399998272
+  },
+  "max_displacement_mm": 0.005682143382396503,
+  "peak_all_cell_MPa": 13.127174969973538,
+  "peak_all_surface_MPa": 13.8049016200673,
+  "roi_p99_cell_MPa": 12.442441194916944,
+  "roi_peak_cell_MPa": 12.721350217126746,
+  "roi_peak_surface_MPa": 13.8049016200673,
+  "elapsed_s": 1.4674807169994892,
+  "case_id": 0,
+  "attempt": 0,
+  "STEP_unit_audit": {
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 145830.2543576024,
+    "expected_volume_mm3": 145830.25435759986,
+    "relative_volume_error": 1.7362880294557182e-14,
+    "imported_extent_mm": [
+      153.5203704202104,
+      153.52037042019452,
+      57.980922484426
+    ],
+    "bounding_extent_relative_error": 6.664793321524674e-14,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 1.5566720264085723e-14
+  }
+}

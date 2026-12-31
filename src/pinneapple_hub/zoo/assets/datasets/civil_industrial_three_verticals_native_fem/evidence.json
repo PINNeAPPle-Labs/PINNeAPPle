@@ -1,0 +1,1257 @@
+{
+  "source_commit": "87eb6da50e2636f6d14485bc57d19c6045f6b37a",
+  "solver": "pinneapple_simulation.numerical_solvers.tet_fem.solve_elasticity",
+  "dataset_name": "civil_industrial_three_verticals_native_fem",
+  "version": "0.1.0",
+  "tier": "experimental",
+  "license": "Apache-2.0",
+  "training": "no new neural model trained; frozen geometry IDs for future model work only (4/1/1 per family is a pilot, more data needed)",
+  "scope": "Civil oil piping, machine fixture, conveyor crossmember; numerical linear elastic material, nominal loading, no experimental structural qualification",
+  "units": {
+    "coordinates": "m",
+    "displacement": "m",
+    "stress_tensor": "Pa",
+    "vm": "Pa",
+    "volume": "m^3",
+    "step": "part.step = physical millimetres verified by roundtrip; raw_unscaled_diagnostic.step = invalid raw export retained only for diagnostics"
+  },
+  "sectors": {
+    "petroleum_elbow": {
+      "cases": 6,
+      "geometry_split": {
+        "train": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "validation": [
+          2
+        ],
+        "locked_test": [
+          4
+        ]
+      },
+      "tet_count": 9751,
+      "node_count": 19122,
+      "peak_roi_MPa": [
+        6.518830622428464,
+        18.943630392653724
+      ],
+      "displacement_mm": [
+        0.0027407245496909208,
+        0.006524549043358532
+      ],
+      "max_balance": 6.908515803807251e-15,
+      "max_load_error": 0.0003106024895805435,
+      "max_CAD_volume_error": 9.71379124086791e-05,
+      "failed_mesh_attempts": 0,
+      "refinement": {
+        "sector": "petroleum_elbow",
+        "case_id": 4,
+        "original_h_m": 0.0135,
+        "fine_h_m": 0.01026,
+        "original_tets": 1612,
+        "fine_tets": 2665,
+        "sampled_queries": 1098,
+        "common_located_queries": 1071,
+        "common_rel_L2": 0.011529367870293255,
+        "relative_change": {
+          "roi_peak_surface_MPa": 0.0024084963875221485,
+          "roi_p99_cell_MPa": 0.00012886814932116898,
+          "max_displacement_mm": 0.001472982519751685
+        },
+        "original_values": {
+          "roi_peak_surface_MPa": 9.700331040947091,
+          "roi_p99_cell_MPa": 8.6420289404185,
+          "max_displacement_mm": 0.0034308038116901587
+        },
+        "fine_values": {
+          "roi_peak_surface_MPa": 9.72375065928314,
+          "roi_p99_cell_MPa": 8.64091540164225,
+          "max_displacement_mm": 0.003435864780451995
+        }
+      },
+      "numerical_veriphysics": {
+        "modelo": "petroleum_elbow",
+        "decisao": "APPROVED",
+        "score": 1.0,
+        "cobertura": 0.7142857142857143,
+        "motivos": [
+          "experimental_measurement: n\u00e3o executada \u2014 Native numerical examples; no experimental material stress",
+          "contact_fatigue_plasticity: n\u00e3o executada \u2014 Small strain linear elasticity only"
+        ],
+        "checagens": [
+          {
+            "name": "all_accept_valid_jacobians",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "force_balance",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 6.908515803807251e-15,
+            "limit": 1e-08,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "independent_load_resultant",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 0.0003106024895805435,
+            "limit": 0.01,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "CAD_volume_match",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 9.71379124086791e-05,
+            "limit": 0.001,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "common_point_refinement",
+            "status": "supports",
+            "critical": false,
+            "weight": 1.0,
+            "value": 0.011529367870293255,
+            "limit": 0.05,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "experimental_measurement",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": "Native numerical examples; no experimental material stress"
+          },
+          {
+            "name": "contact_fatigue_plasticity",
+            "status": "not_run",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": "Small strain linear elasticity only"
+          }
+        ],
+        "min_coverage": 0.6,
+        "min_score": 0.8
+      },
+      "industrial_veriphysics": {
+        "modelo": "petroleum_elbow_industrial",
+        "decisao": "REVIEW",
+        "score": 1.0,
+        "cobertura": 0.25,
+        "motivos": [
+          "experimental_field_validation: n\u00e3o executada",
+          "design_qualification: n\u00e3o executada",
+          "nonlinear_and_contact: n\u00e3o executada",
+          "cobertura 25% abaixo do m\u00ednimo de 60%"
+        ],
+        "checagens": [
+          {
+            "name": "numerical_geometry_checks",
+            "status": "supports",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "experimental_field_validation",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "design_qualification",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "nonlinear_and_contact",
+            "status": "not_run",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          }
+        ],
+        "min_coverage": 0.6,
+        "min_score": 0.8
+      }
+    },
+    "manufacturing_fixture": {
+      "cases": 6,
+      "geometry_split": {
+        "train": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "validation": [
+          2
+        ],
+        "locked_test": [
+          4
+        ]
+      },
+      "tet_count": 28900,
+      "node_count": 53248,
+      "peak_roi_MPa": [
+        5.584139958827807,
+        6.795407508906402
+      ],
+      "displacement_mm": [
+        0.0013367665771287635,
+        0.0030384955079702796
+      ],
+      "max_balance": 4.5328681228658956e-15,
+      "max_load_error": 2.238502829573193e-16,
+      "max_CAD_volume_error": 9.72440172231892e-05,
+      "failed_mesh_attempts": 9,
+      "refinement": {
+        "sector": "manufacturing_fixture",
+        "case_id": 4,
+        "original_h_m": 0.01066,
+        "fine_h_m": 0.008101599999999999,
+        "original_tets": 5154,
+        "fine_tets": 7885,
+        "sampled_queries": 1500,
+        "common_located_queries": 1497,
+        "common_rel_L2": 0.07114452418210465,
+        "relative_change": {
+          "roi_peak_surface_MPa": 0.28080352809761877,
+          "roi_p99_cell_MPa": 0.07336162610746935,
+          "max_displacement_mm": 0.016885167822998957
+        },
+        "original_values": {
+          "roi_peak_surface_MPa": 5.584139958827807,
+          "roi_p99_cell_MPa": 2.625134677929805,
+          "max_displacement_mm": 0.0030384955079702796
+        },
+        "fine_values": {
+          "roi_peak_surface_MPa": 7.764415117411421,
+          "roi_p99_cell_MPa": 2.8329656443024254,
+          "max_displacement_mm": 0.0030906821955293475
+        }
+      },
+      "numerical_veriphysics": {
+        "modelo": "manufacturing_fixture",
+        "decisao": "REVIEW",
+        "score": 0.8,
+        "cobertura": 0.7142857142857143,
+        "motivos": [
+          "common_point_refinement: falhou",
+          "experimental_measurement: n\u00e3o executada \u2014 Native numerical examples; no experimental material stress",
+          "contact_fatigue_plasticity: n\u00e3o executada \u2014 Small strain linear elasticity only"
+        ],
+        "checagens": [
+          {
+            "name": "all_accept_valid_jacobians",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "force_balance",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 4.5328681228658956e-15,
+            "limit": 1e-08,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "independent_load_resultant",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 2.238502829573193e-16,
+            "limit": 0.01,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "CAD_volume_match",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 9.72440172231892e-05,
+            "limit": 0.001,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "common_point_refinement",
+            "status": "contradicts",
+            "critical": false,
+            "weight": 1.0,
+            "value": 0.07114452418210465,
+            "limit": 0.05,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "experimental_measurement",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": "Native numerical examples; no experimental material stress"
+          },
+          {
+            "name": "contact_fatigue_plasticity",
+            "status": "not_run",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": "Small strain linear elasticity only"
+          }
+        ],
+        "min_coverage": 0.6,
+        "min_score": 0.8
+      },
+      "industrial_veriphysics": {
+        "modelo": "manufacturing_fixture_industrial",
+        "decisao": "REVIEW",
+        "score": 1.0,
+        "cobertura": 0.25,
+        "motivos": [
+          "experimental_field_validation: n\u00e3o executada",
+          "design_qualification: n\u00e3o executada",
+          "nonlinear_and_contact: n\u00e3o executada",
+          "cobertura 25% abaixo do m\u00ednimo de 60%"
+        ],
+        "checagens": [
+          {
+            "name": "numerical_geometry_checks",
+            "status": "supports",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "experimental_field_validation",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "design_qualification",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "nonlinear_and_contact",
+            "status": "not_run",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          }
+        ],
+        "min_coverage": 0.6,
+        "min_score": 0.8
+      }
+    },
+    "mining_conveyor_channel": {
+      "cases": 6,
+      "geometry_split": {
+        "train": [
+          0,
+          1,
+          3,
+          5
+        ],
+        "validation": [
+          2
+        ],
+        "locked_test": [
+          4
+        ]
+      },
+      "tet_count": 24913,
+      "node_count": 48451,
+      "peak_roi_MPa": [
+        8.937546779169553,
+        16.84252713701503
+      ],
+      "displacement_mm": [
+        0.0034634181593565104,
+        0.010091297175345643
+      ],
+      "max_balance": 5.66200430004779e-14,
+      "max_load_error": 1.7719834298443635e-16,
+      "max_CAD_volume_error": 1.7770314791534505e-05,
+      "failed_mesh_attempts": 5,
+      "refinement": {
+        "sector": "mining_conveyor_channel",
+        "case_id": 4,
+        "original_h_m": 0.00952,
+        "fine_h_m": 0.007235200000000001,
+        "original_tets": 5418,
+        "fine_tets": 8956,
+        "sampled_queries": 1500,
+        "common_located_queries": 1499,
+        "common_rel_L2": 0.043348871356251165,
+        "relative_change": {
+          "roi_peak_surface_MPa": 0.06594088310318856,
+          "roi_p99_cell_MPa": 0.02150849868686973,
+          "max_displacement_mm": 0.0024237896665137157
+        },
+        "original_values": {
+          "roi_peak_surface_MPa": 10.39170990156933,
+          "roi_p99_cell_MPa": 6.3581079368304225,
+          "max_displacement_mm": 0.0062197385384988695
+        },
+        "fine_values": {
+          "roi_peak_surface_MPa": 9.748861373359444,
+          "roi_p99_cell_MPa": 6.224234007845899,
+          "max_displacement_mm": 0.0062348505047244785
+        }
+      },
+      "numerical_veriphysics": {
+        "modelo": "mining_conveyor_channel",
+        "decisao": "APPROVED",
+        "score": 1.0,
+        "cobertura": 0.7142857142857143,
+        "motivos": [
+          "experimental_measurement: n\u00e3o executada \u2014 Native numerical examples; no experimental material stress",
+          "contact_fatigue_plasticity: n\u00e3o executada \u2014 Small strain linear elasticity only"
+        ],
+        "checagens": [
+          {
+            "name": "all_accept_valid_jacobians",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "force_balance",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 5.66200430004779e-14,
+            "limit": 1e-08,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "independent_load_resultant",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 1.7719834298443635e-16,
+            "limit": 0.01,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "CAD_volume_match",
+            "status": "supports",
+            "critical": true,
+            "weight": 1.0,
+            "value": 1.7770314791534505e-05,
+            "limit": 0.001,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "common_point_refinement",
+            "status": "supports",
+            "critical": false,
+            "weight": 1.0,
+            "value": 0.043348871356251165,
+            "limit": 0.05,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "experimental_measurement",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": "Native numerical examples; no experimental material stress"
+          },
+          {
+            "name": "contact_fatigue_plasticity",
+            "status": "not_run",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": "Small strain linear elasticity only"
+          }
+        ],
+        "min_coverage": 0.6,
+        "min_score": 0.8
+      },
+      "industrial_veriphysics": {
+        "modelo": "mining_conveyor_channel_industrial",
+        "decisao": "REVIEW",
+        "score": 1.0,
+        "cobertura": 0.25,
+        "motivos": [
+          "experimental_field_validation: n\u00e3o executada",
+          "design_qualification: n\u00e3o executada",
+          "nonlinear_and_contact: n\u00e3o executada",
+          "cobertura 25% abaixo do m\u00ednimo de 60%"
+        ],
+        "checagens": [
+          {
+            "name": "numerical_geometry_checks",
+            "status": "supports",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "experimental_field_validation",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "design_qualification",
+            "status": "not_run",
+            "critical": true,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          },
+          {
+            "name": "nonlinear_and_contact",
+            "status": "not_run",
+            "critical": false,
+            "weight": 1.0,
+            "value": null,
+            "limit": null,
+            "source": "",
+            "reason": ""
+          }
+        ],
+        "min_coverage": 0.6,
+        "min_score": 0.8
+      }
+    }
+  },
+  "members": [
+    {
+      "path": "cases/manufacturing_fixture/case_00/failed_0.json",
+      "size": 93,
+      "sha256": "54d37747cc69d942bca0c2cb278146d0fb3ed72267b1387f4274378ccc351829"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_00/failed_1.json",
+      "size": 95,
+      "sha256": "a02da8b70c61f6e6e9ba16cd0fcd0f1ed97ffc4f49056bf1c49a3d14b16963e7"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_00/failed_2.json",
+      "size": 96,
+      "sha256": "7a431464ee8dcf9765e69c71688df396be0240577a3a80d2c5e53ac7addbec0e"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_00/fields.npz",
+      "size": 780297,
+      "sha256": "9facaf6b2c1dcade5e830a3ae99266b7b596437378592447ede59f7310934026"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_00/part.step",
+      "size": 105985,
+      "sha256": "d7b2d567fcb05fd88fd5cd2fccee0871937607f26c86fb5af713ca86634b8080"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_00/report.json",
+      "size": 2878,
+      "sha256": "d7f524d5cc463da570990ffef7f209284f9c00367d7e04aa73b913d1b24311df"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_00/step_audit.json",
+      "size": 444,
+      "sha256": "c6c3896f9f8810c68ef1045307e5d0eef38551e6b66a6766e96f3a8023cf68cf"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_01/failed_0.json",
+      "size": 93,
+      "sha256": "f5b6815026b50e37e1b5995b1e66309107201ec24c07e05283877618f9c244f4"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_01/failed_1.json",
+      "size": 95,
+      "sha256": "9db5da175b2b7e2d2afbe0bf0d73a1ef9e26ffb6e663a58a944cdfcc0303e1f5"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_01/fields.npz",
+      "size": 1120028,
+      "sha256": "20dbc14b0ca39cd3a95a8fa80ed0db7906c55f76797982984d6b253dc94bba22"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_01/part.step",
+      "size": 105936,
+      "sha256": "b210b8d887d1956941364436472cc100b899bf30c9bdb9504050bfcb8b15684d"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_01/report.json",
+      "size": 2854,
+      "sha256": "6b5aab41e706cb506f27a4487a916331b83aef3469d5e76e9974241cabd169d7"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_01/step_audit.json",
+      "size": 444,
+      "sha256": "9cf4ab6677bd7c20651893a975cb13f7fd252ca9c7b430d72cf0182d62f155af"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_02/failed_0.json",
+      "size": 93,
+      "sha256": "2cc4b11e0179e1c2b2ec144471f17a70d7c6c47ec3e72106eb9ff2148ba880f9"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_02/fields.npz",
+      "size": 881368,
+      "sha256": "a897d46e6e42d76a345267a624146ed408d377a18450afafdcade815086cfac9"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_02/part.step",
+      "size": 105970,
+      "sha256": "413fd9ea8e29b3918695d28334bf665f1ed76baaaf92c07a8ec28ab61687d063"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_02/report.json",
+      "size": 2825,
+      "sha256": "bcc4877601dc87357d6dd6021d837a6dcbaa9b28cbe2d1909e654a8200e257f1"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_02/step_audit.json",
+      "size": 443,
+      "sha256": "9e837b8123168e5d3c79e7904271ca1d387b087e98e54fc25366a71f63b61c40"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_03/failed_0.json",
+      "size": 94,
+      "sha256": "dce8aa9417754794ee6cca554d8caccc27b4c87638b801bf19e88c775a2abefd"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_03/failed_1.json",
+      "size": 96,
+      "sha256": "37a1a11ec44f2f6b9ca48cb50b74449f8b3acd3086a430f4aea1a7ae6d0816c0"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_03/fields.npz",
+      "size": 1116916,
+      "sha256": "23f14c9e7f5cb17c124c17b6740887c5dbe96cad8c41c1c5c8957fb5c498abff"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_03/part.step",
+      "size": 106036,
+      "sha256": "ec63feeb14aa31b84910408652cd5749b85cd94c22539a02e2246106a9b07ebe"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_03/report.json",
+      "size": 2854,
+      "sha256": "b620361e149cac8da1cab70a7f7e1be657e6b8899e756db776399a09d521374e"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_03/step_audit.json",
+      "size": 448,
+      "sha256": "5cd45300820d9e3615a7b2adfbd0b992fb84ad09f56c4fa23b96b4d14bbf6037"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_04/failed_0.json",
+      "size": 94,
+      "sha256": "d2929a86f695f1102279cc981652110ba91d3c1753931993463bdffbf041ef1f"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_04/fields.npz",
+      "size": 979814,
+      "sha256": "f92f31b64d380e4fed5c850539f86b0bbd07a614fcfead95ca90b79050eccffd"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_04/part.step",
+      "size": 105925,
+      "sha256": "0b01bb7ddd007b6152be7c341dddd4659be62f539023c1a007a4036cbb524a39"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_04/report.json",
+      "size": 2853,
+      "sha256": "99f3d453ac0e3ba44610746a85b1cbf2bb20029274eaaf25a84d74574ef6c9f0"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_04/step_audit.json",
+      "size": 447,
+      "sha256": "ef2f9a99c4738aaef2f9873466c8613b7c404389baf2628310991c16a1c175b6"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_05/fields.npz",
+      "size": 620573,
+      "sha256": "00fc4ba92f217e602d9fc54ac407ade38f2876baf5801049328f4641514b8303"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_05/part.step",
+      "size": 106015,
+      "sha256": "6f8e178a0d2faafd530b724d0201f0f5c92ab07b3df0ce81a6cf57f9e211da08"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_05/report.json",
+      "size": 2836,
+      "sha256": "1ef218e7e644df9bcd63a7232f518b7308fc2c1b694c49d2e9f85714eeb13df3"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_05/step_audit.json",
+      "size": 449,
+      "sha256": "dad2c5dc1e5c9ae2aceba4ce7cdcfc04dd711c87cc5193058771bbb5a0d9e2de"
+    },
+    {
+      "path": "cases/manufacturing_fixture/design.npy",
+      "size": 704,
+      "sha256": "731a12242a8f4d6b9ea32be79e787235e39087bd5dcb6f1f96bb03fc44366318"
+    },
+    {
+      "path": "cases/manufacturing_fixture/splits.json",
+      "size": 106,
+      "sha256": "6e76798ec78fa244ec02fa53b1f38c5423bf329c19c9777092f1e551a774f98f"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_00/failed_0.json",
+      "size": 94,
+      "sha256": "953c99d3f53f606f55fa3385787ec4ea681c5d63658b8de03ae8e8466419b125"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_00/fields.npz",
+      "size": 796835,
+      "sha256": "f9f1052d131dd5dcaad85bf72484a774584970a8399ae6dfa805f60c2ae86130"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_00/part.step",
+      "size": 46341,
+      "sha256": "fab83d7a8c3b8ec5db484602a9fa4f1494897b3b876233abf237f2f516f3649b"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_00/report.json",
+      "size": 2571,
+      "sha256": "2c3fedde38aeb964b688f953f21ad4487786606aaabbd74d9cc3183ee2114d47"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_00/step_audit.json",
+      "size": 441,
+      "sha256": "0c5406109a292808aff994450405efb7bf21dfa12d9f84fb127f0fa104f1d4b6"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_01/failed_0.json",
+      "size": 93,
+      "sha256": "004df8a87bcd28efe088779230d7f62a1394e682a2471835a61e7f01f94ad8fb"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_01/fields.npz",
+      "size": 835817,
+      "sha256": "3ab1f96094e3e723f5fa3cebbf599dcc3ed7f894ea550e508875e38f87c2e9c3"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_01/part.step",
+      "size": 46317,
+      "sha256": "6260e009f71103a940882d630ea40f1a8a05b98b9a93e112470eabe6be3d0784"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_01/report.json",
+      "size": 2579,
+      "sha256": "954e401e702df009567214a840dfe0cf65474ab5a07970f85ca8b54385505b3c"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_01/step_audit.json",
+      "size": 446,
+      "sha256": "d87a9f80586e8fe791a6dc18c1f4ef27a0af139da417207dcf53f2a262e559e7"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_02/fields.npz",
+      "size": 627189,
+      "sha256": "553afcb4533101ab9bbe9cc40ea36637853de83877446c200d5c2ef2ad50f6f2"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_02/part.step",
+      "size": 46358,
+      "sha256": "2eba0f3123d2ff8c951e7cb9b9df4514931206e013ad900d2d0dd1db86b243f9"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_02/report.json",
+      "size": 2567,
+      "sha256": "c89be0202c52282298a5d66d5833987aca24a5916fcc1b7d0b49bc4226ff95ab"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_02/step_audit.json",
+      "size": 447,
+      "sha256": "0bde5e0e467542c9ad5ecc74099decab7810780010ddbfecf823cb809c9297fd"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_03/failed_0.json",
+      "size": 93,
+      "sha256": "e910ee6ada16559ec64750866cf6529ed07f210a33206b39b4dc83599fe46bfd"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_03/fields.npz",
+      "size": 748513,
+      "sha256": "e04ff2a2c766cfcbe62e656a150bbd650d575d4cbc130be820d9929b1089a600"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_03/part.step",
+      "size": 46372,
+      "sha256": "30fd84b24a209307ed28051b0d868dfcc3a3f5be70147edc2c90275306be223a"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_03/report.json",
+      "size": 2596,
+      "sha256": "7b16b1a72ba191457b814f162bc706ca6d6f055ec3de8e358204464d1f7997aa"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_03/step_audit.json",
+      "size": 442,
+      "sha256": "34f32030763445021cae63e49c0acba37dca1b7c4437823608546172999c076d"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_04/failed_0.json",
+      "size": 94,
+      "sha256": "ea601def90094cd7f01642a90928a72154f5c76d54fc43cacefdea55fd4c4eee"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_04/failed_1.json",
+      "size": 109,
+      "sha256": "0b9748a014b5ad3ee2b04d05ef053180199e1115b3cee5315174ce36b32eedce"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_04/fields.npz",
+      "size": 1054839,
+      "sha256": "49c5f13822d8a9d76eafdda4cdd7e24473b87dfc1560f019063af8f47ed68047"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_04/part.step",
+      "size": 46360,
+      "sha256": "57355a9e543b9eb4b8ae5ecb0f9f2da66bf0092a2af0d58fe91ee0b6fc815ec9"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_04/report.json",
+      "size": 2569,
+      "sha256": "270a75dffa84bf1bf175724bd4cb37e080ecd0064056544f0b5f7db378b00552"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_04/step_audit.json",
+      "size": 447,
+      "sha256": "cf721ef6f4acda35a6bba64ecc19a9020494992b1fb8c0619e11f53cdbfc9888"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_05/fields.npz",
+      "size": 757581,
+      "sha256": "58832769c572bf3f9561458df206a8d5b3caa66386845cea95ab08976b254db2"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_05/part.step",
+      "size": 46354,
+      "sha256": "8c7f77e4f01cc18c592f2635db9eb4c89e6d048b1c5a8619e27f438010f5e7eb"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_05/report.json",
+      "size": 2570,
+      "sha256": "57116544f09cd6f95fbc4cf0f4efb83a30e307974d6467514f07884e26da1cd7"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_05/step_audit.json",
+      "size": 450,
+      "sha256": "d3345ce225eec7c09eeb58f0573257cf9d5090a7decb0ba337e0975d32622606"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/design.npy",
+      "size": 512,
+      "sha256": "9236c4a852a7ccc977073a8fac2174d14c98607cb0c02104f9bc8cb7d6628c90"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/splits.json",
+      "size": 106,
+      "sha256": "6e76798ec78fa244ec02fa53b1f38c5423bf329c19c9777092f1e551a774f98f"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_00/fields.npz",
+      "size": 326751,
+      "sha256": "59978af3f74d1db57cc7d307b5d77cb80191c7411c40576e1e7a7c235a05e436"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_00/part.step",
+      "size": 9931,
+      "sha256": "714a85efd092e7f3133daaa21847991226d0974d8ba7a9f00f55522f205e649e"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_00/report.json",
+      "size": 2588,
+      "sha256": "f5feea2653b7f4eb1620ea021c018a2f8c106e437ec3187b5e9a0bbf3bb94ffe"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_00/step_audit.json",
+      "size": 448,
+      "sha256": "fe21eb6feddf98a981b4882f04e13d66da266d719462911b0bc814be1c15d957"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_01/fields.npz",
+      "size": 404555,
+      "sha256": "a7b40b092804733e6395efb9ad1fc38ae3e4cd5b3130600cd2691d691ab6c035"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_01/part.step",
+      "size": 9934,
+      "sha256": "8450f5025faf4cdd8c8b971f09d8156a4b5cdabbc1a090d096292bbbbfdd1dbb"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_01/report.json",
+      "size": 2595,
+      "sha256": "8b1d462defd961155531c9d34d9d3ac7908e1967d3ea88236719227b7e264b8c"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_01/step_audit.json",
+      "size": 447,
+      "sha256": "bfa10059452ec2e15d3c28a3d64fda8ed67936afcc9bc87d74c28eb3b27c46b0"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_02/fields.npz",
+      "size": 371306,
+      "sha256": "6fb57060f442f4a79edfaf1fe90afd8fbc1c8ffbfca44ef448a318f37b3b762b"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_02/part.step",
+      "size": 9933,
+      "sha256": "7afe604f51512ef1091db775fc22b910c26048f5e47707241100f3925e7b059d"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_02/report.json",
+      "size": 2576,
+      "sha256": "b807a5eaf1fb5323759267e2997e348e97ab7febdbae8841221b6d13407c432f"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_02/step_audit.json",
+      "size": 448,
+      "sha256": "c94844445a5bc8db2a41b85ce52d8e14ad7e3b0d018b25bcbe9b9381498eec5d"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_03/fields.npz",
+      "size": 363513,
+      "sha256": "8ae765b6776dc50333c1d56905feea1f8edb1e798cc719b73763bf95db7e88b4"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_03/part.step",
+      "size": 9931,
+      "sha256": "6f9d0c40fe84170998e7aefca0bbaf7a3a7d082ce6a6632866585819cbf4b191"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_03/report.json",
+      "size": 2578,
+      "sha256": "d5f1781233f2791eca96eca29404a6f37788ba34ecb2d680f957980ec6b42699"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_03/step_audit.json",
+      "size": 449,
+      "sha256": "2ab3b7d151c54620efd2eb5b4712dec9c123ca7baf05bf569e23e4a020282801"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_04/fields.npz",
+      "size": 355752,
+      "sha256": "7aa0b70c54830e2644ed7e886a565c349b61e13a3024733d54c720c0959cfdc9"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_04/part.step",
+      "size": 9931,
+      "sha256": "485206ebc150041e0e42dc76b50896a6f5d5a0d2d3acdbf9645786f5004a1538"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_04/report.json",
+      "size": 2588,
+      "sha256": "92d69df6a4e08af9e97a859dfe2143c8a80b1c2e4f34a19cd4f668909d2d3a8c"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_04/step_audit.json",
+      "size": 448,
+      "sha256": "82ef1d04f455837538238c37d76a7d284d8216fc8fe00f8a4db456b3608c75fc"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_05/fields.npz",
+      "size": 328003,
+      "sha256": "58968f1ad84c3aa63f8e6ec72cdef4366f292b085640882cc1376f3bb4186499"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_05/part.step",
+      "size": 9927,
+      "sha256": "5e0882d742c64bfb722cf1dff35fbd331a614ad59d00805c77c435dd7b814ee1"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_05/report.json",
+      "size": 2594,
+      "sha256": "53c3bbf015086d2ffbd831123b95f05aa109f9cbc8ab1b452f2b657c103a4ed0"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_05/step_audit.json",
+      "size": 451,
+      "sha256": "c256ccdd7f2f01cbd00382a39af4022c1a22d74e2181a47fa7412763e13e1034"
+    },
+    {
+      "path": "cases/petroleum_elbow/design.npy",
+      "size": 416,
+      "sha256": "45b0a21b76f79a55786fd7b000c58bb1a41b11a9513608c855034680e262e7f3"
+    },
+    {
+      "path": "cases/petroleum_elbow/splits.json",
+      "size": 106,
+      "sha256": "6e76798ec78fa244ec02fa53b1f38c5423bf329c19c9777092f1e551a774f98f"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/comparison.json",
+      "size": 766,
+      "sha256": "e226aa31c0a5934548c0fb971c7af7640764dcb063fc72e9461cc2feae5a5911"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/fields.npz",
+      "size": 1525762,
+      "sha256": "cca222cc350542eb770f4b0326018c0efb8d0278677ee1fac7d1fb8b762af630"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/part.step",
+      "size": 105925,
+      "sha256": "780b11cec604774716903b7726f086246c031182b787688751c8487a766820f8"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/report.json",
+      "size": 2802,
+      "sha256": "31da785d80d8659436d303b543027841cd94bffa34a35461aac77d863f1d32ae"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/step_audit.json",
+      "size": 385,
+      "sha256": "53d3648122f88225f327871fa947922ccafc15dc0801302faf0f7d038b2a2d81"
+    },
+    {
+      "path": "refinement/mining_conveyor_channel/comparison.json",
+      "size": 770,
+      "sha256": "3b0f7335ed0990f816289b6f9297d286247d0de672512e6bfb0a90a9d62db2fa"
+    },
+    {
+      "path": "refinement/mining_conveyor_channel/fields.npz",
+      "size": 1773390,
+      "sha256": "e0c3bd82823a14b6d995b818bdf3b00a486e0f3a88e3903f7fb78af9dfa0fa6d"
+    },
+    {
+      "path": "refinement/mining_conveyor_channel/part.step",
+      "size": 46360,
+      "sha256": "4ba6a98ecde337be110ca6846b4afb252b6448e51189aee482b43dd9721a07fd"
+    },
+    {
+      "path": "refinement/mining_conveyor_channel/report.json",
+      "size": 2536,
+      "sha256": "2e3c01a5aac8922f875f219d65f5b819e111bc2aed6b35d4089145f1d089919c"
+    },
+    {
+      "path": "refinement/mining_conveyor_channel/step_audit.json",
+      "size": 384,
+      "sha256": "1be7113bb0f6cfb8ff27055ddaed18fcc13745cd690344d83b4b0ef4a73428f8"
+    },
+    {
+      "path": "refinement/petroleum_elbow/comparison.json",
+      "size": 746,
+      "sha256": "2f6105cfb09b13ce63017b8174ef776842822d961a893d63de184dac6b0ba55b"
+    },
+    {
+      "path": "refinement/petroleum_elbow/fields.npz",
+      "size": 595327,
+      "sha256": "1e9221de199ab92550963fe00b668ca855f16b7bd9bddaaf762636a152c835bc"
+    },
+    {
+      "path": "refinement/petroleum_elbow/part.step",
+      "size": 9931,
+      "sha256": "b0445749cde060317cf7543f63a7939601238c4818662bf2d7397780d6c280ba"
+    },
+    {
+      "path": "refinement/petroleum_elbow/report.json",
+      "size": 2526,
+      "sha256": "87451a82c6b8b4c672378f6b2d6f9f139aff02f2e2a7ac34ac1bfb868fae2c8e"
+    },
+    {
+      "path": "refinement/petroleum_elbow/step_audit.json",
+      "size": 386,
+      "sha256": "d24dcef0c7359f15c014b0e6eab2c28c20dd940a830700f5e04a064794d30e49"
+    }
+  ],
+  "omitted_diagnostic_exports": [
+    {
+      "path": "cases/manufacturing_fixture/case_00/raw_unscaled_diagnostic.step",
+      "size": 108139,
+      "sha256": "5c13257dfd656fecec77e1a231c4e3fe1b5dbeaf5dfbb1116e0af06815cd4e89"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_01/raw_unscaled_diagnostic.step",
+      "size": 107955,
+      "sha256": "cd8d95cb4c053ee0b8b6a3b7568e754fa5609df181bcc9b68ff592e786320e40"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_02/raw_unscaled_diagnostic.step",
+      "size": 107979,
+      "sha256": "e46603dd0a126ebf40df57b5f83be677eedaa5254d8c32c754008af2a03dd616"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_03/raw_unscaled_diagnostic.step",
+      "size": 108122,
+      "sha256": "fb8de6fc98c32620c2ffe603fe5dac2fb1dc24bb1c9781bfdd8308d28f81d3a9"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_04/raw_unscaled_diagnostic.step",
+      "size": 107978,
+      "sha256": "6ffec079e5dfb9876b52a3fc0b7a5ae450c627a84bf8f7c332512cf5d4b6b9d5"
+    },
+    {
+      "path": "cases/manufacturing_fixture/case_05/raw_unscaled_diagnostic.step",
+      "size": 108257,
+      "sha256": "48b0d7370b807e7e55be5ff93559c38b8dd6ede43dc41ca62871d645ccd57244"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_00/raw_unscaled_diagnostic.step",
+      "size": 47005,
+      "sha256": "1a25e9c01a2a5f26c110ba91ce0d9f4406cae254623427a484958640cf6ff030"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_01/raw_unscaled_diagnostic.step",
+      "size": 46921,
+      "sha256": "2f2ded34a5005a3674342c5bb496c6e6cc8ee6dc5eb56a78298c61f22e231154"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_02/raw_unscaled_diagnostic.step",
+      "size": 46969,
+      "sha256": "6d4858bba7f6fdea30b0afc9dcef745ad03d4ceae470e2d7e99d33aac9de19a5"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_03/raw_unscaled_diagnostic.step",
+      "size": 47021,
+      "sha256": "b19346f1d56d5d93d441a494a74def3de5f86d3357f31bdd8a79ec5500d04080"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_04/raw_unscaled_diagnostic.step",
+      "size": 47021,
+      "sha256": "843aea5325fdba19b0f75b7979cde9921b99b2f0d69a0634dd03d6fda006b088"
+    },
+    {
+      "path": "cases/mining_conveyor_channel/case_05/raw_unscaled_diagnostic.step",
+      "size": 46983,
+      "sha256": "540ed865c4c85d570f663f0652345e18838bf4f469c5efb78572ba2f24e79e23"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_00/raw_unscaled_diagnostic.step",
+      "size": 9942,
+      "sha256": "ee7272a2ba7613f9d09305bce79e06a428a80fffc2c6defa1c0b12f00cee1d0c"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_01/raw_unscaled_diagnostic.step",
+      "size": 9938,
+      "sha256": "8a86525b76eb5b2e61802736d837a3b0d06dc7369e329fde12d278cb2992d87d"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_02/raw_unscaled_diagnostic.step",
+      "size": 9947,
+      "sha256": "104b98ac95278c01b77ae012653b30abb90e1010b75843a6cf493276f3b7533d"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_03/raw_unscaled_diagnostic.step",
+      "size": 9988,
+      "sha256": "2b391bc26b21d78ca8e296f8100430a967c42fa684fb8571084b7525020a179e"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_04/raw_unscaled_diagnostic.step",
+      "size": 9945,
+      "sha256": "5a3e9f895f2fc76b09e83d511fa6f5a08cd18125a20d7ad02eb80cacd206675b"
+    },
+    {
+      "path": "cases/petroleum_elbow/case_05/raw_unscaled_diagnostic.step",
+      "size": 9979,
+      "sha256": "9862059afe38cdcaee6cbb7cb19b8f26d38c3e3d33e55b29b699b0cde228ea60"
+    },
+    {
+      "path": "refinement/manufacturing_fixture/raw_unscaled_diagnostic.step",
+      "size": 107976,
+      "sha256": "637dcb4a93e483218cf554da32a1d1ca1b360a3e39c938b8adc510e52d950b44"
+    },
+    {
+      "path": "refinement/mining_conveyor_channel/raw_unscaled_diagnostic.step",
+      "size": 47019,
+      "sha256": "340f766e271ba07f67994402cf098e893e58a58794b2aff8f74a4b32f340eaa8"
+    },
+    {
+      "path": "refinement/petroleum_elbow/raw_unscaled_diagnostic.step",
+      "size": 9945,
+      "sha256": "297dd345878ddd1e6bd0d879274cd81bab2d510124f57adf630025f36c7f87c8"
+    }
+  ],
+  "omitted_explanation": "Incorrect raw unit intermediate retained in private reproducibility archive only; all corrected physical STEP, full FEM and failure evidence present in catalog."
+}

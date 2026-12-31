@@ -1,0 +1,26 @@
+{
+  "sector": "mining_conveyor_channel",
+  "case_id": 4,
+  "original_h_m": 0.00952,
+  "fine_h_m": 0.007235200000000001,
+  "original_tets": 5418,
+  "fine_tets": 8956,
+  "sampled_queries": 1500,
+  "common_located_queries": 1499,
+  "common_rel_L2": 0.043348871356251165,
+  "relative_change": {
+    "roi_peak_surface_MPa": 0.06594088310318856,
+    "roi_p99_cell_MPa": 0.02150849868686973,
+    "max_displacement_mm": 0.0024237896665137157
+  },
+  "original_values": {
+    "roi_peak_surface_MPa": 10.39170990156933,
+    "roi_p99_cell_MPa": 6.3581079368304225,
+    "max_displacement_mm": 0.0062197385384988695
+  },
+  "fine_values": {
+    "roi_peak_surface_MPa": 9.748861373359444,
+    "roi_p99_cell_MPa": 6.224234007845899,
+    "max_displacement_mm": 0.0062348505047244785
+  }
+}

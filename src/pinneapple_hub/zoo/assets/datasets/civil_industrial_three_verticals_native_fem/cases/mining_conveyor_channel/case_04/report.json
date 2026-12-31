@@ -1,0 +1,92 @@
+{
+  "sector": "mining_conveyor_channel",
+  "source": "native PINNeAPPle TET10",
+  "parameters": {
+    "length_m": 0.27361828590843357,
+    "width_m": 0.0834869764999169,
+    "height_m": 0.05214861145946226,
+    "wall_m": 0.009920552983785427,
+    "bore_radius_m": 0.009772383275985041,
+    "E_Pa": 198318160836.1562,
+    "nu": 0.2834801744471381,
+    "Fz_N": 4554.775776564581
+  },
+  "parameter_order": [
+    "length_m",
+    "width_m",
+    "height_m",
+    "wall_m",
+    "bore_radius_m",
+    "E_Pa",
+    "nu",
+    "Fz_N"
+  ],
+  "boundary_conditions": "Open U-channel crossmember, ends clamped on fixtures; vertical distributed force on two top rail caps (equivalent conveyor load, no contacts).",
+  "target_h_m": 0.00952,
+  "order": 2,
+  "nodes": 10428,
+  "tetrahedra": 5418,
+  "face_count": 3070,
+  "bc_face_counts": [
+    156,
+    236
+  ],
+  "expected_net_load_N": [
+    0.0,
+    0.0,
+    -4554.775776564581
+  ],
+  "expected_net_load_relative_error": 0.0,
+  "balance": {
+    "applied_N": [
+      0.0,
+      0.0,
+      -4554.775776564581
+    ],
+    "reaction_N": [
+      -1.297166818403639e-10,
+      -1.27649002479302e-11,
+      4554.7757765644365
+    ],
+    "imbalance": 6.741438723030901e-15
+  },
+  "pressure_surface_area_m2": null,
+  "pressure_surface_analytic_m2": null,
+  "pressure_surface_relative_error": null,
+  "mesh_volume_m3": 0.00044397465476890834,
+  "CAD_volume_m3": 0.00044396676533973127,
+  "CAD_volume_relative_error": 1.7770314791534505e-05,
+  "min_sampled_p2_jacobian": 6.659045002818784e-09,
+  "info": {
+    "assembly_s": 1.2280368450001333,
+    "dofs": 30090,
+    "meshing_s": 0.5584864480006217,
+    "solve_solver": "direct",
+    "solve_residual": 2.0830828023525506e-12,
+    "solve_seconds": 3.407951404999949
+  },
+  "max_displacement_mm": 0.0062197385384988695,
+  "peak_all_cell_MPa": 12.016833963978165,
+  "peak_all_surface_MPa": 13.012919176021278,
+  "roi_p99_cell_MPa": 6.3581079368304225,
+  "roi_peak_cell_MPa": 9.156907254749937,
+  "roi_peak_surface_MPa": 10.39170990156933,
+  "elapsed_s": 5.517199164999511,
+  "case_id": 4,
+  "attempt": 2,
+  "STEP_unit_audit": {
+    "length_unit": "mm",
+    "scale_from_native_metres": 1000.0,
+    "imported_volume_mm3": 443966.7653397181,
+    "expected_volume_mm3": 443966.76533973124,
+    "relative_volume_error": 2.9630441720963614e-14,
+    "imported_extent_mm": [
+      273.61828610843,
+      83.486976699917,
+      52.148611659462006
+    ],
+    "bounding_extent_relative_error": 3.6548561195461076e-10,
+    "connected_solids": 1,
+    "relative_volume_vs_native_FEM_CAD": 2.9761549870171414e-14
+  }
+}

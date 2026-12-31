@@ -24,23 +24,35 @@ function compatibleFn(cat: Catalog) {
   return (s: string, t: string) => s === t || t === "any" || s === "any" || conv.has(`${s}>${t}`);
 }
 
-function ValveStudy() {
+type Study = { id: string; name: string; example: string };
+
+function EquipmentStudy() {
+  const [studies, setStudies] = useState<Study[]>([]);
+  const [selected, setSelected] = useState(0);
   const [opened, setOpened] = useState(false);
   const [model, setModel] = useState<string | null>(null);
-  const [text, setText] = useState("Válvula travada em 52%, gás +18%, líquidos +30%");
+  const [text, setText] = useState("");
   const [mode, setMode] = useState("local");
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const endpoint = "/api/studio/pcv332";
+  const root = "/api/studio/";
   useEffect(() => {
     // Standalone Flow Studio may be served without the additional Studio router.
-    fetch(endpoint + "/options").then(r => r.ok ? r.json() : null)
-      .then(o => { if (typeof o?.model === "string") setModel(o.model); })
+    fetch(root + "equipment").then(r => r.ok ? r.json() : null)
+      .then(o => {
+        if (typeof o?.model === "string" && o.studies?.length) {
+          setStudies(o.studies);
+          setText(o.studies[0].example);
+          setModel(o.model);
+        }
+      })
       .catch(() => undefined);
   }, []);
-  if (model === null) return null;
+  const study = studies[selected];
+  if (model === null || !study) return null;
+  const endpoint = root + study.id;
   async function configure() {
     setBusy(true);
     setError("");
@@ -59,10 +71,19 @@ function ValveStudy() {
     }
   }
   return <>
-    <button className="btn" data-testid="open-pcv332" onClick={() => { setOpened(true); dialog.current?.showModal(); }}>PCV-332</button>
-    <dialog ref={dialog} onClose={() => setOpened(false)} aria-label="Separador trifásico" className="m-auto rounded-lg p-0 backdrop:bg-slate-900/60 w-[96vw] h-[94vh]">
+    <button className="btn" data-testid="open-pcv332" onClick={() => { setOpened(true); dialog.current?.showModal(); }}>Equipamentos</button>
+    <dialog ref={dialog} onClose={() => setOpened(false)} aria-label="Estudos de equipamentos" className="m-auto rounded-lg p-0 backdrop:bg-slate-900/60 w-[96vw] h-[94vh]">
       <div className="flex flex-col h-full">
         <form className="flex flex-wrap items-center gap-2 p-3" onSubmit={e => { e.preventDefault(); void configure(); }}>
+          <select aria-label="Equipamento" disabled={busy} value={selected} onChange={e => {
+            const next = Number(e.target.value);
+            setSelected(next);
+            setText(studies[next].example);
+            setQuery("");
+            setError("");
+          }}>
+            {studies.map((s, i) => <option key={s.id} value={i}>{s.name}</option>)}
+          </select>
           <label htmlFor="valve-case">Cenário</label>
           <input id="valve-case" className="flex-1 min-w-48 border rounded p-2" value={text}
             maxLength={1000} required onChange={e => setText(e.target.value)} />
@@ -74,7 +95,7 @@ function ValveStudy() {
           <button type="button" className="btn" onClick={() => dialog.current?.close()}>Fechar</button>
         </form>
         {error && <p role="alert" className="px-3 text-red-700">{error}</p>}
-        {opened && <iframe className="flex-1 w-full border-0" title="PCV-332" sandbox="allow-scripts" src={endpoint + query} />}
+        {opened && <iframe className="flex-1 w-full border-0" title={study.name} sandbox="allow-scripts" src={endpoint + query} />}
       </div>
     </dialog>
   </>;
@@ -365,7 +386,7 @@ function Studio() {
         {info?.hub_url && !EMBED && <a className="btn" href={info.hub_url} target="_blank" rel="noopener" data-testid="open-hub" title="Ready-made tools, models, geometries, datasets, flows and examples">🍍 Hub</a>}
         {info?.hub_url && !EMBED && nodes.length > 0 && <a className="btn" href={`${info.hub_url.replace(/\/$/, "")}/create?flow=${toB64url(toDoc())}`} target="_blank" rel="noopener" data-testid="publish-hub" title="Publish this flow to the Hub as a tool: choose its parameters, validate, save">Publish to Hub</a>}
         <button className="btn-primary" onClick={() => setShowPlanner(true)} data-testid="open-planner">✨ Plan from text</button>
-        <ValveStudy />
+        <EquipmentStudy />
         <button className="btn" onClick={openLists} data-testid="open-lists">Open…</button>
         <button className="btn" onClick={save} data-testid="save">Save</button>
         <button className="btn" onClick={exportJson} title="Download the flow as JSON">Export</button>

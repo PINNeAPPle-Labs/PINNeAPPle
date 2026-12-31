@@ -17,7 +17,11 @@ input{flex:1;min-width:105px;accent-color:#7ee2cf}p{line-height:1.5;color:#aac3d
 <nav><button id="operating" aria-pressed="true">Em operação</button><button id="clean" aria-pressed="false">Limpo</button>
 <label for="station">Posição</label><input id="station" type="range" min="0" max="100" value="50"><output id="readout"></output></nav>
 <p id="summary"></p>
-<details><summary>Hipóteses e limites</summary><p>Água em ambos os circuitos, sem mudança de fase. Regime permanente, sem perdas para o ambiente. Método ε–NTU, calor específico constante de 4,18 kJ/(kg·K) e U constante ajustado para UA de 5 kW/K com 19 tubos de 20 mm e 3 m. Área externa igual a π × diâmetro × comprimento × número de tubos. Sem correção de velocidade ou perda de carga. A redução de UA é prescrita. O desenho é esquemático e as setas indicam sentido, sem escala de velocidade. Sem validação experimental.</p></details>
+<canvas width="1800" height="1000" id="comparison" aria-label="Perda de carga, materiais e triagem de geometrias"></canvas>
+<nav><label for="duty">Potência mínima (kW)</label><input id="duty" type="number" min="0" value="80">
+<label for="limit">Δp máxima nos tubos (Pa)</label><input id="limit" type="number" min="0" value="500"></nav>
+<p id="choice" aria-live="polite"></p>
+<details><summary>Hipóteses e limites</summary><p>Água em ambos os circuitos, sem mudança de fase. Regime permanente, sem perdas para o ambiente. Método ε–NTU, calor específico constante de 4,18 kJ/(kg·K) e propriedades de referência fixas (ρ = 988 kg/m³, μ = 0,547 mPa·s, k = 0,643 W/mK). Parede de 1,5 mm. Coeficiente externo assumido de 1800 W/m²K. Materiais com condutividades ilustrativas. Área externa igual a π × diâmetro × comprimento × número de tubos. Tubos lisos em paralelo com vazão uniforme. Darcy–Weisbach e Gnielinski em turbulência. No regime laminar, Nu = 3,66. Entre Re 2300 e 4000 há interpolação. Δp apenas no comprimento útil reto. Não há cálculo da perda de carga no casco, bocais, cabeçotes ou depósitos. O modelo legado de U fixo usa 1396 W/m²K. A redução de UA é prescrita. O desenho é esquemático e as setas indicam sentido, sem escala de velocidade. Sem validação experimental.</p></details>
 <script>
 const study=__HX__
 const $=id=>document.getElementById(id), c=$('view').getContext('2d')
@@ -187,4 +191,44 @@ if(study.parts){
  $('reset').onclick=()=>{yaw=.72;drawCAD()}
  drawCAD()
 }
+function compare(){
+ const ctx=$('comparison').getContext('2d'),f=study.flow
+ const names={inox:'Aço inox',cobre:'Cobre',titanio:'Titânio',fixed:'U fixo'}
+ ctx.setTransform(2,0,0,2,0,0)
+ const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+ function label(t,x,y,color=ink,size=16){
+   ctx.fillStyle=color;ctx.font=size+'px DejaVu Sans, sans-serif';ctx.fillText(t,x,y)
+ }
+ box(0,0,900,500,'#061824')
+ label('HX-101    /    '+names[p.material]+'    /    '+p.tubes+' tubos    /    Ø '+fmt(p.diameter_mm)+' mm    /    '+fmt(p.length_m)+' m',27,30,mint)
+ label('Circuito quente',27,73,ink,25)
+ label('Re '+Math.round(f.re)+'   ·   '+f.regime,585,72,f.regime==='transição'?hot:mint,18)
+ const cells=[['Velocidade',fmt(f.velocity_m_s,3)+' m/s'],['Δp nos tubos',fmt(f.dp_pa)+' Pa'],['h interno',fmt(f.h_inner,0)+' W/m²K'],['U limpo',fmt(study.u_kw_m2k*1000,0)+' W/m²K']]
+ cells.forEach(([key,value],i)=>{label(key,27+215*i,110,sub);label(value,27+215*i,142,ink,22)})
+ box(27,166,845,1,'#2a4c5c')
+ label('Potência em operação',27,202,ink,22)
+ label('Mesma geometria e vazões',600,202,sub,15)
+ const max=Math.max(...Object.values(study.materials).map(v=>v.kw))
+ Object.entries(study.materials).forEach(([key,m],j)=>{
+   const y=240+35*j
+   label(names[key],27,y)
+   label(m.k+' W/mK',147,y,sub,14)
+   box(260,y-13,460,13,'#153445')
+   box(260,y-13,460*m.kw/max,13,key===p.material?mint:'#48899d')
+   label(fmt(m.kw,2)+' kW',745,y)
+ })
+ box(27,337,845,1,'#2a4c5c')
+ label('Menor área entre 27 opções',27,375,ink,22)
+ const min=$('duty').valueAsNumber,limit=$('limit').valueAsNumber
+ const rows=study.grid.filter(r=>r.kw>=min&&r.dp<=limit&&r.regime!=='transição')
+ const valid=Number.isFinite(min)&&Number.isFinite(limit)&&min>=0&&limit>=0
+ const best=rows[0]
+ const title=!valid?'Informe limites não negativos.':!best?'Nenhuma opção atende aos limites.':
+   best.tubes+' tubos   ×   Ø '+best.diameter+' mm   ×   '+best.length+' m      /      '+fmt(best.area,3)+' m²      /      '+fmt(best.kw)+' kW      /      '+fmt(best.dp)+' Pa'
+ label(title,27,417,best&&valid?mint:hot,19)
+ label('Triagem sintética   •   Sem perdas locais ou do casco   •   Transição excluída',27,460,sub,15)
+ $('choice').textContent=valid?rows.length+' opções atendem a '+fmt(min)+' kW e '+fmt(limit)+' Pa. A triagem não altera o CAD atual.':title
+}
+$('duty').oninput=$('limit').oninput=compare
+compare()
 </script></html>

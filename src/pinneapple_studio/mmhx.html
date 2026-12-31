@@ -1,0 +1,75 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PINNeAPPle Studio · MMHX</title>
+<style>
+body{background:#071d2a;color:#e2eff6;font:16px/1.5 system-ui;margin:auto;max-width:1080px;padding:2vw}
+canvas{width:100%;display:block}nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+select,button{background:#10354a;color:#d9faf9;border:1px solid #487789;padding:10px;border-radius:6px}
+input{accent-color:#71e3d1}a,summary{color:#71e3d1}p{color:#b2ccda}summary{cursor:pointer}
+</style>
+<nav><label for="wall">Espessura</label><select id="wall"><option value="0.2">0,2 mm</option><option value="0.4">0,4 mm</option><option value="0.6">0,6 mm</option></select>
+<label for="slice">Corte na altura</label><input id="slice" type="range" min="1" max="6" value="3"><output id="height"></output></nav>
+<canvas id="field" width="1800" height="1400" aria-label="Campo de velocidade, vazão e eficiência das aletas"></canvas>
+<p id="status"></p>
+<details open><summary>O que é possível comparar</summary>
+<p>O mapa mostra a componente axial da velocidade em unidades de rede. Uma força constante impulsiona o fluido. O eixo horizontal e a direção transversal são periódicos. As paredes e aletas têm condição de não deslizamento. A célula sintética de 24 × 12 × 8 nós usa passo de 0,2 mm e seis camadas internas. A grade é grosseira e não há conversão para L/min.</p>
+<p>O cálculo térmico é independente. Usa meia aleta reta de 6 mm, ponta isolada, convecção prescrita e condutividades ilustrativas de 16 e 320 W/(m·K). A rede de 18 neurônios ajusta os pesos de saída em 65 pontos pela equação diferencial. O erro compara a temperatura normalizada com a solução analítica em 128 outros pontos.</p>
+<p>O experimento de Meyer e colaboradores compara trocadores com aletas de CuCrZr ou 316L em sete vazões de ar. A eficiência de uma aleta não mede a efetividade do trocador inteiro. Nenhuma medição foi importada. Referência do desenho experimental: <a href="https://zenodo.org/records/22141959">Zenodo 22141959</a>.</p></details>
+<script>
+const data=__MMHX__, $=id=>document.getElementById(id),ctx=$('field').getContext('2d')
+const teal='#70ead2',gold='#ffc274',ink='#e9f6fa',muted='#9db9c8',bg='#071d2a'
+const fmt=(v,n=1)=>v.toFixed(n).replace('.',',')
+function box(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function label(s,x,y,size=15,color=ink){
+ ctx.font=size+'px DejaVu Sans, sans-serif';ctx.fillStyle=color;ctx.fillText(s,x,y)
+}
+const peak=Math.max(...data.cases.flatMap(s=>s.flow.slices.flat(2)))
+function color(v){
+ const stops=[[16,48,89],[32,129,161],[68,207,179],[255,221,123]]
+ const j=Math.min(2,Math.floor(3*v)),r=3*v-j
+ return 'rgb('+stops[j].map((a,i)=>Math.round(a*(1-r)+stops[j+1][i]*r)).join(',')+')'
+}
+function draw(){
+ const i=data.cases.findIndex(d=>d.inputs.thickness_mm===Number($('wall').value))
+ const d=data.cases[i],z=Number($('slice').value),f=d.flow
+ $('height').textContent=z+' / 6'
+ ctx.setTransform(2,0,0,2,0,0);box(0,0,900,700,bg)
+ label('PINNeAPPle  /  STUDIO      •      MMHX',26,30,14,teal)
+ label('ESTUDO SINTÉTICO',712,30,14,gold)
+ label('Escoamento entre aletas alternadas',26,77,30)
+ label('LBM  3D    /    24 × 12 × 8 nós    /    corte '+z+' de 6    /    fluxo →',26,109,15,muted)
+ const field=f.slices[z-1]
+ field.forEach((row,y)=>row.forEach((u,x)=>{
+   box(26+21*x,135+21*y,21,21,u===-1?'#b6c5d1':color(Math.max(0,u/peak)))
+ }))
+ for(let x=0;x<300;x++)box(26+x,404,1,9,color(x/299))
+ label('0',26,436,13,muted);label(fmt(peak,4)+'  u.r.',235,436,13,muted)
+ box(399,403,13,13,'#b6c5d1');label('Aleta',422,415,14)
+ label('Vazão relativa',572,153,21)
+ label('Mesma força motriz',572,180,15,muted)
+ data.cases.forEach((s,j)=>{
+   const ratio=s.flow.flux/data.cases[0].flow.flux,y=218+j*53
+   label(fmt(s.inputs.thickness_mm)+' mm',572,y)
+   box(646,y-13,145,13,'#183f52');box(646,y-13,145*ratio,13,i===j?teal:'#43889c')
+   label(fmt(100*ratio)+'%',805,y,15,i===j?teal:ink)
+ })
+ label(f.steps+' passos  ·  Mach máx. '+fmt(f.mach,3),572,371,15,muted)
+ label('Desvio de massa   '+f.drift.toExponential(1),572,401,15,muted)
+ box(26,457,846,1,'#325160')
+ label('Eficiência da aleta isolada',26,501,24)
+ label('h imposto   '+fmt(d.inputs.h,1)+' W/(m²·K)',550,499,17,muted)
+ d.materials.forEach((m,j)=>{
+   const y=552+j*48,col=j?gold:teal
+   label(j?'CuCrZr':'316L',26,y,17)
+   box(130,y-15,355,15,'#173d50');box(130,y-15,355*m.efficiency,15,col)
+   label(fmt(m.efficiency*100,2)+'%',505,y,17,col)
+   label('Erro L2   '+fmt(m.relative_l2*100,6)+'%',635,y,15,muted)
+ })
+ box(26,635,846,1,'#325160')
+ label('Espessura   '+fmt(d.inputs.thickness_mm)+' mm',26,669,16)
+ label('Sem validação experimental',595,669,16,gold)
+ $('status').textContent=Object.values(d.checks).every(Boolean)?'Verificações aprovadas para convergência iterativa, massa, baixo Mach e erro da rede.':'Há verificações numéricas pendentes ou reprovadas.'
+}
+$('wall').value=String(data.selected)
+$('wall').onchange=$('slice').oninput=draw
+draw()
+</script></html>

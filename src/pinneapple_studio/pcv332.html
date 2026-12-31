@@ -1,0 +1,187 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PINNeAPPle • PCV-332</title>
+<style>
+*{box-sizing:border-box}body{background:#071925;color:#edf8fc;margin:auto;max-width:1440px;padding:3vw;font:15px system-ui}
+header,footer,nav,.metrics{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer{justify-content:space-between;border-bottom:1px solid #284552;padding-bottom:16px}
+small,header,footer{font:12px monospace;color:#91b6c6;letter-spacing:1px}
+h1{font-size:clamp(24px,3vw,42px);margin:12px 0}h2{font-size:17px}
+main{display:grid;grid-template-columns:54% 46%;align-items:center}
+section{padding:14px}canvas{display:block;width:100%}
+#assembly{touch-action:none;cursor:grab;background:radial-gradient(#12364c,transparent 72%)}
+button{border:1px solid #406275;background:#102e40;border-radius:6px;padding:10px 15px;color:white;cursor:pointer}
+button[aria-pressed=true],#play{background:#75dfd3;color:#052733}
+input{accent-color:#75dfd3;flex:1;min-width:80px}b{color:#75dfd3}.fault{color:#ffb15a}
+strong{font:600 23px monospace;display:block;margin-top:6px}p{color:#a7c1cc;line-height:1.55}
+footer{border-top:1px solid #284552;border-bottom:none;padding-top:16px}
+@media(max-width:760px){main{display:block}section{padding:6px}nav{gap:8px}}
+</style>
+<header><b>PINNeAPPle / STUDIO</b> PCV-332 &nbsp; / &nbsp; ESTUDO 01</header>
+<main><section>
+<h1>Válvula de controle de gás</h1>
+<small>MODELO ILUSTRATIVO • ARRASTE PARA GIRAR</small>
+<canvas id="assembly" width="1120" height="900" aria-label="Conjunto mecânico da válvula"></canvas>
+<nav><button id="explode" aria-pressed="false">Vista explodida</button><button id="cut" aria-pressed="true">Corte</button><button id="mode">Ver normal</button></nav>
+</section>
+<section>
+<small id="scenario"></small>
+<h2>Pressão do separador · bar(g)</h2>
+<div class="metrics"><b>Normal<strong id="base"></strong></b><b class="fault">Travada<strong id="held"></strong></b><span>Diferença<strong id="delta"></strong></span></div>
+<canvas id="pressure" width="920" height="310"></canvas>
+<h2>Curso da válvula · <span id="branch"></span></h2>
+<div class="metrics"><b id="command"></b><b class="fault" id="actual"></b><span id="lift"></span></div>
+<canvas id="stroke" width="920" height="310"></canvas>
+<nav><button id="play">Reproduzir</button><input id="clock" type="range" min="0" max="120" value="120" aria-label="Tempo em segundos"><output id="time"></output></nav>
+<p id="note"></p>
+</section></main>
+<footer><span>CHORDIQ &nbsp; / &nbsp; SIMULAÇÃO SINTÉTICA</span> MODELO 0D • SEM VALIDAÇÃO INDUSTRIAL</footer>
+<details><summary>Hipóteses do modelo</summary><p>Volume e temperatura constantes. Capacidade de 30 kg/bar, entrada inicial de 1 kg/s e saída proporcional à pressão manométrica e à abertura. Controle PI com alvo de 12 bar(g). Curso de 38 mm. A geometria é esquemática e o movimento foi ampliado. Sem dispositivos de alívio ou dados de campo.</p></details>
+<script>
+const data=__SCENARIO__, $=id=>document.getElementById(id)
+let angle=.32, spread=0, target=0, fault=true, cut=true, timer
+const teal='#75dfd3', gold='#ffb15a'
+$('scenario').textContent='AOS 15 s   /   ENTRADA +'+data.step+'%   /   TRAVA EM '+data.lock+'%'
+function drawValve(pct){
+ const c=$('assembly').getContext('2d'), faces=[]
+ c.setTransform(2,0,0,2,0,0)
+ c.clearRect(0,0,560,450)
+ const sin=Math.sin, cos=Math.cos, a=angle, e=spread
+ function project([x,y,z]){
+   const d=z*cos(a)+x*sin(a)
+   return [280+x*cos(a)-z*sin(a),225+.98*y+.18*d,d*.98-y*.18]
+ }
+ const steel=[165,191,206], blue=[37,122,153], brass=[236,154,63]
+ function part(x,y,z,r,h,color,axis=false,open=false,r2=r){
+   function pt(i,k){
+     const t=i*Math.PI/20, radius=k?r2:r
+     const u=radius*cos(t),v=radius*sin(t),w=(k-.5)*h
+     return project(axis?[x+w,y+u,z+v]:[x+u,y+w,z+v])
+   }
+   function face(points,brightness){
+     faces.push([points.reduce((s,p)=>s+p[2],0)/points.length,points,
+       'rgb('+color.map(v=>Math.round(v*brightness)).join(',')+')'])
+   }
+   for(let i=0;i<40;i++){
+     if(open&&cut&&i<20)continue
+     const t=(i+.5)*Math.PI/20
+     const light=.52+.42*Math.max(0,sin(t-a-.55))+.52*Math.pow(Math.abs(sin(t-a+.56)),18)
+     face([pt(i,0),pt(i+1,0),pt(i+1,1),pt(i,1)],light)
+     if(!open)for(let k=0;k<2;k++)face([pt(i,k),pt(i+1,k),project(axis?[x+(k-.5)*h,y,z]:[x,y+(k-.5)*h,z])],k?.55:1.14)
+   }
+ }
+ const body=100+e*37, lift=pct*.34, top=-124-e*56
+ for(let side of [-1,1]){
+   const x=side*(109+e*52)
+   part(side*73,body,0,25,64,blue,true,true)
+   part(x,body,0,46,14,blue,true)
+   part(x+side*9,body,0,30,5,steel,true)
+   for(let i=0;i<8;i++){
+     const t=i*Math.PI/4
+     part(x,body+37*cos(t),37*sin(t),4,26,steel,true)
+   }
+   part(side*45,-32,0,7,126,blue)
+ }
+ part(0,body,0,63,84,blue,false,true)
+ part(0,body+45,0,62,10,blue,false,true,44)
+ part(0,body+15,0,34,8,brass,false,true)
+ part(0,body-45,0,54,10,steel,false,true)
+ part(0,37-e*15,0,54,12,blue)
+ part(0,20-e*15,0,21,25,steel)
+ part(0,-3-lift/2,0,6,200-lift,steel)
+ part(0,95-lift,0,23,26,brass,false,false,29)
+ part(0,79-lift,0,28,5,steel)
+ for(let i=0;i<320;i++){
+   const t=i*Math.PI/20
+   const point=j=>project([26*cos(t+j),-86+(i+j*20/Math.PI)*(82-lift*.18)/320,26*sin(t+j)])
+   const p=point(0), q=point(Math.PI/20)
+   faces.push([(p[2]+q[2])/2,[p,q],sin(t)>.65?"#ffcb77":"#bc7837"])
+ }
+ part(0,-1-lift*.18,0,34,9,steel)
+ part(0,top+32,0,55,15,blue,false,false,34)
+ part(0,top+17,0,86,14,blue,false,false,56)
+ part(0,top+6,0,84,5,brass)
+ part(0,top-4,0,89,10,blue)
+ part(0,top-20,0,48,23,blue,false,false,83)
+ for(let i=0;i<14;i++)part(81*cos(i*.449),top-10,81*sin(i*.449),3,12,steel)
+ for(const [,points,color] of faces.sort((a,b)=>a[0]-b[0])){
+   c.beginPath();for(const p of points)c.lineTo(p[0],p[1])
+   if(points.length===2){c.strokeStyle=color;c.lineWidth=5;c.lineCap="round";c.stroke();continue}
+   c.closePath();c.fillStyle=c.strokeStyle=color;c.lineWidth=.55;c.fill();c.stroke()
+ }
+ function label(text,p,y,right){
+   const [x0,y0]=project(p), x=right?540:20
+   c.beginPath();c.moveTo(x0,y0);c.lineTo(right?435:125,y);c.lineTo(x,y)
+   c.strokeStyle='#96becb';c.lineWidth=.8;c.stroke()
+   c.fillStyle=gold;c.beginPath();c.arc(x0,y0,2.6,0,7);c.fill()
+   c.textAlign=right?'right':'left';c.font='14px system-ui';c.fillStyle='#def2ff';c.fillText(text,x,y-6)
+ }
+ label('Diafragma',[0,top+6,75],62,false)
+ label('Mola',[25,-56,12],131,true)
+ label('Haste',[0,52,6],191,false)
+ label('Castelo',[35,37-e*15,10],223,true)
+ if(cut)label('Obturador',[8,95-lift,12],427,true)
+ label('Flange',[-109-e*52,body,32],423,false)
+}
+function plot(id,series,lo,hi,t){
+ const c=$(id).getContext('2d'), x=i=>50+i*3.25, y=v=>126-110*(v-lo)/(hi-lo)
+ c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,460,155)
+ c.font='12px monospace';c.fillStyle='#a1bdc9';c.textAlign='right'
+ for(let i=0;i<=4;i++){
+   const v=lo+i*(hi-lo)/4
+   c.fillText(v.toFixed(id==='stroke'?0:2),43,y(v)+4)
+   c.fillStyle='#284552';c.fillRect(50,y(v),390,1);c.fillStyle='#a1bdc9'
+ }
+ for(let i=0;i<=120;i+=30)c.fillText(i+'s',x(i)+10,149)
+ c.fillStyle='#c3d8df';c.fillRect(x(t),10,1,117)
+ c.fillStyle='#ad794b';c.fillRect(x(15),10,1,117)
+ series.forEach((s,j)=>{
+   c.beginPath();s.forEach((v,i)=>c.lineTo(x(i),y(v)))
+   c.lineWidth=2;c.strokeStyle=j?gold:teal;c.stroke()
+   c.fillStyle=c.strokeStyle;c.beginPath();c.arc(x(t),y(s[t]),4,0,7);c.fill()
+ })
+}
+const bars=[data.normal,data.stuck].map(s=>s.map(r=>r.bar))
+function update(){
+ const t=+$('clock').value, rows=fault?data.stuck:data.normal, r=rows[t]
+ $('time').textContent=t+' s'
+ $('base').textContent=bars[0][t].toFixed(3)
+ $('held').textContent=bars[1][t].toFixed(3)
+ $('delta').textContent=(bars[1][t]-bars[0][t]).toFixed(3)
+ $('branch').textContent=fault?'com falha':'normal'
+ $('command').textContent='Comando '+r.cmd.toFixed(1)+'%'
+ $('actual').textContent='Real '+r.pct.toFixed(1)+'%'
+ $('lift').textContent=(.38*r.pct).toFixed(1)+' mm'
+ $('note').textContent=t<15?'Operação inicial em equilíbrio.':(fault?'Haste travada. ':'Atuador livre. ')+'Diferença entre comando e posição de '+Math.abs(r.cmd-r.pct).toFixed(1)+' pontos percentuais.'
+ plot('pressure',bars,Math.min(...bars.flat())-.05,Math.max(...bars.flat())+.05,t)
+ plot('stroke',[rows.map(v=>v.cmd),rows.map(v=>v.pct)],0,100,t)
+ drawValve(r.pct)
+}
+$('clock').oninput=update
+$('play').onclick=()=>{
+ if(timer){clearInterval(timer);timer=null;$('play').textContent='Reproduzir';return}
+ if(+$('clock').value===120)$('clock').value=0
+ update();$('play').textContent='Pausar'
+ timer=setInterval(()=>{if(++$('clock').value>=120)$('play').click();update()},125)
+}
+$('mode').onclick=()=>{fault=!fault;$('mode').textContent=fault?'Ver normal':'Ver falha';update()}
+$('cut').onclick=()=>{$('cut').setAttribute('aria-pressed',cut=!cut);update()}
+let frame
+$('explode').onclick=()=>{
+ $('explode').setAttribute('aria-pressed',!!(target=1-target))
+ cancelAnimationFrame(frame)
+ function move(){
+   spread+=(target-spread)*.18
+   if(Math.abs(target-spread)<.01)spread=target
+   else frame=requestAnimationFrame(move)
+   update()
+ }
+ move()
+}
+let start
+$('assembly').onpointerdown=e=>{start=e.clientX;e.target.setPointerCapture(e.pointerId)}
+$('assembly').onpointermove=e=>{
+ if(e.target.hasPointerCapture(e.pointerId)){angle+=(e.clientX-start)*.012;start=e.clientX;update()}
+}
+update()
+</script></html>

@@ -24,7 +24,7 @@ function compatibleFn(cat: Catalog) {
   return (s: string, t: string) => s === t || t === "any" || s === "any" || conv.has(`${s}>${t}`);
 }
 
-type Study = { id: string; name: string; example: string };
+type Study = { id: string; name: string; example: string; step: boolean };
 
 function EquipmentStudy() {
   const [studies, setStudies] = useState<Study[]>([]);
@@ -92,6 +92,8 @@ function EquipmentStudy() {
             {model && <option value="ollama">Ollama · {model}</option>}
           </select>
           <button className="btn-primary" disabled={busy}>{busy ? "Calculando…" : "Simular"}</button>
+          {study.step && <a className="btn" download="HX101.step" title="Exportar o último caso simulado"
+            href={endpoint + query + (query ? "&" : "?") + "step=true"}>STEP</a>}
           <button type="button" className="btn" onClick={() => dialog.current?.close()}>Fechar</button>
         </form>
         {error && <p role="alert" className="px-3 text-red-700">{error}</p>}

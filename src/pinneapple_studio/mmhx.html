@@ -61,6 +61,19 @@ function heatPanel(){
    const a=m.mesh.filter(t=>t.width===Math.round(w*5)&&t.k===16)
    a.forEach((v,i)=>txt(v.cells+' células     '+fmt(v.w_per_k*1e6,3)+' µW/K',26,518+33*i))
    txt('Variação   '+fmt(100*Math.abs(a[1].w_per_k/a[0].w_per_k-1),2)+'%   ·   316L',26,591,16,gold)
+   if(m.blind){
+     txt('Global / pior caso',450,507,14,muted)
+     txt('Anterior (6)',590,507,14,gold)
+     txt('Novo (12)',750,507,14,teal)
+     ;['mean','DeepONet','FNO'].forEach((key,i)=>{
+       txt(i?key:'Média do grupo',450,535+i*30)
+       ;[m.original,m.blind].forEach((set,j)=>{
+         const v=set.scores[key]
+         txt([v.relative_l2,v.worst].map(x=>fmt(100*x,2)+'%').join(' / '),590+j*160,535+i*30,14,j?teal:gold)
+       })
+     })
+     txt(m.train+' no treino   •   '+m.validation.cases.length+' na validação   •   Interpolação de aletas   •   Sem validação experimental',25,640,15,muted)
+   }else{
    ;['mean','DeepONet','FNO'].forEach((key,i)=>{
      const err=m.metrics[key].relative_l2
      txt(i?key:'Média',450,516+i*36)
@@ -68,6 +81,7 @@ function heatPanel(){
      txt(fmt(100*err,2)+'%',781,516+i*36)
    })
    txt('42 casos de treino   •   6 de teste   •   3 geometrias inéditas   •   Sem validação experimental',25,640,15,muted)
+   }
  }else txt('Execute o estudo offline para carregar o refinamento e os erros de teste.',26,540)
 }
 

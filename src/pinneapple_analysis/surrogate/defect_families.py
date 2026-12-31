@@ -875,6 +875,9 @@ class Elliptic2DProblem:
         if self.boundary_kind == "dirichlet" and not config.enforce_bc:
             # Eliminate fixed Dirichlet boundary DOFs from the solve so boundary values
             # stay strictly unchanged (zero drift even under regularized constrained_qp).
+            # Precedence: when enforce_bounds=True and an initial boundary value already
+            # lies outside problem.bounds, run_defect_correction clips the initial state
+            # into problem.bounds first; subsequent steps preserve that projected boundary.
             jac_full = self.build_jacobian(u_arr, enforce_bc=False)
             int_idx = np.flatnonzero(~mask.ravel())
             j_ii = jac_full[int_idx, :][:, int_idx].tocsc()
@@ -1487,6 +1490,8 @@ class FrozenMultiFamilyCorrector:
             pts = np.stack([X.ravel(), T.ravel()], axis=1)
             raw = self._eval_coords(pts).reshape(len(problem.t), len(problem.x), 2)
             out = np.transpose(raw, (0, 2, 1))
+        elif hasattr(problem, "nodes"):
+            out = self._eval_coords(np.asarray(problem.nodes, dtype=float)).reshape(problem.shape)
         else:
             raise TypeError(f"mode='coords' is not supported for {type(problem).__name__}")
         return out, time.perf_counter() - t0

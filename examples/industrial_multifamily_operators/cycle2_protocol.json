@@ -1,0 +1,7 @@
+{
+ "scope":"Second cycle preregistered after first pure-operator results; no opened first-cycle test geometry enters train/validation/selection. Six new locked test geometries (two per known topology). Prior train/validation and six new training shapes only.",
+ "selection":"Select nearest-template interpolation k in {1,3}, coordinate weighting in {canonical, boundary-aware} by mean validation geometry relative L2. Residual native DeepONet/FNO corrected predictions have blend alpha in {0,0.25,0.5,0.75,1} chosen on validation only. Report raw correction and selected blend, even if alpha=0. No tuning after fresh test.",
+ "target":"Nodal-averaged von Mises, scaled by nominal F/L^2; residual log stress relative to template field. FNO masked grid residual only; map correction back to actual mesh and add to point template, do not fabricate void stress.",
+ "guard":"Known civil topology only; no same-topology reference => refuse; dimensions outside family bounds => refuse; no extrapolation to unknown geometry. Separate first-cycle flange-excluded raw operators quantify OOD, not deployable.",
+ "metrics":"geometry mean L2, MAE, p99 and peak errors, hotspot error, mapped FNO field, 80% nominal geometry-level max-error calibration if finite; physical tests and industrial qualification absent."
+}

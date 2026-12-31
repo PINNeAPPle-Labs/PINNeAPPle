@@ -22,3 +22,17 @@ def test_reject_invalid_and_no_feasible():
     with pytest.raises(ValueError):rank_candidates([[0.],[1.]],[1,2],[1,2],[[.5]],[[0.,1.]])
     with pytest.raises(ValueError):rank_candidates([[0.],[1.]],[1,2],[0,1],[[2]],[[0.,1.]])
     with pytest.raises(ValueError):rank_candidates([[0.],[1.]],[1,2],[0,np.nan],[[.5]],[[0.,1.]])
+
+def test_modal_maxmin_allocation_rebalances_two_modes():
+    from pinneapple_design.generative.constrained_search import allocate_modal_material
+    E=np.array([[.8,.1,.1],[.1,.8,.1]])
+    r=allocate_modal_material(E,[1,1,1],[2,2,2],[[-.5,.5]]*3)
+    np.testing.assert_allclose(r.relative_change,[.25,.25,-.5],atol=1e-10)
+    assert r.volume_proxy_change<=1e-10
+    np.testing.assert_allclose(r.stiffness_gain_by_mode,[.175,.175],atol=1e-10)
+
+def test_modal_allocator_rejects_negative_fraction_infeasible_budget():
+    from pinneapple_design.generative.constrained_search import allocate_modal_material
+    with pytest.raises(ValueError):allocate_modal_material([[1.1,-.1]],[1,1],[2,2],[[-.2,.2]]*2)
+    with pytest.raises(ValueError):allocate_modal_material([[.5,.5]],[1,1],[2,2],[[.1,.2]]*2)
+    with pytest.raises(ValueError):allocate_modal_material([[.5,.5]],[1,1],[0,2],[[-.2,.2]]*2)

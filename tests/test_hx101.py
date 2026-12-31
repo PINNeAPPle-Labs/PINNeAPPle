@@ -57,3 +57,30 @@ class TestCounterflow(unittest.TestCase):
             tubes = [s for s in parts if abs(s.BoundingBox().xlen - 2036) < .01]
             self.assertEqual(len(tubes), 7)
             self.assertAlmostEqual(tubes[0].BoundingBox().ylen, 16, places=4)
+
+    def test_laminar_hagen_poiseuille(self):
+        flow = simulate(material="inox", hot_kg_s=.1)["flow"]
+        self.assertEqual(flow["regime"], "laminar")
+        self.assertEqual(flow["nu"], 3.66)
+        dp = 128 * .000547 * 3 * (.1 / 988 / 19) / (math.pi * .017**4)
+        self.assertAlmostEqual(flow["dp_pa"], dp)
+
+    def test_material_resistance(self):
+        case = simulate(material="inox")
+        self.assertEqual(case["flow"]["regime"], "turbulento")
+        self.assertAlmostEqual(case["materials"]["inox"]["kw"], case["operating"]["kw"])
+        self.assertGreater(case["materials"]["cobre"]["kw"], case["operating"]["kw"])
+        self.assertAlmostEqual(case["operating"]["kw"], 4.18 * (85-case["operating"]["hot_out"]))
+        self.assertEqual(simulate(tubes=37)["flow"]["regime"], "transição")
+        with self.assertRaises(ValueError):
+            simulate(material="unknown")
+
+    def test_screen(self):
+        from pinneapple_systems.digital_twin.hx101 import screen
+
+        rows = screen(simulate(material="inox"))
+        self.assertEqual(len({(r["tubes"], r["diameter"], r["length"]) for r in rows}), 27)
+        self.assertEqual([r["area"] for r in rows], sorted(r["area"] for r in rows))
+        for r in rows:
+            self.assertGreater(r["dp"], 0)
+            self.assertTrue(0 < r["kw"] < 4.18 * 65)

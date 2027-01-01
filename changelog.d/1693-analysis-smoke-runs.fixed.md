@@ -1,0 +1,1 @@
+- **Studio coverage:** Smoke-run `pinneapple_core.analysis` and `pinneapple_physics.closed_form.analyses`, drop their module-level `tool_reasons.json` exemptions, add `tool_inputs.json` entries for required parameters, and support module prefixes in `smoke --package` and positional-only parameters in `runner.call_tool` (Closes #1693).

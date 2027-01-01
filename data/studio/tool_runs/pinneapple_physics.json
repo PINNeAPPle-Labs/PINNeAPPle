@@ -678,6 +678,62 @@
   "returned": "ndarray",
   "seconds": 2.1
  },
+ "pinneapple_physics.closed_form.analyses:acoustics_helmholtz_frequency": {
+  "code_hash": "14ce328a64d1ebb1",
+  "inputs": {
+   "cabinet_volume_l": 20.0,
+   "port_length_m": 0.12,
+   "port_radius_m": 0.025
+  },
+  "ok": true,
+  "recorded": "2027-01-01",
+  "returned": "dict",
+  "seconds": 3.34
+ },
+ "pinneapple_physics.closed_form.analyses:pipe_friction_factor": {
+  "code_hash": "3dea34b7d08a3128",
+  "inputs": {
+   "Re": 45000.0,
+   "rel_rough": 0.00045
+  },
+  "ok": true,
+  "recorded": "2027-01-01",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_physics.closed_form.analyses:pipe_pressure_drop": {
+  "code_hash": "cc5c120e061ed0ca",
+  "inputs": {
+   "D": 0.0525,
+   "L": 120.0,
+   "U": 2.0,
+   "f": 0.0216,
+   "rho": 998.0
+  },
+  "ok": true,
+  "recorded": "2027-01-01",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_physics.closed_form.analyses:thermal_fin_array_base_temperature": {
+  "code_hash": "1fece97b06b14b71",
+  "inputs": {
+   "base_thickness_m": 0.005,
+   "fin_length_m": 0.03,
+   "fin_thickness_m": 0.001,
+   "h_conv_w_m2k": 25.0,
+   "k_material_w_mk": 200.0,
+   "n_fins": 20.0,
+   "power_w": 60.0,
+   "spacing_extent_m": 0.06,
+   "t_ambient_c": 25.0,
+   "transverse_extent_m": 0.06
+  },
+  "ok": true,
+  "recorded": "2027-01-01",
+  "returned": "dict",
+  "seconds": 0.0
+ },
  "pinneapple_physics.closed_form.cantilever_fatigue:basquin_allowable_stress_pa": {
   "code_hash": "9d4575763cdb815c",
   "inputs": {

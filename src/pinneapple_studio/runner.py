@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib
+import inspect
 import json
 import os
 import platform
@@ -23,6 +24,7 @@ import re
 import subprocess
 import sys
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -96,6 +98,26 @@ def evidence(params: dict[str, Any], workdir: Path, t0: float, verifications: li
 
 
 # ------------------------------------------------------------------------------------------------- tools
+def call_tool(obj: Any, inputs: Mapping[str, Any]) -> Any:
+    """Call ``obj`` with form ``inputs``, passing positional-only parameters in signature order."""
+    kw = dict(inputs)
+    try:
+        params = inspect.signature(obj).parameters.values()
+    except (ValueError, TypeError):
+        return obj(**kw)
+    pos: list[Any] = []
+    for p in params:
+        if p.kind is not inspect.Parameter.POSITIONAL_ONLY:
+            break
+        if p.name in kw:
+            pos.append(kw.pop(p.name))
+        elif p.default is not inspect.Parameter.empty:
+            pos.append(p.default)
+        else:
+            break
+    return obj(*pos, **kw)
+
+
 def resolve(target: str) -> Any:
     module, _, qual = target.partition(":")
     obj: Any = importlib.import_module(module)
@@ -168,10 +190,10 @@ def tool_job(params: dict[str, Any], ctx) -> dict[str, Any]:
     if tool["kind"] == "class":
         method = params.get("method") or next((m for m in tool["methods"] if m in ("run", "solve", "predict",
                                                                                      "evaluate", "simulate")), None)
-        inst = obj(**inputs)
+        inst = call_tool(obj, inputs)
         value = getattr(inst, method)(**(params.get("method_inputs") or {})) if method else inst
     else:
-        value = obj(**inputs)
+        value = call_tool(obj, inputs)
     figs = _save_figures(workdir)
     result = to_jsonable(value, digits=8, nonfinite="nan")
     text = json.dumps(result, default=str)

@@ -88,7 +88,7 @@ def child(argv: list[str]) -> int:
     import contextlib
     import io
 
-    from .runner import build_inputs, resolve
+    from .runner import build_inputs, call_tool, resolve
     copy = os.environ.get("PINNEAPPLE_SMOKE_COPY", "")
     todo = json.loads(Path(argv[0]).read_text())
     signal.signal(signal.SIGALRM, _alarm)
@@ -105,7 +105,7 @@ def child(argv: list[str]) -> int:
                     value, _ = run(tool, inputs)
                 else:
                     obj = resolve(tid)
-                    value = obj(**args)
+                    value = call_tool(obj, args)
                     if tool["kind"] == "class":
                         m = next((m for m in tool["methods"] if m in ("run", "solve", "predict", "evaluate",
                                                                       "simulate", "compute")), None)
@@ -159,7 +159,11 @@ def record(catalog: dict[str, Any], *, stale_only: bool = True, package: str | N
     table = reasons()
     by_pkg: dict[str, list[tuple[dict, dict]]] = defaultdict(list)
     for tid, t in sorted(catalog["tools"].items(), key=lambda kv: (kv[1]["package"], kv[1]["module"], kv[0])):
-        if t["category"] != "executable" or (package and t["package"] != package) or (ids and tid not in ids):
+        if (
+            t["category"] != "executable"
+            or (package and not (t["package"] == package or t["module"] == package or t["module"].startswith(package + ".")))
+            or (ids and tid not in ids)
+        ):
             continue
         inputs = smoke_inputs(t, given)
         if inputs is None or declared_reason(t, table):

@@ -1,1 +1,1 @@
-- Add experimental gradient trend, sampled upper-bound, linear stability and stress refinement screens in `pinneapple_analysis.critical_events` with VeriPhysics ledger support for peak refinement.
+- Add experimental gradient trend, sampled upper-bound, linear stability and stress refinement screens in `pinneapple_analysis.critical_events` with VeriPhysics ledger support for peak refinement. Add experimental scalar equilibrium continuation, local bifurcation tests and symbolic 4D connection and Ricci calculations.

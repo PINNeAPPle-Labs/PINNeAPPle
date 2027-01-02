@@ -162,3 +162,25 @@ evolution of the discrete sine modes. For the quantum run use ℏ=m=L=1,
 The nondimensional periodic viscous Burgers solver uses 128 nodes, centered
 conservative fluxes and second-order explicit time stepping. Use 0.01 ≤ ν ≤ 0.5
 and 0 < t ≤ 2. This smooth benchmark does not resolve inviscid shocks.
+
+## Nonlinear dynamics and bifurcations
+
+- `lorenz rho=28 t=60`: x′=10(y−x), y′=x(ρ−z)−y, z′=xy−8z/3. Use 0 ≤ ρ ≤ 40.
+- `Rössler c=5.7 t=60`: x′=−y−z, y′=x+0.2y, z′=0.2+z(x−c). Use 4 ≤ c ≤ 8.
+- `bifurcação logística` or `logistic bifurcation`: iterate x → rx(1−x)
+  for 601 rates from 2.5 through 4. Discard 1000 iterates and plot 64
+  per rate. The two-cycle at 3.2 is a regression test. A single seed,
+  finite transient and floating-point rounding can hide other behavior.
+
+Both flows start at (1,1,1). After 30 transient units the plotted time
+restarts at zero. Choose 10 ≤ t ≤ 120 for the measurement window. Drag
+the Studio projection to rotate the trajectory. Use Restore view
+(Restaurar vista) to return to the default orientation.
+
+DOP853 integrates the state, tangent frame and divergence. QR steps
+at intervals ≤ 0.25 give running log growth rates in qr_history.
+The result is the largest QR estimate over this finite window. The
+check compares the sum to the time-averaged divergence within 1e-6.
+A pass checks volume contraction consistency only. Repeat with longer
+windows before interpreting signs near zero. A positive estimate
+alone does not prove chaos or convergence.

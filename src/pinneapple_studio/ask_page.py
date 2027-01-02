@@ -41,7 +41,9 @@ PAGE = """<!doctype html>
 <p id="label"></p><canvas role="img"></canvas><output id="sample"></output>
 <figure id="membrane" hidden><canvas id="map" role="img" aria-label="Deslocamento da membrana"></canvas>
 <figcaption>Membrana de 1 m × 1 m · azul −1 / branco 0 / vermelho +1</figcaption>
-<output id="probe"></output></figure><ol></ol><small id="ref"></small>
+<output id="probe"></output></figure><figure id="phasePanel" hidden><figcaption id="phaseTitle"></figcaption>
+<canvas id="phase" role="img" aria-labelledby="phaseTitle"></canvas>
+<button id="rotate">Restaurar vista</button></figure><ol></ol><small id="ref"></small>
 <p><button id="download">Salvar JSON</button></p></article>
 <footer>Consultas experimentais · Use os exemplos como modelo. Em luz radial, M é o raio gravitacional GM/c².</footer>
 </main><script src="ask.js"></script></html>"""
@@ -54,7 +56,8 @@ const examples = ['resolva x^2=4','derive sin(x)','integral x^2','pêndulo 1 m a
                   'EDO dx/dt=x*(1-x); x(0)=0.1; t=10',
                   'sistema [[0,1],[-1,0]]; x0=[1,0]; t=6.28',
                   'calor alpha=0.01 t=1','rabi omega=2 delta=0 t=1.570796',
-                  'onda 1d c=1 t=0.25','onda 2d c=1 t=0.25','Schrödinger t=0.1','burgers nu=0.1 t=1'];
+                  'onda 1d c=1 t=0.25','onda 2d c=1 t=0.25','Schrödinger t=0.1','burgers nu=0.1 t=1',
+                  'lorenz rho=28 t=60','Rössler c=5.7 t=60','bifurcação logística'];
 let current;
 for (const text of examples) {
   const b = document.createElement('button'); b.textContent = text;
@@ -109,7 +112,61 @@ function showMap(field) {
     $('#probe').textContent='x = '+(x/(n-1)).toFixed(3)+' m · y = '+(y/(n-1)).toFixed(3)+' m · u = '+field[y][x].toPrecision(6);
   };
 }
+function showPhase(a) {
+  const canvas=$('#phase'), orbit=a.trajectory, scan=a.bifurcation;
+  $('#phasePanel').hidden=!(orbit||scan);
+  $('#rotate').hidden=!orbit;
+  canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=null;
+  $('#rotate').onclick=null;
+  if(!orbit&&!scan)return;
+  const ctx=canvas.getContext('2d');
+  canvas.width=840; canvas.height=600;
+  if(scan){
+    $('#phaseTitle').textContent='Bifurcação · 64 amostras por r';
+    ctx.fillStyle='#07695c99';
+    scan.forEach((column,i)=>column.forEach(v=>ctx.fillRect(50+760*i/(scan.length-1),545-515*v,2,2)));
+    ctx.fillStyle='#294454';ctx.font='22px system-ui';
+    for(let k=0;k<=3;k++)ctx.fillText((2.5+k/2).toFixed(1),34+760*k/3,578);
+    ctx.fillText('r',421,578);ctx.fillText('1',18,40);ctx.fillText('0',18,550);ctx.fillText('x',15,290);
+    return;
+  }
+  $('#phaseTitle').textContent='Trajetória 3D · arraste para girar · T = '+a.inputs.duration;
+  const center=[0,1,2].map(j=>{
+    const values=orbit.map(p=>p[j]);
+    return (Math.min(...values)+Math.max(...values))/2;
+  });
+  const pts=orbit.map(p=>p.map((v,j)=>v-center[j]));
+  const scale=265/Math.max(1e-12,...pts.map(p=>Math.hypot(...p)));
+  let yaw=0.3,pitch=0.42,last=null;
+  function render(){
+    const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(pitch),v=Math.sin(pitch);
+    const project=([x,y,z],k)=>[420+k*(c*x-s*y),300-k*(u*z+v*(s*x+c*y))];
+    ctx.clearRect(0,0,840,600);
+    ctx.lineWidth=1.6;
+    ctx.beginPath();
+    pts.forEach(p=>ctx.lineTo(...project(p,scale)));
+    ctx.strokeStyle='#08776c';ctx.stroke();
+    ctx.font='20px system-ui';
+    ['x','y','z'].forEach((l,i)=>{
+      const axis=[0,0,0];axis[i]=1;
+      const [x,y]=project(axis,40);
+      ctx.strokeStyle=ctx.fillStyle=['#ac492a','#295494','#754389'][i];
+      ctx.beginPath();ctx.moveTo(75,510);ctx.lineTo(x-345,y+210);ctx.stroke();
+      ctx.fillText(l,x-340,y+210);
+    });
+  }
+  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=[e.clientX,e.clientY];};
+  canvas.onpointermove=e=>{
+    if(!last)return;
+    yaw+=(e.clientX-last[0])*0.012;pitch+=(e.clientY-last[1])*0.012;
+    last=[e.clientX,e.clientY];render();
+  };
+  canvas.onpointerup=canvas.onpointercancel=()=>{last=null;};
+  $('#rotate').onclick=()=>{yaw=0.3;pitch=0.42;render();};
+  render();
+}
 function display(a) {
+  showPhase(a);
   showMap(a.field);
   current=a; $('#sample').textContent=''; $('article').hidden=false; $('#method').textContent=a.method+' · '+a.query;
   if(a.numerical_status) $('#method').textContent+=' · Checagem numérica '+a.numerical_status;
@@ -163,5 +220,5 @@ border-radius:10px;padding:12px;background:white;color:inherit}input{min-width:0
 button{cursor:pointer}button:hover{border-color:#08756a}form button{background:#08645c;color:white}
 nav button{font-size:14px;padding:6px 10px}nav{margin:14px 0}article{padding:22px;background:white;
 border-radius:16px;border:1px solid #dbe4e2;overflow-wrap:anywhere}h2{margin:6px 0;font-size:32px}
-canvas{width:100%;height:250px}#map{width:min(100%,420px);height:auto}#membrane{margin:16px 0;text-align:center}small,footer{color:#49636a}footer{margin-top:25px}
+canvas{width:100%;height:250px}#phasePanel{margin:14px 0}#phase{height:auto;touch-action:none}#map{width:min(100%,420px);height:auto}#membrane{margin:16px 0;text-align:center}small,footer{color:#49636a}footer{margin-top:25px}
 """

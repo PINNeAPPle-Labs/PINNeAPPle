@@ -61,6 +61,10 @@ def ask(query: str) -> dict:
     q = " ".join("".join(c for c in q if not unicodedata.combining(c)).strip(" ?").split())
     if q.startswith(("edo ", "ode ")):
         return _trajectory(query, q)
+    if q.startswith(("lorenz ", "rossler ", "bifurcacao ", "logistic ")):
+        from .ask_chaos import chaos_query
+
+        return Answer(query=query, **chaos_query(q))
     if q.startswith(("sistema ", "system ", "calor ", "heat ", "rabi ", "onda ", "wave 1d ", "wave 2d ", "schrodinger ", "burgers ")):
         from .ask_dynamics import dynamics_query
 

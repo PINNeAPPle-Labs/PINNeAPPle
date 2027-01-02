@@ -4,3 +4,4 @@
 - Extend Ask with case-sensitive unit conversion, physical constants, exact small matrix operations, scalar polynomial ODEs and sampled graph values.
 - Add coupled linear systems, heat diffusion and Rabi dynamics to Ask with optional VeriPhysics records.
 - Add Ask field benchmarks for standing waves, a quantum well and viscous Burgers with a Studio membrane map.
+- Add interactive Lorenz and Rössler projections, finite-window QR estimates and a logistic bifurcation scan to Studio Ask.

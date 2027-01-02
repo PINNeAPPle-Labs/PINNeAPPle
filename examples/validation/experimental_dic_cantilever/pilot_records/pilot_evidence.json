@@ -1,0 +1,215 @@
+{
+  "schema": "pinneapple.manufacturing-limited-pilot-evidence/1",
+  "protocol_commit": "4f9913b1368757ea8a6c50163842823686a7c2d6",
+  "protocol_sha256": "d3d383a8edae5a0af07496ff2a2d5960dd9752097fb7427041751feaa374db3c",
+  "solver_source_sha256": {
+    "src/pinneapple_simulation/immersed/assembly.py": "b96e9b49919e127aeae64b75d0bfde6064a396aa93fd5cf1d54dd37361d43b97",
+    "src/pinneapple_simulation/immersed/basis.py": "7dea4fe65eb5cfb7e7885af3533a4fc2c8001706a08ee35ff46f5c5c4c2ed78b",
+    "src/pinneapple_simulation/immersed/bcs.py": "6656bb935c3a406b9b433939b82eb95fabf8964545caf5b1165b942eab983017",
+    "src/pinneapple_simulation/immersed/elasticity.py": "24b52d47476ac5dcb6fd24799f8c8d7c391bce09831abbdf8ae48ff8bde382d5",
+    "src/pinneapple_simulation/immersed/geometry.py": "6e55ac8c1baa8ad8ff740066322363d7797635fe4862c920b713ebac9a162d81",
+    "src/pinneapple_simulation/immersed/grid.py": "8839b592bebb7fcfebde40b3f727cd3e404ab5898cc81486d3dc29559ddc565c",
+    "src/pinneapple_simulation/immersed/heat.py": "bdec178a43e3289473eee3c202ace093e95dfe40ae3484149b869b01ae7b946a",
+    "src/pinneapple_simulation/immersed/quadrature.py": "7fca61ee3c4fb28441692d3117577ce4e2c8033eb08795b938e69bcc94217364",
+    "src/pinneapple_simulation/numerical_solvers/tet_elasticity.py": "1956b049e294570793482d0f22b485f0e2ba0a11274b12ed82a9a0af15134c35",
+    "src/pinneapple_simulation/numerical_solvers/tet_fem.py": "228372e29f0eae4fd17b0ffc6b5d9b49056ca6a3a2aedaf21f8a18e6907b8473"
+  },
+  "artifacts": {
+    "results/aluminum_finest.npz": {
+      "sha256": "83a15465e0c025d90c199eb82324c22ab00788fc9da8eb1b4955e4463b8a704a",
+      "bytes": 50583317
+    },
+    "results/brass_finest.npz": {
+      "sha256": "05e76c5c4e07c1f2251871b862cb2e8d13e332664a91dc13b1a5ac52488ed2d2",
+      "bytes": 50581020
+    },
+    "results/results.json": {
+      "sha256": "df154145e82bb07ee1a7494e0d0e7722987a53d6e6f6b4809c49812c7578a16e",
+      "bytes": 13802
+    },
+    "results/steel_finest.npz": {
+      "sha256": "3f946cd1a36e7f22b23032773fec389624c9c8bc89c61e74e9895b66f4a4751f",
+      "bytes": 50614091
+    },
+    "results/steel_native.glb": {
+      "sha256": "041375eb993d82d8e7eadd899b9f50e8880944afc99c501d5be5a1102aa2ba34",
+      "bytes": 961192
+    },
+    "results/steel_native_displacement.png": {
+      "sha256": "63daf4d9a5ac366f33f8759b57a16b4c5e3aef3898226a5f29ae984804202ea7",
+      "bytes": 377810
+    },
+    "results/steel_render_meta.json": {
+      "sha256": "b621b3e2e696ea6200869bbceddd9729aa5755f933afc038773c3efa7911ff7d",
+      "bytes": 206
+    },
+    "results/steel_surface.json": {
+      "sha256": "2dc003678158d04e3f310e5a64289e7869e21029d379b81a87b827822b83df40",
+      "bytes": 1574733
+    }
+  },
+  "runtime": {
+    "scope": "exact Core module source reconstructed dependency-light namespace; no full public package import or Studio worker replay",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "runs": 9,
+  "checks": [
+    {
+      "material": "steel",
+      "measured_static_mm": 14.162,
+      "fresh_native_mm": 13.26754855435097,
+      "signed_error_pct": -6.3158554275457615,
+      "checks": [
+        {
+          "gate": "maximum_absolute_relative_experimental_error",
+          "value": 0.06315855427545758,
+          "limit": 0.1,
+          "pass": true
+        },
+        {
+          "gate": "finest_pair_max_relative_tip_displacement_change",
+          "value": 0.00020309952627062708,
+          "limit": 0.005,
+          "pass": true
+        },
+        {
+          "gate": "free_residual_relative",
+          "value": 1.1969068551753064e-8,
+          "limit": 0.000001,
+          "pass": true
+        },
+        {
+          "gate": "force_balance_relative",
+          "value": 7.863937475131293e-8,
+          "limit": 0.00001,
+          "pass": true
+        },
+        {
+          "gate": "moment_balance_relative",
+          "value": 3.430230382214445e-8,
+          "limit": 0.00001,
+          "pass": true
+        },
+        {
+          "gate": "work_balance_relative",
+          "value": 0.00003848138656757447,
+          "limit": 0.001,
+          "pass": true
+        },
+        {
+          "gate": "quadrature_energy_relative",
+          "value": 0.000036018513262342987,
+          "limit": 0.001,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "material": "aluminum",
+      "measured_static_mm": 37.214,
+      "fresh_native_mm": 38.783407793857364,
+      "signed_error_pct": 4.217251018050641,
+      "checks": [
+        {
+          "gate": "maximum_absolute_relative_experimental_error",
+          "value": 0.042172510180506384,
+          "limit": 0.1,
+          "pass": true
+        },
+        {
+          "gate": "finest_pair_max_relative_tip_displacement_change",
+          "value": 0.00019011386188837762,
+          "limit": 0.005,
+          "pass": true
+        },
+        {
+          "gate": "free_residual_relative",
+          "value": 1.3423490831025849e-8,
+          "limit": 0.000001,
+          "pass": true
+        },
+        {
+          "gate": "force_balance_relative",
+          "value": 6.287821802152495e-8,
+          "limit": 0.00001,
+          "pass": true
+        },
+        {
+          "gate": "moment_balance_relative",
+          "value": 2.9532263919143136e-8,
+          "limit": 0.00001,
+          "pass": true
+        },
+        {
+          "gate": "work_balance_relative",
+          "value": 0.00003185849759148836,
+          "limit": 0.001,
+          "pass": true
+        },
+        {
+          "gate": "quadrature_energy_relative",
+          "value": 0.000031648338802941186,
+          "limit": 0.001,
+          "pass": true
+        }
+      ]
+    },
+    {
+      "material": "brass",
+      "measured_static_mm": 30.251,
+      "fresh_native_mm": 28.672508133963827,
+      "signed_error_pct": -5.217982433758136,
+      "checks": [
+        {
+          "gate": "maximum_absolute_relative_experimental_error",
+          "value": 0.05217982433758139,
+          "limit": 0.1,
+          "pass": true
+        },
+        {
+          "gate": "finest_pair_max_relative_tip_displacement_change",
+          "value": 0.0002177583139016011,
+          "limit": 0.005,
+          "pass": true
+        },
+        {
+          "gate": "free_residual_relative",
+          "value": 1.235736727793768e-8,
+          "limit": 0.000001,
+          "pass": true
+        },
+        {
+          "gate": "force_balance_relative",
+          "value": 1.0830221345451713e-7,
+          "limit": 0.00001,
+          "pass": true
+        },
+        {
+          "gate": "moment_balance_relative",
+          "value": 5.007010198379728e-8,
+          "limit": 0.00001,
+          "pass": true
+        },
+        {
+          "gate": "work_balance_relative",
+          "value": 0.000054503268871906696,
+          "limit": 0.001,
+          "pass": true
+        },
+        {
+          "gate": "quadrature_energy_relative",
+          "value": 0.00005440886023373118,
+          "limit": 0.001,
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "passed_limited_screen": true,
+  "industrial_qualification": false,
+  "experimental_uncertainty_available": false,
+  "calibrated_uq": false,
+  "mean_absolute_relative_error": 0.052503629597848454,
+  "mean_absolute_error_mm": 1.34745036851419
+}

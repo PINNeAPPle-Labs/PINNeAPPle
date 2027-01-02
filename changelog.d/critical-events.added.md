@@ -1,1 +1,1 @@
-- Add experimental gradient trend and sampled upper-bound screens in `pinneapple_analysis.critical_events`.
+- Add experimental gradient trend, sampled upper-bound, linear stability and stress refinement screens in `pinneapple_analysis.critical_events` with VeriPhysics ledger support for peak refinement.

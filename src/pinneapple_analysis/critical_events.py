@@ -110,3 +110,76 @@ def screen_upper_bound(
             status = "reference_exceeds" if observed > limit else "reference_within"
         checks.append(BoundCheck(point, predicted, observed, status))
     return checks
+
+
+@dataclass(frozen=True)
+class Crossing:
+    left: float
+    right: float
+    direction: str
+    mode: str
+
+
+def stability_crossings(parameters, jacobians, *, tol=1e-8):
+    """Bracket changes of linear stability on one continuous equilibrium branch.
+
+    Supply real Jacobians of a continuous-time ODE, ordered by parameter.
+    Neutral samples are included in brackets. Mode describes the unstable
+    endpoint only. Neither Hopf nor pitchfork hypotheses are verified.
+    """
+    p = np.asarray(parameters, dtype=float)
+    matrices = np.asarray(jacobians)
+    if p.ndim != 1 or p.size < 2 or not np.isfinite(p).all() or np.any(np.diff(p) <= 0):
+        raise ValueError("expected increasing finite parameters")
+    if (matrices.ndim != 3 or matrices.shape[0] != p.size or
+            matrices.shape[1] != matrices.shape[2] or not matrices.shape[1] or
+            np.iscomplexobj(matrices) or not np.isfinite(matrices).all()):
+        raise ValueError("expected one finite real square Jacobian per parameter")
+    if not isfinite(tol) or tol < 0:
+        raise ValueError("invalid spectral tolerance")
+    spectrum = np.linalg.eigvals(matrices.astype(float))
+    if not np.isfinite(spectrum).all():
+        raise ValueError("nonfinite spectrum")
+    growth = spectrum.real.max(axis=1)
+    previous = None
+    crossings = []
+    for i, value in enumerate(growth):
+        if abs(value) <= tol:
+            continue
+        if previous is not None and (growth[previous] > 0) != (value > 0):
+            j = i if value > 0 else previous
+            dominant = spectrum[j][spectrum[j].real >= growth[j] - tol]
+            oscillates = abs(dominant.imag) > tol
+            mode = "oscillatory" if oscillates.all() else "mixed" if oscillates.any() else "real"
+            crossings.append(Crossing(float(p[previous]), float(p[i]),
+                                      "loss" if value > 0 else "recovery", mode))
+        previous = i
+    return crossings
+
+
+@dataclass(frozen=True)
+class PeakTrend:
+    relative_changes: tuple[float, ...]
+    exponent: float | None
+    within_tolerance: bool
+    trend: str
+
+
+def stress_peak_trend(mesh_sizes, peaks, *, tolerance):
+    """Compare nonnegative stress maxima at the same feature, coarse to fine.
+
+    Fit peak ~ h**(-exponent) for positive peaks. Check the last two
+    relative changes against the finer values. Growth can also reflect
+    under-resolution, changing geometry or solver error.
+    """
+    h, s = (np.asarray(v, dtype=float) for v in (mesh_sizes, peaks))
+    if (h.ndim != 1 or h.size < 3 or s.shape != h.shape or not np.isfinite(h).all()
+            or not np.isfinite(s).all() or np.any(h <= 0) or np.any(np.diff(h) >= 0)
+            or np.any(s < 0) or not 0 <= tolerance < 1):
+        raise ValueError("expected decreasing positive sizes, nonnegative peaks and 0 <= tolerance < 1")
+    delta = abs(np.diff(s))
+    changes = delta / np.where(s[1:] > 0, s[1:], np.where(delta > 0, delta, 1))
+    exponent = float(-np.polyfit(np.log(h), np.log(s), 1)[0]) if np.all(s > 0) else None
+    within = bool(np.all(changes[-2:] <= tolerance))
+    trend = "plateau" if within else "growing" if np.all(np.diff(s) > 0) else "unresolved"
+    return PeakTrend(tuple(map(float, changes)), exponent, within, trend)

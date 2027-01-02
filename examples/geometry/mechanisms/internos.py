@@ -54,9 +54,36 @@ def robot(g):
   group('Extremidades')
   rod((12*s,0,9),(12*s,-11,5),2.3,steel)
   h=1 if wave else -1
+  w=np.array(wrist)
+  group('Punho')
+  rod(w+[-2,0,0],w+[2,0,0],1.4,steel)
+  rod(w+[0,-1.6,0],w+[0,1.6,0],.8,blue)
+  box(w+[0,0,h*4],(5.5,1.8,6),G)
+  group('Polegar')
+  thumb=w+[-3*s,0,4*h]
+  bend=w+[-5*s,-1,7*h]
+  rod(thumb,bend,.68,gold)
+  ball(bend,.78,S)
+  rod(bend,w+[-7*s,-2,10*h],.58,steel)
+  if g>=2:
+   group('Plantar')
+   box((12*s,-4,3),(6,14,.8),G)
+   for y in (-9,1):
+    rod((12*s,y,2.6),(12*s,y,2),1.4,blue)
+  group('Dedos')
   for i in range(4):
    u=np.array(wrist)+[(i-1.5)*1.8,0,8*h]
-   rod(wrist,u,.52,gold);rod(u,u+[(i-1.5)*(.95 if wave else .32),-1,7*h],.46,S)
+   tip=u+[(i-1.5)*(.95 if wave else .32),-1,(9-abs(i-1))*h]
+   mid=(u+tip)/2
+   rod(wrist,u,.52,gold)
+   for pivot in (u,mid):
+    ball(pivot,.62,blue)
+   rod(u,mid,.46,S)
+   rod(mid,tip,.39,steel)
+   if g>=2:
+    group('Tatil')
+    ball(tip,.55,blue)
+    group('Dedos')
 def engine(g):
  group('Revestimento')
  z=np.linspace(0,66,40);w=34.5-19*(z/66)**1.55

@@ -57,7 +57,8 @@ const examples = ['resolva x^2=4','derive sin(x)','integral x^2','pêndulo 1 m a
                   'sistema [[0,1],[-1,0]]; x0=[1,0]; t=6.28',
                   'calor alpha=0.01 t=1','rabi omega=2 delta=0 t=1.570796',
                   'onda 1d c=1 t=0.25','onda 2d c=1 t=0.25','Schrödinger t=0.1','burgers nu=0.1 t=1',
-                  'lorenz rho=28 t=60','Rössler c=5.7 t=60','bifurcação logística'];
+                  'lorenz rho=28 t=60','Rössler c=5.7 t=60','bifurcação logística',
+                  'pinn calor alpha=0.01 t=1','difusividade dt=1 [10,9.06,8.21,7.44,6.74]','sindy logística'];
 let current;
 for (const text of examples) {
   const b = document.createElement('button'); b.textContent = text;

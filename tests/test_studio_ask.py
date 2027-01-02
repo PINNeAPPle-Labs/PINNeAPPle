@@ -54,5 +54,12 @@ class PhysicsQueries(unittest.TestCase):
                     answer = client.get("/api/studio/jobs/"+field_job).json()["result"]
                     self.assertEqual(np.shape(answer["field"]), (129, 129))
                     self.assertEqual(answer["field"][64], answer["plot"]["y"])
+                    for query in ("pinn calor alpha=0.01 t=1", "sindy logística",
+                                  "difusividade dt=1 [10,9.06,8.21,7.44,6.74]"):
+                        key = client.post(path, json={"query": query}).json()["job_id"]
+                        job = jobs.wait(key, timeout=30)
+                        self.assertEqual(job["status"], "done", job.get("error"))
+                        data = client.get("/api/studio/jobs/"+key).json()["result"]
+                        self.assertEqual(data["numerical_status"], "PASS")
             finally:
                 jobs.stop()

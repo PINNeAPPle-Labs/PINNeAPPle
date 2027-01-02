@@ -184,3 +184,54 @@ check compares the sum to the time-averaged divergence within 1e-6.
 A pass checks volume contraction consistency only. Repeat with longer
 windows before interpreting signs near zero. A positive estimate
 alone does not prove chaos or convergence.
+
+## CPU learning experiments
+
+These commands work with Ask and the optional VeriPhysics
+`record_dynamics` adapter. Their checks apply to the stated experiments only.
+
+### Modal heat PINN
+
+`pinn calor alpha=0.01 t=1` or `pinn heat alpha=0.01 t=1` uses the two-mode
+unit rod of the heat benchmark. The sine basis already contains the exact
+spatial modes. A fixed 48-unit tanh layer (seed 42) maps normalized time
+s = t/T to two amplitudes. Only the output weights are learned. A linear
+least-squares solve fits the modal heat residual at 96 midpoint times,
+without interior temperature labels. Initial amplitudes and zero boundaries
+are imposed by construction. Use 1e-8 ≤ alpha ≤ 1, 1e-6 ≤ T ≤ 1e6 and
+1e-5 ≤ alpha T ≤ 0.1, in SI units.
+
+The plot compares the final profile with 128-cell finite differences.
+The exact solution is evaluated separately on 65 × 129 points. This is a
+specialized basis comparison without a matched compute budget. The JSON
+model is specific to the requested alpha and T. Replay it with NumPy:
+
+```python
+import numpy as np
+import pinneapple as pp
+
+m = pp.ask("pinn heat alpha=0.01 t=1")["model"]
+s = 0.5
+a = m["initial"] + s * np.tanh(s * np.array(m["w"]) + m["bias"]) @ m["output"]
+profile = a @ np.sin(np.pi * np.outer(m["modes"], np.linspace(0, 1, 129)))
+```
+
+### Estimate diffusivity from readings
+
+`difusividade dt=1 [10,9.06,8.21,7.44,6.74]` (English prefix
+`diffusivity`) assumes **only the first sine mode** in a 1 m rod with
+zero excess at the ends. Do not feed it the two-mode experiment above.
+Enter 4–24 positive midpoint excess temperatures in K as a JSON array,
+equally spaced by dt seconds. The example readings are synthetic. Linear
+regression of log temperature excludes the last reading. Fit and holdout
+relative errors above 5% trigger REVIEW. The returned estimate is in m²/s.
+This is a model-dependent fit without a measurement uncertainty estimate.
+
+### Sparse equation discovery
+
+`sindy logística` or `sindy logistic` uses the library's discover_ode on
+301 synthetic noiseless samples over [0, 6] with x(0)=0.1, a quadratic
+library, seven-point derivative window and 24 bootstrap fits. The learned
+coefficients drive a new integration starting at 0.25. The plot compares
+this independent trajectory with the exact logistic solution. The check
+does not assess robustness on noisy experimental data.

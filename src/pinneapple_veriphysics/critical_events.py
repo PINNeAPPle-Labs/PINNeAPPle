@@ -25,7 +25,7 @@ def record_dynamics(ledger: EvidenceLedger, query: str):
     from pinneapple_analysis.computational_query import ask
 
     if not isinstance(query, str) or not query.strip().lower().startswith(
-            ("lorenz ", "rossler ", "rössler ", "bifurcação logística", "bifurcacao logistica",
+            ("pinn ", "sindy ", "difusividade ", "diffusivity ", "lorenz ", "rossler ", "rössler ", "bifurcação logística", "bifurcacao logistica",
              "logistic bifurcation", "sistema ", "system ", "calor ", "heat ", "rabi ", "onda ", "wave 1d ", "wave 2d ", "schrodinger ", "schrödinger ", "burgers ")):
         raise ValueError("expected an Ask dynamics benchmark")
     digest = sha256_json({"query": query, "version": 1})

@@ -260,11 +260,20 @@ def _script(entry: dict[str, Any], params: dict[str, Any], ctx, workdir: Path, t
 # ------------------------------------------------------------------------------------------------- queue
 def queue(home: str | Path | None = None, *, max_concurrent: int = 1, max_seconds: float = 3600,
           limits: dict[str, float] | None = None):
-    """A job queue with the ``tool`` and ``gallery`` kinds, in their own processes with :data:`LIMITS`."""
+    """A job queue with the ``tool``, ``ask`` and ``gallery`` kinds, in their own processes with :data:`LIMITS`."""
     from pinneapple_core.service.jobs import JobQueue
     home = Path(home or Path.home() / ".pinneapple" / "studio")
     q = JobQueue(home / "jobs.sqlite", app="studio", executor="process", max_concurrent=max_concurrent,
                  max_seconds=max_seconds, limits={**LIMITS, **(limits or {})}, log_tracebacks=False)
     q.register("tool", tool_job)
     q.register("gallery", gallery_job)
+    q.register("ask", ask_job)
     return q
+
+
+def ask_job(params: dict[str, Any], ctx) -> dict[str, Any]:
+    """Evaluate only the local query grammar, inside the Studio process queue."""
+    from pinneapple_analysis.computational_query import ask
+
+    ctx.progress(0.1, "PINNeAPPle Ask")
+    return dict(ask(params["query"], csv_text=params.get("csv_text")))

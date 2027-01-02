@@ -1,0 +1,10 @@
+- Add experimental gradient trend, sampled upper-bound, linear stability and stress refinement screens in `pinneapple_analysis.critical_events` with VeriPhysics ledger support for peak refinement. Add experimental scalar equilibrium continuation, local bifurcation tests and symbolic 4D curvature, Kerr geometry, geodesics and tidal diagnostics.
+- Add experimental `pp.ask` notebook answers and a reduced Khan–Penrose polarization benchmark with characteristic and physics-informed solvers.
+- Add the Studio Ask panel, nonlinear pendulum periods and Schwarzschild radial light travel times.
+- Extend Ask with case-sensitive unit conversion, physical constants, exact small matrix operations, scalar polynomial ODEs and sampled graph values.
+- Add coupled linear systems, heat diffusion and Rabi dynamics to Ask with optional VeriPhysics records.
+- Add Ask field benchmarks for standing waves, a quantum well and viscous Burgers with a Studio membrane map.
+- Add interactive Lorenz and Rössler projections, finite-window QR estimates and a logistic bifurcation scan to Studio Ask.
+- Add modal heat PINN fitting, single-mode diffusivity estimation and synthetic SINDy discovery to Ask.
+- Fit scalar SINDy models from CSV with chronological holdout and train both layers of the modal heat PINN in Ask.
+- Discover coupled ODEs and restricted linear 1D PDEs from CSV with independent temporal forecasts and Studio example downloads.

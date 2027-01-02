@@ -26,6 +26,19 @@ function compatibleFn(cat: Catalog) {
 
 type Study = { id: string; name: string; example: string; step: boolean };
 
+function AskLink() {
+  const [available, setAvailable] = useState(false);
+  useEffect(() => {
+    if (EMBED) return;
+    const controller = new AbortController();
+    fetch("/api/studio/ask", { method: "HEAD", signal: controller.signal })
+      .then(r => setAvailable(r.status === 204))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+  return available ? <a className="btn" href="/api/studio/ask" target="_blank" rel="noopener" data-testid="open-ask">Ask</a> : null;
+}
+
 function EquipmentStudy() {
   const [studies, setStudies] = useState<Study[]>([]);
   const [selected, setSelected] = useState(0);
@@ -390,6 +403,7 @@ function Studio() {
         {info?.hub_url && !EMBED && <a className="btn" href={info.hub_url} target="_blank" rel="noopener" data-testid="open-hub" title="Ready-made tools, models, geometries, datasets, flows and examples">🍍 Hub</a>}
         {info?.hub_url && !EMBED && nodes.length > 0 && <a className="btn" href={`${info.hub_url.replace(/\/$/, "")}/create?flow=${toB64url(toDoc())}`} target="_blank" rel="noopener" data-testid="publish-hub" title="Publish this flow to the Hub as a tool: choose its parameters, validate, save">Publish to Hub</a>}
         <button className="btn-primary" onClick={() => setShowPlanner(true)} data-testid="open-planner">✨ Plan from text</button>
+        <AskLink />
         <EquipmentStudy />
         <button className="btn" onClick={openLists} data-testid="open-lists">Open…</button>
         <button className="btn" onClick={save} data-testid="save">Save</button>

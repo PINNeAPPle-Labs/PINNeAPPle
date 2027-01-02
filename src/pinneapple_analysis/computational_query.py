@@ -61,7 +61,7 @@ def ask(query: str) -> dict:
     q = " ".join("".join(c for c in q if not unicodedata.combining(c)).strip(" ?").split())
     if q.startswith(("edo ", "ode ")):
         return _trajectory(query, q)
-    if q.startswith(("sistema ", "system ", "calor ", "heat ", "rabi ")):
+    if q.startswith(("sistema ", "system ", "calor ", "heat ", "rabi ", "onda ", "wave 1d ", "wave 2d ", "schrodinger ", "burgers ")):
         from .ask_dynamics import dynamics_query
 
         result = dynamics_query(q)

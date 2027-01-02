@@ -137,3 +137,28 @@ print(entry.valid, entry.passed)
 
 PASS covers only the sampled numerical comparisons. It confers no
 experimental validation or engineering authorization.
+
+## Field benchmarks
+
+Use the following commands in Ask or with `record_dynamics`. These
+are fixed initial-value experiments. The chart compares numerical and
+analytical values at the requested time.
+
+| Query | Scalar result | Reference |
+|---|---|---|
+| `onda 1d c=1 t=0.25` | Normalized displacement at the midpoint | Fundamental standing wave on a fixed unit string |
+| `wave 2d c=1 t=0.25` | Normalized displacement at the center | Product sine mode on a square membrane |
+| `Schrödinger t=0.1` | Mean position in a unit infinite well | Equal mixture of amplitudes of the first two stationary states, initially in phase |
+| `burgers nu=0.1 t=1` | Maximum sampled absolute velocity | Cole–Hopf solution with positive potential 1 + 0.5 exp(−νt) cos(x) |
+
+Wave speed c is in m/s, time in seconds. The initial velocity is zero.
+Use 1e-4 ≤ c ≤ 1e4, 0 < t ≤ 1e4 and 1e-6 ≤ ct ≤ 4. Each side has 128
+cells. The 2D chart is a central cut. The JSON field is indexed [y][x]
+with increasing coordinates. The Studio map places the origin at bottom left.
+Wave and quantum runs use centered finite differences in space and exact
+evolution of the discrete sine modes. For the quantum run use ℏ=m=L=1,
+256 cells, 0 < t ≤ 2. The error check compares complex amplitudes.
+
+The nondimensional periodic viscous Burgers solver uses 128 nodes, centered
+conservative fluxes and second-order explicit time stepping. Use 0.01 ≤ ν ≤ 0.5
+and 0 < t ≤ 2. This smooth benchmark does not resolve inviscid shocks.

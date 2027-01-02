@@ -49,5 +49,10 @@ class PhysicsQueries(unittest.TestCase):
                     data = client.get("/api/studio/jobs/"+job_id).json()["result"]
                     self.assertEqual(data["units"], "s")
                     self.assertEqual(len(data["plot"]["x"]), 101)
+                    field_job = client.post(path, json={"query": "onda 2d c=1 t=0.25"}).json()["job_id"]
+                    self.assertEqual(jobs.wait(field_job, timeout=30)["status"], "done")
+                    answer = client.get("/api/studio/jobs/"+field_job).json()["result"]
+                    self.assertEqual(np.shape(answer["field"]), (129, 129))
+                    self.assertEqual(answer["field"][64], answer["plot"]["y"])
             finally:
                 jobs.stop()

@@ -38,7 +38,10 @@ PAGE = """<!doctype html>
 <form><input id="question" aria-label="Consulta" maxlength="160" required value="pêndulo 1 m a 60 graus">
 <button>Calcular</button></form><nav aria-label="Exemplos"></nav><p role="status" id="message"></p>
 <article hidden><small id="method"></small><h2></h2><div id="domain"></div>
-<p id="label"></p><canvas role="img"></canvas><output id="sample"></output><ol></ol><small id="ref"></small>
+<p id="label"></p><canvas role="img"></canvas><output id="sample"></output>
+<figure id="membrane" hidden><canvas id="map" role="img" aria-label="Deslocamento da membrana"></canvas>
+<figcaption>Membrana de 1 m × 1 m · azul −1 / branco 0 / vermelho +1</figcaption>
+<output id="probe"></output></figure><ol></ol><small id="ref"></small>
 <p><button id="download">Salvar JSON</button></p></article>
 <footer>Consultas experimentais · Use os exemplos como modelo. Em luz radial, M é o raio gravitacional GM/c².</footer>
 </main><script src="ask.js"></script></html>"""
@@ -50,7 +53,8 @@ const examples = ['resolva x^2=4','derive sin(x)','integral x^2','pêndulo 1 m a
                   'converta 2,5 MPa para bar','constante G','autovalores [[2,1],[1,2]]',
                   'EDO dx/dt=x*(1-x); x(0)=0.1; t=10',
                   'sistema [[0,1],[-1,0]]; x0=[1,0]; t=6.28',
-                  'calor alpha=0.01 t=1','rabi omega=2 delta=0 t=1.570796'];
+                  'calor alpha=0.01 t=1','rabi omega=2 delta=0 t=1.570796',
+                  'onda 1d c=1 t=0.25','onda 2d c=1 t=0.25','Schrödinger t=0.1','burgers nu=0.1 t=1'];
 let current;
 for (const text of examples) {
   const b = document.createElement('button'); b.textContent = text;
@@ -87,7 +91,26 @@ $('canvas').onpointermove=e=>{
   if(p.second)values.push(p.second[i]);
   $('#sample').textContent=values.map(v=>Number(v.toPrecision(7))).join(' · ');
 };
+function showMap(field) {
+  $('#membrane').hidden=!field;
+  $('#probe').textContent='';
+  if(!field)return;
+  const map=$('#map'), n=field.length;
+  map.width=n; map.height=n;
+  const ctx=map.getContext('2d'), im=ctx.createImageData(n,n);
+  field.forEach((row,y)=>row.forEach((v,x)=>{
+    const fade=Math.round(255*(1-Math.min(1,Math.abs(v))));
+    im.data.set([v>0?255:fade,fade,v<0?255:fade,255],4*((n-1-y)*n+x));
+  }));
+  ctx.putImageData(im,0,0);
+  map.onpointermove=e=>{
+    const index=z=>Math.min(n-1,Math.max(0,Math.floor(z*n)));
+    const x=index(e.offsetX/map.clientWidth), y=n-1-index(e.offsetY/map.clientHeight);
+    $('#probe').textContent='x = '+(x/(n-1)).toFixed(3)+' m · y = '+(y/(n-1)).toFixed(3)+' m · u = '+field[y][x].toPrecision(6);
+  };
+}
 function display(a) {
+  showMap(a.field);
   current=a; $('#sample').textContent=''; $('article').hidden=false; $('#method').textContent=a.method+' · '+a.query;
   if(a.numerical_status) $('#method').textContent+=' · Checagem numérica '+a.numerical_status;
   $('h2').textContent=(typeof a.result==='number'?Number(a.result.toPrecision(10)):a.result)+' '+(a.units||'');
@@ -140,5 +163,5 @@ border-radius:10px;padding:12px;background:white;color:inherit}input{min-width:0
 button{cursor:pointer}button:hover{border-color:#08756a}form button{background:#08645c;color:white}
 nav button{font-size:14px;padding:6px 10px}nav{margin:14px 0}article{padding:22px;background:white;
 border-radius:16px;border:1px solid #dbe4e2;overflow-wrap:anywhere}h2{margin:6px 0;font-size:32px}
-canvas{width:100%;height:250px}small,footer{color:#49636a}footer{margin-top:25px}
+canvas{width:100%;height:250px}#map{width:min(100%,420px);height:auto}#membrane{margin:16px 0;text-align:center}small,footer{color:#49636a}footer{margin-top:25px}
 """

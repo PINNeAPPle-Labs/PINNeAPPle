@@ -1,0 +1,165 @@
+{
+  "status": "REJECT_LIMITED",
+  "source_commit": "6b80f273570f49d0e61700dac6cec3451b408902",
+  "core_file_blob": "cb0f3f6c38e66e3cb504d4343adff945b83088f5",
+  "scope": "Transform S=(Sw-Swi)/(1-Sor-Swi), mobile pore volume = measured confined total PV * (1-Sor-Swi). The original quadratic fractional-flow solver uses effective porosity = mobile PV / core bulk geometric volume, permeability gas K and viscosities rescaled by K/endpoint effective permeability. This is a fixed similarity transformation, not fitted parameterization; residual saturation and endpoints are supplied, so cannot independently predict absolute residual saturation or endpoint water pressure. Published experimental normalized pressure and recovery are held-out trajectory observations from this specimen, conditioned on measured inputs. Actual viscosity at experimental temperature is unavailable; nominal 20 C values used. No capillarity, gravity, compressibility or heterogeneity.",
+  "inputs_sha256": {
+    "protocol.json": "08962651f19f8b5fc9b8d1d199cece44ea9ddecae217aa920a65bc1f8946e95a",
+    "pressure_observations.csv": "84d353bfd5a92b6726742893ebf9545417325149d893ab275662df8a39f1d98d",
+    "recovery_observations.csv": "37f09dbed8cd00e654ae6b40cb1adf4d2d708b26a8ed3464da8f6420d8235e43"
+  },
+  "derived": {
+    "area_m2": 0.0011233961479711321,
+    "mobile_pore_volume_ml": 4.931219999999999,
+    "confined_porosity": 0.19094394969609332,
+    "effective_porosity": 0.06759415819241704,
+    "nominal_mobility_ratio": 0.39531535261899836,
+    "pressure_reference_pa": 225185.32703301447,
+    "final_time_h": 0.3944976
+  },
+  "runs": [
+    {
+      "cells": 60,
+      "wall_s": 0.009296603999985109,
+      "conservation_scaled_mobile_PV": 1.2023861500359148e-15,
+      "saturation_bound_violation": 0.0,
+      "pressure": {
+        "MAE": 0.1683094674570215,
+        "RMSE": 0.17909116993690713,
+        "max_absolute_error": 0.27289136679159653
+      },
+      "recovery": {
+        "MAE": 0.03290476055715843,
+        "RMSE": 0.03649058096176753,
+        "max_absolute_error": 0.06619650855649795
+      }
+    },
+    {
+      "cells": 120,
+      "wall_s": 0.016529229999946438,
+      "conservation_scaled_mobile_PV": 5.067198775151355e-15,
+      "saturation_bound_violation": 0.0,
+      "pressure": {
+        "MAE": 0.16026864149323097,
+        "RMSE": 0.1711374620677813,
+        "max_absolute_error": 0.26179324577274576
+      },
+      "recovery": {
+        "MAE": 0.03259149947643443,
+        "RMSE": 0.036110200694644656,
+        "max_absolute_error": 0.06378644696534175
+      }
+    },
+    {
+      "cells": 240,
+      "wall_s": 0.030699456000036207,
+      "conservation_scaled_mobile_PV": 5.067198775151355e-15,
+      "saturation_bound_violation": 0.0,
+      "pressure": {
+        "MAE": 0.15556947952850764,
+        "RMSE": 0.16659074626769832,
+        "max_absolute_error": 0.2551135907927041
+      },
+      "recovery": {
+        "MAE": 0.03253491803553124,
+        "RMSE": 0.035908306432012774,
+        "max_absolute_error": 0.062467748435436676
+      }
+    },
+    {
+      "cells": 480,
+      "wall_s": 0.05831903199998578,
+      "conservation_scaled_mobile_PV": 1.3398017100400193e-14,
+      "saturation_bound_violation": 0.0,
+      "pressure": {
+        "MAE": 0.15273317070597936,
+        "RMSE": 0.16387708331817863,
+        "max_absolute_error": 0.25131494873954885
+      },
+      "recovery": {
+        "MAE": 0.03250392746227661,
+        "RMSE": 0.03579933775167236,
+        "max_absolute_error": 0.061729506769224396
+      }
+    }
+  ],
+  "secondary_reported_mobility_ratio": {
+    "cells": 480,
+    "wall_s": 0.055062907000035466,
+    "conservation_scaled_mobile_PV": 1.3054478200389931e-14,
+    "saturation_bound_violation": 0.0,
+    "pressure": {
+      "MAE": 0.1688973640632084,
+      "RMSE": 0.1779831228266673,
+      "max_absolute_error": 0.26525182115362245
+    },
+    "recovery": {
+      "MAE": 0.03288566249711525,
+      "RMSE": 0.03647105585469005,
+      "max_absolute_error": 0.06545076540756622
+    }
+  },
+  "checks": {
+    "min_pressure_points": {
+      "value": 12.0,
+      "limit": 8,
+      "criterion": ">=",
+      "pass": true
+    },
+    "min_recovery_points": {
+      "value": 25.0,
+      "limit": 8,
+      "criterion": ">=",
+      "pass": true
+    },
+    "normalized_pressure_MAE": {
+      "value": 0.15273317070597936,
+      "limit": 0.05,
+      "criterion": "<=",
+      "pass": false
+    },
+    "normalized_pressure_max_abs_error": {
+      "value": 0.25131494873954885,
+      "limit": 0.1,
+      "criterion": "<=",
+      "pass": false
+    },
+    "normalized_recovery_RMSE": {
+      "value": 0.03579933775167236,
+      "limit": 0.05,
+      "criterion": "<=",
+      "pass": true
+    },
+    "normalized_recovery_max_abs_error": {
+      "value": 0.061729506769224396,
+      "limit": 0.1,
+      "criterion": "<=",
+      "pass": true
+    },
+    "finest_two_pressure_MAE_difference": {
+      "value": 0.002836308822528296,
+      "limit": 0.015,
+      "criterion": "<=",
+      "pass": true
+    },
+    "finest_two_recovery_MAE_difference": {
+      "value": 0.00019142256801649605,
+      "limit": 0.01,
+      "criterion": "<=",
+      "pass": true
+    },
+    "conservation_scaled_mobile_PV": {
+      "value": 1.3398017100400193e-14,
+      "limit": 1e-09,
+      "criterion": "<=",
+      "pass": true
+    },
+    "saturation_bound_violation": {
+      "value": 0.0,
+      "limit": 1e-10,
+      "criterion": "<=",
+      "pass": true
+    }
+  },
+  "qualification": "Endpoint-conditioned research trajectory only; not absolute recovery, real field, OPM Flow or commercial qualification."
+}

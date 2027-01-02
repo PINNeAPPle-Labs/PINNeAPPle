@@ -1,0 +1,95 @@
+{
+  "source_figure_sha256": {
+    "fig7.png": "5bad87114255b0055680323f5eb04f5097eeafe6802cbc40821c3fb5cc67dfdf",
+    "fig9.png": "32e637b5019e773bc3d9ea2f17e8d9e06485142a3178c556f8e86a9bcb7e9773"
+  },
+  "pressure": {
+    "x_grid_px": [
+      281,
+      729,
+      1173,
+      1618
+    ],
+    "x_values": [
+      0,
+      0.5,
+      1,
+      1.5
+    ],
+    "y_grid_px": [
+      1475,
+      1210,
+      942,
+      676,
+      410,
+      144
+    ],
+    "y_values": [
+      0,
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
+    "x_coeff": [
+      0.0011223304972339781,
+      -0.31649455499658796
+    ],
+    "y_coeff": [
+      -0.0007509913109475455,
+      1.1079274662120377
+    ],
+    "three_pixel_y_precision": 0.0022529739328426366
+  },
+  "recovery": {
+    "x_grid_px": [
+      442,
+      782,
+      1125,
+      1464,
+      1804,
+      2144,
+      2484,
+      2827,
+      3168
+    ],
+    "x_values": [
+      0.0,
+      0.25,
+      0.5,
+      0.75,
+      1.0,
+      1.25,
+      1.5,
+      1.75,
+      2.0
+    ],
+    "y_grid_px": [
+      1686,
+      1380,
+      1077,
+      773,
+      472,
+      168
+    ],
+    "y_values": [
+      0.0,
+      0.2,
+      0.4,
+      0.6000000000000001,
+      0.8,
+      1.0
+    ],
+    "x_coeff": [
+      0.0007339619187198618,
+      -0.3243935066678404
+    ],
+    "y_coeff": [
+      -0.0006592549636596411,
+      1.1104700963488277
+    ],
+    "three_pixel_y_precision": 0.0019777648909789234
+  },
+  "note": "Pixel-scale estimate only; not instrument uncertainty. No use of model trace or fit. Several overlapped red symbols intentionally excluded by the declared circle geometry. Selected points are one correlated trajectory."
+}

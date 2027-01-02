@@ -61,6 +61,13 @@ def ask(query: str) -> dict:
     q = " ".join("".join(c for c in q if not unicodedata.combining(c)).strip(" ?").split())
     if q.startswith(("edo ", "ode ")):
         return _trajectory(query, q)
+    if q.startswith(("sistema ", "system ", "calor ", "heat ", "rabi ")):
+        from .ask_dynamics import dynamics_query
+
+        result = dynamics_query(q)
+        if result is None:
+            raise ValueError("invalid dynamics query")
+        return Answer(query=query, **result)
     physics = _physics(query, q)
     if physics is not None:
         return physics

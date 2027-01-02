@@ -2,3 +2,4 @@
 - Add experimental `pp.ask` notebook answers and a reduced Khan–Penrose polarization benchmark with characteristic and physics-informed solvers.
 - Add the Studio Ask panel, nonlinear pendulum periods and Schwarzschild radial light travel times.
 - Extend Ask with case-sensitive unit conversion, physical constants, exact small matrix operations, scalar polynomial ODEs and sampled graph values.
+- Add coupled linear systems, heat diffusion and Rabi dynamics to Ask with optional VeriPhysics records.

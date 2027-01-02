@@ -99,3 +99,41 @@ Use a decimal point, |x(0)| < 10000, coefficients of magnitude at most
 1000 and a final time in [1e-6, 100]. DOP853 uses rtol=1e-9 and atol=1e-11.
 The evaluation budget is 20000. A failed integration does not establish
 a singularity. Hover over the Studio chart to read the nearest sampled point.
+
+## Coupled dynamics, heat flow and two-level quantum dynamics
+
+These examples work in the Studio Ask panel and in Python. Times are positive.
+Each response contains a plot and numerical checks with explicit limits.
+
+- `sistema [[0,1],[-1,0]]; x0=[1,0]; t=6.28` or the English prefix
+  `system` solves x' = Ax for a real constant 2×2 matrix. The two plotted
+  states are checked against the matrix exponential at 101 samples.
+  Use 1e-6 ≤ t ≤ 100, max |Aij| ≤ 1000, max |x0| ≤ 10000 and t‖A‖∞ ≤ 40.
+- `calor alpha=0.01 t=1` or `heat alpha=0.01 t=1` returns centerline
+  temperature excess in kelvin and a profile on a one-meter rod with zero
+  boundary excess. Alpha is diffusivity in m²/s and time is in seconds.
+  The two-mode initial profile appears in the answer. The solver evolves
+  the discrete Laplacian by sine transform and compares with continuous
+  mode decay on 32, 64 and 128 cells. The absolute tolerance applies to
+  the finest grid only. Use 1e-10 ≤ alpha ≤ 1, 1e-6 ≤ t ≤ 1e8 and
+  1e-8 ≤ alpha t ≤ 2 in these units.
+- `rabi omega=2 delta=0 t=1.570796` evolves a closed two-level system
+  from state zero, with constant coupling and detuning in rad/s. The
+  final excited-state probability is checked against the Rabi formula.
+  The total population must remain one within 1e-8. Use frequencies
+  up to 1e6 in magnitude, nonnegative omega, 1e-9 ≤ t ≤ 1e4 seconds
+  and 0 < t hypot(omega, delta) ≤ 40.
+
+To record a separate numerical evidence entry, rerun the benchmark:
+
+```python
+from pinneapple_veriphysics.critical_events import record_dynamics
+from pinneapple_veriphysics.ledger import EvidenceLedger
+
+ledger = EvidenceLedger()
+entry = record_dynamics(ledger, "heat alpha=0.01 t=1")
+print(entry.valid, entry.passed)
+```
+
+PASS covers only the sampled numerical comparisons. It confers no
+experimental validation or engineering authorization.

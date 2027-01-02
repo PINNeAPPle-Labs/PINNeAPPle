@@ -48,7 +48,9 @@ const $ = s => document.querySelector(s);
 const examples = ['resolva x^2=4','derive sin(x)','integral x^2','pêndulo 1 m a 60 graus',
                   'luz radial 4M até 14M','colisão de ondas 0.2 0.3','compare ondas',
                   'converta 2,5 MPa para bar','constante G','autovalores [[2,1],[1,2]]',
-                  'EDO dx/dt=x*(1-x); x(0)=0.1; t=10'];
+                  'EDO dx/dt=x*(1-x); x(0)=0.1; t=10',
+                  'sistema [[0,1],[-1,0]]; x0=[1,0]; t=6.28',
+                  'calor alpha=0.01 t=1','rabi omega=2 delta=0 t=1.570796'];
 let current;
 for (const text of examples) {
   const b = document.createElement('button'); b.textContent = text;
@@ -87,6 +89,7 @@ $('canvas').onpointermove=e=>{
 };
 function display(a) {
   current=a; $('#sample').textContent=''; $('article').hidden=false; $('#method').textContent=a.method+' · '+a.query;
+  if(a.numerical_status) $('#method').textContent+=' · Checagem numérica '+a.numerical_status;
   $('h2').textContent=(typeof a.result==='number'?Number(a.result.toPrecision(10)):a.result)+' '+(a.units||'');
   $('#domain').textContent=a.domain; $('#ref').textContent=a.reference||'';
   $('ol').replaceChildren();

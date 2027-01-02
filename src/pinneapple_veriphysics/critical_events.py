@@ -18,3 +18,19 @@ def record_peak_refinement(ledger: EvidenceLedger, case: str, mesh_sizes, peaks,
         entry.outputs = dict(inputs=inputs, **asdict(result))
         entry.passed = result.within_tolerance
     return entry
+
+
+def record_dynamics(ledger: EvidenceLedger, query: str):
+    """Rerun one Ask dynamics benchmark and seal its numerical checks only."""
+    from pinneapple_analysis.computational_query import ask
+
+    if not isinstance(query, str) or not query.strip().lower().startswith(
+            ("sistema ", "system ", "calor ", "heat ", "rabi ")):
+        raise ValueError("expected an Ask dynamics benchmark")
+    digest = sha256_json({"query": query, "version": 1})
+    with ledger.run(f"ask_dynamics/{digest}", inputs_sha256=digest,
+                    category="numerical", tool="ask_dynamics", tool_version="1") as entry:
+        answer = ask(query)
+        entry.outputs = dict(answer)
+        entry.passed = answer["numerical_status"] == "PASS"
+    return entry

@@ -1,4 +1,93 @@
 {
+ "pinneapple_core.analysis.check:check_all": {
+  "code_hash": "33ae916af8268a6b",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "dict",
+  "seconds": 7.35
+ },
+ "pinneapple_core.analysis.contracts:InputSpec": {
+  "code_hash": "431082e33adbc4fd",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "InputSpec",
+  "seconds": 0.0
+ },
+ "pinneapple_core.analysis.registry:analyses": {
+  "code_hash": "eaa717227b6949be",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "list",
+  "seconds": 0.0
+ },
+ "pinneapple_core.analysis.registry:analysis_card": {
+  "code_hash": "357598a66109ff79",
+  "inputs": {
+   "name": "pipe.friction_factor"
+  },
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "dict",
+  "seconds": 0.0
+ },
+ "pinneapple_core.analysis.registry:get_analysis": {
+  "code_hash": "42bfb8bfbbfb009f",
+  "inputs": {
+   "name": "pipe.friction_factor"
+  },
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "Analysis",
+  "seconds": 0.0
+ },
+ "pinneapple_core.analysis.registry:run_analysis": {
+  "code_hash": "718cbe01844b6346",
+  "inputs": {
+   "Re": 45000.0,
+   "name": "pipe.friction_factor",
+   "rel_rough": 0.00045
+  },
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "Result",
+  "seconds": 0.0
+ },
+ "pinneapple_core.analysis.text:format_template": {
+  "code_hash": "9550548214d6f775",
+  "inputs": {
+   "template": "f = {f:.4} at Re = {Re:.0}",
+   "values": {
+    "Re": 45000,
+    "f": 0.0317
+   }
+  },
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_core.analysis.text:language": {
+  "code_hash": "add242c55c4076eb",
+  "inputs": {},
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "str",
+  "seconds": 0.0
+ },
+ "pinneapple_core.analysis.text:tr": {
+  "code_hash": "156635aafb8026ae",
+  "inputs": {
+   "en": "valve",
+   "pt": "v\u00e1lvula"
+  },
+  "ok": true,
+  "recorded": "2027-01-02",
+  "returned": "dict",
+  "seconds": 0.0
+ },
  "pinneapple_core.backend:JaxPhysicsBackend": {
   "code_hash": "39d51e7e41ceabe3",
   "error": "ModuleNotFoundError: No module named 'jax'",

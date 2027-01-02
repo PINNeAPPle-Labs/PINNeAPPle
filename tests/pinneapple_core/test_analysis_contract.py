@@ -348,3 +348,28 @@ def test_the_references_of_an_analysis_travel_on_its_result():
     assert result.references and all(isinstance(r, Reference) for r in result.references)
     assert result.to_dict()["references"][0]["title"].startswith("White")
     assert math.isfinite(result.metrics["f"])
+
+
+def test_use_language_enters_restores_on_exit_and_validates_on_enter():
+    from pinneapple_core.analysis import language
+
+    before = language()
+    with use_language("pt") as active:
+        assert active == "pt" and language() == "pt"
+        with use_language("en") as inner:
+            assert inner == "en" and language() == "en"
+        assert language() == "pt"
+    assert language() == before
+
+    with pytest.raises(RuntimeError):
+        with use_language("pt"):
+            assert language() == "pt"
+            raise RuntimeError("boom")
+    assert language() == before
+
+    # Constructing use_language validates only upon entering the context manager.
+    cm = use_language("fr")
+    with pytest.raises(ValueError, match="unknown language"):
+        with cm:
+            pass
+    assert language() == before

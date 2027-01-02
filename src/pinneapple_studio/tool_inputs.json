@@ -10774,5 +10774,82 @@
    "requirements": "a pipe 200 mm long, 60 mm outside diameter, 50 mm inside diameter"
   },
   "source": "tests/test_generative_cad.py"
+ },
+ "pinneapple_core.analysis.registry:analysis_card": {
+  "inputs": {
+   "name": "pipe.friction_factor"
+  },
+  "source": "src/pinneapple_core/analysis/registry.py"
+ },
+ "pinneapple_core.analysis.registry:get_analysis": {
+  "inputs": {
+   "name": "pipe.friction_factor"
+  },
+  "source": "src/pinneapple_core/analysis/check.py"
+ },
+ "pinneapple_core.analysis.registry:run_analysis": {
+  "inputs": {
+   "name": "pipe.friction_factor",
+   "Re": 45000.0,
+   "rel_rough": 0.00045
+  },
+  "source": "src/pinneapple_core/analysis/registry.py"
+ },
+ "pinneapple_core.analysis.text:format_template": {
+  "inputs": {
+   "template": "f = {f:.4} at Re = {Re:.0}",
+   "values": {
+    "f": 0.0317,
+    "Re": 45000
+   }
+  },
+  "source": "src/pinneapple_core/analysis/text.py"
+ },
+ "pinneapple_core.analysis.text:tr": {
+  "inputs": {
+   "pt": "válvula",
+   "en": "valve"
+  },
+  "source": "src/pinneapple_core/analysis/text.py"
+ },
+ "pinneapple_physics.closed_form.analyses:acoustics_helmholtz_frequency": {
+  "inputs": {
+   "port_radius_m": 0.025,
+   "port_length_m": 0.12,
+   "cabinet_volume_l": 20.0
+  },
+  "source": "src/pinneapple_physics/closed_form/analyses.py:acoustics_helmholtz_frequency.example"
+ },
+ "pinneapple_physics.closed_form.analyses:pipe_friction_factor": {
+  "inputs": {
+   "Re": 45000.0,
+   "rel_rough": 0.00045
+  },
+  "source": "src/pinneapple_physics/closed_form/analyses.py:pipe_friction_factor.example"
+ },
+ "pinneapple_physics.closed_form.analyses:pipe_pressure_drop": {
+  "inputs": {
+   "f": 0.0216,
+   "L": 120.0,
+   "D": 0.0525,
+   "rho": 998.0,
+   "U": 2.0
+  },
+  "source": "src/pinneapple_physics/closed_form/analyses.py:pipe_pressure_drop.example"
+ },
+ "pinneapple_physics.closed_form.analyses:thermal_fin_array_base_temperature": {
+  "inputs": {
+   "k_material_w_mk": 200.0,
+   "h_conv_w_m2k": 25.0,
+   "n_fins": 20.0,
+   "fin_thickness_m": 0.001,
+   "fin_length_m": 0.03,
+   "transverse_extent_m": 0.06,
+   "spacing_extent_m": 0.06,
+   "base_thickness_m": 0.005,
+   "power_w": 60.0,
+   "t_ambient_c": 25.0
+  },
+  "source": "src/pinneapple_physics/closed_form/analyses.py:thermal_fin_array_base_temperature.example"
  }
 }

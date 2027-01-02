@@ -88,7 +88,7 @@ def child(argv: list[str]) -> int:
     import contextlib
     import io
 
-    from .runner import build_inputs, resolve
+    from .runner import build_inputs, call_tool, resolve
     copy = os.environ.get("PINNEAPPLE_SMOKE_COPY", "")
     todo = json.loads(Path(argv[0]).read_text())
     signal.signal(signal.SIGALRM, _alarm)
@@ -105,7 +105,7 @@ def child(argv: list[str]) -> int:
                     value, _ = run(tool, inputs)
                 else:
                     obj = resolve(tid)
-                    value = obj(**args)
+                    value = call_tool(obj, args)
                     if tool["kind"] == "class":
                         m = next((m for m in tool["methods"] if m in ("run", "solve", "predict", "evaluate",
                                                                       "simulate", "compute")), None)
@@ -159,7 +159,11 @@ def record(catalog: dict[str, Any], *, stale_only: bool = True, package: str | N
     table = reasons()
     by_pkg: dict[str, list[tuple[dict, dict]]] = defaultdict(list)
     for tid, t in sorted(catalog["tools"].items(), key=lambda kv: (kv[1]["package"], kv[1]["module"], kv[0])):
-        if t["category"] != "executable" or (package and t["package"] != package) or (ids and tid not in ids):
+        if (
+            t["category"] != "executable"
+            or (package and not (t["package"] == package or t["module"] == package or t["module"].startswith(package + ".")))
+            or (ids and tid not in ids)
+        ):
             continue
         inputs = smoke_inputs(t, given)
         if inputs is None or declared_reason(t, table):
@@ -245,13 +249,18 @@ def clean_job_env(copy: Path) -> dict[str, str]:
     """The environment of a smoke child: the copy first on the path, then whatever the parent was given.
 
     The child imports ``pinneapple_studio`` itself (``python -m pinneapple_studio.smoke``), so a checkout driven by
-    ``PYTHONPATH`` instead of an install -- the house workflow -- would die before running any tool. The copy stays
-    first, so the code being measured is the copy's.
+    ``PYTHONPATH`` instead of an install -- the house workflow -- would die before running any tool. When the
+    checkout uses a ``src/`` layout, ``copy / "src"`` comes first so Python resolves imports from the disposable
+    copy ahead of any parent ``PYTHONPATH`` or editable install.
     """
     from .runner import clean_env
     home = copy.parent / f"{copy.name}-home"
     home.mkdir(exist_ok=True)
-    path = os.pathsep.join(p for p in (str(copy), os.environ.get("PYTHONPATH", "")) if p)
+    roots = [str(copy / "src")] if (copy / "src").is_dir() else []
+    roots.append(str(copy))
+    if inherited := os.environ.get("PYTHONPATH", ""):
+        roots.append(inherited)
+    path = os.pathsep.join(roots)
     return clean_env({"PYTHONPATH": path, "MPLBACKEND": "Agg", "PINNEAPPLE_ROOT": str(copy), "HOME": str(home),
                       "MPLCONFIGDIR": str(home / ".mpl"), "PINNEAPPLE_SMOKE_COPY": str(copy),
                       "PINNEAPPLE_STUDIO_CACHE": str(home / "cache"), "OMP_NUM_THREADS": "1",

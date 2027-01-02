@@ -688,3 +688,131 @@ def test_a_table_driven_test_names_the_symbol_it_exercises(tmp_path):
                        "runs_by_default": False}])[0] == "discovered", "a slow (opt-in) test is not default evidence"
     assert "named" in C.STATUS_RULES and "named" in __import__("pinneapple_studio.taxonomy",
                                                               fromlist=["MATURITY"]).MATURITY
+
+
+def test_call_tool_and_smoke_child_handle_positional_only_params(tmp_path, monkeypatch):
+    from pinneapple_studio import smoke
+
+    def _fn(name: str, /, scale: float = 2.0, *, flag: bool = False, **extra):
+        return (name, scale, flag, extra)
+
+    assert runner.call_tool(_fn, {"name": "pipe", "scale": 3.0, "Re": 45000.0}) == (
+        "pipe",
+        3.0,
+        False,
+        {"Re": 45000.0},
+    )
+
+    def _two_pos(first: int = 10, second: int = 20, /):
+        return first + second
+
+    assert runner.call_tool(_two_pos, {"second": 5}) == 15
+
+    pkg = tmp_path / "pkg_pos"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("", encoding="utf-8")
+    (pkg / "mod.py").write_text(
+        "def run_pos(name: str, /, *, flag: bool = False, **kw):\n"
+        "    return {'name': name, 'flag': flag, 'kw': kw}\n",
+        encoding="utf-8",
+    )
+    monkeypatch.syspath_prepend(str(tmp_path))
+    spec = tmp_path / "todo.json"
+    spec.write_text(json.dumps([[{
+        "id": "pkg_pos.mod:run_pos",
+        "kind": "function",
+        "name": "run_pos",
+        "module": "pkg_pos.mod",
+        "methods": [],
+        "form": {"properties": {"name": {"type": "string"}, "flag": {"type": "boolean"}}, "required": ["name"]},
+    }, {"name": "pipe.friction_factor", "Re": 45000.0}]]))
+    import contextlib
+    import io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        smoke.child([str(spec)])
+    rec = json.loads(buf.getvalue().strip().splitlines()[-1])
+    assert rec["ok"] and rec["returned"] == "dict"
+
+
+def test_smoke_record_filters_by_module_prefix(cat, repo, monkeypatch):
+    from pinneapple_studio import smoke
+
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join(p for p in (os.environ.get("PYTHONPATH"), str(ROOT)) if p))
+    sub = {
+        **cat,
+        "tools": {
+            "pinneapple_demo.heat:FinStudy": cat["tools"]["pinneapple_demo.heat:FinStudy"],
+            "pinneapple_demo.other:noop": {
+                **cat["tools"]["pinneapple_demo.heat:FinStudy"],
+                "id": "pinneapple_demo.other:noop",
+                "module": "pinneapple_demo.other",
+                "name": "noop",
+            },
+        },
+    }
+    stats = smoke.record(sub, package="pinneapple_demo.heat", log=lambda *a: None)
+    assert stats["tools"] == 1 and stats["ok"] == 1
+    runs = smoke.read_runs(repo)
+    assert "pinneapple_demo.heat:FinStudy" in runs and "pinneapple_demo.other:noop" not in runs
+
+
+def test_smoke_clean_job_env_prefers_copy_src_over_parent_pythonpath(tmp_path, monkeypatch):
+    import subprocess as sp
+
+    from pinneapple_studio import smoke
+
+    parent = tmp_path / "parent"
+    copy = tmp_path / "copy"
+    _w(parent / "src" / "pkg_two_tree" / "__init__.py", "def probe():\n    raise RuntimeError('imported parent tree')\n")
+    _w(copy / "src" / "pkg_two_tree" / "__init__.py", "def probe():\n    return 'copy'\n")
+
+    monkeypatch.setenv("PYTHONPATH", os.pathsep.join([str(parent / "src"), str(ROOT / "src")]))
+    env = smoke.clean_job_env(copy)
+    spec = tmp_path / "todo.json"
+    spec.write_text(json.dumps([[{
+        "id": "pkg_two_tree:probe",
+        "kind": "function",
+        "name": "probe",
+        "module": "pkg_two_tree",
+        "methods": [],
+        "form": {"properties": {}},
+    }, {}]]))
+    out = sp.run(
+        [sys.executable, "-m", "pinneapple_studio.smoke", str(spec)],
+        cwd=str(tmp_path),
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    rec = json.loads(out.stdout.strip().splitlines()[-1])
+    assert rec["ok"] and rec["returned"] == "str", rec
+
+
+def test_analysis_modules_smoke_coverage():
+    from pinneapple_studio import catalog
+    from pinneapple_studio import coverage as COV
+
+    reasons = COV.reasons()
+    assert "pinneapple_core.analysis" not in reasons
+    assert "pinneapple_physics.closed_form.analyses" not in reasons
+    assert {
+        "pinneapple_core.analysis.registry:analysis",
+        "pinneapple_core.analysis.registry:unregister_analysis",
+        "pinneapple_core.analysis.text:use_language",
+    } <= set(reasons)
+
+    cat = catalog.load()
+    rows = {r["id"]: r for r in COV.tool_rows(cat)}
+    for mod in ("pinneapple_core.analysis", "pinneapple_physics.closed_form.analyses"):
+        mod_rows = [
+            r for tid, r in rows.items()
+            if cat["tools"][tid]["module"] == mod or cat["tools"][tid]["module"].startswith(mod + ".")
+        ]
+        assert mod_rows
+        for r in mod_rows:
+            if r["id"] in reasons:
+                assert r["state"] == "reason", r
+            else:
+                assert r["state"] == "ran", r

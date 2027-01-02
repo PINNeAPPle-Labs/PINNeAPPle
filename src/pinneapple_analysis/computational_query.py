@@ -1,0 +1,125 @@
+"""Local structured answers for a small Portuguese/English query grammar."""
+import ast
+import re
+import unicodedata
+
+import numpy as np
+import sympy as sp
+
+from .colliding_waves import polarization
+
+_X = sp.Symbol("x", real=True)
+
+
+def _expression(source, *, trig=False):
+    """Build from a restricted AST. User strings never reach a symbolic parser."""
+    tree = ast.parse(source.strip().replace("^", "**"), mode="eval")
+    if sum(1 for _ in ast.walk(tree)) > 48:
+        raise ValueError("expression too long")
+
+    def visit(node, allow_power=True):
+        if isinstance(node, ast.Constant) and type(node.value) is int and abs(node.value) <= 1000000:
+            return sp.Integer(node.value)
+        if isinstance(node, ast.Name) and node.id == "x":
+            return _X
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+            return -visit(node.operand, allow_power)
+        if isinstance(node, ast.Call) and trig and isinstance(node.func, ast.Name):
+            if node.func.id in ("sin", "sen", "cos") and len(node.args) == 1 and not node.keywords:
+                fn = sp.cos if node.func.id == "cos" else sp.sin
+                return fn(visit(node.args[0], allow_power))
+        if isinstance(node, ast.BinOp):
+            if isinstance(node.op, ast.Pow):
+                if (allow_power and isinstance(node.right, ast.Constant)
+                        and type(node.right.value) is int and 0 <= node.right.value <= 8):
+                    return visit(node.left, False) ** node.right.value
+                raise ValueError("use simple integer powers 0..8")
+            a, b = visit(node.left, allow_power), visit(node.right, allow_power)
+            if isinstance(node.op, ast.Add):
+                return a+b
+            if isinstance(node.op, ast.Sub):
+                return a-b
+            if isinstance(node.op, ast.Mult):
+                return a*b
+            if isinstance(node.op, ast.Div) and b.is_Rational and b != 0:
+                return a/b
+        raise ValueError("use x, integers, + - * / ^ and numeric denominators")
+
+    return visit(tree.body)
+
+
+def ask(query: str) -> dict:
+    """Try 'resolva x^2=4', 'derive sin(x)', 'integrate x^2' or 'khan-penrose 0.2 0.3'."""
+    if not isinstance(query, str) or not 0 < len(query) <= 160:
+        raise ValueError("expected a short query")
+    q = unicodedata.normalize("NFKD", query.lower())
+    q = " ".join("".join(c for c in q if not unicodedata.combining(c)).strip(" ?").split())
+    match = re.fullmatch(r"(?:khan-penrose|colisao de ondas|wave collision) (\d*\.?\d+) (\d*\.?\d+)", q)
+    if match:
+        u, v = map(float, match.groups())
+        value = float(polarization(u, v))
+        grid = np.linspace(0, 1, 101)
+        return Answer(query=query, method="Khan-Penrose", result=value,
+                    plot=dict(x=grid.tolist(), y=polarization(grid*u, grid*v).tolist(),
+                              label="V(su, sv), 0 ≤ s ≤ 1"),
+                    quantity="V = log(g_xx/D)", units="1", inputs=dict(u=u, v=v),
+                    steps=[f"D = 1-u²-v² = {1-u*u-v*v}", "V = 2 log((√(1-u²)+v)(√(1-v²)+u)/D)"],
+                    domain="u,v >= 0; u²+v² < 1", reference="doi:10.1088/2399-6528/aaaa7f")
+    op, _, source = q.partition(" ")
+    source = source.removeprefix("de ").removeprefix("of ")
+    try:
+        if op in ("solve", "resolva", "resolver"):
+            left, right = source.split("=")
+            f = sp.expand(_expression(left)-_expression(right))
+            poly = sp.Poly(f, _X)
+            if poly.degree() > 4:
+                raise ValueError("maximum equation degree is four")
+            ans = sp.S.Reals if poly.is_zero else sp.FiniteSet(*poly.real_roots())
+            steps = [f"{f} = 0", f"{sp.factor(f)} = 0", f"x ∈ {ans}"]
+        elif op in ("derivada", "derive", "differentiate", "derivative"):
+            f = _expression(source, trig=True)
+            ans = f.diff(_X)
+            steps = [f"d/dx ({f})", str(ans)]
+        elif op in ("integral", "integre", "integrate"):
+            f = sp.expand(_expression(source))
+            ans = sp.Poly(f, _X).integrate().as_expr() + sp.Symbol("C")
+            steps = [f"∫ ({f}) dx", str(ans), f"d/dx = {ans.diff(_X)}"]
+        else:
+            raise ValueError("try: resolva x^2=4 | derive sin(x) | integral x^2 | khan-penrose 0.2 0.3")
+    except SyntaxError as exc:
+        raise ValueError("invalid expression") from exc
+    grid = np.linspace(-3, 3, 101)
+    with np.errstate(all="ignore"):
+        samples = np.broadcast_to(sp.lambdify(_X, f, "numpy")(grid), grid.shape).astype(float)
+    plot = {}
+    if np.isfinite(samples).all():
+        plot["plot"] = dict(x=grid.tolist(), y=samples.tolist(), label=f"f(x) = {f}, −3 ≤ x ≤ 3")
+    return Answer(query=query, method=op, expression=str(f), result=str(ans), **plot,
+                latex=sp.latex(ans), steps=steps, domain="x ∈ ℝ")
+
+
+class Answer(dict):
+    """JSON-compatible result with an inline notebook view."""
+
+    def _repr_html_(self):
+        from html import escape
+
+        title = escape(self["query"])
+        steps = "".join(f"<li>{escape(step)}</li>" for step in self["steps"])
+        chart = ""
+        if "plot" in self:
+            plot = self["plot"]
+            y = plot["y"]
+            lo, hi = min(y), max(y)
+            points = " ".join(f"{i*4},{120-110*(v-lo)/(hi-lo or 1)}" for i, v in enumerate(y))
+            chart = (
+                f'<figure><figcaption>{escape(plot["label"])} · [{lo:.4g}, {hi:.4g}]</figcaption>'
+                f'<svg viewBox="0 0 400 130" width="100%" role="img" aria-label="{escape(plot["label"])}">'
+                f'<polyline points="{points}" stroke="#0891b2" stroke-width="2" fill="none"/></svg></figure>'
+            )
+        return (
+            '<section style="max-width:640px;padding:16px;border:1px solid #7896aa;border-radius:12px">'
+            f'<strong>PINNeAPPle · {title}</strong><h2>{escape(str(self["result"]))}</h2>'
+            f'<small>{escape(self["domain"])}</small>{chart}<ol>{steps}</ol>'
+            f'<small>{escape(self.get("reference", ""))}</small></section>'
+        )

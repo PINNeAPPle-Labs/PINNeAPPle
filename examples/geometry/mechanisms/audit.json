@@ -1,0 +1,113 @@
+{
+  "assets": {
+    "Gen1.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 82,
+      "open_or_nonmanifold": 0,
+      "sha256": "6d7cb14d6df785069b0da6bb3fbc0787b9d4ac034bfe8ce7296b42927768f03b"
+    },
+    "Gen1_corte.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 341,
+      "open_or_nonmanifold": 45,
+      "sha256": "2a2193a692a948dbebfab64f87059f63ec068370b7ee7a3503e0733f71754cb5"
+    },
+    "Gen2.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 60,
+      "open_or_nonmanifold": 0,
+      "sha256": "959528b7865863f1dc66fdbe63fe5275a43f4d5ab25e9a11918d00762539460a"
+    },
+    "Gen2_corte.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 346,
+      "open_or_nonmanifold": 35,
+      "sha256": "fda8e644a022ce78686bf8788bd36fb7a7255d0dddfd809886bba32385110e79"
+    },
+    "Gen3.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 60,
+      "open_or_nonmanifold": 0,
+      "sha256": "b7d9b3309beda18025834e1ff962bb00ec93aa5a0ecefcde9c66e5f5f2d613d3"
+    },
+    "Gen3_corte.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 345,
+      "open_or_nonmanifold": 33,
+      "sha256": "1dacaca91b7ca3e068af708777b89d75725429011b35ec59cc01396ccdc9fe0c"
+    },
+    "Raptor1.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 183,
+      "open_or_nonmanifold": 0,
+      "sha256": "11e9bad100521a6a933e30d9b4bb096fdbdcaec46c6e3c51daf1737c4d7537f9"
+    },
+    "Raptor1_corte.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 273,
+      "open_or_nonmanifold": 85,
+      "sha256": "192393f074f68bf72d14c1972e969c4f92efca847554df795f338c88ecc390bf"
+    },
+    "Raptor2.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 157,
+      "open_or_nonmanifold": 0,
+      "sha256": "3045e8d090dba83c7b4df765640f2c3f11ffa7fcef3acc479dd7c1016dea9cdc"
+    },
+    "Raptor2_corte.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 255,
+      "open_or_nonmanifold": 75,
+      "sha256": "abafc6c0ce086ee5698f22b230dd84f704c7279c88f08fd76e609bd069dfa88f"
+    },
+    "Raptor3.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 133,
+      "open_or_nonmanifold": 0,
+      "sha256": "7faa881e3bf91a83322c4e3ac79f17707229d7d1503499b36d80a1f8419bc863"
+    },
+    "Raptor3_corte.glb": {
+      "degenerate_faces": 0,
+      "inconsistent_winding": 0,
+      "instances": 237,
+      "open_or_nonmanifold": 62,
+      "sha256": "5d25b7d12d028c98de08c63f09482ed1dae82c654f908276934d2e86166b5d0e"
+    }
+  },
+  "evidence": "L0",
+  "families": {
+    "Gen": {
+      "identical_geometry": false,
+      "internal_instances": [
+        296,
+        311,
+        312
+      ],
+      "shared_instances": 259
+    },
+    "Raptor": {
+      "identical_geometry": true,
+      "internal_instances": [
+        143,
+        143,
+        143
+      ],
+      "shared_instances": 143
+    }
+  },
+  "reference_comparison": "not evaluated",
+  "scale": "normalized",
+  "schema": 1,
+  "simulation_ready": false
+}

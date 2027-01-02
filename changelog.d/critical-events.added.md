@@ -1,0 +1,1 @@
+- Add experimental gradient trend and sampled upper-bound screens in `pinneapple_analysis.critical_events`.

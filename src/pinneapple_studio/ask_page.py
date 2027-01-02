@@ -38,7 +38,7 @@ PAGE = """<!doctype html>
 <form><input id="question" aria-label="Consulta" maxlength="160" required value="pêndulo 1 m a 60 graus">
 <button>Calcular</button></form><nav aria-label="Exemplos"></nav><p role="status" id="message"></p>
 <article hidden><small id="method"></small><h2></h2><div id="domain"></div>
-<p id="label"></p><canvas role="img"></canvas><ol></ol><small id="ref"></small>
+<p id="label"></p><canvas role="img"></canvas><output id="sample"></output><ol></ol><small id="ref"></small>
 <p><button id="download">Salvar JSON</button></p></article>
 <footer>Consultas experimentais · Use os exemplos como modelo. Em luz radial, M é o raio gravitacional GM/c².</footer>
 </main><script src="ask.js"></script></html>"""
@@ -46,7 +46,9 @@ PAGE = """<!doctype html>
 SCRIPT = """
 const $ = s => document.querySelector(s);
 const examples = ['resolva x^2=4','derive sin(x)','integral x^2','pêndulo 1 m a 60 graus',
-                  'luz radial 4M até 14M','colisão de ondas 0.2 0.3','compare ondas'];
+                  'luz radial 4M até 14M','colisão de ondas 0.2 0.3','compare ondas',
+                  'converta 2,5 MPa para bar','constante G','autovalores [[2,1],[1,2]]',
+                  'EDO dx/dt=x*(1-x); x(0)=0.1; t=10'];
 let current;
 for (const text of examples) {
   const b = document.createElement('button'); b.textContent = text;
@@ -74,8 +76,17 @@ function draw() {
   });
 }
 window.addEventListener('resize',draw);
+$('canvas').onpointermove=e=>{
+  const p=current?.plot;
+  if(!p)return;
+  const f=Math.max(0,Math.min(1,(e.offsetX-72)/Math.max(1,e.target.clientWidth-84)));
+  const i=Math.round(f*(p.x.length-1));
+  const values=[p.x[i],p.y[i]];
+  if(p.second)values.push(p.second[i]);
+  $('#sample').textContent=values.map(v=>Number(v.toPrecision(7))).join(' · ');
+};
 function display(a) {
-  current=a; $('article').hidden=false; $('#method').textContent=a.method+' · '+a.query;
+  current=a; $('#sample').textContent=''; $('article').hidden=false; $('#method').textContent=a.method+' · '+a.query;
   $('h2').textContent=(typeof a.result==='number'?Number(a.result.toPrecision(10)):a.result)+' '+(a.units||'');
   $('#domain').textContent=a.domain; $('#ref').textContent=a.reference||'';
   $('ol').replaceChildren();
@@ -102,7 +113,14 @@ $('form').onsubmit=async e=>{
       if(!response.ok) throw Error('Falha ao consultar o cálculo.');
       const job=await response.json();
       if(job.status==='done'){display(job.result);msg.textContent='';return;}
-      if(['failed','cancelled'].includes(job.status)) throw Error('Confira os parâmetros e o formato dos exemplos.');
+      if(job.status==='cancelled')throw Error('Consulta cancelada.');
+      if(job.status==='failed'){
+        const reason=String(job.error||'');
+        if(reason.includes('singular matrix'))throw Error('A matriz é singular e não possui inversa.');
+        if(reason.includes('cannot convert'))throw Error('As unidades têm dimensões incompatíveis.');
+        if(reason.includes('integration limits'))throw Error('A integração excedeu os limites. Reduza o tempo final.');
+        throw Error('Confira os parâmetros e o formato dos exemplos.');
+      }
     }
     throw Error('Tempo de espera excedido. Identificador '+job_id);
   }catch(err){msg.textContent=err.message;}

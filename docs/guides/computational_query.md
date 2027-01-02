@@ -75,3 +75,27 @@ are stored in the Studio queue. Use trusted local data only.
   interpolation from a 64-cell grid. The network uses 64 random features
   and 16 × 16 collocation centers. This compares two configurations,
   without controlling for compute cost or variability across seeds.
+
+## Measurements, matrices and scalar initial value problems
+
+| Query | Meaning |
+|---|---|
+| `converta 2,5 MPa para bar` | 25 bar. Prefix case matters. Leave spaces around the value and units. |
+| `convert 25 °C to K` | Absolute temperature, not a temperature difference. |
+| `constante G` | SI value, standard uncertainty and SciPy version. |
+| `det [[2,1],[1,2]]` | Exact determinant of an integer matrix. |
+| `inversa [[2,1],[1,2]]` | Rational inverse of a nonsingular matrix. |
+| `autovalores [[2,1],[1,2]]` | Exact roots with multiplicity, including complex values. |
+| `EDO dx/dt=x*(1-x); x(0)=0.1; t=10` | Final state and 101 samples of the logistic trajectory. |
+
+Unit conversions use `pinneapple_data.physical_units` with single-token units.
+Constants are case-sensitive: c, G, h, hbar, k_B, N_A, e, m_e, m_p, alpha,
+epsilon_0, mu_0. The reported uncertainty is the one in the installed SciPy table.
+Use JSON square matrices of size 1–4, integer entries up to 10000 in absolute
+value. English aliases include determinant, inverse and eigenvalues.
+
+ODE/EDO accepts a scalar autonomous polynomial in x through degree four.
+Use a decimal point, |x(0)| < 10000, coefficients of magnitude at most
+1000 and a final time in [1e-6, 100]. DOP853 uses rtol=1e-9 and atol=1e-11.
+The evaluation budget is 20000. A failed integration does not establish
+a singularity. Hover over the Studio chart to read the nearest sampled point.

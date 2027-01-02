@@ -52,8 +52,15 @@ def ask(query: str) -> dict:
     """Try 'resolva x^2=4', 'derive sin(x)', 'integrate x^2' or 'khan-penrose 0.2 0.3'."""
     if not isinstance(query, str) or not 0 < len(query) <= 160:
         raise ValueError("expected a short query")
+    from .ask_science import science_query
+
+    science = science_query(query)
+    if science is not None:
+        return Answer(query=query, **science)
     q = unicodedata.normalize("NFKD", query.lower())
     q = " ".join("".join(c for c in q if not unicodedata.combining(c)).strip(" ?").split())
+    if q.startswith(("edo ", "ode ")):
+        return _trajectory(query, q)
     physics = _physics(query, q)
     if physics is not None:
         return physics
@@ -194,3 +201,46 @@ def _physics(query, q):
                       max_abs_error=error,
                       plot=dict(x=points[:, 1].tolist(), y=points[:, 0].tolist(), label="t/M × r/M"))
     return None
+
+
+def _trajectory(query, q):
+    """Solve a scalar autonomous polynomial initial value problem."""
+    from scipy.integrate import solve_ivp
+
+    number = r"([+-]?(?:\d+(?:\.\d*)?|\.\d+))"
+    match = re.fullmatch(r"(?:edo|ode)\s+dx/dt\s*=\s*([^;]+);\s*x\(0\)\s*=\s*"
+                         + number + r";\s*t\s*=\s*" + number, q)
+    if not match:
+        raise ValueError("EDO dx/dt=x*(1-x); x(0)=0.1; t=10")
+    try:
+        poly = sp.Poly(_expression(match[1]), _X)
+    except SyntaxError as exc:
+        raise ValueError("invalid polynomial") from exc
+    initial, end = map(float, match.groups()[1:])
+    if (poly.degree() > 4 or abs(initial) >= 1e4 or not 1e-6 <= end <= 100
+            or any(abs(c) > 1e3 for c in poly.all_coeffs())):
+        raise ValueError("outside scalar ODE limits")
+    coefficients = list(map(float, poly.all_coeffs()))
+    evaluations = 0
+
+    def rhs(t, state):
+        nonlocal evaluations
+        evaluations += 1
+        if evaluations > 20000 or not np.isfinite(state[0]) or abs(state[0]) > 1e8:
+            raise ValueError("integration limits exceeded")
+        result = 0.0
+        for c in coefficients:
+            result = result*state[0] + c
+        return [result]
+
+    grid = np.linspace(0, end, 101)
+    sol = solve_ivp(rhs, (0, end), [initial], method="DOP853", t_eval=grid, rtol=1e-9, atol=1e-11)
+    if not sol.success or not np.isfinite(sol.y).all():
+        raise ValueError("integration failed")
+    return Answer(query=query, method="DOP853", domain=f"0 ≤ t ≤ {end:g}",
+                  result=float(sol.y[0, -1]), quantity=f"x({end:g})",
+                  inputs=dict(rhs=str(poly.as_expr()), x0=initial, end=end),
+                  steps=[f"dx/dt = {poly.as_expr()}", f"x(0) = {initial:g}",
+                         f"rtol = 10⁻⁹ · atol = 10⁻¹¹ · nfev = {sol.nfev}",
+                         f"x({end:g}) = {sol.y[0,-1]:.10g}"],
+                  plot=dict(x=grid.tolist(), y=sol.y[0].tolist(), label="x(t)"))

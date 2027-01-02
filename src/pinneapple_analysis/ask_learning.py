@@ -7,7 +7,45 @@ import numpy as np
 from .ask_dynamics import _NUM, _answer, _heat
 
 
-def _train(alpha, end):
+def _fit_all(rate, initial):
+    """Train both layers of s*tanh(s*w+b)@W by nonlinear least squares."""
+    from scipy.optimize import least_squares
+
+    s = (np.arange(96)[:, None]+.5)/96
+    rng = np.random.default_rng(42)
+    start = rng.normal(size=(4, 10))
+    start[0] *= 3
+    start[0, 0] = -max(rate)/2
+    start[2:] *= .1
+
+    def evaluate(params, jac=False):
+        w, b, *rows = params.reshape(4, -1)
+        z = np.tanh(s*w+b)
+        dz = 1-z*z
+        blocks = []
+        for j, (k, weight) in enumerate(zip(rate, rows)):
+            basis = (1+k*s)*z+s*w*dz
+            if not jac:
+                blocks.append(basis @ weight+k*initial[j])
+                continue
+            db = ((1+k*s)-2*s*w*z)*dz
+            dw = s*(db+dz)
+            out = [np.zeros_like(z), np.zeros_like(z)]
+            out[j] = basis
+            blocks.append(np.hstack([dw*weight, db*weight, *out]))
+        return np.concatenate(blocks)
+
+    fit = least_squares(evaluate, start.ravel(), jac=lambda p: evaluate(p, True),
+                        method="lm", max_nfev=1500, gtol=1e-12, ftol=1e-12, xtol=1e-12)
+    params = fit.x.reshape(start.shape)
+    info = dict(evaluations=fit.nfev, optimizer_status=int(fit.status),
+                initial_rms=float(np.sqrt(np.mean(evaluate(start)**2))),
+                final_rms=float(np.sqrt(np.mean(fit.fun**2))),
+                changes=np.linalg.norm(params-start, axis=1).tolist())
+    return params[0], params[1], params[2:].T, info
+
+
+def _train(alpha, end, full=False):
     if not (1e-8 <= alpha <= 1 and 1e-6 <= end <= 1e6 and 1e-5 <= alpha*end <= .1):
         raise ValueError("expected 1e-5 <= alpha*t <= 0.1")
     # Sine modes enforce both endpoints. s=t/T enforces initial values at s=0.
@@ -20,11 +58,14 @@ def _train(alpha, end):
         z = np.tanh(s[:, None]*w + bias)
         return s[:, None]*z, z+s[:, None]*w*(1-z*z)
 
-    phi, deriv = features((np.arange(96)+.5)/96)
-    weights = np.column_stack([
-        np.linalg.lstsq(deriv+k*phi, np.full(96, -k*a), rcond=1e-11)[0]
-        for k, a in zip(rate, initial)
-    ])
+    if full:
+        w, bias, weights, info = _fit_all(rate, initial)
+    else:
+        phi, deriv = features((np.arange(96)+.5)/96)
+        weights = np.column_stack([
+            np.linalg.lstsq(deriv+k*phi, np.full(96, -k*a), rcond=1e-11)[0]
+            for k, a in zip(rate, initial)
+        ])
     # Independent time samples, including both endpoints.
     s = np.linspace(0, 1, 65)
     phi, deriv = features(s)
@@ -46,6 +87,12 @@ def _train(alpha, end):
     result.update(units="K", final_errors=dict(pinn=float(error), fd=float(baseline)),
                   model=dict(w=w.tolist(), bias=bias.tolist(), output=weights.tolist(),
                              initial=initial.tolist(), modes=[1, 3]))
+    if full:
+        result["method"] = "Modal PINN · all layers · LM"
+        result["training"] = info
+        result["steps"].append(f"RMS: {info['initial_rms']:.3g} → {info['final_rms']:.3g}")
+        if info["optimizer_status"] == 0:
+            result["steps"].append("LM · 1500 evaluations · budget exhausted")
     return result
 
 
@@ -97,6 +144,9 @@ def _discover():
 
 
 def learning_query(q):
+    match = re.fullmatch(r"pinn (?:full|completa) (?:calor|heat) alpha="+_NUM+" t="+_NUM, q)
+    if match:
+        return _train(*map(float, match.groups()), full=True)
     match = re.fullmatch(r"pinn (?:calor|heat) alpha="+_NUM+" t="+_NUM, q)
     if match:
         return _train(*map(float, match.groups()))
@@ -106,3 +156,63 @@ def learning_query(q):
     if q in ("sindy logistica", "sindy logistic"):
         return _discover()
     raise ValueError("invalid learning query")
+
+
+def discover_csv(text):
+    """Fit a scalar autonomous quadratic ODE on the first 80% of a t,x CSV."""
+    import csv
+    import hashlib
+    import io
+    from scipy.integrate import solve_ivp
+    from .inverse_problems.discovery import discover_ode
+
+    if not isinstance(text, str) or len(text.encode("utf-8")) > 65536:
+        raise ValueError("CSV: máximo de 64 KiB")
+    rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff")), strict=True))
+    if not rows or rows[0] != ["t", "x"] or not 101 <= len(rows) <= 1001:
+        raise ValueError("CSV: use t,x e 100 a 1000 amostras")
+    if any(len(row) != 2 for row in rows[1:]):
+        raise ValueError("CSV: use duas colunas")
+    try:
+        t, x = np.array(rows[1:], dtype=float).T
+    except ValueError:
+        raise ValueError("CSV: use números com ponto decimal") from None
+    if not np.isfinite(t).all() or not np.isfinite(x).all() or np.max(abs(x)) > 1e6:
+        raise ValueError("CSV: valores inválidos")
+    dt = np.diff(t)
+    if not 1e-8 <= dt[0] <= 1e4 or not np.allclose(dt, dt[0], rtol=1e-9, atol=0):
+        raise ValueError("CSV: o tempo deve ser crescente e uniforme")
+    cut = 4*len(x)//5
+    scale = np.ptp(x[:cut])
+    if scale <= 1e-10:
+        raise ValueError("CSV: sinal constante")
+    fit = discover_ode(t[:cut], x[:cut], ["x"], window=7, n_bootstrap=24, seed=42)
+    terms = fit["per_state"]["x"]["terms"]
+    if not terms or not set(terms).issubset({"1", "x", "x*x"}):
+        raise ValueError("CSV: modelo não identificado")
+    a, b, c = [terms.get(k, {}).get("coefficient", 0.) for k in ("1", "x", "x*x")]
+    calls = 0
+
+    def rhs(_, y):
+        nonlocal calls
+        calls += 1
+        if calls > 10000 or abs(y[0]) > 1e9:
+            raise ValueError("CSV: previsão instável")
+        return a+y*(b+c*y)
+
+    grid = t[cut-1:]-t[cut-1]
+    sol = solve_ivp(rhs, (0, grid[-1]), [x[cut-1]], t_eval=grid, rtol=1e-9, atol=1e-11)
+    if not sol.success:
+        raise ValueError("CSV: previsão instável")
+    predicted = sol.y[0, 1:]
+    error = np.sqrt(np.mean((predicted-x[cut:])**2))/scale
+    answer = _answer("SINDy · CSV", dict(samples=len(x), train=cut, holdout=len(x)-cut,
+                     sha256=hashlib.sha256(text.encode()).hexdigest()),
+                     "dx/dt = a + bx + cx²", fit["equations"][0],
+                     [f"Ajuste: {cut} pontos", f"Teste temporal: {len(predicted)} pontos"],
+                     dict(x=t[cut:].tolist(), y=x[cut:].tolist(), second=predicted.tolist(),
+                          label="x(t) · observado / previsto"),
+                     {"RMSE / amplitude de treino": (error, .05),
+                      "1 − min bootstrap inclusion": (1-min(v["inclusion"] for v in terms.values()), .2)})
+    answer["terms"] = terms
+    return answer

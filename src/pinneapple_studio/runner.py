@@ -276,4 +276,4 @@ def ask_job(params: dict[str, Any], ctx) -> dict[str, Any]:
     from pinneapple_analysis.computational_query import ask
 
     ctx.progress(0.1, "PINNeAPPle Ask")
-    return dict(ask(params["query"]))
+    return dict(ask(params["query"], csv_text=params.get("csv_text")))

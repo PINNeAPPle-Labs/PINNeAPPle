@@ -235,3 +235,39 @@ library, seven-point derivative window and 24 bootstrap fits. The learned
 coefficients drive a new integration starting at 0.25. The plot compares
 this independent trajectory with the exact logistic solution. The check
 does not assess robustness on noisy experimental data.
+
+### Train both network layers
+
+Use `pinn completa calor alpha=0.01 t=1` or `pinn full heat alpha=0.01 t=1`
+for a 10-unit hidden layer with trainable slopes, biases and both output
+columns. The same two spatial sine modes and exact initial conditions
+remain fixed. SciPy Levenberg–Marquardt uses the analytic parameter
+Jacobian of the residual at 96 times. The export includes training
+RMS, weight changes and termination status. Status zero means the
+1500-evaluation budget was exhausted, even if the independent numerical
+checks passed. Replay with the same formula as the fixed-feature model.
+
+### Fit a scalar ODE from CSV
+
+In Studio open **Descobrir equação de um CSV**, select a UTF-8 file and
+choose **Ajustar equação**. Studio persists submitted text and results in
+the job queue. For local in-memory fitting, use Python:
+
+```python
+import numpy as np
+import pinneapple as pp
+
+times = np.linspace(0, 6, 301)
+csv_text = "t,x\n" + "".join(f"{t},{1/(1+9*np.exp(-t))}\n" for t in times)
+answer = pp.ask("sindy csv", csv_text=csv_text)
+print(answer["result"], answer["numerical_status"])
+```
+
+Use a comma delimiter, decimal points, header t,x and 100–1000 finite
+uniformly spaced observations (64 KiB maximum). Time must increase.
+The first 80% (rounded down) feed discovery including smoothing and model
+selection. The last training state seeds a free rollout over the remainder.
+The graph compares predictions with the withheld observations. REVIEW
+indicates normalized RMSE above 5% of training range or a selected term
+appearing in fewer than 80% of 24 bootstrap refits. This scalar autonomous
+quadratic library cannot identify hidden variables or external forcing.

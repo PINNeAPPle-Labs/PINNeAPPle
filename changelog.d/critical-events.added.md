@@ -6,3 +6,4 @@
 - Add Ask field benchmarks for standing waves, a quantum well and viscous Burgers with a Studio membrane map.
 - Add interactive Lorenz and Rössler projections, finite-window QR estimates and a logistic bifurcation scan to Studio Ask.
 - Add modal heat PINN fitting, single-mode diffusivity estimation and synthetic SINDy discovery to Ask.
+- Fit scalar SINDy models from CSV with chronological holdout and train both layers of the modal heat PINN in Ask.

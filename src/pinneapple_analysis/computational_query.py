@@ -48,12 +48,18 @@ def _expression(source, *, trig=False):
     return visit(tree.body)
 
 
-def ask(query: str) -> dict:
+def ask(query: str, *, csv_text: str | None = None) -> dict:
     """Try 'resolva x^2=4', 'derive sin(x)', 'integrate x^2' or 'khan-penrose 0.2 0.3'."""
     if not isinstance(query, str) or not 0 < len(query) <= 160:
         raise ValueError("expected a short query")
     from .ask_science import science_query
 
+    if csv_text is not None:
+        if query.strip().lower() != "sindy csv":
+            raise ValueError("CSV requires sindy csv")
+        from .ask_learning import discover_csv
+
+        return Answer(query=query, **discover_csv(csv_text))
     science = science_query(query)
     if science is not None:
         return Answer(query=query, **science)

@@ -25,8 +25,15 @@ def register_ask(router, queue):
         query = body.get("query")
         if not isinstance(query, str) or not query.strip() or len(query) > 160:
             raise HTTPException(422, "Expected a query of 1–160 characters")
+        params = {"query": query}
+        if "csv_text" in body or query.strip().lower() == "sindy csv":
+            raw = body.get("csv_text")
+            if (query.strip().lower() != "sindy csv" or not isinstance(raw, str)
+                    or not raw.strip() or len(raw.encode()) > 65536):
+                raise HTTPException(422, "Expected sindy csv with up to 64 KiB of CSV text")
+            params["csv_text"] = raw
         try:
-            return {"job_id": queue().submit("ask", {"query": query}, max_seconds=30)}
+            return {"job_id": queue().submit("ask", params, max_seconds=30)}
         except KeyError:
             raise HTTPException(503, "Ask worker unavailable") from None
 
@@ -36,7 +43,11 @@ PAGE = """<!doctype html>
 <title>PINNeAPPle Ask</title>
 <link rel="stylesheet" href="ask.css"><main><header>PINNeAPPle / ASK</header><h1>O que você quer calcular?</h1>
 <form><input id="question" aria-label="Consulta" maxlength="160" required value="pêndulo 1 m a 60 graus">
-<button>Calcular</button></form><nav aria-label="Exemplos"></nav><p role="status" id="message"></p>
+<button>Calcular</button></form><details><summary>Descobrir equação de um CSV</summary>
+<p>Use o cabeçalho t,x e 100 a 1000 amostras em intervalos iguais. Até 64 KiB, UTF-8.
+A fila do Studio armazena o arquivo e o resultado. Envie apenas dados autorizados.</p>
+<input type="file" id="csv" accept=".csv,text/csv" aria-label="Série temporal CSV">
+<button id="fit">Ajustar equação</button></details><nav aria-label="Exemplos"></nav><p role="status" id="message"></p>
 <article hidden><small id="method"></small><h2></h2><div id="domain"></div>
 <p id="label"></p><canvas role="img"></canvas><output id="sample"></output>
 <figure id="membrane" hidden><canvas id="map" role="img" aria-label="Deslocamento da membrana"></canvas>
@@ -58,7 +69,7 @@ const examples = ['resolva x^2=4','derive sin(x)','integral x^2','pêndulo 1 m a
                   'calor alpha=0.01 t=1','rabi omega=2 delta=0 t=1.570796',
                   'onda 1d c=1 t=0.25','onda 2d c=1 t=0.25','Schrödinger t=0.1','burgers nu=0.1 t=1',
                   'lorenz rho=28 t=60','Rössler c=5.7 t=60','bifurcação logística',
-                  'pinn calor alpha=0.01 t=1','difusividade dt=1 [10,9.06,8.21,7.44,6.74]','sindy logística'];
+                  'pinn calor alpha=0.01 t=1','difusividade dt=1 [10,9.06,8.21,7.44,6.74]','sindy logística','pinn completa calor alpha=0.01 t=1'];
 let current;
 for (const text of examples) {
   const b = document.createElement('button'); b.textContent = text;
@@ -183,12 +194,19 @@ $('#download').onclick=()=>{
   link.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
   link.download='pinneapple-ask.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 };
+$('#fit').onclick=()=>{$('#question').value='sindy csv';$('form').requestSubmit();};
 $('form').onsubmit=async e=>{
   e.preventDefault();const msg=$('#message');$('article').hidden=true;msg.textContent='Calculando…';
   const buttons=document.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
   try {
+    const payload={query:$('#question').value};
+    if(payload.query.trim().toLowerCase()==='sindy csv'){
+      const file=$('#csv').files[0];
+      if(!file||file.size>65536)throw Error('Escolha um CSV de até 64 KiB.');
+      payload.csv_text=await file.text();
+    }
     const r=await fetch('ask',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({query:$('#question').value})});
+      body:JSON.stringify(payload)});
     if(!r.ok) throw Error('Não foi possível enviar a consulta. HTTP '+r.status);
     const {job_id}=await r.json();
     for(let i=0;i<120;i++){
@@ -200,6 +218,7 @@ $('form').onsubmit=async e=>{
       if(job.status==='cancelled')throw Error('Consulta cancelada.');
       if(job.status==='failed'){
         const reason=String(job.error||'');
+        if(reason.startsWith('ValueError: CSV:'))throw Error(reason.slice(12));
         if(reason.includes('singular matrix'))throw Error('A matriz é singular e não possui inversa.');
         if(reason.includes('cannot convert'))throw Error('As unidades têm dimensões incompatíveis.');
         if(reason.includes('integration limits'))throw Error('A integração excedeu os limites. Reduza o tempo final.');

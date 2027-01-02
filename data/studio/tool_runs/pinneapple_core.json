@@ -3,15 +3,15 @@
   "code_hash": "33ae916af8268a6b",
   "inputs": {},
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "dict",
-  "seconds": 4.2
+  "seconds": 7.35
  },
  "pinneapple_core.analysis.contracts:InputSpec": {
   "code_hash": "431082e33adbc4fd",
   "inputs": {},
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "InputSpec",
   "seconds": 0.0
  },
@@ -19,16 +19,8 @@
   "code_hash": "eaa717227b6949be",
   "inputs": {},
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "list",
-  "seconds": 0.0
- },
- "pinneapple_core.analysis.registry:analysis": {
-  "code_hash": "ba355f559d1ad908",
-  "inputs": {},
-  "ok": true,
-  "recorded": "2027-01-01",
-  "returned": "function",
   "seconds": 0.0
  },
  "pinneapple_core.analysis.registry:analysis_card": {
@@ -37,7 +29,7 @@
    "name": "pipe.friction_factor"
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "dict",
   "seconds": 0.0
  },
@@ -47,7 +39,7 @@
    "name": "pipe.friction_factor"
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "Analysis",
   "seconds": 0.0
  },
@@ -59,7 +51,7 @@
    "rel_rough": 0.00045
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "Result",
   "seconds": 0.0
  },
@@ -73,7 +65,7 @@
    }
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "str",
   "seconds": 0.0
  },
@@ -81,7 +73,7 @@
   "code_hash": "add242c55c4076eb",
   "inputs": {},
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "str",
   "seconds": 0.0
  },
@@ -92,18 +84,8 @@
    "pt": "v\u00e1lvula"
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "dict",
-  "seconds": 0.0
- },
- "pinneapple_core.analysis.text:use_language": {
-  "code_hash": "bacc24de92fcada8",
-  "inputs": {
-   "lang": "en"
-  },
-  "ok": true,
-  "recorded": "2027-01-01",
-  "returned": "_GeneratorContextManager",
   "seconds": 0.0
  },
  "pinneapple_core.backend:JaxPhysicsBackend": {

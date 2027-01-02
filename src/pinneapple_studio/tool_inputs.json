@@ -10812,12 +10812,6 @@
   },
   "source": "src/pinneapple_core/analysis/text.py"
  },
- "pinneapple_core.analysis.text:use_language": {
-  "inputs": {
-   "lang": "en"
-  },
-  "source": "src/pinneapple_core/analysis/text.py"
- },
  "pinneapple_physics.closed_form.analyses:acoustics_helmholtz_frequency": {
   "inputs": {
    "port_radius_m": 0.025,

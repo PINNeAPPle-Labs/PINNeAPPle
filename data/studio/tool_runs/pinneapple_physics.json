@@ -686,9 +686,9 @@
    "port_radius_m": 0.025
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "dict",
-  "seconds": 3.34
+  "seconds": 7.23
  },
  "pinneapple_physics.closed_form.analyses:pipe_friction_factor": {
   "code_hash": "3dea34b7d08a3128",
@@ -697,7 +697,7 @@
    "rel_rough": 0.00045
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "dict",
   "seconds": 0.0
  },
@@ -711,7 +711,7 @@
    "rho": 998.0
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "dict",
   "seconds": 0.0
  },
@@ -730,7 +730,7 @@
    "transverse_extent_m": 0.06
   },
   "ok": true,
-  "recorded": "2027-01-01",
+  "recorded": "2027-01-02",
   "returned": "dict",
   "seconds": 0.0
  },

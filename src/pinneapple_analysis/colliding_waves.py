@@ -82,3 +82,23 @@ def fit_polarization(extent=0.5, cells=16, width=64, seed=42):
     target = 2*u/(1-v*v) + 2*v/(1-u*u)
     output = np.linalg.lstsq(operator.reshape(-1, width), target.ravel(), rcond=1e-10)[0]
     return PolarizationNet(extent, weights, output)
+
+
+def compare_polarization():
+    """Compare on 63x63 shifted points, independent of grid and training nodes."""
+    grid, field = march(0.5, 64)
+    model = fit_polarization(seed=42)
+    axis = (np.arange(63) + 0.37) / 126
+    u, v = axis[:, None], axis[None, :]
+    exact = polarization(u, v)
+    # Bilinear interpolation to the same points used by the network.
+    rows = np.array([np.interp(axis, grid, row) for row in field])
+    interpolated = np.array([np.interp(axis, grid, col) for col in rows.T]).T
+    errors = (abs(interpolated - exact), abs(model(u, v) - exact))
+    return {
+        "axis": axis.tolist(),
+        "metrics": [{"method": name, "max_abs": float(err.max()),
+                     "rmse": float(np.sqrt(np.mean(err**2))),
+                     "diagonal": np.diag(err).tolist()}
+                    for name, err in zip(("FD 64 + bilinear", "PINN 64"), errors)]
+    }

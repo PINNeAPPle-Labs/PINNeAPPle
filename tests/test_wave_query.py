@@ -45,3 +45,12 @@ class WaveQueryTests(unittest.TestCase):
             self.assertIn("<svg", answer._repr_html_())
             self.assertEqual(len(answer["plot"]["y"]), 101)
             json.dumps(answer, allow_nan=False)
+
+    def test_comparison(self):
+        answer = pp.ask("compare ondas")
+        fd, net = answer["metrics"]
+        self.assertLess(fd["max_abs"], 0.001)
+        self.assertLess(net["max_abs"], 1e-5)
+        self.assertEqual(answer._repr_html_().count("<polyline"), 2)
+        self.assertEqual(len(answer["plot"]["second"]), 63)
+        json.dumps(answer, allow_nan=False)

@@ -1,2 +1,3 @@
 - Add experimental gradient trend, sampled upper-bound, linear stability and stress refinement screens in `pinneapple_analysis.critical_events` with VeriPhysics ledger support for peak refinement. Add experimental scalar equilibrium continuation, local bifurcation tests and symbolic 4D curvature, Kerr geometry, geodesics and tidal diagnostics.
 - Add experimental `pp.ask` notebook answers and a reduced Khan–Penrose polarization benchmark with characteristic and physics-informed solvers.
+- Add the Studio Ask panel, nonlinear pendulum periods and Schwarzschild radial light travel times.

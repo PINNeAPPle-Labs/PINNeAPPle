@@ -151,6 +151,10 @@ def router(queue=None) -> APIRouter:
             raise HTTPException(404, f"unknown gallery entry {entry_id}")
         return e
 
+    from .ask_page import register_ask
+
+    register_ask(r, q)
+
     @r.post("/jobs", status_code=202)
     def submit(body: Annotated[dict[str, Any], Body()]) -> dict[str, Any]:
         kind, params = body.get("kind"), body.get("params") or {}

@@ -49,3 +49,29 @@ For an independent evaluation use a shifted grid, as in the tests.
 The reference follows [equation 3](https://doi.org/10.1088/2399-6528/aaaa7f).
 The square stays away from D = 0. This does not reconstruct all metric
 components or establish anything about cosmic censorship.
+
+## Studio and physics queries
+
+Run `pinneapple studio` from the checkout. Open
+[Ask](http://127.0.0.1:8765/api/studio/ask) on the default local port.
+After rebuilding the Flow Studio frontend, the Ask link appears when the
+Studio router is mounted. Existing server login and same-origin rules apply.
+Each POST to `/api/studio/ask` accepts a JSON object with one string field
+`query` (up to 160 characters). Poll `/api/studio/jobs/{job_id}` for the
+result. Calculation jobs have a 30 second limit. Job inputs and results
+are stored in the Studio queue. Use trusted local data only.
+
+- `pêndulo 1 m a 60 graus` or `pendulum 100 cm at 60 deg` computes the
+  full period for release from rest without drag. The graph shows two
+  cycles using Jacobi elliptic functions with standard gravity.
+- `luz radial 4M até 14M` or `radial light 4M to 14M` integrates an
+  outgoing null geodesic. Both radii are in gravitational radii GM/c².
+  The result is Schwarzschild coordinate time in GM/c³, distinct from
+  the proper time measured by a local clock.
+- `compare ondas` or `compare waves` runs both reduced solvers.
+  Metrics cover the same 63 × 63 shifted points on the square, given by
+  (i + 0.37)/126 on each axis, i = 0,…,62. The plot shows diagonal
+  absolute errors. The finite difference result includes bilinear
+  interpolation from a 64-cell grid. The network uses 64 random features
+  and 16 × 16 collocation centers. This compares two configurations,
+  without controlling for compute cost or variability across seeds.

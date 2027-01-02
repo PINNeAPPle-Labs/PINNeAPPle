@@ -1,0 +1,123 @@
+"""A same-origin query panel using Studio job polling."""
+from fastapi import HTTPException
+from fastapi.responses import HTMLResponse, Response
+
+
+def register_ask(router, queue):
+    @router.head("/ask", status_code=204)
+    def available():
+        return Response(status_code=204)
+
+    @router.get("/ask.css")
+    def ask_style():
+        return Response(STYLE, media_type="text/css")
+
+    @router.get("/ask", response_class=HTMLResponse)
+    def ask_page():
+        return PAGE
+
+    @router.get("/ask.js")
+    def ask_script():
+        return Response(SCRIPT, media_type="text/javascript")
+
+    @router.post("/ask", status_code=202)
+    def submit_ask(body: dict):
+        query = body.get("query")
+        if not isinstance(query, str) or not query.strip() or len(query) > 160:
+            raise HTTPException(422, "Expected a query of 1–160 characters")
+        try:
+            return {"job_id": queue().submit("ask", {"query": query}, max_seconds=30)}
+        except KeyError:
+            raise HTTPException(503, "Ask worker unavailable") from None
+
+
+PAGE = """<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PINNeAPPle Ask</title>
+<link rel="stylesheet" href="ask.css"><main><header>PINNeAPPle / ASK</header><h1>O que você quer calcular?</h1>
+<form><input id="question" aria-label="Consulta" maxlength="160" required value="pêndulo 1 m a 60 graus">
+<button>Calcular</button></form><nav aria-label="Exemplos"></nav><p role="status" id="message"></p>
+<article hidden><small id="method"></small><h2></h2><div id="domain"></div>
+<p id="label"></p><canvas role="img"></canvas><ol></ol><small id="ref"></small>
+<p><button id="download">Salvar JSON</button></p></article>
+<footer>Consultas experimentais · Use os exemplos como modelo. Em luz radial, M é o raio gravitacional GM/c².</footer>
+</main><script src="ask.js"></script></html>"""
+
+SCRIPT = """
+const $ = s => document.querySelector(s);
+const examples = ['resolva x^2=4','derive sin(x)','integral x^2','pêndulo 1 m a 60 graus',
+                  'luz radial 4M até 14M','colisão de ondas 0.2 0.3','compare ondas'];
+let current;
+for (const text of examples) {
+  const b = document.createElement('button'); b.textContent = text;
+  b.onclick = () => { $('#question').value = text; $('form').requestSubmit(); };
+  $('nav').append(b);
+}
+function draw() {
+  const c=$('canvas'), plot=current?.plot;
+  if (!plot || $('article').hidden) return;
+  const W=c.clientWidth,H=250,d=devicePixelRatio;
+  c.width=W*d; c.height=H*d;
+  const ctx=c.getContext('2d'); ctx.scale(d,d);
+  const series=plot.second?[plot.y,plot.second]:[plot.y];
+  const lo=Math.min(...series.flat()),hi=Math.max(...series.flat()),fmt=n=>Number(n.toPrecision(4)).toString();
+  ctx.font='12px system-ui';ctx.fillStyle='#48636b';ctx.strokeStyle='#dfe9e8';
+  for(let i=0;i<=4;i++){
+    const y=14+i*50;ctx.fillText(fmt(hi-(hi-lo)*i/4),0,y+4);
+    ctx.beginPath();ctx.moveTo(72,y);ctx.lineTo(W-12,y);ctx.stroke();
+  }
+  ctx.fillText(fmt(plot.x[0]),72,237);ctx.textAlign='right';ctx.fillText(fmt(plot.x.at(-1)),W-12,237);
+  series.forEach((values,j)=>{
+    ctx.beginPath();ctx.strokeStyle=j?'#db6b22':'#08776c';ctx.lineWidth=2.5;
+    values.forEach((v,i)=>ctx.lineTo(72+(W-84)*i/(values.length-1),hi===lo?114:14+200*(hi-v)/(hi-lo)));
+    ctx.stroke();
+  });
+}
+window.addEventListener('resize',draw);
+function display(a) {
+  current=a; $('article').hidden=false; $('#method').textContent=a.method+' · '+a.query;
+  $('h2').textContent=(typeof a.result==='number'?Number(a.result.toPrecision(10)):a.result)+' '+(a.units||'');
+  $('#domain').textContent=a.domain; $('#ref').textContent=a.reference||'';
+  $('ol').replaceChildren();
+  for(const step of a.steps){const li=document.createElement('li');li.textContent=step;$('ol').append(li);}
+  $('#label').textContent=a.plot?.label||''; $('canvas').hidden=!a.plot;
+  $('canvas').setAttribute('aria-label',a.plot?.label||''); draw();
+}
+$('#download').onclick=()=>{
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}));
+  link.download='pinneapple-ask.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+$('form').onsubmit=async e=>{
+  e.preventDefault();const msg=$('#message');$('article').hidden=true;msg.textContent='Calculando…';
+  const buttons=document.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+  try {
+    const r=await fetch('ask',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query:$('#question').value})});
+    if(!r.ok) throw Error('Não foi possível enviar a consulta. HTTP '+r.status);
+    const {job_id}=await r.json();
+    for(let i=0;i<120;i++){
+      await new Promise(resolve=>setTimeout(resolve,500));
+      const response=await fetch('jobs/'+encodeURIComponent(job_id));
+      if(!response.ok) throw Error('Falha ao consultar o cálculo.');
+      const job=await response.json();
+      if(job.status==='done'){display(job.result);msg.textContent='';return;}
+      if(['failed','cancelled'].includes(job.status)) throw Error('Confira os parâmetros e o formato dos exemplos.');
+    }
+    throw Error('Tempo de espera excedido. Identificador '+job_id);
+  }catch(err){msg.textContent=err.message;}
+  finally{buttons.forEach(b=>b.disabled=false);}
+};
+"""
+
+STYLE = """
+*{box-sizing:border-box}body{margin:0;background:#f5f7f6;color:#132d35;font:16px/1.55 system-ui}
+main{max-width:900px;margin:5vh auto;padding:20px}header{color:#12665c;font-weight:700;letter-spacing:.12em}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.1;letter-spacing:-.04em}
+form,nav{display:flex;gap:8px;flex-wrap:wrap}input,button{font:inherit;border:1px solid #cad8d5;
+border-radius:10px;padding:12px;background:white;color:inherit}input{min-width:0;flex:1 1 230px}
+button{cursor:pointer}button:hover{border-color:#08756a}form button{background:#08645c;color:white}
+nav button{font-size:14px;padding:6px 10px}nav{margin:14px 0}article{padding:22px;background:white;
+border-radius:16px;border:1px solid #dbe4e2;overflow-wrap:anywhere}h2{margin:6px 0;font-size:32px}
+canvas{width:100%;height:250px}small,footer{color:#49636a}footer{margin-top:25px}
+"""

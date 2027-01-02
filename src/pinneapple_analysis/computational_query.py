@@ -54,6 +54,9 @@ def ask(query: str) -> dict:
         raise ValueError("expected a short query")
     q = unicodedata.normalize("NFKD", query.lower())
     q = " ".join("".join(c for c in q if not unicodedata.combining(c)).strip(" ?").split())
+    physics = _physics(query, q)
+    if physics is not None:
+        return physics
     match = re.fullmatch(r"(?:khan-penrose|colisao de ondas|wave collision) (\d*\.?\d+) (\d*\.?\d+)", q)
     if match:
         u, v = map(float, match.groups())
@@ -109,17 +112,85 @@ class Answer(dict):
         chart = ""
         if "plot" in self:
             plot = self["plot"]
-            y = plot["y"]
-            lo, hi = min(y), max(y)
-            points = " ".join(f"{i*4},{120-110*(v-lo)/(hi-lo or 1)}" for i, v in enumerate(y))
+            series = [plot["y"]] + ([plot["second"]] if "second" in plot else [])
+            lo, hi = min(map(min, series)), max(map(max, series))
+            lines = ""
+            for y, color in zip(series, ("#08776c", "#db6b22")):
+                points = " ".join(f"{400*i/(len(y)-1)},{120-110*(v-lo)/(hi-lo or 1)}"
+                                  for i, v in enumerate(y))
+                lines += f'<polyline points="{points}" stroke="{color}" stroke-width="2" fill="none"/>'
             chart = (
                 f'<figure><figcaption>{escape(plot["label"])} · [{lo:.4g}, {hi:.4g}]</figcaption>'
                 f'<svg viewBox="0 0 400 130" width="100%" role="img" aria-label="{escape(plot["label"])}">'
-                f'<polyline points="{points}" stroke="#0891b2" stroke-width="2" fill="none"/></svg></figure>'
+                f'{lines}</svg></figure>'
             )
         return (
             '<section style="max-width:640px;padding:16px;border:1px solid #7896aa;border-radius:12px">'
-            f'<strong>PINNeAPPle · {title}</strong><h2>{escape(str(self["result"]))}</h2>'
+            f'<strong>PINNeAPPle · {title}</strong><h2>{escape(str(self["result"]))} {escape(self.get("units", ""))}</h2>'
             f'<small>{escape(self["domain"])}</small>{chart}<ol>{steps}</ol>'
             f'<small>{escape(self.get("reference", ""))}</small></section>'
         )
+
+
+def _physics(query, q):
+    if q in ("compare ondas", "compare waves", "compare khan-penrose"):
+        from .colliding_waves import compare_polarization
+
+        study = compare_polarization()
+        fd, net = study["metrics"]
+        return Answer(query=query, method="Khan–Penrose · max |ΔV|",
+                      result=f"FD {fd['max_abs']:.4g} · PINN {net['max_abs']:.4g}",
+                      domain="0 ≤ u,v ≤ 0.5 · 63 × 63 · V = log(g_xx/D)",
+                      inputs=dict(seed=42, cells=64, training_cells=16, width=64),
+                      metrics=study["metrics"],
+                      steps=[f"{m['method']} · RMSE = {m['rmse']:.5g}" for m in study["metrics"]],
+                      plot=dict(x=study["axis"], y=fd["diagonal"], second=net["diagonal"],
+                                label="|ΔV| · u = v · FD (verde) / PINN (laranja)"),
+                      reference="doi:10.1088/2399-6528/aaaa7f")
+    number = r"(\d+(?:[.,]\d+)?)"
+    pendulum = re.fullmatch(
+        r"(?:periodo (?:de um |do )?)?(?:pendulo|pendulum) (?:de )?" + number
+        + r"\s*(cm|m) (?:a |at )?" + number + r"\s*(?:graus|deg|degrees|°)", q)
+    if pendulum:
+        from scipy.special import ellipk, ellipj
+
+        length, unit, angle = pendulum.groups()
+        length = float(length.replace(",", ".")) / (100 if unit == "cm" else 1)
+        angle = float(angle.replace(",", "."))
+        if not 0 < length <= 1e6 or not 0 < angle <= 179.99:
+            raise ValueError("0 < L ≤ 10⁶ m; 0 < θ ≤ 179.99°")
+        k = np.sin(np.deg2rad(angle)/2)
+        omega = np.sqrt(9.80665 / length)
+        quarter = ellipk(k*k)
+        period = float(4*quarter/omega)
+        grid = np.linspace(0, 2*period, 101)
+        sn = ellipj(quarter - omega*grid, k*k)[0]
+        angles = np.rad2deg(2*np.arcsin(np.clip(k*sn, -1, 1)))
+        return Answer(query=query, method="Elliptic integral", result=period, units="s",
+                      inputs=dict(length_m=length, amplitude_deg=angle, gravity=9.80665),
+                      steps=[f"k = sin(θ₀/2) = {k:.7g}", "T = 4 √(L/g) K(k²)",
+                             f"T (θ₀ → 0) = {2*np.pi/omega:.7g} s"],
+                      domain="Ideal · g = 9.80665 m/s² · θ′(0) = 0",
+                      plot=dict(x=grid.tolist(), y=angles.tolist(), label="θ (°) × t (s)"))
+    light = re.fullmatch(r"(?:luz radial|radial light) " + number + r"\s*m (?:ate|to) " + number + r"\s*m", q)
+    if light:
+        from .relativity import geodesic, schwarzschild
+
+        start, end = (float(z.replace(",", ".")) for z in light.groups())
+        if not 2.01 <= start < end <= 1000:
+            raise ValueError("2.01 ≤ r₀/M < r₁/M ≤ 1000")
+        coords = sp.symbols("t r theta phi", real=True)
+        grid = np.linspace(0, end-start, 101)
+        points, _, norms = geodesic(schwarzschild(coords, 1), coords, [0, start, np.pi/2, 0],
+                                    [1/(1-2/start), 1, 0, 0], grid, kind="null",
+                                    domain=lambda p: p[1] > 2)
+        exact = grid + 2*np.log1p(grid/(start-2))
+        error = float(np.max(abs(points[:, 0] - exact)))
+        return Answer(query=query, method="Schwarzschild · DOP853", result=float(points[-1, 0]),
+                      units="GM/c³", inputs=dict(r0_over_M=start, r1_over_M=end),
+                      domain="r > 2M · M = GM/c² · Schwarzschild t",
+                      steps=["dt/dr = 1/(1−2M/r)", "Δt/M = Δr/M + 2 ln((r₁−2M)/(r₀−2M))",
+                             f"max |δt/M| = {error:.3g}", f"max |g(v,v)| = {max(abs(norms)):.3g}"],
+                      max_abs_error=error,
+                      plot=dict(x=points[:, 1].tolist(), y=points[:, 0].tolist(), label="t/M × r/M"))
+    return None

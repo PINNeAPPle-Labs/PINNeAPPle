@@ -1,0 +1,74 @@
+{
+  "decision": "REJECT / external-reference screening; not experimental qualification",
+  "reference": {
+    "dynamic_repose_mean_deg": 39.47,
+    "roughness_index_mean": 1.77,
+    "experimental_images": 100,
+    "source": "https://doi.org/10.1002/cite.70104",
+    "license": "CC BY (article)"
+  },
+  "predeclared_sha256": "4395799381e74f3f6f5c51e958c6d1b9e75c456c2cfb2a9d4cfdc11264d97dbd",
+  "runs": {
+    "dt4em05": {
+      "raw_report_sha256": "c1ffac8c2642f972c046f89c005bd6c7d8383ad77a9700f511c0899510c432ee",
+      "actual_frames_sha256": "750e7e9deadbd70348e09302d3f0fd7b76e4a3c71d1d14be667ce32f609a6952",
+      "n": 500,
+      "dt_s": 4e-05,
+      "duration_s": 3.1499999999962034,
+      "angle_mean_deg": 11.419114394983998,
+      "angle_abs_error_deg": 28.050885605016,
+      "roughness_mean": 3.1241336633663366,
+      "roughness_abs_error": 1.3541336633663366,
+      "max_penetration_ratio": 0.07776158476429026,
+      "escape_steps": 0,
+      "measurement_frames": 20,
+      "split_window_angle_diff_deg": 0.5776526714296288,
+      "gates": {
+        "angle": false,
+        "roughness": false,
+        "overlap": false,
+        "escaped": true,
+        "split_window_angle": true,
+        "frames": true
+      }
+    },
+    "dt2em05": {
+      "raw_report_sha256": "379c9e9d39a5f223bd2c805d22e473f7c4cd345b1bec20e63ad37c67241f5b4e",
+      "actual_frames_sha256": "c51af41edda6ea4e00231a3eeca172c4aeb191b970874d129c5c8b889a644cc9",
+      "n": 500,
+      "dt_s": 2e-05,
+      "duration_s": 3.1500000000037014,
+      "angle_mean_deg": 12.38606635223628,
+      "angle_abs_error_deg": 27.08393364776372,
+      "roughness_mean": 3.1154702970297032,
+      "roughness_abs_error": 1.3454702970297032,
+      "max_penetration_ratio": 0.07252549434628754,
+      "escape_steps": 0,
+      "measurement_frames": 20,
+      "split_window_angle_diff_deg": 0.9425446669938395,
+      "gates": {
+        "angle": false,
+        "roughness": false,
+        "overlap": false,
+        "escaped": true,
+        "split_window_angle": true,
+        "frames": true
+      }
+    }
+  },
+  "conditions_match_gate": false,
+  "raw_experimental_frames_available": false,
+  "limitations": [
+    "Standard nominal apparatus dimensions/half fill only; experiment-specific fill and microcontact properties absent.",
+    "Native Hertz/Cundall-Strack model differs from Rocky linear spring/dashpot and Type C rolling model; no calibrated conversion.",
+    "Softened modulus and 48-facet cylindrical wall need refinement. Sphere overlap/radius must meet predeclared gate.",
+    "Published physical means only; no measured image sequence variance or uncertainty bands available, so no pixelwise MAE comparison.",
+    "One startup and one measurement revolution are minimum screening; longer stationary windows and multiple seeds required."
+  ],
+  "dt_refinement": {
+    "angle_difference_deg": 0.9669519572522827,
+    "roughness_difference": 0.008663366336633338,
+    "angle_gate": true,
+    "roughness_gate": true
+  }
+}

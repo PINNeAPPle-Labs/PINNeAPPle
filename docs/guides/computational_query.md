@@ -271,3 +271,36 @@ The graph compares predictions with the withheld observations. REVIEW
 indicates normalized RMSE above 5% of training range or a selected term
 appearing in fewer than 80% of 24 bootstrap refits. This scalar autonomous
 quadratic library cannot identify hidden variables or external forcing.
+
+### Coupled CSVs and field identification
+
+The same `pp.ask("sindy csv", csv_text=text)` accepts these additional
+UTF-8 layouts within the 64 KiB total. Studio provides two synthetic
+downloads in the CSV panel. The queue retains uploaded data.
+
+- Use `t,x,y` or `t,x,y,z` for 100–1000 uniform times. Each state must
+  vary in training. SINDy fits a joint autonomous quadratic library
+  including cross terms. The last training vector initializes a single
+  coupled rollout. Select a variable to compare predicted and observed
+  samples, or inspect every channel in `series`. Each channel must meet
+  the 5% range-normalized error criterion. The oscillator example uses
+  x = cos(t), y = −sin(t). Predictions on one orbit alone cannot
+  establish uniqueness of the learned equations.
+- For one scalar spatial field, use `t` followed by 33–81 increasing
+  numeric spatial coordinates as column headers. Each of 50–160 rows
+  contains a time and a complete profile. Both axes must be uniform.
+  The endpoints must remain fixed. Supply smooth, low-noise data in
+  consistent units. PDE-FIND considers only a constant source, advection
+  and diffusion. Negative diffusion is rejected. No smoothing is applied.
+  The outer time split excludes the last 20% before all fitting and
+  internal checks. A matrix exponential advances the identified equation
+  from the last training profile with frozen boundary data. The final
+  profile appears on the chart and `forecast` contains every test profile.
+  REVIEW flags failed internal checks, RMSE above 5% of the training
+  range or RMSE exceeding half the frozen-profile baseline error.
+
+The synthetic diffusion download combines three sine modes with diffusivity
+0.03. On the 49-position, 65-time example, the strong form estimated
+0.03024. The weak form selected an additional constant term. This warrants
+REVIEW even with low prediction error. Inspect `weak_equation` and
+`failed_checks` before interpreting coefficients.

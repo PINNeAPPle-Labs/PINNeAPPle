@@ -159,60 +159,142 @@ def learning_query(q):
 
 
 def discover_csv(text):
-    """Fit a scalar autonomous quadratic ODE on the first 80% of a t,x CSV."""
+    """Infer a scalar/coupled quadratic ODE or a restricted linear 1D PDE."""
     import csv
     import hashlib
     import io
-    from scipy.integrate import solve_ivp
-    from .inverse_problems.discovery import discover_ode
 
     if not isinstance(text, str) or len(text.encode("utf-8")) > 65536:
         raise ValueError("CSV: máximo de 64 KiB")
-    rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff")), strict=True))
-    if not rows or rows[0] != ["t", "x"] or not 101 <= len(rows) <= 1001:
-        raise ValueError("CSV: use t,x e 100 a 1000 amostras")
-    if any(len(row) != 2 for row in rows[1:]):
-        raise ValueError("CSV: use duas colunas")
     try:
-        t, x = np.array(rows[1:], dtype=float).T
+        rows = list(csv.reader(io.StringIO(text.lstrip("\ufeff")), strict=True))
+    except csv.Error:
+        raise ValueError("CSV: formato inválido") from None
+    if not rows or not rows[0] or rows[0][0] != "t":
+        raise ValueError("CSV: primeira coluna deve ser t")
+    names = rows[0][1:]
+    field = len(names) >= 33
+    if field:
+        if not 33 <= len(names) <= 81 or not 50 <= len(rows)-1 <= 160:
+            raise ValueError("CSV: use 33–81 posições e 50–160 tempos")
+    elif names not in (["x"], ["x", "y"], ["x", "y", "z"]) or not 101 <= len(rows) <= 1001:
+        raise ValueError("CSV: use t,x ou t,x,y ou t,x,y,z e 100–1000 amostras")
+    if any(len(row) != len(names)+1 for row in rows[1:]):
+        raise ValueError("CSV: número de colunas inconsistente")
+    try:
+        data = np.asarray(rows[1:], dtype=float)
+        space = np.asarray(names, float) if field else None
     except ValueError:
         raise ValueError("CSV: use números com ponto decimal") from None
-    if not np.isfinite(t).all() or not np.isfinite(x).all() or np.max(abs(x)) > 1e6:
+    if not np.isfinite(data).all() or np.max(abs(data[:, 1:])) > 1e6:
         raise ValueError("CSV: valores inválidos")
-    dt = np.diff(t)
-    if not 1e-8 <= dt[0] <= 1e4 or not np.allclose(dt, dt[0], rtol=1e-9, atol=0):
-        raise ValueError("CSV: o tempo deve ser crescente e uniforme")
-    cut = 4*len(x)//5
-    scale = np.ptp(x[:cut])
-    if scale <= 1e-10:
+    t, values = data[:, 0], data[:, 1:]
+    for axis in ([t, space] if field else [t]):
+        delta = np.diff(axis)
+        if not 1e-8 <= delta[0] <= 1e4 or not np.allclose(delta, delta[0], rtol=1e-7, atol=0):
+            raise ValueError("CSV: coordenadas devem ser crescentes e uniformes")
+    cut = 4*len(t)//5
+    inputs = dict(samples=len(t), train=cut, holdout=len(t)-cut,
+                  sha256=hashlib.sha256(text.encode()).hexdigest())
+    if field:
+        return _field_csv(t, space, values, cut, inputs)
+    return _states_csv(t, names, values, cut, inputs)
+
+
+def _states_csv(t, names, values, cut, inputs):
+    from scipy.integrate import solve_ivp
+    from .inverse_problems.discovery import discover_ode
+
+    scale = np.ptp(values[:cut], axis=0)
+    if np.any(scale <= 1e-10):
         raise ValueError("CSV: sinal constante")
-    fit = discover_ode(t[:cut], x[:cut], ["x"], window=7, n_bootstrap=24, seed=42)
-    terms = fit["per_state"]["x"]["terms"]
-    if not terms or not set(terms).issubset({"1", "x", "x*x"}):
-        raise ValueError("CSV: modelo não identificado")
-    a, b, c = [terms.get(k, {}).get("coefficient", 0.) for k in ("1", "x", "x*x")]
+    times = np.arange(cut)*(t[cut-1]-t[0])/(cut-1)
+    fit = discover_ode(times, values[:cut], names, window=7, n_bootstrap=24, seed=42)
+    terms = {name: fit["per_state"][name]["terms"] for name in names}
+    active = []
+    for j, state in enumerate(names):
+        if not terms[state]:
+            raise ValueError("CSV: modelo não identificado")
+        for label, term in terms[state].items():
+            indices = [] if label == "1" else [names.index(z) for z in label.split("*")]
+            active.append((j, indices, term["coefficient"], term["inclusion"]))
     calls = 0
 
     def rhs(_, y):
         nonlocal calls
         calls += 1
-        if calls > 10000 or abs(y[0]) > 1e9:
+        if calls > 10000 or np.max(abs(y)) > 1e9:
             raise ValueError("CSV: previsão instável")
-        return a+y*(b+c*y)
+        result = np.zeros_like(y)
+        for j, indices, coefficient, _ in active:
+            value = coefficient
+            for i in indices:
+                value *= y[i]
+            result[j] += value
+        return result
 
     grid = t[cut-1:]-t[cut-1]
-    sol = solve_ivp(rhs, (0, grid[-1]), [x[cut-1]], t_eval=grid, rtol=1e-9, atol=1e-11)
+    sol = solve_ivp(rhs, (0, grid[-1]), values[cut-1], t_eval=grid, rtol=1e-9, atol=1e-11)
     if not sol.success:
         raise ValueError("CSV: previsão instável")
-    predicted = sol.y[0, 1:]
-    error = np.sqrt(np.mean((predicted-x[cut:])**2))/scale
-    answer = _answer("SINDy · CSV", dict(samples=len(x), train=cut, holdout=len(x)-cut,
-                     sha256=hashlib.sha256(text.encode()).hexdigest()),
-                     "dx/dt = a + bx + cx²", fit["equations"][0],
-                     [f"Ajuste: {cut} pontos", f"Teste temporal: {len(predicted)} pontos"],
-                     dict(x=t[cut:].tolist(), y=x[cut:].tolist(), second=predicted.tolist(),
-                          label="x(t) · observado / previsto"),
-                     {"RMSE / amplitude de treino": (error, .05),
-                      "1 − min bootstrap inclusion": (1-min(v["inclusion"] for v in terms.values()), .2)})
-    answer["terms"] = terms
+    predicted = sol.y[:, 1:].T
+    errors = np.sqrt(np.mean((predicted-values[cut:])**2, axis=0))/scale
+    checks = {f"RMSE / amplitude de treino · {n}": (errors[j], .05) for j, n in enumerate(names)}
+    checks["1 − min bootstrap inclusion"] = (1-min(z[-1] for z in active), .2)
+    plots = {n: dict(x=t[cut:].tolist(), y=values[cut:, j].tolist(), second=predicted[:, j].tolist(),
+                     label=f"{n}(t) · observado / previsto") for j, n in enumerate(names)}
+    answer = _answer("SINDy · CSV", inputs, "ODE · degree ≤ 2", " · ".join(fit["equations"]),
+                     [f"Ajuste: {cut} pontos", f"Teste temporal: {len(predicted)} pontos"], plots["x"], checks)
+    answer.update(terms=terms["x"] if len(names) == 1 else terms, equations=fit["equations"])
+    if len(names) > 1:
+        answer["series"] = plots
+    return answer
+
+
+def _field_csv(t, x, values, cut, inputs):
+    """Fixed endpoints, centered spatial differences and independent time rollout."""
+    from scipy.linalg import expm
+    from .inverse_problems.discovery import discover_pde
+
+    training = values[:cut]
+    scale = float(np.ptp(training))
+    if scale <= 1e-10 or np.max(np.ptp(training, axis=0)) < scale*1e-6:
+        raise ValueError("CSV: campo sem evolução temporal suficiente")
+    if np.max(np.ptp(training[:, [0, -1]], axis=0)) > 1e-6*scale:
+        raise ValueError("CSV: o modelo requer extremos fixos")
+    fit = discover_pde(training.T, x, t[:cut], max_power=0, max_deriv=2,
+                       smooth=0, n_bootstrap=24, seed=42)
+    terms = fit["terms"]
+    if not terms or not set(terms) <= {"1", "u_x", "u_xx"}:
+        raise ValueError("CSV: EDP não identificada")
+    source, drift, diffusion = [terms.get(k, {}).get("coefficient", 0.) for k in ("1", "u_x", "u_xx")]
+    if diffusion < 0:
+        raise ValueError("CSV: difusão negativa, previsão recusada")
+    dx = x[1]-x[0]
+    n = len(x)
+    op = np.zeros((n+1, n+1))
+    i = np.arange(1, n-1)
+    op[i, i-1] = diffusion/dx**2-drift/(2*dx)
+    op[i, i] = -2*diffusion/dx**2
+    op[i, i+1] = diffusion/dx**2+drift/(2*dx)
+    op[i, -1] = source
+    step = expm(op*(t[1]-t[0]))
+    state = np.r_[training[-1], 1.]
+    rollout = []
+    for _ in t[cut:]:
+        state = step @ state
+        rollout.append(state[:-1])
+    rollout = np.array(rollout)
+    rmse = float(np.sqrt(np.mean((rollout-values[cut:])**2)))
+    persistence = float(np.sqrt(np.mean((training[-1]-values[cut:])**2)))
+    failed = [item["code"] for item in fit["checks"] if item["status"] != "pass"]
+    answer = _answer("PDE-FIND · CSV", inputs, "uₜ = a + b uₓ + c uₓₓ", fit["equation"],
+                     ["Forma fraca: "+fit["weak_form"]["equation"], f"Teste: {len(rollout)} tempos",
+                      *failed], dict(x=x.tolist(), y=values[-1].tolist(), second=rollout[-1].tolist(),
+                                     label="u(x,T) · observado / previsto"),
+                     {"RMSE / amplitude": (rmse/scale, .05),
+                      "RMSE / persistência": (rmse/max(persistence, 1e-15), .5),
+                      "Verificações internas pendentes": (len(failed), 0)})
+    answer.update(terms=terms, weak_equation=fit["weak_form"]["equation"], failed_checks=failed,
+                  test_times=t[cut:].tolist(), forecast=rollout.tolist())
     return answer

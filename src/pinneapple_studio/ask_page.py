@@ -43,13 +43,18 @@ PAGE = """<!doctype html>
 <title>PINNeAPPle Ask</title>
 <link rel="stylesheet" href="ask.css"><main><header>PINNeAPPle / ASK</header><h1>O que você quer calcular?</h1>
 <form><input id="question" aria-label="Consulta" maxlength="160" required value="pêndulo 1 m a 60 graus">
-<button>Calcular</button></form><details><summary>Descobrir equação de um CSV</summary>
-<p>Use o cabeçalho t,x e 100 a 1000 amostras em intervalos iguais. Até 64 KiB, UTF-8.
+<button>Calcular</button></form><details><summary>Descobrir equações de um CSV</summary>
+<p>Para séries temporais, use t,x ou t,x,y ou t,x,y,z e 100 a 1000 amostras.
+Para campos 1D, use t seguido de 33 a 81 posições numéricas no cabeçalho e 50 a 160 tempos.
+Use intervalos uniformes, separador vírgula e ponto decimal. Até 64 KiB, UTF-8.
+Os últimos 20% dos tempos são reservados para teste.</p>
+<p>Exemplos sintéticos <button id="oscillator">Baixar oscilador</button>
+<button id="diffusion">Baixar difusão</button></p><p>
 A fila do Studio armazena o arquivo e o resultado. Envie apenas dados autorizados.</p>
 <input type="file" id="csv" accept=".csv,text/csv" aria-label="Série temporal CSV">
 <button id="fit">Ajustar equação</button></details><nav aria-label="Exemplos"></nav><p role="status" id="message"></p>
 <article hidden><small id="method"></small><h2></h2><div id="domain"></div>
-<p id="label"></p><canvas role="img"></canvas><output id="sample"></output>
+<label id="seriesBox" hidden>Variável <select id="series"></select></label><p id="label"></p><canvas role="img"></canvas><output id="sample"></output>
 <figure id="membrane" hidden><canvas id="map" role="img" aria-label="Deslocamento da membrana"></canvas>
 <figcaption>Membrana de 1 m × 1 m · azul −1 / branco 0 / vermelho +1</figcaption>
 <output id="probe"></output></figure><figure id="phasePanel" hidden><figcaption id="phaseTitle"></figcaption>
@@ -177,6 +182,33 @@ function showPhase(a) {
   $('#rotate').onclick=()=>{yaw=0.3;pitch=0.42;render();};
   render();
 }
+function exampleCSV(field) {
+  const line = row => row.map(n=>Number(n.toPrecision(12))).join(',');
+  if(!field){
+    const rows=['t,x,y'];
+    for(let i=0;i<=300;i++){
+      const t=i/30;
+      rows.push(line([t,Math.cos(t),-Math.sin(t)]));
+    }
+    return rows.join('\\n');
+  }
+  const xs=Array.from({length:49},(_,i)=>i/48);
+  const rows=['t,'+line(xs)];
+  for(let i=0;i<=64;i++){
+    const t=i/64;
+    const values=xs.map(x=>[1,2,3].reduce((sum,k)=>
+      sum+Math.sin(k*Math.PI*x)*Math.exp(-0.03*(k*Math.PI)**2*t)/k,0));
+    rows.push(line([t,...values]));
+  }
+  return rows.join('\\n');
+}
+for(const id of ['oscillator','diffusion']){
+  $('#'+id).onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([exampleCSV(id==='diffusion')],{type:'text/csv'}));
+    link.download=id+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+}
 function display(a) {
   showPhase(a);
   showMap(a.field);
@@ -186,6 +218,17 @@ function display(a) {
   $('#domain').textContent=a.domain; $('#ref').textContent=a.reference||'';
   $('ol').replaceChildren();
   for(const step of a.steps){const li=document.createElement('li');li.textContent=step;$('ol').append(li);}
+  const selector=$('#series');
+  $('#seriesBox').hidden=!a.series;
+  selector.replaceChildren();
+  for(const key of Object.keys(a.series||{})) selector.append(new Option(key,key));
+  selector.onchange=()=>{
+    a.plot=a.series[selector.value];
+    $('#label').textContent=a.plot.label;
+    $('#sample').textContent='';
+    $('canvas').setAttribute('aria-label',a.plot.label);
+    draw();
+  };
   $('#label').textContent=a.plot?.label||''; $('canvas').hidden=!a.plot;
   $('canvas').setAttribute('aria-label',a.plot?.label||''); draw();
 }

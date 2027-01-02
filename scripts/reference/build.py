@@ -107,7 +107,7 @@ def parse_module(path: str) -> dict | None:
 def walk_package(pkg_dir: str, dotted: str) -> dict:
     """Package node: its __init__ plus children (modules and subpackages), recursively."""
     init = os.path.join(pkg_dir, "__init__.py")
-    node = {"name": dotted, "kind": "package", "path": os.path.relpath(pkg_dir, ROOT), "children": []}
+    node = {"name": dotted, "kind": "package", "path": os.path.relpath(pkg_dir, ROOT).replace(os.sep, "/"), "children": []}
     node.update(parse_module(init) or {"doc": "", "classes": [], "functions": [], "all": []}) if os.path.exists(init) \
         else node.update({"doc": "", "classes": [], "functions": [], "all": []})
     for entry in sorted(os.listdir(pkg_dir)):
@@ -122,7 +122,7 @@ def walk_package(pkg_dir: str, dotted: str) -> dict:
             m = parse_module(p)
             if m is not None:
                 node["children"].append({"name": f"{dotted}.{entry[:-3]}", "kind": "module",
-                                         "path": os.path.relpath(p, ROOT), "children": [], **m})
+                                         "path": os.path.relpath(p, ROOT).replace(os.sep, "/"), "children": [], **m})
     return node
 
 
@@ -200,7 +200,8 @@ def _build() -> None:
     from run_examples import hash_code
     packages, totals, symbols = [], [0, 0, 0], []
     for p in PACKAGES:
-        pkg_dir = os.path.join(ROOT, p["name"])
+        # Discover the checkout source, not a stale root copy or an installed wheel.
+        pkg_dir = os.path.join(ROOT, "src", p["name"])
         tree = walk_package(pkg_dir, p["name"]) if os.path.isdir(pkg_dir) else None
         if tree:
             annotate(tree)

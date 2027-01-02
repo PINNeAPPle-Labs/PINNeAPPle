@@ -379,7 +379,7 @@ function pkgPage(p, tree) {
   const g = INDEX.groups.find(x => x.id === p.group);
   let h = `<div class="crumbs"><a href="#">Reference</a>›<span>${esc(g ? g.title : "")}</span></div>
   <div class="eyebrow">${esc(g ? g.title : "")}</div><h1>${esc(p.title)}<code>${p.name}</code></h1><p class="tagline">${esc(p.tagline)}</p>
-  <div class="stats"><span><b>${p.modules}</b> module${p.modules === 1 ? "" : "s"}</span><span><b>${p.symbols}</b> public classes and functions</span><span><b>${p.examples.length}</b> example${p.examples.length === 1 ? "" : "s"}</span><span><a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/main/${p.name}">source</a></span></div>`;
+  <div class="stats"><span><b>${p.modules}</b> module${p.modules === 1 ? "" : "s"}</span><span><b>${p.symbols}</b> public classes and functions</span><span><b>${p.examples.length}</b> example${p.examples.length === 1 ? "" : "s"}</span><span><a href="https://github.com/PINNeAPPle-Labs/PINNeAPPle/tree/main/src/${p.name}">source</a></span></div>`;
   if (p.shim) h += `<p class="shim">Compatibility shim. New code: <code>${esc(p.shim)}</code>.</p>`;
   h += `<h2 id="overview">Overview</h2>${p.about.map(t => `<p>${inline(t)}</p>`).join("")}`;
   if (p.use_when && p.use_when.length) h += `<h3 id="use-it-when">Use it when</h3><ul class="use">${p.use_when.map(t => `<li>${inline(t)}</li>`).join("")}</ul>`;
